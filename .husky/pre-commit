@@ -1,0 +1,3 @@
+echo "Running pre-commit checks..."
+
+docker compose exec -T app npm run lint
