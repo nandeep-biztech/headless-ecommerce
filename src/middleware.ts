@@ -3,52 +3,63 @@ import { NextResponse, type NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
   const hostName = request.headers.get('host');
   const storeDetails = process.env.STORE_DETAILS;
-  const localesValues = process.env.LOCALE_VALUES?.split(',') || [];
   const storeDetailData = storeDetails ? JSON.parse(storeDetails) : [];
   const { pathname } = request.nextUrl;
-  const res = NextResponse.next();
+  let res = NextResponse.next();
 
   // Return early if no store details are found
   if (!storeDetailData.length) {
     return res;
   }
 
-  // Get locale from URL or use the first locale in environment variable
-  const localeInUrl = pathname.split('/')[1] || localesValues[0];
+  // Check if the app is in single-store or multi-store mode
+  const isSingleStore = storeDetailData.length === 1;
 
-  // If there is only one store, set locale and store details cookies
-  if (storeDetailData.length === 1 && localesValues.includes(localeInUrl)) {
-    const singleStore = storeDetailData[0];
-    setCookies(request, localeInUrl, singleStore);
+  // Single Store Behavior
+  if (isSingleStore) {
+    const localeInUrl = pathname.split('/')[1];
+    const store = storeDetailData[0];
+
+    // If locale is not in URL, serve the page based on the default locale
+    const localeToUse = localeInUrl || store.locale_code || 'en'; 
+    res = setCookies(res, localeToUse, store);
+
+    // Let Next.js handle normal routing in single-store case
     return res;
   }
 
-  // Find the store based on the host name
+  // Multi-Store Behavior
   const currentStore = storeDetailData.find(
     (store: { url: string }) => store.url === hostName
   );
 
-  // Set cookies for the current store and locale
   if (currentStore) {
-    setCookies(request, currentStore.locale_code, currentStore);
+    // Set locale based on store details
+    const locale = currentStore.locale_code;
+
+    res = setCookies(res, locale, currentStore);
+
+    // Rewrite the request to the correct locale path
+    const rewrittenUrl = new URL(`/${locale}${pathname}`, request.url);
+
+    // Rewrite to the locale-specific page (instead of Home Page)
+    return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
   }
 
   return res;
 }
 
 // Helper function to set cookies
-function setCookies(request: NextRequest, locale: string, store: { url: string; locale_code?: string; store_code: number }) {
-  request.cookies.set({
-    name: 'CURRENT_LOCALE',
-    value: locale,
+function setCookies(response: NextResponse, locale: string, store: { url: string; locale_code?: string; store_code: number }) {
+  response.cookies.set('CURRENT_LOCALE', locale, {
+    httpOnly: true,
+    path: '/',
+    secure: true,
+  });
+  response.cookies.set('STORE_DETAILS', JSON.stringify(store), {
+    httpOnly: true,
+    path: '/',
   });
 
-  request.cookies.set({
-    name: 'STORE_DETAILS',
-    value: JSON.stringify(store),
-  });
+  return response;
 }
-
-export const config = {
-  matcher: '/((?!api|_next/static|_next/image|favicon.ico).*)',
-};
