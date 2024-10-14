@@ -3,6 +3,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 export function middleware(request: NextRequest) {
   const hostName = request.headers.get('host');
   const storeDetails = process.env.STORE_DETAILS;
+  const localeValues = process.env.LOCALE_VALUES?.split(',') || [];
   const storeDetailData = storeDetails ? JSON.parse(storeDetails) : [];
   const { pathname } = request.nextUrl;
   let res = NextResponse.next();
@@ -21,14 +22,16 @@ export function middleware(request: NextRequest) {
     const store = storeDetailData[0];
 
     // If locale is not in URL, serve the page based on the default locale
-    const localeToUse = localeInUrl || store.locale_code || 'en'; 
-    res = setCookies(res, localeToUse, store);
+    let localeToUse = localeInUrl; 
+    // Check if the URL already contains the locale
+    if (!localeValues.includes(localeInUrl)) {
+      localeToUse = store.locale_code;
+      res = setCookies(res, localeToUse, store);
+      const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
 
-    const rewrittenUrl = new URL(`/${localeToUse}`, request.url);
-
-    // Let Next.js handle normal routing in single-store case
-    // Rewrite to the locale-specific page (instead of Home Page)
-    return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
+      return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
+    }
+    return res;
   }
 
   // Multi-Store Behavior
@@ -70,5 +73,7 @@ function setCookies(response: NextResponse, locale: string, store: { url: string
 export const config = {
   matcher: [
     '/',
+    '/((?!_next).*)',
+    '/products'
   ],
 }

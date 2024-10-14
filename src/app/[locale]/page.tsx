@@ -11,9 +11,11 @@ const LocalCheckingPage = async ({ params: { locale } }: Props) => {
 	const cookieStore = cookies();
 
 	// Retrieve specific cookie values
-	const currentLocale = cookieStore.get("CURRENT_LOCALE")?.value || locale;
+	console.log(cookieStore.get("CURRENT_LOCALE"), "gautam");
+	const currentLocale = cookieStore.get("CURRENT_LOCALE")?.value || "en";
 	const storeDetails = cookieStore.get("STORE_DETAILS")?.value || "Not Set";
 
+	console.log(currentLocale, "currentLocale Gautam");
 	const dict = await getDictionary(currentLocale);
 
 	// Parse store details if needed (since it's stored as JSON)
