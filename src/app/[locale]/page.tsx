@@ -1,17 +1,20 @@
 import React from "react";
 import { cookies } from "next/headers";
+import { getDictionary } from "../dictionaries/dictionaries";
 
 interface Props {
 	params: { locale: string };
 }
 
-const LocalCheckingPage = ({ params: { locale } }: Props) => {
+const LocalCheckingPage = async ({ params: { locale } }: Props) => {
 	// Access cookies on the server
 	const cookieStore = cookies();
 
 	// Retrieve specific cookie values
-	const currentLocale = cookieStore.get("CURRENT_LOCALE")?.value || "Not Set";
+	const currentLocale = cookieStore.get("CURRENT_LOCALE")?.value || locale;
 	const storeDetails = cookieStore.get("STORE_DETAILS")?.value || "Not Set";
+
+	const dict = await getDictionary(currentLocale);
 
 	// Parse store details if needed (since it's stored as JSON)
 	const parsedStoreDetails =
@@ -27,6 +30,7 @@ const LocalCheckingPage = ({ params: { locale } }: Props) => {
 					? JSON.stringify(parsedStoreDetails)
 					: "No Store Details"}
 			</div>
+			<button>{dict.products.cart}</button>
 		</div>
 	);
 };

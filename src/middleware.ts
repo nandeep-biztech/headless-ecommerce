@@ -24,8 +24,11 @@ export function middleware(request: NextRequest) {
     const localeToUse = localeInUrl || store.locale_code || 'en'; 
     res = setCookies(res, localeToUse, store);
 
+    const rewrittenUrl = new URL(`/${localeToUse}`, request.url);
+
     // Let Next.js handle normal routing in single-store case
-    return res;
+    // Rewrite to the locale-specific page (instead of Home Page)
+    return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
   }
 
   // Multi-Store Behavior
@@ -62,4 +65,10 @@ function setCookies(response: NextResponse, locale: string, store: { url: string
   });
 
   return response;
+}
+
+export const config = {
+  matcher: [
+    '/',
+  ],
 }
