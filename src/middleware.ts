@@ -23,6 +23,7 @@ export function middleware(request: NextRequest) {
 
     // If locale is not in URL, serve the page based on the default locale
     let localeToUse = localeInUrl; 
+    res = setCookies(res, localeToUse, store);
     // Check if the URL already contains the locale
     if (!localeValues.includes(localeInUrl)) {
       localeToUse = store.locale_code;
@@ -74,6 +75,5 @@ export const config = {
   matcher: [
     '/',
     '/((?!_next).*)',
-    '/products'
   ],
 }

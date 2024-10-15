@@ -1,5 +1,7 @@
 {
     "products": {
-        "cart": "Add to Cart"
+        "cart": "Add to Cart",
+        "productList": "Product List",
+        "categoryList": "Category List"
     }
 }
