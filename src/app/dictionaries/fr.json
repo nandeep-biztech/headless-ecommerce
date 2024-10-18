@@ -2,6 +2,8 @@
     "products": {
         "cart": "Toevoegen aan Winkelwagen",
         "productList": "Liste de produits",
-        "categoryList": "Liste des catégories"
+        "categoryList": "Liste des catégories",
+        "quickView": "Snelle weergave",
+        "featuredProducts": "Uitgelichte producten"
     }
 }

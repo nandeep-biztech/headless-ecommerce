@@ -2,6 +2,8 @@
     "products": {
         "cart": "Add to Cart",
         "productList": "Product List",
-        "categoryList": "Category List"
+        "categoryList": "Category List",
+        "quickView": "Quick View",
+        "featuredProducts": "Featured Products"
     }
 }
