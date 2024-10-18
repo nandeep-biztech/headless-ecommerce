@@ -70,6 +70,14 @@
     npm run watch
     ```
 
+### 6. Enable Git Hooks
+
+ - Run the following command to enable Git hooks in your project:
+
+    ```sh
+    npx husky install
+    ```
+
 ## Additional Notes
 
 - The `npm link` process creates a symbolic link between your local package and the Headless Ecommerce project, allowing you to develop the package locally without the need to publish it.
