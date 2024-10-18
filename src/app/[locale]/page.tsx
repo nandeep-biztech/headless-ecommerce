@@ -2,6 +2,7 @@ import React from "react";
 import { cookies } from "next/headers";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import TimeZones from "@/components/TimeZones";
+import CheckingAPIData from "@/components/CheckingAPIData";
 
 interface Props {
 	params: { locale: string };
@@ -35,6 +36,7 @@ const LocalCheckingPage = async ({ params: { locale } }: Props) => {
 				<button>{dict.products.cart}</button>
 			</div>
 			<TimeZones />
+			<CheckingAPIData />
 		</>
 	);
 };
