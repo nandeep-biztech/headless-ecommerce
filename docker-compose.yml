@@ -1,7 +1,6 @@
-version: '3.8'
-
 services:
   app:
+    image: headless-ecommerce_app:latest
     build:
       context: .
       dockerfile: Dockerfile.dev

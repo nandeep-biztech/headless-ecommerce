@@ -51,7 +51,7 @@ Follow these steps to set up the project on your local machine:
    http://localhost:3000
    ```
 
-### Enable Git Hooks
+6. Enable Git Hooks
 
 - Run the following command to enable Git hooks in your project:
 
