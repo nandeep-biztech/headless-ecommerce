@@ -12,11 +12,11 @@
 
 ### 1. Clone the Component Library
 
-- Navigate to the directory of Headless Ecommerce Project, then clone it using Git
+- Navigate to the same directory where Headless Ecommerce Project is Installed, then clone it using Git
 
 - Example for Local:
     ```sh
-    cd /var/www/html/headless-ecommerce
+    cd /var/www/html
 
     git clone git@git.biztechcs.lan:px-echosystem/headless-component-lib.git
     ```
@@ -27,7 +27,7 @@
 
 - Example for Local:
     ```sh
-    cd /var/www/html/headless-ecommerce/headless-component-lib
+    cd /var/www/html/headless-component-lib
 
     npm install
     ```
@@ -45,11 +45,11 @@
 
 - Navigate to the  Headless Ecommerce Project folder and link the Component Library.
 
-- Example for local
+- Example for local if you have installed package at same level as Headless Ecommerce Project means at `/var/www/html`
     ```sh
     cd /var/www/html/headless-ecommerce
 
-    npm link headless-component-lib --no-save
+    npm link ../headless-component-lib --no-save
     ```
 
 - Using `--no-save` prevents the linked package from being saved as a dependency in your package.json and package.lock.json.
