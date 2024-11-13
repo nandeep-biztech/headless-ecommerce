@@ -1,21 +1,19 @@
 import React from "react";
-import { cookies } from "next/headers";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import TimeZones from "@/components/TimeZones";
 import CheckingAPIData from "@/components/CheckingAPIData";
 import RenderDangerouslyHTML from "@/components/RenderDangerouslyHTML";
+import { getCookie } from "@/utils/cookies";
 
 interface Props {
 	params: { locale: string };
 }
 
 const LocalCheckingPage = async ({ params: { locale } }: Props) => {
-	// Access cookies on the server
-	const cookieStore = cookies();
-
 	// Retrieve specific cookie values
-	const currentLocale = cookieStore.get("CURRENT_LOCALE")?.value || "en";
-	const storeDetails = cookieStore.get("STORE_DETAILS")?.value || "Not Set";
+	const currentLocale = getCookie("CURRENT_LOCALE") || "en";
+	const storeDetails = getCookie("STORE_DETAILS") || "Not Set";
+	const apiToken = getCookie("API_TOKEN") || "Token Not Set";
 
 	const dict = await getLocaleDictionary();
 
@@ -45,6 +43,7 @@ const LocalCheckingPage = async ({ params: { locale } }: Props) => {
 			<div>
 				<div>Current Locale (from URL params): {locale}</div>
 				<div>Current Locale (from Cookies): {currentLocale}</div>
+				<div>API Token (from Cookies): {apiToken}</div>
 				<div>
 					Store Details (from Cookies):{" "}
 					{parsedStoreDetails
