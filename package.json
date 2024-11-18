@@ -11,8 +11,9 @@
   },
   "dependencies": {
     "dotenv-safe": "^9.1.0",
+    "headless-api-wrapper": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper.git#development",
+    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git#development",
     "next": "14.2.14",
-    "px-api_call_package": "git+http://git.biztechcs.lan/px-echosystem/px-api_call_package#development",
     "react": "^18",
     "react-dom": "^18"
   },

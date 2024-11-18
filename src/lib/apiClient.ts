@@ -1,4 +1,4 @@
-import { createApiClient } from "px-api_call_package";
+import { createApiClient } from "headless-api-wrapper";
 
 const API_TOKEN = process.env.API_TOKEN;
 const API_URL = process.env.API_URL;

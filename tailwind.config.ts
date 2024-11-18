@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss";
-import headlessShopConfig from "headless-component-lib/tailwind.config";
+import headlessShopConfig from "headless-ui-components/tailwind.config";
 
 const config: Config = {
   presets: [headlessShopConfig],
@@ -7,7 +7,7 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./node_modules/headless-component-lib/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/headless-ui-components/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
