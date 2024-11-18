@@ -18,7 +18,7 @@
     ```sh
     cd /var/www/html
 
-    git clone git@git.biztechcs.lan:px-echosystem/headless-component-lib.git
+    git clone git@git.biztechcs.lan:px-echosystem/headless-ui-components.git
     ```
 
 ### 2. Install Dependencies for the Component Library
