@@ -201,9 +201,3 @@ button[role="checkbox"] {
     }
   }
 }
-
-body[data-scroll-locked] {
-  .top-header {
-    margin-right: 17px;
-  }
-}

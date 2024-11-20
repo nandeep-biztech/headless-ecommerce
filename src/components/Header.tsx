@@ -3,7 +3,6 @@ import React, { useEffect, useState } from "react";
 import Image from "next/image";
 
 const Header = () => {
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -350,7 +349,7 @@ const Header = () => {
                     </a>
                   </div>
                   <div className="relative flex">
-                    <button title="Cart" onClick={() => setIsDrawerOpen(true)}>
+                    <button title="Cart">
                       <Image
                         src="/images/icons/cart.svg"
                         width="24"
