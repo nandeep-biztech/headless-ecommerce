@@ -1,8 +1,11 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import "@/app/globals.css";
+import "@/app/assets/styles/font.css";
+import "@fortawesome/fontawesome-free/css/all.min.css";
+import "swiper/css/bundle";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import "@/app/globals.css";
 
 const geistSans = localFont({
   src: "../../fonts/GeistVF.woff",

@@ -1,9 +1,9 @@
-import { NextResponse, type NextRequest } from 'next/server';
+import { NextResponse, type NextRequest } from "next/server";
 
 export function middleware(request: NextRequest) {
-  const hostName = request.headers.get('host');
+  const hostName = request.headers.get("host");
   const storeDetails = process.env.STORE_DETAILS;
-  const localeValues = process.env.LOCALE_VALUES?.split(',') || [];
+  const localeValues = process.env.LOCALE_VALUES?.split(",") || [];
   const storeDetailData = storeDetails ? JSON.parse(storeDetails) : [];
   const { pathname } = request.nextUrl;
   let res = NextResponse.next();
@@ -18,11 +18,11 @@ export function middleware(request: NextRequest) {
 
   // Single Store Behavior
   if (isSingleStore) {
-    const localeInUrl = pathname.split('/')[1];
+    const localeInUrl = pathname.split("/")[1];
     const store = storeDetailData[0];
 
     // If locale is not in URL, serve the page based on the default locale
-    let localeToUse = localeInUrl; 
+    let localeToUse = localeInUrl;
     res = setCookies(res, localeToUse, store);
     // Check if the URL already contains the locale
     if (!localeValues.includes(localeInUrl)) {
@@ -57,15 +57,19 @@ export function middleware(request: NextRequest) {
 }
 
 // Helper function to set cookies
-function setCookies(response: NextResponse, locale: string, store: { url: string; locale_code?: string; store_code: number }) {
-  response.cookies.set('CURRENT_LOCALE', locale, {
+function setCookies(
+  response: NextResponse,
+  locale: string,
+  store: { url: string; locale_code?: string; store_code: number }
+) {
+  response.cookies.set("CURRENT_LOCALE", locale, {
     httpOnly: true,
-    path: '/',
+    path: "/",
     secure: true,
   });
-  response.cookies.set('STORE_DETAILS', JSON.stringify(store), {
+  response.cookies.set("STORE_DETAILS", JSON.stringify(store), {
     httpOnly: true,
-    path: '/',
+    path: "/",
   });
 
   return response;
@@ -73,7 +77,6 @@ function setCookies(response: NextResponse, locale: string, store: { url: string
 
 export const config = {
   matcher: [
-    '/',
-    '/((?!_next).*)',
+    "/((?!api|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|images).*)",
   ],
-}
+};
