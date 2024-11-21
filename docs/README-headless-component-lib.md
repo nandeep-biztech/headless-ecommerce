@@ -18,7 +18,7 @@
     ```sh
     cd /var/www/html
 
-    git clone git@git.biztechcs.lan:px-echosystem/headless-component-lib.git
+    git clone git@git.biztechcs.lan:px-echosystem/headless-ui-components.git
     ```
 
 ### 2. Install Dependencies for the Component Library
@@ -27,7 +27,7 @@
 
 - Example for Local:
     ```sh
-    cd /var/www/html/headless-component-lib
+    cd /var/www/html/headless-ui-components
 
     npm install
     ```
@@ -49,7 +49,7 @@
     ```sh
     cd /var/www/html/headless-ecommerce
 
-    npm link ../headless-component-lib --no-save
+    npm link ../headless-ui-components --no-save
     ```
 
 - Using `--no-save` prevents the linked package from being saved as a dependency in your package.json and package.lock.json.

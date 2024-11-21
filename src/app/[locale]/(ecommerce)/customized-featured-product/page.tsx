@@ -1,5 +1,5 @@
 import client from "@/lib/apiClient";
-import { FeaturedProducts } from "headless-component-lib";
+import { FeaturedProducts } from "headless-ui-components";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 
 interface Product {

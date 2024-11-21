@@ -1,4 +1,4 @@
-import { FeaturedProducts } from "headless-component-lib";
+import { FeaturedProducts } from "headless-ui-components";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import mockProducts from "@/mockData";
 

@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss";
-import headlessShopConfig from "headless-component-lib/tailwind.config";
+import headlessShopConfig from "headless-ui-components/tailwind.config";
 
 const config: Config = {
   presets: [headlessShopConfig],
@@ -7,13 +7,41 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./node_modules/headless-component-lib/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/headless-ui-components/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
       colors: {
-        background: "var(--background)",
-        foreground: "var(--foreground)",
+        primary: "#ff5b23",
+        "primary-light": "#FFBB93",
+        error: "#FF0B45",
+        lightgray: "#6B7280",
+        graybg: "#EFEFEF",
+        lightbg: "#F1F2F7",
+      },
+      fontFamily: {
+        custom: ["DM Sans", "sans-serif"],
+      },
+      fontSize: {},
+      screens: {
+        "1400": "1400px",
+        "3xl": "1600px",
+        "4xl": "1920px",
+      },
+      lineHeight: {
+        "12": "3rem",
+      },
+      keyframes: {
+        fadeInDown: {
+          "0%": {
+            opacity: "0",
+            transform: "translate3d(0, -100%, 0)",
+          },
+          "100%": {
+            opacity: "1",
+            transform: "translate3d(0, 0, 0)",
+          },
+        },
       },
     },
   },
