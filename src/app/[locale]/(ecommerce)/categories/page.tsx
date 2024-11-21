@@ -4,13 +4,10 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation } from "swiper/modules";
 import { categoriesData } from "@/app/[locale]/(ecommerce)/categories/data";
 import Image from "next/image";
-import { getLocaleDictionary } from "@/utils/dictionaries";
 
 const CategoryListing = async () => {
-  // const lDic = await getLocaleDictionary();
   return (
     <div>
-      {/* {lDic.products.categoryList} */}
       <section className="categories-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
           <h3 className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-4 xl:mb-8 text-center">
