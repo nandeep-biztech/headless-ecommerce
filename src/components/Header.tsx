@@ -32,7 +32,7 @@ const Header = () => {
             Free Super Saver Shipping for Orders over{" "}
             <span className="font-bold text-white">$99.00</span>
           </p>
-          <button className="absolute right-5 top-0">
+          <button title="Close" className="absolute right-5 top-0">
             <i className="fa fa-close text-sm text-white"></i>
           </button>
         </div>
@@ -56,18 +56,16 @@ const Header = () => {
                 </div>
                 <div className="logo">
                   <a title="Ecommerce BYI" href="/home">
-                    <h1>
-                      <Image
-                        src="/images/logo/logo.svg"
-                        width="176"
-                        height="48"
-                        alt="BYI Ecommerce"
-                        title="BYI Ecommerce"
-                        className="max-w-32 md:max-w-44"
-                        priority
-                        fetchPriority="high"
-                      />
-                    </h1>
+                    <Image
+                      src="/images/logo/logo.svg"
+                      width="176"
+                      height="48"
+                      alt="BYI Ecommerce"
+                      title="BYI Ecommerce"
+                      className="max-w-32 md:max-w-44"
+                      priority
+                      fetchPriority="high"
+                    />
                   </a>
                 </div>
               </div>
@@ -156,7 +154,7 @@ const Header = () => {
                         title="English"
                         className="rounded-sm h-6"
                         width="24"
-                        height="24"
+                        height="16"
                       />
                       <i className="fa fa-chevron-down ml-2 text-[12px]"></i>
                     </a>
@@ -171,8 +169,8 @@ const Header = () => {
                             src="/images/english-flag.svg"
                             alt="English"
                             title="English"
-                            width="20"
-                            height="20"
+                            width="21"
+                            height="16"
                             className="rounded-sm"
                           />
                           <span>English</span>
@@ -188,8 +186,8 @@ const Header = () => {
                             src="/images/french-flag.svg"
                             alt="French"
                             title="French"
-                            width="20"
-                            height="20"
+                            width="21"
+                            height="16"
                             className="rounded-sm"
                           />
                           <span>French</span>
@@ -205,8 +203,8 @@ const Header = () => {
                             src="/images/chinese-flag.svg"
                             alt="Chinese"
                             title="Chinese"
-                            width="20"
-                            height="20"
+                            width="21"
+                            height="16"
                             className="rounded-sm"
                           />
                           <span>Chinese</span>
@@ -222,8 +220,8 @@ const Header = () => {
                             src="/images/vietnamese-flag.svg"
                             alt="Vietnamese"
                             title="Vietnamese"
-                            width="20"
-                            height="20"
+                            width="21"
+                            height="16"
                             className="rounded-sm"
                           />
                           <span>Vietnamese</span>
@@ -239,8 +237,8 @@ const Header = () => {
                             src="/images/arabic-flag.svg"
                             title="Arabic"
                             alt="Arabic"
-                            width="20"
-                            height="20"
+                            width="21"
+                            height="16"
                             className="rounded-sm"
                           />
                           <span>Arabic</span>
