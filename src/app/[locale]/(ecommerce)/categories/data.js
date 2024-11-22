@@ -3,7 +3,7 @@ export const categoriesData = [
   {
     id: 1,
     title: "Visiting Cards Visiting Cards",
-    imageUrl: "/images/categories-1.png",
+    imageUrl: "/images/product-1.png",
     count: 20,
   },
   {
