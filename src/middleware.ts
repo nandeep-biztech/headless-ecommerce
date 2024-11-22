@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { setCookies } from "./utils/cookies";
 
 export function middleware(request: NextRequest) {
   const hostName = request.headers.get("host");
@@ -54,25 +55,6 @@ export function middleware(request: NextRequest) {
   }
 
   return res;
-}
-
-// Helper function to set cookies
-function setCookies(
-  response: NextResponse,
-  locale: string,
-  store: { url: string; locale_code?: string; store_code: number }
-) {
-  response.cookies.set("CURRENT_LOCALE", locale, {
-    httpOnly: true,
-    path: "/",
-    secure: true,
-  });
-  response.cookies.set("STORE_DETAILS", JSON.stringify(store), {
-    httpOnly: true,
-    path: "/",
-  });
-
-  return response;
 }
 
 export const config = {
