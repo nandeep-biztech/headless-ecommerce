@@ -1,9 +1,13 @@
-import React from "react";
-import BannerSlider from "./banner/page";
+import { getLocaleDictionary } from "@/utils/dictionaries";
 import Image from "next/image";
-import CategoryListing from "./categories/page";
+import { Suspense } from "react";
+import BannerSlider from "./banner/page";
+import FeaturedCategories from "./categories/FeaturedCategories";
+import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
+import categoryProps from "./categories/categoryProps";
 
-const HomePage = () => {
+const HomePage = async () => {
+  const lDic = await getLocaleDictionary();
   return (
     <>
       <BannerSlider />
@@ -65,7 +69,15 @@ const HomePage = () => {
         </div>
       </section>
       {/* Features section Start */}
-      <CategoryListing />
+      <Suspense
+        fallback={<FeaturedCategorySkeleton length={5} {...categoryProps} />}
+      >
+        <FeaturedCategories
+          localization={{
+            categoreis: lDic.general.categories,
+          }}
+        />
+      </Suspense>
     </>
   );
 };
