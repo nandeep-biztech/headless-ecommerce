@@ -23,10 +23,10 @@ const BannerSlider: React.FC = () => {
         >
           {BannerSlideData.map((bannerslide) => (
             <SwiperSlide key={bannerslide.id}>
-              <div className="flex flex-col justify-center bg-cover h-[610px] bg-no-repeat relative">
+              <div className="flex flex-col justify-center bg-cover h-[calc(100dvh-156px)]  md:h-[610px] bg-no-repeat relative">
                 <div className="container mx-auto">
                   <div className="text-left max-w-[750px]">
-                    <p className="bg-white text-primary uppercase text-sm font-medium inline-block px-1 py-1 tracking-widest">
+                    <p className=" bg-white text-primary uppercase text-[12px] md:text-sm font-medium inline-block  px-2 md:px-1 py-0.5 md:py-1 tracking-widest mb-1">
                       Special Offer
                     </p>
                     <h1 className="text-3xl xl:text-4xl 2xl:text-6xl 2xl:leading-snug 4xl:text-[72px] 4xl:leading-tight font-semibold mb-3">
