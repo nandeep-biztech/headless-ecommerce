@@ -3,6 +3,7 @@ import BannerSlider from "./banner/page";
 import Image from "next/image";
 import CategoryListing from "./categories/page";
 import PromotionalBlocks from "./promotional-blocks/page";
+import ProductSlider from "./popular-products/page";
 
 const HomePage = () => {
   return (
@@ -68,6 +69,7 @@ const HomePage = () => {
       {/* Features section Start */}
       <CategoryListing />
       <PromotionalBlocks />
+      <ProductSlider title="Popular Products" />
     </>
   );
 };
