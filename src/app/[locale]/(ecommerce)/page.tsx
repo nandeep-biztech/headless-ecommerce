@@ -2,6 +2,7 @@ import React from "react";
 import BannerSlider from "./banner/page";
 import Image from "next/image";
 import CategoryListing from "./categories/page";
+import PromotionalBlocks from "./promotional-blocks/page";
 
 const HomePage = () => {
   return (
@@ -66,6 +67,7 @@ const HomePage = () => {
       </section>
       {/* Features section Start */}
       <CategoryListing />
+      <PromotionalBlocks />
     </>
   );
 };
