@@ -1,8 +1,8 @@
-interface Props {
+import { CategoryProps } from "./categoryProps";
+
+interface Props extends Pick<CategoryProps, "shape" | "showTitle"> {
   length: number;
   className?: string;
-  shape?: "square" | "round";
-  showTitle?: boolean;
 }
 
 const FeaturedCategorySkeleton = ({

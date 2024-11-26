@@ -7,16 +7,16 @@ export async function GET() {
   const categoriesData = [
     {
       id: 1,
-      title: "Gear",
+      name: "Gear",
       custom_attributes: {
         image:
-          "http://magento.headless.local/media/catalog/category/freepik__candid-image-photography-natural-textures-highly-r__63383_1.jpeg",
+          "http:\/\/magento.headless.local\/\/media\/catalog\/category\/product-offers-section-1.jpg",
       },
       product_count: 34,
     },
     {
       id: 2,
-      title: "Bags",
+      name: "Bags",
       custom_attributes: {
         image:
           "http://magento.headless.local/media/catalog/category/freepik__candid-image-photography-natural-textures-highly-r__63387.jpeg",
@@ -25,16 +25,16 @@ export async function GET() {
     },
     {
       id: 3,
-      title: "Fitness Equipment",
+      name: "Fitness Equipment",
       custom_attributes: {
         image:
-          "http://magento.headless.local/media/catalog/category/freepik__candid-image-photography-natural-textures-highly-r__63388.jpeg",
+          "http:\/\/magento.headless.local\/\/media\/catalog\/category\/product-detail-2_2__1.png",
       },
       product_count: 11,
     },
     {
       id: 4,
-      title: "Watches",
+      name: "Watches",
       custom_attributes: {
         image:
           "http://magento.headless.local/media/catalog/category/freepik__candid-image-photography-natural-textures-highly-r__63384.jpeg",
@@ -43,16 +43,16 @@ export async function GET() {
     },
     {
       id: 5,
-      title: "Men",
+      name: "Men",
       custom_attributes: {
         image:
-          "http://magento.headless.local/media/catalog/category/freepik__candid-image-photography-natural-textures-highly-r__63385.jpeg",
+          "http:\/\/magento.headless.local\/\/media\/catalog\/category\/freepik__candid-image-photography-natural-textures-highly-r__63385.jpeg",
       },
       product_count: 15,
     },
     {
       id: 6,
-      title: "Women",
+      name: "Women",
       custom_attributes: {
         image:
           "http://magento.headless.local/media/catalog/category/freepik__candid-image-photography-natural-textures-highly-r__63386.jpeg",

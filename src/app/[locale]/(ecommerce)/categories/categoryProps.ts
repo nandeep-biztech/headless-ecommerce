@@ -1,5 +1,5 @@
 interface CategoryProps {
-  shape?: "square" | "round";
+  shape?: "square" | "round" | "";
   width?: number;
   showCount?: boolean;
   showTitle?: boolean;
@@ -8,8 +8,9 @@ interface CategoryProps {
 const categoryProps: CategoryProps = {
   shape: "round",
   width: 200,
-  showCount: false,
+  showCount: true,
   showTitle: true,
 };
 
+export type { CategoryProps };
 export default categoryProps;
