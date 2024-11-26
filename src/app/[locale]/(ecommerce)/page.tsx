@@ -5,6 +5,8 @@ import BannerSlider from "./banner/page";
 import FeaturedCategories from "./categories/FeaturedCategories";
 import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
+import ProductSlider from "./popular-products/page";
+import PromotionalBlocks from "./promotional-blocks/page";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -78,6 +80,8 @@ const HomePage = async () => {
           }}
         />
       </Suspense>
+      <PromotionalBlocks />
+      <ProductSlider title="Popular Products" />
     </>
   );
 };
