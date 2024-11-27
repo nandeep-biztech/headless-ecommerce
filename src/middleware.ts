@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { setCookies } from "./utils/cookies";
+import { getCookie, setCookies } from "./utils/cookies";
 
 export function middleware(request: NextRequest) {
   const hostName = request.headers.get("host");
@@ -24,11 +24,13 @@ export function middleware(request: NextRequest) {
 
     // If locale is not in URL, serve the page based on the default locale
     let localeToUse = localeInUrl;
-    res = setCookies(res, localeToUse, store);
+    res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
+    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(store));
     // Check if the URL already contains the locale
     if (!localeValues.includes(localeInUrl)) {
       localeToUse = store.locale_code;
-      res = setCookies(res, localeToUse, store);
+      res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
+      res = setCookies(res, 'STORE_DETAILS', JSON.stringify(store));
       const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
 
       return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
@@ -45,7 +47,8 @@ export function middleware(request: NextRequest) {
     // Set locale based on store details
     const locale = currentStore.locale_code;
 
-    res = setCookies(res, locale, currentStore);
+    res = setCookies(res, 'CURRENT_LOCALE', locale);
+    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(currentStore));
 
     // Rewrite the request to the correct locale path
     const rewrittenUrl = new URL(`/${locale}${pathname}`, request.url);
