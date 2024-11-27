@@ -14,9 +14,9 @@ const PromotionalBlocks = () => {
               title="Promotional Merchandise"
               className="flex justify-center flex-col relative md:h-[450px] rounded-lg overflow-hidden group"
             >
-              <div className="flex justify-end rounded py-14 px-7">
+              <div className="flex md:justify-end rounded py-14 px-7 max-[767px]:[border-image:fill_1_linear-gradient(#00000030,_#00000030)]">
                 <div className="max-w-64 3xl:max-w-[350px]">
-                  <h3 className="text-2xl xl:text-3xl font-bold text-white mb-2 !leading-[44px]">
+                  <h3 className="text-2xl xl:text-3xl font-bold text-white mb-2 md:!leading-[44px]">
                     Promotional Merchandise
                   </h3>
                   <p className="text-white">
@@ -48,13 +48,13 @@ const PromotionalBlocks = () => {
               title="Corporate Branded Stationary"
               className="flex justify-center flex-col relative md:h-[450px] rounded-lg overflow-hidden group"
             >
-              <div className="flex justify-start rounded py-14 px-7">
+              <div className="flex justify-start rounded py-14 px-7 max-[767px]:[border-image:fill_1_linear-gradient(#00000030,_#00000030)]">
                 <div className="max-w-64 3xl:max-w-[350px]">
                   <p className="mb-1 uppercase">Ends Tonight</p>
                   <h4 className="text-error font-semibold text-3xl xl:text-4xl 2xl:text-6xl 2xl:leading-snug 4xl:text-[72px] 4xl:leading-tight mt-1 mb-1">
                     50%
                   </h4>
-                  <h3 className="mb-9 text-2xl xl:text-3xl font-bold !leading-[44px]">
+                  <h3 className="mb-9 text-2xl xl:text-3xl font-bold md:!leading-[44px]">
                     Corporate Branded Stationary
                   </h3>
                   <button title="Shop Now" className="btn-white">
