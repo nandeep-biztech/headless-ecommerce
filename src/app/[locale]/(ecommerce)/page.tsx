@@ -76,7 +76,7 @@ const HomePage = async () => {
       >
         <FeaturedCategories
           localization={{
-            categoreis: lDic.general.categories,
+            categories: lDic.general.categories,
           }}
         />
       </Suspense>
