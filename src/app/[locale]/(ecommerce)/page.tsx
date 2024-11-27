@@ -4,6 +4,7 @@ import Image from "next/image";
 import CategoryListing from "./categories/page";
 import PromotionalBlocks from "./promotional-blocks/page";
 import ProductSlider from "./popular-products/page";
+import BrandedProduct from "./brandedproduct/page";
 
 const HomePage = () => {
   return (
@@ -70,6 +71,7 @@ const HomePage = () => {
       <CategoryListing />
       <PromotionalBlocks />
       <ProductSlider title="Popular Products" />
+      <BrandedProduct />
     </>
   );
 };
