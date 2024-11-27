@@ -12,8 +12,9 @@
   "dependencies": {
     "@fortawesome/fontawesome-free": "^6.6.0",
     "dotenv-safe": "^9.1.0",
-    "headless-api-wrapper": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper.git#development",
-    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git#development",
+    "headless-api-wrapper": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper.git",
+    "headless-api-wrapper-types": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper-types.git",
+    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git",
     "js-cookie": "^3.0.5",
     "next": "14.2.14",
     "react": "^18",
