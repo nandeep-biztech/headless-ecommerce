@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCookie, setCookies } from "./utils/cookies";
+import { setCookies } from "./utils/cookies";
 
 export function middleware(request: NextRequest) {
   const hostName = request.headers.get("host");
