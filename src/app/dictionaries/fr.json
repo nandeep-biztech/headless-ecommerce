@@ -1,4 +1,7 @@
 {
+    "general": {
+        "categories": "Categorieën"
+    },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",
         "productList": "Liste de produits",

@@ -152,8 +152,7 @@ a {
 /* Slider Arrow CSS */
 .swiper-button-next,
 .swiper-button-prev {
-  @apply border flex items-center justify-center transition-all duration-300 ease-in rounded-[50%] bg-white w-10 h-10 hover:border-primary after:content-['\f054'] after:font-black after:text-base after:transition-all after:duration-300 after:ease-in after:text-slate-900 font-['Font_Awesome_6_Free',sans-serif] after:font-['Font_Awesome_6_Free',sans-serif];
-  top: calc(263px / 2);
+  @apply border flex items-center justify-center transition-all duration-300 ease-in rounded-[50%] top-[calc(263px/2)] bg-white w-8 h-8 md:w-10 md:h-10 hover:border-primary after:content-['\f054'] after:font-black after:text-[12px] md:after:text-base after:transition-all after:duration-300 after:ease-in after:text-slate-900 font-['Font_Awesome_6_Free',sans-serif] after:font-['Font_Awesome_6_Free',sans-serif];
   &:hover {
     &::after {
       @apply text-primary;
@@ -169,7 +168,12 @@ a {
 .swiper-button-prev {
   @apply after:content-['\f053'] md:-left-5;
 }
-
+.branded-product {
+  .swiper-button-next,
+  .swiper-button-prev {
+    @apply top-[calc(314px/2)] md:top-[calc(412px/2)];
+  }
+}
 /* Swiper Dots CSS */
 .swiper-pagination {
   .swiper-pagination-bullet {

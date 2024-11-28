@@ -28,11 +28,11 @@ const Header = () => {
     <header>
       <div className="bg-[linear-gradient(90deg,_#FF5B23_1.5%,_#EE3B67_29%,_#BB468F_53%,_#775397_100%)] p-1.5">
         <div className="container relative">
-          <p className="text-white text-center pe-5">
+          <p className="text-[12px] md:text-base text-white text-center pe-5">
             Free Super Saver Shipping for Orders over{" "}
             <span className="font-bold text-white">$99.00</span>
           </p>
-          <button title="Close" className="absolute right-5 top-0">
+          <button title="Close" className="absolute right-5 -top-1 md:top-0">
             <i className="fa fa-close text-sm text-white"></i>
           </button>
         </div>
