@@ -1,4 +1,7 @@
 {
+    "general": {
+        "categories": "Categories"
+    },
     "products": {
         "cart": "Add to Cart",
         "productList": "Product List",
