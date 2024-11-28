@@ -18,4 +18,4 @@ async function createApiClientInstance() {
 
 export default createApiClientInstance;
 
-export const clientWithoutToken = createApiClientWithoutAuth(process.env.API_URL_TOKEN ?? '');
+export const clientWithoutToken = createApiClientWithoutAuth(API_URL);
