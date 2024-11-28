@@ -5,6 +5,7 @@ import CategoryListing from "./categories/page";
 import PromotionalBlocks from "./promotional-blocks/page";
 import ProductSlider from "./popular-products/page";
 import BrandedProduct from "./brandedproduct/page";
+import PropositionBlock from "./proposition-block/page";
 
 const HomePage = () => {
   return (
@@ -72,6 +73,7 @@ const HomePage = () => {
       <PromotionalBlocks />
       <ProductSlider title="Popular Products" />
       <BrandedProduct />
+      <PropositionBlock />
     </>
   );
 };
