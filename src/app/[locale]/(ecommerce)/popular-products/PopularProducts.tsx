@@ -12,9 +12,13 @@ interface Props {
 
 const fetchPopularProducts = async (): Promise<ProductAPI.Product[]> => {
   try {
+    const payload: ProductAPI.PopularProductBody = {
+      store_id: "1",
+      product_type: "popular_products",
+    };
     const response: ProductAPI.PopularProductResponse = await client
       .request("getPopularProducts")
-      .query({ product_type: "popular_products", store_id: 1 })
+      .query(payload)
       .execute();
 
     return response.data?.popular_products || [];
