@@ -8,6 +8,7 @@ import categoryProps from "./categories/categoryProps";
 import ProductSlider from "./popular-products/page";
 import PromotionalBlocks from "./promotional-blocks/page";
 import BrandedProduct from "./brandedproduct/page";
+import PropositionBlock from "./proposition-block/page";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -84,6 +85,7 @@ const HomePage = async () => {
       <PromotionalBlocks />
       <ProductSlider title="Popular Products" />
       <BrandedProduct />
+      <PropositionBlock />
     </>
   );
 };
