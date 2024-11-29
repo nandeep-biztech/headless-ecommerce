@@ -1,4 +1,4 @@
-import { createApiClient } from "headless-api-wrapper";
+import { createApiClient, createApiClientWithoutAuth } from "headless-api-wrapper";
 
 const API_TOKEN = process.env.API_TOKEN;
 const API_URL = process.env.API_URL;
@@ -12,3 +12,5 @@ if (!API_TOKEN || !API_URL) {
 const client = createApiClient(API_TOKEN, API_URL);
 
 export default client;
+
+export const clientWithoutToken = createApiClientWithoutAuth(API_URL);
