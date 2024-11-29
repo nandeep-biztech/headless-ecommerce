@@ -4,7 +4,12 @@ import { cookies } from "next/headers";
 interface CookieOptions {
     path?: string;
     httpOnly?: boolean;
-    [key: string]: any;
+    secure?: boolean;
+    sameSite?: 'Strict' | 'Lax' | 'None';
+    domain?: string;
+    maxAge?: number;
+    expires?: Date | string;
+    priority?: 'Low' | 'Medium' | 'High';
 }
 // Helper function to set cookies
 export function setCookies(response: NextResponse, key: string, value: string) {
@@ -34,8 +39,15 @@ export function setClientCookies(
 ) {
     const { path = '/', httpOnly = true, ...rest } = options;
     const expires = new Date(Date.now() + days * 864e5).toUTCString();
-    const cookie = `${name}=${value}; Path=${path}; HttpOnly=${httpOnly}; Expires=${expires}; ${Object.entries(rest).map(([k, v]) => `${k}=${v}`).join('; ')}`;
-    response.headers.set('Set-Cookie', cookie);
-
-    return response;
+    const restParams = Object.entries(rest).map(([k, v]) => k + '=' + v).join('; ');
+    const cookie = [
+        `${name}=${value}`,
+        `Path=${path}`,
+        `HttpOnly=${httpOnly}`,
+        `Expires=${expires}`,
+        restParams
+    ].filter(Boolean).join('; ');
+    
+	response.headers.set("Set-Cookie", cookie);
+	return response;
 }
