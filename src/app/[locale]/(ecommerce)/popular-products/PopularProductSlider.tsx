@@ -1,11 +1,11 @@
 "use client";
 import swiperConfig from "@/config/swiperConfig";
+import { ProductAPI } from "headless-api-wrapper-types";
 import { ProductCard, SwiperContentSlider } from "headless-ui-components";
 import Image from "next/image";
-import { Product } from "headless-api-wrapper-types/src/modules/common/product";
 
 type PopularProductSliderProps = {
-  products: Product[];
+  products: ProductAPI.Product[];
   localization: {
     shopNow: string;
     addToWishlist: string;

@@ -8,6 +8,7 @@ import categoryProps from "./categories/categoryProps";
 import PromotionalBlocks from "./promotional-blocks/page";
 import BrandedProduct from "./brandedproduct/page";
 import PopularProducts from "./popular-products/PopularProducts";
+import PopularProductSkeleton from "./popular-products/PopularProductSkeleton";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -82,13 +83,25 @@ const HomePage = async () => {
         />
       </Suspense>
       <PromotionalBlocks />
-      <PopularProducts
-        localization={{
-          popularProducts: lDic.products.popularProducts,
-          shopNow: lDic.products.shopNow,
-          addToWishlist: lDic.products.addToWishlist,
-        }}
-      />
+      {/* Popular Products Section */}
+      <Suspense
+        fallback={
+          <PopularProductSkeleton
+            length={6}
+            localization={{
+              popularProducts: lDic.products.popularProducts,
+            }}
+          />
+        }
+      >
+        <PopularProducts
+          localization={{
+            popularProducts: lDic.products.popularProducts,
+            shopNow: lDic.products.shopNow,
+            addToWishlist: lDic.products.addToWishlist,
+          }}
+        />
+      </Suspense>
       <BrandedProduct />
     </>
   );
