@@ -1,6 +1,7 @@
 {
     "general": {
-        "categories": "Categories"
+        "categories": "Categories",
+        "brandedProducts": "Branded Products"
     },
     "products": {
         "cart": "Add to Cart",

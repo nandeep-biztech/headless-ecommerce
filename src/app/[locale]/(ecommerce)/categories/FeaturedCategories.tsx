@@ -1,6 +1,6 @@
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
-import { ApiResponse, ProductAPI } from "headless-api-wrapper-types";
+import { ProductAPI } from "headless-api-wrapper-types";
 import FeaturedCategorySlider from "./FeaturedCategorySlider";
 
 interface Props {
@@ -9,12 +9,8 @@ interface Props {
   };
 }
 
-type FetchCategoriesResponse = ApiResponse<{
-  explore_categories: ProductAPI.ExploreCategoryResponse[];
-}>;
-
 const fetchCategories = async () => {
-  const response: FetchCategoriesResponse = await client
+  const response: ProductAPI.ExploreCategoryResponse = await client
     .request("getCategories")
     .execute();
 

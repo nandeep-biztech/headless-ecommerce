@@ -1,6 +1,7 @@
 {
     "general": {
-        "categories": "Categorieën"
+        "categories": "Categorieën",
+        "brandedProducts": "Merkproducten"
     },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",

@@ -14,4 +14,15 @@ const swiperConfig: SwiperOptions = {
   },
 };
 
+const brandedProductSwiperConfig: SwiperOptions = {
+  ...swiperConfig,
+  slidesPerView: 1,
+  breakpoints: {
+    1280: {
+      slidesPerView: 2,
+    },
+  },
+};
+
+export { brandedProductSwiperConfig };
 export default swiperConfig;
