@@ -1,6 +1,6 @@
-import { ApiResponse, ProductAPI } from "headless-api-wrapper-types";
-import PopularProductSlider from "./PopularProductSlider";
+import { ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
+import ProductSlider from "@/components/ProductSlider";
 
 interface Props {
   localization: {
@@ -10,13 +10,9 @@ interface Props {
   };
 }
 
-type FetchPopularProductResponse = ApiResponse<{
-  popular_products: ProductAPI.Product[];
-}>;
-
 const fetchPopularProducts = async (): Promise<ProductAPI.Product[]> => {
   try {
-    const response: FetchPopularProductResponse = await client
+    const response: ProductAPI.PopularProductResponse = await client
       .request("getPopularProducts")
       .query({ product_type: "popular_products", store_id: 1 })
       .execute();
@@ -40,7 +36,7 @@ const PopularProducts = async ({ localization }: Props) => {
           {localization.popularProducts}
         </h2>
         <div className="product-slider relative">
-          <PopularProductSlider
+          <ProductSlider
             products={popularProductList}
             localization={localization}
           />

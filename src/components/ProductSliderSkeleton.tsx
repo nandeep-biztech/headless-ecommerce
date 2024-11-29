@@ -3,11 +3,9 @@
 import swiperConfig from "@/config/swiperConfig";
 import { SwiperContentSlider } from "headless-ui-components";
 
-interface PopularProductSkeletonProps {
+interface ProductSliderSkeletonProps {
   length?: number;
-  localization: {
-    popularProducts: string;
-  };
+  title: string;
   showTitle?: boolean;
   showPrice?: boolean;
   showRating?: boolean;
@@ -45,16 +43,16 @@ const SkeletonSlide = ({
   </div>
 );
 
-const PopularProductSkeleton = ({
+const ProductSliderSkeleton = ({
   length = 6,
-  localization,
+  title,
   showTitle = true,
   showPrice = true,
   showRating = true,
-}: PopularProductSkeletonProps) => {
+}: ProductSliderSkeletonProps) => {
   const skeletonItems = Array.from({ length });
 
-  const popularProductSlides = skeletonItems.map((_, index) => ({
+  const slides = skeletonItems.map((_, index) => ({
     id: index,
     Component: SkeletonSlide,
     props: { showTitle, showRating, showPrice },
@@ -65,12 +63,12 @@ const PopularProductSkeleton = ({
       <div className="container">
         {/* Section Heading */}
         <h2 className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-4 xl:mb-8 text-center">
-          {localization.popularProducts}
+          {title}
         </h2>
         <div className="product-slider relative">
           {/* Swiper Content Slider */}
           <SwiperContentSlider
-            slides={popularProductSlides}
+            slides={slides}
             config={swiperConfig}
             className="mySwiper static"
           />
@@ -80,4 +78,4 @@ const PopularProductSkeleton = ({
   );
 };
 
-export default PopularProductSkeleton;
+export default ProductSliderSkeleton;
