@@ -9,6 +9,7 @@ import PromotionalBlocks from "./promotional-blocks/page";
 import BrandedProduct from "./brandedproduct/page";
 import PopularProducts from "./popular-products/PopularProducts";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
+import PropositionBlock from "./proposition-block/page";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -101,6 +102,7 @@ const HomePage = async () => {
         />
       </Suspense>
       <BrandedProduct />
+      <PropositionBlock />
     </>
   );
 };
