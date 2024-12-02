@@ -10,6 +10,7 @@ import BrandedProduct from "./brandedproduct/page";
 import PopularProducts from "./popular-products/PopularProducts";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import PropositionBlock from "./proposition-block/page";
+import NewArrivalProducts from "./new-arrival-products/NewArrivalProducts";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -102,6 +103,23 @@ const HomePage = async () => {
         />
       </Suspense>
       <BrandedProduct />
+      {/* New Arrival Products Section */}
+      <Suspense
+        fallback={
+          <ProductSliderSkeleton
+            length={6}
+            title={lDic.products.newArrivalProducts}
+          />
+        }
+      >
+        <NewArrivalProducts
+          localization={{
+            newArrivalProducts: lDic.products.newArrivalProducts,
+            shopNow: lDic.products.shopNow,
+            addToWishlist: lDic.products.addToWishlist,
+          }}
+        />
+      </Suspense>
       <PropositionBlock />
     </>
   );
