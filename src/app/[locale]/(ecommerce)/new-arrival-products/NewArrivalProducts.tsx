@@ -20,7 +20,6 @@ const fetchNewArrivalProducts = async (): Promise<ProductAPI.Product[]> => {
       .request("getNewArrivals")
       .query(payload)
       .execute();
-    console.log(response);
 
     return response.data?.new_arrival_products || [];
   } catch (error) {
