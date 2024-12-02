@@ -10,6 +10,7 @@ import BrandedProduct from "./brandedproduct/page";
 import PopularProducts from "./popular-products/PopularProducts";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import PropositionBlock from "./proposition-block/page";
+import TrendingProducts from "./trending-products/TrendingProducts";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -96,6 +97,23 @@ const HomePage = async () => {
         <PopularProducts
           localization={{
             popularProducts: lDic.products.popularProducts,
+            shopNow: lDic.products.shopNow,
+            addToWishlist: lDic.products.addToWishlist,
+          }}
+        />
+      </Suspense>
+      {/* Trending Products Section */}
+      <Suspense
+        fallback={
+          <ProductSliderSkeleton
+            length={6}
+            title={lDic.products.trendingProducts}
+          />
+        }
+      >
+        <TrendingProducts
+          localization={{
+            trendingProducts: lDic.products.trendingProducts,
             shopNow: lDic.products.shopNow,
             addToWishlist: lDic.products.addToWishlist,
           }}
