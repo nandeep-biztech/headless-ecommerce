@@ -7,6 +7,9 @@
         "productList": "Product List",
         "categoryList": "Category List",
         "quickView": "Quick View",
-        "featuredProducts": "Featured Products"
+        "featuredProducts": "Featured Products",
+        "popularProducts": "Popular Products",
+        "shopNow": "Shop Now",
+        "addToWishlist": "Add to Wishlist"
     }
 }

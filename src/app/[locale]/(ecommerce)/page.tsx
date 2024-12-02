@@ -5,9 +5,10 @@ import BannerSlider from "./banner/page";
 import FeaturedCategories from "./categories/FeaturedCategories";
 import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
-import ProductSlider from "./popular-products/page";
 import PromotionalBlocks from "./promotional-blocks/page";
 import BrandedProduct from "./brandedproduct/page";
+import PopularProducts from "./popular-products/PopularProducts";
+import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import PropositionBlock from "./proposition-block/page";
 
 const HomePage = async () => {
@@ -83,7 +84,23 @@ const HomePage = async () => {
         />
       </Suspense>
       <PromotionalBlocks />
-      <ProductSlider title="Popular Products" />
+      {/* Popular Products Section */}
+      <Suspense
+        fallback={
+          <ProductSliderSkeleton
+            length={6}
+            title={lDic.products.popularProducts}
+          />
+        }
+      >
+        <PopularProducts
+          localization={{
+            popularProducts: lDic.products.popularProducts,
+            shopNow: lDic.products.shopNow,
+            addToWishlist: lDic.products.addToWishlist,
+          }}
+        />
+      </Suspense>
       <BrandedProduct />
       <PropositionBlock />
     </>
