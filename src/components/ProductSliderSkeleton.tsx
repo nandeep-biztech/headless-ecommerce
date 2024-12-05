@@ -23,7 +23,7 @@ const SkeletonSlide = ({
   showRating,
   showPrice,
 }: SkeletonSlideProps) => (
-  <div className="flex flex-col items-center">
+  <div>
     {/* Placeholder Image */}
     <div className="flex justify-center">
       <div className="bg-gray-300 animate-pulse rounded-lg w-full h-64"></div>
