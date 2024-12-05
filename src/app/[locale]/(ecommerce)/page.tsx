@@ -5,10 +5,14 @@ import BannerSlider from "./banner/page";
 import FeaturedCategories from "./categories/FeaturedCategories";
 import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
-import ProductSlider from "./popular-products/page";
 import PromotionalBlocks from "./promotional-blocks/page";
 import BrandedProduct from "./brandedproduct/page";
 import BrandedProducts from "./products/BrandedProducts";
+import PopularProducts from "./popular-products/PopularProducts";
+import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
+import PropositionBlock from "./proposition-block/page";
+import NewArrivalProducts from "./new-arrival-products/NewArrivalProducts";
+import TrendingProducts from "./trending-products/TrendingProducts";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -83,7 +87,40 @@ const HomePage = async () => {
         />
       </Suspense>
       <PromotionalBlocks />
-      <ProductSlider title="Popular Products" />
+      {/* Popular Products Section */}
+      <Suspense
+        fallback={
+          <ProductSliderSkeleton
+            length={6}
+            title={lDic.products.popularProducts}
+          />
+        }
+      >
+        <PopularProducts
+          localization={{
+            popularProducts: lDic.products.popularProducts,
+            shopNow: lDic.products.shopNow,
+            addToWishlist: lDic.products.addToWishlist,
+          }}
+        />
+      </Suspense>
+      {/* Trending Products Section */}
+      <Suspense
+        fallback={
+          <ProductSliderSkeleton
+            length={6}
+            title={lDic.products.trendingProducts}
+          />
+        }
+      >
+        <TrendingProducts
+          localization={{
+            trendingProducts: lDic.products.trendingProducts,
+            shopNow: lDic.products.shopNow,
+            addToWishlist: lDic.products.addToWishlist,
+          }}
+        />
+      </Suspense>
       <BrandedProduct />
       <Suspense
         fallback={<FeaturedCategorySkeleton length={5} {...categoryProps} />}
@@ -94,6 +131,24 @@ const HomePage = async () => {
           }}
         />
       </Suspense>
+      {/* New Arrival Products Section */}
+      <Suspense
+        fallback={
+          <ProductSliderSkeleton
+            length={6}
+            title={lDic.products.newArrivalProducts}
+          />
+        }
+      >
+        <NewArrivalProducts
+          localization={{
+            newArrivalProducts: lDic.products.newArrivalProducts,
+            shopNow: lDic.products.shopNow,
+            addToWishlist: lDic.products.addToWishlist,
+          }}
+        />
+      </Suspense>
+      <PropositionBlock />
     </>
   );
 };
