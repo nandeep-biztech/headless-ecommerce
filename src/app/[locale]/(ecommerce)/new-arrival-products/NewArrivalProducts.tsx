@@ -1,6 +1,5 @@
-import { ProductAPI } from "headless-api-wrapper-types";
-import client from "@/lib/apiClient";
 import ProductSlider from "@/components/ProductSlider";
+import { fetchNewArrivalProducts } from "@/actions/products";
 
 interface Props {
   localization: {
@@ -9,24 +8,6 @@ interface Props {
     addToWishlist: string;
   };
 }
-
-const fetchNewArrivalProducts = async (): Promise<ProductAPI.Product[]> => {
-  try {
-    const payload: ProductAPI.NewArrivalsProductBody = {
-      store_id: "1",
-      product_type: "new-arrivals",
-    };
-    const response: ProductAPI.NewArrivalsProductResponse = await client
-      .request("getNewArrivals")
-      .query(payload)
-      .execute();
-
-    return response.data?.new_arrival_products || [];
-  } catch (error) {
-    console.error("Failed to fetch new arrival products:", error);
-    return [];
-  }
-};
 
 const NewArrivalProducts = async ({ localization }: Props) => {
   const newArrivalProductList = await fetchNewArrivalProducts();
