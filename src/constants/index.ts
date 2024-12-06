@@ -1,1 +1,2 @@
-export * from './imagePaths';
+export * from "./imagePaths";
+export * from "./product";
