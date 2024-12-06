@@ -1,0 +1,57 @@
+"use client";
+import swiperConfig from "@/config/swiperConfig";
+import { ProductAPI } from "headless-api-wrapper-types";
+import { ProductCard, SwiperContentSlider } from "headless-ui-components";
+import { Autoplay } from "swiper/modules";
+import Image from "next/image";
+import Link from "next/link";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
+
+type ProductSliderProps = {
+  products: ProductAPI.Product[];
+  localization: {
+    shopNow: string;
+    addToWishlist: string;
+  };
+};
+
+const ProductSlider = ({ products, localization }: ProductSliderProps) => {
+  const slides = products.map((product) => ({
+    id: product.id,
+    Component: ProductCard,
+    props: {
+      ImageComponent: Image,
+      LinkComponent: Link,
+      product: product,
+      localization: localization,
+      productDetailURL: "/en",
+      imageSliderConfig: {
+        loop: true,
+        modules: [Autoplay],
+        speed: 2800,
+        autoplay: {
+          delay: 3000,
+          disableOnInteraction: false,
+        },
+      },
+      defaultImagePath: DEFAULT_IMAGE_PATH,
+      ratingConfig: {
+        emptySymbol: "fa-solid fa-star text-[#CCCCCC]",
+        fullSymbol: "fa-solid fa-star text-[#F5BF0F]",
+        initialRating: product.rating,
+        readonly: true,
+        fractions: 0.1,
+      },
+    },
+  }));
+
+  return (
+    <SwiperContentSlider
+      slides={slides}
+      config={swiperConfig}
+      className="mySwiper static"
+    />
+  );
+};
+
+export default ProductSlider;

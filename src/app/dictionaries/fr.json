@@ -7,6 +7,11 @@
         "productList": "Liste de produits",
         "categoryList": "Liste des catégories",
         "quickView": "Snelle weergave",
-        "featuredProducts": "Uitgelichte producten"
+        "featuredProducts": "Uitgelichte producten",
+        "popularProducts": "Produits Populaires",
+        "newArrivalProducts": "Nouveautés",
+        "trendingProducts": "Produits tendance",
+        "shopNow": "Acheter Maintenant",
+        "addToWishlist": "Ajouter à la Liste de Souhaits"
     }
 }

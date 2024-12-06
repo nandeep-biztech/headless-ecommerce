@@ -7,6 +7,11 @@
         "productList": "Product List",
         "categoryList": "Category List",
         "quickView": "Quick View",
-        "featuredProducts": "Featured Products"
+        "featuredProducts": "Featured Products",
+        "popularProducts": "Popular Products",
+        "newArrivalProducts": "New Arrivals",
+        "trendingProducts": "Trending Products",
+        "shopNow": "Shop Now",
+        "addToWishlist": "Add to Wishlist"
     }
 }
