@@ -32,6 +32,7 @@ const fetchHeaderData = async () => {
 		const headerResponse: HeaderInfoResponse = await client
 			.request("getHeaderInfo")
 			.execute();
+		console.log(headerResponse, "GAUTAM");
 		return headerResponse;
 	} catch (error) {
 		console.error("Error fetching header data:", error);
@@ -44,7 +45,7 @@ export default async function RootLayout({
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	const headerData = fetchHeaderData();
+	const headerData = await fetchHeaderData();
 	if (headerData === null) {
 		// Handle the case where headerData is null
 		// For example, you could return a default value or throw an error

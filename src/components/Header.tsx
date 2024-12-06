@@ -59,6 +59,7 @@ const Header = ({ headerData }: Props) => {
 	const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
 	const [isMegaMenuSubCategory, setMegaMenuSubCategory] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
+
 	const handleScroll = () => {
 		if (window.innerWidth > 1280) {
 			setScrolled(window.scrollY > 180);
@@ -71,6 +72,7 @@ const Header = ({ headerData }: Props) => {
 		window.addEventListener("scroll", handleScroll);
 		return () => window.removeEventListener("scroll", handleScroll);
 	}, []);
+
 	const toggleDropdown = () => {
 		setIsOpen(!isOpen);
 	};
