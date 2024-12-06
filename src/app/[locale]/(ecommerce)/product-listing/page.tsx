@@ -1,6 +1,5 @@
 "use client";
 
-import React, { useState } from "react";
 import * as Slider from "@radix-ui/react-slider";
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
@@ -9,8 +8,9 @@ import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon, CheckIcon } from "@radix-ui/react-icons";
 import * as Checkbox from "@radix-ui/react-checkbox";
 import ProductListingBreadcrumb from "@/components/ProductListing/ProductListingBreadcrumb";
+import { useState } from "react";
 
-const listing = () => {
+const Listing = () => {
   const [priceRange, setPriceRange] = useState([0, 45]);
   const [isFilterOpen, setIsFilterOpen] = useState(false);
 
@@ -27,10 +27,7 @@ const listing = () => {
   };
 
   const [isGridView, setIsGridView] = useState(true);
-  const breadcrumbItems = [
-    { label: "Home", href: "/" },
-    { label: "Products", href: "/products" },
-  ];
+
   return (
     <div>
       <ProductListingBreadcrumb />
@@ -967,4 +964,4 @@ const listing = () => {
   );
 };
 
-export default listing;
+export default Listing;
