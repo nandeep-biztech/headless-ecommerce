@@ -1,5 +1,5 @@
 import client from "@/lib/apiClient";
-
+import NextImage from "next/image";
 interface Product {
 	id: number;
 	sku: string;
@@ -44,7 +44,7 @@ const CheckingAPIData = async () => {
 							{product.media_gallery_entries
 								.filter((media) => media.media_type === "image") // Filter by media type
 								.map((media) => (
-									<img
+									<NextImage
 										key={media.id}
 										src={`https://coreproduct.brushyourideas.com/media/catalog/product${media.file}`} // Generate image URL
 										alt={product.name}

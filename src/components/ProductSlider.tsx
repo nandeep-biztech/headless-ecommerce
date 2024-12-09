@@ -35,6 +35,13 @@ const ProductSlider = ({ products, localization }: ProductSliderProps) => {
         },
       },
       defaultImagePath: DEFAULT_IMAGE_PATH,
+      ratingConfig: {
+        emptySymbol: "fa-solid fa-star text-[#CCCCCC]",
+        fullSymbol: "fa-solid fa-star text-[#F5BF0F]",
+        initialRating: product.rating,
+        readonly: true,
+        fractions: 0.1,
+      },
     },
   }));
 

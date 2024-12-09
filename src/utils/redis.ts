@@ -1,8 +1,8 @@
 import { createClient } from "redis";
 import { generateToken } from "./generateToken";
 
-const REDIS_TOKEN_KEY = "";
-const REDIS_TOKEN_EXPIRY_KEY = "";
+const REDIS_TOKEN_KEY = "magento_access_token";
+const REDIS_TOKEN_EXPIRY_KEY = "magento_token_expiry";
 const redisClient = createClient({ url: "redis://localhost:6379" });
 redisClient.connect();
 
