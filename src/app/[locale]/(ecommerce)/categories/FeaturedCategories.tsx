@@ -15,11 +15,11 @@ const fetchCategories = async () => {
     .execute();
 
   return (
-    response.data?.explore_categories?.map((category) => ({
+    response.data?.exploreCategories?.map((category) => ({
       ...category,
-      custom_attributes: {
-        ...category.custom_attributes,
-        image: category.custom_attributes?.image || DEFAULT_IMAGE_PATH,
+      customAttributes: {
+        ...category.customAttributes,
+        image: category.customAttributes?.image || DEFAULT_IMAGE_PATH,
       },
     })) || []
   );

@@ -5,23 +5,15 @@ import {
 } from "headless-ui-components";
 import React from "react";
 import { brandedBannerSwiperConfig } from "@/config/swiperConfig";
-
-interface BannerDetails {
-  title: string;
-  description: string;
-  image_url: string;
-  button_text: string;
-  button_url: string;
-  sort_order: string;
-}
+import { WidgetAPI } from "headless-api-wrapper-types";
 
 interface Props {
-  bannerDetails: BannerDetails[];
+  bannerDetails: WidgetAPI.Banner[];
 }
 
 const BrandedBannerSlider = ({ bannerDetails }: Props) => {
   const slides = bannerDetails.map((banner) => ({
-    id: parseInt(banner.sort_order, 10),
+    id: banner.id,
     Component: DynamicHTMLRenderer,
     props: { htmlContent: banner.description, components: {} },
   }));

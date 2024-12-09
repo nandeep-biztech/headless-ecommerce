@@ -3,26 +3,18 @@ import { ProductAPI } from "headless-api-wrapper-types";
 import BrandedProductSlider from "./BrandedProductSlider";
 import BrandedBannerSlider from "./BrandedBannerSlider";
 import { BRANDED_PRODUCT_BG_IMAGE } from "@/constants";
+
 interface Props {
   localization: {
     brandedProducts: string;
   };
 }
 
-interface BannerDetails {
-  title: string;
-  description: string;
-  image_url: string;
-  button_text: string;
-  button_url: string;
-  sort_order: string;
-}
-
 const fetchBrandedProducts = async () => {
   try {
     const payload: ProductAPI.BrandedProductBody = {
-      store_id: "1",
-      product_type: "branded_products",
+      storeId: 1,
+      productType: "branded_products",
     };
 
     const response: ProductAPI.BrandedProductResponse = await client
@@ -43,10 +35,11 @@ const BrandedProducts = async ({
   const brandedProductResponse = await fetchBrandedProducts();
   if (!brandedProductResponse) return null;
 
-  const productList = brandedProductResponse.data?.branded_products ?? [];
-  const backgroundImage = brandedProductResponse.data?.background_image ?? "";
-  const bannerDetails = (brandedProductResponse.data?.banner_details ??
-    []) as BannerDetails[];
+  const productList = brandedProductResponse.data?.brandedProducts ?? [];
+  const backgroundImage = brandedProductResponse.data?.backgroundImage ?? "";
+  const bannerDetails = brandedProductResponse.data?.bannerDetails ?? [];
+
+  if (productList.length === 0 && bannerDetails.length === 0) return null;
 
   return (
     <section
