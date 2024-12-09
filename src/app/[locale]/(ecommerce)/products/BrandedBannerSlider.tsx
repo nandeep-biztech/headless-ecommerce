@@ -1,11 +1,10 @@
 "use client";
+import { brandedBannerSwiperConfig } from "@/config/swiperConfig";
+import { WidgetAPI } from "headless-api-wrapper-types";
 import {
   DynamicHTMLRenderer,
   SwiperContentSlider,
 } from "headless-ui-components";
-import React from "react";
-import { brandedBannerSwiperConfig } from "@/config/swiperConfig";
-import { WidgetAPI } from "headless-api-wrapper-types";
 
 interface Props {
   bannerDetails: WidgetAPI.Banner[];

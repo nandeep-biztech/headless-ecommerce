@@ -6,7 +6,6 @@ import FeaturedCategories from "./categories/FeaturedCategories";
 import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
 import PromotionalBlocks from "./promotional-blocks/page";
-import BrandedProduct from "./brandedproduct/page";
 import BrandedProducts from "./products/BrandedProducts";
 import PopularProducts from "./popular-products/PopularProducts";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
@@ -121,7 +120,6 @@ const HomePage = async () => {
           }}
         />
       </Suspense>
-      <BrandedProduct />
       <Suspense
         fallback={<FeaturedCategorySkeleton length={5} {...categoryProps} />}
       >

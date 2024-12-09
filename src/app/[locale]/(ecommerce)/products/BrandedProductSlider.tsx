@@ -1,10 +1,10 @@
 "use client";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { ProductCard, SwiperContentSlider } from "headless-ui-components";
-import { Autoplay } from "swiper/modules";
 import Image from "next/image";
 import Link from "next/link";
-import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { Autoplay } from "swiper/modules";
 
 import { brandedProductSwiperConfig } from "@/config/swiperConfig";
 

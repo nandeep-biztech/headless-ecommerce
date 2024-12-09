@@ -1,33 +1,13 @@
-import client from "@/lib/apiClient";
-import { ProductAPI } from "headless-api-wrapper-types";
-import BrandedProductSlider from "./BrandedProductSlider";
-import BrandedBannerSlider from "./BrandedBannerSlider";
+import { fetchBrandedProducts } from "@/actions/products";
 import { BRANDED_PRODUCT_BG_IMAGE } from "@/constants";
+import BrandedBannerSlider from "./BrandedBannerSlider";
+import BrandedProductSlider from "./BrandedProductSlider";
 
 interface Props {
   localization: {
     brandedProducts: string;
   };
 }
-
-const fetchBrandedProducts = async () => {
-  try {
-    const payload: ProductAPI.BrandedProductBody = {
-      storeId: 1,
-      productType: "branded_products",
-    };
-
-    const response: ProductAPI.BrandedProductResponse = await client
-      .request("getBrandedProducts")
-      .query(payload)
-      .execute();
-
-    return response;
-  } catch (error) {
-    console.error("Failed to fetch new branded products:", error);
-    return null;
-  }
-};
 
 const BrandedProducts = async ({
   localization: { brandedProducts },
