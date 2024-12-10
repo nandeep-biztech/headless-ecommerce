@@ -1,6 +1,4 @@
-import { DEFAULT_IMAGE_PATH } from "@/constants";
-import client from "@/lib/apiClient";
-import { ProductAPI } from "headless-api-wrapper-types";
+import { getFeaturedCategories } from "@/actions/categories";
 import FeaturedCategorySlider from "./FeaturedCategorySlider";
 
 interface Props {
@@ -9,24 +7,8 @@ interface Props {
   };
 }
 
-const fetchCategories = async () => {
-  const response: ProductAPI.ExploreCategoryResponse = await (await client())
-    .request("getCategories")
-    .execute();
-
-  return (
-    response.data?.exploreCategories?.map((category) => ({
-      ...category,
-      customAttributes: {
-        ...category.customAttributes,
-        image: category.customAttributes?.image ?? DEFAULT_IMAGE_PATH,
-      },
-    })) || []
-  );
-};
-
 const FeaturedCategories = async ({ localization: { categories } }: Props) => {
-  const categoryList = await fetchCategories();
+  const categoryList = await getFeaturedCategories();
 
   if (categoryList.length === 0) return null;
 

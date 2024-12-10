@@ -12,6 +12,7 @@ import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import PropositionBlock from "./proposition-block/page";
 import NewArrivalProducts from "./new-arrival-products/NewArrivalProducts";
 import TrendingProducts from "./trending-products/TrendingProducts";
+import BrandedSkeleton from "./products/BrandedSkeleton";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -120,9 +121,7 @@ const HomePage = async () => {
           }}
         />
       </Suspense>
-      <Suspense
-        fallback={<FeaturedCategorySkeleton length={5} {...categoryProps} />}
-      >
+      <Suspense fallback={<BrandedSkeleton />}>
         <BrandedProducts
           localization={{
             brandedProducts: lDic.general.brandedProducts,
