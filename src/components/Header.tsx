@@ -21,13 +21,14 @@ interface Props {
 }
 
 const Header = ({ headerData }: Props) => {
-	const headerSlides = headerData?.sell.map((slide) => ({
-		id: slide.rule_id,
-		Component: HeaderBanner,
-		props: {
-			sell: slide,
-		},
-	}));
+	const headerSlides =
+		headerData?.data?.sell.map((slide) => ({
+			id: slide.rule_id,
+			Component: HeaderBanner,
+			props: {
+				sell: slide,
+			},
+		})) ?? [];
 	const swiperConfig: SwiperOptions = {
 		autoplay: { delay: 3000, disableOnInteraction: false },
 		speed: 2800,
@@ -76,6 +77,8 @@ const Header = ({ headerData }: Props) => {
 	const toggleDropdown = () => {
 		setIsOpen(!isOpen);
 	};
+	const languageData = headerData?.data?.language;
+	const currencyData = headerData?.data?.currency;
 
 	return (
 		<header>
@@ -96,13 +99,15 @@ const Header = ({ headerData }: Props) => {
 						<div className="w-full flex flex-wrap justify-between items-center">
 							<Logo
 								LogoImageComponent={Image}
-								src={headerData?.logo?.image}
+								src={headerData?.data?.logo?.image || ""}
 								setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
 							/>
 							<SearchBar />
 							<Help
 								HelpImageComponent={Image}
-								helpDetails={headerData?.contact_info}
+								contactInfo={
+									headerData?.data?.contact_info ?? { number: "", email: "" }
+								}
 							/>
 							<div className="flex items-center">
 								<div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
@@ -141,11 +146,11 @@ const Header = ({ headerData }: Props) => {
 									</div>
 									<LanguageSelection
 										LanguageImageComponent={Image}
-										language={headerData?.language}
+										language={languageData}
 										onLanguageSelect={handleLanguageSelection}
 									/>
 									<CurrencySelection
-										currency={headerData?.currency}
+										currency={currencyData}
 										onCurrencySelect={handleCurrencySelection}
 									/>
 								</div>

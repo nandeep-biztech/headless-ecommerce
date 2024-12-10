@@ -1,4 +1,4 @@
-import client from "@/lib/apiClient";
+import createApiClientInstance from "@/lib/apiClient";
 import NextImage from "next/image";
 interface Product {
 	id: number;
@@ -20,6 +20,7 @@ interface MediaGallery {
 }
 
 const fetchProducts = async () => {
+	const client = await createApiClientInstance();
 	const response = await client
 		.request("getProducts")
 		.query({ "searchCriteria[pageSize]": 2 })
