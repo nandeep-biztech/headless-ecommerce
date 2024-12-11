@@ -3,7 +3,7 @@
 import Image from "next/image";
 import React from "react";
 
-const PromotionalBlocks = () => {
+const StaticPromotionalBlocks = () => {
   return (
     <section className="product-offers-section pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
       <div className="container mx-auto">
@@ -79,4 +79,4 @@ const PromotionalBlocks = () => {
   );
 };
 
-export default PromotionalBlocks;
+export default StaticPromotionalBlocks;

@@ -6,7 +6,7 @@ import { Pagination, Autoplay, EffectFade } from "swiper/modules";
 import Image from "next/image";
 import { BannerSlideData } from "./data";
 
-const BannerSlider: React.FC = () => {
+const BannerSliderPage: React.FC = () => {
   return (
     <section className="banner-slider">
       <div className="banner-container">
@@ -63,4 +63,4 @@ const BannerSlider: React.FC = () => {
   );
 };
 
-export default BannerSlider;
+export default BannerSliderPage;
