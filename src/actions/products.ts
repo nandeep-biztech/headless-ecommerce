@@ -40,7 +40,7 @@ const fetchProducts = async (
       | ProductAPI.PopularProductBody
       | ProductAPI.NewArrivalsProductBody
       | ProductAPI.TrendingProductBody = {
-      store_id: 1,
+      store_id: "1",
       product_type: config.payloadType,
     };
     const response = await client
