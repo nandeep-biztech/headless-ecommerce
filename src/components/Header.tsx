@@ -21,14 +21,15 @@ interface Props {
 }
 
 const Header = ({ headerData }: Props) => {
-	const headerSlides =
-		headerData?.data?.sell.map((slide) => ({
-			id: slide.rule_id,
-			Component: HeaderBanner,
-			props: {
-				sell: slide,
-			},
-		})) ?? [];
+	const headerSlides = headerData?.data?.sell
+		? headerData.data.sell.map((slide) => ({
+				id: slide.ruleId,
+				Component: HeaderBanner,
+				props: {
+					sell: slide,
+				},
+		  }))
+		: [];
 	const swiperConfig: SwiperOptions = {
 		autoplay: { delay: 3000, disableOnInteraction: false },
 		speed: 2800,
@@ -77,9 +78,14 @@ const Header = ({ headerData }: Props) => {
 	const toggleDropdown = () => {
 		setIsOpen(!isOpen);
 	};
-	const languageData = headerData?.data?.language;
-	const currencyData = headerData?.data?.currency;
-
+	const languageData = headerData?.data?.language ?? {
+		available: [],
+		defaultStoreCode: "",
+	};
+	const currencyData = headerData?.data?.currency ?? {
+		available: [],
+		default: "",
+	};
 	return (
 		<header>
 			<SwiperContentSlider
@@ -106,44 +112,11 @@ const Header = ({ headerData }: Props) => {
 							<Help
 								HelpImageComponent={Image}
 								contactInfo={
-									headerData?.data?.contact_info ?? { number: "", email: "" }
+									headerData?.data?.contactInfo ?? { number: "", email: "" }
 								}
 							/>
 							<div className="flex items-center">
 								<div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
-									<div className="relative group">
-										<a
-											href="/home"
-											className="flex items-center text-lightgray group duration-300 ease-in hover:text-primary"
-											title="Quick Links"
-										>
-											<Image
-												src="/images/icons/store.svg"
-												title="Store"
-												alt="Store"
-												width="24"
-												height="24"
-											/>
-											<i className="fa fa-chevron-down ml-2 text-[12px]"></i>
-										</a>
-										<ul className="dropdown-submenu ">
-											<li>
-												<a href="/home" title="Theme 1">
-													Theme 1
-												</a>
-											</li>
-											<li>
-												<a href="/home" title="Theme 1">
-													Theme 2
-												</a>
-											</li>
-											<li>
-												<a href="/home" title="Theme 1">
-													Theme 3
-												</a>
-											</li>
-										</ul>
-									</div>
 									<LanguageSelection
 										LanguageImageComponent={Image}
 										language={languageData}

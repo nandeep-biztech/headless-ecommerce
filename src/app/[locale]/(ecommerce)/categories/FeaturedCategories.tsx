@@ -2,7 +2,6 @@ import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
 import { ApiResponse, ProductAPI } from "headless-api-wrapper-types";
 import FeaturedCategorySlider from "./FeaturedCategorySlider";
-import createApiClientInstance from "@/lib/apiClient";
 
 interface Props {
 	localization: {
@@ -15,7 +14,6 @@ type FetchCategoriesResponse = ApiResponse<{
 }>;
 
 const fetchCategories = async () => {
-	const client = await createApiClientInstance();
 	const response: FetchCategoriesResponse = await client
 		.request("getCategories")
 		.execute();

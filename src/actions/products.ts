@@ -1,7 +1,7 @@
 "use server";
 
 import { ProductAPI } from "headless-api-wrapper-types";
-import createApiClientInstance from "@/lib/apiClient";
+import client from "@/lib/apiClient";
 
 type ProductRequestConfig = {
   endpoint: string;
@@ -40,10 +40,9 @@ const fetchProducts = async (
       | ProductAPI.PopularProductBody
       | ProductAPI.NewArrivalsProductBody
       | ProductAPI.TrendingProductBody = {
-      storeId: 1,
-      productType: config.payloadType,
+      store_id: 1,
+      product_type: config.payloadType,
     };
-    const client = await createApiClientInstance();
     const response = await client
       .request(config.endpoint)
       .query(payload)
