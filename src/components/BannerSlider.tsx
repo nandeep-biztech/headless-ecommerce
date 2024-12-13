@@ -1,5 +1,5 @@
 "use client";
-import { brandedBannerSwiperConfig } from "@/config/swiperConfig";
+import { BannerSwiperKeys, bannerSwiperConfig } from "@/config/swiperConfig";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import {
   DynamicHTMLRenderer,
@@ -8,22 +8,30 @@ import {
 
 interface Props {
   bannerDetails: WidgetAPI.Banner[];
+  type: BannerSwiperKeys;
+  sliderClassName?: string;
 }
 
-const BrandedBannerSlider = ({ bannerDetails }: Props) => {
+const BannerSlider = ({
+  bannerDetails,
+  type,
+  sliderClassName = "rounded-lg static h-full",
+}: Props) => {
   const slides = bannerDetails.map((banner) => ({
     id: banner.id,
     Component: DynamicHTMLRenderer,
     props: { htmlContent: banner.description, components: {} },
   }));
 
+  const config = bannerSwiperConfig[type];
+
   return (
     <SwiperContentSlider
       slides={slides}
-      config={brandedBannerSwiperConfig}
-      className="rounded-lg static h-full"
+      config={config}
+      className={sliderClassName}
     />
   );
 };
 
-export default BrandedBannerSlider;
+export default BannerSlider;

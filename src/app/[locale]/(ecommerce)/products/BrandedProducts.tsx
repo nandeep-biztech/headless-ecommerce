@@ -1,7 +1,7 @@
 import { fetchBrandedProducts } from "@/actions/products";
 import { BRANDED_PRODUCT_BG_IMAGE } from "@/constants";
-import BrandedBannerSlider from "./BrandedBannerSlider";
 import BrandedProductSlider from "./BrandedProductSlider";
+import BannerSlider from "@/components/BannerSlider";
 
 interface Props {
   localization: {
@@ -42,7 +42,7 @@ const BrandedProducts = async ({
               } rounded-lg`}
             >
               <div className="relative h-full">
-                <BrandedBannerSlider bannerDetails={bannerDetails} />
+                <BannerSlider bannerDetails={bannerDetails} type={"brandedBanner"} />
               </div>
             </div>
           )}

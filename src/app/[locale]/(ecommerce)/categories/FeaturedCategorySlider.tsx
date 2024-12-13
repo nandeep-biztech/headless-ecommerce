@@ -3,10 +3,10 @@ import swiperConfig from "@/config/swiperConfig";
 import { CategoryCard, SwiperContentSlider } from "headless-ui-components";
 import Image from "next/image";
 import categoryProps from "./categoryProps";
-import { ProductAPI } from "headless-api-wrapper-types";
+import { CategoryAPI } from "headless-api-wrapper-types";
 
 interface Props {
-  categories: ProductAPI.ExploreCategories[];
+  categories: CategoryAPI.ExploreCategories[];
 }
 
 const FeaturedCategorySlider = ({ categories }: Props) => {

@@ -2,13 +2,13 @@
 
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
-import { ProductAPI } from "headless-api-wrapper-types";
+import { CategoryAPI } from "headless-api-wrapper-types";
 
-export async function getFeaturedCategories(): Promise<ProductAPI.ExploreCategories[]> {
+export async function getFeaturedCategories(): Promise<CategoryAPI.ExploreCategories[]> {
   try {
     const response = await (await client()).request("getCategories").execute();
     return response.data?.exploreCategories?.map(
-      (category: ProductAPI.ExploreCategories) => ({
+      (category: CategoryAPI.ExploreCategories) => ({
         ...category,
         customAttributes: {
           ...category.customAttributes,

@@ -1,7 +1,6 @@
 import React from "react";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import TimeZones from "@/components/TimeZones";
-import CheckingAPIData from "@/components/CheckingAPIData";
 import RenderDangerouslyHTML from "@/components/RenderDangerouslyHTML";
 import { getCookie } from "@/utils/cookies";
 
@@ -53,7 +52,6 @@ const LocalCheckingPage = async ({ params: { locale } }: Props) => {
 				<button>{dict.products.cart}</button>
 			</div>
 			<TimeZones />
-			<CheckingAPIData />
 			<RenderDangerouslyHTML html={htmlToRender} />
 		</>
 	);
