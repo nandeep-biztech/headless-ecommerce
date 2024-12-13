@@ -6,7 +6,7 @@ import client from "@/lib/apiClient";
 type ProductRequestConfig = {
   endpoint: string;
   payloadType: string;
-  responseKey: string;
+  responseKey?: string;
   errorMessage: string;
 };
 
@@ -14,49 +14,63 @@ const PRODUCT_CONFIGS: Record<string, ProductRequestConfig> = {
   popular: {
     endpoint: "getPopularProducts",
     payloadType: "popular_products",
-    responseKey: "popular_products",
+    responseKey: "popularProducts",
     errorMessage: "popular",
   },
   trending: {
     endpoint: "getTrendingProducts",
     payloadType: "trending_products",
-    responseKey: "trending_products",
+    responseKey: "trendingProducts",
     errorMessage: "trending",
   },
   newArrivals: {
     endpoint: "getNewArrivals",
     payloadType: "new-arrivals",
-    responseKey: "new_arrival_products",
+    responseKey: "newArrivalProducts",
     errorMessage: "new arrival",
+  },
+  branded: {
+    endpoint: "getBrandedProducts",
+    payloadType: "branded_products",
+    errorMessage: "branded",
   },
 };
 
-const fetchProducts = async (
+const fetchProducts = async <T>(
   type: keyof typeof PRODUCT_CONFIGS
-): Promise<ProductAPI.Product[]> => {
+): Promise<T> => {
   const config = PRODUCT_CONFIGS[type];
   try {
     const payload:
       | ProductAPI.PopularProductBody
       | ProductAPI.NewArrivalsProductBody
-      | ProductAPI.TrendingProductBody = {
-      store_id: "1",
-      product_type: config.payloadType,
+      | ProductAPI.TrendingProductBody
+      | ProductAPI.BrandedProductBody = {
+      storeId: 1,
+      productType: config.payloadType,
     };
-    const response = await client
+    const response = await (await client())
       .request(config.endpoint)
       .query(payload)
       .execute();
 
-    const data = response.data as Record<string, ProductAPI.Product[]>;
+    if (config.responseKey) {
+      const data = response.data as Record<string, T>;
+      return data[config.responseKey] || ([] as T);
+    }
 
-    return data[config.responseKey] || [];
+    return response as T;
   } catch (error) {
     console.error(`Failed to fetch ${config.errorMessage} products:`, error);
-    return [];
+    return [] as T;
   }
 };
 
-export const fetchPopularProducts = () => fetchProducts("popular");
-export const fetchTrendingProducts = () => fetchProducts("trending");
-export const fetchNewArrivalProducts = () => fetchProducts("newArrivals");
+export const fetchPopularProducts = () =>
+  fetchProducts<ProductAPI.Product[]>("popular");
+export const fetchTrendingProducts = () =>
+  fetchProducts<ProductAPI.Product[]>("trending");
+export const fetchNewArrivalProducts = () =>
+  fetchProducts<ProductAPI.Product[]>("newArrivals");
+export const fetchBrandedProducts = () =>
+  fetchProducts<ProductAPI.BrandedProductResponse>("branded");

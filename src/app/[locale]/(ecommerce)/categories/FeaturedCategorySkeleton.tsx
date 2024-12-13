@@ -11,13 +11,14 @@ const FeaturedCategorySkeleton = ({
   shape = "square",
   showTitle = true,
 }: Props) => {
-  const skeletonItems = [...Array(length)];
+  const skeletonItems = Array.from({ length }, (_, i) => `category-skeleton-${i}`);
+  
   return (
     <section className="categories-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
       <div className="container container-small">
         <div className={className}>
-          {skeletonItems.map((_, index) => (
-            <div key={index} className="relative cursor-pointer aspect-square">
+          {skeletonItems.map((id) => (
+            <div key={id} className="relative cursor-pointer aspect-square">
               {/* Circle Skeleton */}
               <div className="flex justify-center h-full">
                 <div
