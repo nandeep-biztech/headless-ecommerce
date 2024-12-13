@@ -1,6 +1,7 @@
 "use client";
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import {
 	HeaderBanner,
 	SwiperContentSlider,
@@ -104,13 +105,14 @@ const Header = ({ headerData }: Props) => {
 					<div className="top-header-content flex flex-wrap justify-between py-4 md:py-[22px]">
 						<div className="w-full flex flex-wrap justify-between items-center">
 							<Logo
-								LogoImageComponent={Image}
+								ImageComponent={Image}
+								LinkComponent={Link}
 								src={headerData?.data?.logo?.image || ""}
 								setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
 							/>
 							<SearchBar />
 							<Help
-								HelpImageComponent={Image}
+								ImageComponent={Image}
 								contactInfo={
 									headerData?.data?.contactInfo ?? { number: "", email: "" }
 								}
@@ -118,12 +120,14 @@ const Header = ({ headerData }: Props) => {
 							<div className="flex items-center">
 								<div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
 									<LanguageSelection
-										LanguageImageComponent={Image}
+										ImageComponent={Image}
+										LinkComponent={Link}
 										language={languageData}
 										onLanguageSelect={handleLanguageSelection}
 									/>
 									<CurrencySelection
 										currency={currencyData}
+										LinkComponent={Link}
 										onCurrencySelect={handleCurrencySelection}
 									/>
 								</div>
