@@ -6,12 +6,13 @@ import FeaturedCategories from "./categories/FeaturedCategories";
 import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
 import PromotionalBlocks from "./promotional-blocks/page";
-import BrandedProduct from "./brandedproduct/page";
+import BrandedProducts from "./products/BrandedProducts";
 import PopularProducts from "./popular-products/PopularProducts";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import PropositionBlock from "./proposition-block/page";
 import NewArrivalProducts from "./new-arrival-products/NewArrivalProducts";
 import TrendingProducts from "./trending-products/TrendingProducts";
+import BrandedSkeleton from "./products/BrandedSkeleton";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -120,7 +121,13 @@ const HomePage = async () => {
           }}
         />
       </Suspense>
-      <BrandedProduct />
+      <Suspense fallback={<BrandedSkeleton />}>
+        <BrandedProducts
+          localization={{
+            brandedProducts: lDic.general.brandedProducts,
+          }}
+        />
+      </Suspense>
       {/* New Arrival Products Section */}
       <Suspense
         fallback={

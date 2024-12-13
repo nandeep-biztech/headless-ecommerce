@@ -6,7 +6,7 @@ import categoryProps from "./categoryProps";
 import { ProductAPI } from "headless-api-wrapper-types";
 
 interface Props {
-  categories: ProductAPI.ExploreCategoryResponse[];
+  categories: ProductAPI.ExploreCategories[];
 }
 
 const FeaturedCategorySlider = ({ categories }: Props) => {
