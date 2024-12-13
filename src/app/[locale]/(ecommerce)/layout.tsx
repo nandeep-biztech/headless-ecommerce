@@ -31,9 +31,9 @@ const fetchHeaderData = async () => {
 		const client = await createApiClientInstance();
 		const headerResponse: HeaderInfoResponse = await client
 			.request("getHeaderInfo")
-			.body({ storeId: 1, customer_token: "" })
+			.body({ storeId: 1, customerToken: "" })
 			.execute();
-		return headerResponse.data;
+		return headerResponse;
 	} catch (error) {
 		console.error("Error fetching header data:", error);
 		return null;
@@ -46,17 +46,12 @@ export default async function RootLayout({
 	children: React.ReactNode;
 }>) {
 	const headerData = await fetchHeaderData();
-	if (headerData === null) {
-		// Handle the case where headerData is null
-		// For example, you could return a default value or throw an error
-		throw new Error("Failed to fetch header data");
-	}
 	return (
 		<html lang="en">
 			<body
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
-				<Header headerData={headerData} />
+				<Header headerData={headerData ?? {}} />
 				{children}
 				<Footer />
 			</body>
