@@ -1,10 +1,10 @@
 import { cookies } from "next/headers";
 
-type DictionaryValue = string | number | boolean | null | {
-	[key: string]: DictionaryValue;
-};
-
-type Dictionary = Record<string, DictionaryValue>;
+type Dictionary = {
+	[K: string]: {
+	  [K: string]: string;
+	};
+  };
 
 type Dictionaries = {
 	[key: string]: () => Promise<Dictionary>;
