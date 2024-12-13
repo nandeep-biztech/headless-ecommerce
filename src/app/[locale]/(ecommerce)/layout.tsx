@@ -45,13 +45,13 @@ export default async function RootLayout({
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
-	const headerData = await fetchHeaderData();
+	const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
 	return (
 		<html lang="en">
 			<body
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
-				<Header headerData={headerData ?? {}} />
+				<Header headerData={headerData} />
 				{children}
 				<Footer />
 			</body>
