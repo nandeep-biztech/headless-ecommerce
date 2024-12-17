@@ -1,6 +1,6 @@
 import { WidgetAPI } from "headless-api-wrapper-types";
 interface FooterStoreDetailsProps {
-  storeDetail: WidgetAPI.StoreDetails;
+  storeDetail: WidgetAPI.StoreDetail;
 }
 
 const FooterStoreDetails = ({ storeDetail }: FooterStoreDetailsProps) => {
