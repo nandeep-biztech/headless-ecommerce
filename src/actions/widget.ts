@@ -38,3 +38,25 @@ export async function fetchStaticBlock<T extends StaticBlockType>(
 ): Promise<EndpointReturnType[T]> {
   return fetchBlock<EndpointReturnType[T]>(ENDPOINTS[blockType]);
 }
+
+export async function validEmail(email: string): Promise<boolean> {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+export async function subscribeToNewsletter(email: string) {
+  try {
+    if (await validEmail(email)) {
+      const response = await (await client())
+        .request("subscribeNewsletter")
+        .body({ email })
+        .execute();
+      return response;
+    } else {
+      throw new Error("Invalid email address provided.");
+    }
+  } catch (error) {
+    console.error("Server-side subscription error:", error);
+    throw error;
+  }
+}

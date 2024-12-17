@@ -182,21 +182,21 @@ const StaticFooter = () => {
                   title="Facebook"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-blue-600"
                 >
-                  <i className="fa-brands fa-facebook-f text-white text-[12px]"></i>
+                  <em className="fa-brands fa-facebook-f text-white text-[12px]"><span className="hidden">Facebook</span></em>
                 </a>
                 <a
                   href="/home"
                   title="Twitter"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-sky-500"
                 >
-                  <i className="fa-brands fa-twitter text-white text-[12px]"></i>
+                  <em className="fa-brands fa-twitter text-white text-[12px]"><span className="hidden">Twitter</span></em>
                 </a>
                 <a
                   href="/home"
                   title="Linkedin"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-sky-600"
                 >
-                  <i className="fa-brands fa-linkedin-in text-white text-sm"></i>
+                  <em className="fa-brands fa-linkedin-in text-white text-sm"><span className="hidden">Linkedin</span></em>
                 </a>
               </div>
             </div>

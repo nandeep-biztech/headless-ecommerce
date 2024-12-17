@@ -1,7 +1,4 @@
 import { WidgetAPI } from "headless-api-wrapper-types";
-import Image from "next/image";
-import React from "react";
-
 interface FooterStoreDetailsProps {
   storeDetail: WidgetAPI.StoreDetails;
 }
@@ -10,24 +7,24 @@ const FooterStoreDetails = ({ storeDetail }: FooterStoreDetailsProps) => {
   return (
     <div className="w-full md:w-1/2 4xl:w-[320px]">
       <div className="mb-8 md:mb-0">
-        <div className="logo">
-          <a title="Ecommerce BYI" href="/home">
+        {/* <div className="logo">
+          <Link href="/" passHref>
             <Image
               src={storeDetail.logo.image}
               width="172"
               height="47"
               alt={storeDetail.logo.imageAlt ?? ""}
-              title="BYI Ecommerce"
+              title={storeDetail.logo.imageAlt ?? ""}
             />
-          </a>
-        </div>
+          </Link>
+        </div> */}
         <div className="4xl:max-w-64 flex flex-col">
           <address className="text-white not-italic mt-8">
             {[
               storeDetail.streetLine1,
               storeDetail.city,
               storeDetail.postcode,
-              storeDetail.countryId
+              storeDetail.countryId,
             ]
               .filter(Boolean)
               .join(", ")}
