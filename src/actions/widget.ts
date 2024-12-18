@@ -24,7 +24,6 @@ export async function fetchBlock<T>(endpoint: string) {
   try {
     const response = await (await client())
       .request(endpoint)
-      .body({ storeId: 1 })
       .execute();
     return response.data;
   } catch (error) {

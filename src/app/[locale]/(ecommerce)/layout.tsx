@@ -31,7 +31,7 @@ const fetchHeaderData = async () => {
 		const client = await createApiClientInstance();
 		const headerResponse: HeaderInfoResponse = await client
 			.request("getHeaderInfo")
-			.body({ storeId: 1, customerToken: "" })
+			.body({customerToken: "" })
 			.execute();
 		return headerResponse;
 	} catch (error) {

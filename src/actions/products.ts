@@ -41,17 +41,18 @@ const fetchProducts = async <T>(
 ): Promise<T> => {
   const config = PRODUCT_CONFIGS[type];
   try {
-    const payload:
+    const payload: Omit<
       | ProductAPI.PopularProductBody
       | ProductAPI.NewArrivalsProductBody
       | ProductAPI.TrendingProductBody
-      | ProductAPI.BrandedProductBody = {
-      storeId: 1,
+      | ProductAPI.BrandedProductBody,
+      "storeId"
+    > = {
       productType: config.payloadType,
     };
     const response = await (await client())
       .request(config.endpoint)
-      .query(payload)
+      .body(payload)
       .execute();
 
     if (config.responseKey) {

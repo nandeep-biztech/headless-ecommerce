@@ -1,7 +1,10 @@
 import { ensureValidToken } from "@/utils/redis";
-import { createApiClient, createApiClientWithoutAuth } from "headless-api-wrapper";
+import {
+  createApiClient,
+  createApiClientWithoutAuth,
+} from "headless-api-wrapper";
 
-const API_URL = process.env.API_URL ?? '';
+const API_URL = process.env.API_URL ?? "";
 async function createApiClientInstance() {
   const API_TOKEN = await ensureValidToken();
 
@@ -12,9 +15,10 @@ async function createApiClientInstance() {
   }
 
   const client = createApiClient(API_TOKEN, API_URL);
+  client.setGlobalData({ storeId: 11 });
 
   return client;
-};
+}
 
 export default createApiClientInstance;
 
