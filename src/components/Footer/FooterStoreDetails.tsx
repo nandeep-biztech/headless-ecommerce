@@ -1,4 +1,5 @@
 import { WidgetAPI } from "headless-api-wrapper-types";
+import Link from "next/link";
 interface FooterStoreDetailsProps {
   storeDetail: WidgetAPI.StoreDetail;
 }
@@ -30,21 +31,21 @@ const FooterStoreDetails = ({ storeDetail }: FooterStoreDetailsProps) => {
               .join(", ")}
           </address>
           <h6>
-            <a
+            <Link
               href={`tel:${storeDetail.contactInfo?.number}`}
               title={storeDetail.contactInfo?.number ?? ""}
               className="text-[28px] leading-9 my-2 font-bold text-primary block w-fit"
             >
               {storeDetail.contactInfo?.number}
-            </a>
+            </Link>
           </h6>
-          <a
+          <Link
             href={`mailto:${storeDetail.contactInfo?.email}`}
             title={storeDetail.contactInfo?.email ?? ""}
             className="text-white block w-fit"
           >
             {storeDetail.contactInfo?.email}
-          </a>
+          </Link>
         </div>
       </div>
     </div>
