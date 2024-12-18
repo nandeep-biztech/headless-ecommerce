@@ -4,7 +4,7 @@ import "@/app/assets/styles/font.css";
 import "@fortawesome/fontawesome-free/css/all.min.css";
 import "swiper/css/bundle";
 import Header from "@/components/Header";
-import Footer from "@/components/Footer";
+import Footer from "@/components/Footer/Footer";
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { WidgetAPI } from "headless-api-wrapper-types";

@@ -7,7 +7,7 @@ interface Props {
 
 const StaticBlock = async ({ blockType }: Props) => {
   const blocksResponse = await fetchStaticBlock(blockType);
-  if (!blocksResponse) return null;
+  if (!blocksResponse || !('htmlData' in blocksResponse)) return null;
   const htmlData = blocksResponse.htmlData;
   return htmlData && <RenderHtml htmlContent={htmlData} />;
 };
