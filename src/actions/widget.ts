@@ -1,59 +1,58 @@
 "use server";
 
 import client from "@/lib/apiClient";
-import { WidgetAPI } from "headless-api-wrapper-types";
+import { validEmail } from "@/utils/validation";
+import { NewsletterAPI, WidgetAPI } from "headless-api-wrapper-types";
 
 export type StaticBlockType =
   | "promotionalBlock"
   | "propositionBlock"
-  | "footerBlock";
+  | "footerBlock"
+  | "bannerSlider";
 
 type EndpointReturnType = {
   promotionalBlock: WidgetAPI.HTMLBlock;
   propositionBlock: WidgetAPI.HTMLBlock;
   footerBlock: WidgetAPI.GetFooterInfoResult;
+  bannerSlider: WidgetAPI.GetBannerInfoResult;
 };
 
 const ENDPOINTS: Record<StaticBlockType, string> = {
   promotionalBlock: "getPromotionalBlocks",
   propositionBlock: "getPropositionStaticBlock",
   footerBlock: "getFooter",
+  bannerSlider: "getBannerInfo",
 };
 
-export async function fetchBlock<T>(endpoint: string) {
+export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
   try {
-    const response = await (await client())
-      .request(endpoint)
-      .execute();
+    const response = await (await client()).request(endpoint).execute();
     return response.data;
   } catch (error) {
-    console.error("Failed to fetch block:", error);
-    return {} as T;
+    console.error("Failed to fetch block: " + endpoint, error);
+    return null;
   }
 }
 
 export async function fetchStaticBlock<T extends StaticBlockType>(
   blockType: T
-): Promise<EndpointReturnType[T]> {
+): Promise<EndpointReturnType[T] | null> {
   return fetchBlock<EndpointReturnType[T]>(ENDPOINTS[blockType]);
 }
 
-export async function validEmail(email: string): Promise<boolean> {
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  return emailRegex.test(email);
-}
-
-export async function subscribeToNewsletter(email: string) {
+export async function subscribeToNewsletter(
+  email: string
+): Promise<NewsletterAPI.FooterNewsletterSubscriptionResponse> {
   try {
-    if (await validEmail(email)) {
+    if (validEmail(email)) {
       const response = await (await client())
         .request("subscribeNewsletter")
         .body({ email })
         .execute();
       return response;
-    } else {
-      throw new Error("Invalid email address provided.");
     }
+
+    throw new Error("Invalid email address provided.");
   } catch (error) {
     console.error("Server-side subscription error:", error);
     throw error;
