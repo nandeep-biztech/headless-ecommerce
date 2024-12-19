@@ -1,7 +1,8 @@
 {
     "general": {
         "categories": "Categorieën",
-        "brandedProducts": "Merkproducten"
+        "brandedProducts": "Merkproducten",
+        "subscribe": "Abonneren"
     },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",
@@ -14,5 +15,26 @@
         "trendingProducts": "Produits tendance",
         "shopNow": "Acheter Maintenant",
         "addToWishlist": "Ajouter à la Liste de Souhaits"
+    },
+    "placeholders": {
+        "email": "Voer uw e-mailadres in",
+        "password": "Voer uw wachtwoord in"
+    },
+    "errors": {
+        "email": {
+            "required": "E-mailadres is verplicht.",
+            "invalid": "Ongeldig e-mailadres."
+        },
+        "password": {
+            "required": "Wachtwoord is verplicht.",
+            "minLength": "Het wachtwoord moet minstens 8 tekens lang zijn."
+        }
+    },
+    "messages": {
+        "newsletter": {
+            "success": "U heeft zich succesvol geabonneerd op de nieuwsbrief.",
+            "invalidEmail": "Voer een geldig e-mailadres in.",
+            "error": "De abonnement is mislukt. Probeer het later opnieuw."
+        }
     }
 }
