@@ -23,7 +23,7 @@ export function middleware(request: NextRequest) {
       }
     })();
     const localeCodes = storeCodes.map((store: Store) => store.locale_code);
-    let localeToUse = process.env.DEFAULT_LOCALE;
+    let localeToUse = process.env.DEFAULT_LOCALE ?? 'en';
     let rewriteUrl = true;
     // Check if localeInUrl is in localeCodes
     if (localeCodes.includes(localeInUrl)) {
@@ -31,7 +31,7 @@ export function middleware(request: NextRequest) {
       rewriteUrl = false;
     }
     const storeToUse = storeCodes.find((store: Store) => store.locale_code === localeToUse);
-    res = setCookies(res, 'CURRENT_LOCALE', (localeToUse) as string);
+    res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
     res = setCookies(res, 'STORE_DETAILS', JSON.stringify(storeToUse));
     if (rewriteUrl && localeInUrl == '') {
       const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
