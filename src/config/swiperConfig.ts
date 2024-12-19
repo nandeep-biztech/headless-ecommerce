@@ -1,5 +1,9 @@
-import { Navigation } from "swiper/modules";
+import { Autoplay, EffectFade, Navigation, Pagination } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
+
+export type BannerSwiperKeys = "banner" | "brandedBanner";
+
+type BannerSwiperConfig = Record<BannerSwiperKeys, SwiperOptions>;
 
 const swiperConfig: SwiperOptions = {
   navigation: true,
@@ -14,4 +18,39 @@ const swiperConfig: SwiperOptions = {
   },
 };
 
+const brandedProductSwiperConfig: SwiperOptions = {
+  ...swiperConfig,
+  slidesPerView: 1,
+  breakpoints: {
+    1280: {
+      slidesPerView: 2,
+    },
+  },
+};
+
+const bannerSwiperConfig: BannerSwiperConfig = {
+  banner: {
+    slidesPerView: 1,
+    modules: [Pagination, Autoplay, EffectFade],
+    autoplay: {
+      delay: 3000,
+      disableOnInteraction: false,
+    },
+    speed: 2800,
+    effect: "fade",
+    fadeEffect: { crossFade: true },
+    pagination: { clickable: true },
+    loop: true,
+  },
+  brandedBanner: {
+    modules: [Pagination],
+    spaceBetween: 0,
+    pagination: { clickable: true },
+    slidesPerView: 1,
+    breakpoints: {},
+    loop: true,
+  },
+};
+
+export { brandedProductSwiperConfig, bannerSwiperConfig };
 export default swiperConfig;

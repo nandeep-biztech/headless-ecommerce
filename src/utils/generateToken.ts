@@ -6,6 +6,7 @@ export const generateToken = async () => {
     const response = await clientWithoutToken.request('getAuthToken')
         .body({ username: API_USERNAME, password: API_PASSWORD })
         .execute();
-    
-    return response as string;
+    const token = response?.data?.token;
+
+    return token;
 }

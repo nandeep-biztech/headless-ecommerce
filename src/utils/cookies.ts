@@ -1,6 +1,16 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
 
+interface CookieOptions {
+    path?: string;
+    httpOnly?: boolean;
+    secure?: boolean;
+    sameSite?: 'Strict' | 'Lax' | 'None';
+    domain?: string;
+    maxAge?: number;
+    expires?: Date | string;
+    priority?: 'Low' | 'Medium' | 'High';
+}
 // Helper function to set cookies
 export function setCookies(response: NextResponse, key: string, value: string) {
     response.cookies.set(key, value, {
@@ -8,6 +18,7 @@ export function setCookies(response: NextResponse, key: string, value: string) {
         path: '/',
         secure: true,
     });
+    setClientCookies(response, key, value);
 
     return response;
 }
@@ -17,4 +28,26 @@ export function getCookie(name: string) {
     const cookieStore = cookies();
     const cookie = cookieStore.get(name);
     return cookie?.value;
+}
+
+export function setClientCookies(
+    response: NextResponse,
+    name: string,
+    value: number|string,
+    days: number = 365,
+    options: CookieOptions = {}
+) {
+    const { path = '/', httpOnly = true, ...rest } = options;
+    const expires = new Date(Date.now() + days * 864e5).toUTCString();
+    const restParams = Object.entries(rest).map(([k, v]) => k + '=' + v).join('; ');
+    const cookie = [
+        `${name}=${value}`,
+        `Path=${path}`,
+        `HttpOnly=${httpOnly}`,
+        `Expires=${expires}`,
+        restParams
+    ].filter(Boolean).join('; ');
+    
+	response.headers.set("Set-Cookie", cookie);
+	return response;
 }

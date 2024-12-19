@@ -1,7 +1,7 @@
 import Image from "next/image";
 import React from "react";
 
-const PropositionBlock = () => {
+const StaticPropositionBlocks = () => {
   return (
     <section className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
       <div className="container container-small">
@@ -99,4 +99,4 @@ const PropositionBlock = () => {
   );
 };
 
-export default PropositionBlock;
+export default StaticPropositionBlocks;

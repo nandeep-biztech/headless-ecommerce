@@ -3,14 +3,13 @@
 import Image from "next/image";
 import React from "react";
 
-const PromotionalBlocks = () => {
+const StaticPromotionalBlocks = () => {
   return (
     <section className="product-offers-section pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
       <div className="container mx-auto">
         <div className="flex flex-wrap gap-y-6 md:-mx-4 md:gap-y-0">
           <div className="w-full md:w-1/2 md:px-4">
-            <a
-              href="/home"
+            <div
               title="Promotional Merchandise"
               className="flex justify-center flex-col relative md:h-[450px] rounded-lg overflow-hidden group"
             >
@@ -26,10 +25,10 @@ const PromotionalBlocks = () => {
                     25%
                   </h4>
                   <p className="text-white mb-1">ALMOST EVERYTHING</p>
-                  <button title="Shop Now" className="btn-white">
-                    <span>Shop Now</span>
+                  <a href="/home" title="Shop Now" className="btn-white leading-loose inline-block">
+                    <span className="">Shop Now</span>
                     <i className="fa-solid fa-chevron-right text-[12px] lg:text-sm ms-2 lg:ms-3"></i>
-                  </button>
+                  </a>
                 </div>
               </div>
               <Image
@@ -40,11 +39,10 @@ const PromotionalBlocks = () => {
                 height="450"
                 src="/images/product-offers-section-1.jpg"
               />
-            </a>
+            </div>
           </div>
           <div className="w-full md:w-1/2 md:px-4">
-            <a
-              href="/home"
+            <div
               title="Corporate Branded Stationary"
               className="flex justify-center flex-col relative md:h-[450px] rounded-lg overflow-hidden group"
             >
@@ -57,10 +55,10 @@ const PromotionalBlocks = () => {
                   <h3 className="mb-9 text-2xl xl:text-3xl font-bold md:!leading-[44px]">
                     Corporate Branded Stationary
                   </h3>
-                  <button title="Shop Now" className="btn-white">
-                    <span>Shop Now</span>
+                  <a href="/home" title="Shop Now" className="btn-white leading-loose inline-block">
+                    <span className="">Shop Now</span>
                     <i className="fa-solid fa-chevron-right text-[12px] lg:text-sm ms-2 lg:ms-3"></i>
-                  </button>
+                  </a>
                 </div>
               </div>
               <Image
@@ -71,7 +69,7 @@ const PromotionalBlocks = () => {
                 height="450"
                 src="/images/product-offers-section-2.jpg"
               />
-            </a>
+            </div>
           </div>
         </div>
       </div>
@@ -79,4 +77,4 @@ const PromotionalBlocks = () => {
   );
 };
 
-export default PromotionalBlocks;
+export default StaticPromotionalBlocks;
