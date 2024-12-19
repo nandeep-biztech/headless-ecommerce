@@ -8,6 +8,7 @@ import Footer from "@/components/Footer";
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { WidgetAPI } from "headless-api-wrapper-types";
+import { fetchMegaMenu } from "@/actions/megaMenu";
 
 const geistSans = localFont({
 	src: "../../fonts/GeistVF.woff",
@@ -46,12 +47,13 @@ export default async function RootLayout({
 	children: React.ReactNode;
 }>) {
 	const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
+	const megaMenuData = (await fetchMegaMenu()) ?? { megaMenuHtml: "" };
 	return (
 		<html lang="en">
 			<body
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
-				<Header headerData={headerData} />
+				<Header headerData={headerData} megaMenuData={megaMenuData} />
 				{children}
 				<Footer />
 			</body>
