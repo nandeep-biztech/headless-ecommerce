@@ -395,7 +395,7 @@ const Detail = () => {
               </ul>
               <div>
                 <p className="text-xl 2xl:text-2xl font-semibold mb-6">
-                  You're reviewing:{" "}
+                  You&apos;re reviewing:
                   <span className="font-normal">tshirt-small</span>
                 </p>
                 <p className="md:text-lg font-semibold mb-4">Your Rating</p>
