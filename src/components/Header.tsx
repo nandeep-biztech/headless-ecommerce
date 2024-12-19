@@ -19,9 +19,15 @@ import Cookies from "js-cookie";
 
 interface Props {
 	headerData: WidgetAPI.GetHeaderInfoResponse;
+	currentLocale: string;
 }
+type Store = {
+	locale_code: string;
+	url: string;
+	store_id: number;
+};
 
-const Header = ({ headerData }: Props) => {
+const Header = ({ headerData, currentLocale }: Props) => {
 	const headerSlides = headerData?.data?.sell
 		? headerData.data.sell.map((slide) => ({
 				id: slide.ruleId,
@@ -40,15 +46,29 @@ const Header = ({ headerData }: Props) => {
 	};
 	const router = useRouter();
 	const handleLanguageSelection = (languageCode: string) => {
-		const currentPath = window.location.pathname;
-		const regex = /^\/[a-z]{2}(\/|$)/;
-		const match = regex.exec(currentPath);
-		const newPath = match?.[0]
-			? currentPath.replace(/^\/[a-z]{2}/, `/${languageCode}`)
-			: `/${languageCode}${currentPath}`;
+		const activeScenario = process.env.NEXT_PUBLIC_ACTIVE_SCENARIO;
+		if (activeScenario === "single") {
+			const currentPath = window.location.pathname;
+			const regex = /^\/[a-z]{2}(\/|$)/;
+			const match = regex.exec(currentPath);
+			const newPath = match?.[0]
+				? currentPath.replace(/^\/[a-z]{2}/, `/${languageCode}`)
+				: `/${languageCode}${currentPath}`;
 
-		router.push(newPath);
-		window.location.href = newPath;
+			router.push(newPath);
+			window.location.href = newPath;
+		} else {
+			const allStoreDetails = process.env.NEXT_PUBLIC_STORE_DETAILS;
+			const storeDetails = JSON.parse(allStoreDetails ?? "[]");
+			const storeUrl = storeDetails.find(
+				(store: Store) => store.locale_code === languageCode
+			)?.url;
+			if (storeUrl) {
+				window.location.replace(window.location.protocol + "//" + storeUrl); // Redirect to the found store URL
+			} else {
+				console.error(`No store found for language code: ${languageCode}`);
+			}
+		}
 	};
 
 	const handleCurrencySelection = (currencyCode: string) => {
@@ -123,6 +143,7 @@ const Header = ({ headerData }: Props) => {
 										ImageComponent={Image}
 										LinkComponent={Link}
 										language={languageData}
+										currentLocale={currentLocale}
 										onLanguageSelect={handleLanguageSelection}
 									/>
 									<CurrencySelection

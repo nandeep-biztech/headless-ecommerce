@@ -8,6 +8,7 @@ import Footer from "@/components/Footer/Footer";
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { WidgetAPI } from "headless-api-wrapper-types";
+import { getCookie } from "@/utils/cookies";
 
 const geistSans = localFont({
 	src: "../../fonts/GeistVF.woff",
@@ -45,13 +46,15 @@ export default async function RootLayout({
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const localeToUse =
+		getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
 	const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
 	return (
 		<html lang="en">
 			<body
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
-				<Header headerData={headerData} />
+				<Header headerData={headerData} currentLocale={localeToUse} />
 				{children}
 				<Footer />
 			</body>
