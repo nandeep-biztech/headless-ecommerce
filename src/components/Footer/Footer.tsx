@@ -6,9 +6,7 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 
 const Footer = async () => {
   const lDic = await getLocaleDictionary();
-  const response = await fetchStaticBlock(
-    "footerBlock"
-  );
+  const response = await fetchStaticBlock("footerBlock");
   if (!response) return null;
 
   const components = {
@@ -24,10 +22,11 @@ const Footer = async () => {
           invalidEmail: lDic.errors.email.invalid,
           newsLetterError: lDic.messages.newsletter.error,
           emailPlaceHolder: lDic.placeholders.email,
-          subscribe: lDic.general.subscribe
+          subscribe: lDic.general.subscribe,
         }}
       />
     ),
+    FooterCopyRightText: response.copyrightDetails ?? "",
   };
 
   return (

@@ -1,3 +1,4 @@
+import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 import { ensureValidToken } from "@/utils/redis";
 import {
   createApiClient,
@@ -15,7 +16,11 @@ async function createApiClientInstance() {
   }
 
   const client = createApiClient(API_TOKEN, API_URL);
-  client.setGlobalData({ storeId: 11 });
+
+  const storeDetails = fetchStoreDetailsFromCookies();
+  if (storeDetails) {
+    client.setGlobalData({ storeId: storeDetails.storeId });
+  }
 
   return client;
 }

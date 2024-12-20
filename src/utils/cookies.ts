@@ -11,6 +11,12 @@ interface CookieOptions {
     expires?: Date | string;
     priority?: 'Low' | 'Medium' | 'High';
 }
+
+type StoreDetails = {
+  localeCode: string;
+  storeId: number;
+};
+
 // Helper function to set cookies
 export function setCookies(response: NextResponse, key: string, value: string) {
     response.cookies.set(key, value, {
@@ -50,4 +56,23 @@ export function setClientCookies(
     
 	response.headers.set("Set-Cookie", cookie);
 	return response;
+}
+
+export function fetchStoreDetailsFromCookies(): StoreDetails | null {
+  try {
+    const storeDetailsCookie = getCookie("STORE_DETAILS");
+    if (!storeDetailsCookie) return null;
+    const parsed = JSON.parse(storeDetailsCookie);
+    if (
+      typeof parsed === "object" &&
+      parsed !== null &&
+      typeof parsed.storeId === "number"
+    ) {
+      return parsed as StoreDetails;
+    }
+  } catch (error) {
+    console.error("Error parsing STORE_DETAILS cookie:", error);
+  }
+
+  return null;
 }
