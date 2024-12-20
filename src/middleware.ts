@@ -2,9 +2,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { setCookies } from "./utils/cookies";
 
 type Store = {
-  locale_code: string;
+  localeCode: string;
   url: string;
-  store_id: number;
+  storeId: number;
 };
 
 export function middleware(request: NextRequest) {
@@ -22,7 +22,7 @@ export function middleware(request: NextRequest) {
           return [];
       }
     })();
-    const localeCodes = storeCodes.map((store: Store) => store.locale_code);
+    const localeCodes = storeCodes.map((store: Store) => store.localeCode);
     let localeToUse = process.env.DEFAULT_LOCALE ?? 'en';
     let rewriteUrl = true;
     // Check if localeInUrl is in localeCodes
@@ -30,7 +30,7 @@ export function middleware(request: NextRequest) {
       localeToUse = localeInUrl;
       rewriteUrl = false;
     }
-    const storeToUse = storeCodes.find((store: Store) => store.locale_code === localeToUse);
+    const storeToUse = storeCodes.find((store: Store) => store.localeCode === localeToUse);
     res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
     res = setCookies(res, 'STORE_DETAILS', JSON.stringify(storeToUse));
     if (rewriteUrl && localeInUrl == '') {
@@ -52,7 +52,7 @@ export function middleware(request: NextRequest) {
     })();
     const storeURLs = storeDetails.map((store: Store) => store.url);
     let localeToUse = process.env.DEFAULT_LOCALE;
-    let storeToUse = storeDetails.find((store: Store) => store.locale_code === localeToUse);
+    let storeToUse = storeDetails.find((store: Store) => store.localeCode === localeToUse);
     if (storeURLs.includes(hostName)) {
       storeToUse = storeDetails.find((store: Store) => store.url === hostName);
       localeToUse = storeToUse.locale_code;
