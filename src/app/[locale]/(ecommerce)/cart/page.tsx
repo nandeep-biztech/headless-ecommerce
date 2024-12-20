@@ -12,25 +12,29 @@ const Cart = () => {
     <div>
       <section className="">
         <div className="container container-small">
-          <h2 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
+          <h1 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
             Shopping Cart
-          </h2>
+          </h1>
           <div className="flex flex-wrap">
             <div className="flex-1">
               <table className="table-auto w-full">
                 <thead className="max-[1023px]:hidden">
                   <tr>
                     <th className="w-3/5 border-b-[3px] py-2 leading-7">
-                      <p className="uppercase font-bold text-left">item</p>
+                      <h2 className="uppercase font-bold text-left">item</h2>
                     </th>
                     <th className="border-b-[3px] py-2 leading-7">
-                      <p className="uppercase font-bold text-left">Price</p>
+                      <h2 className="uppercase font-bold text-left">Price</h2>
                     </th>
                     <th className="border-b-[3px] py-2 leading-7">
-                      <p className="uppercase font-bold text-left">quantity</p>
+                      <h2 className="uppercase font-bold text-left">
+                        quantity
+                      </h2>
                     </th>
                     <th className="border-b-[3px] py-2 leading-7">
-                      <p className="uppercase font-bold text-left">subtotal</p>
+                      <h2 className="uppercase font-bold text-left">
+                        subtotal
+                      </h2>
                     </th>
                   </tr>
                 </thead>
@@ -308,9 +312,9 @@ const Cart = () => {
             </div>
             <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
               <div className="bg-lightbg p-5 rounded-lg">
-                <h3 className="text-xl 2xl:text-3xl border-b mb-5 pb-5 font-medium">
+                <h2 className="text-xl 2xl:text-3xl border-b mb-5 pb-5 font-medium">
                   Summary
-                </h3>
+                </h2>
                 <Accordion.Root
                   className="w-full"
                   type="single"
@@ -326,7 +330,7 @@ const Cart = () => {
                         title="Estimate Shipping and Tax"
                         className="group flex justify-between w-full text-left text-lg lg:text-xl font-medium focus:outline-none"
                       >
-                        <span>Estimate Shipping and Tax</span>
+                        <h3>Estimate Shipping and Tax</h3>
                         <ChevronDownIcon
                           className="min-w-5 w-5 h-5 transition-transform duration-300 ease-in group-data-[state=open]:rotate-180"
                           aria-hidden
@@ -561,7 +565,7 @@ const Cart = () => {
                         title="Apply Discount Code"
                         className="group flex justify-between w-full text-left text-lg lg:text-xl font-medium focus:outline-none"
                       >
-                        <span>Apply Discount Code</span>
+                        <h3>Apply Discount Code</h3>
                         <ChevronDownIcon
                           className="min-w-5 w-5 h-5 transition-transform duration-300 ease-in group-data-[state=open]:rotate-180"
                           aria-hidden
@@ -598,10 +602,10 @@ const Cart = () => {
                     <p className="w-28 text-right">$67.50</p>
                   </div>
                   <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-                    <p className="flex-1 border-r">
+                    <h4 className="flex-1 border-r">
                       Shipping (Flat Rate - Fixed)
-                    </p>
-                    <p className="w-28 text-right">$5.00</p>
+                    </h4>
+                    <h4 className="w-28 text-right">$5.00</h4>
                   </div>
                   <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
                     <p className="flex-1 border-r">Tax</p>
