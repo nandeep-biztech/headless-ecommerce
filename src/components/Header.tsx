@@ -27,7 +27,10 @@ interface Props {
 const Header = ({ headerData, megaMenuData }: Props) => {
 	const router = useRouter();
 	const [isNavbarOpen, setIsNavbarOpen] = useState(false);
+	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 	const [isOpen, setIsOpen] = useState(false);
+	const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
+	const [isMegaMenuSubCategory, setMegaMenuSubCategory] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 
 	const handleScroll = () => {

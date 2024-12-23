@@ -1,109 +1,101 @@
 import React from "react";
+import MegaMenuSubMenu from "./MegaMenuSubMenu";
+import MegaMenuSubMegaMenu from "./MegaMenuSubMegaMenu";
 import MegaMenuSubProduct from "./MegaMenuSubProduct";
-import MegaMenuSubCategory from "./MegaMenuSubCategory";
+import Link from "next/link";
+import { MegaMenuInterface } from "./MegaMenu";
 
 interface Props {
 	key: string;
-	title: string;
+	megaMenuDetails: MegaMenuInterface;
 	isOpen?: boolean;
 	isSimple: boolean;
 	type: string;
 	toggleOpen?: () => void;
 }
 
-const MegaMenuItem: React.FC<Props> = ({
+const renderMenuItem = (
+	key: string,
+	menuDetails: MegaMenuInterface,
+	isOpen: boolean | undefined,
+	isSimple: boolean,
+	type: string,
+	toggleOpen?: () => void
+) => {
+	return (
+		<li
+			key={key}
+			className={`group/${type} flex items-center flex-wrap justify-between`}
+		>
+			<Link
+				href="/home"
+				title={menuDetails?.category_name}
+				className={`block peer py-4 xl:group-hover/${type}:text-primary text-nowrap ${
+					isOpen ? "text-primary" : ""
+				}`}
+			>
+				{menuDetails?.category_name}
+			</Link>
+			{!isSimple ? (
+				<i
+					className={`fa fa-chevron-down ml-2 cursor-pointer text-[12px] xl:group-hover/${type}:text-primary ${
+						isOpen ? "rotate-0 text-primary" : "-rotate-90"
+					} xl:rotate-0 peer-hover:text-primary transition-all duration-300 ease-in`}
+					onClick={toggleOpen}
+				/>
+			) : null}
+			{renderSubMenu(menuDetails, type, isOpen)}
+		</li>
+	);
+};
+
+const renderSubMenu = (
+	menuDetails: MegaMenuInterface,
+	type: string,
+	isOpen: boolean | undefined
+) => {
+	switch (type) {
+		case "menu":
+			return <MegaMenuSubMenu singleMenuDetails={menuDetails} isOpen />;
+		case "megamenu":
+			return <MegaMenuSubMegaMenu singleMenuDetails={menuDetails} isOpen />;
+		case "product":
+		default:
+			return <MegaMenuSubProduct singleMenuDetails={menuDetails} isOpen />;
+	}
+};
+
+const MegaMenuItem = ({
 	key,
-	title,
+	megaMenuDetails,
 	isOpen,
 	isSimple,
 	type,
 	toggleOpen,
-}) => {
+}: Props) => {
 	switch (type) {
 		case "product":
-			return (
-				<li
-					key={key}
-					className={`group/product flex items-center flex-wrap justify-between`}
-				>
-					<a
-						href="/home"
-						title={title}
-						className={`block peer py-4 xl:group-hover/product:text-primary text-nowrap ${
-							isOpen ? "text-primary" : ""
-						}`}
-					>
-						{title}
-					</a>
-					{!isSimple ? (
-						<i
-							className={`fa fa-chevron-down ml-2 cursor-pointer text-[12px] xl:group-hover/product:text-primary ${
-								isOpen ? "rotate-0 text-primary" : "-rotate-90"
-							} xl:rotate-0 peer-hover:text-primary transition-all duration-300 ease-in`}
-							onClick={toggleOpen}
-						/>
-					) : null}
-					<MegaMenuSubProduct isOpen type={type} />
-				</li>
+		case "megamenu":
+			return renderMenuItem(
+				key,
+				megaMenuDetails,
+				isOpen,
+				isSimple,
+				type,
+				toggleOpen
 			);
-		case "category-3":
+		case "menu":
+			return renderMenuItem(key, megaMenuDetails, isOpen, isSimple, type);
+		case "custom_link":
 			return (
-				<li
-					className={`group/megamenu flex items-center flex-wrap justify-between`}
-				>
-					<a
+				<li key={key} className={`flex items-center flex-wrap`}>
+					<Link
 						href="/home"
-						title={title}
-						className={`block peer py-4 xl:group-hover/megamenu:text-primary text-nowrap ${
-							isOpen ? "text-primary" : ""
-						}`}
-					>
-						{title}
-					</a>
-					{!isSimple ? (
-						<i
-							className={`fa fa-chevron-down ml-2 cursor-pointer text-[12px] xl:group-hover/megamenu:text-primary ${
-								isOpen ? "rotate-0 text-primary" : "-rotate-90"
-							} xl:rotate-0 peer-hover:text-primary transition-all duration-300 ease-in`}
-							onClick={toggleOpen}
-						/>
-					) : null}
-					<MegaMenuSubCategory isOpen />
-				</li>
-			);
-		case "customLink":
-			return (
-				<li className={`flex items-center flex-wrap`}>
-					<a
-						href="/home"
-						title={title}
+						title={megaMenuDetails?.category_name}
 						className={`peer block py-4 text-nowrap`}
 					>
-						{title}
-					</a>
-				</li>
-			);
-		case "category-2":
-			return (
-				<li className="group/menu flex items-center flex-wrap justify-between">
-					<a
-						href="/home"
-						title={title}
-						className={`block peer py-4 xl:group-hover/menu:text-primary text-nowrap ${
-							isOpen ? "text-primary" : ""
-						}`}
-					>
-						{title}
-					</a>
-					{!isSimple ? (
-						<i
-							className={`fa fa-chevron-down ml-2 cursor-pointer text-[12px] xl:group-hover/menu:text-primary ${
-								isOpen ? "rotate-0 text-primary" : "-rotate-90"
-							} xl:rotate-0 peer-hover:text-primary transition-all duration-300 ease-in`}
-							onClick={toggleOpen}
-						/>
-					) : null}
-					<MegaMenuSubProduct isOpen type={type} />
+						{megaMenuDetails?.category_name}
+					</Link>
 				</li>
 			);
 		default:

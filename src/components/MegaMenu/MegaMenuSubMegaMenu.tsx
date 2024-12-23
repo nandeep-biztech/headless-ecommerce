@@ -4,7 +4,7 @@ import Image from "next/image";
 interface Props {
 	isOpen: boolean;
 }
-const MegaMenuSubCategory = ({ isOpen }: Props) => {
+const MegaMenuSubMegaMenu = ({ isOpen }: Props) => {
 	const [isMegaMenuSubCategory, setMegaMenuSubCategory] = useState(false);
 	return (
 		<div
@@ -212,4 +212,4 @@ const MegaMenuSubCategory = ({ isOpen }: Props) => {
 	);
 };
 
-export default MegaMenuSubCategory;
+export default MegaMenuSubMegaMenu;
