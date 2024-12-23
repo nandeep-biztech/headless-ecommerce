@@ -1,10 +1,9 @@
-"use client";
-
 import { ProductCard } from "headless-ui-components";
 import Image from "next/image";
 import Link from "next/link";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
+import RenderDangerouslyHTML from "@/components/RenderDangerouslyHTML";
 
 interface ProductListContentProps {
   isGridView: boolean;
@@ -79,12 +78,14 @@ const ProductListContent = ({
                     {product.price}
                   </span>
                   <span className="4xl:text-lg font-bold">
-                    {product.final_price}
+                    {product.finalPrice}
                   </span>
                 </p>
-                <p className="text-lightgray line-clamp-3">
-                  {product.custom_attributes.description}
-                </p>
+                <div className="text-lightgray line-clamp-3">
+                  <RenderDangerouslyHTML
+                    html={product.customAttributes.shortDescription ?? ""}
+                  />
+                </div>
                 <button
                   title="Shop Now"
                   className="btn-common btn-primary text-nowrap mt-7"

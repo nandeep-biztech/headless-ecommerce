@@ -1,31 +1,32 @@
-"use client";
-import { useState } from "react";
+interface ProductListingViewSelectionProps {
+  isGridView: boolean;
+  onViewChange: (isGrid: boolean) => void;
+}
 
-type ViewMode = "grid" | "list";
-
-const ProductListingViewSelection = () => {
-  const [currentView, setCurrentView] = useState<ViewMode>("grid");
-
+const ProductListingViewSelection = ({
+  isGridView,
+  onViewChange,
+}: ProductListingViewSelectionProps) => {
   return (
     <div className="flex items-center gap-x-2">
-      <button title="Grid View" onClick={() => setCurrentView("grid")}>
+      <button title="Grid View" onClick={() => onViewChange(true)}>
         <div className="flex gap-x-[2.5px] overflow-hidden w-5">
           <i
             className={`fa-solid fa-grip-vertical text-lg ${
-              currentView === "grid" ? "text-primary" : "text-slate-900"
+              isGridView ? "text-primary" : "text-slate-900"
             }`}
           ></i>
           <i
             className={`fa-solid fa-grip-vertical text-lg ${
-              currentView === "grid" ? "text-primary" : "text-slate-900"
+              isGridView ? "text-primary" : "text-slate-900"
             }`}
           ></i>
         </div>
       </button>
-      <button title="List View" onClick={() => setCurrentView("list")}>
+      <button title="List View" onClick={() => onViewChange(false)}>
         <i
           className={`fa-solid fa-list-ul text-lg ${
-            currentView === "list" ? "text-primary" : "text-slate-900"
+            !isGridView ? "text-primary" : "text-slate-900"
           }`}
         ></i>
       </button>

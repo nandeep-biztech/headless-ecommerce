@@ -7,7 +7,6 @@ import Image from "next/image";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon, CheckIcon } from "@radix-ui/react-icons";
 import * as Checkbox from "@radix-ui/react-checkbox";
-import ProductListingBreadcrumb from "@/components/ProductListing/ProductListingBreadcrumb";
 import { useState } from "react";
 
 const Listing = () => {
@@ -30,7 +29,6 @@ const Listing = () => {
 
   return (
     <div>
-      <ProductListingBreadcrumb />
       <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
           <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">

@@ -4,21 +4,11 @@ import { PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN } from "@/constants";
 import * as Accordion from "@radix-ui/react-accordion";
 import * as Checkbox from "@radix-ui/react-checkbox";
 import { ChevronDownIcon, CheckIcon } from "@radix-ui/react-icons";
+import { CategoryAPI } from "headless-api-wrapper-types";
 import React from "react";
 
-interface CategoryItem {
-  id: number;
-  parent_id: number;
-  name: string;
-  is_active: boolean;
-  position: number;
-  level: number;
-  product_count: number;
-  children_data: CategoryItem[];
-}
-
 interface ProductListTrendingCategoriesProps {
-  categories: CategoryItem[];
+  categories: CategoryAPI.TrendingCategory[];
   onCategorySelect?: (categoryId: number, checked: boolean) => void;
 }
 
@@ -28,15 +18,20 @@ const ProductListTrendingCategories = ({
 }: ProductListTrendingCategoriesProps) => {
   const [showAll, setShowAll] = React.useState(false);
 
+  const categoriesArray = [categories];
+
   const visibleCategories = showAll
-    ? categories
-    : categories.slice(0, PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN);
+    ? categoriesArray
+    : categoriesArray.slice(0, PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN);
 
   const hiddenCategoriesCount =
-    categories.length - PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN;
+    categoriesArray.length - PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN;
 
-  const renderCategoryItem = (category: CategoryItem, level: number = 0) => {
-    const hasChildren = category.children_data?.length > 0;
+  const renderCategoryItem = (
+    category: CategoryAPI.TrendingCategory,
+    level: number = 0
+  ) => {
+    const hasChildren = category.children?.length > 0;
 
     const handleCheckboxClick = (checked: boolean) => {
       onCategorySelect?.(category.id, checked);
@@ -64,7 +59,7 @@ const ProductListTrendingCategories = ({
               htmlFor={`category-${category.id}`}
               className="flex-1 cursor-pointer ms-1.5 md:text-lg"
             >
-              {category.name} ({category.product_count})
+              {category.name} ({category.productCount})
             </label>
           </div>
           {hasChildren && (
@@ -82,9 +77,9 @@ const ProductListTrendingCategories = ({
             <Accordion.Root
               className="w-full"
               type="multiple"
-              defaultValue={[`category-${category.children_data[0]?.id}`]}
+              defaultValue={[`category-${category.children[0]?.id}`]}
             >
-              {category.children_data.map((childCategory) =>
+              {category.children.map((childCategory) =>
                 renderCategoryItem(childCategory, level + 1)
               )}
             </Accordion.Root>
