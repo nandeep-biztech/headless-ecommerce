@@ -20,7 +20,7 @@ const StaticFooter = () => {
                   </a>
                 </div>
                 <div className="4xl:max-w-64 flex flex-col">
-                  <address className="text-white not-italic mt-8">
+                  <address className="text-white not-italic">
                     5609 E Sprague Ave, Spokane Valley, WA 99212, USA
                   </address>
                   <h6>
@@ -154,7 +154,7 @@ const StaticFooter = () => {
                 Lorem ipsum dolor sit, amet consectetur adipisicing elit. Minus,
                 suscipit.
               </p>
-              <div className="search-box-wrapper relative w-full">
+              <div className="relative w-full">
                 <input
                   type="text"
                   name="fullName"
@@ -182,21 +182,27 @@ const StaticFooter = () => {
                   title="Facebook"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-blue-600"
                 >
-                  <em className="fa-brands fa-facebook-f text-white text-[12px]"><span className="hidden">Facebook</span></em>
+                  <em className="fa-brands fa-facebook-f text-white text-[12px]">
+                    <span className="hidden">Facebook</span>
+                  </em>
                 </a>
                 <a
                   href="/home"
                   title="Twitter"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-sky-500"
                 >
-                  <em className="fa-brands fa-twitter text-white text-[12px]"><span className="hidden">Twitter</span></em>
+                  <em className="fa-brands fa-twitter text-white text-[12px]">
+                    <span className="hidden">Twitter</span>
+                  </em>
                 </a>
                 <a
                   href="/home"
                   title="Linkedin"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-sky-600"
                 >
-                  <em className="fa-brands fa-linkedin-in text-white text-sm"><span className="hidden">Linkedin</span></em>
+                  <em className="fa-brands fa-linkedin-in text-white text-sm">
+                    <span className="hidden">Linkedin</span>
+                  </em>
                 </a>
               </div>
             </div>

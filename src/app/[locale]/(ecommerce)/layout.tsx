@@ -5,21 +5,21 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 import "swiper/css/bundle";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer/Footer";
-import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
+import "@/app/globals.css";
 
 const geistSans = localFont({
-	src: "../../fonts/GeistVF.woff",
-	variable: "--font-geist-sans",
-	weight: "100 900",
+  src: "../../fonts/GeistVF.woff",
+  variable: "--font-geist-sans",
+  weight: "100 900",
 });
 const geistMono = localFont({
-	src: "../../fonts/GeistMonoVF.woff",
-	variable: "--font-geist-mono",
-	weight: "100 900",
+  src: "../../fonts/GeistMonoVF.woff",
+  variable: "--font-geist-mono",
+  weight: "100 900",
 });
 
 export const metadata: Metadata = {
@@ -29,23 +29,23 @@ export const metadata: Metadata = {
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
 const fetchHeaderData = async () => {
-	try {
-		const client = await createApiClientInstance();
-		const headerResponse: HeaderInfoResponse = await client
-			.request("getHeaderInfo")
-			.body({customerToken: "" })
-			.execute();
-		return headerResponse;
-	} catch (error) {
-		console.error("Error fetching header data:", error);
-		return null;
-	}
+  try {
+    const client = await createApiClientInstance();
+    const headerResponse: HeaderInfoResponse = await client
+      .request("getHeaderInfo")
+      .body({ customerToken: "" })
+      .execute();
+    return headerResponse;
+  } catch (error) {
+    console.error("Error fetching header data:", error);
+    return null;
+  }
 };
 
 export default async function RootLayout({
-	children,
+  children,
 }: Readonly<{
-	children: React.ReactNode;
+  children: React.ReactNode;
 }>) {
 	const lDic = await getLocaleDictionary();
 	const localeToUse =
