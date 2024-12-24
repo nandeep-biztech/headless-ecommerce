@@ -2,7 +2,13 @@
     "general": {
         "categories": "Categorie",
         "brandedProducts": "Prodotti di Marca",
-        "subscribe": "Iscriviti"
+        "subscribe": "Iscriviti",
+        "noResultsFound": "Nessun risultato trovato.",
+        "viewAll": "Visualizza tutto",
+        "loading": "Caricamento...",
+        "blogs": "Blog",
+        "readMore": "Leggi di piu'",
+        "viewAllBlogs": "Visualizza tutti i Blogs"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -18,7 +24,8 @@
     },
     "placeholders": {
         "email": "Inserisci la tua Email",
-        "password": "Inserisci la tua Password"
+        "password": "Inserisci la tua Password",
+        "productSearchPlaceHolder": "Cerca prodotti..."
     },
     "errors": {
         "email": {

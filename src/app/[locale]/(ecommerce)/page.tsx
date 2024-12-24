@@ -12,12 +12,16 @@ import PopularProducts from "./popular-products/PopularProducts";
 import BrandedProducts from "./products/BrandedProducts";
 import BrandedSkeleton from "./products/BrandedSkeleton";
 import TrendingProducts from "./trending-products/TrendingProducts";
+import BannerSkeleton from "./banner/BannerSkeleton";
+import Blog from "@/components/Blog";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
   return (
     <>
-      <Banner />
+      <Suspense fallback={<BannerSkeleton />}>
+        <Banner />
+      </Suspense>
       <Suspense
         fallback={<FeaturedCategorySkeleton length={5} {...categoryProps} />}
       >
@@ -87,6 +91,14 @@ const HomePage = async () => {
         />
       </Suspense>
       <StaticBlock blockType="propositionBlock" />
+      <Blog
+        localization={{
+          blogs: lDic.general.blogs,
+          categories: lDic.general.categories,
+          readMore: lDic.general.readMore,
+          viewAllBlogs: lDic.general.viewAllBlogs,
+        }}
+      />
     </>
   );
 };

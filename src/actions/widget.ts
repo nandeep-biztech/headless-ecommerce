@@ -2,7 +2,7 @@
 
 import client from "@/lib/apiClient";
 import { validEmail } from "@/utils/validation";
-import { NewsletterAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { NewsletterAPI, BlogAPI, WidgetAPI } from "headless-api-wrapper-types";
 
 export type StaticBlockType =
   | "promotionalBlock"
@@ -27,6 +27,7 @@ const ENDPOINTS: Record<StaticBlockType, string> = {
 export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
   try {
     const response = await (await client()).request(endpoint).execute();
+
     return response.data;
   } catch (error) {
     console.error("Failed to fetch block: " + endpoint, error);
@@ -56,5 +57,16 @@ export async function subscribeToNewsletter(
   } catch (error) {
     console.error("Server-side subscription error:", error);
     throw error;
+  }
+}
+
+export async function getBlogs(): Promise<BlogAPI.Blog[]> {
+  try {
+    const response = await (await client()).request("getBlogs").execute();
+
+    return response.data.blogs || [];
+  } catch (error) {
+    console.error("Failed to fetch blogs:", error);
+    return [];
   }
 }
