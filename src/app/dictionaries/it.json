@@ -1,17 +1,39 @@
 {
     "general": {
-        "categories": "Categorie"
+        "categories": "Categorie",
+        "brandedProducts": "Prodotti di Marca",
+        "subscribe": "Iscriviti"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
-        "productList": "Elenco Prodotti",
-        "categoryList": "Elenco Categorie",
+        "productList": "Lista Prodotti",
+        "categoryList": "Lista Categorie",
         "quickView": "Anteprima Rapida",
         "featuredProducts": "Prodotti in Evidenza",
         "popularProducts": "Prodotti Popolari",
         "newArrivalProducts": "Nuovi Arrivi",
         "trendingProducts": "Prodotti di Tendenza",
         "shopNow": "Acquista Ora",
-        "addToWishlist": "Aggiungi alla Lista dei Desideri"
+        "addToWishlist": "Aggiungi alla Lista Desideri"
+    },
+    "placeholders": {
+        "email": "Inserisci la tua Email",
+        "password": "Inserisci la tua Password"
+    },
+    "errors": {
+        "email": {
+            "required": "L'email è obbligatoria.",
+            "invalid": "Indirizzo email non valido."
+        },
+        "password": {
+            "required": "La password è obbligatoria.",
+            "minLength": "La password deve contenere almeno 8 caratteri."
+        }
+    },
+    "messages": {
+        "newsletter": {
+            "success": "Ti sei iscritto con successo alla newsletter.",
+            "error": "Iscrizione fallita. Per favore riprova più tardi."
+        }
     }
-} 
+}

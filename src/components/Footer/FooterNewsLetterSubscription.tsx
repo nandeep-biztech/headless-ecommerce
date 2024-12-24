@@ -1,6 +1,7 @@
 "use client";
 
-import { subscribeToNewsletter, validEmail } from "@/actions/widget";
+import { subscribeToNewsletter } from "@/actions/widget";
+import { validEmail } from "@/utils/validation";
 import { Button } from "headless-ui-components";
 import { useState } from "react";
 
@@ -35,14 +36,16 @@ const FooterNewsletterSubscription = ({
     setSuccessMessage(null);
     setLoading(true);
 
+    if (!validEmail(email)) {
+      setError(invalidEmail);
+      setLoading(false);
+      return;
+    }
+
     try {
-      if (await validEmail(email)) {
-        await subscribeToNewsletter(email);
-        setSuccessMessage(newsLetterSuccess);
-        setEmail("");
-      } else {
-        setError(invalidEmail);
-      }
+      await subscribeToNewsletter(email);
+      setSuccessMessage(newsLetterSuccess);
+      setEmail("");
     } catch (error) {
       console.error("Subscription error:", error);
       setError(newsLetterError);

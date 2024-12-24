@@ -1,5 +1,4 @@
 import { fetchStaticBlock } from "@/actions/widget";
-import { WidgetAPI } from "headless-api-wrapper-types";
 import RenderHtml from "../RenderHtml";
 import FooterStoreDetails from "./FooterStoreDetails";
 import FooterNewsLetterSubscription from "./FooterNewsLetterSubscription";
@@ -7,9 +6,8 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 
 const Footer = async () => {
   const lDic = await getLocaleDictionary();
-  const response: WidgetAPI.GetFooterInfoResult = await fetchStaticBlock(
-    "footerBlock"
-  );
+  const response = await fetchStaticBlock("footerBlock");
+  if (!response) return null;
 
   const components = {
     FooterStoreDetails: response.storeDetail ? (
@@ -24,10 +22,11 @@ const Footer = async () => {
           invalidEmail: lDic.errors.email.invalid,
           newsLetterError: lDic.messages.newsletter.error,
           emailPlaceHolder: lDic.placeholders.email,
-          subscribe: lDic.general.subscribe
+          subscribe: lDic.general.subscribe,
         }}
       />
     ),
+    FooterCopyRightText: response.copyrightDetails ?? "",
   };
 
   return (
