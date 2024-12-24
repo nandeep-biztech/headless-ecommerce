@@ -4,11 +4,16 @@ FROM node:22-alpine AS base
 FROM base AS deps
 RUN apk add --no-cache libc6-compat
 
+# Configure SSH
+RUN mkdir -p /root/.ssh && chmod 700 /root/.ssh
+# Required for BuildKit SSH forwarding
+RUN apk add --no-cache bash
+
 WORKDIR /app
 # Install dependencies based on the preferred package manager
 COPY package*.json ./
-RUN npm ci
 
+RUN --mount=type=ssh npm ci
 # 2. Rebuild the source code only when needed
 FROM base AS builder
 WORKDIR /app
