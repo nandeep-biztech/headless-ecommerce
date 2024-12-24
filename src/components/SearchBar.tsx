@@ -119,8 +119,6 @@ const SearchBar = ({ localization }: Props) => {
           }}
         />
         <SearchSuggestionItem
-          showPrice={false}
-          showSku={false}
           defaultImagePath={DEFAULT_IMAGE_PATH}
           ImageComponent={Image}
           LinkComponent={Link}
