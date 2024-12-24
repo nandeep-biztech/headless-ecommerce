@@ -75,3 +75,19 @@ export const fetchNewArrivalProducts = () =>
   fetchProducts<ProductAPI.Product[]>("newArrivals");
 export const fetchBrandedProducts = () =>
   fetchProducts<ProductAPI.BrandedProductResponse>("branded");
+
+export const searchProducts = async (
+  payload: Omit<ProductAPI.ProductListBody, "storeId" | "categoryId">
+): Promise<ProductAPI.Product[] | null> => {
+  try {
+    const response = await (await client())
+      .request("getProductData")
+      .body(payload)
+      .execute();
+
+    return response.data?.products;
+  } catch (error) {
+    console.error("Failed to fetch suggestions:", error);
+    return null;
+  }
+};

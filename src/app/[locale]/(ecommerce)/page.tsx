@@ -12,12 +12,15 @@ import PopularProducts from "./popular-products/PopularProducts";
 import BrandedProducts from "./products/BrandedProducts";
 import BrandedSkeleton from "./products/BrandedSkeleton";
 import TrendingProducts from "./trending-products/TrendingProducts";
+import BannerSkeleton from "./banner/BannerSkeleton";
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
   return (
     <>
-      <Banner />
+      <Suspense fallback={<BannerSkeleton />}>
+        <Banner />
+      </Suspense>
       <Suspense
         fallback={<FeaturedCategorySkeleton length={5} {...categoryProps} />}
       >

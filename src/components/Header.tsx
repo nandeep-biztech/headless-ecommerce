@@ -6,7 +6,6 @@ import {
 	HeaderBanner,
 	SwiperContentSlider,
 	Logo,
-	SearchBar,
 	Help,
 	LanguageSelection,
 	CurrencySelection,
@@ -17,10 +16,12 @@ import { SwiperOptions } from "swiper/types";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
 import MiniCart from "@/app/[locale]/(ecommerce)/cart/Minicart";
+import SearchBar from "./SearchBar";
 
 interface Props {
 	headerData: WidgetAPI.GetHeaderInfoResponse;
 	currentLocale: string;
+	localization: Record<string, string>;
 }
 type Store = {
 	locale_code: string;
@@ -28,7 +29,7 @@ type Store = {
 	store_id: number;
 };
 
-const Header = ({ headerData, currentLocale }: Props) => {
+const Header = ({ headerData, currentLocale, localization }: Props) => {
 	const headerSlides = headerData?.data?.sell
 		? headerData.data.sell.map((slide) => ({
 				id: slide.ruleId,
@@ -146,7 +147,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
 									src={headerData?.data?.logo?.image || ""}
 									setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
 								/>
-								<SearchBar />
+								<SearchBar localization={localization}/>
 								<Help
 									ImageComponent={Image}
 									contactInfo={

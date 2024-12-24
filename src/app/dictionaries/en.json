@@ -2,7 +2,10 @@
     "general": {
         "categories": "Categories",
         "brandedProducts": "Branded Products",
-        "subscribe": "Subscribe"
+        "subscribe": "Subscribe",
+        "noResultsFound": "No results found.",
+        "viewAll": "View All",
+        "loading": "Loading..."
     },
     "products": {
         "cart": "Add to Cart",
@@ -18,7 +21,8 @@
     },
     "placeholders": {
         "email": "Enter your Email",
-        "password": "Enter your Password"
+        "password": "Enter your Password",
+        "productSearchPlaceHolder": "Search for products..."
     },
     "errors": {
         "email": {

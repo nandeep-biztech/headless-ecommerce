@@ -2,7 +2,10 @@
     "general": {
         "categories": "Categorieën",
         "brandedProducts": "Merkproducten",
-        "subscribe": "Abonneren"
+        "subscribe": "Abonneren",
+        "noResultsFound": "Geen resultaten gevonden.",
+        "viewAll": "Bekijk alles",
+        "loading": "Laden..."
     },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",
@@ -18,7 +21,8 @@
     },
     "placeholders": {
         "email": "Voer uw e-mailadres in",
-        "password": "Voer uw wachtwoord in"
+        "password": "Voer uw wachtwoord in",
+        "productSearchPlaceHolder": "Rechercher des produits..."
     },
     "errors": {
         "email": {
