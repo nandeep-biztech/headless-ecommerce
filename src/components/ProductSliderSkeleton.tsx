@@ -13,16 +13,11 @@ interface ProductSliderSkeletonProps {
 
 interface SkeletonSlideProps {
   showTitle: boolean;
-  showRating: boolean;
   showPrice: boolean;
 }
 
 // Moved out: SkeletonSlide Component
-const SkeletonSlide = ({
-  showTitle,
-  showRating,
-  showPrice,
-}: SkeletonSlideProps) => (
+const SkeletonSlide = ({ showTitle, showPrice }: SkeletonSlideProps) => (
   <div>
     {/* Placeholder Image */}
     <div className="flex justify-center">
