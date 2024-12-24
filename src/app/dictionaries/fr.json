@@ -5,7 +5,10 @@
         "subscribe": "Abonneren",
         "noResultsFound": "Geen resultaten gevonden.",
         "viewAll": "Bekijk alles",
-        "loading": "Laden..."
+        "loading": "Laden...",
+        "blogs": "Blogs",
+        "readMore": "Lees verder",
+        "viewAllBlogs": "Bekijk alle blogs"
     },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",

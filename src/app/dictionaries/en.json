@@ -5,7 +5,10 @@
         "subscribe": "Subscribe",
         "noResultsFound": "No results found.",
         "viewAll": "View All",
-        "loading": "Loading..."
+        "loading": "Loading...",
+        "blogs": "Blogs",
+        "readMore": "Read More",
+        "viewAllBlogs": "View All Blogs"
     },
     "products": {
         "cart": "Add to Cart",

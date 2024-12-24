@@ -5,7 +5,10 @@
         "subscribe": "Iscriviti",
         "noResultsFound": "Nessun risultato trovato.",
         "viewAll": "Visualizza tutto",
-        "loading": "Caricamento..."
+        "loading": "Caricamento...",
+        "blogs": "Blog",
+        "readMore": "Leggi di piu'",
+        "viewAllBlogs": "Visualizza tutti i Blogs"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
