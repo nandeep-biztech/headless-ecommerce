@@ -62,7 +62,7 @@ const FooterNewsletterSubscription = ({
         placeholder={emailPlaceHolder}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
-        className="w-full h-[50px] rounded-full border border-transparent focus:border-primary outline-none pe-40 pl-5 py-2"
+        className="w-full h-[50px] rounded-full border border-transparent focus:border-primary outline-none pe-28 md:pe-44 pl-5 py-2"
         disabled={loading}
       />
       <Button
