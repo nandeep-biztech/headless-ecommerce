@@ -20,7 +20,7 @@ const FooterStoreDetails = ({ storeDetail }: FooterStoreDetailsProps) => {
           </Link>
         </div> */}
         <div className="4xl:max-w-64 flex flex-col">
-          <address className="text-white not-italic mt-8">
+          <address className="text-white not-italic">
             {[
               storeDetail.streetLine1,
               storeDetail.city,

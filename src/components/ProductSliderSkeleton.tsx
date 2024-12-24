@@ -33,11 +33,8 @@ const SkeletonSlide = ({
       {showTitle && (
         <div className="bg-gray-300 animate-pulse h-5 rounded-md mx-6"></div>
       )}
-      {showRating && (
-        <div className="bg-gray-300 animate-pulse h-5 rounded-md mx-6 mt-2"></div>
-      )}
       {showPrice && (
-        <div className="bg-gray-300 animate-pulse h-5 rounded-md w-32 mt-2 mx-auto"></div>
+        <div className="bg-gray-300 animate-pulse h-5 rounded-md w-28 mt-2 mx-auto"></div>
       )}
     </div>
   </div>

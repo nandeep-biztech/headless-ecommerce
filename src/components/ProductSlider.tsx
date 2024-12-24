@@ -36,8 +36,8 @@ const ProductSlider = ({ products, localization }: ProductSliderProps) => {
       },
       defaultImagePath: DEFAULT_IMAGE_PATH,
       ratingConfig: {
-        emptySymbol: "fa-solid fa-star text-[#CCCCCC]",
-        fullSymbol: "fa-solid fa-star text-[#F5BF0F]",
+        emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+        fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
         initialRating: product.rating,
         readonly: true,
         fractions: 0.1,
