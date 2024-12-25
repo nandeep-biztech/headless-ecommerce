@@ -3,10 +3,12 @@
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
 
-export async function fetchFilterPanel(): Promise<CategoryAPI.ListingFilterSectionResponse | null> {
+export async function fetchFilterPanel(
+  categoryId: number | null
+): Promise<CategoryAPI.ListingFilterSectionResponse | null> {
   try {
     const payload: CategoryAPI.ListingFilterSectionBody = {
-      categoryId: 21,
+      categoryId: categoryId ?? 0,
       storeId: 1,
     };
     const response: CategoryAPI.ListingFilterSectionResponse = await (
@@ -45,16 +47,20 @@ export async function fetchBreadcrumbCategories(
 }
 
 export async function fetchProducts(
-  categoryId: number,
+  categoryId: number | null,
   pageNumber: number = 1,
-  searchText?: string
+  searchText?: string,
+  sortableAttribute?: string,
+  sortOrder?: string
 ): Promise<ProductAPI.ProductListResponse> {
   try {
     const payload: ProductAPI.ProductListBody = {
       storeId: 1,
-      categoryId,
+      categoryId: categoryId ?? 0,
       pageNumber,
       searchText,
+      sortableAttribute,
+      sortOrder,
     };
 
     const response = await (await client())
@@ -65,6 +71,6 @@ export async function fetchProducts(
     return response;
   } catch (error) {
     console.error("Failed to fetch products:", error);
-    throw new Error("Unable to fetch products"); // Re-throw a new error
+    throw new Error("Unable to fetch products");
   }
 }

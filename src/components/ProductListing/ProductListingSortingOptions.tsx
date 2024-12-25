@@ -1,23 +1,20 @@
 "use client";
 
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
+import { CategoryAPI } from "headless-api-wrapper-types";
 import { useState } from "react";
 
-type SortOption = {
-  name: string;
-  key: string;
-};
-
 type Props = {
-  options: SortOption[];
+  options: CategoryAPI.SortingMethod[];
 };
 
 const ProductListingSortingOptions = ({ options }: Props) => {
-  const [selectedSort, setSelectedSort] = useState<SortOption>(options[0]);
+  const [selectedSort, setSelectedSort] = useState<CategoryAPI.SortingMethod>(
+    options[0]
+  );
 
-  const handleSortChange = (option: SortOption) => {
+  const handleSortChange = (option: CategoryAPI.SortingMethod) => {
     setSelectedSort(option);
-    // You can add additional logic here if needed
     console.log("Sort changed to:", option.key);
   };
 

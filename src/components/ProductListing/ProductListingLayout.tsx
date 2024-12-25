@@ -3,21 +3,41 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import ProductListAppliedFilter from "./ProductListAppliedFilter";
-import ProductListTrendingCategories from "./ProductListTrendingCategories";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
-import { Breadcrumb } from "headless-ui-components";
+import { Breadcrumb, Pagination } from "headless-ui-components";
 import ProductListContent from "./ProductListContent";
 import ProductListingViewSelection from "./ProductListingViewSelection";
 import ProductListingSortingOptions from "./ProductListingSortingOptions";
-import Pagination from "../Common/Pagination";
 import { useRouter, useSearchParams } from "next/navigation";
+import ProductListAppliedFilter from "./ProductListAppliedFilter";
+import ProductListTrendingCategories from "./ProductListTrendingCategories";
+import ProductListingFilterAttributeList from "./ProductListingFilterAttributeList";
 
 interface ProductListingLayoutProps {
   title: string;
   trendingCategories: CategoryAPI.TrendingCategory[];
+  filterSection: CategoryAPI.FilterSection[];
+  sortingMethods: CategoryAPI.SortingMethod[];
+  selectedCategory: CategoryAPI.CategoryDetail | null;
   breadcrumbItems: { label: string; href: string }[];
   products: ProductAPI.Product[];
+  pagination: ProductAPI.Pagination;
+  appliedFilters: { type: string; value: string }[];
+  localization: {
+    shopNow: string;
+    addToWishlist: string;
+    prevLabel: string;
+    nextLabel: string;
+    showing: string;
+    of: string;
+    results: string;
+    gridView: string;
+    listView: string;
+    filter: string;
+    searchNoResults: string;
+    searchTextTooShort: string;
+  };
+  isSearchPage?: boolean;
 }
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -27,8 +47,29 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const ProductListingLayout = ({
   title,
   trendingCategories,
+  sortingMethods,
+  selectedCategory,
   breadcrumbItems,
+  filterSection,
   products,
+  pagination,
+  appliedFilters,
+  localization = {
+    shopNow: "Shop Now",
+    addToWishlist: "Add to Wishlist",
+    prevLabel: "Previous",
+    nextLabel: "Next",
+    showing: "Showing",
+    of: "of",
+    results: "results",
+    gridView: "Grid View",
+    listView: "List View",
+    filter: "Filter",
+    searchNoResults: "No results found",
+    searchTextTooShort:
+      "Please enter at least three characters to search for products.",
+  },
+  isSearchPage = false,
 }: ProductListingLayoutProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -36,36 +77,20 @@ const ProductListingLayout = ({
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isGridView, setIsGridView] = useState(true);
 
-  const sortingOptions = [
-    {
-      name: "Price: Low to High",
-      key: "price-low-to-high",
-    },
-    {
-      name: "Price: High to Low",
-      key: "price-high-to-low",
-    },
-    {
-      name: "Name: A-Z",
-      key: "name-a-z",
-    },
-  ];
-
-  const localization = {
-    shopNow: "Shop Now",
-    addToWishlist: "Add to Wishlist",
-  };
-
-  const currentPage = Number(searchParams.get("page")) || 1;
-  const itemsPerPage = 9;
-  const totalPages = Math.ceil(products.length / itemsPerPage);
+  const currentPage = Number(searchParams.get("pageNumber")) || 1;
+  const itemsPerPage = pagination.limit;
+  const totalPages = Math.ceil(pagination.total / itemsPerPage);
 
   const handlePageChange = (page: number) => {
     const params = new URLSearchParams(searchParams.toString());
-    params.set("page", page.toString());
+    params.set("pageNumber", page.toString());
 
     router.push(`?${params.toString()}`);
   };
+
+  // Calculate the range of items being shown
+  const startItem = (currentPage - 1) * itemsPerPage + 1;
+  const endItem = Math.min(currentPage * itemsPerPage, pagination.total);
 
   return (
     <>
@@ -76,8 +101,8 @@ const ProductListingLayout = ({
             <button className="md:hidden" onClick={() => setIsFilterOpen(true)}>
               <Image
                 src="/images/icons/filter.svg"
-                title="filter"
-                alt="filter"
+                title={localization.filter}
+                alt={localization.filter}
                 width="18"
                 height="12"
               />
@@ -86,62 +111,93 @@ const ProductListingLayout = ({
               {title}
             </h1>
           </div>
-          <div className="flex flex-wrap">
-            <div
-              className={`w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
-                isFilterOpen
-                  ? "max-[767px]:translate-x-0"
-                  : "max-[767px]:-translate-x-full"
-              }`}
-            >
-              <div className="flex justify-between items-center md:hidden !py-3">
-                <p className="text-lg font-semibold">Filter</p>
-                <button onClick={() => setIsFilterOpen(false)}>
-                  <i className="fa-solid fa-xmark"></i>
-                </button>
-              </div>
-              <div>
-                <h3 className="hidden md:block md:text-lg lg:text-2xl font-medium mb-3">
-                  Now Shopping by
-                </h3>
-                <ProductListAppliedFilter filters={[]} />
-              </div>
-              <div>
-                <h3 className="md:text-xl font-medium mb-4">
-                  Trending Categories
-                </h3>
-                <ProductListTrendingCategories
-                  categories={trendingCategories}
+          {products.length > 0 && (
+            <div className="flex flex-wrap">
+              <div
+                className={`w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
+                  isFilterOpen
+                    ? "max-[767px]:translate-x-0"
+                    : "max-[767px]:-translate-x-full"
+                }`}
+              >
+                <div className="flex justify-between items-center md:hidden !py-3">
+                  <p className="text-lg font-semibold">{localization.filter}</p>
+                  <button onClick={() => setIsFilterOpen(false)}>
+                    <i className="fa-solid fa-xmark"></i>
+                  </button>
+                </div>
+                <div>
+                  <h3 className="hidden md:block md:text-lg lg:text-2xl font-medium mb-3">
+                    Now Shopping by
+                  </h3>
+                  <ProductListAppliedFilter filters={appliedFilters} />
+                </div>
+
+                <div>
+                  <h3 className="md:text-xl font-medium mb-4">
+                    Trending Categories
+                  </h3>
+                  <ProductListTrendingCategories
+                    categories={trendingCategories}
+                    selectedCategory={selectedCategory}
+                  />
+                </div>
+                <ProductListingFilterAttributeList
+                  filterSections={filterSection}
                 />
               </div>
-            </div>
-            <div className="flex-1">
-              <div className="flex flex-wrap items-center justify-between mb-7">
-                <div className="flex items-center md:w-1/2">
-                  <ProductListingViewSelection
-                    isGridView={isGridView}
-                    onViewChange={setIsGridView}
+              <div className="flex-1">
+                <div className="flex flex-wrap items-center justify-between mb-7">
+                  <div className="flex items-center md:w-1/2">
+                    <ProductListingViewSelection
+                      isGridView={isGridView}
+                      onViewChange={setIsGridView}
+                      localization={{
+                        gridView: localization.gridView,
+                        listView: localization.listView,
+                      }}
+                    />
+                    <p className="text-lightgray leading-6 border-l ps-3 ms-3 hidden lg:block">
+                      {localization.showing} {startItem}–{endItem}{" "}
+                      {localization.of} {pagination.total}{" "}
+                      {localization.results}
+                    </p>
+                  </div>
+                  {sortingMethods.length > 0 && (
+                    <ProductListingSortingOptions options={sortingMethods} />
+                  )}
+                </div>
+                <ProductListContent
+                  isGridView={isGridView}
+                  products={products}
+                  localization={{
+                    shopNow: localization.shopNow,
+                    addToWishlist: localization.addToWishlist,
+                  }}
+                />
+                {totalPages > 1 && (
+                  <Pagination
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={handlePageChange}
+                    localization={{
+                      prevLabel: localization.prevLabel,
+                      nextLabel: localization.nextLabel,
+                    }}
                   />
-                  <p className="text-lightgray leading-6 border-l ps-3 ms-3 hidden lg:block">
-                    Showing 1–9 of 23 results
-                  </p>
-                </div>
-                <div className="md:w-1/2 flex lg:justify-end">
-                  <ProductListingSortingOptions options={sortingOptions} />
-                </div>
+                )}
               </div>
-              <ProductListContent
-                isGridView={isGridView}
-                products={products}
-                localization={localization}
-              />
-              <Pagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                onPageChange={handlePageChange}
-              />
             </div>
-          </div>
+          )}
+          {!products.length && isSearchPage && (
+            <p className="text-lg">{localization.searchNoResults}</p>
+          )}
+          {searchParams.get("searchText") &&
+            isSearchPage &&
+            (searchParams.get("searchText")?.length ?? 0) < 3 &&
+            !products.length && (
+              <p className="text-lg">{localization.searchTextTooShort}</p>
+            )}
         </div>
       </section>
     </>

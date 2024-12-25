@@ -1,32 +1,57 @@
 import { fetchProducts } from "@/actions/productList";
 import ProductListingLayout from "@/components/ProductListing/ProductListingLayout";
+import { DEFAULT_PAGINATION_LIMIT } from "@/constants";
+import { getLocaleDictionary } from "@/utils/dictionaries";
 
 type SearchPageProps = Readonly<{
   params: { locale: string };
-  searchParams: { searchText?: string; page?: string };
+  searchParams: { searchText?: string; pageNumber?: number };
 }>;
 
 const CatalogSearchPage = async ({
   params: { locale },
-  searchParams: { searchText = "", page = "1" },
+  searchParams: { searchText = "", pageNumber = 1 },
 }: SearchPageProps) => {
-  const title = searchText
-    ? `Search Results for "${searchText}"`
-    : "Search Results";
+  const lDic = await getLocaleDictionary();
 
-  const pageNumber = Number(page) || 1;
-  const itemsPerPage = 9;
-  const products = await fetchProducts(pageNumber, itemsPerPage, searchText);
+  const title = searchText
+    ? `${lDic.messages.search.searchResultsFor} "${searchText}"`
+    : lDic.messages.search.searchResults;
+
+  const products = await fetchProducts(null, pageNumber, searchText);
 
   return (
     <ProductListingLayout
       title={title}
       trendingCategories={[]}
       breadcrumbItems={[
-        { label: "Home", href: `/${locale}` },
+        { label: lDic.general.home, href: `/${locale}` },
         { label: title, href: "" },
       ]}
       products={products.data?.products || []}
+      pagination={
+        products.data?.pagination || {
+          currentPage: 1,
+          total: 0,
+          limit: DEFAULT_PAGINATION_LIMIT,
+          nextPage: undefined,
+        }
+      }
+      localization={{
+        shopNow: lDic.products.shopNow,
+        addToWishlist: lDic.products.addToWishlist,
+        prevLabel: lDic.pagination.prevLabel,
+        nextLabel: lDic.pagination.nextLabel,
+        showing: lDic.pagination.showing,
+        of: lDic.pagination.of,
+        results: lDic.pagination.results,
+        gridView: lDic.products.gridView,
+        listView: lDic.products.listView,
+        filter: lDic.products.filter,
+        searchNoResults: lDic.messages.search.noResults,
+        searchTextTooShort: lDic.messages.search.textTooShort,
+      }}
+      isSearchPage={true}
     />
   );
 };

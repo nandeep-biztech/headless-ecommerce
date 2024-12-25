@@ -1,6 +1,7 @@
 {
     "general": {
-        "categories": "Categorie"
+        "categories": "Categorie",
+        "home": "casa"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -12,6 +13,24 @@
         "newArrivalProducts": "Nuovi Arrivi",
         "trendingProducts": "Prodotti di Tendenza",
         "shopNow": "Acquista Ora",
-        "addToWishlist": "Aggiungi alla Lista dei Desideri"
+        "addToWishlist": "Aggiungi alla Lista dei Desideri",
+        "gridView": "Vue in Griglia",
+        "listView": "Vue in Lista",
+        "filter": "Filtro"
+    },
+    "messages": {
+        "search": {
+            "noResults": "Nessun risultato trovato",
+            "textTooShort": "Inserisci almeno tre caratteri per cercare prodotti.",
+            "searchResults": "Risultati della ricerca",
+            "searchResultsFor": "Risultati della ricerca per"
+        }
+    },
+    "pagination": {
+        "prevLabel": "Precedente",
+        "nextLabel": "Successivo",
+        "showing": "Mostra",
+        "of": "di",
+        "results": "risultati"
     }
-} 
+}

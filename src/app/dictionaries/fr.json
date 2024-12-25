@@ -2,7 +2,8 @@
     "general": {
         "categories": "Categorieën",
         "brandedProducts": "Merkproducten",
-        "subscribe": "Abonneren"
+        "subscribe": "Abonneren",
+        "home": "maison"
     },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",
@@ -14,7 +15,10 @@
         "newArrivalProducts": "Nouveautés",
         "trendingProducts": "Produits tendance",
         "shopNow": "Acheter Maintenant",
-        "addToWishlist": "Ajouter à la Liste de Souhaits"
+        "addToWishlist": "Ajouter à la Liste de Souhaits",
+        "gridView": "Vue en grille",
+        "listView": "Vue en liste",
+        "filter": "Filtrer"
     },
     "placeholders": {
         "email": "Voer uw e-mailadres in",
@@ -35,6 +39,19 @@
             "success": "U heeft zich succesvol geabonneerd op de nieuwsbrief.",
             "invalidEmail": "Voer een geldig e-mailadres in.",
             "error": "De abonnement is mislukt. Probeer het later opnieuw."
+        },
+        "search": {
+            "noResults": "Aucun résultat trouvé",
+            "textTooShort": "Veuillez entrer au moins trois caractères pour rechercher des produits.",
+            "searchResults": "Résultats de la recherche",
+            "searchResultsFor": "Résultats de la recherche pour"
         }
+    },
+    "pagination": {
+        "prevLabel": "Précédent",
+        "nextLabel": "Suivant",
+        "showing": "Affichage",
+        "of": "de",
+        "results": "résultats"
     }
 }

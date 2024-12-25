@@ -2,7 +2,8 @@
     "general": {
         "categories": "Categories",
         "brandedProducts": "Branded Products",
-        "subscribe": "Subscribe"
+        "subscribe": "Subscribe",
+        "home": "Home"
     },
     "products": {
         "cart": "Add to Cart",
@@ -14,7 +15,10 @@
         "newArrivalProducts": "New Arrivals",
         "trendingProducts": "Trending Products",
         "shopNow": "Shop Now",
-        "addToWishlist": "Add to Wishlist"
+        "addToWishlist": "Add to Wishlist",
+        "gridView": "Grid View",
+        "listView": "List View",
+        "filter": "Filter"
     },
     "placeholders": {
         "email": "Enter your Email",
@@ -34,6 +38,19 @@
         "newsletter": {
             "success": "You have successfully subscribed to the newsletter.",
             "error": "Subscription failed. Please try again later."
+        },
+        "search": {
+            "noResults": "No results found",
+            "textTooShort": "Please enter at least three characters to search for products.",
+            "searchResults": "Search Results",
+            "searchResultsFor": "Search Results for"
         }
+    },
+    "pagination": {
+        "prevLabel": "Previous",
+        "nextLabel": "Next",
+        "showing": "Showing",
+        "of": "of",
+        "results": "results"
     }
 }

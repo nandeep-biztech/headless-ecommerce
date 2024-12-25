@@ -1,71 +1,64 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useCallback, memo } from "react";
 import ProductListingPriceRangeSlider from "./ProductListingPriceRangeSlider";
 import * as Checkbox from "@radix-ui/react-checkbox";
 import { CheckIcon } from "@radix-ui/react-icons";
-
-interface FilterOption {
-  id?: number;
-  label: string;
-  value?: string;
-  product_count?: number;
-}
-
-interface FilterSection {
-  id?: number;
-  label: string;
-  type: "swatch_visual" | "text_swatch" | "select" | "range-slider";
-  options?: FilterOption[];
-  min?: number;
-  max?: number;
-}
+import { CategoryAPI } from "headless-api-wrapper-types";
+import Image from "next/image";
 
 interface Props {
-  filterSections: FilterSection[];
+  filterSections: CategoryAPI.FilterSection[];
+  onFilterChange?: (filters: Record<string, (string | number[])[]>) => void;
 }
 
-const ProductListingFilterAttributeList = ({ filterSections }: Props) => {
+const FilterSectionHeader = memo(({ label }: { label: string }) => (
+  <h3 className="md:text-xl font-medium mb-4">{label}</h3>
+));
+FilterSectionHeader.displayName = "FilterSectionHeader";
+
+const ProductListingFilterAttributeList = ({
+  filterSections,
+  onFilterChange,
+}: Props) => {
   const [selectedValues, setSelectedValues] = useState<
     Record<string, (string | number[])[]>
   >({});
 
-  const handleFilterChange = (
-    sectionLabel: string,
-    value: string | number[] | null
-  ) => {
-    if (value === null) {
-      const newSelectedValues = { ...selectedValues };
-      delete newSelectedValues[sectionLabel];
-      setSelectedValues(newSelectedValues);
-    } else {
+  const handleFilterChange = useCallback(
+    (sectionLabel: string, value: string | number[] | null) => {
       setSelectedValues((prev) => {
-        const currentValues = prev[sectionLabel] || [];
+        const newValues = { ...prev };
 
-        if (Array.isArray(value)) {
-          return { ...prev, [sectionLabel]: [value] };
-        }
-
-        const valueIndex = currentValues.indexOf(value);
-        if (valueIndex === -1) {
-          return { ...prev, [sectionLabel]: [...currentValues, value] };
+        if (value === null) {
+          delete newValues[sectionLabel];
         } else {
-          return {
-            ...prev,
-            [sectionLabel]: currentValues.filter((v) => v !== value),
-          };
-        }
-      });
-    }
-    console.log("Filter changed:", sectionLabel, value);
-  };
+          const currentValues = prev[sectionLabel] || [];
 
-  const renderFilterSection = (section: FilterSection) => {
+          if (Array.isArray(value)) {
+            newValues[sectionLabel] = [value];
+          } else {
+            const valueIndex = currentValues.indexOf(value);
+            newValues[sectionLabel] =
+              valueIndex === -1
+                ? [...currentValues, value]
+                : currentValues.filter((v) => v !== value);
+          }
+        }
+
+        onFilterChange?.(newValues);
+        return newValues;
+      });
+    },
+    [onFilterChange]
+  );
+
+  const renderFilterSection = (section: CategoryAPI.FilterSection) => {
     switch (section.type) {
       case "swatch_visual":
         return (
           <>
-            <h3 className="md:text-xl font-medium mb-4">{section.label}</h3>
+            <FilterSectionHeader label={section.label} />
             <div className="flex gap-x-1.5">
               {section.options?.map((option) => (
                 <label
@@ -87,10 +80,20 @@ const ProductListingFilterAttributeList = ({ filterSections }: Props) => {
                     }
                   />
                   <div className="rounded-full w-9 h-9 min-w-9 cursor-pointer border flex justify-center items-center">
-                    <span
-                      className="rounded-full w-9 h-9 min-w-9 block"
-                      style={{ backgroundColor: option.value }}
-                    />
+                    {option.type === "image_swatch" ? (
+                      <Image
+                        className="object-cover rounded-full w-9 h-9 min-w-9"
+                        src={option.value ?? ""}
+                        alt={option.label}
+                        width={36}
+                        height={36}
+                      />
+                    ) : (
+                      <span
+                        className="rounded-full w-9 h-9 min-w-9 block"
+                        style={{ backgroundColor: option.value }}
+                      />
+                    )}
                   </div>
                   <i className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xl text-white fa-solid fa-check hidden peer-checked:block"></i>
                 </label>
@@ -102,7 +105,7 @@ const ProductListingFilterAttributeList = ({ filterSections }: Props) => {
       case "text_swatch":
         return (
           <>
-            <h3 className="md:text-xl font-medium mb-4">{section.label}</h3>
+            <FilterSectionHeader label={section.label} />
             <div className="flex flex-wrap gap-2">
               {section.options?.map((option) => (
                 <label key={option.id} className="inline-block">
@@ -129,9 +132,11 @@ const ProductListingFilterAttributeList = ({ filterSections }: Props) => {
         );
 
       case "select":
+      case "boolean":
+      case "multiselect":
         return (
           <>
-            <h3 className="md:text-xl font-medium mb-4">{section.label}</h3>
+            <FilterSectionHeader label={section.label} />
             <div className="flex flex-col gap-2 ">
               {section.options?.map((option) => (
                 <label
@@ -152,9 +157,9 @@ const ProductListingFilterAttributeList = ({ filterSections }: Props) => {
                     </Checkbox.Indicator>
                   </Checkbox.Root>
                   <span className="md:text-lg ml-2">{option.label}</span>
-                  {option.product_count !== undefined && (
+                  {option.productCount !== undefined && (
                     <span className="text-gray-500 text-sm">
-                      ({option.product_count})
+                      ({option.productCount})
                     </span>
                   )}
                 </label>
@@ -166,7 +171,7 @@ const ProductListingFilterAttributeList = ({ filterSections }: Props) => {
       case "range-slider":
         return (
           <>
-            <h3 className="md:text-xl font-medium mb-4">{section.label}</h3>
+            <FilterSectionHeader label={section.label} />
             <ProductListingPriceRangeSlider
               minPrice={section.min ?? 0}
               maxPrice={section.max ?? 1000}
