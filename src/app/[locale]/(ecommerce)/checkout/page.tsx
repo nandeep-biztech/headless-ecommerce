@@ -28,7 +28,7 @@ const Checkout = () => {
                     <input
                       type="email"
                       name="Email"
-                      className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                      className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                     />
                     <div className="group relative">
                       <i className="fa-regular fa-circle-question text-lightgray"></i>
@@ -52,7 +52,7 @@ const Checkout = () => {
                   <input
                     type="password"
                     name="Password"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="border-b pb-8 mb-4">
@@ -143,7 +143,7 @@ const Checkout = () => {
                   <input
                     type="email"
                     name="Email"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                   <p className="text-lightgray my-2">
                     You can create an account after checkout.
@@ -177,7 +177,7 @@ const Checkout = () => {
                   <input
                     type="text"
                     name="First Name"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="mb-4">
@@ -190,7 +190,7 @@ const Checkout = () => {
                   <input
                     type="text"
                     name="Last Name"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="mb-4">
@@ -203,7 +203,7 @@ const Checkout = () => {
                   <input
                     type="text"
                     name="Street Address"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="mb-4">
@@ -216,7 +216,7 @@ const Checkout = () => {
                   <input
                     type="text"
                     name="Phone Number"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
               </form>
@@ -237,7 +237,7 @@ const Checkout = () => {
                     <input
                       type="date"
                       name="Shipping Delivery Date"
-                      className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                      className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                     />
                   </div>
                   <div className="mb-4">
@@ -413,7 +413,7 @@ const Checkout = () => {
                             </div>
                           </div>
                           <div className="ps-3 w-[calc(100%-120px)]">
-                            <div className="flex items-center justify-between mb-1">
+                            <div className="flex flex-wrap items-center justify-between md:mb-1">
                               <a
                                 href="/home"
                                 className="title lg:text-lg truncate block"
@@ -421,7 +421,9 @@ const Checkout = () => {
                               >
                                 Rectangle Flags 2
                               </a>
-                              <p className="font-bold">$72.50</p>
+                              <p className="max-[767px]:w-full font-bold">
+                                $72.50
+                              </p>
                             </div>
                             <p>
                               <span className="text-base text-lightgray font-medium">
@@ -511,6 +513,30 @@ const Checkout = () => {
           </div>
         </div>
       </section>
+      <div className="overflow-hidden">
+        <div className="grid grid-cols-2 gap-[30px] md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 3xl:grid-cols-6">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className={`
+                  ${index < 2 ? "block" : "hidden"}
+                  ${index < 3 ? "md:block" : "md:hidden"}
+                  ${index < 4 ? "lg:block" : "lg:hidden"}
+                  ${index < 5 ? "xl:block" : "xl:hidden"}
+                  ${index < 6 ? "3xl:block" : "3xl:hidden"}
+                `}
+            >
+              <div className="flex justify-center">
+                <div className="bg-gray-300 animate-pulse rounded-lg w-full h-64"></div>
+              </div>
+              <div className="mt-2 text-center">
+                <div className="bg-gray-300 animate-pulse h-5 rounded-md mx-6"></div>
+                <div className="bg-gray-300 animate-pulse h-5 rounded-md w-32 mt-2 mx-auto"></div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
     </>
   );
 };

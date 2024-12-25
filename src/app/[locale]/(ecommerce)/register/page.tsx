@@ -29,7 +29,7 @@ const register = () => {
                   <input
                     type="text"
                     name="FirstName"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="mb-4">
@@ -39,7 +39,7 @@ const register = () => {
                   <input
                     type="text"
                     name="LastName"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="mb-4">
@@ -49,7 +49,7 @@ const register = () => {
                   <input
                     type="email"
                     name="Email"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="mb-4">
@@ -59,7 +59,7 @@ const register = () => {
                   <input
                     type="Password"
                     name="Password"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="mb-4">
@@ -72,7 +72,7 @@ const register = () => {
                   <input
                     type="Password"
                     name="Confirm Password"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="flex items-center mb-9">
