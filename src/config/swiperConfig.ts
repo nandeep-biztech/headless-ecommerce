@@ -12,9 +12,21 @@ const swiperConfig: SwiperOptions = {
   slidesPerView: 1,
   speed: 1800,
   breakpoints: {
-    1024: { slidesPerView: 4 },
-    1200: { slidesPerView: 5 },
-    1600: { slidesPerView: 6 },
+    768: {
+      slidesPerView: 2,
+    },
+    1024: {
+      slidesPerView: 3,
+    },
+    1280: {
+      slidesPerView: 4,
+    },
+    1400: {
+      slidesPerView: 5,
+    },
+    1600: {
+      slidesPerView: 6,
+    },
   },
 };
 
