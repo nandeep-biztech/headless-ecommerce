@@ -6,6 +6,8 @@ const dictionaries: Dictionaries = {
     import("../app/dictionaries/en.json").then((module) => module.default),
   fr: () =>
     import("../app/dictionaries/fr.json").then((module) => module.default),
+  it: () =>
+    import("../app/dictionaries/it.json").then((module) => module.default),
 };
 
 export const getDictionary = async (locale: string): Promise<Dictionary> => {

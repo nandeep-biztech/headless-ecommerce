@@ -1,63 +1,69 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { setCookies } from "./utils/cookies";
 
+type Store = {
+  localeCode: string;
+  url: string;
+  storeId: number;
+};
+
 export function middleware(request: NextRequest) {
-  const hostName = request.headers.get("host");
-  const storeDetails = process.env.STORE_DETAILS;
-  const localeValues = process.env.LOCALE_VALUES?.split(",") || [];
-  const storeDetailData = storeDetails ? JSON.parse(storeDetails) : [];
+  const activeScenario = process.env.NEXT_PUBLIC_ACTIVE_SCENARIO;
   const { pathname } = request.nextUrl;
   let res = NextResponse.next();
 
-  // Return early if no store details are found
-  if (!storeDetailData.length) {
-    return res;
-  }
-
-  // Check if the app is in single-store or multi-store mode
-  const isSingleStore = storeDetailData.length === 1;
-
-  // Single Store Behavior
-  if (isSingleStore) {
+  if (activeScenario === 'single') {
     const localeInUrl = pathname.split("/")[1];
-    const store = storeDetailData[0];
-
-    // If locale is not in URL, serve the page based on the default locale
-    let localeToUse = localeInUrl;
-    res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
-    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(store));
-    // Check if the URL already contains the locale
-    if (!localeValues.includes(localeInUrl)) {
-      localeToUse = store.locale_code;
-      res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
-      res = setCookies(res, 'STORE_DETAILS', JSON.stringify(store));
-      const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
-
-      return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
+    const storeCodes = (() => {
+      try {
+          return process.env.STORE_CODES ? JSON.parse(process.env.STORE_CODES) : [];
+      } catch (error) {
+          console.error("Invalid JSON in STORE_CODES:", error);
+          return [];
+      }
+    })();
+    const localeCodes = storeCodes.map((store: Store) => store.localeCode);
+    let localeToUse = process.env.DEFAULT_LOCALE ?? 'en';
+    let rewriteUrl = true;
+    // Check if localeInUrl is in localeCodes
+    if (localeCodes.includes(localeInUrl)) {
+      localeToUse = localeInUrl;
+      rewriteUrl = false;
     }
+    const storeToUse = storeCodes.find((store: Store) => store.localeCode === localeToUse);
+    res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
+    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(storeToUse));
+    if (rewriteUrl && localeInUrl == '') {
+      const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
+  
+      res = NextResponse.redirect(rewrittenUrl, { headers: res.headers });
+    }
+
     return res;
-  }
-
-  // Multi-Store Behavior
-  const currentStore = storeDetailData.find(
-    (store: { url: string }) => store.url === hostName
-  );
-
-  if (currentStore) {
-    // Set locale based on store details
-    const locale = currentStore.locale_code;
-
-    res = setCookies(res, 'CURRENT_LOCALE', locale);
-    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(currentStore));
-
-    // Rewrite the request to the correct locale path
-    const rewrittenUrl = new URL(`/${locale}${pathname}`, request.url);
+  } else {
+    const hostName = request.headers.get("host");
+    const storeDetails = (() => {
+      try {
+          return process.env.NEXT_PUBLIC_STORE_DETAILS ? JSON.parse(process.env.NEXT_PUBLIC_STORE_DETAILS) : [];
+      } catch (error) {
+          console.error("Invalid JSON in NEXT_PUBLIC_STORE_DETAILS:", error);
+          return [];
+      }
+    })();
+    const storeURLs = storeDetails.map((store: Store) => store.url);
+    let localeToUse = process.env.DEFAULT_LOCALE;
+    let storeToUse = storeDetails.find((store: Store) => store.localeCode === localeToUse);
+    if (storeURLs.includes(hostName)) {
+      storeToUse = storeDetails.find((store: Store) => store.url === hostName);
+      localeToUse = storeToUse.locale_code;
+    }
+    res = setCookies(res, 'CURRENT_LOCALE', (localeToUse) as string);
+    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(storeToUse));
+    const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
 
     // Rewrite to the locale-specific page (instead of Home Page)
     return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
   }
-
-  return res;
 }
 
 export const config = {

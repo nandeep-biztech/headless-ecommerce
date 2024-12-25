@@ -3,7 +3,13 @@
         "categories": "Categorieën",
         "brandedProducts": "Merkproducten",
         "subscribe": "Abonneren",
-        "home": "maison"
+        "home": "maison",
+        "noResultsFound": "Geen resultaten gevonden.",
+        "viewAll": "Bekijk alles",
+        "loading": "Laden...",
+        "blogs": "Blogs",
+        "readMore": "Lees verder",
+        "viewAllBlogs": "Bekijk alle blogs"
     },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",
@@ -22,7 +28,8 @@
     },
     "placeholders": {
         "email": "Voer uw e-mailadres in",
-        "password": "Voer uw wachtwoord in"
+        "password": "Voer uw wachtwoord in",
+        "productSearchPlaceHolder": "Rechercher des produits..."
     },
     "errors": {
         "email": {

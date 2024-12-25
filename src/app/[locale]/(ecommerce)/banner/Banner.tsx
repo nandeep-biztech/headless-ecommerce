@@ -1,10 +1,12 @@
-import { fetchBanner } from "@/actions/banner";
+import { fetchStaticBlock } from "@/actions/widget";
 import BannerSlider from "@/components/BannerSlider";
 
 import RenderHtml from "@/components/RenderHtml";
 
 const Banner = async () => {
-  const bannerResponse = await fetchBanner();
+  const bannerResponse = await fetchStaticBlock(
+    "bannerSlider"
+  );
   if (!bannerResponse) return null;
   const bannerDetails = bannerResponse.banners;
   const staticDetails = bannerResponse.staticDetails;

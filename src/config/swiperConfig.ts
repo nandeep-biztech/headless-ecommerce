@@ -9,7 +9,7 @@ const swiperConfig: SwiperOptions = {
   navigation: true,
   modules: [Navigation],
   spaceBetween: 30,
-  slidesPerView: 2,
+  slidesPerView: 1,
   speed: 1800,
   breakpoints: {
     1024: { slidesPerView: 4 },
