@@ -1,5 +1,6 @@
 "use client";
 import { DynamicHTMLRenderer } from "headless-ui-components";
+import Image from "next/image";
 
 interface Props {
   htmlContent: string;
@@ -8,7 +9,7 @@ interface Props {
 
 const RenderHtml = ({ htmlContent, components }: Props) => {
   return (
-    <DynamicHTMLRenderer htmlContent={htmlContent} components={components ?? {}} />
+    <DynamicHTMLRenderer htmlContent={htmlContent} components={components ?? {}} ImageComponent={Image}/>
   );
 };
 
