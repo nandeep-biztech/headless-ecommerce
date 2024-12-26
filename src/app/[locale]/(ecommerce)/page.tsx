@@ -1,19 +1,24 @@
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Suspense } from "react";
-import FeaturedCategories from "./categories/FeaturedCategories";
+import dynamic from "next/dynamic";
 
-import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
-import Banner from "./banner/Banner";
-import StaticBlock from "./blocks/StaticBlock";
-import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
-import NewArrivalProducts from "./new-arrival-products/NewArrivalProducts";
-import PopularProducts from "./popular-products/PopularProducts";
-import BrandedProducts from "./products/BrandedProducts";
-import BrandedSkeleton from "./products/BrandedSkeleton";
-import TrendingProducts from "./trending-products/TrendingProducts";
-import BannerSkeleton from "./banner/BannerSkeleton";
-import Blog from "@/components/Blog";
+// Dynamically import components
+const FeaturedCategories = dynamic(() => import("./categories/FeaturedCategories"), { ssr: false });
+const ProductSliderSkeleton = dynamic(() => import("@/components/ProductSliderSkeleton"), { ssr: false });
+const Banner = dynamic(() => import("./banner/Banner"), { ssr: false });
+const StaticBlock = dynamic(() => import("./blocks/StaticBlock"), { ssr: false });
+const FeaturedCategorySkeleton = dynamic(() => import("./categories/FeaturedCategorySkeleton"), { ssr: false });
+const NewArrivalProducts = dynamic(() => import("./new-arrival-products/NewArrivalProducts"), { ssr: false });
+const PopularProducts = dynamic(() => import("./popular-products/PopularProducts"), { ssr: false });
+const BrandedProducts = dynamic(() => import("./products/BrandedProducts"), { ssr: false });
+const BrandedSkeleton = dynamic(() => import("./products/BrandedSkeleton"), { ssr: false });
+const TrendingProducts = dynamic(() => import("./trending-products/TrendingProducts"), { ssr: false });
+const BannerSkeleton = dynamic(() => import("./banner/BannerSkeleton"), { ssr: false });
+const Blog = dynamic(() => import("@/components/Blog"), { ssr: false });
+const PromotionalBlockSkeleton = dynamic(() => import("./blocks/PromotionalBlockSkeleton"), { ssr: false });
+const PropositionBlockSkeleton = dynamic(() => import("./blocks/PropositionBlockSkeleton"), { ssr: false });
+const BlogSkeleton = dynamic(() => import("@/components/BlogSkeleton"), { ssr: false });
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -31,7 +36,10 @@ const HomePage = async () => {
           }}
         />
       </Suspense>
-      <StaticBlock blockType="promotionalBlock" />
+      <Suspense fallback={<PromotionalBlockSkeleton />}>
+        <StaticBlock blockType="promotionalBlock" />
+      </Suspense>
+
       {/* Popular Products Section */}
       <Suspense
         fallback={
@@ -90,15 +98,19 @@ const HomePage = async () => {
           }}
         />
       </Suspense>
-      <StaticBlock blockType="propositionBlock" />
-      <Blog
-        localization={{
-          blogs: lDic.general.blogs,
-          categories: lDic.general.categories,
-          readMore: lDic.general.readMore,
-          viewAllBlogs: lDic.general.viewAllBlogs,
-        }}
-      />
+      <Suspense fallback={<PropositionBlockSkeleton />}>
+        <StaticBlock blockType="propositionBlock" />
+      </Suspense>
+      <Suspense fallback={<BlogSkeleton />}>
+        <Blog
+          localization={{
+            blogs: lDic.general.blogs,
+            categories: lDic.general.categories,
+            readMore: lDic.general.readMore,
+            viewAllBlogs: lDic.general.viewAllBlogs,
+          }}
+        />
+      </Suspense>
     </>
   );
 };
