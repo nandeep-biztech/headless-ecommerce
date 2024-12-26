@@ -54,9 +54,9 @@ const BlogListing = () => {
                     type="text"
                     name="fullName"
                     placeholder="Search for Product..."
-                    className="w-full h-12 rounded-full border border-black focus:border-primary outline-none pe-4 pl-11 py-2"
+                    className="w-full h-11 md:h-12 rounded-full border border-black focus:border-primary outline-none pe-4 pl-11 py-2"
                   />
-                  <i className="fas fa-search absolute top-4 left-5 text-primary"></i>
+                  <i className="fas fa-search absolute top-3.5 md:top-4 left-5 text-primary"></i>
                 </div>
                 <div>
                   <h2 className="text-lg md:text-xl md:leading-8 font-medium">
