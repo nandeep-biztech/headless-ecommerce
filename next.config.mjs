@@ -12,7 +12,7 @@ const nextConfig = {
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "dev-headless-magento.printxpand.net",
+        hostname: "**",
       },
     ],
   },
