@@ -1,30 +1,64 @@
+import "@fortawesome/fontawesome-free/css/all.min.css";
 import type { Metadata } from "next";
 import localFont from "next/font/local";
-import "@/app/assets/styles/font.css";
-import "@fortawesome/fontawesome-free/css/all.min.css";
 import "swiper/css/bundle";
-import Header from "@/components/Header";
-import Footer from "@/components/Footer/Footer";
+
+import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
-import { WidgetAPI } from "headless-api-wrapper-types";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import "@/app/globals.css";
-
-const geistSans = localFont({
-  src: "../../fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+import { WidgetAPI } from "headless-api-wrapper-types";
+import { Suspense } from "react";
+const FooterSkeleton = dynamic(
+  () => import("@/components/Footer/FooterSkeleton"),
+  { ssr: false }
+);
+const Footer = dynamic(() => import("@/components/Footer/Footer"), {
+  ssr: false,
 });
-const geistMono = localFont({
-  src: "../../fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
+const Header = dynamic(() => import("@/components/Header"), { ssr: false });
+
+import dynamic from "next/dynamic";
+
+const dmSans = localFont({
+  src: [
+    {
+      path: "../../fonts/DM-Sans/DMSans-Light.woff2",
+      weight: "300",
+      style: "normal",
+    },
+    {
+      path: "../../fonts/DM-Sans/DMSans-Regular.woff2",
+      weight: "400",
+      style: "normal",
+    },
+    {
+      path: "../../fonts/DM-Sans/DMSans-Medium.woff2",
+      weight: "500",
+      style: "normal",
+    },
+    {
+      path: "../../fonts/DM-Sans/DMSans-SemiBold.woff2",
+      weight: "600",
+      style: "normal",
+    },
+    {
+      path: "../../fonts/DM-Sans/DMSans-Bold.woff2",
+      weight: "700",
+      style: "normal",
+    },
+    {
+      path: "../../fonts/DM-Sans/DMSans-Black.woff2",
+      weight: "900",
+      style: "normal",
+    },
+  ],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-	title: "Headless VP | Home",
-	description: "Headless VP",
+  title: "Headless VP | Home",
+  description: "Headless VP",
 };
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
@@ -47,25 +81,29 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-	const lDic = await getLocaleDictionary();
-	const localeToUse =
-		getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
-	const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
-	const localization = {
-		productSearchPlaceHolder: lDic.placeholders.productSearchPlaceHolder,
-		noResultsFound: lDic.general.noResultsFound,
-		loading: lDic.general.loading,
-		viewAll: lDic.general.viewAll,
-	};
-	return (
-		<html lang="en">
-			<body
-				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
-			>
-				<Header headerData={headerData} currentLocale={localeToUse} localization={localization}/>
-				{children}
-				<Footer />
-			</body>
-		</html>
-	);
+  const lDic = await getLocaleDictionary();
+  const localeToUse =
+    getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
+  const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
+  const localization = {
+    productSearchPlaceHolder: lDic.placeholders.productSearchPlaceHolder,
+    noResultsFound: lDic.general.noResultsFound,
+    loading: lDic.general.loading,
+    viewAll: lDic.general.viewAll,
+  };
+  return (
+    <html lang="en">
+      <body className={`${dmSans.className} antialiased`}>
+        <Header
+          headerData={headerData}
+          currentLocale={localeToUse}
+          localization={localization}
+        />
+        {children}
+        <Suspense fallback={<FooterSkeleton />}>
+          <Footer />
+        </Suspense>
+      </body>
+    </html>
+  );
 }

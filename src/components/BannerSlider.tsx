@@ -5,6 +5,7 @@ import {
   DynamicHTMLRenderer,
   SwiperContentSlider,
 } from "headless-ui-components";
+import Image from "next/image";
 
 interface Props {
   bannerDetails: WidgetAPI.Banner[];
@@ -20,7 +21,12 @@ const BannerSlider = ({
   const slides = bannerDetails.map((banner) => ({
     id: banner.id,
     Component: DynamicHTMLRenderer,
-    props: { htmlContent: banner.description, components: {} },
+    props: {
+      htmlContent: banner.description,
+      components: {},
+      ImageComponent: Image,
+      imagePriority: true,
+    },
   }));
 
   const config = bannerSwiperConfig[type];
