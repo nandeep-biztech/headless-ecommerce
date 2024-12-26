@@ -27,7 +27,7 @@ const login = () => {
                   <input
                     type="email"
                     name="Email"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="mb-4">
@@ -37,7 +37,7 @@ const login = () => {
                   <input
                     type="Password"
                     name="Password"
-                    className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                   />
                 </div>
                 <div className="flex flex-wrap justify-between items-center mb-9 gap-2">

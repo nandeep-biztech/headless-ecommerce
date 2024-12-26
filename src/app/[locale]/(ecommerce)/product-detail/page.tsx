@@ -232,17 +232,17 @@ const Detail = () => {
                   <div className="flex relative ms-[25px]">
                     <button
                       title="Minus Quantity"
-                      className="absolute -left-[25px] w-[50px] h-[50px] border border-black rounded-full flex items-center justify-center"
+                      className="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                     >
                       <i className="fa-solid fa-minus text-primary"></i>
                     </button>
                     <input
                       type="text"
-                      className="text-center text-slate-900 w-24 h-[50px] bg-transparent border-y border-black outline-none px-8"
+                      className="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
                     />
                     <button
                       title="Plus Quantity"
-                      className="absolute -right-[25px] w-[50px] h-[50px] border border-black rounded-full flex items-center justify-center"
+                      className="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                     >
                       <i className="fa-solid fa-plus text-primary"></i>
                     </button>
@@ -250,7 +250,7 @@ const Detail = () => {
                   <div>
                     <button
                       title="Add To Cart"
-                      className="btn-common btn-primary !min-h-[50px] transition-all duration-300 ease-in uppercase"
+                      className="btn-common btn-primary transition-all duration-300 ease-in uppercase"
                     >
                       <i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
                       <span>Add To Cart</span>
@@ -276,21 +276,21 @@ const Detail = () => {
           <Tabs.Root className="w-full" defaultValue="tab3">
             <Tabs.List className="flex border-b mb-5 overflow-x-auto">
               <Tabs.Trigger
-                className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black !ml-0 md:py-2 mx-5 md:mx-12"
+                className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black !ml-0 py-2 mx-5 md:mx-12"
                 value="tab1"
                 title="Description"
               >
                 <h2>Description</h2>
               </Tabs.Trigger>
               <Tabs.Trigger
-                className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black md:py-2 mx-5 md:mx-12 text-center"
+                className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black py-2 mx-5 md:mx-12 text-center"
                 value="tab2"
                 title="Additional information"
               >
                 <h2>Additional information</h2>
               </Tabs.Trigger>
               <Tabs.Trigger
-                className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black md:py-2 mx-5 md:mx-12 text-center"
+                className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black py-2 mx-5 md:mx-12 text-center"
                 value="tab3"
                 title="Reviews"
               >
@@ -298,7 +298,7 @@ const Detail = () => {
               </Tabs.Trigger>
             </Tabs.List>
             <Tabs.Content className="" value="tab1">
-              <p className="mb-3">
+              <p className="text-lightgray mb-5">
                 Lorem ipsum, dolor sit amet consectetur adipisicing elit. Amet
                 eaque, magnam odit molestiae velit rem tenetur dolorum ipsam
                 nostrum quasi possimus cumque debitis ducimus, quas soluta
@@ -312,7 +312,7 @@ const Detail = () => {
                 debitis tenetur sed commodi, corporis error ipsa minus at ex
                 ipsum labore repellat facilis iusto hic itaque?
               </p>
-              <p className="mb-3">
+              <p className="text-lightgray mb-5">
                 Lorem ipsum, dolor sit amet consectetur adipisicing elit. Amet
                 eaque, magnam odit molestiae velit rem tenetur dolorum ipsam
                 nostrum quasi possimus cumque debitis ducimus, quas soluta
@@ -321,7 +321,7 @@ const Detail = () => {
                 quaerat ipsum rem neque enim obcaecati est, repellat animi
                 corrupti sed voluptates.
               </p>
-              <p className="mb-3">
+              <p className="text-lightgray mb-5">
                 Lorem ipsum, dolor sit amet consectetur adipisicing elit. Amet
                 eaque, magnam odit molestiae velit rem tenetur dolorum ipsam
                 nostrum quasi possimus cumque debitis ducimus, quas soluta
@@ -434,7 +434,7 @@ const Detail = () => {
                     <input
                       type="text"
                       name="First Name"
-                      className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                      className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                     />
                   </div>
                   <div className="col-span-1 md:col-span-1">
@@ -447,7 +447,7 @@ const Detail = () => {
                     <input
                       type="text"
                       name="Summary"
-                      className="w-full h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+                      className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
                     />
                   </div>
                   <div className="col-span-1 md:col-span-2">
@@ -456,7 +456,7 @@ const Detail = () => {
                     </label>
                     <textarea
                       name="Review"
-                      className="w-full h-28 rounded-2xl border focus:border-primary outline-none px-4 py-2"
+                      className="w-full h-24 md:h-28 rounded-2xl border focus:border-primary outline-none px-4 py-2"
                     />
                   </div>
                   <div>
