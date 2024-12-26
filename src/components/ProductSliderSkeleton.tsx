@@ -32,7 +32,7 @@ const ProductSliderSkeleton = ({
   length = 6,
   title,
   showTitle = true,
-  showPrice = true
+  showPrice = true,
 }: ProductSliderSkeletonProps) => {
   const skeletonItems = Array.from({ length });
 
@@ -50,12 +50,13 @@ const ProductSliderSkeleton = ({
                 <div
                   key={index}
                   className={`
-                  ${index < 1 ? "block" : "hidden"}
-                  ${index < 2 ? "md:block" : "md:hidden"}
-                  ${index < 3 ? "lg:block" : "lg:hidden"}
-                  ${index < 4 ? "xl:block" : "xl:hidden"}
-                  ${index < 5 ? "3xl:block" : "3xl:hidden"}
-                `}
+                    ${index < 1 ? "block" : "hidden"}
+                    ${index < 2 ? "md:block" : "md:hidden"}
+                    ${index < 3 ? "lg:block" : "lg:hidden"}
+                    ${index < 4 ? "xl:block" : "xl:hidden"}
+                    ${index < 5 ? "min-[1400px]:block" : "xl:hidden"}
+                    ${index < 6 ? "3xl:block" : "3xl:hidden"}
+                  `}
                 >
                   <SkeletonSlide showTitle={showTitle} showPrice={showPrice} />
                 </div>

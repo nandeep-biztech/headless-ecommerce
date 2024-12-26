@@ -24,7 +24,7 @@ a {
     }
   }
   .btn-common {
-    @apply text-sm font-medium min-h-[36px] py-1 px-4 rounded-3xl border border-slate-900 lg:text-base lg:font-bold lg:leading-7 lg:min-h-[50px] lg:py-2 lg:px-10;
+    @apply text-sm font-medium min-h-11 py-1 px-4 rounded-3xl border border-slate-900 lg:text-base lg:font-bold lg:leading-7 lg:min-h-[50px] lg:py-2 lg:px-10;
   }
   .btn-primary {
     @apply btn-common bg-primary text-white relative overflow-hidden z-[1] hover:border-primary;
@@ -172,6 +172,12 @@ a {
   .swiper-button-next,
   .swiper-button-prev {
     @apply top-[calc(314px/2)] md:top-[calc(412px/2)];
+  }
+}
+.categories-slider-wrapper {
+  .swiper-button-next,
+  .swiper-button-prev {
+    @apply top-1/2;
   }
 }
 /* Swiper Dots CSS */

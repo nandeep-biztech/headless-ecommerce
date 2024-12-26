@@ -45,7 +45,7 @@ const Blog = async ({ localization }: Props) => {
                   </p>
                   <p
                     title={blog.name}
-                    className="line-clamp-2 lg:text-lg lg:leading-7 font-medium mb-2 mt-1 text-slate-900 decoration-transparent hover:underline hover:decoration-slate-900 transition duration-300 ease-in"
+                    className="line-clamp-1 lg:text-lg lg:leading-7 font-medium mb-2 mt-1 text-slate-900 decoration-transparent hover:underline hover:decoration-slate-900 transition duration-300 ease-in"
                   >
                     {blog.name}
                   </p>
