@@ -1,11 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root {
-	--primary-font: "DM Sans", sans-serif;
-}
+
 * {
-	font-family: var(--primary-font);
 	scroll-behavior: smooth;
 	@apply text-slate-900;
 }
@@ -24,7 +21,7 @@ a {
 		}
 	}
 	.btn-common {
-		@apply text-sm font-medium min-h-[36px] py-1 px-4 rounded-3xl border border-slate-900 lg:text-base lg:font-bold lg:leading-7 lg:min-h-[50px] lg:py-2 lg:px-10;
+		@apply text-sm font-medium min-h-11 py-1 px-4 rounded-3xl border border-slate-900 lg:text-base lg:font-bold lg:leading-7 lg:min-h-[50px] lg:py-2 lg:px-10;
 	}
 	.btn-primary {
 		@apply btn-common bg-primary text-white relative overflow-hidden z-[1] hover:border-primary;
@@ -148,7 +145,13 @@ a {
 			background-color: transparent;
 		}
 	}
+	/* Menubr design */
+	.menubar {
+		@apply min-w-40 bg-white/[.9] p-1 rounded-lg [box-shadow:0_10px_25px_rgba(0,0,0,0.15)] [background-size:50%,_50%] [background-repeat:no-repeat,_no-repeat] [background-position:top_right,_left_bottom];
+		background-image: url(/images/cyan-blur.png), url(/images/red-blur.png);
+	}
 }
+
 /* Slider Arrow CSS */
 .swiper-button-next,
 .swiper-button-prev {
@@ -172,6 +175,12 @@ a {
 	.swiper-button-next,
 	.swiper-button-prev {
 		@apply top-[calc(314px/2)] md:top-[calc(412px/2)];
+	}
+}
+.categories-slider-wrapper {
+	.swiper-button-next,
+	.swiper-button-prev {
+		@apply top-1/2;
 	}
 }
 /* Swiper Dots CSS */
@@ -276,4 +285,9 @@ button[role="checkbox"] {
 			display: flex;
 		}
 	}
+}
+
+section:has(+ footer),
+div:has(+ footer) {
+	@apply !p-0 !m-0;
 }

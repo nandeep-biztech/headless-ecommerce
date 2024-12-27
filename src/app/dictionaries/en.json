@@ -1,7 +1,14 @@
 {
     "general": {
         "categories": "Categories",
-        "brandedProducts": "Branded Products"
+        "brandedProducts": "Branded Products",
+        "subscribe": "Subscribe",
+        "noResultsFound": "No results found.",
+        "viewAll": "View All",
+        "loading": "Loading...",
+        "blogs": "Blogs",
+        "readMore": "Read More",
+        "viewAllBlogs": "View All Blogs"
     },
     "products": {
         "cart": "Add to Cart",
@@ -14,5 +21,26 @@
         "trendingProducts": "Trending Products",
         "shopNow": "Shop Now",
         "addToWishlist": "Add to Wishlist"
+    },
+    "placeholders": {
+        "email": "Enter your Email",
+        "password": "Enter your Password",
+        "productSearchPlaceHolder": "Search for products..."
+    },
+    "errors": {
+        "email": {
+            "required": "Email is required.",
+            "invalid": "Invalid email address."
+        },
+        "password": {
+            "required": "Password is required.",
+            "minLength": "Password must be at least 8 characters."
+        }
+    },
+    "messages": {
+        "newsletter": {
+            "success": "You have successfully subscribed to the newsletter.",
+            "error": "Subscription failed. Please try again later."
+        }
     }
 }

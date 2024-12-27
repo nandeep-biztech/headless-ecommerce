@@ -1,17 +1,46 @@
 {
     "general": {
-        "categories": "Categorie"
+        "categories": "Categorie",
+        "brandedProducts": "Prodotti di Marca",
+        "subscribe": "Iscriviti",
+        "noResultsFound": "Nessun risultato trovato.",
+        "viewAll": "Visualizza tutto",
+        "loading": "Caricamento...",
+        "blogs": "Blog",
+        "readMore": "Leggi di piu'",
+        "viewAllBlogs": "Visualizza tutti i Blogs"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
-        "productList": "Elenco Prodotti",
-        "categoryList": "Elenco Categorie",
+        "productList": "Lista Prodotti",
+        "categoryList": "Lista Categorie",
         "quickView": "Anteprima Rapida",
         "featuredProducts": "Prodotti in Evidenza",
         "popularProducts": "Prodotti Popolari",
         "newArrivalProducts": "Nuovi Arrivi",
         "trendingProducts": "Prodotti di Tendenza",
         "shopNow": "Acquista Ora",
-        "addToWishlist": "Aggiungi alla Lista dei Desideri"
+        "addToWishlist": "Aggiungi alla Lista Desideri"
+    },
+    "placeholders": {
+        "email": "Inserisci la tua Email",
+        "password": "Inserisci la tua Password",
+        "productSearchPlaceHolder": "Cerca prodotti..."
+    },
+    "errors": {
+        "email": {
+            "required": "L'email è obbligatoria.",
+            "invalid": "Indirizzo email non valido."
+        },
+        "password": {
+            "required": "La password è obbligatoria.",
+            "minLength": "La password deve contenere almeno 8 caratteri."
+        }
+    },
+    "messages": {
+        "newsletter": {
+            "success": "Ti sei iscritto con successo alla newsletter.",
+            "error": "Iscrizione fallita. Per favore riprova più tardi."
+        }
     }
-} 
+}

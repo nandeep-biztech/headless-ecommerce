@@ -7,7 +7,7 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
-    "./node_modules/headless-ui-components/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}",
   ],
   theme: {
     extend: {
@@ -42,6 +42,18 @@ const config: Config = {
             transform: "translate3d(0, 0, 0)",
           },
         },
+        slideDown: {
+          from: { height: "0px" },
+          to: { height: "var(--radix-accordion-content-height)" },
+        },
+        slideUp: {
+          from: { height: "var(--radix-accordion-content-height)" },
+          to: { height: "0px" },
+        },
+      },
+      animation: {
+        slideDown: "slideDown 300ms ease-in",
+        slideUp: "slideUp 300ms ease-in",
       },
     },
   },

@@ -1,29 +1,17 @@
-"use client";
-
-import swiperConfig from "@/config/swiperConfig";
-import { SwiperContentSlider } from "headless-ui-components";
-
 interface ProductSliderSkeletonProps {
   length?: number;
   title: string;
   showTitle?: boolean;
   showPrice?: boolean;
-  showRating?: boolean;
 }
 
 interface SkeletonSlideProps {
   showTitle: boolean;
-  showRating: boolean;
   showPrice: boolean;
 }
 
-// Moved out: SkeletonSlide Component
-const SkeletonSlide = ({
-  showTitle,
-  showRating,
-  showPrice,
-}: SkeletonSlideProps) => (
-  <div>
+const SkeletonSlide = ({ showTitle, showPrice }: SkeletonSlideProps) => (
+  <>
     {/* Placeholder Image */}
     <div className="flex justify-center">
       <div className="bg-gray-300 animate-pulse rounded-lg w-full h-64"></div>
@@ -33,14 +21,11 @@ const SkeletonSlide = ({
       {showTitle && (
         <div className="bg-gray-300 animate-pulse h-5 rounded-md mx-6"></div>
       )}
-      {showRating && (
-        <div className="bg-gray-300 animate-pulse h-5 rounded-md mx-6 mt-2"></div>
-      )}
       {showPrice && (
-        <div className="bg-gray-300 animate-pulse h-5 rounded-md w-32 mt-2 mx-auto"></div>
+        <div className="bg-gray-300 animate-pulse h-5 rounded-md w-28 mt-2 mx-auto"></div>
       )}
     </div>
-  </div>
+  </>
 );
 
 const ProductSliderSkeleton = ({
@@ -48,15 +33,8 @@ const ProductSliderSkeleton = ({
   title,
   showTitle = true,
   showPrice = true,
-  showRating = true,
 }: ProductSliderSkeletonProps) => {
   const skeletonItems = Array.from({ length });
-
-  const slides = skeletonItems.map((_, index) => ({
-    id: index,
-    Component: SkeletonSlide,
-    props: { showTitle, showRating, showPrice },
-  }));
 
   return (
     <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
@@ -66,12 +44,25 @@ const ProductSliderSkeleton = ({
           {title}
         </h2>
         <div className="product-slider relative">
-          {/* Swiper Content Slider */}
-          <SwiperContentSlider
-            slides={slides}
-            config={swiperConfig}
-            className="mySwiper static"
-          />
+          <div className="overflow-hidden">
+            <div className="grid grid-cols-1 gap-[30px] md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1400px]:grid-cols-5 3xl:grid-cols-6">
+              {skeletonItems.map((_, index) => (
+                <div
+                  key={index}
+                  className={`
+                    ${index < 1 ? "block" : "hidden"}
+                    ${index < 2 ? "md:block" : "md:hidden"}
+                    ${index < 3 ? "lg:block" : "lg:hidden"}
+                    ${index < 4 ? "xl:block" : "xl:hidden"}
+                    ${index < 5 ? "min-[1400px]:block" : "xl:hidden"}
+                    ${index < 6 ? "3xl:block" : "3xl:hidden"}
+                  `}
+                >
+                  <SkeletonSlide showTitle={showTitle} showPrice={showPrice} />
+                </div>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
     </section>

@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-const Footer = () => {
+const StaticFooter = () => {
   return (
     <footer className="bg-slate-800 mt-[40px] xl:mt-[54px] 2xl:mt-[70px]">
       <div className="py-14 2xl:py-[70px]">
@@ -20,7 +20,7 @@ const Footer = () => {
                   </a>
                 </div>
                 <div className="4xl:max-w-64 flex flex-col">
-                  <address className="text-white not-italic mt-8">
+                  <address className="text-white not-italic">
                     5609 E Sprague Ave, Spokane Valley, WA 99212, USA
                   </address>
                   <h6>
@@ -154,7 +154,7 @@ const Footer = () => {
                 Lorem ipsum dolor sit, amet consectetur adipisicing elit. Minus,
                 suscipit.
               </p>
-              <div className="search-box-wrapper relative w-full">
+              <div className="relative w-full">
                 <input
                   type="text"
                   name="fullName"
@@ -182,39 +182,27 @@ const Footer = () => {
                   title="Facebook"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-blue-600"
                 >
-                  <Image
-                    src="/images/icons/facebook.svg"
-                    alt="Facebook"
-                    title="Facebook"
-                    width="6"
-                    height="12"
-                  />
+                  <em className="fa-brands fa-facebook-f text-white text-[12px]">
+                    <span className="hidden">Facebook</span>
+                  </em>
                 </a>
                 <a
                   href="/home"
                   title="Twitter"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-sky-500"
                 >
-                  <Image
-                    src="/images/icons/twitter.svg"
-                    alt="Twitter"
-                    title="Twitter"
-                    width="14"
-                    height="11"
-                  />
+                  <em className="fa-brands fa-twitter text-white text-[12px]">
+                    <span className="hidden">Twitter</span>
+                  </em>
                 </a>
                 <a
                   href="/home"
                   title="Linkedin"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-sky-600"
                 >
-                  <Image
-                    src="/images/icons/linkdn.svg"
-                    alt="Linkedin"
-                    title="Linkedin"
-                    width="12"
-                    height="12"
-                  />
+                  <em className="fa-brands fa-linkedin-in text-white text-sm">
+                    <span className="hidden">Linkedin</span>
+                  </em>
                 </a>
               </div>
             </div>
@@ -239,4 +227,4 @@ const Footer = () => {
   );
 };
 
-export default Footer;
+export default StaticFooter;

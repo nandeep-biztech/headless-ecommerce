@@ -26,7 +26,7 @@ const StaticPropositionBlocks = () => {
             </p>
             <p>
               Our online printing services are intended to help you find high
-              quality customised products you need – visiting cards,
+              quality customised products you need &ndash; visiting cards,
               personalized clothing, gifting products, and much more.
             </p>
             <ul className="mt-10">
@@ -85,8 +85,8 @@ const StaticPropositionBlocks = () => {
                       Free replacement or Full Refund
                     </p>
                     <p className="text-lightgray text-sm md:text-base">
-                      We stand by everything we sell. So if you’re not
-                      satisfied, we’ll make it right.
+                      We stand by everything we sell. So if you&rsquo;re not
+                      satisfied, we&rsquo;ll make it right.
                     </p>
                   </div>
                 </div>
