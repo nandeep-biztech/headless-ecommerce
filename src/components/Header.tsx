@@ -22,7 +22,7 @@ import SearchBar from "./SearchBar";
 
 interface Props {
 	headerData: WidgetAPI.GetHeaderInfoResponse;
-	megaMenuData: WidgetAPI.MegaMenuResult[];
+	megaMenuData: WidgetAPI.MegaMenuResponse;
 	currentLocale: string;
 	localization: Record<string, string>;
 }
@@ -283,7 +283,7 @@ const Header = ({
 							</button>
 						</div>
 						{/* Mega Menu STARTS */}
-						<MegaMenu megaMenuData={megaMenuData} />
+						<MegaMenu megaMenuData={megaMenuData?.data ?? []} />
 						{/* Mega Menu ENDS */}
 						<div className="xl:hidden py-4 border-b">
 							<p className="text-lightgray mb-1">Help is here</p>
