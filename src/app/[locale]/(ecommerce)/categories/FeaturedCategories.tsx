@@ -2,12 +2,16 @@ import { getFeaturedCategories } from "@/actions/categories";
 import FeaturedCategorySlider from "./FeaturedCategorySlider";
 
 interface Props {
-	localization: {
-		categories: string;
-	};
+  localization: {
+    categories: string;
+  };
+  locale: string;
 }
 
-const FeaturedCategories = async ({ localization: { categories } }: Props) => {
+const FeaturedCategories = async ({
+  localization: { categories },
+  locale,
+}: Props) => {
   const categoryList = await getFeaturedCategories();
 
   if (categoryList.length === 0) return null;
@@ -19,7 +23,7 @@ const FeaturedCategories = async ({ localization: { categories } }: Props) => {
           {categories}
         </h2>
         <div className="product-slider relative">
-          <FeaturedCategorySlider categories={categoryList} />
+          <FeaturedCategorySlider categories={categoryList} locale={locale} />
         </div>
       </div>
     </section>

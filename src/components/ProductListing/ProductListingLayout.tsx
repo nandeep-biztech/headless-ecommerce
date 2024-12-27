@@ -4,13 +4,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
-import { Breadcrumb, Pagination } from "headless-ui-components";
-import ProductListContent from "./ProductListContent";
-import ProductListingViewSelection from "./ProductListingViewSelection";
-import ProductListingSortingOptions from "./ProductListingSortingOptions";
+import {
+  Pagination,
+  Breadcrumb,
+  FilterIcon,
+  AppliedFilterSection,
+  NestedCategoryList,
+  ProductListViewSelection,
+  ProductListSortingOptions,
+  ProductListView,
+} from "headless-ui-components";
 import { useRouter, useSearchParams } from "next/navigation";
-import ProductListAppliedFilter from "./ProductListAppliedFilter";
-import ProductListTrendingCategories from "./ProductListTrendingCategories";
+import {
+  DEFAULT_IMAGE_PATH,
+  PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN,
+} from "@/constants";
 import ProductListingFilterAttributeList from "./ProductListingFilterAttributeList";
 
 interface ProductListingLayoutProps {
@@ -35,9 +43,11 @@ interface ProductListingLayoutProps {
     listView: string;
     filter: string;
     searchNoResults: string;
-    searchTextTooShort: string;
+    nowShoppingBy: string;
+    trendingCategories: string;
+    isNew: string;
+    isOnSale: string;
   };
-  isSearchPage?: boolean;
 }
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -66,13 +76,17 @@ const ProductListingLayout = ({
     listView: "List View",
     filter: "Filter",
     searchNoResults: "No results found",
-    searchTextTooShort:
-      "Please enter at least three characters to search for products.",
+    nowShoppingBy: "Now Shopping By",
+    trendingCategories: "Trending Categories",
+    isNew: "New",
+    isOnSale: "Sale",
   },
-  isSearchPage = false,
 }: ProductListingLayoutProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
+
+  const sortableAttribute = searchParams.get("sortableAttribute") ?? "";
+  const sortOrder = searchParams.get("sortOrder") ?? "";
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
   const [isGridView, setIsGridView] = useState(true);
@@ -92,21 +106,43 @@ const ProductListingLayout = ({
   const startItem = (currentPage - 1) * itemsPerPage + 1;
   const endItem = Math.min(currentPage * itemsPerPage, pagination.total);
 
+  const defaultSort = { key: "", name: "Default Sorting", value: "" };
+  const getSelectedSortingOption = () => {
+    if (!sortableAttribute || !sortOrder) return defaultSort;
+    return (
+      sortingMethods.find(
+        (method) =>
+          method.key.toLowerCase() === sortableAttribute.toLowerCase() &&
+          method.value.toLowerCase() === sortOrder.toLowerCase()
+      ) || defaultSort
+    );
+  };
+
+  const handleSortingChange = (option: CategoryAPI.SortingMethod) => {
+    const params = new URLSearchParams();
+
+    if (option.key !== "" && option.value !== "") {
+      params.set("sortableAttribute", option.key);
+      params.set("sortOrder", option.value);
+    }
+
+    params.set("pageNumber", "1");
+    router.push(`?${params.toString()}`);
+  };
+
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
           <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
-            <button className="md:hidden" onClick={() => setIsFilterOpen(true)}>
-              <Image
-                src="/images/icons/filter.svg"
-                title={localization.filter}
-                alt={localization.filter}
-                width="18"
-                height="12"
-              />
-            </button>
+            <FilterIcon
+              label={localization.filter}
+              isOpen={isFilterOpen}
+              onClick={() => setIsFilterOpen(true)}
+              ImageComponent={Image}
+              iconSrc="/images/icons/filter.svg"
+            />
             <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
               {title}
             </h1>
@@ -126,30 +162,43 @@ const ProductListingLayout = ({
                     <i className="fa-solid fa-xmark"></i>
                   </button>
                 </div>
-                <div>
-                  <h3 className="hidden md:block md:text-lg lg:text-2xl font-medium mb-3">
-                    Now Shopping by
-                  </h3>
-                  <ProductListAppliedFilter filters={appliedFilters} />
-                </div>
 
-                <div>
-                  <h3 className="md:text-xl font-medium mb-4">
-                    Trending Categories
-                  </h3>
-                  <ProductListTrendingCategories
-                    categories={trendingCategories}
-                    selectedCategory={selectedCategory}
+                {appliedFilters.length > 0 && (
+                  <div>
+                    <h3 className="hidden md:block md:text-lg lg:text-2xl font-medium mb-3">
+                      {localization.nowShoppingBy}
+                    </h3>
+                    <AppliedFilterSection
+                      items={appliedFilters}
+                      onRemove={() => {}}
+                    />
+                  </div>
+                )}
+
+                {trendingCategories.length > 0 && (
+                  <div>
+                    <h3 className="md:text-xl font-medium mb-4">
+                      {localization.trendingCategories}
+                    </h3>
+                    <NestedCategoryList
+                      categories={trendingCategories}
+                      selectedId={selectedCategory?.id}
+                      initialShownCount={PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN}
+                    />
+                  </div>
+                )}
+
+                {filterSection.length > 0 && (
+                  <ProductListingFilterAttributeList
+                    filterSection={filterSection}
                   />
-                </div>
-                <ProductListingFilterAttributeList
-                  filterSections={filterSection}
-                />
+                )}
               </div>
+
               <div className="flex-1">
                 <div className="flex flex-wrap items-center justify-between mb-7">
                   <div className="flex items-center md:w-1/2">
-                    <ProductListingViewSelection
+                    <ProductListViewSelection
                       isGridView={isGridView}
                       onViewChange={setIsGridView}
                       localization={{
@@ -164,15 +213,32 @@ const ProductListingLayout = ({
                     </p>
                   </div>
                   {sortingMethods.length > 0 && (
-                    <ProductListingSortingOptions options={sortingMethods} />
+                    <ProductListSortingOptions
+                      options={[defaultSort, ...sortingMethods]}
+                      selectedOption={getSelectedSortingOption()}
+                      onChange={handleSortingChange}
+                    />
                   )}
                 </div>
-                <ProductListContent
+                <ProductListView
+                  defaultImagePath={DEFAULT_IMAGE_PATH}
+                  ImageComponent={Image}
+                  LinkComponent={Link}
                   isGridView={isGridView}
                   products={products}
                   localization={{
                     shopNow: localization.shopNow,
                     addToWishlist: localization.addToWishlist,
+                    isNew: localization.isNew,
+                    isOnSale: localization.isOnSale,
+                  }}
+                  ratingConfig={{
+                    emptySymbol:
+                      "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+                    fullSymbol:
+                      "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+                    fractions: 0.1,
+                    readonly: true,
                   }}
                 />
                 {totalPages > 1 && (
@@ -189,15 +255,9 @@ const ProductListingLayout = ({
               </div>
             </div>
           )}
-          {!products.length && isSearchPage && (
+          {!products.length && (
             <p className="text-lg">{localization.searchNoResults}</p>
           )}
-          {searchParams.get("searchText") &&
-            isSearchPage &&
-            (searchParams.get("searchText")?.length ?? 0) < 3 &&
-            !products.length && (
-              <p className="text-lg">{localization.searchTextTooShort}</p>
-            )}
         </div>
       </section>
     </>

@@ -15,7 +15,11 @@ import TrendingProducts from "./trending-products/TrendingProducts";
 import BannerSkeleton from "./banner/BannerSkeleton";
 import Blog from "@/components/Blog";
 
-const HomePage = async () => {
+const HomePage = async ({
+  params: { locale },
+}: {
+  params: { locale: string };
+}) => {
   const lDic = await getLocaleDictionary();
   return (
     <>
@@ -29,6 +33,7 @@ const HomePage = async () => {
           localization={{
             categories: lDic.general.categories,
           }}
+          locale={locale}
         />
       </Suspense>
       <StaticBlock blockType="promotionalBlock" />
@@ -46,6 +51,8 @@ const HomePage = async () => {
             popularProducts: lDic.products.popularProducts,
             shopNow: lDic.products.shopNow,
             addToWishlist: lDic.products.addToWishlist,
+            isNew: lDic.products.isNew,
+            isOnSale: lDic.products.isOnSale,
           }}
         />
       </Suspense>
@@ -63,6 +70,8 @@ const HomePage = async () => {
             trendingProducts: lDic.products.trendingProducts,
             shopNow: lDic.products.shopNow,
             addToWishlist: lDic.products.addToWishlist,
+            isNew: lDic.products.isNew,
+            isOnSale: lDic.products.isOnSale,
           }}
         />
       </Suspense>
@@ -87,6 +96,8 @@ const HomePage = async () => {
             newArrivalProducts: lDic.products.newArrivalProducts,
             shopNow: lDic.products.shopNow,
             addToWishlist: lDic.products.addToWishlist,
+            isNew: lDic.products.isNew,
+            isOnSale: lDic.products.isOnSale,
           }}
         />
       </Suspense>

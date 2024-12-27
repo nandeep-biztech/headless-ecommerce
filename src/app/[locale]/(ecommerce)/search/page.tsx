@@ -1,4 +1,4 @@
-import { fetchProducts } from "@/actions/productList";
+import { fetchCategoryProducts } from "@/actions/products";
 import ProductListingLayout from "@/components/ProductListing/ProductListingLayout";
 import { DEFAULT_PAGINATION_LIMIT } from "@/constants";
 import { getLocaleDictionary } from "@/utils/dictionaries";
@@ -18,7 +18,10 @@ const CatalogSearchPage = async ({
     ? `${lDic.messages.search.searchResultsFor} "${searchText}"`
     : lDic.messages.search.searchResults;
 
-  const products = await fetchProducts(null, pageNumber, searchText);
+  const products = await fetchCategoryProducts({
+    searchText,
+    pageNumber,
+  });
 
   return (
     <ProductListingLayout
@@ -49,9 +52,15 @@ const CatalogSearchPage = async ({
         listView: lDic.products.listView,
         filter: lDic.products.filter,
         searchNoResults: lDic.messages.search.noResults,
-        searchTextTooShort: lDic.messages.search.textTooShort,
+        nowShoppingBy: lDic.products.nowShoppingBy,
+        trendingCategories: lDic.products.trendingCategories,
+        isNew: lDic.products.isNew,
+        isOnSale: lDic.products.isOnSale,
       }}
-      isSearchPage={true}
+      filterSection={[]}
+      sortingMethods={[]}
+      selectedCategory={null}
+      appliedFilters={[]}
     />
   );
 };

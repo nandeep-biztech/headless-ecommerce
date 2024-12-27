@@ -24,7 +24,11 @@
         "addToWishlist": "Add to Wishlist",
         "gridView": "Grid View",
         "listView": "List View",
-        "filter": "Filter"
+        "filter": "Filter",
+        "nowShoppingBy": "Now Shopping By",
+        "trendingCategories": "Trending Categories",
+        "isNew": "New",
+        "isOnSale": "Sale"
     },
     "placeholders": {
         "email": "Enter your Email",
@@ -47,8 +51,7 @@
             "error": "Subscription failed. Please try again later."
         },
         "search": {
-            "noResults": "No results found",
-            "textTooShort": "Please enter at least three characters to search for products.",
+            "noResults": "No results found.",
             "searchResults": "Search Results",
             "searchResultsFor": "Search Results for"
         }

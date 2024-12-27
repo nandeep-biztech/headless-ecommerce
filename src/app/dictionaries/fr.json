@@ -24,7 +24,11 @@
         "addToWishlist": "Ajouter à la Liste de Souhaits",
         "gridView": "Vue en grille",
         "listView": "Vue en liste",
-        "filter": "Filtrer"
+        "filter": "Filtrer",
+        "nowShoppingBy": "Maintenant Shopping By",
+        "trendingCategories": "Catégories tendance",
+        "isNew": "Nouveau",
+        "isOnSale": "Soldé"
     },
     "placeholders": {
         "email": "Voer uw e-mailadres in",
@@ -49,7 +53,6 @@
         },
         "search": {
             "noResults": "Aucun résultat trouvé",
-            "textTooShort": "Veuillez entrer au moins trois caractères pour rechercher des produits.",
             "searchResults": "Résultats de la recherche",
             "searchResultsFor": "Résultats de la recherche pour"
         }
