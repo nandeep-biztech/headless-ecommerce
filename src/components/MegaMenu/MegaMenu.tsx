@@ -1,5 +1,9 @@
 import React, { useState } from "react";
-import MegaMenuItem from "./MegaMenuItem";
+import { MegaMenuItem } from "headless-ui-components";
+import { WidgetAPI } from "headless-api-wrapper-types";
+import Link from "next/link";
+import Image from "next/image";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
 
 enum MenuType {
 	product = "product",
@@ -7,27 +11,8 @@ enum MenuType {
 	customLink = "customLink",
 }
 
-export interface MegaMenuProduct {
-	product_name: string;
-	product_link: string;
-	image_url: string;
-	price: string;
-	special_price: string;
-	sku: string;
-}
-
-export interface MegaMenuInterface {
-	category_name: string;
-	content_to_display: string;
-	category_link: string;
-	mega_menu_view: string;
-	sub_product: MegaMenuProduct[];
-	sub_category: object;
-	static_block: object;
-}
-
 interface Props {
-	megaMenuData: MegaMenuInterface[];
+	megaMenuData: WidgetAPI.MegaMenuResult[];
 }
 
 const MegaMenu = ({ megaMenuData }: Props) => {
@@ -45,27 +30,30 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 			return () => setIsMegaMenuOpen((prev) => !prev);
 		}
 	};
-	const handleType = (menuDetails: MegaMenuInterface) => {
-		if (menuDetails.content_to_display === "category") {
-			if (menuDetails.mega_menu_view === "horizontal") {
+	const handleType = (menuDetails: WidgetAPI.MegaMenuResult) => {
+		if (menuDetails.contentToDisplay === "category") {
+			if (menuDetails.megaMenuView === "horizontal") {
 				return "megamenu";
-			} else if (menuDetails.mega_menu_view === "vertical") {
+			} else if (menuDetails.megaMenuView === "vertical") {
 				return "menu";
 			}
 		}
-		return menuDetails.content_to_display;
+		return menuDetails.contentToDisplay;
 	};
 
 	return (
 		<ul className="flex flex-wrap gap-x-12 border-t border-b *:xl:text-lg *:border-b relative flex-col xl:flex-row *:xl:border-b-0">
-			{megaMenuData.map((menuData) => (
+			{megaMenuData.map((menuData: WidgetAPI.MegaMenuResult) => (
 				<MegaMenuItem
-					key={menuData.category_link}
+					key={menuData.categoryLink}
+					LinkComponent={Link}
+					ImageComponent={Image}
+					defaultImagePath={DEFAULT_IMAGE_PATH}
 					megaMenuDetails={menuData}
-					isOpen={isMenuOpen(menuData.content_to_display)}
-					isSimple={menuData.content_to_display === MenuType.customLink}
+					isOpen={isMenuOpen(menuData.contentToDisplay)}
+					isSimple={menuData.contentToDisplay === MenuType.customLink}
 					type={handleType(menuData)}
-					toggleOpen={handleToggle(menuData.content_to_display)}
+					toggleOpen={handleToggle(menuData.contentToDisplay)}
 				/>
 			))}
 		</ul>

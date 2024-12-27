@@ -6,7 +6,6 @@ import {
 	HeaderBanner,
 	SwiperContentSlider,
 	Logo,
-	SearchBar,
 	Help,
 	LanguageSelection,
 	CurrencySelection,
@@ -16,7 +15,6 @@ import { Autoplay } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
 import { useRouter } from "next/navigation";
 import Cookies from "js-cookie";
-import { SampleMegaMenuDetails } from "./SampleMegaMenuDetail";
 import MegaMenu from "./MegaMenu/MegaMenu";
 
 interface Props {
@@ -27,10 +25,7 @@ interface Props {
 const Header = ({ headerData, megaMenuData }: Props) => {
 	const router = useRouter();
 	const [isNavbarOpen, setIsNavbarOpen] = useState(false);
-	const [isDropdownOpen, setIsDropdownOpen] = useState(false);
 	const [isOpen, setIsOpen] = useState(false);
-	const [isMegaMenuOpen, setIsMegaMenuOpen] = useState(false);
-	const [isMegaMenuSubCategory, setMegaMenuSubCategory] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 
 	const handleScroll = () => {
@@ -76,7 +71,7 @@ const Header = ({ headerData, megaMenuData }: Props) => {
 
 		return data.data.sell.map(createSlide);
 	};
-	const createSlide = (slide: any) => ({
+	const createSlide = (slide: WidgetAPI.SellItem) => ({
 		id: slide.ruleId,
 		Component: HeaderBanner,
 		props: {
@@ -123,7 +118,6 @@ const Header = ({ headerData, megaMenuData }: Props) => {
 								src={headerData?.data?.logo?.image || ""}
 								setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
 							/>
-							<SearchBar />
 							<Help
 								ImageComponent={Image}
 								contactInfo={
@@ -256,7 +250,7 @@ const Header = ({ headerData, megaMenuData }: Props) => {
 						</button>
 					</div>
 					{/* Mega Menu STARTS */}
-					<MegaMenu megaMenuData={SampleMegaMenuDetails} />
+					<MegaMenu megaMenuData={megaMenuData} />
 					{/* Mega Menu ENDS */}
 					<div className="xl:hidden py-4 border-b">
 						<p className="text-lightgray mb-1">Help is here</p>

@@ -46,8 +46,9 @@ export default async function RootLayout({
 }: Readonly<{
 	children: React.ReactNode;
 }>) {
+	const megaMenuResponse = await fetchMegaMenu();
 	const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
-	const megaMenuData = (await fetchMegaMenu()) ?? { megaMenuHtml: "" };
+	const megaMenuData = megaMenuResponse.data ?? { megaMenuHtml: "" };
 	return (
 		<html lang="en">
 			<body

@@ -9,9 +9,9 @@ export async function fetchMegaMenu(): Promise<WidgetAPI.MegaMenuResponse> {
       .request("getMegaMenu")
       .body({ storeId: 1 })
       .execute();
-    return { data: { megaMenuHtml: response.data as string } } as WidgetAPI.MegaMenuResponse;
+    return response;
   } catch (error) {
     console.error("Failed to fetch banner:", error);
-    return { status: "error", data: { megaMenuHtml: "" } } as WidgetAPI.MegaMenuResponse;
+    return { status: "error", data: [] } as WidgetAPI.MegaMenuResponse;
   }
 }
