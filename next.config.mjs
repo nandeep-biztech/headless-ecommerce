@@ -11,8 +11,12 @@ const nextConfig = {
     dangerouslyAllowSVG: true,
     remotePatterns: [
       {
-        protocol: process.env.API_URL.split("://")[0],
-        hostname: new URL(process.env.API_URL).hostname,
+        protocol: "https",
+        hostname: "**",
+      },
+      {
+        protocol: "http",
+        hostname: "**",
       },
     ],
   },

@@ -1,11 +1,8 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-:root {
-  --primary-font: "DM Sans", sans-serif;
-}
+
 * {
-  font-family: var(--primary-font);
   scroll-behavior: smooth;
   @apply text-slate-900;
 }
@@ -148,7 +145,13 @@ a {
       background-color: transparent;
     }
   }
+  /* Menubr design */
+  .menubar {
+    @apply min-w-40 bg-white/[.9] p-1 rounded-lg [box-shadow:0_10px_25px_rgba(0,0,0,0.15)] [background-size:50%,_50%] [background-repeat:no-repeat,_no-repeat] [background-position:top_right,_left_bottom];
+    background-image: url(/images/cyan-blur.png), url(/images/red-blur.png);
+  }
 }
+
 /* Slider Arrow CSS */
 .swiper-button-next,
 .swiper-button-prev {
