@@ -8,6 +8,8 @@ import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { WidgetAPI } from "headless-api-wrapper-types";
+import { fetchMegaMenu } from "@/actions/megaMenu";
+
 const FooterSkeleton = dynamic(
   () => import("@/components/Footer/FooterSkeleton"),
   { ssr: false }
@@ -85,6 +87,7 @@ export default async function RootLayout({
   const localeToUse =
     getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
+  const megaMenuData = (await fetchMegaMenu()) ?? { megaMenuHtml: "" };
   const localization = {
     productSearchPlaceHolder: lDic.placeholders.productSearchPlaceHolder,
     noResultsFound: lDic.general.noResultsFound,
@@ -98,6 +101,7 @@ export default async function RootLayout({
           headerData={headerData}
           currentLocale={localeToUse}
           localization={localization}
+          megaMenuData={megaMenuData}
         />
         {children}
         <Footer />

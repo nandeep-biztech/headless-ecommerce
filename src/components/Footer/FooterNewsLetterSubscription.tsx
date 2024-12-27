@@ -70,6 +70,7 @@ const FooterNewsletterSubscription = ({
         onClick={handleSubscribe}
         loading={loading}
         disabled={isDisabled}
+        title={subscribe}
       >
         {subscribe}
       </Button>
