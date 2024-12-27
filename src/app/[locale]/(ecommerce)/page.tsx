@@ -1,116 +1,97 @@
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import { Suspense } from "react";
 import dynamic from "next/dynamic";
 
+import BlogSkeleton from "@/components/BlogSkeleton";
+import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
+import Banner from "./banner/Banner";
+import PromotionalBlockSkeleton from "./blocks/PromotionalBlockSkeleton";
+import PropositionBlockSkeleton from "./blocks/PropositionBlockSkeleton";
+import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
-// Dynamically import components
-const FeaturedCategories = dynamic(() => import("./categories/FeaturedCategories"), { ssr: false });
-const ProductSliderSkeleton = dynamic(() => import("@/components/ProductSliderSkeleton"), { ssr: false });
-const Banner = dynamic(() => import("./banner/Banner"), { ssr: false });
-const StaticBlock = dynamic(() => import("./blocks/StaticBlock"), { ssr: false });
-const FeaturedCategorySkeleton = dynamic(() => import("./categories/FeaturedCategorySkeleton"), { ssr: false });
-const NewArrivalProducts = dynamic(() => import("./new-arrival-products/NewArrivalProducts"), { ssr: false });
-const PopularProducts = dynamic(() => import("./popular-products/PopularProducts"), { ssr: false });
-const BrandedProducts = dynamic(() => import("./products/BrandedProducts"), { ssr: false });
-const BrandedSkeleton = dynamic(() => import("./products/BrandedSkeleton"), { ssr: false });
-const TrendingProducts = dynamic(() => import("./trending-products/TrendingProducts"), { ssr: false });
-const BannerSkeleton = dynamic(() => import("./banner/BannerSkeleton"), { ssr: false });
-const Blog = dynamic(() => import("@/components/Blog"), { ssr: false });
-const PromotionalBlockSkeleton = dynamic(() => import("./blocks/PromotionalBlockSkeleton"), { ssr: false });
-const PropositionBlockSkeleton = dynamic(() => import("./blocks/PropositionBlockSkeleton"), { ssr: false });
-const BlogSkeleton = dynamic(() => import("@/components/BlogSkeleton"), { ssr: false });
+import BrandedSkeleton from "./products/BrandedSkeleton";
+
+const FeaturedCategories = dynamic(
+  () => import("./categories/FeaturedCategories"),
+  {
+    ssr: false,
+    loading: () => <FeaturedCategorySkeleton length={6} {...categoryProps} />,
+  }
+);
+const PromotionalBlock = dynamic(() => import("./blocks/StaticBlock"), {
+  ssr: false,
+  loading: () => <PromotionalBlockSkeleton />,
+});
+const PopularProducts = dynamic(
+  () => import("./popular-products/PopularProducts"),
+  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+);
+const TrendingProducts = dynamic(
+  () => import("./trending-products/TrendingProducts"),
+  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+);
+const BrandedProducts = dynamic(() => import("./products/BrandedProducts"), {
+  ssr: false,
+  loading: () => <BrandedSkeleton />,
+});
+const NewArrivalProducts = dynamic(
+  () => import("./new-arrival-products/NewArrivalProducts"),
+  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+);
+const PropositionBlock = dynamic(() => import("./blocks/StaticBlock"), {
+  ssr: false,
+  loading: () => <PropositionBlockSkeleton />,
+});
+const Blog = dynamic(() => import("@/components/Blog"), {
+  ssr: false,
+  loading: () => <BlogSkeleton />,
+});
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
   return (
     <>
-      <Suspense fallback={<BannerSkeleton />}>
-        <Banner />
-      </Suspense>
-      <Suspense
-        fallback={<FeaturedCategorySkeleton length={5} {...categoryProps} />}
-      >
-        <FeaturedCategories
-          localization={{
-            categories: lDic.general.categories,
-          }}
-        />
-      </Suspense>
-      <Suspense fallback={<PromotionalBlockSkeleton />}>
-        <StaticBlock blockType="promotionalBlock" />
-      </Suspense>
-
-      {/* Popular Products Section */}
-      <Suspense
-        fallback={
-          <ProductSliderSkeleton
-            length={6}
-            title={lDic.products.popularProducts}
-          />
-        }
-      >
-        <PopularProducts
-          localization={{
-            popularProducts: lDic.products.popularProducts,
-            shopNow: lDic.products.shopNow,
-            addToWishlist: lDic.products.addToWishlist,
-          }}
-        />
-      </Suspense>
-      {/* Trending Products Section */}
-      <Suspense
-        fallback={
-          <ProductSliderSkeleton
-            length={6}
-            title={lDic.products.trendingProducts}
-          />
-        }
-      >
-        <TrendingProducts
-          localization={{
-            trendingProducts: lDic.products.trendingProducts,
-            shopNow: lDic.products.shopNow,
-            addToWishlist: lDic.products.addToWishlist,
-          }}
-        />
-      </Suspense>
-      <Suspense fallback={<BrandedSkeleton />}>
-        <BrandedProducts
-          localization={{
-            brandedProducts: lDic.general.brandedProducts,
-          }}
-        />
-      </Suspense>
-      {/* New Arrival Products Section */}
-      <Suspense
-        fallback={
-          <ProductSliderSkeleton
-            length={6}
-            title={lDic.products.newArrivalProducts}
-          />
-        }
-      >
-        <NewArrivalProducts
-          localization={{
-            newArrivalProducts: lDic.products.newArrivalProducts,
-            shopNow: lDic.products.shopNow,
-            addToWishlist: lDic.products.addToWishlist,
-          }}
-        />
-      </Suspense>
-      <Suspense fallback={<PropositionBlockSkeleton />}>
-        <StaticBlock blockType="propositionBlock" />
-      </Suspense>
-      <Suspense fallback={<BlogSkeleton />}>
-        <Blog
-          localization={{
-            blogs: lDic.general.blogs,
-            categories: lDic.general.categories,
-            readMore: lDic.general.readMore,
-            viewAllBlogs: lDic.general.viewAllBlogs,
-          }}
-        />
-      </Suspense>
+      <Banner />
+      <FeaturedCategories
+        localization={{
+          categories: lDic.general.categories,
+        }}
+      />
+      <PromotionalBlock blockType="promotionalBlock" />
+      <PopularProducts
+        localization={{
+          popularProducts: lDic.products.popularProducts,
+          shopNow: lDic.products.shopNow,
+          addToWishlist: lDic.products.addToWishlist,
+        }}
+      />
+      <TrendingProducts
+        localization={{
+          trendingProducts: lDic.products.trendingProducts,
+          shopNow: lDic.products.shopNow,
+          addToWishlist: lDic.products.addToWishlist,
+        }}
+      />
+      <BrandedProducts
+        localization={{
+          brandedProducts: lDic.general.brandedProducts,
+        }}
+      />
+      <NewArrivalProducts
+        localization={{
+          newArrivalProducts: lDic.products.newArrivalProducts,
+          shopNow: lDic.products.shopNow,
+          addToWishlist: lDic.products.addToWishlist,
+        }}
+      />
+      <PropositionBlock blockType="propositionBlock" />
+      <Blog
+        localization={{
+          blogs: lDic.general.blogs,
+          categories: lDic.general.categories,
+          readMore: lDic.general.readMore,
+          viewAllBlogs: lDic.general.viewAllBlogs,
+        }}
+      />
     </>
   );
 };

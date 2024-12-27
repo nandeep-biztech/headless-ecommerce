@@ -8,17 +8,17 @@ import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { WidgetAPI } from "headless-api-wrapper-types";
-import { Suspense } from "react";
 const FooterSkeleton = dynamic(
   () => import("@/components/Footer/FooterSkeleton"),
   { ssr: false }
 );
 const Footer = dynamic(() => import("@/components/Footer/Footer"), {
   ssr: false,
+  loading: () => <FooterSkeleton />,
 });
-const Header = dynamic(() => import("@/components/Header"), { ssr: false });
 
 import dynamic from "next/dynamic";
+import Header from "@/components/Header";
 
 const dmSans = localFont({
   src: [
@@ -100,9 +100,7 @@ export default async function RootLayout({
           localization={localization}
         />
         {children}
-        <Suspense fallback={<FooterSkeleton />}>
-          <Footer />
-        </Suspense>
+        <Footer />
       </body>
     </html>
   );
