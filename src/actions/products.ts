@@ -104,8 +104,7 @@ export const fetchCategoryProducts = async ({
   Omit<ProductAPI.ProductListBody, "storeId">
 > = {}): Promise<ProductAPI.ProductListResponse> => {
   try {
-    const payload: ProductAPI.ProductListBody = {
-      storeId: 1,
+    const payload: Omit<ProductAPI.ProductListBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       pageNumber,
       ...(searchText && { searchText }),
@@ -143,8 +142,7 @@ export async function fetchProductFilterPanel({
   Omit<CategoryAPI.ListingFilterSectionBody, "storeId">
 > = {}): Promise<CategoryAPI.ListingFilterSectionResponse> {
   try {
-    const payload: CategoryAPI.ListingFilterSectionBody = {
-      storeId: 1,
+    const payload: Omit<CategoryAPI.ListingFilterSectionBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       ...(searchText && { searchText }),
       ...(customerToken && { customerToken }),

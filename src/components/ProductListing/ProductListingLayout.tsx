@@ -48,6 +48,7 @@ interface ProductListingLayoutProps {
     isNew: string;
     isOnSale: string;
   };
+  isSearchPage?: boolean;
 }
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -81,15 +82,17 @@ const ProductListingLayout = ({
     isNew: "New",
     isOnSale: "Sale",
   },
+  isSearchPage = false,
 }: ProductListingLayoutProps) => {
   const router = useRouter();
   const searchParams = useSearchParams();
 
   const sortableAttribute = searchParams.get("sortableAttribute") ?? "";
   const sortOrder = searchParams.get("sortOrder") ?? "";
+  const view = searchParams.get("view") ?? "grid";
 
   const [isFilterOpen, setIsFilterOpen] = useState(false);
-  const [isGridView, setIsGridView] = useState(true);
+  const [isGridView, setIsGridView] = useState(view === "grid");
 
   const currentPage = Number(searchParams.get("pageNumber")) || 1;
   const itemsPerPage = pagination.limit;
@@ -130,6 +133,124 @@ const ProductListingLayout = ({
     router.push(`?${params.toString()}`);
   };
 
+  const handleProductViewSelection = (isGridView: boolean) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("view", isGridView ? "grid" : "list");
+    router.push(`?${params.toString()}`);
+    setIsGridView(isGridView);
+  };
+
+  let content;
+  if (isSearchPage && !searchParams.get("searchText")) {
+    content = <p className="text-lg">{localization.searchNoResults}</p>;
+  } else if (products.length > 0) {
+    content = (
+      <div className="flex flex-wrap">
+        <div
+          className={`w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
+            isFilterOpen
+              ? "max-[767px]:translate-x-0"
+              : "max-[767px]:-translate-x-full"
+          }`}
+        >
+          <div className="flex justify-between items-center md:hidden !py-3">
+            <p className="text-lg font-semibold">{localization.filter}</p>
+            <button onClick={() => setIsFilterOpen(false)}>
+              <i className="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          {appliedFilters.length > 0 && (
+            <div>
+              <h3 className="hidden md:block md:text-lg lg:text-2xl font-medium mb-3">
+                {localization.nowShoppingBy}
+              </h3>
+              <AppliedFilterSection
+                items={appliedFilters}
+                onRemove={() => {}}
+              />
+            </div>
+          )}
+
+          {trendingCategories.length > 0 && (
+            <div>
+              <h3 className="md:text-xl font-medium mb-4">
+                {localization.trendingCategories}
+              </h3>
+              <NestedCategoryList
+                categories={trendingCategories}
+                selectedId={selectedCategory?.id}
+                initialShownCount={PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN}
+              />
+            </div>
+          )}
+
+          {filterSection.length > 0 && (
+            <ProductListingFilterAttributeList filterSection={filterSection} />
+          )}
+        </div>
+
+        <div className="flex-1">
+          <div className="flex flex-wrap items-center justify-between mb-7">
+            <div className="flex items-center md:w-1/2">
+              <ProductListViewSelection
+                isGridView={isGridView}
+                onViewChange={handleProductViewSelection}
+                localization={{
+                  gridView: localization.gridView,
+                  listView: localization.listView,
+                }}
+              />
+              <p className="text-lightgray leading-6 border-l ps-3 ms-3 hidden lg:block">
+                {localization.showing} {startItem}–{endItem} {localization.of}{" "}
+                {pagination.total} {localization.results}
+              </p>
+            </div>
+            {sortingMethods.length > 0 && (
+              <ProductListSortingOptions
+                options={[defaultSort, ...sortingMethods]}
+                selectedOption={getSelectedSortingOption()}
+                onChange={handleSortingChange}
+              />
+            )}
+          </div>
+          <ProductListView
+            defaultImagePath={DEFAULT_IMAGE_PATH}
+            ImageComponent={Image}
+            LinkComponent={Link}
+            isGridView={isGridView}
+            products={products}
+            localization={{
+              shopNow: localization.shopNow,
+              addToWishlist: localization.addToWishlist,
+              isNew: localization.isNew,
+              isOnSale: localization.isOnSale,
+            }}
+            ratingConfig={{
+              emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+              fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+              fractions: 0.1,
+              readonly: true,
+            }}
+          />
+          {totalPages > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              localization={{
+                prevLabel: localization.prevLabel,
+                nextLabel: localization.nextLabel,
+              }}
+            />
+          )}
+        </div>
+      </div>
+    );
+  } else {
+    content = <p className="text-lg">{localization.searchNoResults}</p>;
+  }
+
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
@@ -147,117 +268,7 @@ const ProductListingLayout = ({
               {title}
             </h1>
           </div>
-          {products.length > 0 && (
-            <div className="flex flex-wrap">
-              <div
-                className={`w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
-                  isFilterOpen
-                    ? "max-[767px]:translate-x-0"
-                    : "max-[767px]:-translate-x-full"
-                }`}
-              >
-                <div className="flex justify-between items-center md:hidden !py-3">
-                  <p className="text-lg font-semibold">{localization.filter}</p>
-                  <button onClick={() => setIsFilterOpen(false)}>
-                    <i className="fa-solid fa-xmark"></i>
-                  </button>
-                </div>
-
-                {appliedFilters.length > 0 && (
-                  <div>
-                    <h3 className="hidden md:block md:text-lg lg:text-2xl font-medium mb-3">
-                      {localization.nowShoppingBy}
-                    </h3>
-                    <AppliedFilterSection
-                      items={appliedFilters}
-                      onRemove={() => {}}
-                    />
-                  </div>
-                )}
-
-                {trendingCategories.length > 0 && (
-                  <div>
-                    <h3 className="md:text-xl font-medium mb-4">
-                      {localization.trendingCategories}
-                    </h3>
-                    <NestedCategoryList
-                      categories={trendingCategories}
-                      selectedId={selectedCategory?.id}
-                      initialShownCount={PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN}
-                    />
-                  </div>
-                )}
-
-                {filterSection.length > 0 && (
-                  <ProductListingFilterAttributeList
-                    filterSection={filterSection}
-                  />
-                )}
-              </div>
-
-              <div className="flex-1">
-                <div className="flex flex-wrap items-center justify-between mb-7">
-                  <div className="flex items-center md:w-1/2">
-                    <ProductListViewSelection
-                      isGridView={isGridView}
-                      onViewChange={setIsGridView}
-                      localization={{
-                        gridView: localization.gridView,
-                        listView: localization.listView,
-                      }}
-                    />
-                    <p className="text-lightgray leading-6 border-l ps-3 ms-3 hidden lg:block">
-                      {localization.showing} {startItem}–{endItem}{" "}
-                      {localization.of} {pagination.total}{" "}
-                      {localization.results}
-                    </p>
-                  </div>
-                  {sortingMethods.length > 0 && (
-                    <ProductListSortingOptions
-                      options={[defaultSort, ...sortingMethods]}
-                      selectedOption={getSelectedSortingOption()}
-                      onChange={handleSortingChange}
-                    />
-                  )}
-                </div>
-                <ProductListView
-                  defaultImagePath={DEFAULT_IMAGE_PATH}
-                  ImageComponent={Image}
-                  LinkComponent={Link}
-                  isGridView={isGridView}
-                  products={products}
-                  localization={{
-                    shopNow: localization.shopNow,
-                    addToWishlist: localization.addToWishlist,
-                    isNew: localization.isNew,
-                    isOnSale: localization.isOnSale,
-                  }}
-                  ratingConfig={{
-                    emptySymbol:
-                      "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-                    fullSymbol:
-                      "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-                    fractions: 0.1,
-                    readonly: true,
-                  }}
-                />
-                {totalPages > 1 && (
-                  <Pagination
-                    currentPage={currentPage}
-                    totalPages={totalPages}
-                    onPageChange={handlePageChange}
-                    localization={{
-                      prevLabel: localization.prevLabel,
-                      nextLabel: localization.nextLabel,
-                    }}
-                  />
-                )}
-              </div>
-            </div>
-          )}
-          {!products.length && (
-            <p className="text-lg">{localization.searchNoResults}</p>
-          )}
+          {content}
         </div>
       </section>
     </>

@@ -1,4 +1,7 @@
-import { fetchCategoryProducts } from "@/actions/products";
+import {
+  fetchCategoryProducts,
+  fetchProductFilterPanel,
+} from "@/actions/products";
 import ProductListingLayout from "@/components/ProductListing/ProductListingLayout";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { ProductAPI } from "headless-api-wrapper-types";
@@ -18,6 +21,10 @@ const CatalogSearchPage = async ({
     ? `${lDic.messages.search.searchResultsFor} "${searchText}"`
     : lDic.messages.search.searchResults;
 
+  const filterPanel = await fetchProductFilterPanel({
+    searchText,
+  });
+
   const products = await fetchCategoryProducts({
     searchText,
     pageNumber,
@@ -26,11 +33,13 @@ const CatalogSearchPage = async ({
   return (
     <ProductListingLayout
       title={title}
-      trendingCategories={[]}
+      trendingCategories={filterPanel?.data?.trendingCategories ?? []}
       breadcrumbItems={[
         { label: lDic.general.home, href: `/${locale}` },
         { label: title, href: "" },
       ]}
+      filterSection={filterPanel?.data?.filterSection ?? []}
+      sortingMethods={filterPanel?.data?.sortingMethods ?? []}
       products={products.data?.products || []}
       pagination={
         products.data?.pagination || {
@@ -54,10 +63,9 @@ const CatalogSearchPage = async ({
         isNew: lDic.products.isNew,
         isOnSale: lDic.products.isOnSale,
       }}
-      filterSection={[]}
-      sortingMethods={[]}
       selectedCategory={null}
       appliedFilters={[]}
+      isSearchPage={true}
     />
   );
 };

@@ -16,6 +16,7 @@ type CategoryPageProps = Readonly<{
     url_key: string;
   };
   searchParams: {
+    view?: "grid" | "list";
     searchText?: string;
     pageNumber?: number;
     sortableAttribute?: string;
@@ -43,13 +44,20 @@ const CategoryPage = async ({
   ) => {
     return [
       { label: lDic.general.home, href: `/${locale}` },
-      ...breadcrumbs.map(({ name, urlKey }) => ({
-        label: name,
-        href: `/${locale}/category/${urlKey}`,
-      })),
+      ...(breadcrumbs.length > 0
+        ? breadcrumbs.map(({ name, urlKey }) => ({
+            label: name,
+            href: `/${locale}/category/${urlKey}`,
+          }))
+        : [
+            {
+              label: url_key,
+              href: `/${locale}/category/${url_key}`,
+            },
+          ]),
     ];
   };
-  console.log("breadcrumbCategories", breadcrumbCategories);
+
   const filterPanel = await fetchProductFilterPanel({
     categoryId: breadcrumbCategories.data?.categoryDetail.id ?? undefined,
   });

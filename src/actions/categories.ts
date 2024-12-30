@@ -31,11 +31,10 @@ export async function fetchCategoryDetails({
 }: {
   categoryUrl: string;
 } & Partial<
-  Omit<CategoryAPI.BreadcrumbCategoryBody, "storeId" | "categoryUrl">
+  Omit<CategoryAPI.BreadcrumbCategoryBody, "storeId">
 >): Promise<CategoryAPI.BreadcrumbCategoryResponse> {
   try {
-    const payload: CategoryAPI.BreadcrumbCategoryBody = {
-      storeId: 1,
+    const payload: Omit<CategoryAPI.BreadcrumbCategoryBody, "storeId"> = {
       categoryUrl,
     };
 
