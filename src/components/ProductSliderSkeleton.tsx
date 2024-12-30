@@ -1,6 +1,5 @@
 interface ProductSliderSkeletonProps {
   length?: number;
-  title: string;
   showTitle?: boolean;
   showPrice?: boolean;
 }
@@ -30,9 +29,8 @@ const SkeletonSlide = ({ showTitle, showPrice }: SkeletonSlideProps) => (
 
 const ProductSliderSkeleton = ({
   length = 6,
-  title,
   showTitle = true,
-  showPrice = true
+  showPrice = true,
 }: ProductSliderSkeletonProps) => {
   const skeletonItems = Array.from({ length });
 
@@ -40,8 +38,8 @@ const ProductSliderSkeleton = ({
     <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
       <div className="container">
         {/* Section Heading */}
-        <h2 className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-4 xl:mb-8 text-center">
-          {title}
+        <h2 className="text-center text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 xl:mb-8 2xl:mb-12 bg-gray-300 animate-pulse h-8 rounded-md mx-auto w-1/2">
+          <span className="sr-only">Loading...</span>
         </h2>
         <div className="product-slider relative">
           <div className="overflow-hidden">
@@ -50,12 +48,13 @@ const ProductSliderSkeleton = ({
                 <div
                   key={index}
                   className={`
-                  ${index < 1 ? "block" : "hidden"}
-                  ${index < 2 ? "md:block" : "md:hidden"}
-                  ${index < 3 ? "lg:block" : "lg:hidden"}
-                  ${index < 4 ? "xl:block" : "xl:hidden"}
-                  ${index < 5 ? "3xl:block" : "3xl:hidden"}
-                `}
+                    ${index < 1 ? "block" : "hidden"}
+                    ${index < 2 ? "md:block" : "md:hidden"}
+                    ${index < 3 ? "lg:block" : "lg:hidden"}
+                    ${index < 4 ? "xl:block" : "xl:hidden"}
+                    ${index < 5 ? "min-[1400px]:block" : "xl:hidden"}
+                    ${index < 6 ? "3xl:block" : "3xl:hidden"}
+                  `}
                 >
                   <SkeletonSlide showTitle={showTitle} showPrice={showPrice} />
                 </div>

@@ -16,7 +16,7 @@ const MiniCart: React.FC<MiniCartProps> = ({ isOpen, onClose }) => {
           isOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex justify-between bg-lightbg px-5 py-6 border-b">
+        <div className="flex justify-between bg-lightbg px-5 py-4 md:py-6 border-b">
           <p className="font-medium lg:text-2xl 3xl:text-3xl">Shopping Cart</p>
           <button
             title="Close"
@@ -157,7 +157,7 @@ const MiniCart: React.FC<MiniCartProps> = ({ isOpen, onClose }) => {
           </div>
           <button
             title="View Cart"
-            className="w-full my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+            className="w-full my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
           >
             <span>View Cart</span>
           </button>
