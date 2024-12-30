@@ -8,17 +8,19 @@ import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { WidgetAPI } from "headless-api-wrapper-types";
-import { Suspense } from "react";
+import { fetchMegaMenu } from "@/actions/megaMenu";
+
 const FooterSkeleton = dynamic(
   () => import("@/components/Footer/FooterSkeleton"),
   { ssr: false }
 );
 const Footer = dynamic(() => import("@/components/Footer/Footer"), {
   ssr: false,
+  loading: () => <FooterSkeleton />,
 });
-const Header = dynamic(() => import("@/components/Header"), { ssr: false });
 
 import dynamic from "next/dynamic";
+import Header from "@/components/Header";
 
 const dmSans = localFont({
   src: [
@@ -85,6 +87,7 @@ export default async function RootLayout({
   const localeToUse =
     getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
+  const megaMenuData = (await fetchMegaMenu()) ?? { megaMenuHtml: "" };
   const localization = {
     productSearchPlaceHolder: lDic.placeholders.productSearchPlaceHolder,
     noResultsFound: lDic.general.noResultsFound,
@@ -98,11 +101,10 @@ export default async function RootLayout({
           headerData={headerData}
           currentLocale={localeToUse}
           localization={localization}
+          megaMenuData={megaMenuData}
         />
         {children}
-        <Suspense fallback={<FooterSkeleton />}>
-          <Footer />
-        </Suspense>
+        <Footer />
       </body>
     </html>
   );
