@@ -1,12 +1,9 @@
 "use client";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import {
-	CurrencySelection,
-	HeaderBanner,
-	Help,
-	LanguageSelection,
-	Logo,
-	SwiperContentSlider,
+  HeaderBanner,
+  Logo,
+  SwiperContentSlider,
 } from "headless-ui-components";
 import Cookies from "js-cookie";
 import Image from "next/image";
@@ -17,10 +14,23 @@ import { Autoplay } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
 import AccountInfo from "./Header/AccountInfo";
 import SearchBar from "./SearchBar";
-import MiniCart from "@/app/[locale]/(ecommerce)/cart/Minicart";
-import NavBar from "./Header/NavBar";
+import dynamic from "next/dynamic";
 
-
+const NavBar = dynamic(() => import("./Header/NavBar"), {
+  ssr: false,
+});
+const MiniCart = dynamic(() => import("@/app/[locale]/(ecommerce)/cart/Minicart"), {
+  ssr: false,
+});
+const Help = dynamic(() => import('headless-ui-components').then(mod => mod.Help), {
+  ssr: false,
+});
+const CurrencySelection = dynamic(() => import('headless-ui-components').then(mod => mod.CurrencySelection), {
+  ssr: false,
+});
+const LanguageSelection = dynamic(() => import('headless-ui-components').then(mod => mod.LanguageSelection), {
+  ssr: false,
+});
 
 interface Props {
   headerData: WidgetAPI.GetHeaderInfoResponse;

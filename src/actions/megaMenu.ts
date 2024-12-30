@@ -7,7 +7,6 @@ export async function fetchMegaMenu(): Promise<WidgetAPI.MegaMenuResponse> {
   try {
     const response = await (await client())
       .request("getMegaMenu")
-      .body({ storeId: 1 })
       .execute();
     return response;
   } catch (error) {

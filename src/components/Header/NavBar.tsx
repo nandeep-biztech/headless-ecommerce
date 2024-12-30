@@ -1,7 +1,10 @@
-import Image from "next/image";
-import MegaMenu from "../MegaMenu/MegaMenu";
 import { WidgetAPI } from "headless-api-wrapper-types";
+import dynamic from "next/dynamic";
+import Image from "next/image";
 import { useState } from "react";
+const MegaMenu = dynamic(() => import("../MegaMenu/MegaMenu"), {
+  ssr: false,
+});
 
 interface Props {
   isNavbarOpen: boolean;
