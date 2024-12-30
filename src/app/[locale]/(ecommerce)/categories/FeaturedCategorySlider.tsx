@@ -8,17 +8,16 @@ import Link from "next/link";
 
 interface Props {
   categories: CategoryAPI.ExploreCategories[];
-  locale: string;
 }
 
-const FeaturedCategorySlider = ({ categories, locale }: Props) => {
+const FeaturedCategorySlider = ({ categories }: Props) => {
   const slides = categories.map((category) => ({
     id: category.id,
     Component: CategoryCard,
     props: {
       ImageComponent: Image,
       LinkComponent: Link,
-      categoryLink: `/${locale}/category/${category.customAttributes.urlKey}`,
+      categoryLink: `/category/${category.customAttributes.urlKey}`,
       category: category,
       ...categoryProps,
     },
