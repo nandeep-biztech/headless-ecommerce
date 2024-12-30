@@ -5,13 +5,9 @@ interface Props {
   localization: {
     categories: string;
   };
-  locale: string;
 }
 
-const FeaturedCategories = async ({
-  localization: { categories },
-  locale,
-}: Props) => {
+const FeaturedCategories = async ({ localization: { categories } }: Props) => {
   const categoryList = await getFeaturedCategories();
 
   if (categoryList.length === 0) return null;
@@ -23,7 +19,7 @@ const FeaturedCategories = async ({
           {categories}
         </h2>
         <div className="product-slider relative">
-          <FeaturedCategorySlider categories={categoryList} locale={locale} />
+          <FeaturedCategorySlider categories={categoryList} />
         </div>
       </div>
     </section>

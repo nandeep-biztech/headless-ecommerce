@@ -1,7 +1,6 @@
 import ProductListingLayout from "@/components/ProductListing/ProductListingLayout";
-import { DEFAULT_PAGINATION_LIMIT } from "@/constants";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import { CategoryAPI } from "headless-api-wrapper-types";
+import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
 import Blog from "@/components/Blog";
@@ -50,7 +49,7 @@ const CategoryPage = async ({
       })),
     ];
   };
-
+  console.log("breadcrumbCategories", breadcrumbCategories);
   const filterPanel = await fetchProductFilterPanel({
     categoryId: breadcrumbCategories.data?.categoryDetail.id ?? undefined,
   });
@@ -78,10 +77,7 @@ const CategoryPage = async ({
         products={products.data?.products || []}
         pagination={
           products.data?.pagination || {
-            currentPage: 1,
-            total: 0,
-            limit: DEFAULT_PAGINATION_LIMIT,
-            nextPage: undefined,
+            ...({} as ProductAPI.Pagination),
           }
         }
         appliedFilters={[

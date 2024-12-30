@@ -47,6 +47,14 @@ export async function fetchCategoryDetails({
     return response;
   } catch (error) {
     console.error("Failed to fetch category details:", error);
-    throw new Error("Unable to fetch category details");
+    return {
+      data: {
+        breadcrumbs: [],
+        categoryDetail: {
+          ...({} as CategoryAPI.CategoryDetail),
+        },
+      },
+      status: "error",
+    } as CategoryAPI.BreadcrumbCategoryResponse;
   }
 }

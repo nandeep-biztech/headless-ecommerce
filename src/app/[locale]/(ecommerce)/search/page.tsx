@@ -1,7 +1,7 @@
 import { fetchCategoryProducts } from "@/actions/products";
 import ProductListingLayout from "@/components/ProductListing/ProductListingLayout";
-import { DEFAULT_PAGINATION_LIMIT } from "@/constants";
 import { getLocaleDictionary } from "@/utils/dictionaries";
+import { ProductAPI } from "headless-api-wrapper-types";
 
 type SearchPageProps = Readonly<{
   params: { locale: string };
@@ -34,10 +34,7 @@ const CatalogSearchPage = async ({
       products={products.data?.products || []}
       pagination={
         products.data?.pagination || {
-          currentPage: 1,
-          total: 0,
-          limit: DEFAULT_PAGINATION_LIMIT,
-          nextPage: undefined,
+          ...({} as ProductAPI.Pagination),
         }
       }
       localization={{

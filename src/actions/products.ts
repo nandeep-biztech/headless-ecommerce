@@ -123,7 +123,15 @@ export const fetchCategoryProducts = async ({
     return response;
   } catch (error) {
     console.error("Failed to fetch products:", error);
-    throw new Error("Unable to fetch products");
+    return {
+      data: {
+        products: [],
+        pagination: {
+          ...({} as ProductAPI.Pagination),
+        },
+      },
+      status: "error",
+    } as ProductAPI.ProductListResponse;
   }
 };
 
@@ -141,7 +149,6 @@ export async function fetchProductFilterPanel({
       ...(searchText && { searchText }),
       ...(customerToken && { customerToken }),
     };
-
     const response: CategoryAPI.ListingFilterSectionResponse = await (
       await client()
     )
@@ -152,6 +159,13 @@ export async function fetchProductFilterPanel({
     return response;
   } catch (error) {
     console.error("Failed to fetch filter panel:", error);
-    throw new Error("Unable to fetch filter panel");
+    return {
+      data: {
+        filterSection: [],
+        trendingCategories: [],
+        sortingMethods: [],
+      },
+      status: "error",
+    } as CategoryAPI.ListingFilterSectionResponse;
   }
 }
