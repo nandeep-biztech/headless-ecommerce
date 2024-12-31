@@ -1,9 +1,9 @@
 "use client";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import {
-  HeaderBanner,
-  Logo,
-  SwiperContentSlider,
+	HeaderBanner,
+	Logo,
+	SwiperContentSlider,
 } from "headless-ui-components";
 import Cookies from "js-cookie";
 import Image from "next/image";
@@ -17,181 +17,201 @@ import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
-  ssr: false,
+	ssr: false,
 });
-const MiniCart = dynamic(() => import("@/app/[locale]/(ecommerce)/cart/Minicart"), {
-  ssr: false,
-});
-const Help = dynamic(() => import('headless-ui-components').then(mod => mod.Help), {
-  ssr: false,
-});
-const CurrencySelection = dynamic(() => import('headless-ui-components').then(mod => mod.CurrencySelection), {
-  ssr: false,
-});
-const LanguageSelection = dynamic(() => import('headless-ui-components').then(mod => mod.LanguageSelection), {
-  ssr: false,
-});
+const MiniCart = dynamic(
+	() => import("@/app/[locale]/(ecommerce)/cart/Minicart"),
+	{
+		ssr: false,
+	}
+);
+const Help = dynamic(
+	() => import("headless-ui-components").then((mod) => mod.Help),
+	{
+		ssr: false,
+	}
+);
+const CurrencySelection = dynamic(
+	() => import("headless-ui-components").then((mod) => mod.CurrencySelection),
+	{
+		ssr: false,
+	}
+);
+const LanguageSelection = dynamic(
+	() => import("headless-ui-components").then((mod) => mod.LanguageSelection),
+	{
+		ssr: false,
+	}
+);
 
 interface Props {
-  headerData: WidgetAPI.GetHeaderInfoResponse;
-  megaMenuData: WidgetAPI.MegaMenuResponse;
-  currentLocale: string;
-  localization: Record<string, string>;
+	headerData: WidgetAPI.GetHeaderInfoResponse;
+	megaMenuData: WidgetAPI.MegaMenuResponse;
+	currentLocale: string;
+	localization: Record<string, string>;
 }
 
 const Header = ({
-  headerData,
-  megaMenuData,
-  currentLocale,
-  localization,
+	headerData,
+	megaMenuData,
+	currentLocale,
+	localization,
 }: Props) => {
-  const router = useRouter();
-  const [isNavbarOpen, setIsNavbarOpen] = useState(false);
-  const [scrolled, setScrolled] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+	const router = useRouter();
+	const [isNavbarOpen, setIsNavbarOpen] = useState(false);
+	const [scrolled, setScrolled] = useState(false);
+	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const handleScroll = () => {
-    if (window.innerWidth > 1280) {
-      setScrolled(window.scrollY > 180);
-    } else {
-      setScrolled(window.scrollY > 100);
-    }
-  };
+	const handleScroll = () => {
+		if (window.innerWidth > 1280) {
+			setScrolled(window.scrollY > 180);
+		} else {
+			setScrolled(window.scrollY > 100);
+		}
+	};
 
-  useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+	useEffect(() => {
+		window.addEventListener("scroll", handleScroll);
+		return () => window.removeEventListener("scroll", handleScroll);
+	}, []);
 
-  const handleLanguageSelection = (languageCode: string) => {
-    const currentPath = window.location.pathname;
-    const newPath = updatePathWithLanguage(currentPath, languageCode);
-    router.push(newPath);
-    window.location.href = newPath;
-  };
+	const handleLanguageSelection = (languageCode: string) => {
+		const currentPath = window.location.pathname;
+		const newPath = updatePathWithLanguage(currentPath, languageCode);
+		router.push(newPath);
+		window.location.href = newPath;
+	};
 
-  const updatePathWithLanguage = (
-    currentPath: string,
-    languageCode: string
-  ) => {
-    const regex = /^\/[a-z]{2}(\/|$)/;
-    const match = regex.exec(currentPath);
-    return match?.[0]
-      ? currentPath.replace(/^\/[a-z]{2}/, `/${languageCode}`)
-      : `/${languageCode}${currentPath}`;
-  };
+	const updatePathWithLanguage = (
+		currentPath: string,
+		languageCode: string
+	) => {
+		const regex = /^\/[a-z]{2}(\/|$)/;
+		const match = regex.exec(currentPath);
+		return match?.[0]
+			? currentPath.replace(/^\/[a-z]{2}/, `/${languageCode}`)
+			: `/${languageCode}${currentPath}`;
+	};
 
-  const handleCurrencySelection = (currencyCode: string) => {
-    Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" });
-    window.location.reload();
-  };
+	const handleCurrencySelection = (currencyCode: string) => {
+		Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" });
+		window.location.reload();
+	};
 
-  const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
-    if (!data?.data?.sell) return [];
+	const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
+		if (!data?.data?.sell) return [];
 
-    return data.data.sell.map(createSlide);
-  };
-  const createSlide = (slide: WidgetAPI.SellItem) => ({
-    id: slide.ruleId,
-    Component: HeaderBanner,
-    props: {
-      sell: slide,
-    },
-  });
-  const headerSlides = getHeaderSlides(headerData);
-  const swiperConfig: SwiperOptions = {
-    autoplay: { delay: 3000, disableOnInteraction: false },
-    speed: 2800,
-    modules: [Autoplay],
-    slidesPerView: 1,
-    loop: true,
-  };
+		return data.data.sell.map(createSlide);
+	};
+	const createSlide = (slide: WidgetAPI.SellItem) => ({
+		id: slide.ruleId,
+		Component: HeaderBanner,
+		props: {
+			sell: slide,
+		},
+	});
+	const headerSlides = getHeaderSlides(headerData);
+	const swiperConfig: SwiperOptions = {
+		autoplay: { delay: 3000, disableOnInteraction: false },
+		speed: 2800,
+		modules: [Autoplay],
+		slidesPerView: 1,
+		loop: true,
+	};
 
-  const languageData = headerData?.data?.language ?? {
-    available: [],
-    defaultStoreCode: "",
-  };
-  const currencyData = headerData?.data?.currency ?? {
-    available: [],
-    default: "",
-  };
+	const languageData = headerData?.data?.language ?? {
+		available: [],
+		defaultStoreCode: "",
+	};
+	const currencyData = headerData?.data?.currency ?? {
+		available: [],
+		default: "",
+	};
 
-  useEffect(() => {
-    if (isDrawerOpen) {
-      document.body.classList.add("overflow-hidden");
-    } else {
-      document.body.classList.remove("overflow-hidden");
-    }
+	useEffect(() => {
+		if (isDrawerOpen) {
+			document.body.classList.add("overflow-hidden");
+		} else {
+			document.body.classList.remove("overflow-hidden");
+		}
 
-    return () => {
-      document.body.classList.remove("overflow-hidden");
-    };
-  }, [isDrawerOpen]);
+		return () => {
+			document.body.classList.remove("overflow-hidden");
+		};
+	}, [isDrawerOpen]);
 
-  return (
-    <>
-      <header>
-        <SwiperContentSlider
-          slides={headerSlides}
-          config={swiperConfig}
-          className="mySwiper static"
-        />
-        <div
-          className={`top-header bg-white ${
-            scrolled
-              ? "z-[999] fixed top-0 left-0 right-0 animate-[fadeInDown_0.48s_both] shadow-[0_0_17px_-1px_rgba(133,_133,_133,_0.30)]"
-              : ""
-          }`}
-        >
-          <div className="container mx-auto">
-            <div className="top-header-content flex flex-wrap justify-between py-4 md:py-[22px]">
-              <div className="w-full flex flex-wrap justify-between items-center">
-                <Logo
-                  ImageComponent={Image}
-                  LinkComponent={Link}
-                  src={headerData?.data?.logo?.image || ""}
-                  setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
-                />
-                <SearchBar localization={localization} />
-                <Help
-                  ImageComponent={Image}
-                  contactInfo={
-                    headerData?.data?.contactInfo ?? { number: "", email: "" }
-                  }
-                />
-                <div className="flex items-center">
-                  <div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
-                    <LanguageSelection
-                      ImageComponent={Image}
-                      LinkComponent={Link}
-                      language={languageData}
-                      currentLocale={currentLocale}
-                      onLanguageSelect={handleLanguageSelection}
-                    />
-                    <CurrencySelection
-                      currency={currencyData}
-                      LinkComponent={Link}
-                      onCurrencySelect={handleCurrencySelection}
-                    />
-                  </div>
-                  <AccountInfo setIsDrawerOpen={setIsDrawerOpen} />
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-        <NavBar
-          isNavbarOpen={isNavbarOpen}
-          setIsNavbarOpen={setIsNavbarOpen}
-          megaMenuData={megaMenuData}
-        />
-        {isNavbarOpen && (
-          <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
-        )}
-      </header>
-      <MiniCart isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
-    </>
-  );
+	return (
+		<>
+			<header>
+				<SwiperContentSlider
+					slides={headerSlides}
+					config={swiperConfig}
+					className="mySwiper static"
+				/>
+				<div
+					className={`top-header bg-white ${
+						scrolled
+							? "z-[999] fixed top-0 left-0 right-0 animate-[fadeInDown_0.48s_both] shadow-[0_0_17px_-1px_rgba(133,_133,_133,_0.30)]"
+							: ""
+					}`}
+				>
+					<div className="container mx-auto">
+						<div className="top-header-content flex flex-wrap justify-between py-4 md:py-[22px]">
+							<div className="w-full flex flex-wrap justify-between items-center">
+								<Logo
+									ImageComponent={Image}
+									LinkComponent={Link}
+									type="desktop"
+									src={headerData?.data?.logo?.image || ""}
+									setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
+								/>
+								<SearchBar localization={localization} />
+								<Help
+									ImageComponent={Image}
+									type="desktop"
+									contactInfo={
+										headerData?.data?.contactInfo ?? { number: "", email: "" }
+									}
+								/>
+								<div className="flex items-center">
+									<div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
+										<LanguageSelection
+											ImageComponent={Image}
+											LinkComponent={Link}
+											type="desktop"
+											language={languageData}
+											currentLocale={currentLocale}
+											onLanguageSelect={handleLanguageSelection}
+										/>
+										<CurrencySelection
+											currency={currencyData}
+											LinkComponent={Link}
+											type="desktop"
+											onCurrencySelect={handleCurrencySelection}
+										/>
+									</div>
+									<AccountInfo setIsDrawerOpen={setIsDrawerOpen} />
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<NavBar
+					isNavbarOpen={isNavbarOpen}
+					setIsNavbarOpen={setIsNavbarOpen}
+					megaMenuData={megaMenuData}
+					headerData={headerData}
+					currentLocale={currentLocale}
+					onLanguageSelect={handleLanguageSelection}
+					onCurrencySelect={handleCurrencySelection}
+				/>
+				{isNavbarOpen && (
+					<div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
+				)}
+			</header>
+			<MiniCart isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+		</>
+	);
 };
 
 export default Header;
