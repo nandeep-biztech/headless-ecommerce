@@ -9,14 +9,15 @@ interface Props {
     readMore: string;
     viewAllBlogs: string;
   };
+  containerClass?: string;
 }
 
-const Blog = async ({ localization }: Props) => {
+const Blog = async ({ localization, containerClass }: Props) => {
   const blogs = (await getBlogs()).slice(0, 4);
   return (
     blogs.length != 0 && (
       <section>
-        <div className="container mx-auto px-4">
+        <div className={`container mx-auto px-4 ${containerClass}`}>
           <h5 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 xl:mb-8 text-center">
             {localization.blogs}
           </h5>

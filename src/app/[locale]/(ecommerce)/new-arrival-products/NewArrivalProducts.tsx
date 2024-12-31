@@ -6,6 +6,8 @@ interface Props {
     newArrivalProducts: string;
     shopNow: string;
     addToWishlist: string;
+    isNew: string;
+    isOnSale: string;
   };
 }
 

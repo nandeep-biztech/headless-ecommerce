@@ -12,6 +12,8 @@ type ProductSliderProps = {
   localization: {
     shopNow: string;
     addToWishlist: string;
+    isNew: string;
+    isOnSale: string;
   };
 };
 
