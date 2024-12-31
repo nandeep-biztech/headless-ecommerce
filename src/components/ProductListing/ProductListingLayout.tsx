@@ -121,11 +121,15 @@ const ProductListingLayout = ({
   };
 
   const handleSortingChange = (option: CategoryAPI.SortingMethod) => {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams(searchParams.toString());
 
     if (option.key !== "" && option.value !== "") {
       params.set("sortableAttribute", option.key);
       params.set("sortOrder", option.value);
+    }
+
+    if (isSearchPage && searchParams.get("searchText")) {
+      params.set("searchText", searchParams.get("searchText")!);
     }
 
     params.set("pageNumber", "1");
