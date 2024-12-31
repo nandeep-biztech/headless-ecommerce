@@ -3,12 +3,14 @@
         "categories": "Categorieën",
         "brandedProducts": "Merkproducten",
         "subscribe": "Abonneren",
+        "home": "maison",
         "noResultsFound": "Geen resultaten gevonden.",
         "viewAll": "Bekijk alles",
         "loading": "Laden...",
         "blogs": "Blogs",
         "readMore": "Lees verder",
-        "viewAllBlogs": "Bekijk alle blogs"
+        "viewAllBlogs": "Bekijk alle blogs",
+        "comingSoon": "Binnenkort beschikbaar!!"
     },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",
@@ -20,7 +22,14 @@
         "newArrivalProducts": "Nouveautés",
         "trendingProducts": "Produits tendance",
         "shopNow": "Acheter Maintenant",
-        "addToWishlist": "Ajouter à la Liste de Souhaits"
+        "addToWishlist": "Ajouter à la Liste de Souhaits",
+        "gridView": "Vue en grille",
+        "listView": "Vue en liste",
+        "filter": "Filtrer",
+        "nowShoppingBy": "Maintenant Shopping By",
+        "trendingCategories": "Catégories tendance",
+        "isNew": "Nouveau",
+        "isOnSale": "Soldé"
     },
     "placeholders": {
         "email": "Voer uw e-mailadres in",
@@ -42,6 +51,18 @@
             "success": "U heeft zich succesvol geabonneerd op de nieuwsbrief.",
             "invalidEmail": "Voer een geldig e-mailadres in.",
             "error": "De abonnement is mislukt. Probeer het later opnieuw."
+        },
+        "search": {
+            "searchResults": "Résultats de la recherche",
+            "searchResultsFor": "Résultats de la recherche pour",
+            "searchNoResults": "Restez connecté pour découvrir notre gamme de produits passionnante."
         }
+    },
+    "pagination": {
+        "prevLabel": "Précédent",
+        "nextLabel": "Suivant",
+        "showing": "Affichage",
+        "of": "de",
+        "results": "résultats"
     }
 }

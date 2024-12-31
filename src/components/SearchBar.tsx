@@ -4,7 +4,7 @@ import { ProductAPI } from "headless-api-wrapper-types";
 import {
   NoResults,
   SearchInput,
-  SearchLoder,
+  SearchLoader,
   SearchSuggestionItem,
   SearchSuggestions,
   ViewAllButton,
@@ -13,12 +13,15 @@ import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
 
 interface Props {
   localization: Record<string, string>;
 }
 
 const SearchBar = ({ localization }: Props) => {
+  const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [query, setQuery] = useState<string>("");
   const [suggestions, setSuggestions] = useState<ProductAPI.Product[] | null>(
@@ -26,6 +29,7 @@ const SearchBar = ({ localization }: Props) => {
   );
   const [loading, setLoading] = useState<boolean>(false);
   const searchBarRef = useRef<HTMLDivElement>(null); // Ref for the search bar container
+  const [mounted, setMounted] = useState(false);
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -87,6 +91,28 @@ const SearchBar = ({ localization }: Props) => {
     };
   }, [debouncedFetchSuggestions]);
 
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return null;
+  }
+
+  const locale =
+    Cookies.get("CURRENT_LOCALE") ??
+    process.env.NEXT_PUBLIC_DEFAULT_LOCALE ??
+    "en";
+
+  const handleViewAllClick = async (searchQuery: string) => {
+    const trimmedQuery = searchQuery.trim();
+    setSuggestions(null);
+    const searchUrl = `/${locale}/search?searchText=${encodeURIComponent(
+      trimmedQuery
+    )}`;
+    router.push(searchUrl);
+  };
+
   return (
     <div
       ref={searchBarRef}
@@ -107,7 +133,7 @@ const SearchBar = ({ localization }: Props) => {
         loading={loading}
         displayLoader={false}
       >
-        <SearchLoder>{localization.loading}</SearchLoder>
+        <SearchLoader>{localization.loading}</SearchLoader>
         <NoResults
           localization={{
             noResultsFound: localization.noResultsFound,
@@ -117,6 +143,7 @@ const SearchBar = ({ localization }: Props) => {
           localization={{
             viewAll: localization.viewAll,
           }}
+          onViewAllClick={() => handleViewAllClick(query)}
         />
         <SearchSuggestionItem
           defaultImagePath={DEFAULT_IMAGE_PATH}

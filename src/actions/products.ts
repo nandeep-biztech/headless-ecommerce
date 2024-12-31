@@ -1,6 +1,6 @@
 "use server";
 
-import { ProductAPI } from "headless-api-wrapper-types";
+import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
 
 type ProductRequestConfig = {
@@ -91,3 +91,79 @@ export const searchProducts = async (
     return null;
   }
 };
+
+export const fetchCategoryProducts = async ({
+  categoryId,
+  pageNumber = 1,
+  searchText,
+  sortableAttribute,
+  sortOrder,
+  customerToken,
+  filterCriteria,
+}: Partial<
+  Omit<ProductAPI.ProductListBody, "storeId">
+> = {}): Promise<ProductAPI.ProductListResponse> => {
+  try {
+    const payload: Omit<ProductAPI.ProductListBody, "storeId"> = {
+      ...(categoryId && { categoryId }),
+      pageNumber,
+      ...(searchText && { searchText }),
+      ...(sortableAttribute && { sortableAttribute }),
+      ...(sortOrder && { sortOrder }),
+      ...(customerToken && { customerToken }),
+      ...(filterCriteria && { filterCriteria }),
+    };
+
+    const response = await (await client())
+      .request("getProductData")
+      .body(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch products:", error);
+    return {
+      data: {
+        products: [],
+        pagination: {
+          ...({} as ProductAPI.Pagination),
+        },
+      },
+      status: "error",
+    } as ProductAPI.ProductListResponse;
+  }
+};
+
+export async function fetchProductFilterPanel({
+  categoryId,
+  searchText,
+  customerToken,
+}: Partial<
+  Omit<CategoryAPI.ListingFilterSectionBody, "storeId">
+> = {}): Promise<CategoryAPI.ListingFilterSectionResponse> {
+  try {
+    const payload: Omit<CategoryAPI.ListingFilterSectionBody, "storeId"> = {
+      ...(categoryId && { categoryId }),
+      ...(searchText && { searchText }),
+      ...(customerToken && { customerToken }),
+    };
+    const response: CategoryAPI.ListingFilterSectionResponse = await (
+      await client()
+    )
+      .request("listingFilterSection")
+      .query(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch filter panel:", error);
+    return {
+      data: {
+        filterSection: [],
+        trendingCategories: [],
+        sortingMethods: [],
+      },
+      status: "error",
+    } as CategoryAPI.ListingFilterSectionResponse;
+  }
+}

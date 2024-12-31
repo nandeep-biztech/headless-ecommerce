@@ -2,9 +2,9 @@ import { getFeaturedCategories } from "@/actions/categories";
 import FeaturedCategorySlider from "./FeaturedCategorySlider";
 
 interface Props {
-	localization: {
-		categories: string;
-	};
+  localization: {
+    categories: string;
+  };
 }
 
 const FeaturedCategories = async ({ localization: { categories } }: Props) => {
