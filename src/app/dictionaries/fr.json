@@ -9,7 +9,8 @@
         "loading": "Laden...",
         "blogs": "Blogs",
         "readMore": "Lees verder",
-        "viewAllBlogs": "Bekijk alle blogs"
+        "viewAllBlogs": "Bekijk alle blogs",
+        "comingSoon": "Binnenkort beschikbaar!!"
     },
     "products": {
         "cart": "Toevoegen aan Winkelwagen",
@@ -52,9 +53,9 @@
             "error": "De abonnement is mislukt. Probeer het later opnieuw."
         },
         "search": {
-            "noResults": "Aucun résultat trouvé",
             "searchResults": "Résultats de la recherche",
-            "searchResultsFor": "Résultats de la recherche pour"
+            "searchResultsFor": "Résultats de la recherche pour",
+            "searchNoResults": "Restez connecté pour découvrir notre gamme de produits passionnante."
         }
     },
     "pagination": {

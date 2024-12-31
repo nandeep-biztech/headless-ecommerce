@@ -56,6 +56,7 @@ const ProductListingFilterAttributeList = ({
       case "swatch_visual":
         return (
           <SwatchFilterSection
+            key={`${section.label}-swatch-visual`}
             ImageComponent={Image}
             label={section.label}
             options={section.options ?? []}
@@ -68,6 +69,7 @@ const ProductListingFilterAttributeList = ({
       case "text_swatch":
         return (
           <SwatchFilterSection
+            key={`${section.label}-text-swatch`}
             ImageComponent={Image}
             label={section.label}
             options={section.options ?? []}
@@ -82,6 +84,7 @@ const ProductListingFilterAttributeList = ({
       case "multiselect":
         return (
           <CheckboxFilterSection
+            key={`${section.label}-checkbox`}
             label={section.label}
             options={section.options ?? []}
             selectedValues={selectedValues[section.label] || []}
@@ -91,7 +94,7 @@ const ProductListingFilterAttributeList = ({
 
       case "range-slider":
         return (
-          <>
+          <div key={`${section.label}-range`}>
             <FilterSectionHeader label={section.label} />
             <RangeSlider
               label={section.label}
@@ -100,7 +103,7 @@ const ProductListingFilterAttributeList = ({
               initialValue={[section.min ?? 0, section.max ?? 1000]}
               onChange={(values) => handleFilterChange(section.label, values)}
             />
-          </>
+          </div>
         );
 
       default:
@@ -112,7 +115,7 @@ const ProductListingFilterAttributeList = ({
     <div className="space-y-6">
       {filterSection.map((section) => (
         <div
-          key={section.id}
+          key={`${section.id}-${section.label}-${section.type}`}
           className="pb-6 border-b border-gray-200 last:border-b-0"
         >
           {renderFilterSection(section)}

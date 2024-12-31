@@ -5,6 +5,7 @@ import Image from "next/image";
 import categoryProps from "./categoryProps";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
+import Cookies from "js-cookie";
 
 interface Props {
   categories: CategoryAPI.ExploreCategories[];
@@ -17,7 +18,9 @@ const FeaturedCategorySlider = ({ categories }: Props) => {
     props: {
       ImageComponent: Image,
       LinkComponent: Link,
-      categoryLink: `/category/${category.customAttributes.urlKey}`,
+      categoryLink: `/${
+        Cookies.get("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en"
+      }/category/${category.customAttributes.urlKey}`,
       category: category,
       ...categoryProps,
     },

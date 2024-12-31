@@ -9,7 +9,8 @@
         "loading": "Loading...",
         "blogs": "Blogs",
         "readMore": "Read More",
-        "viewAllBlogs": "View All Blogs"
+        "viewAllBlogs": "View All Blogs",
+        "comingSoon": "Coming Soon!!"
     },
     "products": {
         "cart": "Add to Cart",
@@ -51,9 +52,9 @@
             "error": "Subscription failed. Please try again later."
         },
         "search": {
-            "noResults": "No results found.",
             "searchResults": "Search Results",
-            "searchResultsFor": "Search Results for"
+            "searchResultsFor": "Search Results for",
+            "searchNoResults": "Stay connected to discover our exciting range of products."
         }
     },
     "pagination": {

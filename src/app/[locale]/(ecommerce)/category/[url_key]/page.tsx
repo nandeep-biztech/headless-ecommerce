@@ -109,11 +109,12 @@ const CategoryPage = async ({
           gridView: lDic.products.gridView,
           listView: lDic.products.listView,
           filter: lDic.products.filter,
-          searchNoResults: lDic.messages.search.noResults,
+          searchNoResults: lDic.messages.search.searchNoResults,
           nowShoppingBy: lDic.products.nowShoppingBy,
           trendingCategories: lDic.products.trendingCategories,
           isNew: lDic.products.isNew,
           isOnSale: lDic.products.isOnSale,
+          comingSoon: lDic.general.comingSoon,
         }}
       />
       <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
