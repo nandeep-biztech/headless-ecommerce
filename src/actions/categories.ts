@@ -4,20 +4,56 @@ import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
 import { CategoryAPI } from "headless-api-wrapper-types";
 
-export async function getFeaturedCategories(): Promise<CategoryAPI.ExploreCategories[]> {
+export async function getFeaturedCategories(): Promise<
+  CategoryAPI.ExploreCategories[]
+> {
   try {
     const response = await (await client()).request("getCategories").execute();
-    return response.data?.exploreCategories?.map(
-      (category: CategoryAPI.ExploreCategories) => ({
-        ...category,
-        customAttributes: {
-          ...category.customAttributes,
-          image: category.customAttributes?.image ?? DEFAULT_IMAGE_PATH,
-        },
-      })
-    ) || [];
+    return (
+      response.data?.exploreCategories?.map(
+        (category: CategoryAPI.ExploreCategories) => ({
+          ...category,
+          customAttributes: {
+            ...category.customAttributes,
+            image: category.customAttributes?.image ?? DEFAULT_IMAGE_PATH,
+          },
+        })
+      ) || []
+    );
   } catch (error) {
     console.error("Failed to fetch featured categories:", error);
     return [];
+  }
+}
+
+export async function fetchCategoryDetails({
+  categoryUrl,
+}: {
+  categoryUrl: string;
+} & Partial<
+  Omit<CategoryAPI.BreadcrumbCategoryBody, "storeId">
+>): Promise<CategoryAPI.BreadcrumbCategoryResponse> {
+  try {
+    const payload: Omit<CategoryAPI.BreadcrumbCategoryBody, "storeId"> = {
+      categoryUrl,
+    };
+
+    const response = await (await client())
+      .request("getBreadcrumbCategories")
+      .query(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch category details:", error);
+    return {
+      data: {
+        breadcrumbs: [],
+        categoryDetail: {
+          ...({} as CategoryAPI.CategoryDetail),
+        },
+      },
+      status: "error",
+    } as CategoryAPI.BreadcrumbCategoryResponse;
   }
 }

@@ -62,6 +62,8 @@ const HomePage = async () => {
           popularProducts: lDic.products.popularProducts,
           shopNow: lDic.products.shopNow,
           addToWishlist: lDic.products.addToWishlist,
+          isNew: lDic.products.isNew,
+          isOnSale: lDic.products.isOnSale,
         }}
       />
       <TrendingProducts
@@ -69,6 +71,8 @@ const HomePage = async () => {
           trendingProducts: lDic.products.trendingProducts,
           shopNow: lDic.products.shopNow,
           addToWishlist: lDic.products.addToWishlist,
+          isNew: lDic.products.isNew,
+          isOnSale: lDic.products.isOnSale,
         }}
       />
       <BrandedProducts
@@ -81,6 +85,8 @@ const HomePage = async () => {
           newArrivalProducts: lDic.products.newArrivalProducts,
           shopNow: lDic.products.shopNow,
           addToWishlist: lDic.products.addToWishlist,
+          isNew: lDic.products.isNew,
+          isOnSale: lDic.products.isOnSale,
         }}
       />
       <PropositionBlock blockType="propositionBlock" />

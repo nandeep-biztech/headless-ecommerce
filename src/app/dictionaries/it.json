@@ -1,6 +1,7 @@
 {
     "general": {
         "categories": "Categorie",
+        "home": "casa",
         "brandedProducts": "Prodotti di Marca",
         "subscribe": "Iscriviti",
         "noResultsFound": "Nessun risultato trovato.",
@@ -8,7 +9,8 @@
         "loading": "Caricamento...",
         "blogs": "Blog",
         "readMore": "Leggi di piu'",
-        "viewAllBlogs": "Visualizza tutti i Blogs"
+        "viewAllBlogs": "Visualizza tutti i Blogs",
+        "comingSoon": "Prossimamente!!"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -20,7 +22,14 @@
         "newArrivalProducts": "Nuovi Arrivi",
         "trendingProducts": "Prodotti di Tendenza",
         "shopNow": "Acquista Ora",
-        "addToWishlist": "Aggiungi alla Lista Desideri"
+        "addToWishlist": "Aggiungi alla Lista Desideri",
+        "gridView": "Vue in Griglia",
+        "listView": "Vue in Lista",
+        "filter": "Filtro",
+        "nowShoppingBy": "Ora Shopping By",
+        "trendingCategories": "Categorie di Tendenza",
+        "isNew": "Nuovo",
+        "isOnSale": "Scontato"
     },
     "placeholders": {
         "email": "Inserisci la tua Email",
@@ -41,6 +50,18 @@
         "newsletter": {
             "success": "Ti sei iscritto con successo alla newsletter.",
             "error": "Iscrizione fallita. Per favore riprova più tardi."
+        },
+        "search": {
+            "searchResults": "Risultati della ricerca",
+            "searchResultsFor": "Risultati della ricerca per",
+            "searchNoResults": "Restez connecté pour découvrir notre gamme de produits passionnante."
         }
+    },
+    "pagination": {
+        "prevLabel": "Precedente",
+        "nextLabel": "Successivo",
+        "showing": "Mostra",
+        "of": "di",
+        "results": "risultati"
     }
 }
