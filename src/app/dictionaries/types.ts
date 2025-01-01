@@ -29,6 +29,12 @@ export type Dictionary = {
   errors: Errors;
   messages: Messages;
   pagination: Pagination;
+  registration: {
+    createAccount: string;
+    newCustomers: string;
+    ifYouHaveAnAccount: string;
+    label: Record<string, string>;
+  };
 };
 
 export type Dictionaries = {

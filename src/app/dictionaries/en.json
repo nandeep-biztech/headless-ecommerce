@@ -10,7 +10,8 @@
         "blogs": "Blogs",
         "readMore": "Read More",
         "viewAllBlogs": "View All Blogs",
-        "comingSoon": "Coming Soon!!"
+        "comingSoon": "Coming Soon!!",
+        "error": "An error occurred."
     },
     "products": {
         "cart": "Add to Cart",
@@ -31,6 +32,20 @@
         "isNew": "New",
         "isOnSale": "Sale"
     },
+    "registration": {
+        "createAccount": "Create New Account",
+        "newCustomers": "New Customers",
+        "ifYouHaveAnAccount": "If you have an account, sign in with your email address.",
+        "label": {
+            "firstName": "First Name",
+            "lastName": "Last Name",
+            "email": "Email",
+            "password": "Password",
+            "confirmPassword": "Confirm Password",
+            "showPassword": "Show Password",
+            "createAccount": "Create An Account"
+        }
+    },
     "placeholders": {
         "email": "Enter your Email",
         "password": "Enter your Password",
@@ -43,7 +58,15 @@
         },
         "password": {
             "required": "Password is required.",
-            "minLength": "Password must be at least 8 characters."
+            "minLength": "Password must be at least {min} characters.",
+            "strength": "Password must contain at least {strength} of the following: lowercase letters, uppercase letters, numbers, and special characters.",
+            "mismatch": "Passwords do not match."
+        },
+        "firstName": {
+            "required": "First name is required."
+        },
+        "lastName": {
+            "required": "Last name is required."
         }
     },
     "messages": {
@@ -55,6 +78,9 @@
             "searchResults": "Search Results",
             "searchResultsFor": "Search Results for",
             "searchNoResults": "Stay connected to discover our exciting range of products."
+        },
+        "register": {
+            "success": "Registration successful!"
         }
     },
     "pagination": {

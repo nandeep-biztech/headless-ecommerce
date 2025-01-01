@@ -131,9 +131,13 @@ const SearchBar = ({ localization }: Props) => {
         suggestions={suggestions}
         query={query}
         loading={loading}
-        displayLoader={false}
+        displayLoader={true}
       >
-        <SearchLoader>{localization.loading}</SearchLoader>
+        <SearchLoader>
+          <p className="text-center p-3 text-sm text-gray-500">
+            {localization.loading}
+          </p>
+        </SearchLoader>
         <NoResults
           localization={{
             noResultsFound: localization.noResultsFound,

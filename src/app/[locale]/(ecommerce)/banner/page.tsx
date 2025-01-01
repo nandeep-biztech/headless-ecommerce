@@ -35,13 +35,14 @@ const BannerSliderPage: React.FC = () => {
                     <p className="text-lg xl:text-2xl leading-snug mb-16">
                       {bannerslide.description}
                     </p>
-                    <button
+                    <a
                       title="Shop Now"
-                      className="btn-common btn-primary transition-all duration-300 ease-in"
+                      className="btn-common btn-primary transition-all duration-300 ease-in leading-loose inline-block"
+                      href="#"
                     >
                       <span>{bannerslide.buttonText}</span>
                       <i className="fa-solid fa-chevron-right text-[12px] lg:text-sm ms-2 lg:ms-3"></i>
-                    </button>
+                    </a>
                   </div>
                 </div>
                 <Image
