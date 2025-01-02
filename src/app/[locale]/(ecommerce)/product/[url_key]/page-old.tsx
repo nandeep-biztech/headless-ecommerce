@@ -3,7 +3,7 @@ import React, { useState } from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { FreeMode, Navigation, Thumbs, EffectFade } from "swiper/modules";
 import Image from "next/image";
-import { productImages } from "@/app/[locale]/(ecommerce)/product-detail/data";
+import { productImages } from "@/app/[locale]/(ecommerce)/product/data";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import * as Tabs from "@radix-ui/react-tabs";
 import { Swiper as SwiperType } from "swiper/types";

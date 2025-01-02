@@ -20,7 +20,9 @@
         "newArrivalProducts": "Nouveautés",
         "trendingProducts": "Produits tendance",
         "shopNow": "Acheter Maintenant",
-        "addToWishlist": "Ajouter à la Liste de Souhaits"
+        "addToWishlist": "Ajouter à la Liste de Souhaits",
+        "inStock": "Em Stock",
+        "outOfStock": "Rupture de Stock"
     },
     "placeholders": {
         "email": "Voer uw e-mailadres in",

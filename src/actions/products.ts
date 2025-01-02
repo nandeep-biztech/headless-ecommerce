@@ -91,3 +91,14 @@ export const searchProducts = async (
     return null;
   }
 };
+
+// export const getProductDetails = async (sku: string): Promise<any | null> => {
+//   try {
+//     const response = await (await client())
+//       .request("getProductDetails")
+//       .body(payload)
+//       .execute();
+
+//     return response.data?.products;
+//   }
+// };

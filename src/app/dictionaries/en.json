@@ -20,7 +20,9 @@
         "newArrivalProducts": "New Arrivals",
         "trendingProducts": "Trending Products",
         "shopNow": "Shop Now",
-        "addToWishlist": "Add to Wishlist"
+        "addToWishlist": "Add to Wishlist",
+        "inStock": "In Stock",
+        "outOfStock": "Out of Stock"
     },
     "placeholders": {
         "email": "Enter your Email",

@@ -20,7 +20,9 @@
         "newArrivalProducts": "Nuovi Arrivi",
         "trendingProducts": "Prodotti di Tendenza",
         "shopNow": "Acquista Ora",
-        "addToWishlist": "Aggiungi alla Lista Desideri"
+        "addToWishlist": "Aggiungi alla Lista Desideri",
+        "inStock": "In Stock",
+        "outOfStock": "Esaurito"
     },
     "placeholders": {
         "email": "Inserisci la tua Email",
