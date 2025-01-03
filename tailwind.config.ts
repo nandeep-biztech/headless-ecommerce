@@ -50,6 +50,9 @@ const config: Config = {
           from: { height: "var(--radix-accordion-content-height)" },
           to: { height: "0px" },
         },
+        loading: {
+          "100%": { transform: "translateX(100%)" },
+        },
       },
       animation: {
         slideDown: "slideDown 300ms ease-in",
