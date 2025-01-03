@@ -159,13 +159,13 @@ const StaticFooter = () => {
                   type="text"
                   name="fullName"
                   placeholder="Enter your Email"
-                  className="w-full h-[50px] rounded-full border border-transparent focus:border-primary outline-none pe-40 pl-5 py-2"
+                  className="w-full h-10 md:h-[50px] rounded-full border border-transparent focus:border-primary outline-none pe-40 pl-5 py-2"
                 />
                 <button
                   title="Subscibe"
-                  className="btn-primary !absolute right-0 uppercase white-border !min-h-[50px]"
+                  className="btn-primary !absolute right-0 uppercase white-border !min-h-10 md:!min-h-[50px] after:hidden hover:opacity-50 transition-all duration-300 ease-in"
                 >
-                  <span>Subscribe</span>
+                  <span className="!text-white">Subscribe</span>
                 </button>
               </div>
             </div>
