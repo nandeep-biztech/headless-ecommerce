@@ -1,10 +1,15 @@
-import ProductListingLayout from "@/components/ProductListing/ProductListingLayout";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
-import * as Accordion from "@radix-ui/react-accordion";
-import { ChevronDownIcon } from "@radix-ui/react-icons";
-import Blog from "@/components/Blog";
 import { fetchCategoryDetails } from "@/actions/categories";
+import { Metadata } from "next";
+import { getCookie } from "@/utils/cookies";
+import React from "react";
+import ProductListSkeleton from "@/components/ProductList/ProductListSkeleton";
+import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
+import BlogSkeleton from "@/components/BlogSkeleton";
+import ProductListLayout from "@/components/ProductList/ProductListLayout";
+import FrequentlyAskedQuestions from "@/components/FrequentlyAskedQuestions";
+import Blog from "@/components/Blog";
+import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
   fetchCategoryProducts,
   fetchProductFilterPanel,
@@ -12,7 +17,6 @@ import {
 
 type CategoryPageProps = Readonly<{
   params: {
-    locale: string;
     url_key: string;
   };
   searchParams: {
@@ -21,27 +25,49 @@ type CategoryPageProps = Readonly<{
     pageNumber?: number;
     sortableAttribute?: string;
     sortOrder?: string;
+    filters?: Record<string, (string | number[])[]>;
   };
 }>;
 
+export async function generateMetadata({
+  params,
+}: CategoryPageProps): Promise<Metadata> {
+  const lDic = await getLocaleDictionary();
+  const { data } = await fetchCategoryDetails({ categoryUrl: params.url_key });
+
+  if (!data?.categoryDetail) {
+    return {
+      title: lDic.general.comingSoon,
+      description: lDic.messages.search.searchNoResults,
+    };
+  }
+
+  return {
+    title: data?.categoryDetail?.metaTitle ?? data?.categoryDetail?.name,
+    description: data?.categoryDetail?.metaDescription ?? "",
+    keywords: data?.categoryDetail?.metaKeywords ?? "",
+  };
+}
+
 const CategoryPage = async ({
-  params: { locale, url_key },
+  params: { url_key },
   searchParams: {
+    view = "grid",
     searchText = "",
     pageNumber = 1,
     sortableAttribute,
     sortOrder,
+    filters,
   },
 }: CategoryPageProps) => {
   const lDic = await getLocaleDictionary();
+  const locale = getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE;
 
-  const breadcrumbCategories: CategoryAPI.BreadcrumbCategoryResponse =
-    await fetchCategoryDetails({ categoryUrl: url_key });
+  const response = await fetchCategoryDetails({ categoryUrl: url_key });
+  const categoryDetail = response?.data?.categoryDetail;
+  const breadcrumbs = response?.data?.breadcrumbs;
 
-  const getBreadcrumbItems = (
-    breadcrumbs: CategoryAPI.Breadcrumb[],
-    locale: string
-  ) => {
+  const getBreadcrumbItems = (breadcrumbs: CategoryAPI.Breadcrumb[]) => {
     return [
       { label: lDic.general.home, href: `/${locale}` },
       ...(breadcrumbs.length > 0
@@ -51,149 +77,61 @@ const CategoryPage = async ({
           }))
         : [
             {
-              label: url_key,
+              label: categoryDetail?.name ?? url_key,
               href: `/${locale}/category/${url_key}`,
             },
           ]),
     ];
   };
 
-  const filterPanel = await fetchProductFilterPanel({
-    categoryId: breadcrumbCategories.data?.categoryDetail.id ?? undefined,
-  });
+  const [filterPanelResponse, productsResponse] = categoryDetail?.id
+    ? await Promise.all([
+        fetchProductFilterPanel({
+          categoryId: categoryDetail?.id,
+        }),
+        fetchCategoryProducts({
+          categoryId: categoryDetail?.id,
+          pageNumber,
+          searchText,
+          sortableAttribute,
+          sortOrder,
+        }),
+      ])
+    : [
+        {} as CategoryAPI.ListingFilterSectionResponse,
+        {} as ProductAPI.ProductListResponse,
+      ];
 
-  const products = await fetchCategoryProducts({
-    categoryId: breadcrumbCategories.data?.categoryDetail.id ?? undefined,
-    pageNumber,
-    searchText,
-    sortableAttribute,
-    sortOrder,
-  });
+  const products = productsResponse?.data?.products ?? [];
+  const pagination = productsResponse?.data?.pagination;
 
   return (
-    <>
-      <ProductListingLayout
-        title={breadcrumbCategories.data?.categoryDetail?.name ?? ""}
-        trendingCategories={filterPanel?.data?.trendingCategories ?? []}
-        filterSection={filterPanel?.data?.filterSection ?? []}
-        sortingMethods={filterPanel?.data?.sortingMethods ?? []}
-        selectedCategory={breadcrumbCategories.data?.categoryDetail ?? null}
-        breadcrumbItems={getBreadcrumbItems(
-          breadcrumbCategories.data?.breadcrumbs ?? [],
-          locale
-        )}
-        products={products.data?.products || []}
-        pagination={
-          products.data?.pagination || {
-            ...({} as ProductAPI.Pagination),
-          }
-        }
-        appliedFilters={[
-          {
-            type: "Price",
-            value: "$20 — $940",
-          },
-          {
-            type: "Discount",
-            value: "50% and above",
-          },
-        ]}
-        localization={{
-          shopNow: lDic.products.shopNow,
-          addToWishlist: lDic.products.addToWishlist,
-          prevLabel: lDic.pagination.prevLabel,
-          nextLabel: lDic.pagination.nextLabel,
-          showing: lDic.pagination.showing,
-          of: lDic.pagination.of,
-          results: lDic.pagination.results,
-          gridView: lDic.products.gridView,
-          listView: lDic.products.listView,
-          filter: lDic.products.filter,
-          searchNoResults: lDic.messages.search.searchNoResults,
-          nowShoppingBy: lDic.products.nowShoppingBy,
-          trendingCategories: lDic.products.trendingCategories,
-          isNew: lDic.products.isNew,
-          isOnSale: lDic.products.isOnSale,
-          comingSoon: lDic.general.comingSoon,
+    <React.Suspense
+      fallback={
+        <>
+          <ProductListSkeleton view={view ?? "grid"} />
+          <FrequentlyAskedQuestionsSkeleton />
+          <BlogSkeleton containerClass="container-small" />
+        </>
+      }
+    >
+      <ProductListLayout
+        breadcrumbItems={getBreadcrumbItems(breadcrumbs ?? [])}
+        categoryDetail={categoryDetail ?? ({} as CategoryAPI.CategoryDetail)}
+        localization={lDic}
+        filterPanel={filterPanelResponse}
+        searchParams={{
+          view,
+          searchText,
+          pageNumber,
+          sortableAttribute,
+          sortOrder,
+          filters,
         }}
+        products={products}
+        pagination={pagination ?? ({} as ProductAPI.Pagination)}
       />
-      <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-        <div className="container container-small">
-          <h2 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-5 md:pb-8 xl:pb-[50px]">
-            Frequently Asked Questions
-          </h2>
-          <Accordion.Root
-            className="w-full"
-            type="single"
-            defaultValue="item-1"
-            collapsible
-          >
-            <Accordion.Item
-              value="item-1"
-              className="overflow-hidden border-b first:border-t"
-            >
-              <Accordion.Header>
-                <Accordion.Trigger className="group flex items-center text-left justify-between w-full font-medium md:text-lg py-2.5 ">
-                  Can banner stands be used outdoors?
-                  <ChevronDownIcon
-                    className="min-w-5 w-5 h-5 transition-transform duration-300 ease-in group-data-[state=open]:rotate-180"
-                    aria-hidden
-                  />
-                </Accordion.Trigger>
-              </Accordion.Header>
-              <Accordion.Content className="overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown">
-                <div className="pb-3">
-                  Curabitur nisi. Phasellus blandit leo ut odio. Donec posuere
-                  vulputate arcu. Donec mi odio, faucibus at, scelerisque quis,
-                  convallis in,
-                </div>
-              </Accordion.Content>
-            </Accordion.Item>
-            <Accordion.Item
-              value="item-2"
-              className="overflow-hidden border-b first:border-t"
-            >
-              <Accordion.Header>
-                <Accordion.Trigger className="group flex items-center text-left justify-between w-full font-medium md:text-lg py-2.5 ">
-                  Can banner stands be used outdoors?
-                  <ChevronDownIcon
-                    className="min-w-5 w-5 h-5 transition-transform duration-300 ease-in group-data-[state=open]:rotate-180"
-                    aria-hidden
-                  />
-                </Accordion.Trigger>
-              </Accordion.Header>
-              <Accordion.Content className="overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown">
-                <div className="pb-3">
-                  Curabitur nisi. Phasellus blandit leo ut odio. Donec posuere
-                  vulputate arcu. Donec mi odio, faucibus at, scelerisque quis,
-                  convallis in,
-                </div>
-              </Accordion.Content>
-            </Accordion.Item>
-            <Accordion.Item
-              value="item-3"
-              className="overflow-hidden border-b first:border-t"
-            >
-              <Accordion.Header>
-                <Accordion.Trigger className="group flex items-center text-left justify-between w-full font-medium md:text-lg py-2.5 ">
-                  Can banner stands be used outdoors?
-                  <ChevronDownIcon
-                    className="min-w-5 w-5 h-5 transition-transform duration-300 ease-in group-data-[state=open]:rotate-180"
-                    aria-hidden
-                  />
-                </Accordion.Trigger>
-              </Accordion.Header>
-              <Accordion.Content className="overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown">
-                <div className="pb-3">
-                  Curabitur nisi. Phasellus blandit leo ut odio. Donec posuere
-                  vulputate arcu. Donec mi odio, faucibus at, scelerisque quis,
-                  convallis in,
-                </div>
-              </Accordion.Content>
-            </Accordion.Item>
-          </Accordion.Root>
-        </div>
-      </div>
+      <FrequentlyAskedQuestions />
       <Blog
         localization={{
           blogs: lDic.general.blogs,
@@ -203,7 +141,7 @@ const CategoryPage = async ({
         }}
         containerClass="container-small"
       />
-    </>
+    </React.Suspense>
   );
 };
 

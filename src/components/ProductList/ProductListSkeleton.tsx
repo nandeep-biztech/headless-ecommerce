@@ -142,22 +142,72 @@ export default function ProductListSkeleton({
                   </div>
                 </div>
               ) : (
-                <div className="*:border-b *:pb-7 *:mb-7">
-                  <div className="flex flex-wrap items-center last:border-b-0 last:pb-0 last:mb-0">
-                    <div className="w-full lg:w-80 rounded-lg">
-                      <div className="h-[215px]">
-                        <div className="bg-gray-300 animate-pulse rounded-lg w-full h-[215px]"></div>
+                <>
+                  <div className="border-b pb-7 mb-7">
+                    <div className="flex flex-wrap items-center last:border-b-0 last:pb-0 last:mb-0">
+                      <div className="w-full lg:w-80 rounded-lg">
+                        <div className="h-[215px]">
+                          <div className="bg-gray-300 animate-pulse rounded-lg w-full h-[215px]"></div>
+                        </div>
+                      </div>
+                      <div className="mt-5 lg:mt-0 lg:ps-7 w-full lg:flex-1">
+                        <div className="bg-gray-300 animate-pulse h-5 rounded-md mb-3 w-2/6"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-11/12"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
+                        <div className="bg-gray-300 animate-pulse rounded-full mt-4 w-44 h-[50px]"></div>
                       </div>
                     </div>
-                    <div className="mt-5 lg:mt-0 lg:ps-7 w-full lg:flex-1">
-                      <div className="bg-gray-300 animate-pulse h-5 rounded-md mb-3 w-2/6"></div>
-                      <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
-                      <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-11/12"></div>
-                      <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
-                      <div className="bg-gray-300 animate-pulse rounded-full mt-4 w-44 h-[50px]"></div>
+                  </div>
+                  <div className="border-b pb-7 mb-7">
+                    <div className="flex flex-wrap items-center last:border-b-0 last:pb-0 last:mb-0">
+                      <div className="w-full lg:w-80 rounded-lg">
+                        <div className="h-[215px]">
+                          <div className="bg-gray-300 animate-pulse rounded-lg w-full h-[215px]"></div>
+                        </div>
+                      </div>
+                      <div className="mt-5 lg:mt-0 lg:ps-7 w-full lg:flex-1">
+                        <div className="bg-gray-300 animate-pulse h-5 rounded-md mb-3 w-2/6"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-11/12"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
+                        <div className="bg-gray-300 animate-pulse rounded-full mt-4 w-44 h-[50px]"></div>
+                      </div>
                     </div>
                   </div>
-                </div>
+                  <div className="border-b pb-7 mb-7">
+                    <div className="flex flex-wrap items-center last:border-b-0 last:pb-0 last:mb-0">
+                      <div className="w-full lg:w-80 rounded-lg">
+                        <div className="h-[215px]">
+                          <div className="bg-gray-300 animate-pulse rounded-lg w-full h-[215px]"></div>
+                        </div>
+                      </div>
+                      <div className="mt-5 lg:mt-0 lg:ps-7 w-full lg:flex-1">
+                        <div className="bg-gray-300 animate-pulse h-5 rounded-md mb-3 w-2/6"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-11/12"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
+                        <div className="bg-gray-300 animate-pulse rounded-full mt-4 w-44 h-[50px]"></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="border-b pb-7 mb-7">
+                    <div className="flex flex-wrap items-center last:border-b-0 last:pb-0 last:mb-0">
+                      <div className="w-full lg:w-80 rounded-lg">
+                        <div className="h-[215px]">
+                          <div className="bg-gray-300 animate-pulse rounded-lg w-full h-[215px]"></div>
+                        </div>
+                      </div>
+                      <div className="mt-5 lg:mt-0 lg:ps-7 w-full lg:flex-1">
+                        <div className="bg-gray-300 animate-pulse h-5 rounded-md mb-3 w-2/6"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-11/12"></div>
+                        <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
+                        <div className="bg-gray-300 animate-pulse rounded-full mt-4 w-44 h-[50px]"></div>
+                      </div>
+                    </div>
+                  </div>
+                </>
               )}
               <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
                 <div className="flex justify-center gap-x-2">
@@ -168,65 +218,6 @@ export default function ProductListSkeleton({
                   <div className="bg-gray-300 animate-pulse w-10 h-10 rounded-md"></div>
                 </div>
               </div>
-            </div>
-          </div>
-        </div>
-      </section>
-      {/* FAQ section Skeleton  */}
-      <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-        <div className="container">
-          <div className="bg-gray-300 animate-pulse h-10 md:h-14 rounded-md w-full md:w-96 mb-5 md:mb-8 xl:mb-[50px]"></div>
-          <div className="*:border-b *:py-4">
-            <div className="border-t">
-              <div className="bg-gray-300 animate-pulse h-5 rounded-md mb-3 w-2/6"></div>
-              <div className="bg-gray-300 animate-pulse h-4 rounded-md mb-1 w-full"></div>
-            </div>
-            <div>
-              <div className="bg-gray-300 animate-pulse h-5 rounded-md w-2/6"></div>
-            </div>
-            <div>
-              <div className="bg-gray-300 animate-pulse h-5 rounded-md w-2/6"></div>
-            </div>
-            <div>
-              <div className="bg-gray-300 animate-pulse h-5 rounded-md w-2/6"></div>
-            </div>
-            <div>
-              <div className="bg-gray-300 animate-pulse h-5 rounded-md w-2/6"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-      {/* Blog Section Skeleton  */}
-      <section>
-        <div className="container">
-          <div className="mb-4 xl:mb-8 flex items-center justify-between">
-            <div className="bg-gray-300 animate-pulse h-10 md:h-14 rounded-md w-full md:w-96"></div>
-            <div className="bg-gray-300 animate-pulse rounded-full mt-4 w-44 h-[50px]"></div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
-            <div className="">
-              <div className="h-[300px] 3xl:h-[330px] overflow-hidden rounded-2xl mb-3">
-                <div className="bg-gray-300 animate-pulse rounded-2xl w-full h-[300px]"></div>
-              </div>
-              <div className="bg-gray-300 animate-pulse h-4 rounded-md w-2/3"></div>
-              <div className="bg-gray-300 animate-pulse h-6 rounded-md my-2 w-full"></div>
-              <div className="bg-gray-300 animate-pulse h-5 rounded-md w-1/4"></div>
-            </div>
-            <div className="">
-              <div className="h-[300px] 3xl:h-[330px] overflow-hidden rounded-2xl mb-3">
-                <div className="bg-gray-300 animate-pulse rounded-2xl w-full h-[300px]"></div>
-              </div>
-              <div className="bg-gray-300 animate-pulse h-4 rounded-md w-2/3"></div>
-              <div className="bg-gray-300 animate-pulse h-6 rounded-md my-2 w-full"></div>
-              <div className="bg-gray-300 animate-pulse h-5 rounded-md w-1/4"></div>
-            </div>
-            <div className="">
-              <div className="h-[300px] 3xl:h-[330px] overflow-hidden rounded-2xl mb-3">
-                <div className="bg-gray-300 animate-pulse rounded-2xl w-full h-[300px]"></div>
-              </div>
-              <div className="bg-gray-300 animate-pulse h-4 rounded-md w-2/3"></div>
-              <div className="bg-gray-300 animate-pulse h-6 rounded-md my-2 w-full"></div>
-              <div className="bg-gray-300 animate-pulse h-5 rounded-md w-1/4"></div>
             </div>
           </div>
         </div>
