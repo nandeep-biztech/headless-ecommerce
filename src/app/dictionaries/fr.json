@@ -35,7 +35,9 @@
     "registration": {
         "createAccount": "Créer un nouveau compte",
         "newCustomers": "Nouveaux clients",
-        "ifYouHaveAnAccount": "Si vous avez un compte, connectez-vous avec votre adresse e-mail.",
+        "ifYouHaveAnAccount": "Si vous avez un compte, connectez-vous avec votre adresse e-mail."
+    },
+    "customer": {
         "label": {
             "firstName": "Prénom",
             "lastName": "Nom",

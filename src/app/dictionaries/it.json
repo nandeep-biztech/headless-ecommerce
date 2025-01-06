@@ -40,7 +40,9 @@
     "registration": {
         "createAccount": "Crea un nuovo account",
         "newCustomers": "Nuovi clienti",
-        "ifYouHaveAnAccount": "Se hai un account, accedi con la tua email.",
+        "ifYouHaveAnAccount": "Se hai un account, accedi con la tua email."
+    },
+    "customer": {
         "label": {
             "firstName": "Nome",
             "lastName": "Cognome",

@@ -48,14 +48,12 @@ interface Props {
 	headerData: WidgetAPI.GetHeaderInfoResponse;
 	megaMenuData: WidgetAPI.MegaMenuResponse;
 	currentLocale: string;
-	localization: Record<string, string>;
 }
 
 const Header = ({
 	headerData,
 	megaMenuData,
 	currentLocale,
-	localization,
 }: Props) => {
 	const router = useRouter();
 	const [isNavbarOpen, setIsNavbarOpen] = useState(false);
@@ -165,7 +163,7 @@ const Header = ({
 									src={headerData?.data?.logo?.image || ""}
 									setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
 								/>
-								<SearchBar localization={localization} />
+								<SearchBar />
 								<Help
 									ImageComponent={Image}
 									type="desktop"

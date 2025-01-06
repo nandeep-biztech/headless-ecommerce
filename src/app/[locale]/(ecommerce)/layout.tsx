@@ -21,6 +21,7 @@ const Footer = dynamic(() => import("@/components/Footer/Footer"), {
 
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
+import LocalizationProviderLayout from "@/contexts/LocalizationProviderLayout";
 
 const dmSans = localFont({
   src: [
@@ -88,23 +89,18 @@ export default async function RootLayout({
     getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
   const megaMenuData = (await fetchMegaMenu()) ?? { megaMenuHtml: "" };
-  const localization = {
-    productSearchPlaceHolder: lDic.placeholders.productSearchPlaceHolder,
-    noResultsFound: lDic.general.noResultsFound,
-    loading: lDic.general.loading,
-    viewAll: lDic.general.viewAll,
-  };
   return (
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
-        <Header
-          headerData={headerData}
-          currentLocale={localeToUse}
-          localization={localization}
-          megaMenuData={megaMenuData}
-        />
-        {children}
-        <Footer />
+        <LocalizationProviderLayout localization={lDic}>
+          <Header
+            headerData={headerData}
+            currentLocale={localeToUse}
+            megaMenuData={megaMenuData}
+          />
+          {children}
+          <Footer />
+        </LocalizationProviderLayout>
       </body>
     </html>
   );

@@ -33,6 +33,8 @@ export type Dictionary = {
     createAccount: string;
     newCustomers: string;
     ifYouHaveAnAccount: string;
+  };
+  customer: {
     label: Record<string, string>;
   };
 };

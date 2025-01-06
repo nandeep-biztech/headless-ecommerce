@@ -15,12 +15,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
-interface Props {
-  localization: Record<string, string>;
-}
-
-const SearchBar = ({ localization }: Props) => {
+const SearchBar = () => {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [query, setQuery] = useState<string>("");
@@ -30,6 +27,7 @@ const SearchBar = ({ localization }: Props) => {
   const [loading, setLoading] = useState<boolean>(false);
   const searchBarRef = useRef<HTMLDivElement>(null); // Ref for the search bar container
   const [mounted, setMounted] = useState(false);
+  const { localization } = useLocalization();
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -124,7 +122,8 @@ const SearchBar = ({ localization }: Props) => {
         query={query}
         onInputChange={handleInputChange}
         localization={{
-          productSearchPlaceHolder: localization.productSearchPlaceHolder,
+          productSearchPlaceHolder:
+            localization.placeholders.productSearchPlaceHolder,
         }}
       />
       <SearchSuggestions
@@ -135,17 +134,17 @@ const SearchBar = ({ localization }: Props) => {
       >
         <SearchLoader>
           <p className="text-center p-3 text-sm text-gray-500">
-            {localization.loading}
+            {localization.general.loading}
           </p>
         </SearchLoader>
         <NoResults
           localization={{
-            noResultsFound: localization.noResultsFound,
+            noResultsFound: localization.general.noResultsFound,
           }}
         />
         <ViewAllButton
           localization={{
-            viewAll: localization.viewAll,
+            viewAll: localization.general.viewAll,
           }}
           onViewAllClick={() => handleViewAllClick(query)}
         />
