@@ -5,64 +5,64 @@ type Store = {
   localeCode: string;
   url: string;
   storeId: number;
+  withCode: boolean;
 };
 
 export function middleware(request: NextRequest) {
-  const activeScenario = process.env.NEXT_PUBLIC_ACTIVE_SCENARIO;
   const { pathname } = request.nextUrl;
+  const firstPathName = pathname.split("/")[1];
+  const hostName = request.headers.get("host") ?? request.nextUrl.hostname;
+  const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
-
-  if (activeScenario === 'single') {
-    const localeInUrl = pathname.split("/")[1];
-    const storeCodes = (() => {
-      try {
-          return process.env.STORE_CODES ? JSON.parse(process.env.STORE_CODES) : [];
-      } catch (error) {
-          console.error("Invalid JSON in STORE_CODES:", error);
-          return [];
+  const storeDetails = (() => {
+    try {
+        return process.env.NEXT_PUBLIC_STORE_DETAILS ? JSON.parse(process.env.NEXT_PUBLIC_STORE_DETAILS) : [];
+    } catch (error) {
+        console.error("Invalid JSON in NEXT_PUBLIC_STORE_DETAILS:", error);
+        return [];
+    }
+  })();
+  const store = storeDetails.filter((store: Store) => {
+    return store.url === hostName
+  });
+  if (store.length === 1) {
+    const currentStore = store[0];
+    const currentLocale = currentStore.localeCode;
+    res = setCookies(res, 'CURRENT_LOCALE', (currentLocale) as string);
+    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(currentStore));
+    if (currentStore.withCode && currentLocale !== firstPathName) {
+      if (currentLocale !== firstPathName) {
+        const rewrittenUrl = new URL(`/${currentLocale}${pathname}`, `${protocol}//${hostName}`);
+        return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
       }
-    })();
-    const localeCodes = storeCodes.map((store: Store) => store.localeCode);
-    let localeToUse = process.env.DEFAULT_LOCALE ?? 'en';
-    let rewriteUrl = true;
-    // Check if localeInUrl is in localeCodes
-    if (localeCodes.includes(localeInUrl)) {
-      localeToUse = localeInUrl;
-      rewriteUrl = false;
+    } else {
+      const rewrittenUrl = new URL(`/${currentLocale}${pathname}`, request.url);
+      return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
     }
-    const storeToUse = storeCodes.find((store: Store) => store.localeCode === localeToUse);
-    res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
-    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(storeToUse));
-    if (rewriteUrl && localeInUrl == '') {
-      const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
-  
-      res = NextResponse.redirect(rewrittenUrl, { headers: res.headers });
-    }
-
     return res;
   } else {
-    const hostName = request.headers.get("host");
-    const storeDetails = (() => {
-      try {
-          return process.env.NEXT_PUBLIC_STORE_DETAILS ? JSON.parse(process.env.NEXT_PUBLIC_STORE_DETAILS) : [];
-      } catch (error) {
-          console.error("Invalid JSON in NEXT_PUBLIC_STORE_DETAILS:", error);
-          return [];
-      }
-    })();
-    const storeURLs = storeDetails.map((store: Store) => store.url);
-    let localeToUse = process.env.DEFAULT_LOCALE;
-    let storeToUse = storeDetails.find((store: Store) => store.localeCode === localeToUse);
-    if (storeURLs.includes(hostName)) {
-      storeToUse = storeDetails.find((store: Store) => store.url === hostName);
-      localeToUse = storeToUse.locale_code;
+    if (firstPathName === '') {
+      res = handleStoreRedirect(res, store[0], pathname, protocol, hostName, request, firstPathName);
+    } else {
+      const correctStore = store.find((store: Store) => {
+        return store.localeCode === firstPathName;
+      });
+      res = handleStoreRedirect(res, correctStore, pathname, protocol, hostName, request, firstPathName);
     }
-    res = setCookies(res, 'CURRENT_LOCALE', (localeToUse) as string);
-    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(storeToUse));
-    const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
+    return res;
+  }
+}
 
-    // Rewrite to the locale-specific page (instead of Home Page)
-    return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
+function handleStoreRedirect(res: NextResponse, currentStore: Store, pathname: string, protocol: string, hostName: string, request: NextRequest, firstPathName: string) {
+  const currentLocale = currentStore.localeCode;
+  res = setCookies(res, 'CURRENT_LOCALE', currentLocale);
+  res = setCookies(res, 'STORE_DETAILS', JSON.stringify(currentStore));
+  if (currentStore.withCode && currentLocale !== firstPathName) {
+      const rewrittenUrl = new URL(`/${currentLocale}${pathname}`, `${protocol}//${hostName}`);
+      return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
+  } else {
+      const rewrittenUrl = new URL(`/${currentLocale}${pathname}`, request.url);
+      return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
   }
 }
 
