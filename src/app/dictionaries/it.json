@@ -40,7 +40,17 @@
     "registration": {
         "createAccount": "Crea un nuovo account",
         "newCustomers": "Nuovi clienti",
+        "ifYouHaveAnAccount": "Se hai un account, accedi con la tua email.",
+        "benefits": "Creare un account ha molti benefici: effettuare acquisti piu' velocemente, mantenere piu' di un indirizzo, tenere traccia degli ordini e molto altro."
+    },
+    "login": {
+        "customerLogin": "Accedi come cliente",
+        "registeredCustomers": "Clienti registrati",
         "ifYouHaveAnAccount": "Se hai un account, accedi con la tua email."
+    },
+    "forgotPassword": {
+        "forgotYourPassword": "Password dimenticata?",
+        "instruction": "Inserisci la tua email qui sotto per ricevere un link per reimpostare la password."
     },
     "customer": {
         "label": {
@@ -50,7 +60,10 @@
             "password": "Password",
             "confirmPassword": "Conferma Password",
             "showPassword": "Afficher la password",
-            "createAccount": "Crea un nuovo account"
+            "createAccount": "Crea un nuovo account",
+            "forgotPassword": "Password dimenticata?",
+            "signIn": "Accedi",
+            "resetMyPassword": "Reimposta la mia password"
         }
     },
     "errors": {
@@ -83,6 +96,12 @@
         },
         "register": {
             "success": "Registrazione effettuata con successo!"
+        },
+        "login": {
+            "success": "Accesso effettuato con successo!"
+        },
+        "forgotPassword": {
+            "success": "Link per reimpostare la password inviato con successo!"
         }
     },
     "pagination": {

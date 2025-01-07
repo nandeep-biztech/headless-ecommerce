@@ -35,7 +35,17 @@
     "registration": {
         "createAccount": "Créer un nouveau compte",
         "newCustomers": "Nouveaux clients",
+        "ifYouHaveAnAccount": "Si vous avez un compte, connectez-vous avec votre adresse e-mail.",
+        "benefits": "Créer un compte présente de nombreux avantages : passer à la caisse plus rapidement, conserver plusieurs adresses, suivre les commandes et bien plus encore."
+    },
+    "login": {
+        "customerLogin": "Connexion client",
+        "registeredCustomers": "Clients enregistrés",
         "ifYouHaveAnAccount": "Si vous avez un compte, connectez-vous avec votre adresse e-mail."
+    },
+    "forgotPassword": {
+        "forgotYourPassword": "Mot de passe oublé?",
+        "instruction": "Entrez votre adresse e-mail ci-dessous pour recevoir un lien de réinitialisation du mot de passe."
     },
     "customer": {
         "label": {
@@ -45,7 +55,10 @@
             "password": "Mot de passe",
             "confirmPassword": "Confirmer le mot de passe",
             "showPassword": "Afficher le mot de passe",
-            "createAccount": "Créer un compte"
+            "createAccount": "Créer un compte",
+            "forgotPassword": "Mot de passe oublié?",
+            "signIn": "Se connecter",
+            "resetMyPassword": "Reinitialiser mon mot de passe"
         }
     },
     "placeholders": {
@@ -83,6 +96,12 @@
         },
         "register": {
             "success": "Inscription réussie !"
+        },
+        "login": {
+            "success": "Connexion reussie !"
+        },
+        "forgotPassword": {
+            "success": "Un lien de réinitialisation du mot de passe a été envoyé par email."
         }
     },
     "pagination": {

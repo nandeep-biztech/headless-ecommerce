@@ -21,7 +21,7 @@ const Footer = dynamic(() => import("@/components/Footer/Footer"), {
 
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
-import LocalizationProviderLayout from "@/contexts/LocalizationProviderLayout";
+import ProviderLayout from "@/contexts/ProviderLayout";
 
 const dmSans = localFont({
   src: [
@@ -92,7 +92,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
-        <LocalizationProviderLayout localization={lDic}>
+        <ProviderLayout localization={lDic} locale={localeToUse}>
           <Header
             headerData={headerData}
             currentLocale={localeToUse}
@@ -100,7 +100,7 @@ export default async function RootLayout({
           />
           {children}
           <Footer />
-        </LocalizationProviderLayout>
+        </ProviderLayout>
       </body>
     </html>
   );

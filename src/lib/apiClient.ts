@@ -1,9 +1,11 @@
+import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 import { ensureValidToken } from "@/utils/redis";
 import {
   createApiClient,
   createApiClientWithoutAuth,
 } from "headless-api-wrapper";
+import { cookies } from "next/headers";
 
 const API_URL = process.env.API_URL ?? "";
 async function createApiClientInstance() {
@@ -16,6 +18,21 @@ async function createApiClientInstance() {
   }
 
   const client = createApiClient(API_TOKEN, API_URL);
+
+  const storeDetails = fetchStoreDetailsFromCookies();
+  if (storeDetails) {
+    client.setGlobalData({ storeId: storeDetails.storeId });
+  }
+
+  return client;
+}
+
+export async function createCustomerClientInstance() {
+  const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
+  if (!customerToken) {
+    throw new Error("Customer token not found");
+  }
+  const client = createApiClient(customerToken, API_URL);
 
   const storeDetails = fetchStoreDetailsFromCookies();
   if (storeDetails) {

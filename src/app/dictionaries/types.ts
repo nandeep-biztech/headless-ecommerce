@@ -33,6 +33,16 @@ export type Dictionary = {
     createAccount: string;
     newCustomers: string;
     ifYouHaveAnAccount: string;
+    benefits: string;
+  };
+  login: {
+    customerLogin: string;
+    registeredCustomers: string;
+    ifYouHaveAnAccount: string;
+  };
+  forgotPassword: {
+    forgotYourPassword: string;
+    instruction: string;
   };
   customer: {
     label: Record<string, string>;

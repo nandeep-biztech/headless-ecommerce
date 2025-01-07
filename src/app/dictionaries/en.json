@@ -35,7 +35,17 @@
     "registration": {
         "createAccount": "Create New Account",
         "newCustomers": "New Customers",
+        "ifYouHaveAnAccount": "If you have an account, sign in with your email address.",
+        "benefits": "Creating an account has many benefits: check out faster, keep more than one address, track orders and more."
+    },
+    "login": {
+        "customerLogin": "Customer Login",
+        "registeredCustomers": "Registered Customers",
         "ifYouHaveAnAccount": "If you have an account, sign in with your email address."
+    },
+    "forgotPassword": { 
+        "forgotYourPassword": "Forgot Your Password?",
+        "instruction": "Please enter your email address below to receive a password reset link."
     },
     "customer": {
         "label": {
@@ -45,7 +55,10 @@
             "password": "Password",
             "confirmPassword": "Confirm Password",
             "showPassword": "Show Password",
-            "createAccount": "Create An Account"
+            "createAccount": "Create An Account",
+            "forgotPassword": "Forgot Your Password?",
+            "signIn": "Sign In",
+            "resetMyPassword": "Reset My Password"
         }
     },
     "placeholders": {
@@ -83,6 +96,12 @@
         },
         "register": {
             "success": "Registration successful!"
+        },
+        "login": {
+            "success": "Logged in successfully!"
+        },
+        "forgotPassword": {
+            "success": "Password reset link has been sent to your email."
         }
     },
     "pagination": {

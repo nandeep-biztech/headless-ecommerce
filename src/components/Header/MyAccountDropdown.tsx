@@ -1,0 +1,94 @@
+import { ROUTES } from "@/constants/route";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useAuthenticate } from "@/hooks/useAuthenticate";
+import Image from "next/image";
+import Link from "next/link";
+import React from "react";
+
+const MyAccountDropdown = () => {
+  const { customerInfo, isLoggedIn } = useCustomerInfo();
+  const { locale } = useLocalization();
+  const { handleLogout } = useAuthenticate();
+  return (
+    <div className="relative group">
+      <Link
+        href={isLoggedIn ? `${ROUTES.HOME}` : `/${locale}${ROUTES.LOGIN}`}
+        className="flex items-center justify-end duration-300 ease-in hover:text-primary"
+        title="My Account"
+      >
+        <p className="flex items-center justify-center">
+          <Image
+            src="/images/icons/user.svg"
+            width="19"
+            height="22"
+            alt="My Account"
+            title="My Account"
+            className="min-w-[18px] sm:min-w-4"
+          />
+        </p>
+        {isLoggedIn && (
+          <span className="hidden sm:inline">
+            Hi, {customerInfo?.firstname}
+          </span>
+        )}
+      </Link>
+      {isLoggedIn ? (
+        <ul className="dropdown-submenu">
+          <li>
+            <a href="/account-info" title="Account Information">
+              Account Information
+            </a>
+          </li>
+          <li>
+            <a href="/address" title="Address">
+              Address
+            </a>
+          </li>
+          <li>
+            <a href="/orders" title="My Orders">
+              My Orders
+            </a>
+          </li>
+          <li>
+            <a href="/wishlist" title="My Wishlist">
+              My Wishlist
+            </a>
+          </li>
+          <li>
+            <a href="/reviews" title="Review">
+              Review
+            </a>
+          </li>
+          <li>
+            <Link
+              href="#"
+              title="Sign Out"
+              onClick={(e) => {
+                e.preventDefault();
+                handleLogout();
+              }}
+            >
+              Sign Out
+            </Link>
+          </li>
+        </ul>
+      ) : (
+        <ul className="dropdown-submenu">
+          <li>
+            <Link href={`/${locale}${ROUTES.LOGIN}`} title="Login">
+              Login
+            </Link>
+          </li>
+          <li>
+            <Link href={`/${locale}${ROUTES.REGISTER}`} title="Sign Up">
+              Sign Up
+            </Link>
+          </li>
+        </ul>
+      )}
+    </div>
+  );
+};
+
+export default MyAccountDropdown;
