@@ -109,21 +109,6 @@ a {
       }
     }
   }
-  /* Swiper Dots CSS */
-  .swiper-pagination {
-    .swiper-pagination-bullet {
-      width: 10px;
-      height: 10px;
-      border: 1px solid white;
-      background-color: transparent;
-      opacity: 1;
-      transition: all 0.3s ease-in;
-      &.swiper-pagination-bullet-active {
-        @apply bg-primary;
-        border-color: transparent;
-      }
-    }
-  }
   /* Scrollbar handle and thumb Design */
   .scrollbar {
     &::-webkit-scrollbar {
@@ -184,12 +169,15 @@ a {
   }
 }
 /* Swiper Dots CSS */
-.swiper-pagination {
-  .swiper-pagination-bullet {
-    @apply w-2 h-2 border border-slate-900 !mx-0.5 border-opacity-30 bg-transparent opacity-100 transition-all duration-300 ease-in rounded-lg;
-    &.swiper-pagination-bullet-active {
-      @apply w-4 bg-slate-900 border-transparent;
-    }
+.swiper-pagination-bullet {
+  @apply w-2 h-2 border border-slate-900 border-opacity-30 bg-transparent !mx-0.5 opacity-100 transition-all duration-300 ease-in rounded-lg;
+}
+.swiper-pagination-bullet-active {
+  @apply w-4 bg-slate-900 border-transparent;
+}
+header:has(.swiper) ~ .banner-slider {
+  .swiper-pagination-bullets {
+    @apply bottom-11;
   }
 }
 /* Mega menu Block section options */
@@ -290,4 +278,9 @@ button[role="checkbox"] {
 section:has(+ footer),
 div:has(+ footer) {
   @apply !p-0 !m-0;
+}
+
+/* Skeleton CSS */
+.skeleton {
+  @apply bg-slate-950/[.12] overflow-hidden relative after:content-[''] after:absolute after:top-0 after:left-0 after:w-full after:h-full after:animate-[loading_1.5s_infinite] after:bg-[linear-gradient(90deg,_rgba(255,_255,_255,_0),_rgba(255,_255,_255,.3),_rgba(255,_255,_255,_0))] after:transform after:translate-x-[-100%] after:z-[1];
 }
