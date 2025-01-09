@@ -2,30 +2,34 @@ import { searchProducts } from "@/actions/products";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
 import {
-	NoResults,
-	SearchInput,
-	SearchLoader,
-	SearchSuggestionItem,
-	SearchSuggestions,
-	ViewAllButton,
+  NoResults,
+  SearchInput,
+  SearchLoader,
+  SearchSuggestionItem,
+  SearchSuggestions,
+  ViewAllButton,
 } from "headless-ui-components";
 import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Cookies from "js-cookie";
+import { useRouter } from "next/navigation";
 
 interface Props {
 	localization: Record<string, string>;
 }
 
 const SearchBar = ({ localization }: Props) => {
-	const [scrolled, setScrolled] = useState(false);
-	const [query, setQuery] = useState<string>("");
-	const [suggestions, setSuggestions] = useState<ProductAPI.Product[] | null>(
-		null
-	);
-	const [loading, setLoading] = useState<boolean>(false);
-	const searchBarRef = useRef<HTMLDivElement>(null); // Ref for the search bar container
+  const router = useRouter();
+  const [scrolled, setScrolled] = useState(false);
+  const [query, setQuery] = useState<string>("");
+  const [suggestions, setSuggestions] = useState<ProductAPI.Product[] | null>(
+    null
+  );
+  const [loading, setLoading] = useState<boolean>(false);
+  const searchBarRef = useRef<HTMLDivElement>(null); // Ref for the search bar container
+  const [mounted, setMounted] = useState(false);
 
 	const handleScroll = () => {
 		if (window.innerWidth > 1280) {
@@ -87,45 +91,68 @@ const SearchBar = ({ localization }: Props) => {
 		};
 	}, [debouncedFetchSuggestions]);
 
-	return (
-		<div
-			ref={searchBarRef}
-			className={`search-box-wrapper relative lg:flex-1 lg:ms-20 w-full flex-shrink-0 order-1 mt-3 lg:mt-0 lg:order-none ${
-				scrolled ? "hidden lg:block" : ""
-			}`}
-		>
-			<SearchInput
-				query={query}
-				onInputChange={handleInputChange}
-				localization={{
-					productSearchPlaceHolder: localization.productSearchPlaceHolder,
-				}}
-			/>
-			<SearchSuggestions
-				suggestions={suggestions}
-				query={query}
-				loading={loading}
-				displayLoader={false}
-			>
-				<SearchLoader>{localization.loading}</SearchLoader>
-				<NoResults
-					localization={{
-						noResultsFound: localization.noResultsFound,
-					}}
-				/>
-				<ViewAllButton
-					localization={{
-						viewAll: localization.viewAll,
-					}}
-				/>
-				<SearchSuggestionItem
-					defaultImagePath={DEFAULT_IMAGE_PATH}
-					ImageComponent={Image}
-					LinkComponent={Link}
-				/>
-			</SearchSuggestions>
-		</div>
-	);
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return null;
+  }
+
+  const locale =
+    Cookies.get("CURRENT_LOCALE") ??
+    process.env.NEXT_PUBLIC_DEFAULT_LOCALE ??
+    "en";
+
+  const handleViewAllClick = async (searchQuery: string) => {
+    const trimmedQuery = searchQuery.trim();
+    setSuggestions(null);
+    const searchUrl = `/${locale}/search?searchText=${encodeURIComponent(
+      trimmedQuery
+    )}`;
+    router.push(searchUrl);
+  };
+
+  return (
+    <div
+      ref={searchBarRef}
+      className={`search-box-wrapper relative lg:flex-1 lg:ms-20 w-full flex-shrink-0 order-1 mt-3 lg:mt-0 lg:order-none ${
+        scrolled ? "hidden lg:block" : ""
+      }`}
+    >
+      <SearchInput
+        query={query}
+        onInputChange={handleInputChange}
+        localization={{
+          productSearchPlaceHolder: localization.productSearchPlaceHolder,
+        }}
+      />
+      <SearchSuggestions
+        suggestions={suggestions}
+        query={query}
+        loading={loading}
+        displayLoader={false}
+      >
+        <SearchLoader>{localization.loading}</SearchLoader>
+        <NoResults
+          localization={{
+            noResultsFound: localization.noResultsFound,
+          }}
+        />
+        <ViewAllButton
+          localization={{
+            viewAll: localization.viewAll,
+          }}
+          onViewAllClick={() => handleViewAllClick(query)}
+        />
+        <SearchSuggestionItem
+          defaultImagePath={DEFAULT_IMAGE_PATH}
+          ImageComponent={Image}
+          LinkComponent={Link}
+        />
+      </SearchSuggestions>
+    </div>
+  );
 };
 
 export default SearchBar;

@@ -12,16 +12,14 @@ interface SkeletonSlideProps {
 const SkeletonSlide = ({ showTitle, showPrice }: SkeletonSlideProps) => (
   <>
     {/* Placeholder Image */}
-    <div className="flex justify-center">
-      <div className="bg-gray-300 animate-pulse rounded-lg w-full h-64"></div>
+    <div className="flex justify-center relative">
+      <div className="skeleton rounded-lg w-full h-64"></div>
     </div>
     {/* Placeholder Text Content */}
-    <div className="mt-2 text-center">
-      {showTitle && (
-        <div className="bg-gray-300 animate-pulse h-5 rounded-md mx-6"></div>
-      )}
+    <div className="mt-2 text-center relative">
+      {showTitle && <div className="skeleton h-5 rounded-md mx-6"></div>}
       {showPrice && (
-        <div className="bg-gray-300 animate-pulse h-5 rounded-md w-28 mt-2 mx-auto"></div>
+        <div className="skeleton h-5 rounded-md w-32 mt-2 mx-auto"></div>
       )}
     </div>
   </>
@@ -38,7 +36,7 @@ const ProductSliderSkeleton = ({
     <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
       <div className="container">
         {/* Section Heading */}
-        <h2 className="text-center text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 xl:mb-8 2xl:mb-12 bg-gray-300 animate-pulse h-8 rounded-md mx-auto w-1/2">
+        <h2 className="releative text-center text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 xl:mb-8 2xl:mb-12 skeleton h-8 rounded-md mx-auto w-1/3">
           <span className="sr-only">Loading...</span>
         </h2>
         <div className="product-slider relative">

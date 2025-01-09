@@ -14,12 +14,21 @@ type Messages = {
   };
 };
 
+type Pagination = {
+  prevLabel: string;
+  nextLabel: string;
+  showing: string;
+  of: string;
+  results: string;
+};
+
 export type Dictionary = {
   general: Record<string, string>;
   products: Record<string, string>;
   placeholders: Placeholders;
   errors: Errors;
   messages: Messages;
+  pagination: Pagination;
 };
 
 export type Dictionaries = {
