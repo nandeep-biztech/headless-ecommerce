@@ -19,7 +19,7 @@ export const useCustomer = () => {
   const fetchCustomerInfo = async () => {
     try {
       const response = await getAccountInfo();
-      if (response.status === "success") {
+      if (response?.status === "success") {
         setCustomerInfo(response.data);
       }
     } catch (error) {

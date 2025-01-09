@@ -11,7 +11,10 @@
         "readMore": "Read More",
         "viewAllBlogs": "View All Blogs",
         "comingSoon": "Coming Soon!!",
-        "error": "An error occurred."
+        "error": "An error occurred.",
+        "pageNotFound": "Page Not Found",
+        "pageNotFoundDescription": "Sorry, the page you are looking for does not exist or has been moved.",
+        "backToHome": "Go to Home"
     },
     "products": {
         "cart": "Add to Cart",
@@ -53,12 +56,13 @@
             "lastName": "Last Name",
             "email": "Email",
             "password": "Password",
+            "newPassword": "New Password",
             "confirmPassword": "Confirm Password",
             "showPassword": "Show Password",
             "createAccount": "Create An Account",
-            "forgotPassword": "Forgot Your Password?",
             "signIn": "Sign In",
-            "resetMyPassword": "Reset My Password"
+            "resetMyPassword": "Reset My Password",
+            "setANewPassword": "Set a New Password"
         }
     },
     "placeholders": {
@@ -95,13 +99,16 @@
             "searchNoResults": "Stay connected to discover our exciting range of products."
         },
         "register": {
-            "success": "Registration successful!"
+            "success": "Registration successful"
         },
         "login": {
             "success": "Logged in successfully!"
         },
         "forgotPassword": {
             "success": "Password reset link has been sent to your email."
+        },
+        "resetPassword": {
+            "success": "Password reset successful!"
         }
     },
     "pagination": {

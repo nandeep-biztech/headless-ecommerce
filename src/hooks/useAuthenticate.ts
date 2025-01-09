@@ -5,13 +5,17 @@ import {
   loginUser,
   logoutUser,
   registerUser,
+  resetPasswordUser,
+  socialLoginUser,
 } from "@/actions/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { AuthAPI } from "headless-api-wrapper-types";
 import {
   ForgotPasswordFormData,
   LoginFormData,
   RegisterFormData,
+  ResetPasswordFormData,
   useAlert,
 } from "headless-ui-components";
 import { omit } from "lodash";
@@ -51,7 +55,7 @@ export const useAuthenticate = () => {
           response.message || localization.messages.login.success,
           "success"
         );
-        window.location.href = "/";
+        window.location.href = `/${locale}${ROUTES.HOME}`;
       } else {
         showAlert(response.message || localization.general.error, "error");
       }
@@ -61,18 +65,34 @@ export const useAuthenticate = () => {
     }
   };
 
+  const socialLogin = async (
+    data: Omit<AuthAPI.SocialLoginBody, "storeId">
+  ) => {
+    clearAlert();
+    try {
+      const response = await socialLoginUser(data);
+      if (response.status === "success") {
+        return response.data;
+      }
+      showAlert(localization.general.error, "error");
+      return null;
+    } catch (error) {
+      console.error("Error for social login:", error);
+    }
+  };
+
   const handleForgotPassword = async (
     data: ForgotPasswordFormData,
     reset: () => void
   ) => {
     clearAlert();
     try {
+      const baseUrl = `${window.location.protocol}//${window.location.host}/`;
       const dataToSubmit = {
         ...data,
-        resetPasswordUrl: `${locale}${ROUTES.RESET_PASSWORD}`,
+        resetPasswordUrl: `${baseUrl}${locale}${ROUTES.RESET_PASSWORD}`,
       };
       const response = await forgotPasswordUser(dataToSubmit);
-      console.log(response);
       if (response.status === "success") {
         reset();
         showAlert(
@@ -88,11 +108,41 @@ export const useAuthenticate = () => {
     }
   };
 
+  const handleResetPassword = async (
+    data: ResetPasswordFormData,
+    id: number,
+    token: string,
+    reset: () => void
+  ) => {
+    clearAlert();
+    try {
+      const dataToSubmit = omit(data, ["confirmPassword", "showPassword"]);
+      const response = await resetPasswordUser({
+        ...dataToSubmit,
+        id,
+        resetToken: token,
+      });
+      if (response.status === "success") {
+        reset();
+        showAlert(
+          response.message || localization.messages.resetPassword.success,
+          "success"
+        );
+        window.location.href = `/${locale}${ROUTES.LOGIN}`;
+      } else {
+        showAlert(response.message || localization.general.error, "error");
+      }
+    } catch (error) {
+      console.error("Error sending forgot password link:", error);
+      showAlert(localization.general.error, "error");
+    }
+  };
+
   const handleLogout = async () => {
     try {
       const response = await logoutUser();
       if (response.status === "success") {
-        window.location.href = "/";
+        window.location.href = `/${locale}${ROUTES.HOME}`;
       }
     } catch (error) {
       console.error("Something went wrong!", error);
@@ -102,7 +152,9 @@ export const useAuthenticate = () => {
   return {
     handleRegister,
     handleLogin,
+    socialLogin,
     handleForgotPassword,
+    handleResetPassword,
     handleLogout,
     alert,
   };

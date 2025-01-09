@@ -8,17 +8,22 @@ import { useRouter } from "next/navigation";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
 
-const LoginView = () => {
+import { SettingsAPI } from "headless-api-wrapper-types";
+import SocialView from "./SocialView";
+
+const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization, locale } = useLocalization();
   const { handleLogin, alert } = useAuthenticate();
+  const isGoogleLoginEnabled = !!config.google;
+  const isFacebookLoginEnabled = !!config.facebook;
 
   const formLocalization = {
     emailLabel: localization.customer.label.email,
     passwordLabel: localization.customer.label.password,
     showPasswordLabel: localization.customer.label.showPassword,
-    forgotPasswordLabel: localization.customer.label.forgotPassword,
+    forgotPasswordLabel: localization.forgotPassword.forgotYourPassword,
     signInLabel: localization.customer.label.signIn,
   };
   const errorsLocalization = {
@@ -55,6 +60,12 @@ const LoginView = () => {
               forgotPasswordLink={`/${locale}${ROUTES.FORGOT_PASSWORD}`}
               LinkComponent={Link}
             />
+            {(isGoogleLoginEnabled || isFacebookLoginEnabled) && (
+              <SocialView
+                isGoogleLoginEnabled={isGoogleLoginEnabled}
+                isFacebookLoginEnabled={isFacebookLoginEnabled}
+              />
+            )}
           </div>
           <div className="max-h-[492px]">
             <h4 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
@@ -64,13 +75,13 @@ const LoginView = () => {
               {localization.registration.benefits}
             </p>
             <div className="mt-9">
-              <a
-                href="#"
-                title="Proceed To Checkout"
+              <Link
+                href={`/${locale}${ROUTES.REGISTER}`}
+                title={localization.customer.label.createAccount}
                 className="btn btn-primary w-full md:w-56 uppercase !px-2 flex justify-center items-center transition-all duration-300 ease-in"
               >
                 <span>{localization.customer.label.createAccount}</span>
-              </a>
+              </Link>
             </div>
           </div>
         </div>

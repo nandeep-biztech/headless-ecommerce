@@ -1,10 +1,14 @@
 "use client";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
+import { useCustomer } from "@/hooks/useCustomer";
 import { Alert, ForgotPasswordForm } from "headless-ui-components";
-import React from "react";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
 
 const ForgotPasswordView = () => {
+  const { isLoggedIn } = useCustomer();
+  const router = useRouter();
   const { localization } = useLocalization();
   const { handleForgotPassword, alert } = useAuthenticate();
   const formLocalization = {
@@ -15,6 +19,13 @@ const ForgotPasswordView = () => {
     emailRequired: localization.errors.email.required,
     emailInvalid: localization.errors.email.invalid,
   };
+
+  useEffect(() => {
+    if (isLoggedIn) {
+      router.push("/");
+    }
+  }, [isLoggedIn, router]);
+
   return (
     <section>
       <div className="container">

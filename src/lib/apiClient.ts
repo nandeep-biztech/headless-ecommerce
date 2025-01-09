@@ -30,7 +30,7 @@ async function createApiClientInstance() {
 export async function createCustomerClientInstance() {
   const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
   if (!customerToken) {
-    throw new Error("Customer token not found");
+    return null;
   }
   const client = createApiClient(customerToken, API_URL);
 

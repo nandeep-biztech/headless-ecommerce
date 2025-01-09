@@ -9,3 +9,8 @@ export const passwordConfig: SettingsAPI.PasswordSettings = {
   minimumPasswordLength: 8,
   passwordStrength: 4,
 };
+
+export const socialConfig: SettingsAPI.SocialLogin = {
+  google: false,
+  facebook: false,
+};

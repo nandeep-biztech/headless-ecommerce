@@ -11,7 +11,10 @@
         "readMore": "Leggi di piu'",
         "viewAllBlogs": "Visualizza tutti i Blogs",
         "comingSoon": "Prossimamente!!",
-        "error": "Si è verificato un errore."
+        "error": "Si è verificato un errore.",
+        "pageNotFound": "Pagina non trovata",
+        "pageNotFoundDescription": "Spiacenti, la pagina che stavi cercando non esiste o  stata spostata.",
+        "backToHome": "Torna alla Home"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -58,12 +61,13 @@
             "lastName": "Cognome",
             "email": "Email",
             "password": "Password",
+            "newPassword": "Nuova Password",
             "confirmPassword": "Conferma Password",
             "showPassword": "Afficher la password",
             "createAccount": "Crea un nuovo account",
-            "forgotPassword": "Password dimenticata?",
             "signIn": "Accedi",
-            "resetMyPassword": "Reimposta la mia password"
+            "resetMyPassword": "Reimposta la mia password",
+            "setANewPassword": "Imposta una nuova password"
         }
     },
     "errors": {
@@ -102,6 +106,9 @@
         },
         "forgotPassword": {
             "success": "Link per reimpostare la password inviato con successo!"
+        },
+        "resetPassword": {
+            "success": "Reimpostazione della password effettuata con successo!"
         }
     },
     "pagination": {
