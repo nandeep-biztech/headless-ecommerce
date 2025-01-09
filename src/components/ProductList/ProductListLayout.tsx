@@ -9,20 +9,15 @@ import { useState } from "react";
 import ProductListFilterPanel from "./ProductListFilterPanel";
 import ProductListSection from "./ProductListSection";
 import { usePathname } from "next/navigation";
+import { SearchParams } from "@/types/productList.types";
+import ProductListNotFound from "./ProductListNotFound";
 
 interface ProductListLayoutProps {
   breadcrumbItems: { label: string; href: string }[];
   categoryDetail: CategoryAPI.CategoryDetail;
   localization: Dictionary;
   filterPanel: CategoryAPI.ListingFilterSectionResponse;
-  searchParams: {
-    view?: string;
-    searchText?: string;
-    pageNumber?: number;
-    sortableAttribute?: string;
-    sortOrder?: string;
-    filters?: Record<string, (string | number[])[]>;
-  };
+  searchParams: SearchParams;
   products: ProductAPI.Product[];
   pagination: ProductAPI.Pagination;
 }
@@ -75,7 +70,6 @@ const ProductListLayout = ({
                   isFilterSidebarOpen={isFilterSidebarOpen}
                   localization={localization}
                   setIsFilterSidebarOpen={setIsFilterSidebarOpen}
-                  selectedCategory={categoryDetail}
                   searchParams={searchParams}
                 />
                 {products.length > 0 ? (
@@ -87,42 +81,19 @@ const ProductListLayout = ({
                     sortingMethods={filterPanel.data?.sortingMethods ?? []}
                   />
                 ) : (
-                  <div className="flex flex-col items-center mt-6 pt-6 mb-6 xl:mb-10 2xl:mb-14">
-                    <Image
-                      className="w-[300px] h-[300px]"
-                      src="/images/empty-product.svg"
-                      title="Rectangle Flags"
-                      alt="Rectangle Flags"
-                      width={300}
-                      height={300}
-                    />
-                    <p className="pt-6 mt-6 text-xl font-semibold">
-                      {localization.general.comingSoon}
-                    </p>
-                    <p className="text-lightgray mt-1">
-                      {localization.messages.search.searchNoResults}
-                    </p>
-                  </div>
+                  <ProductListNotFound localization={localization} />
                 )}
               </div>
+              {isFilterSidebarOpen && (
+                <div
+                  className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
+                    isFilterSidebarOpen ? "opacity-60" : "opacity-0"
+                  }`}
+                ></div>
+              )}
             </>
           ) : (
-            <div className="flex flex-col items-center mt-6 pt-6 mb-6 xl:mb-10 2xl:mb-14">
-              <Image
-                className="w-[300px] h-[300px]"
-                src="/images/empty-product.svg"
-                title="Rectangle Flags"
-                alt="Rectangle Flags"
-                width={300}
-                height={300}
-              />
-              <p className="pt-6 mt-6 text-xl font-semibold">
-                {localization.general.comingSoon}
-              </p>
-              <p className="text-lightgray mt-1">
-                {localization.messages.search.searchNoResults}
-              </p>
-            </div>
+            <ProductListNotFound localization={localization} />
           )}
         </div>
       </section>

@@ -1,7 +1,3 @@
-import {
-  fetchCategoryProducts,
-  fetchProductFilterPanel,
-} from "@/actions/products";
 import Blog from "@/components/Blog";
 import FrequentlyAskedQuestions from "@/components/FrequentlyAskedQuestions";
 import { getLocaleDictionary } from "@/utils/dictionaries";
@@ -14,25 +10,20 @@ import ProductListSkeleton from "@/components/ProductList/ProductListSkeleton";
 import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
 import BlogSkeleton from "@/components/BlogSkeleton";
 import { getCookie } from "@/utils/cookies";
+import { SearchParams } from "@/types/productList.types";
+import ProductListService from "@/services/ProductListService";
 
-type SearchPageProps = Readonly<{
-  searchParams: {
-    view?: "grid" | "list";
-    searchText?: string;
-    pageNumber?: number;
-    sortableAttribute?: string;
-    sortOrder?: string;
-    filters?: Record<string, (string | number[])[]>;
-  };
-}>;
+type SearchPageProps = {
+  searchParams: SearchParams;
+};
 
 export async function generateMetadata({
-  searchParams: { searchText },
+  searchParams,
 }: SearchPageProps): Promise<Metadata> {
   const lDic = await getLocaleDictionary();
 
-  const title = searchText
-    ? `${lDic.messages.search.searchResultsFor} "${searchText}"`
+  const title = searchParams.searchText
+    ? `${lDic.messages.search.searchResultsFor} "${searchParams.searchText}"`
     : lDic.messages.search.searchResults;
 
   return {
@@ -42,37 +33,22 @@ export async function generateMetadata({
   };
 }
 
-const CatalogSearchPage = async ({
-  searchParams: {
-    view = "grid",
-    searchText = "",
-    pageNumber = 1,
-    sortableAttribute,
-    sortOrder,
-    filters,
-  },
-}: SearchPageProps) => {
+const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
   const lDic = await getLocaleDictionary();
   const locale = getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE;
 
-  if (!searchText) {
+  if (!searchParams.searchText) {
     redirect(`/${locale}`);
   }
 
-  const title = searchText
-    ? `${lDic.messages.search.searchResultsFor} "${searchText}"`
+  const title = searchParams.searchText
+    ? `${lDic.messages.search.searchResultsFor} "${searchParams.searchText}"`
     : lDic.messages.search.searchResults;
 
-  const [filterPanelResponse, productsResponse] = await Promise.all([
-    fetchProductFilterPanel({ searchText }),
-    fetchCategoryProducts({
-      searchText,
-      pageNumber,
-      sortableAttribute,
-      sortOrder,
-    }),
-  ]);
-
+  const filters = ProductListService.parseFilterParams(searchParams);
+  const filterCriteria = ProductListService.generateFilterCriteria(filters);
+  const [filterPanelResponse, productsResponse] =
+    await ProductListService.fetchFilteredData(searchParams, filterCriteria);
   const products = productsResponse?.data?.products ?? [];
   const pagination =
     productsResponse?.data?.pagination ?? ({} as ProductAPI.Pagination);
@@ -81,7 +57,7 @@ const CatalogSearchPage = async ({
     <React.Suspense
       fallback={
         <>
-          <ProductListSkeleton view={view ?? "grid"} />
+          <ProductListSkeleton view={searchParams.view ?? "grid"} />
           <FrequentlyAskedQuestionsSkeleton />
           <BlogSkeleton containerClass="container-small" />
         </>
@@ -90,16 +66,16 @@ const CatalogSearchPage = async ({
       <ProductListLayout
         localization={lDic}
         searchParams={{
-          view,
-          searchText,
-          pageNumber,
-          sortableAttribute,
-          sortOrder,
-          filters,
+          view: searchParams.view,
+          searchText: searchParams.searchText,
+          pageNumber: searchParams.pageNumber,
+          sortableAttribute: searchParams.sortableAttribute,
+          sortOrder: searchParams.sortOrder,
+          filters: searchParams.filters,
         }}
         filterPanel={filterPanelResponse}
         products={products}
-        pagination={pagination ?? ({} as ProductAPI.Pagination)}
+        pagination={pagination}
         breadcrumbItems={[
           { label: lDic.general.home, href: `/${locale}` },
           { label: title, href: "" },

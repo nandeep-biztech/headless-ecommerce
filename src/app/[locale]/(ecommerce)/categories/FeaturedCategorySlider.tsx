@@ -20,7 +20,7 @@ const FeaturedCategorySlider = ({ categories }: Props) => {
       LinkComponent: Link,
       categoryLink: `/${
         Cookies.get("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en"
-      }/category/${category.customAttributes.urlKey}`,
+      }/${category.customAttributes.urlKey}`,
       category: category,
       ...categoryProps,
     },

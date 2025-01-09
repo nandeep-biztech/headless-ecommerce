@@ -10,24 +10,13 @@ import ProductListLayout from "@/components/ProductList/ProductListLayout";
 import FrequentlyAskedQuestions from "@/components/FrequentlyAskedQuestions";
 import Blog from "@/components/Blog";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
-import {
-  fetchCategoryProducts,
-  fetchProductFilterPanel,
-} from "@/actions/products";
+import { SearchParams } from "@/types/productList.types";
+import ProductListService from "@/services/ProductListService";
 
-type CategoryPageProps = Readonly<{
-  params: {
-    url_key: string;
-  };
-  searchParams: {
-    view?: "grid" | "list";
-    searchText?: string;
-    pageNumber?: number;
-    sortableAttribute?: string;
-    sortOrder?: string;
-    filters?: Record<string, (string | number[])[]>;
-  };
-}>;
+type CategoryPageProps = {
+  params: { url_key: string };
+  searchParams: SearchParams;
+};
 
 export async function generateMetadata({
   params,
@@ -51,20 +40,14 @@ export async function generateMetadata({
 
 const CategoryPage = async ({
   params: { url_key },
-  searchParams: {
-    view = "grid",
-    searchText = "",
-    pageNumber = 1,
-    sortableAttribute,
-    sortOrder,
-    filters,
-  },
+  searchParams,
 }: CategoryPageProps) => {
   const lDic = await getLocaleDictionary();
   const locale = getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE;
 
   const response = await fetchCategoryDetails({ categoryUrl: url_key });
-  const categoryDetail = response?.data?.categoryDetail;
+  const categoryDetail =
+    response?.data?.categoryDetail ?? ({} as CategoryAPI.CategoryDetail);
   const breadcrumbs = response?.data?.breadcrumbs;
 
   const getBreadcrumbItems = (breadcrumbs: CategoryAPI.Breadcrumb[]) => {
@@ -84,32 +67,26 @@ const CategoryPage = async ({
     ];
   };
 
-  const [filterPanelResponse, productsResponse] = categoryDetail?.id
-    ? await Promise.all([
-        fetchProductFilterPanel({
-          categoryId: categoryDetail?.id,
-        }),
-        fetchCategoryProducts({
-          categoryId: categoryDetail?.id,
-          pageNumber,
-          searchText,
-          sortableAttribute,
-          sortOrder,
-        }),
-      ])
-    : [
-        {} as CategoryAPI.ListingFilterSectionResponse,
-        {} as ProductAPI.ProductListResponse,
-      ];
-
+  const filters = ProductListService.parseFilterParams(searchParams);
+  const filterCriteria = ProductListService.generateFilterCriteria(
+    filters,
+    categoryDetail
+  );
+  const [filterPanelResponse, productsResponse] =
+    await ProductListService.fetchFilteredData(
+      searchParams,
+      filterCriteria,
+      categoryDetail
+    );
   const products = productsResponse?.data?.products ?? [];
-  const pagination = productsResponse?.data?.pagination;
+  const pagination =
+    productsResponse?.data?.pagination ?? ({} as ProductAPI.Pagination);
 
   return (
     <React.Suspense
       fallback={
         <>
-          <ProductListSkeleton view={view ?? "grid"} />
+          <ProductListSkeleton view={searchParams.view} />
           <FrequentlyAskedQuestionsSkeleton />
           <BlogSkeleton containerClass="container-small" />
         </>
@@ -117,19 +94,12 @@ const CategoryPage = async ({
     >
       <ProductListLayout
         breadcrumbItems={getBreadcrumbItems(breadcrumbs ?? [])}
-        categoryDetail={categoryDetail ?? ({} as CategoryAPI.CategoryDetail)}
+        categoryDetail={categoryDetail}
         localization={lDic}
         filterPanel={filterPanelResponse}
-        searchParams={{
-          view,
-          searchText,
-          pageNumber,
-          sortableAttribute,
-          sortOrder,
-          filters,
-        }}
+        searchParams={{ ...searchParams, filters }}
         products={products}
-        pagination={pagination ?? ({} as ProductAPI.Pagination)}
+        pagination={pagination}
       />
       <FrequentlyAskedQuestions />
       <Blog

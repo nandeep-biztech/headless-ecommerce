@@ -114,9 +114,10 @@ export const fetchCategoryProducts = async ({
       ...(filterCriteria && { filterCriteria }),
     };
 
+    console.log("payload", payload);
     const response = await (await client())
       .request("getProductData")
-      .body(payload)
+      .query(payload)
       .execute();
 
     return response;

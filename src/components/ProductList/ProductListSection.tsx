@@ -9,9 +9,11 @@ import {
 } from "headless-ui-components";
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback } from "react";
 import { usePagination } from "../../hooks/usePagination";
+import { SearchParams } from "@/types/productList.types";
+import ProductListService from "@/services/ProductListService";
 
 const ProductListSection = ({
   products,
@@ -22,59 +24,13 @@ const ProductListSection = ({
 }: {
   products: ProductAPI.Product[];
   localization: Dictionary;
-  searchParams: {
-    view?: string;
-    pageNumber?: number;
-    sortableAttribute?: string;
-    sortOrder?: string;
-    searchText?: string;
-    filters?: Record<string, (string | number[])[]>;
-  };
+  searchParams: SearchParams;
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
 }) => {
   const router = useRouter();
-  const [isGridView, setIsGridView] = useState(searchParams.view === "grid");
   const searchUrlParams = useSearchParams();
-  const pathname = usePathname();
-  const isSearchPage = pathname.includes("search");
-
-  const handleProductViewSelection = (isGridView: boolean) => {
-    const params = new URLSearchParams(searchUrlParams.toString());
-    params.set("view", isGridView ? "grid" : "list");
-    router.push(`?${params.toString()}`);
-    setIsGridView(isGridView);
-  };
-
-  const defaultSort = { key: "", name: "Default Sorting", value: "" };
-  const getSelectedSortingOption = () => {
-    if (!searchParams.sortableAttribute || !searchParams.sortOrder)
-      return defaultSort;
-    return (
-      sortingMethods.find(
-        (method) =>
-          method.key.toLowerCase() ===
-            searchParams?.sortableAttribute?.toLowerCase() &&
-          method.value.toLowerCase() === searchParams?.sortOrder?.toLowerCase()
-      ) || defaultSort
-    );
-  };
-
-  const handleSortingChange = (option: CategoryAPI.SortingMethod) => {
-    const params = new URLSearchParams(searchUrlParams.toString());
-
-    if (option.key !== "" && option.value !== "") {
-      params.set("sortableAttribute", option.key);
-      params.set("sortOrder", option.value);
-    }
-
-    if (isSearchPage && searchParams.searchText) {
-      params.set("searchText", searchParams.searchText);
-    }
-
-    params.set("pageNumber", "1");
-    router.push(`?${params.toString()}`);
-  };
+  const currentView = searchUrlParams.get("view") ?? "grid";
 
   const currentPage = Number(searchParams.pageNumber) || 1;
   const { startItem, endItem, totalPages } = usePagination({
@@ -87,7 +43,7 @@ const ProductListSection = ({
     (page: number) => {
       const params = new URLSearchParams(searchUrlParams.toString());
       params.set("pageNumber", page.toString());
-      router.push(`?${params.toString()}`);
+      router.push(`?${decodeURI(params.toString())}`);
     },
     [router, searchUrlParams]
   );
@@ -97,8 +53,13 @@ const ProductListSection = ({
       <div className="flex flex-wrap items-center justify-between mb-7">
         <div className="flex items-center md:w-1/2">
           <ProductListViewSelection
-            isGridView={isGridView}
-            onViewChange={handleProductViewSelection}
+            view={currentView}
+            onViewChange={(view) =>
+              ProductListService.handleProductViewSelection(
+                searchUrlParams,
+                view
+              )
+            }
             localization={{
               gridView: localization.products.gridView,
               listView: localization.products.listView,
@@ -112,9 +73,19 @@ const ProductListSection = ({
         </div>
         {sortingMethods.length > 0 && (
           <ProductListSortingOptions
-            options={[defaultSort, ...sortingMethods]}
-            selectedOption={getSelectedSortingOption()}
-            onChange={handleSortingChange}
+            options={[ProductListService.defaultSort, ...sortingMethods]}
+            selectedOption={ProductListService.getSelectedSortingOption(
+              sortingMethods,
+              searchParams.sortableAttribute,
+              searchParams.sortOrder
+            )}
+            onChange={(option) =>
+              ProductListService.handleSortingChange(
+                searchUrlParams,
+                option,
+                router
+              )
+            }
           />
         )}
       </div>
@@ -122,7 +93,7 @@ const ProductListSection = ({
         defaultImagePath={DEFAULT_IMAGE_PATH}
         ImageComponent={Image}
         LinkComponent={Link}
-        isGridView={isGridView}
+        view={currentView}
         products={products}
         localization={{
           shopNow: localization.products.shopNow,

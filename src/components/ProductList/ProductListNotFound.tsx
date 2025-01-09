@@ -1,9 +1,13 @@
 import { Dictionary } from "@/app/dictionaries/types";
 import Image from "next/image";
 
-const ProductListNotFound = ({ lDic }: { lDic: Dictionary }) => {
+const ProductListNotFound = ({
+  localization,
+}: {
+  localization: Dictionary;
+}) => {
   return (
-    <div className="flex flex-col items-center mt-6 pt-6 mb-6 xl:mb-10 2xl:mb-14">
+    <div className="flex flex-col items-center mt-6 pt-6 mb-6 xl:mb-10 2xl:mb-14 flex-1">
       <Image
         className="w-[300px] h-[300px]"
         src="/images/empty-product.svg"
@@ -13,10 +17,10 @@ const ProductListNotFound = ({ lDic }: { lDic: Dictionary }) => {
         height={300}
       />
       <p className="pt-6 mt-6 text-xl font-semibold">
-        {lDic.general.comingSoon}
+        {localization.general.comingSoon}
       </p>
       <p className="text-lightgray mt-1">
-        {lDic.messages.search.searchNoResults}
+        {localization.messages.search.searchNoResults}
       </p>
     </div>
   );
