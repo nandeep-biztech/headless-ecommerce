@@ -1,4 +1,6 @@
+"use client";
 import React from "react";
+import { HeadingElement } from "headless-ui-components";
 interface Props {
 	product: any;
 	localization: {
@@ -16,10 +18,13 @@ const ProductDetails = ({ product, localization }: Props) => {
 	};
 	return (
 		<>
-			<h1 className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3">
+			<HeadingElement
+				type="h1"
+				titleClass="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3"
+			>
 				{product.name}
-			</h1>
-			<div className="flex flex-wrap items-center justify-between gap-y-2 md:gap-y-0">
+			</HeadingElement>
+			{/* <div className="flex flex-wrap items-center justify-between gap-y-2 md:gap-y-0">
 				<div className="max-[767px]:w-full">
 					<p
 						className={`${stockStatusClass(
@@ -27,7 +32,7 @@ const ProductDetails = ({ product, localization }: Props) => {
 							"class"
 						)} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`}
 					>
-						${stockStatusClass(product.stock_item.is_in_stock, "name")}
+						{stockStatusClass(product.stock_item.is_in_stock, "name")}
 					</p>
 				</div>
 				<div>
@@ -54,8 +59,8 @@ const ProductDetails = ({ product, localization }: Props) => {
 					Buy 10 for <span className="font-semibold">$95.00</span> each and{" "}
 					<span className="font-medium">save 4%</span>
 				</li>
-				{/* Additional list items can be added here */}
-			</ul>
+			</ul> */}
+			{/* Additional list items can be added here */}
 		</>
 	);
 };

@@ -20,15 +20,15 @@ const Detail = async () => {
 							<ImageGallery productImages={productImages} />
 						</div>
 						<div className="flex-1 mt-10 xl:mt-0 xl:ps-16">
-							<ProductDetails
+							{/* <ProductDetails
 								product={productDetails}
 								localization={{
 									inStock: lDic.products.inStock,
 									outOfStock: lDic.products.outOfStock,
 								}}
-							/>
-							<ColorSizeSelector />
-							<ReviewSection />
+							/> */}
+							{/* <ColorSizeSelector /> */}
+							{/* <ReviewSection /> */}
 						</div>
 					</div>
 				</div>

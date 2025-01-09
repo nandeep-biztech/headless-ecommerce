@@ -64,11 +64,25 @@ const bannerSwiperConfig: BannerSwiperConfig = {
   },
 };
 
-const productDetailSwiperConfig = {
-  modules:[FreeMode, Navigation, Thumbs, EffectFade],
-  effect:"fade",
-  fadeEffect: { crossFade: true }
+const productDetailMainGalleryConfig: SwiperOptions = {
+  modules: [FreeMode, Navigation, Thumbs, EffectFade],
+  effect: "fade",
+  fadeEffect: { crossFade: true },
 };
 
-export { brandedProductSwiperConfig, bannerSwiperConfig, productDetailSwiperConfig };
+const productDetailThumbnailConfig: SwiperOptions = {
+  spaceBetween: 10,
+  slidesPerView: 4,
+  freeMode: true,
+  watchSlidesProgress: true,
+  modules: [FreeMode, Navigation, Thumbs],
+  breakpoints: {
+    768: {
+      slidesPerView: 6,
+      direction: "vertical",
+    },
+  },
+};
+
+export { brandedProductSwiperConfig, bannerSwiperConfig, productDetailMainGalleryConfig, productDetailThumbnailConfig };
 export default swiperConfig;
