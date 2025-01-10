@@ -15,7 +15,8 @@ const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization, locale } = useLocalization();
-  const { handleLogin, alert } = useAuthenticate();
+  const { handleLogin, clearAlert, alert, handleAlertFromQuery } =
+    useAuthenticate();
   const isGoogleLoginEnabled = !!config.google;
   const isFacebookLoginEnabled = !!config.facebook;
 
@@ -36,7 +37,8 @@ const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
     if (isLoggedIn) {
       router.push("/");
     }
-  }, [isLoggedIn, router]);
+    handleAlertFromQuery();
+  }, [isLoggedIn, router, handleAlertFromQuery]);
 
   return (
     <section>
@@ -52,7 +54,13 @@ const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
             <p className="text-lightgray mb-5">
               {localization.login.ifYouHaveAnAccount}
             </p>
-            {alert && <Alert message={alert.message} type={alert.type} />}
+            {alert && (
+              <Alert
+                message={alert.message}
+                type={alert.type}
+                onClose={clearAlert}
+              />
+            )}
             <LoginForm
               formLabelLocalization={formLocalization}
               errorsLocalization={errorsLocalization}

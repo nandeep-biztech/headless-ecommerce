@@ -16,9 +16,13 @@ const SocialView = ({
   const { socialLogin } = useAuthenticate();
   const fetchSocialLoginUrl = async (provider: AuthAPI.SocialLoginType) => {
     const baseUrl = `${window.location.protocol}//${window.location.host}`;
+    const redirectUris: Record<AuthAPI.SocialLoginType, string> = {
+      google: `${baseUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}`,
+      facebook: `${baseUrl}${ROUTES.FACEBOOK_AUTH_REDIRECT}`,
+    };
     const data = {
       type: provider,
-      redirectUri: `${baseUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}`,
+      redirectUri: redirectUris[provider],
     };
     const response = await socialLogin(data);
     if (response && response.authTokenUrl) {
@@ -35,16 +39,13 @@ const SocialView = ({
         <span className="border-t border-dashed w-full"></span>
       </div>
       <div
-        className={`grid grid-cols-1 gap-4 ${
-          isFacebookLoginEnabled && isGoogleLoginEnabled
-            ? "md:grid-cols-2"
-            : "md:grid-cols-1"
-        }`}
+        className={`grid grid-cols-1 gap-4 md:grid-cols-2`}
       >
         {isFacebookLoginEnabled && (
           <button
             title="Continue with Facebook"
             className="btn-common bg-blue-600 border-0 !px-4 flex items-center justify-center"
+            onClick={() => fetchSocialLoginUrl("facebook")}
           >
             <i className="fa-brands fa-facebook text-white me-3 text-xl"></i>
             <span className="text-white xl:text-sm 3xl:text-base">

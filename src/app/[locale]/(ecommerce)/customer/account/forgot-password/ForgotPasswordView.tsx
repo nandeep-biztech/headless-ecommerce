@@ -10,7 +10,7 @@ const ForgotPasswordView = () => {
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization } = useLocalization();
-  const { handleForgotPassword, alert } = useAuthenticate();
+  const { handleForgotPassword, clearAlert, alert } = useAuthenticate();
   const formLocalization = {
     emailLabel: localization.customer.label.email,
     resetMyPasswordLabel: localization.customer.label.resetMyPassword,
@@ -37,7 +37,13 @@ const ForgotPasswordView = () => {
             <p className="text-lightgray mb-5">
               {localization.forgotPassword.instruction}
             </p>
-            {alert && <Alert message={alert.message} type={alert.type} />}
+            {alert && (
+              <Alert
+                message={alert.message}
+                type={alert.type}
+                onClose={clearAlert}
+              />
+            )}
             <ForgotPasswordForm
               formLabelLocalization={formLocalization}
               errorsLocalization={errorsLocalization}

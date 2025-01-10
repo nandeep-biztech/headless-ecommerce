@@ -12,7 +12,7 @@ import { useRouter } from "next/navigation";
 const RegisterView = ({ config }: { config: SettingsAPI.PasswordSettings }) => {
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
-  const { handleRegister, alert } = useAuthenticate();
+  const { handleRegister, clearAlert, alert } = useAuthenticate();
   const { localization } = useLocalization();
   const formLocalization = {
     firstNameLabel: localization.customer.label.firstName,
@@ -53,7 +53,13 @@ const RegisterView = ({ config }: { config: SettingsAPI.PasswordSettings }) => {
             <p className="text-lightgray mb-5">
               {localization.registration.ifYouHaveAnAccount}
             </p>
-            {alert && <Alert message={alert.message} type={alert.type} />}
+            {alert && (
+              <Alert
+                message={alert.message}
+                type={alert.type}
+                onClose={clearAlert}
+              />
+            )}
             <RegisterForm
               config={config}
               formLabelLocalization={formLocalization}

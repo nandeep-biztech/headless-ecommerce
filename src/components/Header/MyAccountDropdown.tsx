@@ -28,7 +28,7 @@ const MyAccountDropdown = () => {
           />
         </p>
         {isLoggedIn && (
-          <span className="hidden sm:inline">
+          <span className="hidden sm:inline ms-2">
             Hi, {customerInfo?.firstname}
           </span>
         )}

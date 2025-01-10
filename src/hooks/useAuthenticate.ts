@@ -12,6 +12,7 @@ import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { AuthAPI } from "headless-api-wrapper-types";
 import {
+  AlertType,
   ForgotPasswordFormData,
   LoginFormData,
   RegisterFormData,
@@ -19,10 +20,30 @@ import {
   useAlert,
 } from "headless-ui-components";
 import { omit } from "lodash";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback } from "react";
 
 export const useAuthenticate = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization, locale } = useLocalization();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const handleAlertFromQuery = useCallback(() => {
+    const alertType = searchParams.get("alert_type");
+    const alertMessage = searchParams.get("alert_message");
+
+    if (alertType && alertMessage) {
+      showAlert(alertMessage, alertType as AlertType);
+
+      // Remove query parameters from the URL after processing
+      const newSearchParams = new URLSearchParams(searchParams);
+      newSearchParams.delete("alert_type");
+      newSearchParams.delete("alert_message");
+
+      router.replace(`?${newSearchParams.toString()}`);
+    }
+  }, [router, searchParams, showAlert]);
 
   const handleRegister = async (data: RegisterFormData, reset: () => void) => {
     clearAlert();
@@ -31,9 +52,12 @@ export const useAuthenticate = () => {
       const response = await registerUser(dataToSubmit);
       if (response.status === "success") {
         reset();
-        showAlert(
-          response.message || localization.messages.register.success,
-          "success"
+        router.push(
+          `/${locale}${
+            ROUTES.LOGIN
+          }?alert_type=success&alert_message=${encodeURIComponent(
+            response.message || localization.messages.register.success
+          )}`
         );
       } else {
         showAlert(response.message || localization.general.error, "error");
@@ -95,9 +119,12 @@ export const useAuthenticate = () => {
       const response = await forgotPasswordUser(dataToSubmit);
       if (response.status === "success") {
         reset();
-        showAlert(
-          response.message || localization.messages.forgotPassword.success,
-          "success"
+        router.push(
+          `/${locale}${
+            ROUTES.LOGIN
+          }?alert_type=success&alert_message=${encodeURIComponent(
+            response.message || localization.messages.forgotPassword.success
+          )}`
         );
       } else {
         showAlert(response.message || localization.general.error, "error");
@@ -157,5 +184,7 @@ export const useAuthenticate = () => {
     handleResetPassword,
     handleLogout,
     alert,
+    clearAlert,
+    handleAlertFromQuery,
   };
 };

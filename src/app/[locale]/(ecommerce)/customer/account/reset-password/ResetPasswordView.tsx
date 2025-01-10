@@ -20,12 +20,12 @@ const ResetPasswordView = ({
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization } = useLocalization();
-  const { handleResetPassword, alert } = useAuthenticate();
+  const { handleResetPassword, clearAlert, alert } = useAuthenticate();
   const searchParams = useSearchParams();
 
   const id = parseInt(searchParams.get("id") || "");
   const token = searchParams.get("token");
- 
+
   const formLocalization = {
     newPasswordLabel: localization.customer.label.newPassword,
     confirmPasswordLabel: localization.customer.label.confirmPassword,
@@ -62,7 +62,13 @@ const ResetPasswordView = ({
         </h2>
         <div className="*:border *:rounded-lg *:p-4 lg:*:p-7">
           <div className="w-full max-w-[680px] mx-auto">
-            {alert && <Alert message={alert.message} type={alert.type} />}
+            {alert && (
+              <Alert
+                message={alert.message}
+                type={alert.type}
+                onClose={clearAlert}
+              />
+            )}
             <ResetPasswordForm
               config={config}
               formLabelLocalization={formLocalization}
