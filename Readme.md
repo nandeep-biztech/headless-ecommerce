@@ -31,19 +31,26 @@ Follow these steps to set up the project on your local machine:
     cp .env.example .env
     ```
 
-   Set the values as per the store details
+   Set the values as per the store details you required
 
-   - If you've single store then set the details for the **STORE_DETAILS** as
-     ```
-     STORE_DETAILS=[{"url":{your_store_url},"store_code":{store_code_received_from_backend}}]
-     ```
-   - If you've multiple store then set the details for the **STORE_DETAILS** as
-     ```
-     STORE_DETAILS=[{"url":{your_store_url},"store_code":{store_code_received_from_backend}, {"url":{your_store_url},"store_code":{store_code_received_from_backend}}]
-     ```
+   Note: From backend side you need to get the store view code & store id.
 
-   Also set the all the possible locale values for **LOCALE_VALUES** which is received from the backend
-   `LOCALE_VALUES=en,fr`
+| No. | URL                  | Store View Code | Store ID | Store Code in URL | NEXT_PUBLIC_STORE_DETAILS                                                                                                                                                                                                           | FinalURL            | Comment |
+| --- | -------------------- | --------------- | -------- | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ------- |
+| 1   | tenant1.com:3000/    | fr              | 1        | TRUE              | [{"url":"tenant1.com:3000","localeCode":"fr","storeId":1,"withCode":true}]                                                                                                                                                          | tenant1.com:3000/fr |         |
+| 2   | tenant1.com:3000/    | fr              | 1        | FALSE             | [{"url":"tenant1.com:3000","localeCode":"fr","storeId":1,"withCode":false}]                                                                                                                                                         | tenant1.com:3000    |         |
+| 3   | tenant1.com:3000/    | en              | 5        | TRUE              | [{"url":"tenant1.com:3000","localeCode":"en","storeId":5,"withCode":true}, {"url":"tenant1.com:3000","localeCode":"fr","storeId":1,"withCode":true}]                                                                                | tenant1.com:3000/en |         |
+|     | tenant1.com:3000/    | fr              | 1        | TRUE              |                                                                                                                                                                                                                                     | tenant1.com:3000/fr |         |
+| 4   | tenant1.com:3000/    | en              | 5        | FALSE             | [{"url":"tenant1.com:3000","localeCode":"en","storeId":5,"withCode":false}, {"url":"tenant1.com:3000","localeCode":"fr","storeId":1,"withCode":true}]                                                                               | tenant1.com:3000/   |         |
+|     | tenant1.com:3000/    | fr              | 1        | TRUE              |                                                                                                                                                                                                                                     | tenant1.com:3000/fr |         |
+| 5   | tenant1.com:3000/    | en              | 5        | FALSE             | Not Possible                                                                                                                                                                                                                        | \-                  |         |
+|     | tenant1.com:3000/    | fr              | 1        | FALSE             |                                                                                                                                                                                                                                     |                     |         |
+| 6   | en.tenant1.com:3000/ | en              | 5        | FALSE             | [{"url":"en.tenant1.com:3000","localeCode":"en","storeId":5,"withCode":false}, {"url":"fr.tenant1.com:3000","localeCode":"fr","storeId":1,"withCode":true}]                                                                         | en.tenant1.com:3000 |         |
+|     | fr.tenant1.com:3000/ | fr              | 1        | TRUE              |                                                                                                                                                                                                                                     | fr.tenant1.com:3000 |         |
+| 7   | tenant1.com:3000/    | en              | 5        | FALSE             | [{"url":"tenant1.com:3000","localeCode":"en","storeId":5,"withCode":false}, {"url":"tenant1.com:3000","localeCode":"fr","storeId":1,"withCode":true}, {"url":"it.tenant1.com:3000","localeCode":"it","storeId":6,"withCode":false}] | tenant1.com         |         |
+|     | tenant1.com:3000/    | fr              | 1        | TRUE              |                                                                                                                                                                                                                                     | tenant1.com         |         |
+|     | it.tenant1.com:3000/ | it              | 6        | FALSE             |                                                                                                                                                                                                                                     | it.tenant1.com      |
+
 
 ### 4. Install Dependencies for the Headless Ecommerce Project
 
