@@ -14,7 +14,7 @@ import SocialView from "./SocialView";
 const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
-  const { localization, locale } = useLocalization();
+  const { localization, storeURL } = useLocalization();
   const { handleLogin, clearAlert, alert, handleAlertFromQuery } =
     useAuthenticate();
   const isGoogleLoginEnabled = !!config.google;
@@ -65,7 +65,7 @@ const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
               formLabelLocalization={formLocalization}
               errorsLocalization={errorsLocalization}
               onSubmit={handleLogin}
-              forgotPasswordLink={`/${locale}${ROUTES.FORGOT_PASSWORD}`}
+              forgotPasswordLink={`${storeURL}${ROUTES.FORGOT_PASSWORD}`}
               LinkComponent={Link}
             />
             {(isGoogleLoginEnabled || isFacebookLoginEnabled) && (
@@ -84,7 +84,7 @@ const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
             </p>
             <div className="mt-9">
               <Link
-                href={`/${locale}${ROUTES.REGISTER}`}
+                href={`${storeURL}${ROUTES.REGISTER}`}
                 title={localization.customer.label.createAccount}
                 className="btn btn-primary w-full md:w-56 uppercase !px-2 flex justify-center items-center transition-all duration-300 ease-in"
               >

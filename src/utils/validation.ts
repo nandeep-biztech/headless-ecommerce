@@ -14,3 +14,8 @@ export const socialConfig: SettingsAPI.SocialLogin = {
   google: false,
   facebook: false,
 };
+
+export const tokeyExpiryConfig: SettingsAPI.TokenExpirySettings = {
+  customer: 8,
+  admin: 8,
+};

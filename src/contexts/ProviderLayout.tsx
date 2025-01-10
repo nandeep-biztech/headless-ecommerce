@@ -8,13 +8,15 @@ const ProviderLayout = ({
   children,
   localization,
   locale,
+  storeURL,
 }: {
   children: React.ReactNode;
   localization: Dictionary;
   locale: string;
+  storeURL: string;
 }) => {
   return (
-    <LocalizationProvider localization={localization} locale={locale}>
+    <LocalizationProvider localization={localization} locale={locale} storeURL={storeURL}>
       <CustomerProvider>{children}</CustomerProvider>
     </LocalizationProvider>
   );

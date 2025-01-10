@@ -11,11 +11,13 @@ import { Dictionary } from "@/app/dictionaries/types";
 interface LocalizationContextType {
   localization: Dictionary;
   locale: string;
+  storeURL: string;
 }
 
 const contextData: LocalizationContextType = {
   localization: {} as Dictionary,
   locale: "",
+  storeURL: "",
 };
 
 export const LocalizationContext =
@@ -27,10 +29,12 @@ export const LocalizationProvider = ({
   children,
   localization,
   locale,
+  storeURL,
 }: {
   children: React.ReactNode;
   localization: Dictionary;
   locale: string;
+  storeURL: string;
 }) => {
   const [translation, setTranslation] = useState<Dictionary>(localization);
 
@@ -41,8 +45,8 @@ export const LocalizationProvider = ({
   return (
     <LocalizationContext.Provider
       value={useMemo(
-        () => ({ localization: translation, locale }),
-        [translation, locale]
+        () => ({ localization: translation, locale, storeURL }),
+        [translation, locale, storeURL]
       )}
     >
       {children}

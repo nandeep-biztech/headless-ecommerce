@@ -5,8 +5,8 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import Link from "next/link";
 
 const NotFound = () => {
-  const { localization, locale } = useLocalization();
-  const homeUrl = `${ROUTES.HOME}${locale}`;
+  const { localization, storeURL } = useLocalization();
+  const homeUrl = `${storeURL}${ROUTES.HOME}`;
   return (
     <div className="flex flex-col items-center justify-center min-h-screen bg-gray-100">
       <h1 className="text-6xl font-bold text-gray-800">404</h1>

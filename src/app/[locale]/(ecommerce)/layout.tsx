@@ -22,6 +22,7 @@ const Footer = dynamic(() => import("@/components/Footer/Footer"), {
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import ProviderLayout from "@/contexts/ProviderLayout";
+import { getCurrentStoreURL } from "@/utils/helpers";
 
 const dmSans = localFont({
   src: [
@@ -89,10 +90,11 @@ export default async function RootLayout({
     getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
   const megaMenuData = (await fetchMegaMenu()) ?? { megaMenuHtml: "" };
+  const storeURL = getCurrentStoreURL();
   return (
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
-        <ProviderLayout localization={lDic} locale={localeToUse}>
+        <ProviderLayout localization={lDic} locale={localeToUse} storeURL={storeURL}>
           <Header
             headerData={headerData}
             currentLocale={localeToUse}

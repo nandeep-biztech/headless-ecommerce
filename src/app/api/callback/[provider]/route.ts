@@ -1,7 +1,8 @@
 import { socialLoginUser } from "@/actions/customer";
+import { getTokenExpirySettings } from "@/actions/settings";
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
-import { getCookie } from "@/utils/cookies";
+import { getCurrentStoreURL } from "@/utils/helpers";
 import { AuthAPI } from "headless-api-wrapper-types";
 
 import { cookies } from "next/headers";
@@ -21,16 +22,19 @@ export async function GET(
 
   const error = url.searchParams.get("error");
   const errorDescription = url.searchParams.get("error_description");
-  const currentLocale = getCookie("CURRENT_LOCALE") || "en";
+  const storeURL = getCurrentStoreURL();
 
   const protocol = req.headers.get("x-forwarded-proto") || "http";
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
   const hostUrl = host ? `${protocol}://${host}` : `${url.origin}`;
+  if (!storeURL) {
+    return NextResponse.redirect(hostUrl);
+  }
 
   if (error) {
     console.error(`Login Error: ${error} - ${errorDescription}`);
     return NextResponse.redirect(
-      `${hostUrl}/${currentLocale}${
+      `${storeURL}${
         ROUTES.LOGIN
       }?alert_type=error&alert_message=${encodeURIComponent(
         errorDescription || "An error occurred during social login."
@@ -42,7 +46,7 @@ export async function GET(
 
   if (!code) {
     return NextResponse.redirect(
-      `/${currentLocale}${
+      `${storeURL}${
         ROUTES.LOGIN
       }?alert_type=error&alert_message=${encodeURIComponent(
         "An error occurred during social login."
@@ -52,7 +56,7 @@ export async function GET(
 
   if (!Object.values(SocialLoginEnum).includes(provider as SocialLoginEnum)) {
     return NextResponse.redirect(
-      `${hostUrl}/${currentLocale}${
+      `${storeURL}${
         ROUTES.LOGIN
       }?alert_type=error&alert_message=${encodeURIComponent("Invalid Request")}`
     );
@@ -60,19 +64,23 @@ export async function GET(
 
   try {
     const response = await handleSocialLogin(provider, code, hostUrl);
-
     if (response.status === "success" && response.data?.customerToken) {
+      const expiryReesponse = await getTokenExpirySettings();
+      const hours = expiryReesponse.customer;
+      const expiryDate = new Date();
+      expiryDate.setHours(expiryDate.getHours() + hours);
       cookies().set({
         name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
         value: response.data.customerToken,
         httpOnly: true,
         secure: process.env.NODE_ENV === "production",
         path: "/",
+        expires: expiryDate,
       });
-      return NextResponse.redirect(`${hostUrl}${ROUTES.HOME}`);
+      return NextResponse.redirect(`${storeURL}${ROUTES.HOME}`);
     } else {
       return NextResponse.redirect(
-        `${hostUrl}/${currentLocale}${
+        `${storeURL}${
           ROUTES.LOGIN
         }?alert_type=error&alert_message=${encodeURIComponent(
           "Unable to login at the moment. Please try again later"
@@ -82,7 +90,7 @@ export async function GET(
   } catch (error) {
     console.error("An error occurred", error);
     return NextResponse.redirect(
-      `${hostUrl}/${currentLocale}${
+      `${storeURL}${
         ROUTES.LOGIN
       }?alert_type=error&alert_message=${encodeURIComponent(
         "Unable to login at the moment. Please try again later"

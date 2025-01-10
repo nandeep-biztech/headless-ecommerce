@@ -4,6 +4,7 @@ import client, { createCustomerClientInstance } from "@/lib/apiClient";
 
 import { AccountAPI, AuthAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
+import { getTokenExpirySettings } from "./settings";
 
 export async function registerUser(
   data: Omit<AuthAPI.CustomerRegistrationBody, "storeId">
@@ -27,13 +28,17 @@ export async function loginUser(
       .request("customerLogin")
       .body(data)
       .execute();
-
     if (response.status === "success" && response.data?.customerToken) {
+      const expiryReesponse = await getTokenExpirySettings();
+      const hours = expiryReesponse.customer;
+      const expiryDate = new Date();
+      expiryDate.setHours(expiryDate.getHours() + hours);
       cookies().set({
         name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
         value: response.data.customerToken,
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: process.env.NODE_ENV === "production" ? false : true,
+        expires: expiryDate,
       });
     }
 

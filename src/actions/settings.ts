@@ -1,6 +1,10 @@
 "use server";
 import client from "@/lib/apiClient";
-import { passwordConfig, socialConfig } from "@/utils/validation";
+import {
+  passwordConfig,
+  socialConfig,
+  tokeyExpiryConfig,
+} from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
 
 export async function fetchSettings(): Promise<SettingsAPI.SettingsResponse> {
@@ -31,3 +35,12 @@ export const getSocialSettings = async (): Promise<SettingsAPI.SocialLogin> => {
 
   return socialConfig;
 };
+
+export const getTokenExpirySettings =
+  async (): Promise<SettingsAPI.TokenExpirySettings> => {
+    const settings = await fetchSettings();
+    if (settings.status === "success")
+      return settings.data?.tokenExpiryHrs ?? tokeyExpiryConfig;
+
+    return tokeyExpiryConfig;
+  };

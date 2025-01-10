@@ -8,12 +8,12 @@ import React from "react";
 
 const MyAccountDropdown = () => {
   const { customerInfo, isLoggedIn } = useCustomerInfo();
-  const { locale } = useLocalization();
+  const { storeURL } = useLocalization();
   const { handleLogout } = useAuthenticate();
   return (
     <div className="relative group">
       <Link
-        href={isLoggedIn ? `${ROUTES.HOME}` : `/${locale}${ROUTES.LOGIN}`}
+        href={isLoggedIn ? `${storeURL}${ROUTES.HOME}` : `${storeURL}${ROUTES.LOGIN}`}
         className="flex items-center justify-end duration-300 ease-in hover:text-primary"
         title="My Account"
       >
@@ -76,12 +76,12 @@ const MyAccountDropdown = () => {
       ) : (
         <ul className="dropdown-submenu">
           <li>
-            <Link href={`/${locale}${ROUTES.LOGIN}`} title="Login">
+            <Link href={`${storeURL}${ROUTES.LOGIN}`} title="Login">
               Login
             </Link>
           </li>
           <li>
-            <Link href={`/${locale}${ROUTES.REGISTER}`} title="Sign Up">
+            <Link href={`${storeURL}${ROUTES.REGISTER}`} title="Sign Up">
               Sign Up
             </Link>
           </li>

@@ -1,3 +1,4 @@
+"use client";
 import { searchProducts } from "@/actions/products";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
@@ -13,7 +14,6 @@ import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 
@@ -27,7 +27,7 @@ const SearchBar = () => {
   const [loading, setLoading] = useState<boolean>(false);
   const searchBarRef = useRef<HTMLDivElement>(null); // Ref for the search bar container
   const [mounted, setMounted] = useState(false);
-  const { localization } = useLocalization();
+  const { localization, storeURL } = useLocalization();
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -97,15 +97,10 @@ const SearchBar = () => {
     return null;
   }
 
-  const locale =
-    Cookies.get("CURRENT_LOCALE") ??
-    process.env.NEXT_PUBLIC_DEFAULT_LOCALE ??
-    "en";
-
   const handleViewAllClick = async (searchQuery: string) => {
     const trimmedQuery = searchQuery.trim();
     setSuggestions(null);
-    const searchUrl = `/${locale}/search?searchText=${encodeURIComponent(
+    const searchUrl = `${storeURL}/search?searchText=${encodeURIComponent(
       trimmedQuery
     )}`;
     router.push(searchUrl);

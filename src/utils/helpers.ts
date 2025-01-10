@@ -1,14 +1,18 @@
 import { fetchStoreDetailsFromCookies } from "./cookies";
 
-export const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+export const delay = (ms: number) =>
+  new Promise((resolve) => setTimeout(resolve, ms));
 
 export const getCurrentStoreURL = () => {
   const currentStoreDetails = fetchStoreDetailsFromCookies();
-  let storeURL = "";
+  let storeURL = "/";
   if (currentStoreDetails) {
-    storeURL = "https://" + currentStoreDetails.url + "/";
-    storeURL += (currentStoreDetails.withCode) ? currentStoreDetails.localeCode : "";
+    const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
+    storeURL = `${protocol}://${currentStoreDetails.url}`;
+    storeURL += currentStoreDetails.withCode
+      ? `/${currentStoreDetails.localeCode}`
+      : "";
   }
 
   return storeURL;
-}
+};

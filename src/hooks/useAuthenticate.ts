@@ -25,7 +25,7 @@ import { useCallback } from "react";
 
 export const useAuthenticate = () => {
   const { alert, showAlert, clearAlert } = useAlert();
-  const { localization, locale } = useLocalization();
+  const { localization, storeURL } = useLocalization();
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -53,7 +53,7 @@ export const useAuthenticate = () => {
       if (response.status === "success") {
         reset();
         router.push(
-          `/${locale}${
+          `${storeURL}${
             ROUTES.LOGIN
           }?alert_type=success&alert_message=${encodeURIComponent(
             response.message || localization.messages.register.success
@@ -79,7 +79,7 @@ export const useAuthenticate = () => {
           response.message || localization.messages.login.success,
           "success"
         );
-        window.location.href = `/${locale}${ROUTES.HOME}`;
+        window.location.href = `${storeURL}${ROUTES.HOME}`;
       } else {
         showAlert(response.message || localization.general.error, "error");
       }
@@ -111,16 +111,15 @@ export const useAuthenticate = () => {
   ) => {
     clearAlert();
     try {
-      const baseUrl = `${window.location.protocol}//${window.location.host}/`;
       const dataToSubmit = {
         ...data,
-        resetPasswordUrl: `${baseUrl}${locale}${ROUTES.RESET_PASSWORD}`,
+        resetPasswordUrl: `${storeURL}${ROUTES.RESET_PASSWORD}`,
       };
       const response = await forgotPasswordUser(dataToSubmit);
       if (response.status === "success") {
         reset();
         router.push(
-          `/${locale}${
+          `${storeURL}${
             ROUTES.LOGIN
           }?alert_type=success&alert_message=${encodeURIComponent(
             response.message || localization.messages.forgotPassword.success
@@ -151,11 +150,13 @@ export const useAuthenticate = () => {
       });
       if (response.status === "success") {
         reset();
-        showAlert(
-          response.message || localization.messages.resetPassword.success,
-          "success"
+        router.push(
+          `${storeURL}${
+            ROUTES.LOGIN
+          }?alert_type=success&alert_message=${encodeURIComponent(
+            response.message || localization.messages.resetPassword.success
+          )}`
         );
-        window.location.href = `/${locale}${ROUTES.LOGIN}`;
       } else {
         showAlert(response.message || localization.general.error, "error");
       }
@@ -169,7 +170,7 @@ export const useAuthenticate = () => {
     try {
       const response = await logoutUser();
       if (response.status === "success") {
-        window.location.href = `/${locale}${ROUTES.HOME}`;
+        window.location.href = `${storeURL}${ROUTES.HOME}`;
       }
     } catch (error) {
       console.error("Something went wrong!", error);
