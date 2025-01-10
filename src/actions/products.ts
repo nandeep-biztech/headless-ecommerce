@@ -52,7 +52,7 @@ const fetchProducts = async <T>(
     };
     const response = await (await client())
       .request(config.endpoint)
-      .body(payload)
+      .query(payload)
       .execute();
 
     if (config.responseKey) {
