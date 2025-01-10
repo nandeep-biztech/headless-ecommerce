@@ -13,8 +13,10 @@ interface CookieOptions {
 }
 
 type StoreDetails = {
+  url: string;
   localeCode: string;
   storeId: number;
+  withCode: boolean;
 };
 
 // Helper function to set cookies
