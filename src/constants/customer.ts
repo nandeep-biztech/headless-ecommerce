@@ -1,0 +1,3 @@
+export const COOKIE_STORAGE_KEY = {
+  AUTH_TOKEN: "AUTH_TOKEN",
+};

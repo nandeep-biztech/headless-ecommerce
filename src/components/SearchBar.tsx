@@ -1,3 +1,4 @@
+"use client";
 import { searchProducts } from "@/actions/products";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
@@ -13,14 +14,10 @@ import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Cookies from "js-cookie";
 import { useRouter } from "next/navigation";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
-interface Props {
-  localization: Record<string, string>;
-}
-
-const SearchBar = ({ localization }: Props) => {
+const SearchBar = () => {
   const router = useRouter();
   const [scrolled, setScrolled] = useState(false);
   const [query, setQuery] = useState<string>("");
@@ -30,6 +27,7 @@ const SearchBar = ({ localization }: Props) => {
   const [loading, setLoading] = useState<boolean>(false);
   const searchBarRef = useRef<HTMLDivElement>(null); // Ref for the search bar container
   const [mounted, setMounted] = useState(false);
+  const { localization, storeURL } = useLocalization();
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -99,15 +97,10 @@ const SearchBar = ({ localization }: Props) => {
     return null;
   }
 
-  const locale =
-    Cookies.get("CURRENT_LOCALE") ??
-    process.env.NEXT_PUBLIC_DEFAULT_LOCALE ??
-    "en";
-
   const handleViewAllClick = async (searchQuery: string) => {
     const trimmedQuery = searchQuery.trim();
     setSuggestions(null);
-    const searchUrl = `/${locale}/search?searchText=${encodeURIComponent(
+    const searchUrl = `${storeURL}/search?searchText=${encodeURIComponent(
       trimmedQuery
     )}`;
     router.push(searchUrl);
@@ -124,24 +117,29 @@ const SearchBar = ({ localization }: Props) => {
         query={query}
         onInputChange={handleInputChange}
         localization={{
-          productSearchPlaceHolder: localization.productSearchPlaceHolder,
+          productSearchPlaceHolder:
+            localization.placeholders.productSearchPlaceHolder,
         }}
       />
       <SearchSuggestions
         suggestions={suggestions}
         query={query}
         loading={loading}
-        displayLoader={false}
+        displayLoader={true}
       >
-        <SearchLoader>{localization.loading}</SearchLoader>
+        <SearchLoader>
+          <p className="text-center p-3 text-sm text-gray-500">
+            {localization.general.loading}
+          </p>
+        </SearchLoader>
         <NoResults
           localization={{
-            noResultsFound: localization.noResultsFound,
+            noResultsFound: localization.general.noResultsFound,
           }}
         />
         <ViewAllButton
           localization={{
-            viewAll: localization.viewAll,
+            viewAll: localization.general.viewAll,
           }}
           onViewAllClick={() => handleViewAllClick(query)}
         />

@@ -10,7 +10,11 @@
         "blogs": "Blog",
         "readMore": "Leggi di piu'",
         "viewAllBlogs": "Visualizza tutti i Blogs",
-        "comingSoon": "Prossimamente!!"
+        "comingSoon": "Prossimamente!!",
+        "error": "Si è verificato un errore.",
+        "pageNotFound": "Pagina non trovata",
+        "pageNotFoundDescription": "Spiacenti, la pagina che stavi cercando non esiste o  stata spostata.",
+        "backToHome": "Torna alla Home"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -36,14 +40,52 @@
         "password": "Inserisci la tua Password",
         "productSearchPlaceHolder": "Cerca prodotti..."
     },
+    "registration": {
+        "createAccount": "Crea un nuovo account",
+        "newCustomers": "Nuovi clienti",
+        "ifYouHaveAnAccount": "Se hai un account, accedi con la tua email.",
+        "benefits": "Creare un account ha molti benefici: effettuare acquisti piu' velocemente, mantenere piu' di un indirizzo, tenere traccia degli ordini e molto altro."
+    },
+    "login": {
+        "customerLogin": "Accedi come cliente",
+        "registeredCustomers": "Clienti registrati",
+        "ifYouHaveAnAccount": "Se hai un account, accedi con la tua email."
+    },
+    "forgotPassword": {
+        "forgotYourPassword": "Password dimenticata?",
+        "instruction": "Inserisci la tua email qui sotto per ricevere un link per reimpostare la password."
+    },
+    "customer": {
+        "label": {
+            "firstName": "Nome",
+            "lastName": "Cognome",
+            "email": "Email",
+            "password": "Password",
+            "newPassword": "Nuova Password",
+            "confirmPassword": "Conferma Password",
+            "showPassword": "Afficher la password",
+            "createAccount": "Crea un nuovo account",
+            "signIn": "Accedi",
+            "resetMyPassword": "Reimposta la mia password",
+            "setANewPassword": "Imposta una nuova password"
+        }
+    },
     "errors": {
         "email": {
-            "required": "L'email è obbligatoria.",
+            "required": "L'email è richiesta.",
             "invalid": "Indirizzo email non valido."
         },
         "password": {
-            "required": "La password è obbligatoria.",
-            "minLength": "La password deve contenere almeno 8 caratteri."
+            "required": "La password è richiesta.",
+            "minLength": "La password deve contenere almeno {min} caratteri.",
+            "strength": "La password deve contenere almeno {strength} dei seguenti: lettere minuscole, lettere maiuscole, numeri e caratteri speciali.",
+            "mismatch": "Le password non corrispondono."
+        },
+        "firstName": {
+            "required": "Il nome è richiesto."
+        },
+        "lastName": {
+            "required": "Il cognome è richiesto."
         }
     },
     "messages": {
@@ -55,6 +97,18 @@
             "searchResults": "Risultati della ricerca",
             "searchResultsFor": "Risultati della ricerca per",
             "searchNoResults": "Restez connecté pour découvrir notre gamme de produits passionnante."
+        },
+        "register": {
+            "success": "Registrazione effettuata con successo!"
+        },
+        "login": {
+            "success": "Accesso effettuato con successo!"
+        },
+        "forgotPassword": {
+            "success": "Link per reimpostare la password inviato con successo!"
+        },
+        "resetPassword": {
+            "success": "Reimpostazione della password effettuata con successo!"
         }
     },
     "pagination": {
