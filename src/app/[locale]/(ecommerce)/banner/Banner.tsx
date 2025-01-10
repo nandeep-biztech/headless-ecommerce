@@ -11,8 +11,6 @@ const Banner = () => {
   const [loading, setLoading] = useState(true);
   const [bannerDetails, setBannerDetails] = useState<WidgetAPI.Banner[]>([]);
   const [staticDetails, setStaticDetails] = useState<string | null>(null);
-  const envVariables = process.env.NEXT_PUBLIC_STORE_DETAILS;
-  console.log(envVariables);
 
   useEffect(() => {
     const fetchData = async () => {

@@ -73,7 +73,7 @@ export async function GET(
         name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
         value: response.data.customerToken,
         httpOnly: true,
-        secure: true,
+        secure: process.env.NODE_ENV == "production" ? true : false,
         path: "/",
         expires: expiryDate,
       });
