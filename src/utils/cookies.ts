@@ -24,7 +24,7 @@ export function setCookies(response: NextResponse, key: string, value: string) {
     response.cookies.set(key, value, {
       httpOnly: true,
       path: '/',
-      secure: process.env.NODE_ENV === "production",
+      secure: process.env.NODE_ENV == "production" ? true : false,
     });
     setClientCookies(response, key, value);
 

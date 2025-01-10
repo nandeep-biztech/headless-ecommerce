@@ -37,7 +37,7 @@ export async function loginUser(
         name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
         value: response.data.customerToken,
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production" ? false : true,
+        secure: process.env.NODE_ENV == "production" ? true : false,
         expires: expiryDate,
       });
     }
