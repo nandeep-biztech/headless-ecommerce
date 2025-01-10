@@ -12,27 +12,24 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 import { usePagination } from "../../hooks/usePagination";
-import { SearchParams } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 
 const ProductListSection = ({
   products,
   localization,
-  searchParams,
   pagination,
   sortingMethods,
 }: {
   products: ProductAPI.Product[];
   localization: Dictionary;
-  searchParams: SearchParams;
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
 }) => {
   const router = useRouter();
-  const searchUrlParams = useSearchParams();
-  const currentView = searchUrlParams.get("view") ?? "grid";
+  const searchParams = useSearchParams();
+  const currentView = searchParams.get("view") ?? "grid";
 
-  const currentPage = Number(searchParams.pageNumber) || 1;
+  const currentPage = Number(searchParams.get("pageNumber")) || 1;
   const { startItem, endItem, totalPages } = usePagination({
     currentPage,
     itemsPerPage: pagination.limit,
@@ -41,11 +38,11 @@ const ProductListSection = ({
 
   const handlePageChange = useCallback(
     (page: number) => {
-      const params = new URLSearchParams(searchUrlParams.toString());
+      const params = new URLSearchParams(searchParams.toString());
       params.set("pageNumber", page.toString());
       router.push(`?${decodeURI(params.toString())}`);
     },
-    [router, searchUrlParams]
+    [router, searchParams]
   );
 
   return (
@@ -55,10 +52,7 @@ const ProductListSection = ({
           <ProductListViewSelection
             view={currentView}
             onViewChange={(view) =>
-              ProductListService.handleProductViewSelection(
-                searchUrlParams,
-                view
-              )
+              ProductListService.handleProductViewSelection(searchParams, view)
             }
             localization={{
               gridView: localization.products.gridView,
@@ -76,12 +70,12 @@ const ProductListSection = ({
             options={[ProductListService.defaultSort, ...sortingMethods]}
             selectedOption={ProductListService.getSelectedSortingOption(
               sortingMethods,
-              searchParams.sortableAttribute,
-              searchParams.sortOrder
+              searchParams.get("sortableAttribute") ?? "",
+              searchParams.get("sortOrder") ?? ""
             )}
             onChange={(option) =>
               ProductListService.handleSortingChange(
-                searchUrlParams,
+                searchParams,
                 option,
                 router
               )

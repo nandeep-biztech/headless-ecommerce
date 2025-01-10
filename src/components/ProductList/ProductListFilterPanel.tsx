@@ -11,11 +11,12 @@ import {
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import { useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import {
   AppliedFilterItem,
   Filters,
   SearchParams,
+  View,
 } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 
@@ -24,21 +25,26 @@ const ProductListFilterPanel = ({
   isFilterSidebarOpen,
   localization,
   setIsFilterSidebarOpen,
-  searchParams,
 }: {
   filterPanel: CategoryAPI.ListingFilterSectionResponse;
   isFilterSidebarOpen: boolean;
   localization: Dictionary;
   setIsFilterSidebarOpen: (isFilterSidebarOpen: boolean) => void;
-  searchParams: SearchParams;
 }) => {
   const router = useRouter();
   const pathname = usePathname();
   const isSearchPage = pathname.includes("search");
   const { filterSection, trendingCategories } = filterPanel?.data ?? {};
-  const [selectedValues, setSelectedValues] = useState<Filters>(
-    searchParams.filters ?? {}
-  );
+  const searchParams = useSearchParams();
+  const parsedSearchParams: SearchParams = {
+    view: (searchParams.get("view") as View) ?? "grid",
+    searchText: searchParams.get("searchText") ?? "",
+    pageNumber: parseInt(searchParams.get("pageNumber") ?? "1") ?? undefined,
+    sortableAttribute: searchParams.get("sortableAttribute") ?? "",
+    sortOrder: searchParams.get("sortOrder") ?? "",
+  };
+  const filters = ProductListService.parseFilterParams(parsedSearchParams);
+  const [selectedValues, setSelectedValues] = useState<Filters>(filters);
 
   const appliedFilters = ProductListService.getAppliedFilters(
     selectedValues,
@@ -57,7 +63,7 @@ const ProductListFilterPanel = ({
         value
       );
       ProductListService.updateUrlParams(
-        searchParams,
+        parsedSearchParams,
         newValues,
         isSearchPage,
         router
@@ -70,7 +76,7 @@ const ProductListFilterPanel = ({
     setSelectedValues((prev) => {
       const newValues = ProductListService.handleRemoveFilter(prev, item);
       ProductListService.updateUrlParams(
-        searchParams,
+        parsedSearchParams,
         newValues,
         isSearchPage,
         router
@@ -175,7 +181,7 @@ const ProductListFilterPanel = ({
             onClearAll={() => {
               setSelectedValues({});
               ProductListService.updateUrlParams(
-                searchParams,
+                parsedSearchParams,
                 {},
                 isSearchPage,
                 router
@@ -197,9 +203,7 @@ const ProductListFilterPanel = ({
               handleFilterChange("category_id", String(categoryId))
             }
             selectedCategories={
-              searchParams.filters?.category_id
-                ? searchParams.filters.category_id.map(Number)
-                : []
+              filters.category_id ? filters.category_id.map(Number) : []
             }
           />
         </div>

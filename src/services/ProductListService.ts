@@ -1,14 +1,10 @@
 import {
-  fetchCategoryProducts,
-  fetchProductFilterPanel,
-} from "@/actions/products";
-import {
   AppliedFilterItem,
   Filters,
   SearchParams,
 } from "@/types/productList.types";
 import { findCategoryById } from "@/utils/categoryUtils";
-import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
+import { CategoryAPI } from "headless-api-wrapper-types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { ReadonlyURLSearchParams } from "next/navigation";
 
@@ -39,7 +35,7 @@ class ProductListService {
   }
 
   public static generateFilterCriteria(
-    filters: { [key: string]: string[] },
+    filters: Filters,
     categoryDetail?: CategoryAPI.CategoryDetail
   ) {
     return {
@@ -124,29 +120,6 @@ class ProductListService {
           type: section?.type ?? "",
         }));
     });
-  }
-
-  static async fetchFilteredData(
-    searchParams: SearchParams,
-    filterCriteria: ProductAPI.FilterCriteria,
-    categoryDetail?: CategoryAPI.CategoryDetail
-  ) {
-    const categoryId = categoryDetail?.id;
-
-    return await Promise.all([
-      fetchProductFilterPanel({
-        categoryId,
-        searchText: searchParams.searchText,
-      }),
-      fetchCategoryProducts({
-        categoryId,
-        pageNumber: this.DEFAULT_PAGE_NUMBER,
-        searchText: searchParams.searchText,
-        sortableAttribute: searchParams.sortableAttribute,
-        sortOrder: searchParams.sortOrder,
-        filterCriteria,
-      }),
-    ]);
   }
 
   public static updateUrlParams(
@@ -258,12 +231,7 @@ class ProductListService {
       params.set("sortOrder", option.value);
     }
 
-    // if (isSearchPage && searchParams.get("searchText")) {
-    //   params.set("searchText", searchParams.get("searchText") ?? "");
-    // }
-
     params.set("pageNumber", "1");
-    // window.history.pushState(null, "", `?${decodeURI(params.toString())}`);
     router.push(`?${decodeURI(params.toString())}`);
   }
 }

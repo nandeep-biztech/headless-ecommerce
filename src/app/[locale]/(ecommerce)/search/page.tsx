@@ -1,17 +1,11 @@
 import Blog from "@/components/Blog";
 import FrequentlyAskedQuestions from "@/components/FrequentlyAskedQuestions";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import { Metadata } from "next";
-import ProductListLayout from "@/components/ProductList/ProductListLayout";
 import { redirect } from "next/navigation";
-import React from "react";
-import ProductListSkeleton from "@/components/ProductList/ProductListSkeleton";
-import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
-import BlogSkeleton from "@/components/BlogSkeleton";
 import { getCookie } from "@/utils/cookies";
 import { SearchParams } from "@/types/productList.types";
-import ProductListService from "@/services/ProductListService";
+import ProductListLayout from "@/components/ProductList/ProductListLayout";
 
 type SearchPageProps = {
   searchParams: SearchParams;
@@ -45,42 +39,15 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
     ? `${lDic.messages.search.searchResultsFor} "${searchParams.searchText}"`
     : lDic.messages.search.searchResults;
 
-  const filters = ProductListService.parseFilterParams(searchParams);
-  const filterCriteria = ProductListService.generateFilterCriteria(filters);
-  const [filterPanelResponse, productsResponse] =
-    await ProductListService.fetchFilteredData(searchParams, filterCriteria);
-  const products = productsResponse?.data?.products ?? [];
-  const pagination =
-    productsResponse?.data?.pagination ?? ({} as ProductAPI.Pagination);
-
   return (
-    <React.Suspense
-      fallback={
-        <>
-          <ProductListSkeleton view={searchParams.view ?? "grid"} />
-          <FrequentlyAskedQuestionsSkeleton />
-          <BlogSkeleton containerClass="container-small" />
-        </>
-      }
-    >
+    <>
       <ProductListLayout
-        localization={lDic}
-        searchParams={{
-          view: searchParams.view,
-          searchText: searchParams.searchText,
-          pageNumber: searchParams.pageNumber,
-          sortableAttribute: searchParams.sortableAttribute,
-          sortOrder: searchParams.sortOrder,
-          filters: searchParams.filters,
-        }}
-        filterPanel={filterPanelResponse}
-        products={products}
-        pagination={pagination}
         breadcrumbItems={[
           { label: lDic.general.home, href: `/${locale}` },
           { label: title, href: "" },
         ]}
-        categoryDetail={{} as CategoryAPI.CategoryDetail}
+        localization={lDic}
+        isSearchPage={true}
       />
       <FrequentlyAskedQuestions />
       <Blog
@@ -92,7 +59,7 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
         }}
         containerClass="container-small"
       />
-    </React.Suspense>
+    </>
   );
 };
 

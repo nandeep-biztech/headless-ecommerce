@@ -1,9 +1,11 @@
+export type View = "grid" | "list";
+
 export type Filters = {
   [key: string]: string[];
 };
 
 export interface SearchParams {
-  view?: "grid" | "list";
+  view?: View;
   searchText?: string;
   pageNumber?: number;
   sortableAttribute?: string;
