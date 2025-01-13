@@ -178,6 +178,8 @@ const ProductListFilterPanel = ({
           <AppliedFilterSection
             items={appliedFilters}
             onRemove={handleRemoveFilter}
+            clearAllLabel={localization.general.clearAll}
+            removeLabel={localization.general.remove}
             onClearAll={() => {
               setSelectedValues({});
               ProductListService.updateUrlParams(

@@ -18,6 +18,7 @@ import { SearchParams, View } from "@/types/productList.types";
 import ProductListFilterPanelSkeleton from "./Skeleton/ProductListFilterPanelSkeleton";
 import ProductListSectionSkeleton from "./Skeleton/ProductListSectionSkeleton";
 import ProductListNotFound from "./ProductListNotFound";
+import ProductListService from "@/services/ProductListService";
 
 interface ProductListLayoutProps {
   breadcrumbItems: { label: string; href: string }[];
@@ -53,6 +54,9 @@ const ProductListLayout = ({
       pageNumber: parseInt(searchParams.get("pageNumber") ?? "1") ?? undefined,
       sortableAttribute: searchParams.get("sortableAttribute") ?? "",
       sortOrder: searchParams.get("sortOrder") ?? "",
+      filters: ProductListService.parseFilterParams(
+        Object.fromEntries(searchParams.entries())
+      ),
     }),
     [searchParams]
   );
@@ -115,7 +119,23 @@ const ProductListLayout = ({
           searchText: parsedSearchParams.searchText,
           sortableAttribute: parsedSearchParams.sortableAttribute,
           sortOrder: parsedSearchParams.sortOrder,
-          filterCriteria: {},
+          filterCriteria: {
+            ...ProductListService.generateFilterCriteria(
+              parsedSearchParams.filters ?? {}
+            ),
+            ...(categoryDetail?.id && {
+              category_id: [
+                ...(parsedSearchParams.filters?.category_id?.map((value) => ({
+                  value,
+                  conditionType: "eq",
+                })) ?? []),
+                {
+                  value: categoryDetail?.id.toString(),
+                  conditionType: "eq",
+                },
+              ],
+            }),
+          },
         });
 
         setProducts(productResponse?.data?.products ?? []);
@@ -135,6 +155,7 @@ const ProductListLayout = ({
     parsedSearchParams.searchText,
     parsedSearchParams.sortableAttribute,
     parsedSearchParams.sortOrder,
+    parsedSearchParams.filters,
     categoryDetail?.id,
     isCategoryPage,
     isSearchPage,
@@ -147,13 +168,19 @@ const ProductListLayout = ({
   };
 
   if (
-    !isCategoryDetailLoading &&
-    Object.keys(categoryDetail ?? {}).length === 0
+    (isCategoryPage &&
+      !isCategoryDetailLoading &&
+      Object.keys(categoryDetail ?? {}).length === 0) ||
+    (isSearchPage && !isProductsLoading && products.length === 0)
   ) {
     return (
       <>
         <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
-        <ProductListNotFound localization={localization} />
+        <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+          <div className="container container-small">
+            <ProductListNotFound localization={localization} />
+          </div>
+        </section>
       </>
     );
   }
@@ -201,12 +228,18 @@ const ProductListLayout = ({
                 view={searchParams.get("view") as View}
               />
             ) : (
-              <ProductListSection
-                localization={localization}
-                products={products}
-                pagination={pagination}
-                sortingMethods={sortingMethods ?? []}
-              />
+              <>
+                {products.length > 0 ? (
+                  <ProductListSection
+                    localization={localization}
+                    products={products}
+                    pagination={pagination}
+                    sortingMethods={sortingMethods ?? []}
+                  />
+                ) : (
+                  <ProductListNotFound localization={localization} />
+                )}
+              </>
             )}
           </div>
           {isFilterSidebarOpen && (

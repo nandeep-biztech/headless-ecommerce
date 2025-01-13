@@ -3,9 +3,9 @@ import FrequentlyAskedQuestions from "@/components/FrequentlyAskedQuestions";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { getCookie } from "@/utils/cookies";
 import { SearchParams } from "@/types/productList.types";
 import ProductListLayout from "@/components/ProductList/ProductListLayout";
+import { getCurrentStoreURL } from "@/utils/helpers";
 
 type SearchPageProps = {
   searchParams: SearchParams;
@@ -29,10 +29,10 @@ export async function generateMetadata({
 
 const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
   const lDic = await getLocaleDictionary();
-  const locale = getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE;
+  const storeURL = getCurrentStoreURL();
 
   if (!searchParams.searchText) {
-    redirect(`/${locale}`);
+    redirect(`/${storeURL}`);
   }
 
   const title = searchParams.searchText
@@ -43,7 +43,7 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
     <>
       <ProductListLayout
         breadcrumbItems={[
-          { label: lDic.general.home, href: `/${locale}` },
+          { label: lDic.general.home, href: `${storeURL}` },
           { label: title, href: "" },
         ]}
         localization={lDic}

@@ -1,7 +1,6 @@
 import { fetchCategoryDetails } from "@/actions/categories";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
-import { getCookie } from "@/utils/cookies";
 import FrequentlyAskedQuestions from "@/components/FrequentlyAskedQuestions";
 import Blog from "@/components/Blog";
 import CategoryProductList from "@/components/ProductList/CategoryProductList";
@@ -30,15 +29,10 @@ export async function generateMetadata({
 
 const ProductListPage = async ({ params }: { params: { url_key: string } }) => {
   const lDic = await getLocaleDictionary();
-  const locale = getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE;
 
   return (
     <>
-      <CategoryProductList
-        urlKey={params.url_key}
-        localization={lDic}
-        locale={locale ?? ""}
-      />
+      <CategoryProductList urlKey={params.url_key} localization={lDic} />
       <FrequentlyAskedQuestions />
       <Blog
         localization={{

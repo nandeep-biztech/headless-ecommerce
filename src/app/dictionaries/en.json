@@ -14,7 +14,9 @@
         "error": "An error occurred.",
         "pageNotFound": "Page Not Found",
         "pageNotFoundDescription": "Sorry, the page you are looking for does not exist or has been moved.",
-        "backToHome": "Go to Home"
+        "backToHome": "Go to Home",
+        "clearAll": "Clear All",
+        "remove": "Remove"
     },
     "products": {
         "cart": "Add to Cart",

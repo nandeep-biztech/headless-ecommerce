@@ -34,10 +34,7 @@ class ProductListService {
       }, {});
   }
 
-  public static generateFilterCriteria(
-    filters: Filters,
-    categoryDetail?: CategoryAPI.CategoryDetail
-  ) {
+  public static generateFilterCriteria(filters: Filters) {
     return {
       ...Object.fromEntries(
         Object.entries(filters).map(([key, values]) => {
@@ -56,18 +53,6 @@ class ProductListService {
           return [key, values.map((value) => ({ value, conditionType: "eq" }))];
         })
       ),
-      ...(categoryDetail?.id && {
-        category_id: [
-          ...(filters.category_id?.map((value) => ({
-            value,
-            conditionType: "eq",
-          })) ?? []),
-          {
-            value: categoryDetail?.id?.toString() ?? "",
-            conditionType: "eq",
-          },
-        ],
-      }),
     };
   }
 

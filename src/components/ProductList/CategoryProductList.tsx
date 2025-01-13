@@ -3,18 +3,18 @@
 import { fetchCategoryDetails } from "@/actions/categories";
 import { Dictionary } from "@/app/dictionaries/types";
 import { CategoryAPI } from "headless-api-wrapper-types";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useContext } from "react";
 import ProductListLayout from "@/components/ProductList/ProductListLayout";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 
 const CategoryProductList = ({
   urlKey,
   localization,
-  locale,
 }: {
   urlKey: string;
   localization: Dictionary;
-  locale: string;
 }) => {
+  const { storeURL } = useContext(LocalizationContext);
   const [categoryDetail, setCategoryDetail] =
     useState<CategoryAPI.CategoryDetail>({} as CategoryAPI.CategoryDetail);
   const [breadcrumbs, setBreadcrumbs] = useState<CategoryAPI.Breadcrumb[]>([]);
@@ -36,16 +36,16 @@ const CategoryProductList = ({
 
   const getBreadcrumbItems = (breadcrumbs: CategoryAPI.Breadcrumb[]) => {
     return [
-      { label: localization.general.home, href: `/${locale}` },
+      { label: localization.general.home, href: `${storeURL}` },
       ...(breadcrumbs.length > 0
         ? breadcrumbs.map(({ name, urlKey }) => ({
             label: name,
-            href: `/${locale}/category/${urlKey}`,
+            href: `${storeURL}/${urlKey}`,
           }))
         : [
             {
               label: categoryDetail?.name ?? urlKey,
-              href: `/${locale}/category/${urlKey}`,
+              href: `${storeURL}/${urlKey}`,
             },
           ]),
     ];
