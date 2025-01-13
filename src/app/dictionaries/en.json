@@ -10,11 +10,13 @@
         "blogs": "Blogs",
         "readMore": "Read More",
         "viewAllBlogs": "View All Blogs",
-        "comingSoon": "Coming Soon!!",
+        "comingSoon": "Coming Soon !!",
         "error": "An error occurred.",
         "pageNotFound": "Page Not Found",
         "pageNotFoundDescription": "Sorry, the page you are looking for does not exist or has been moved.",
-        "backToHome": "Go to Home"
+        "backToHome": "Go to Home",
+        "clearAll": "Clear All",
+        "remove": "Remove"
     },
     "products": {
         "cart": "Add to Cart",
@@ -46,7 +48,7 @@
         "registeredCustomers": "Registered Customers",
         "ifYouHaveAnAccount": "If you have an account, sign in with your email address."
     },
-    "forgotPassword": { 
+    "forgotPassword": {
         "forgotYourPassword": "Forgot Your Password?",
         "instruction": "Please enter your email address below to receive a password reset link."
     },
