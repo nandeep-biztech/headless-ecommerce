@@ -21,12 +21,12 @@ type StoreDetails = {
 
 // Helper function to set cookies
 export function setCookies(response: NextResponse, key: string, value: string) {
-  response.cookies.set(key, value, {
-		httpOnly: true,
-		path: '/',
-		secure: true,
-  });
-  setClientCookies(response, key, value);
+    response.cookies.set(key, value, {
+      httpOnly: true,
+      path: '/',
+      secure: process.env.NODE_ENV === "production",
+    });
+    setClientCookies(response, key, value);
 
   return response;
 }

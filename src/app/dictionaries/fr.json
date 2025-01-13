@@ -1,68 +1,121 @@
 {
     "general": {
-        "categories": "Categorieën",
-        "brandedProducts": "Merkproducten",
-        "subscribe": "Abonneren",
-        "home": "maison",
-        "noResultsFound": "Geen resultaten gevonden.",
-        "viewAll": "Bekijk alles",
-        "loading": "Laden...",
+        "categories": "Catégories",
+        "brandedProducts": "Produits de marque",
+        "subscribe": "S'abonner",
+        "home": "Accueil",
+        "noResultsFound": "Aucun résultat trouvé.",
+        "viewAll": "Voir tout",
+        "loading": "Chargement...",
         "blogs": "Blogs",
-        "readMore": "Lees verder",
-        "viewAllBlogs": "Bekijk alle blogs",
-        "comingSoon": "Binnenkort beschikbaar !!"
+        "readMore": "Lire la suite",
+        "viewAllBlogs": "Voir tous les blogs",
+        "comingSoon": "Binnenkort beschikbaar !!",
+        "error": "Une erreur est survenue.",
+        "pageNotFound": "Page introuvable",
+        "pageNotFoundDescription": "Désolé, la page que vous cherchez n'existe pas ou a été déplacée.",
+        "backToHome": "Retour à l'accueil"
     },
     "products": {
-        "cart": "Toevoegen aan Winkelwagen",
-        "productList": "Liste de produits",
+        "cart": "Ajouter au panier",
+        "productList": "Liste des produits",
         "categoryList": "Liste des catégories",
-        "quickView": "Snelle weergave",
-        "featuredProducts": "Uitgelichte producten",
-        "popularProducts": "Produits Populaires",
+        "quickView": "Vue rapide",
+        "featuredProducts": "Produits phares",
+        "popularProducts": "Produits populaires",
         "newArrivalProducts": "Nouveautés",
         "trendingProducts": "Produits tendance",
-        "shopNow": "Acheter Maintenant",
-        "addToWishlist": "Ajouter à la Liste de Souhaits",
+        "shopNow": "Acheter maintenant",
+        "addToWishlist": "Ajouter à la liste de souhaits",
         "gridView": "Vue en grille",
         "listView": "Vue en liste",
         "filter": "Filtrer",
-        "nowShoppingBy": "Maintenant Shopping By",
+        "nowShoppingBy": "Achetez maintenant par",
         "trendingCategories": "Catégories tendance",
         "isNew": "Nouveau",
-        "isOnSale": "Soldé"
+        "isOnSale": "En solde"
+    },
+    "registration": {
+        "createAccount": "Créer un nouveau compte",
+        "newCustomers": "Nouveaux clients",
+        "ifYouHaveAnAccount": "Si vous avez un compte, connectez-vous avec votre adresse e-mail.",
+        "benefits": "Créer un compte présente de nombreux avantages : passer à la caisse plus rapidement, conserver plusieurs adresses, suivre les commandes et bien plus encore."
+    },
+    "login": {
+        "customerLogin": "Connexion client",
+        "registeredCustomers": "Clients enregistrés",
+        "ifYouHaveAnAccount": "Si vous avez un compte, connectez-vous avec votre adresse e-mail."
+    },
+    "forgotPassword": {
+        "forgotYourPassword": "Mot de passe oublé?",
+        "instruction": "Entrez votre adresse e-mail ci-dessous pour recevoir un lien de réinitialisation du mot de passe."
+    },
+    "customer": {
+        "label": {
+            "firstName": "Prénom",
+            "lastName": "Nom",
+            "email": "Email",
+            "password": "Mot de passe",
+            "newPassword": "Nouveau mot de passe",
+            "confirmPassword": "Confirmer le mot de passe",
+            "showPassword": "Afficher le mot de passe",
+            "createAccount": "Créer un compte",
+            "signIn": "Se connecter",
+            "resetMyPassword": "Reinitialiser mon mot de passe",
+            "setANewPassword": "Définir un nouveau mot de passe"
+        }
     },
     "placeholders": {
-        "email": "Voer uw e-mailadres in",
-        "password": "Voer uw wachtwoord in",
-        "productSearchPlaceHolder": "Rechercher des produits..."
+        "email": "Entrez votre e-mail",
+        "password": "Entrez votre mot de passe",
+        "productSearchPlaceHolder": "Recherchez des produits..."
     },
     "errors": {
         "email": {
-            "required": "E-mailadres is verplicht.",
-            "invalid": "Ongeldig e-mailadres."
+            "required": "L'e-mail est requis.",
+            "invalid": "Adresse e-mail invalide."
         },
         "password": {
-            "required": "Wachtwoord is verplicht.",
-            "minLength": "Het wachtwoord moet minstens 8 tekens lang zijn."
+            "required": "Le mot de passe est requis.",
+            "minLength": "Le mot de passe doit comporter au moins {min} caractères.",
+            "strength": "Le mot de passe doit contenir au moins {strength} des éléments suivants : lettres minuscules, lettres majuscules, chiffres et caractères spéciaux.",
+            "mismatch": "Les mots de passe ne correspondent pas."
+        },
+        "firstName": {
+            "required": "Le prénom est requis."
+        },
+        "lastName": {
+            "required": "Le nom de famille est requis."
         }
     },
     "messages": {
         "newsletter": {
-            "success": "U heeft zich succesvol geabonneerd op de nieuwsbrief.",
-            "invalidEmail": "Voer een geldig e-mailadres in.",
-            "error": "De abonnement is mislukt. Probeer het later opnieuw."
+            "success": "Vous vous êtes abonné avec succès à la newsletter.",
+            "error": "L'abonnement a échoué. Veuillez réessayer plus tard."
         },
         "search": {
-            "searchResults": "Résultats de la recherche",
-            "searchResultsFor": "Résultats de la recherche pour",
-            "searchNoResults": "Restez connecté pour découvrir notre gamme de produits passionnante."
+            "searchResults": "Résultats de recherche",
+            "searchResultsFor": "Résultats de recherche pour",
+            "searchNoResults": "Restez connecté pour découvrir notre gamme excitante de produits."
+        },
+        "register": {
+            "success": "Inscription réussie !"
+        },
+        "login": {
+            "success": "Connexion reussie !"
+        },
+        "forgotPassword": {
+            "success": "Un lien de réinitialisation du mot de passe a été envoyé par email."
+        },
+        "resetPassword": {
+            "success": "Réinitialisation du mot de passe réussie !"
         }
     },
     "pagination": {
         "prevLabel": "Précédent",
         "nextLabel": "Suivant",
-        "showing": "Affichage",
-        "of": "de",
+        "showing": "Affichage de",
+        "of": "sur",
         "results": "résultats"
     }
 }
