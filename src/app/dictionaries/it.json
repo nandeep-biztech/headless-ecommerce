@@ -10,11 +10,13 @@
         "blogs": "Blog",
         "readMore": "Leggi di piu'",
         "viewAllBlogs": "Visualizza tutti i Blogs",
-        "comingSoon": "Prossimamente!!",
+        "comingSoon": "Prossimamente !!",
         "error": "Si è verificato un errore.",
         "pageNotFound": "Pagina non trovata",
         "pageNotFoundDescription": "Spiacenti, la pagina che stavi cercando non esiste o  stata spostata.",
-        "backToHome": "Torna alla Home"
+        "backToHome": "Torna alla Home",
+        "clearAll": "Tout effacer",
+        "remove": "Rimuovi"
     },
     "products": {
         "cart": "Aggiungi al Carrello",

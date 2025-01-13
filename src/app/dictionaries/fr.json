@@ -10,11 +10,13 @@
         "blogs": "Blogs",
         "readMore": "Lire la suite",
         "viewAllBlogs": "Voir tous les blogs",
-        "comingSoon": "Bientôt disponible !!",
+        "comingSoon": "Binnenkort beschikbaar !!",
         "error": "Une erreur est survenue.",
         "pageNotFound": "Page introuvable",
         "pageNotFoundDescription": "Désolé, la page que vous cherchez n'existe pas ou a été déplacée.",
-        "backToHome": "Retour à l'accueil"
+        "backToHome": "Retour à l'accueil",
+        "clearAll": "Tout effacer",
+        "remove": "Supprimer"
     },
     "products": {
         "cart": "Ajouter au panier",
