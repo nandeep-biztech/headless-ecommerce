@@ -8,6 +8,7 @@ import {
 } from "@/config/swiperConfig";
 import { Swiper as SwiperType } from "swiper/types";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { ProductAPI } from "headless-api-wrapper-types";
 
 type ImageConfig = {
 	src: string;
@@ -18,7 +19,7 @@ type ImageConfig = {
 	height: string;
 };
 
-const ImageGallery = ({ productImages }: { productImages: string[] }) => {
+const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGalleryEntry[] }) => {
 	if (productImages.length === 0) {
 		return (
 			<div>
@@ -42,7 +43,7 @@ const ImageGallery = ({ productImages }: { productImages: string[] }) => {
 						divClass:
 							"cursor-pointer p-2 rounded-lg bg-graybg h-96 md:h-[650px]",
 						imageConfig: {
-							src: image,
+							src: image.url,
 							alt: `Product Image ${productImages.indexOf(image) + 1}`,
 							title: `Product Image ${productImages.indexOf(image) + 1}`,
 							imageClass: "object-contain w-full h-full",
@@ -65,7 +66,7 @@ const ImageGallery = ({ productImages }: { productImages: string[] }) => {
 						divClass:
 							"cursor-pointer p-2 rounded-lg bg-graybg h-[100px] mt-4 md:mt-0",
 						imageConfig: {
-							src: image,
+							src: image.url,
 							alt: `Thumbnail Image ${productImages.indexOf(image) + 1}`,
 							title: `Thumbnail Image ${productImages.indexOf(image) + 1}`,
 							imageClass: "w-full h-full object-contain",

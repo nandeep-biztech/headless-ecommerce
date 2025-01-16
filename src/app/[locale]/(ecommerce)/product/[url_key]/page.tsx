@@ -1,39 +1,22 @@
+// "use client";
 import React from "react";
-import ImageGallery from "./ImageGallery";
 import ProductDetails from "./ProductDetails";
-import ColorSizeSelector from "./ColorSizeSelector";
-import ReviewSection from "./ReviewSection";
-import {
-	productImages,
-	productDetails,
-} from "@/app/[locale]/(ecommerce)/product/data";
 import { getLocaleDictionary } from "@/utils/dictionaries";
+import { fetchProductDetail } from "@/actions/productDetails";
 
-const Detail = async () => {
+const Detail = async ({params}: { params: { url_key: string }}) => {
 	const lDic = await getLocaleDictionary();
+	const productData = await fetchProductDetail({sku: params.url_key}) ?? {};
+
 	return (
-		<div>
-			<div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-				<div className="container container-small">
-					<div className="flex flex-wrap">
-						<div className="w-full xl:w-[640px] 2xl:w-[760px]">
-							<ImageGallery productImages={productImages} />
-						</div>
-						<div className="flex-1 mt-10 xl:mt-0 xl:ps-16">
-							<ProductDetails
-								product={productDetails}
-								localization={{
-									inStock: lDic.products.inStock,
-									outOfStock: lDic.products.outOfStock,
-								}}
-							/>
-							{/* <ColorSizeSelector /> */}
-							{/* <ReviewSection /> */}
-						</div>
-					</div>
-				</div>
-			</div>
-		</div>
+		<ProductDetails
+			params={{sku: params.url_key}}
+			localization={{
+				inStock: lDic.products.inStock,
+				outOfStock: lDic.products.outOfStock,
+				customerReviews: lDic.general.customerReviews
+			}}
+			productDetail={productData} />
 	);
 };
 

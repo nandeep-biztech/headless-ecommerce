@@ -21,6 +21,7 @@ const Footer = dynamic(() => import("@/components/Footer/Footer"), {
 
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
+import Link from "next/link";
 
 const dmSans = localFont({
   src: [
@@ -97,6 +98,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
+        <Link href="/product/Dancing-Robot-Toy" />
         <Header
           headerData={headerData}
           currentLocale={localeToUse}
