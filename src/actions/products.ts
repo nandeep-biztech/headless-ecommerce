@@ -2,7 +2,6 @@
 
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
-import { unstable_cache } from "next/cache";
 
 type ProductRequestConfig = {
   endpoint: string;
@@ -51,15 +50,10 @@ const fetchProducts = async <T>(
     > = {
       productType: config.payloadType,
     };
-    const clientApi = await await client();
-    const cacheKey = `products-${type}-${JSON.stringify(payload)}`;
-    const response = await unstable_cache(
-      () => clientApi.request(config.endpoint).query(payload).execute(),
-      [cacheKey],
-      {
-        revalidate: 300,
-      }
-    )();
+    const response = await (await client())
+      .request(config.endpoint)
+      .query(payload)
+      .execute();
 
     if (config.responseKey) {
       const data = response.data as Record<string, T>;
