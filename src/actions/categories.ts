@@ -38,7 +38,9 @@ export async function fetchCategoryDetails({
       categoryUrl,
     };
 
-    const response = await (await client())
+    const response: CategoryAPI.BreadcrumbCategoryResponse = await (
+      await client()
+    )
       .request("getBreadcrumbCategories")
       .query(payload)
       .execute();
