@@ -8,7 +8,7 @@ import PromotionalBlockSkeleton from "./blocks/PromotionalBlockSkeleton";
 import PropositionBlockSkeleton from "./blocks/PropositionBlockSkeleton";
 import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
-// import BrandedSkeleton from "./products/BrandedSkeleton";
+import BrandedSkeleton from "./products/BrandedSkeleton";
 
 const FeaturedCategories = dynamic(
   () => import("./categories/FeaturedCategories"),
@@ -29,10 +29,10 @@ const PromotionalBlock = dynamic(() => import("./blocks/StaticBlock"), {
 //   () => import("./trending-products/TrendingProducts"),
 //   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
 // );
-// const BrandedProducts = dynamic(() => import("./products/BrandedProducts"), {
-//   ssr: false,
-//   loading: () => <BrandedSkeleton />,
-// });
+const BrandedProducts = dynamic(() => import("./products/BrandedProducts"), {
+  ssr: false,
+  loading: () => <BrandedSkeleton />,
+});
 // const NewArrivalProducts = dynamic(
 //   () => import("./new-arrival-products/NewArrivalProducts"),
 //   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
@@ -74,13 +74,13 @@ const HomePage = async () => {
           isNew: lDic.products.isNew,
           isOnSale: lDic.products.isOnSale,
         }}
-      />
+      />*/}
       <BrandedProducts
         localization={{
           brandedProducts: lDic.general.brandedProducts,
         }}
       />
-      <NewArrivalProducts
+      {/* <NewArrivalProducts
         localization={{
           newArrivalProducts: lDic.products.newArrivalProducts,
           shopNow: lDic.products.shopNow,
@@ -89,7 +89,7 @@ const HomePage = async () => {
           isOnSale: lDic.products.isOnSale,
         }}
       />
-      */}
+       */}
       <PropositionBlock blockType="propositionBlock" />
       <Blog
         localization={{
