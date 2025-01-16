@@ -2,7 +2,7 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 import dynamic from "next/dynamic";
 
 import BlogSkeleton from "@/components/BlogSkeleton";
-// import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
+import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import Banner from "./banner/Banner";
 import PromotionalBlockSkeleton from "./blocks/PromotionalBlockSkeleton";
 import PropositionBlockSkeleton from "./blocks/PropositionBlockSkeleton";
@@ -21,10 +21,10 @@ const PromotionalBlock = dynamic(() => import("./blocks/StaticBlock"), {
   ssr: false,
   loading: () => <PromotionalBlockSkeleton />,
 });
-// const PopularProducts = dynamic(
-//   () => import("./popular-products/PopularProducts"),
-//   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
-// );
+const PopularProducts = dynamic(
+  () => import("./popular-products/PopularProducts"),
+  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+);
 // const TrendingProducts = dynamic(
 //   () => import("./trending-products/TrendingProducts"),
 //   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
@@ -57,7 +57,7 @@ const HomePage = async () => {
         }}
       />
       <PromotionalBlock blockType="promotionalBlock" />
-      {/* <PopularProducts
+      <PopularProducts
         localization={{
           popularProducts: lDic.products.popularProducts,
           shopNow: lDic.products.shopNow,
@@ -66,7 +66,7 @@ const HomePage = async () => {
           isOnSale: lDic.products.isOnSale,
         }}
       />
-      <TrendingProducts
+      {/*<TrendingProducts
         localization={{
           trendingProducts: lDic.products.trendingProducts,
           shopNow: lDic.products.shopNow,
