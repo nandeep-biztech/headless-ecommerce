@@ -25,18 +25,18 @@ const PopularProducts = dynamic(
   () => import("./popular-products/PopularProducts"),
   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
 );
-// const TrendingProducts = dynamic(
-//   () => import("./trending-products/TrendingProducts"),
-//   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
-// );
+const TrendingProducts = dynamic(
+  () => import("./trending-products/TrendingProducts"),
+  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+);
 const BrandedProducts = dynamic(() => import("./products/BrandedProducts"), {
   ssr: false,
   loading: () => <BrandedSkeleton />,
 });
-// const NewArrivalProducts = dynamic(
-//   () => import("./new-arrival-products/NewArrivalProducts"),
-//   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
-// );
+const NewArrivalProducts = dynamic(
+  () => import("./new-arrival-products/NewArrivalProducts"),
+  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+);
 const PropositionBlock = dynamic(() => import("./blocks/StaticBlock"), {
   ssr: false,
   loading: () => <PropositionBlockSkeleton />,
@@ -66,7 +66,7 @@ const HomePage = async () => {
           isOnSale: lDic.products.isOnSale,
         }}
       />
-      {/*<TrendingProducts
+      <TrendingProducts
         localization={{
           trendingProducts: lDic.products.trendingProducts,
           shopNow: lDic.products.shopNow,
@@ -74,13 +74,13 @@ const HomePage = async () => {
           isNew: lDic.products.isNew,
           isOnSale: lDic.products.isOnSale,
         }}
-      />*/}
+      />
       <BrandedProducts
         localization={{
           brandedProducts: lDic.general.brandedProducts,
         }}
       />
-      {/* <NewArrivalProducts
+      <NewArrivalProducts
         localization={{
           newArrivalProducts: lDic.products.newArrivalProducts,
           shopNow: lDic.products.shopNow,
@@ -89,7 +89,7 @@ const HomePage = async () => {
           isOnSale: lDic.products.isOnSale,
         }}
       />
-       */}
+
       <PropositionBlock blockType="propositionBlock" />
       <Blog
         localization={{
