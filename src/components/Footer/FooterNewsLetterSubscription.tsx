@@ -28,8 +28,14 @@ const FooterNewsletterSubscription = () => {
     }
 
     try {
-      await subscribeToNewsletter(email);
-      setSuccessMessage(localization.messages.newsletter.success);
+      const response = await subscribeToNewsletter(email);
+      if (response.status === "success") {
+        setSuccessMessage(
+          response.message || localization.messages.newsletter.success
+        );
+      } else {
+        setError(response.message || localization.messages.newsletter.error);
+      }
       setEmail("");
     } catch (error) {
       console.error("Subscription error:", error);
@@ -59,7 +65,7 @@ const FooterNewsletterSubscription = () => {
       >
         {localization.general.subscribe}
       </Button>
-      {error && <p className="text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-error mt-2">{error}</p>}
       {successMessage && (
         <p className="text-green-500 mt-2">{successMessage}</p>
       )}

@@ -89,6 +89,7 @@ const HomePage = async () => {
           isOnSale: lDic.products.isOnSale,
         }}
       />
+
       <PropositionBlock blockType="propositionBlock" />
       <Blog
         localization={{
