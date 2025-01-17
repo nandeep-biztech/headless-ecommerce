@@ -16,7 +16,8 @@
         "pageNotFoundDescription": "Spiacenti, la pagina che stavi cercando non esiste o  stata spostata.",
         "backToHome": "Torna alla Home",
         "clearAll": "Tout effacer",
-        "remove": "Rimuovi"
+        "remove": "Rimuovi",
+        "salva": "Salva"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -69,7 +70,13 @@
             "createAccount": "Crea un nuovo account",
             "signIn": "Accedi",
             "resetMyPassword": "Reimposta la mia password",
-            "setANewPassword": "Imposta una nuova password"
+            "setANewPassword": "Imposta una nuova password",
+            "currentPassword": "Password attuale",
+            "accountInformation": "Informazioni account",
+            "changeEmail": "Cambia Email",
+            "changePassword": "Cambia Password",
+            "phoneNumber": "Telefono",
+            "companyName": "Azienda"
         }
     },
     "errors": {
@@ -88,6 +95,9 @@
         },
         "lastName": {
             "required": "Il cognome è richiesto."
+        },
+        "phoneNumber": {
+            "invalid": "Numero di telefono non valido."
         }
     },
     "messages": {
@@ -111,6 +121,9 @@
         },
         "resetPassword": {
             "success": "Reimpostazione della password effettuata con successo!"
+        },
+        "accountInformation": {
+            "success": "Informazioni account aggiornate con successo!"
         }
     },
     "pagination": {

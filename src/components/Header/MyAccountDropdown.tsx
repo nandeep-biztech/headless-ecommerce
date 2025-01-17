@@ -1,3 +1,4 @@
+"use client";
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -7,13 +8,17 @@ import Link from "next/link";
 import React from "react";
 
 const MyAccountDropdown = () => {
-  const { customerInfo, isLoggedIn } = useCustomerInfo();
+  const { customerInfo, isLoggedIn, isLoading } = useCustomerInfo();
   const { storeURL } = useLocalization();
   const { handleLogout } = useAuthenticate();
   return (
     <div className="relative group">
       <Link
-        href={isLoggedIn ? `${storeURL}${ROUTES.HOME}` : `${storeURL}${ROUTES.LOGIN}`}
+        href={
+          isLoggedIn
+            ? `${storeURL}${ROUTES.HOME}`
+            : `${storeURL}${ROUTES.LOGIN}`
+        }
         className="flex items-center justify-end duration-300 ease-in hover:text-primary"
         title="My Account"
       >
@@ -27,18 +32,24 @@ const MyAccountDropdown = () => {
             className="min-w-[18px] sm:min-w-4"
           />
         </p>
-        {isLoggedIn && (
+        {isLoading ? (
+           <span className="inline-block w-24 h-6 bg-gray-300 animate-pulse rounded ms-2"></span>
+        ) : isLoggedIn && (
           <span className="hidden sm:inline ms-2">
             Hi, {customerInfo?.firstname}
           </span>
         )}
+        
       </Link>
       {isLoggedIn ? (
         <ul className="dropdown-submenu">
           <li>
-            <a href="/account-info" title="Account Information">
+            <Link
+              href={`${storeURL}${ROUTES.MYACCOUNT_EDIT}`}
+              title="Account Information"
+            >
               Account Information
-            </a>
+            </Link>
           </li>
           <li>
             <a href="/address" title="Address">

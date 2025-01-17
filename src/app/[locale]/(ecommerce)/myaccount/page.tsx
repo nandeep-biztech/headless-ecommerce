@@ -19,7 +19,7 @@ const Account = () => {
         <div className="container container-small">
           <Tabs.Root
             className="w-full flex flex-wrap lg:items-start"
-            defaultValue="tab1"
+            defaultValue="tab2"
             orientation="vertical"
           >
             <Tabs.List className="flex lg:flex-col overflow-x-auto w-full lg:w-80 bg-lightbg rounded-lg overflow-hidde *:border-b *:text-left *:text-nowrap *:xl:leading-8 *:p-3 lg:*:p-5 *:md:text-lg *:xl:text-xl *:font-medium *:transition-all *:duration-300 *:ease-in *:bg-transparent">

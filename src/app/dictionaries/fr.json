@@ -16,7 +16,8 @@
         "pageNotFoundDescription": "Désolé, la page que vous cherchez n'existe pas ou a été déplacée.",
         "backToHome": "Retour à l'accueil",
         "clearAll": "Tout effacer",
-        "remove": "Supprimer"
+        "remove": "Supprimer",
+        "save": "Sauvegarder"
     },
     "products": {
         "cart": "Ajouter au panier",
@@ -64,7 +65,13 @@
             "createAccount": "Créer un compte",
             "signIn": "Se connecter",
             "resetMyPassword": "Reinitialiser mon mot de passe",
-            "setANewPassword": "Définir un nouveau mot de passe"
+            "setANewPassword": "Définir un nouveau mot de passe",
+            "currentPassword": "Mot de passe actuel",
+            "accountInformation": "Informations du compte",
+            "changeEmail": "Changer l'email",
+            "changePassword": "Changer le mot de passe",
+            "phoneNumber": "Téléphone",
+            "companyName": "Entreprise"
         }
     },
     "placeholders": {
@@ -88,6 +95,9 @@
         },
         "lastName": {
             "required": "Le nom de famille est requis."
+        },
+        "phoneNumber": {
+            "invalid": "Numéro de téléphone invalide."
         }
     },
     "messages": {
@@ -111,6 +121,9 @@
         },
         "resetPassword": {
             "success": "Réinitialisation du mot de passe réussie !"
+        },
+        "accountInformation": {
+            "success": "Les informations du compte ont été mises à jour avec succès !"
         }
     },
     "pagination": {
