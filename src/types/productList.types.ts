@@ -20,3 +20,8 @@ export type AppliedFilterItem = {
   key: string;
   type: string;
 };
+
+export type BreadcrumbItem = {
+  label: string;
+  href: string;
+};

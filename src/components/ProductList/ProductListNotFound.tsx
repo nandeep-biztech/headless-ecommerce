@@ -15,6 +15,8 @@ const ProductListNotFound = ({
         alt="Rectangle Flags"
         width={300}
         height={300}
+        priority={false}
+        loading="lazy"
       />
       <p className="pt-6 mt-6 text-xl font-semibold">
         {localization.general.comingSoon}

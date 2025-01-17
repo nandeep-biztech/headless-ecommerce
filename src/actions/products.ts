@@ -111,7 +111,8 @@ export const fetchCategoryProducts = async ({
       ...(sortableAttribute && { sortableAttribute }),
       ...(sortOrder && { sortOrder }),
       ...(customerToken && { customerToken }),
-      ...(filterCriteria && { filterCriteria }),
+      ...(filterCriteria &&
+        Object.keys(filterCriteria).length > 0 && { filterCriteria }),
     };
 
     const response = await (await client())

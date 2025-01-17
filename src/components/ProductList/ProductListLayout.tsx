@@ -5,7 +5,7 @@ import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import { Breadcrumb, FilterIcon } from "headless-ui-components";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import ProductListFilterPanel from "./ProductListFilterPanel";
 import ProductListSection from "./ProductListSection";
 import { useSearchParams } from "next/navigation";
@@ -14,14 +14,19 @@ import {
   fetchCategoryProducts,
   fetchProductFilterPanel,
 } from "@/actions/products";
-import { SearchParams, View } from "@/types/productList.types";
+import {
+  BreadcrumbItem,
+  Filters,
+  SearchParams,
+  View,
+} from "@/types/productList.types";
 import ProductListFilterPanelSkeleton from "./Skeleton/ProductListFilterPanelSkeleton";
 import ProductListSectionSkeleton from "./Skeleton/ProductListSectionSkeleton";
 import ProductListNotFound from "./ProductListNotFound";
 import ProductListService from "@/services/ProductListService";
 
 interface ProductListLayoutProps {
-  breadcrumbItems: { label: string; href: string }[];
+  breadcrumbItems: BreadcrumbItem[];
   localization: Dictionary;
   categoryDetail?: CategoryAPI.CategoryDetail;
   isCategoryPage?: boolean;
@@ -41,31 +46,83 @@ const ProductListLayout = ({
   isCategoryDetailLoading = false,
   isSearchPage = false,
 }: ProductListLayoutProps) => {
+  // URL and Search Parameters
   const searchParams = useSearchParams();
-  const [isFilterSidebarOpen, setIsFilterSidebarOpen] =
-    useState<boolean>(false);
   const searchText = searchParams.get("searchText") ?? "";
+  const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
+
+  // UI State
+  const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
+
+  // Data States
+  const [filterState, setFilterState] = useState({
+    keys: [] as string[],
+    isLoading: true,
+    response: {} as CategoryAPI.ListingFilterSectionResponse,
+  });
+
+  const [productState, setProductState] = useState({
+    products: [] as ProductAPI.Product[],
+    pagination: {} as ProductAPI.Pagination,
+    isLoading: true,
+  });
+
+  // Derived/Computed Values
   const searchPageTitle = searchText
     ? `${localization.messages.search.searchResultsFor} "${searchText}"`
     : localization.messages.search.searchResults;
+
+  const pageTitle = useMemo(() => {
+    if (isCategoryPage) return categoryDetail?.name;
+    if (isSearchPage) return searchPageTitle;
+  }, [isCategoryPage, isSearchPage, categoryDetail?.name, searchPageTitle]);
+
   const parsedSearchParams: SearchParams = useMemo(
     () => ({
       searchText: searchParams.get("searchText") ?? "",
-      pageNumber: parseInt(searchParams.get("pageNumber") ?? "1") ?? undefined,
+      pageNumber: Number(searchParams.get("pageNumber")) || 1,
       sortableAttribute: searchParams.get("sortableAttribute") ?? "",
       sortOrder: searchParams.get("sortOrder") ?? "",
-      filters: ProductListService.parseFilterParams(
-        Object.fromEntries(searchParams.entries())
-      ),
+      filters: {
+        ...filterState.keys.reduce((acc, key) => {
+          const values = searchParams.getAll(`filters[${key}]`);
+          if (values.length > 0) acc[key] = values;
+          return acc;
+        }, {} as Filters),
+        category_id: searchParams.getAll("filters[category_id]"),
+      },
     }),
-    [searchParams]
+    [searchParams, filterState.keys]
   );
 
-  const [isFilterPanelLoading, setIsFilterPanelLoading] = useState(true);
-  const [filterPanelResponse, setFilterPanelResponse] =
-    useState<CategoryAPI.ListingFilterSectionResponse>(
-      {} as CategoryAPI.ListingFilterSectionResponse
-    );
+  // Memoize expensive filter criteria generation
+  const filterCriteria = useMemo(
+    () => ({
+      ...ProductListService.generateFilterCriteria(
+        parsedSearchParams.filters ?? {}
+      ),
+      ...(categoryDetail?.id && {
+        category_id: [
+          ...(parsedSearchParams.filters?.category_id ?? []),
+          categoryDetail.id.toString(),
+        ].join(","),
+      }),
+    }),
+    [parsedSearchParams.filters, categoryDetail?.id]
+  );
+
+  // Utility Functions
+  const compareParamArrays = useCallback(
+    (current: URLSearchParams, prev: URLSearchParams, key: string) => {
+      const sortAndJoin = (params: URLSearchParams) =>
+        params
+          .getAll(key)
+          .sort((a, b) => a.localeCompare(b))
+          .join(",");
+      return sortAndJoin(current) !== sortAndJoin(prev);
+    },
+    []
+  );
 
   useEffect(() => {
     if (
@@ -76,108 +133,114 @@ const ProductListLayout = ({
 
     const fetchFilterPanelData = async () => {
       try {
-        setIsFilterPanelLoading(true);
-
+        setFilterState((prev) => ({ ...prev, isLoading: true }));
         const filterResponse = await fetchProductFilterPanel({
           categoryId: categoryDetail?.id,
           searchText,
         });
 
-        setFilterPanelResponse(filterResponse);
+        setFilterState({
+          response: filterResponse,
+          keys:
+            filterResponse.data?.filterSection
+              ?.filter((item) => item.code)
+              .map((item) => item.code) ?? [],
+          isLoading: false,
+        });
       } catch (error) {
         console.error("Failed to fetch filter panel:", error);
-      } finally {
-        setIsFilterPanelLoading(false);
+        setFilterState((prev) => ({ ...prev, isLoading: false }));
       }
     };
 
     fetchFilterPanelData();
   }, [categoryDetail?.id, searchText, isCategoryPage, isSearchPage]);
 
-  const { sortingMethods } = filterPanelResponse?.data ?? {};
+  const fetchProductData = useCallback(async () => {
+    try {
+      setProductState((prev) => ({ ...prev, isLoading: true }));
+      const productResponse = await fetchCategoryProducts({
+        categoryId: categoryDetail?.id,
+        pageNumber: parsedSearchParams.pageNumber,
+        searchText: parsedSearchParams.searchText,
+        sortableAttribute: parsedSearchParams.sortableAttribute,
+        sortOrder: parsedSearchParams.sortOrder,
+        filterCriteria,
+      });
 
-  const [products, setProducts] = useState<ProductAPI.Product[]>([]);
-  const [pagination, setPagination] = useState<ProductAPI.Pagination>(
-    {} as ProductAPI.Pagination
-  );
-  const [isProductsLoading, setIsProductsLoading] = useState(true);
+      setProductState({
+        products: productResponse?.data?.products ?? [],
+        pagination:
+          productResponse?.data?.pagination ?? ({} as ProductAPI.Pagination),
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
+      setProductState((prev) => ({ ...prev, isLoading: false }));
+    }
+  }, [categoryDetail?.id, parsedSearchParams, filterCriteria]);
 
   useEffect(() => {
+    const previousParams = previousSearchParamsRef.current;
+    const currentParams = searchParams;
+
+    const getChangedKeys = () => {
+      const currentKeys = Array.from(currentParams.entries()).map(
+        ([key]) => key
+      );
+      const previousKeys = Array.from(previousParams?.entries() ?? []).map(
+        ([key]) => key
+      );
+
+      return Array.from(new Set([...currentKeys, ...previousKeys])).filter(
+        (key) =>
+          previousParams &&
+          compareParamArrays(currentParams, previousParams, key)
+      );
+    };
+
+    const changedKeys = getChangedKeys();
+    previousSearchParamsRef.current = searchParams;
+
     if (
       (isCategoryPage && !categoryDetail?.id) ||
-      (isSearchPage && !searchText)
-    )
+      (isSearchPage && !searchText) ||
+      (changedKeys.length === 1 && changedKeys.includes("view"))
+    ) {
       return;
-
-    const fetchProductData = async () => {
-      try {
-        setIsProductsLoading(true);
-
-        const productResponse = await fetchCategoryProducts({
-          categoryId: categoryDetail?.id,
-          pageNumber: parsedSearchParams.pageNumber,
-          searchText: parsedSearchParams.searchText,
-          sortableAttribute: parsedSearchParams.sortableAttribute,
-          sortOrder: parsedSearchParams.sortOrder,
-          filterCriteria: {
-            ...ProductListService.generateFilterCriteria(
-              parsedSearchParams.filters ?? {}
-            ),
-            ...(categoryDetail?.id && {
-              category_id: [
-                ...(parsedSearchParams.filters?.category_id?.map((value) => ({
-                  value,
-                  conditionType: "eq",
-                })) ?? []),
-                {
-                  value: categoryDetail?.id.toString(),
-                  conditionType: "eq",
-                },
-              ],
-            }),
-          },
-        });
-
-        setProducts(productResponse?.data?.products ?? []);
-        setPagination(
-          productResponse?.data?.pagination ?? ({} as ProductAPI.Pagination)
-        );
-      } catch (error) {
-        console.error("Failed to fetch products:", error);
-      } finally {
-        setIsProductsLoading(false);
-      }
-    };
+    }
 
     fetchProductData();
   }, [
-    parsedSearchParams.pageNumber,
-    parsedSearchParams.searchText,
-    parsedSearchParams.sortableAttribute,
-    parsedSearchParams.sortOrder,
-    parsedSearchParams.filters,
     categoryDetail?.id,
     isCategoryPage,
     isSearchPage,
     searchText,
+    filterState.keys,
+    searchParams,
+    parsedSearchParams,
+    compareParamArrays,
+    fetchProductData,
   ]);
-
-  const getPageTitle = () => {
-    if (isCategoryPage) return categoryDetail?.name;
-    if (isSearchPage) return searchPageTitle;
-  };
 
   if (
     (isCategoryPage &&
       !isCategoryDetailLoading &&
       Object.keys(categoryDetail ?? {}).length === 0) ||
-    (isSearchPage && !isProductsLoading && products.length === 0)
+    (isSearchPage &&
+      !productState.isLoading &&
+      productState.products.length === 0)
   ) {
     return (
       <>
         <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
         <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
           <div className="container container-small">
+            <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
+              <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
+                {pageTitle}
+              </h1>
+            </div>
             <ProductListNotFound localization={localization} />
           </div>
         </section>
@@ -201,40 +264,44 @@ const ProductListLayout = ({
           ) : (
             <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
               <FilterIcon
-                label={localization.general.filter}
+                label={localization.products.filter}
                 isOpen={isFilterSidebarOpen}
                 onClick={() => setIsFilterSidebarOpen(true)}
                 ImageComponent={Image}
                 iconSrc="/images/icons/filter.svg"
+                title={localization.products.filter}
               />
               <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
-                {getPageTitle()}
+                {pageTitle}
               </h1>
             </div>
           )}
           <div className="flex flex-wrap">
-            {isFilterPanelLoading ? (
+            {filterState.isLoading ? (
               <ProductListFilterPanelSkeleton />
             ) : (
               <ProductListFilterPanel
-                filterPanel={filterPanelResponse}
+                filterPanel={filterState.response}
                 isFilterSidebarOpen={isFilterSidebarOpen}
                 localization={localization}
                 setIsFilterSidebarOpen={setIsFilterSidebarOpen}
+                parsedSearchParams={parsedSearchParams}
               />
             )}
-            {isProductsLoading ? (
+            {productState.isLoading ? (
               <ProductListSectionSkeleton
                 view={searchParams.get("view") as View}
               />
             ) : (
               <>
-                {products.length > 0 ? (
+                {productState.products.length > 0 ? (
                   <ProductListSection
                     localization={localization}
-                    products={products}
-                    pagination={pagination}
-                    sortingMethods={sortingMethods ?? []}
+                    products={productState.products}
+                    pagination={productState.pagination}
+                    sortingMethods={
+                      filterState.response?.data?.sortingMethods ?? []
+                    }
                   />
                 ) : (
                   <ProductListNotFound localization={localization} />

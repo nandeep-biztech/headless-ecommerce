@@ -1,11 +1,13 @@
-import Blog from "@/components/Blog";
-import FrequentlyAskedQuestions from "@/components/FrequentlyAskedQuestions";
+import dynamic from "next/dynamic";
+import ProductListLayout from "@/components/ProductList/ProductListLayout";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SearchParams } from "@/types/productList.types";
-import ProductListLayout from "@/components/ProductList/ProductListLayout";
 import { getCurrentStoreURL } from "@/utils/helpers";
+import { Suspense } from "react";
+import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
+import BlogSkeleton from "@/components/BlogSkeleton";
 
 type SearchPageProps = {
   searchParams: SearchParams;
@@ -26,6 +28,17 @@ export async function generateMetadata({
     keywords: title,
   };
 }
+
+// Lazy load components
+const FrequentlyAskedQuestions = dynamic(
+  () => import("@/components/FrequentlyAskedQuestions"),
+  { ssr: false, loading: () => <FrequentlyAskedQuestionsSkeleton /> }
+);
+
+const Blog = dynamic(() => import("@/components/Blog"), {
+  ssr: false,
+  loading: () => <BlogSkeleton containerClass="container-small" />,
+});
 
 const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
   const lDic = await getLocaleDictionary();
@@ -49,16 +62,20 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
         localization={lDic}
         isSearchPage={true}
       />
-      <FrequentlyAskedQuestions />
-      <Blog
-        localization={{
-          blogs: lDic.general.blogs,
-          categories: lDic.general.categories,
-          readMore: lDic.general.readMore,
-          viewAllBlogs: lDic.general.viewAllBlogs,
-        }}
-        containerClass="container-small"
-      />
+      <Suspense fallback={<FrequentlyAskedQuestionsSkeleton />}>
+        <FrequentlyAskedQuestions />
+      </Suspense>
+      <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
+        <Blog
+          localization={{
+            blogs: lDic.general.blogs,
+            categories: lDic.general.categories,
+            readMore: lDic.general.readMore,
+            viewAllBlogs: lDic.general.viewAllBlogs,
+          }}
+          containerClass="container-small"
+        />
+      </Suspense>
     </>
   );
 };
