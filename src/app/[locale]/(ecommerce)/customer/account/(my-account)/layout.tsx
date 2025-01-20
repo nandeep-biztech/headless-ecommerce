@@ -1,0 +1,126 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import * as Tabs from "@radix-ui/react-tabs";
+import Link from "next/link";
+import { ROUTES } from "@/constants/route";
+import { usePathname } from "next/navigation";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { Breadcrumb } from "headless-ui-components";
+import { useAuthenticate } from "@/hooks/useAuthenticate";
+
+const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
+  <Link {...props} />
+);
+
+const MyAccount = ({ children }: { children: React.ReactNode }) => {
+  const pathname = usePathname();
+  const [selectedTab, setSelectedTab] = useState("");
+  const { handleLogout } = useAuthenticate();
+  const commonTabClassName =
+    "data-[state=active]:bg-primary/[.08] data-[state=active]:text-primary last:border-b-0";
+
+  useEffect(() => {
+    const tabValue = pathname.split("/").pop() || "dashboard";
+    setSelectedTab(tabValue);
+  }, [pathname]);
+  const { storeURL, localization } = useLocalization();
+  const tabList = [
+    {
+      value: "dashboard",
+      href: ROUTES.MYACCOUNT_DASHBOARD,
+      label: localization.customer.account.dashboard,
+      className: `${commonTabClassName} lg:rounded-t-lg`,
+    },
+    {
+      value: "information",
+      href: ROUTES.MYACCOUNT_INFORMATION,
+      label: localization.customer.account.accountInformation,
+      className: commonTabClassName,
+    },
+    {
+      value: "address",
+      href: ROUTES.MYACCOUNT_ADDRESS,
+      label: localization.customer.account.address,
+      className: commonTabClassName,
+    },
+    {
+      value: "orders",
+      href: ROUTES.MYACCOUNT_ORDERS,
+      label: localization.customer.account.orders,
+      className: commonTabClassName,
+    },
+    {
+      value: "wishlist",
+      href: ROUTES.MYACCOUNT_WISHLIST,
+      label: localization.customer.account.wishlist,
+      className: commonTabClassName,
+    },
+    {
+      value: "reviews",
+      href: ROUTES.MYACCOUNT_REVIEWS,
+      label: localization.customer.account.reviews,
+      className: commonTabClassName,
+    },
+    {
+      value: "subscription",
+      href: ROUTES.MYACCOUNT_SUBSCRIPTION,
+      label: localization.customer.account.subscription,
+      className: commonTabClassName,
+    },
+    {
+      value: "signout",
+      label: localization.customer.account.signout,
+      className: commonTabClassName,
+    },
+  ];
+
+  const currentTab = tabList.find((tab) => tab.value === selectedTab);
+
+  const breadcrumbItems = [
+    { label: localization.general.home, href: `${storeURL}` },
+    ...(currentTab?.label
+      ? [{ label: currentTab.label, href: `${storeURL}${currentTab.href}` }]
+      : []),
+  ];
+
+  return (
+    <>
+      <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+      <section className="">
+        <div className="container container-small">
+          <Tabs.Root
+            className="w-full flex flex-wrap lg:items-start"
+            value={selectedTab}
+            onValueChange={(value) => {
+              if (value === "signout") {
+                handleLogout();
+              } else {
+                setSelectedTab(value);
+              }
+            }}
+            orientation="vertical"
+          >
+            <Tabs.List className="flex lg:flex-col overflow-x-auto w-full lg:w-80 bg-lightbg rounded-lg overflow-hidde *:border-b *:text-left *:text-nowrap *:xl:leading-8 *:p-3 lg:*:p-5 *:md:text-lg *:xl:text-xl *:font-medium *:transition-all *:duration-300 *:ease-in *:bg-transparent">
+              {tabList.map((tab) => (
+                <Tabs.Trigger
+                  key={tab.value}
+                  value={tab.value}
+                  className={tab.className}
+                >
+                  {tab.href ? (
+                    <Link href={`${storeURL}${tab.href}`}>{tab.label}</Link>
+                  ) : (
+                    tab.label
+                  )}
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
+            <div className="flex-1 mt-5 lg:mt-0 lg:ps-7">{children}</div>
+          </Tabs.Root>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default MyAccount;
