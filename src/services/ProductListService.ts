@@ -37,21 +37,17 @@ class ProductListService {
   public static generateFilterCriteria(filters: Filters) {
     return {
       ...Object.fromEntries(
-        Object.entries(filters).map(([key, values]) => {
-          if (key === "price") {
-            const [val1, val2] = values.map(Number);
-            const min = Math.min(val1, val2);
-            const max = Math.max(val1, val2);
-            return [
-              key,
-              [
-                { value: min.toString(), conditionType: "gteq" },
-                { value: max.toString(), conditionType: "lteq" },
-              ],
-            ];
-          }
-          return [key, values.map((value) => ({ value, conditionType: "eq" }))];
-        })
+        Object.entries(filters)
+          .filter(([, values]) => values.length > 0)
+          .map(([key, values]) => {
+            if (key === "price") {
+              const [val1, val2] = values.map(Number);
+              const min = Math.min(val1, val2);
+              const max = Math.max(val1, val2);
+              return [key, [min, max].join(",")];
+            }
+            return [key, values.join(",")];
+          })
       ),
     };
   }
@@ -61,50 +57,52 @@ class ProductListService {
     filterSection?: CategoryAPI.FilterSection[],
     trendingCategories?: CategoryAPI.TrendingCategory[]
   ) {
-    return Object.entries(filters).flatMap(([key, ids]) => {
-      // Special handling for category_id
-      if (key === "category_id") {
-        return ids.map((id) => {
-          const category = trendingCategories
-            ? findCategoryById(trendingCategories, id)
-            : undefined;
-          return {
-            label: "Category",
-            value: category?.name ?? "",
-            id: id,
+    return Object.entries(filters)
+      .filter(([, ids]) => ids.length > 0)
+      .flatMap(([key, ids]) => {
+        // Special handling for category_id
+        if (key === "category_id") {
+          return ids.map((id) => {
+            const category = trendingCategories
+              ? findCategoryById(trendingCategories, id)
+              : undefined;
+            return {
+              label: "Category",
+              value: category?.name ?? "",
+              id: id,
+              key: key,
+              type: "category",
+            };
+          });
+        }
+
+        const section = filterSection?.find((section) => section.code === key);
+
+        // Handle range-slider type differently
+        if (section?.type === "range-slider") {
+          const [min, max] = ids;
+          return [
+            {
+              label: section.label ?? "",
+              value: `$${min} - $${max}`,
+              id: key,
+              key: key,
+              type: "range-slider",
+            },
+          ];
+        }
+
+        // Handle other filter types
+        return (section?.options || [])
+          .filter((option) => ids.includes(String(option.id)))
+          .map((option) => ({
+            label: section?.label ?? "",
+            value: option.label,
+            id: option.id,
             key: key,
-            type: "category",
-          };
-        });
-      }
-
-      const section = filterSection?.find((section) => section.code === key);
-
-      // Handle range-slider type differently
-      if (section?.type === "range-slider") {
-        const [min, max] = ids;
-        return [
-          {
-            label: section.label ?? "",
-            value: `$${min} - $${max}`,
-            id: key,
-            key: key,
-            type: "range-slider",
-          },
-        ];
-      }
-
-      // Handle other filter types
-      return (section?.options || [])
-        .filter((option) => ids.includes(String(option.id)))
-        .map((option) => ({
-          label: section?.label ?? "",
-          value: option.label,
-          id: option.id,
-          key: key,
-          type: section?.type ?? "",
-        }));
-    });
+            type: section?.type ?? "",
+          }));
+      });
   }
 
   public static updateUrlParams(

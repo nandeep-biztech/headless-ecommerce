@@ -1,9 +1,25 @@
 import { fetchCategoryDetails } from "@/actions/categories";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
-import FrequentlyAskedQuestions from "@/components/FrequentlyAskedQuestions";
-import Blog from "@/components/Blog";
+import dynamic from "next/dynamic";
+import { Suspense } from "react";
 import CategoryProductList from "@/components/ProductList/CategoryProductList";
+import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
+import BlogSkeleton from "@/components/BlogSkeleton";
+
+// Dynamic imports with more specific loading states
+const FrequentlyAskedQuestions = dynamic(
+  () => import("@/components/FrequentlyAskedQuestions"),
+  {
+    ssr: false, // Disable SSR for this component
+    loading: () => <FrequentlyAskedQuestionsSkeleton />,
+  }
+);
+
+const Blog = dynamic(() => import("@/components/Blog"), {
+  ssr: false, // Disable SSR for this component
+  loading: () => <BlogSkeleton containerClass="container-small" />,
+});
 
 export async function generateMetadata({
   params,
@@ -22,8 +38,9 @@ export async function generateMetadata({
 
   return {
     title: data?.categoryDetail?.metaTitle ?? data?.categoryDetail?.name,
-    description: data?.categoryDetail?.metaDescription ?? "",
-    keywords: data?.categoryDetail?.metaKeywords ?? "",
+    description:
+      data?.categoryDetail?.metaDescription ?? data?.categoryDetail?.name,
+    keywords: data?.categoryDetail?.metaKeywords ?? data?.categoryDetail?.name,
   };
 }
 
@@ -33,16 +50,20 @@ const ProductListPage = async ({ params }: { params: { url_key: string } }) => {
   return (
     <>
       <CategoryProductList urlKey={params.url_key} localization={lDic} />
-      <FrequentlyAskedQuestions />
-      <Blog
-        localization={{
-          blogs: lDic.general.blogs,
-          categories: lDic.general.categories,
-          readMore: lDic.general.readMore,
-          viewAllBlogs: lDic.general.viewAllBlogs,
-        }}
-        containerClass="container-small"
-      />
+      <Suspense fallback={<FrequentlyAskedQuestionsSkeleton />}>
+        <FrequentlyAskedQuestions />
+      </Suspense>
+      <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
+        <Blog
+          localization={{
+            blogs: lDic.general.blogs,
+            categories: lDic.general.categories,
+            readMore: lDic.general.readMore,
+            viewAllBlogs: lDic.general.viewAllBlogs,
+          }}
+          containerClass="container-small"
+        />
+      </Suspense>
     </>
   );
 };

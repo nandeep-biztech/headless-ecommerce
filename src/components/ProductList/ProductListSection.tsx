@@ -10,7 +10,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useMemo } from "react";
 import { usePagination } from "../../hooks/usePagination";
 import ProductListService from "@/services/ProductListService";
 
@@ -27,14 +27,34 @@ const ProductListSection = ({
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const currentView = searchParams.get("view") ?? "grid";
 
-  const currentPage = Number(searchParams.get("pageNumber")) || 1;
+  // Group related state/calculations
+  const currentView = useMemo(
+    () => searchParams.get("view") ?? "grid",
+    [searchParams]
+  );
+  const currentPage = useMemo(
+    () => Number(searchParams.get("pageNumber")) || 1,
+    [searchParams]
+  );
   const { startItem, endItem, totalPages } = usePagination({
     currentPage,
     itemsPerPage: pagination.limit,
     total: pagination.total,
   });
+
+  // Memoized event handlers
+  const handleViewChange = useCallback(
+    (view: string) =>
+      ProductListService.handleProductViewSelection(searchParams, view),
+    [searchParams]
+  );
+
+  const handleSortingChange = useCallback(
+    (option: CategoryAPI.SortingMethod) =>
+      ProductListService.handleSortingChange(searchParams, option, router),
+    [searchParams, router]
+  );
 
   const handlePageChange = useCallback(
     (page: number) => {
@@ -45,15 +65,14 @@ const ProductListSection = ({
     [router, searchParams]
   );
 
-  return (
-    <div className="flex-1">
+  // Memoized header component
+  const header = useMemo(
+    () => (
       <div className="flex flex-wrap items-center justify-between mb-7">
         <div className="flex items-center md:w-1/2">
           <ProductListViewSelection
             view={currentView}
-            onViewChange={(view) =>
-              ProductListService.handleProductViewSelection(searchParams, view)
-            }
+            onViewChange={handleViewChange}
             localization={{
               gridView: localization.products.gridView,
               listView: localization.products.listView,
@@ -73,16 +92,27 @@ const ProductListSection = ({
               searchParams.get("sortableAttribute") ?? "",
               searchParams.get("sortOrder") ?? ""
             )}
-            onChange={(option) =>
-              ProductListService.handleSortingChange(
-                searchParams,
-                option,
-                router
-              )
-            }
+            onChange={handleSortingChange}
           />
         )}
       </div>
+    ),
+    [
+      currentView,
+      handleViewChange,
+      handleSortingChange,
+      localization,
+      pagination.total,
+      searchParams,
+      sortingMethods,
+      startItem,
+      endItem,
+    ]
+  );
+
+  return (
+    <div className="flex-1">
+      {header}
       <ProductListView
         defaultImagePath={DEFAULT_IMAGE_PATH}
         ImageComponent={Image}
