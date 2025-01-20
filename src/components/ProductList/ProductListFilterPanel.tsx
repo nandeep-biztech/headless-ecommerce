@@ -52,35 +52,34 @@ const ProductListFilterPanel = ({
 
   const handleFilterChange = useCallback(
     (sectionCode: string, value: string | string[] | null) => {
-      setSelectedValues((prev) => {
-        const newValues = ProductListService.handleFilterChange(
-          prev,
-          sectionCode,
-          value
-        );
-        ProductListService.updateUrlParams(
-          parsedSearchParams,
-          newValues,
-          isSearchPage,
-          router
-        );
-        return newValues;
-      });
-    },
-    [parsedSearchParams, isSearchPage, router]
-  );
-
-  const handleRemoveFilter = (item: AppliedFilterItem) => {
-    setSelectedValues((prev) => {
-      const newValues = ProductListService.handleRemoveFilter(prev, item);
+      const newValues = ProductListService.handleFilterChange(
+        selectedValues,
+        sectionCode,
+        value
+      );
+      setSelectedValues(newValues);
       ProductListService.updateUrlParams(
         parsedSearchParams,
         newValues,
         isSearchPage,
         router
       );
-      return newValues;
-    });
+    },
+    [parsedSearchParams, isSearchPage, router, selectedValues]
+  );
+
+  const handleRemoveFilter = (item: AppliedFilterItem) => {
+    const newValues = ProductListService.handleRemoveFilter(
+      selectedValues,
+      item
+    );
+    setSelectedValues(newValues);
+    ProductListService.updateUrlParams(
+      parsedSearchParams,
+      newValues,
+      isSearchPage,
+      router
+    );
   };
 
   const handleClearAll = () => {
