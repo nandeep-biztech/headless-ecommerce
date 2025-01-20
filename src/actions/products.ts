@@ -116,7 +116,7 @@ export const fetchCategoryProducts = async ({
 
     const response = await (await client())
       .request("getProductData")
-      .body(payload)
+      .query(payload)
       .execute();
 
     return response;

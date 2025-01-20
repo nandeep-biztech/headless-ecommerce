@@ -1,0 +1,25 @@
+import { CategoryAPI } from "headless-api-wrapper-types";
+
+type CategoryType = CategoryAPI.TrendingCategory | CategoryAPI.CategoryDetail;
+
+export const findCategoryById = (
+  categories: CategoryType[],
+  targetId: string
+): CategoryType | undefined => {
+  for (const category of categories) {
+    if (String(category.id) === targetId) {
+      return category;
+    }
+
+    // Check for children in either childrenData or children property
+    const childCategories =
+      (category as CategoryAPI.TrendingCategory).childrenData ||
+      (category as CategoryAPI.CategoryDetail).children;
+
+    if (childCategories && childCategories.length > 0) {
+      const found = findCategoryById(childCategories, targetId);
+      if (found) return found;
+    }
+  }
+  return undefined;
+};

@@ -10,7 +10,13 @@
         "blogs": "Blogs",
         "readMore": "Read More",
         "viewAllBlogs": "View All Blogs",
-        "comingSoon": "Coming Soon!!"
+        "comingSoon": "Coming Soon !!",
+        "error": "An error occurred.",
+        "pageNotFound": "Page Not Found",
+        "pageNotFoundDescription": "Sorry, the page you are looking for does not exist or has been moved.",
+        "backToHome": "Go to Home",
+        "clearAll": "Clear All",
+        "remove": "Remove"
     },
     "products": {
         "cart": "Add to Cart",
@@ -31,6 +37,36 @@
         "isNew": "New",
         "isOnSale": "Sale"
     },
+    "registration": {
+        "createAccount": "Create New Account",
+        "newCustomers": "New Customers",
+        "ifYouHaveAnAccount": "If you have an account, sign in with your email address.",
+        "benefits": "Creating an account has many benefits: check out faster, keep more than one address, track orders and more."
+    },
+    "login": {
+        "customerLogin": "Customer Login",
+        "registeredCustomers": "Registered Customers",
+        "ifYouHaveAnAccount": "If you have an account, sign in with your email address."
+    },
+    "forgotPassword": {
+        "forgotYourPassword": "Forgot Your Password?",
+        "instruction": "Please enter your email address below to receive a password reset link."
+    },
+    "customer": {
+        "label": {
+            "firstName": "First Name",
+            "lastName": "Last Name",
+            "email": "Email",
+            "password": "Password",
+            "newPassword": "New Password",
+            "confirmPassword": "Confirm Password",
+            "showPassword": "Show Password",
+            "createAccount": "Create An Account",
+            "signIn": "Sign In",
+            "resetMyPassword": "Reset My Password",
+            "setANewPassword": "Set a New Password"
+        }
+    },
     "placeholders": {
         "email": "Enter your Email",
         "password": "Enter your Password",
@@ -43,7 +79,15 @@
         },
         "password": {
             "required": "Password is required.",
-            "minLength": "Password must be at least 8 characters."
+            "minLength": "Password must be at least {min} characters.",
+            "strength": "Password must contain at least {strength} of the following: lowercase letters, uppercase letters, numbers, and special characters.",
+            "mismatch": "Passwords do not match."
+        },
+        "firstName": {
+            "required": "First name is required."
+        },
+        "lastName": {
+            "required": "Last name is required."
         }
     },
     "messages": {
@@ -55,6 +99,18 @@
             "searchResults": "Search Results",
             "searchResultsFor": "Search Results for",
             "searchNoResults": "Stay connected to discover our exciting range of products."
+        },
+        "register": {
+            "success": "Registration successful"
+        },
+        "login": {
+            "success": "Logged in successfully!"
+        },
+        "forgotPassword": {
+            "success": "Password reset link has been sent to your email."
+        },
+        "resetPassword": {
+            "success": "Password reset successful!"
         }
     },
     "pagination": {
