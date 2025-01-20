@@ -93,6 +93,7 @@ const ProductListLayout = ({
           category_id: searchParams.getAll("filters[category_id]"),
         }),
       },
+      minData: Boolean(searchParams.get("minData")),
     }),
     [searchParams, filterState.keys]
   );
@@ -169,6 +170,7 @@ const ProductListLayout = ({
         sortableAttribute: parsedSearchParams.sortableAttribute,
         sortOrder: parsedSearchParams.sortOrder,
         filterCriteria,
+        minData: parsedSearchParams.minData,
       });
 
       setProductState({
@@ -182,6 +184,8 @@ const ProductListLayout = ({
       setProductState((prev) => ({ ...prev, isLoading: false }));
     }
   }, [categoryDetail?.id, parsedSearchParams, filterCriteria]);
+
+  console.log(productState.products);
 
   useEffect(() => {
     const previousParams = previousSearchParamsRef.current;
