@@ -6,6 +6,7 @@ import { CategoryAPI } from "headless-api-wrapper-types";
 import { useState, useEffect, useContext } from "react";
 import ProductListLayout from "@/components/ProductList/ProductListLayout";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { BreadcrumbItem } from "@/types/productList.types";
 
 const CategoryProductList = ({
   urlKey,
@@ -15,39 +16,50 @@ const CategoryProductList = ({
   localization: Dictionary;
 }) => {
   const { storeURL } = useContext(LocalizationContext);
-  const [categoryDetail, setCategoryDetail] =
-    useState<CategoryAPI.CategoryDetail>({} as CategoryAPI.CategoryDetail);
-  const [breadcrumbs, setBreadcrumbs] = useState<CategoryAPI.Breadcrumb[]>([]);
+  const [categoryDetail, setCategoryDetail] = useState<
+    CategoryAPI.CategoryDetail | undefined
+  >(undefined);
+  const [breadcrumbs, setBreadcrumbs] = useState<
+    CategoryAPI.Breadcrumb[] | null
+  >(null);
   const [isCategoryDetailLoading, setIsCategoryDetailLoading] = useState(true);
 
   useEffect(() => {
     const fetchCategoryData = async () => {
-      setIsCategoryDetailLoading(true);
-      const response = await fetchCategoryDetails({ categoryUrl: urlKey });
-      setCategoryDetail(
-        response?.data?.categoryDetail ?? ({} as CategoryAPI.CategoryDetail)
-      );
-      setBreadcrumbs(response?.data?.breadcrumbs ?? []);
-      setIsCategoryDetailLoading(false);
+      try {
+        const response = await fetchCategoryDetails({ categoryUrl: urlKey });
+        setCategoryDetail(response?.data?.categoryDetail ?? undefined);
+        setBreadcrumbs(response?.data?.breadcrumbs ?? null);
+      } catch (error) {
+        console.error("Error fetching category details:", error);
+      } finally {
+        setIsCategoryDetailLoading(false);
+      }
     };
 
     fetchCategoryData();
   }, [urlKey]);
 
-  const getBreadcrumbItems = (breadcrumbs: CategoryAPI.Breadcrumb[]) => {
+  const getBreadcrumbItems = (breadcrumbs: CategoryAPI.Breadcrumb[] | null) => {
+    let categoryItems: BreadcrumbItem[] = [];
+
+    if (breadcrumbs?.length) {
+      categoryItems = breadcrumbs.map(({ name, urlKey }) => ({
+        label: name,
+        href: `${storeURL}/${urlKey}`,
+      }));
+    } else if (categoryDetail?.name) {
+      categoryItems = [
+        {
+          label: categoryDetail.name,
+          href: `${storeURL}/${urlKey}`,
+        },
+      ];
+    }
+
     return [
       { label: localization.general.home, href: `${storeURL}` },
-      ...(breadcrumbs.length > 0
-        ? breadcrumbs.map(({ name, urlKey }) => ({
-            label: name,
-            href: `${storeURL}/${urlKey}`,
-          }))
-        : [
-            {
-              label: categoryDetail?.name ?? urlKey,
-              href: `${storeURL}/${urlKey}`,
-            },
-          ]),
+      ...categoryItems,
     ];
   };
 

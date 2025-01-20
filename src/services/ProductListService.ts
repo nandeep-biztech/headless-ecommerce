@@ -18,42 +18,25 @@ class ProductListService {
     value: "",
   } as const;
 
-  public static parseFilterParams(
-    searchParams: SearchParams
-  ): Record<string, string[]> {
-    const filterRegex = /filters\[(.*?)\]/;
-
-    return Object.entries(searchParams)
-      .filter(([key]) => filterRegex.test(key))
-      .reduce<Record<string, string[]>>((acc, [key, value]) => {
-        const match = filterRegex.exec(key);
-        if (match?.[1]) {
-          acc[match[1]] = Array.isArray(value) ? value : [value];
-        }
-        return acc;
-      }, {});
-  }
-
   public static generateFilterCriteria(filters: Filters) {
-    return {
-      ...Object.fromEntries(
-        Object.entries(filters).map(([key, values]) => {
-          if (key === "price") {
-            const [val1, val2] = values.map(Number);
-            const min = Math.min(val1, val2);
-            const max = Math.max(val1, val2);
-            return [
-              key,
-              [
-                { value: min.toString(), conditionType: "gteq" },
-                { value: max.toString(), conditionType: "lteq" },
-              ],
-            ];
-          }
-          return [key, values.map((value) => ({ value, conditionType: "eq" }))];
-        })
-      ),
-    };
+    // Early return for empty filters
+    if (!Object.keys(filters).length) return {};
+
+    return Object.fromEntries(
+      Object.entries(filters)
+        .filter(([, values]) => values?.length > 0)
+        .map(([key, values]) =>
+          key === "price"
+            ? [
+                key,
+                values
+                  .map(Number)
+                  .sort((a, b) => a - b)
+                  .join(","),
+              ]
+            : [key, values.join(",")]
+        )
+    );
   }
 
   public static getAppliedFilters(
@@ -61,50 +44,76 @@ class ProductListService {
     filterSection?: CategoryAPI.FilterSection[],
     trendingCategories?: CategoryAPI.TrendingCategory[]
   ) {
-    return Object.entries(filters).flatMap(([key, ids]) => {
-      // Special handling for category_id
-      if (key === "category_id") {
-        return ids.map((id) => {
-          const category = trendingCategories
-            ? findCategoryById(trendingCategories, id)
-            : undefined;
-          return {
-            label: "Category",
-            value: category?.name ?? "",
-            id: id,
-            key: key,
-            type: "category",
-          };
-        });
-      }
+    // Create a Map for faster lookups
+    const filterSectionMap = new Map(
+      filterSection?.map((section) => [section.code, section]) ?? []
+    );
 
-      const section = filterSection?.find((section) => section.code === key);
+    return Object.entries(filters)
+      .filter(([, ids]) => ids?.length > 0)
+      .flatMap(([key, ids]) => {
+        if (key === "category_id") {
+          return this.getCategoryFilters(ids, trendingCategories);
+        }
 
-      // Handle range-slider type differently
-      if (section?.type === "range-slider") {
-        const [min, max] = ids;
-        return [
-          {
-            label: section.label ?? "",
-            value: `$${min} - $${max}`,
-            id: key,
-            key: key,
-            type: "range-slider",
-          },
-        ];
-      }
+        const section = filterSectionMap.get(key);
+        if (!section) return [];
 
-      // Handle other filter types
-      return (section?.options || [])
-        .filter((option) => ids.includes(String(option.id)))
-        .map((option) => ({
-          label: section?.label ?? "",
-          value: option.label,
-          id: option.id,
-          key: key,
-          type: section?.type ?? "",
-        }));
-    });
+        return section.type === "range-slider"
+          ? this.getRangeSliderFilter(section, ids)
+          : this.getStandardFilters(section, ids);
+      });
+  }
+
+  private static getCategoryFilters(
+    ids: string[],
+    trendingCategories?: CategoryAPI.TrendingCategory[]
+  ) {
+    return ids.map((id) => ({
+      label: "Category",
+      value: trendingCategories
+        ? findCategoryById(trendingCategories, id)?.name ?? ""
+        : "",
+      id,
+      key: "category_id",
+      type: "category",
+    }));
+  }
+
+  private static getRangeSliderFilter(
+    section: CategoryAPI.FilterSection,
+    [min, max]: string[]
+  ) {
+    return [
+      {
+        label: section.label ?? "",
+        value: `$${min} - $${max}`,
+        id: section.code,
+        key: section.code,
+        type: "range-slider",
+      },
+    ];
+  }
+
+  private static getStandardFilters(
+    section: CategoryAPI.FilterSection,
+    ids: string[]
+  ) {
+    // Create a Map for faster option lookups
+    const optionsMap = new Map(
+      section.options?.map((option) => [String(option.id), option]) ?? []
+    );
+
+    return ids
+      .map((id) => optionsMap.get(id))
+      .filter(Boolean)
+      .map((option) => ({
+        label: section.label ?? "",
+        value: option!.label,
+        id: option!.id,
+        key: section.code,
+        type: section.type ?? "",
+      }));
   }
 
   public static updateUrlParams(
@@ -139,23 +148,32 @@ class ProductListService {
     router.push(`?${decodeURI(params.toString())}`);
   }
 
+  private static updateFilterValues(
+    prevValues: string[] | undefined,
+    value: string
+  ): string[] {
+    if (!prevValues) return [value];
+    return prevValues.includes(value)
+      ? prevValues.filter((v) => v !== value)
+      : [...prevValues, value];
+  }
+
   public static handleFilterChange(
     prevValues: Filters,
     sectionCode: string,
     value: string | string[] | null
   ): Filters {
-    const newValues = { ...prevValues };
     if (value === null) {
-      delete newValues[sectionCode];
-    } else if (Array.isArray(value)) {
-      newValues[sectionCode] = value;
-    } else {
-      const currentValues = prevValues[sectionCode] || [];
-      newValues[sectionCode] = currentValues.includes(value)
-        ? currentValues.filter((v) => v !== value)
-        : [...currentValues, value];
+      const { [sectionCode]: _, ...rest } = prevValues; // eslint-disable-line @typescript-eslint/no-unused-vars
+      return rest;
     }
-    return newValues;
+
+    return {
+      ...prevValues,
+      [sectionCode]: Array.isArray(value)
+        ? value
+        : this.updateFilterValues(prevValues[sectionCode], value),
+    };
   }
 
   public static handleRemoveFilter(
@@ -211,9 +229,13 @@ class ProductListService {
   ) {
     const params = new URLSearchParams(searchParams.toString());
 
-    if (option.key !== "" && option.value !== "") {
+    const hasValidSort = option.key && option.value;
+    if (hasValidSort) {
       params.set("sortableAttribute", option.key);
       params.set("sortOrder", option.value);
+    } else {
+      params.delete("sortableAttribute");
+      params.delete("sortOrder");
     }
 
     params.set("pageNumber", "1");

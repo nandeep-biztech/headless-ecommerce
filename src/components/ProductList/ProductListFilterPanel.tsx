@@ -10,13 +10,12 @@ import {
 } from "headless-ui-components";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
-import { useState } from "react";
-import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import { useState, useMemo, useCallback, memo } from "react";
+import { useRouter, usePathname } from "next/navigation";
 import {
   AppliedFilterItem,
   Filters,
   SearchParams,
-  View,
 } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 
@@ -25,108 +24,77 @@ const ProductListFilterPanel = ({
   isFilterSidebarOpen,
   localization,
   setIsFilterSidebarOpen,
+  parsedSearchParams,
 }: {
   filterPanel: CategoryAPI.ListingFilterSectionResponse;
   isFilterSidebarOpen: boolean;
   localization: Dictionary;
   setIsFilterSidebarOpen: (isFilterSidebarOpen: boolean) => void;
+  parsedSearchParams: SearchParams;
 }) => {
   const router = useRouter();
   const pathname = usePathname();
   const isSearchPage = pathname.includes("search");
   const { filterSection, trendingCategories } = filterPanel?.data ?? {};
-  const searchParams = useSearchParams();
-  const parsedSearchParams: SearchParams = {
-    view: (searchParams.get("view") as View) ?? "grid",
-    searchText: searchParams.get("searchText") ?? "",
-    pageNumber: parseInt(searchParams.get("pageNumber") ?? "1") ?? undefined,
-    sortableAttribute: searchParams.get("sortableAttribute") ?? "",
-    sortOrder: searchParams.get("sortOrder") ?? "",
-  };
-  const filters = ProductListService.parseFilterParams(parsedSearchParams);
-  const [selectedValues, setSelectedValues] = useState<Filters>(filters);
-
-  const appliedFilters = ProductListService.getAppliedFilters(
-    selectedValues,
-    filterSection,
-    trendingCategories
+  const [selectedValues, setSelectedValues] = useState<Filters>(
+    () => parsedSearchParams.filters ?? {}
   );
 
-  const handleFilterChange = (
-    sectionCode: string,
-    value: string | string[] | null
-  ) => {
-    setSelectedValues((prev) => {
+  const appliedFilters = useMemo(
+    () =>
+      ProductListService.getAppliedFilters(
+        selectedValues,
+        filterSection,
+        trendingCategories
+      ),
+    [selectedValues, filterSection, trendingCategories]
+  );
+
+  const handleFilterChange = useCallback(
+    (sectionCode: string, value: string | string[] | null) => {
       const newValues = ProductListService.handleFilterChange(
-        prev,
+        selectedValues,
         sectionCode,
         value
       );
+      setSelectedValues(newValues);
       ProductListService.updateUrlParams(
         parsedSearchParams,
         newValues,
         isSearchPage,
         router
       );
-      return newValues;
-    });
-  };
+    },
+    [parsedSearchParams, isSearchPage, router, selectedValues]
+  );
 
   const handleRemoveFilter = (item: AppliedFilterItem) => {
-    setSelectedValues((prev) => {
-      const newValues = ProductListService.handleRemoveFilter(prev, item);
-      ProductListService.updateUrlParams(
-        parsedSearchParams,
-        newValues,
-        isSearchPage,
-        router
-      );
-      return newValues;
-    });
+    const newValues = ProductListService.handleRemoveFilter(
+      selectedValues,
+      item
+    );
+    setSelectedValues(newValues);
+    ProductListService.updateUrlParams(
+      parsedSearchParams,
+      newValues,
+      isSearchPage,
+      router
+    );
   };
 
-  const renderFilterSection = (section: CategoryAPI.FilterSection) => {
-    switch (section.type) {
-      case "swatch_visual":
-        return (
-          <SwatchFilterSection
-            key={`${section.label}-swatch-visual`}
-            ImageComponent={Image}
-            label={section.label}
-            options={section.options ?? []}
-            selectedValues={selectedValues[section.code] || []}
-            onFilterChange={(value) => handleFilterChange(section.code, value)}
-            type="visual"
-          />
-        );
+  const handleClearAll = () => {
+    setSelectedValues({});
+    ProductListService.updateUrlParams(
+      parsedSearchParams,
+      {},
+      isSearchPage,
+      router
+    );
+  };
 
-      case "text_swatch":
-        return (
-          <SwatchFilterSection
-            key={`${section.label}-text-swatch`}
-            ImageComponent={Image}
-            label={section.label}
-            options={section.options ?? []}
-            selectedValues={selectedValues[section.code] || []}
-            onFilterChange={(value) => handleFilterChange(section.code, value)}
-            type="text"
-          />
-        );
-
-      case "select":
-      case "boolean":
-      case "multiselect":
-        return (
-          <CheckboxFilterSection
-            key={`${section.label}-checkbox`}
-            label={section.label}
-            options={section.options ?? []}
-            selectedValues={selectedValues[section.code] || []}
-            onFilterChange={(value) => handleFilterChange(section.code, value)}
-          />
-        );
-
-      case "range-slider": {
+  const renderFilterSection = useCallback(
+    (section: CategoryAPI.FilterSection) => {
+      const renderRangeSlider = (section: CategoryAPI.FilterSection) => {
         const selectedRange = selectedValues[section.code];
         const [val1, val2] = selectedRange
           ? [parseInt(selectedRange[0]), parseInt(selectedRange[1])]
@@ -148,12 +116,52 @@ const ProductListFilterPanel = ({
             />
           </div>
         );
-      }
+      };
 
-      default:
-        return null;
-    }
-  };
+      const commonProps = {
+        label: section.label,
+        options: section.options ?? [],
+        selectedValues: selectedValues[section.code] || [],
+        onFilterChange: (value: string | string[]) =>
+          handleFilterChange(section.code, value),
+      };
+
+      switch (section.type) {
+        case "swatch_visual":
+          return (
+            <SwatchFilterSection
+              key={`${section.label}-swatch-visual`}
+              {...commonProps}
+              ImageComponent={Image}
+              type="visual"
+            />
+          );
+        case "text_swatch":
+          return (
+            <SwatchFilterSection
+              key={`${section.label}-text-swatch`}
+              {...commonProps}
+              ImageComponent={Image}
+              type="text"
+            />
+          );
+        case "select":
+        case "boolean":
+        case "multiselect":
+          return (
+            <CheckboxFilterSection
+              key={`${section.label}-checkbox`}
+              {...commonProps}
+            />
+          );
+        case "range-slider":
+          return renderRangeSlider(section);
+        default:
+          return null;
+      }
+    },
+    [selectedValues, handleFilterChange]
+  );
 
   return (
     <div
@@ -180,15 +188,7 @@ const ProductListFilterPanel = ({
             onRemove={handleRemoveFilter}
             clearAllLabel={localization.general.clearAll}
             removeLabel={localization.general.remove}
-            onClearAll={() => {
-              setSelectedValues({});
-              ProductListService.updateUrlParams(
-                parsedSearchParams,
-                {},
-                isSearchPage,
-                router
-              );
-            }}
+            onClearAll={handleClearAll}
           />
         </div>
       )}
@@ -205,7 +205,9 @@ const ProductListFilterPanel = ({
               handleFilterChange("category_id", String(categoryId))
             }
             selectedCategories={
-              filters.category_id ? filters.category_id.map(Number) : []
+              parsedSearchParams.filters?.category_id
+                ? parsedSearchParams.filters.category_id.map(Number)
+                : []
             }
           />
         </div>
@@ -237,4 +239,4 @@ const ProductListFilterPanel = ({
   );
 };
 
-export default ProductListFilterPanel;
+export default memo(ProductListFilterPanel);
