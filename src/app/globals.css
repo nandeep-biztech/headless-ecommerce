@@ -175,9 +175,14 @@ a {
 .swiper-pagination-bullet-active {
   @apply w-4 bg-slate-900 border-transparent;
 }
-header:has(.swiper) ~ .banner-slider {
-  .swiper-pagination-bullets {
-    @apply bottom-11;
+.banner-slider {
+  .banner-content {
+    height: calc(100dvh - 158px);
+  }
+}
+header:has(.swiper .swiper-slide) ~ .banner-slider {
+  .banner-content {
+    height: calc(100dvh - 194px);
   }
 }
 /* Mega menu Block section options */
