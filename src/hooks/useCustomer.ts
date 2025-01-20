@@ -1,19 +1,10 @@
 import { getAccountInfo } from "@/actions/customer";
+import { AccountAPI } from "headless-api-wrapper-types";
 import { useEffect, useState } from "react";
 
-export interface CustomerInfoResponse {
-  id: number;
-  firstname: string;
-  lastname: string;
-  companyName?: string;
-  email: string;
-  phoneNumber: number;
-}
-
 export const useCustomer = () => {
-  const [customerInfo, setCustomerInfo] = useState<CustomerInfoResponse | null>(
-    null
-  );
+  const [customerInfo, setCustomerInfo] =
+    useState<AccountAPI.CustomerInfoResult | null>(null);
   const isLoggedIn = !!customerInfo;
 
   const fetchCustomerInfo = async () => {

@@ -1,8 +1,9 @@
-import { CustomerInfoResponse, useCustomer } from "@/hooks/useCustomer";
+import { useCustomer } from "@/hooks/useCustomer";
+import { AccountAPI } from "headless-api-wrapper-types";
 import React, { createContext, useContext } from "react";
 
 interface CustomerContext {
-  customerInfo: CustomerInfoResponse | null;
+  customerInfo: AccountAPI.CustomerInfoResult | null;
   isLoggedIn: boolean;
 }
 
