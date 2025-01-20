@@ -185,9 +185,9 @@ const ProductListLayout = ({
     }
   }, [categoryDetail?.id, parsedSearchParams, filterCriteria]);
 
-  console.log(productState.products);
-
   useEffect(() => {
+    if (filterState.isLoading) return;
+
     const previousParams = previousSearchParamsRef.current;
     const currentParams = searchParams;
 
@@ -219,6 +219,7 @@ const ProductListLayout = ({
 
     fetchProductData();
   }, [
+    filterState.isLoading,
     categoryDetail?.id,
     isCategoryPage,
     isSearchPage,
