@@ -40,8 +40,8 @@ export const useCustomer = () => {
         "changeEmail",
       ]);
       const response = await updateAccountInformation(dataToSubmit);
-      await updateCustomerInfo?.();
       if (response?.status === "success") {
+        await updateCustomerInfo?.();
         showAlert(
           response.message || localization.messages.accountInformation.success,
           "success"

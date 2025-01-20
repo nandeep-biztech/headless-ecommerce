@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { setCookies } from "./utils/cookies";
+import { COOKIE_STORAGE_KEY } from "./constants/customer";
+import { AUTH_ROUTES, PROTECTED_ROUTES, ROUTES } from "./constants/route";
 
 type Store = {
   localeCode: string;
@@ -23,6 +25,7 @@ export function middleware(request: NextRequest) {
         return [];
     }
   })();
+  let currentStore = {} as Store;
   const store = storeDetails.filter((store: Store) => {
     return store.url === hostName
   });
@@ -31,6 +34,7 @@ export function middleware(request: NextRequest) {
     console.error("No store found for host:", hostName);
     return res; // Return early if no store is found
   }
+  currentStore = store[0];
   if (store.length === 1) {
     res = handleStoreRedirect(res, store[0], pathname, protocol, hostName, request, firstPathName);
   } else {
@@ -38,11 +42,14 @@ export function middleware(request: NextRequest) {
       return store.localeCode === firstPathName;
     });
     if (correctStore) {
+      currentStore = correctStore;
       res = handleStoreRedirect(res, correctStore, pathname, protocol, hostName, request, firstPathName);
     } else {
       res = handleStoreRedirect(res, store[0], pathname, protocol, hostName, request, firstPathName);
     }
   }
+
+  res = checkAuthentication(res, currentStore, pathname, protocol, hostName, request);
 
   return res;
 }
@@ -60,6 +67,43 @@ function handleStoreRedirect(res: NextResponse, currentStore: Store, pathname: s
       return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
     }
   }
+  return res;
+}
+
+function checkAuthentication(
+  res: NextResponse,
+  currentStore: Store,
+  pathname: string,
+  protocol: string,
+  hostName: string,
+  request: NextRequest
+) {
+  const baseUrl = `${protocol}//${hostName}`;
+  const path = currentStore.withCode ? `/${currentStore.localeCode}` : "/";
+  const currentStoreURL = baseUrl + path;
+
+  const isLoggedIn = !!request.cookies.get(COOKIE_STORAGE_KEY.AUTH_TOKEN);
+
+  // Check if the current route is in the PROTECTED_ROUTES
+  const isProtectedRoute = Object.values(PROTECTED_ROUTES).some((route) =>
+    pathname.includes(route)
+  );
+
+  // Check if the current route is in the AUTH_ROUTES
+  const isAuthRoute = Object.values(AUTH_ROUTES).some((route) =>
+    pathname.includes(route)
+  );
+
+  // Redirect logged-in users to the home page if they try to access auth routes
+  if (isLoggedIn && isAuthRoute) {
+    res = NextResponse.redirect(currentStoreURL + ROUTES.HOME); // Redirect to home page
+  }
+
+  // Redirect users who are not logged in to the login page if they try to access protected pages
+  if (!isLoggedIn && isProtectedRoute) {
+    res = NextResponse.redirect(currentStoreURL + ROUTES.LOGIN); // Redirect to login page
+  }
+
   return res;
 }
 

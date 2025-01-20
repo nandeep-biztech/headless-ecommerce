@@ -6,6 +6,7 @@ import { ROUTES } from "@/constants/route";
 import { usePathname } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { Breadcrumb } from "headless-ui-components";
+import { useAuthenticate } from "@/hooks/useAuthenticate";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -14,11 +15,11 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const [selectedTab, setSelectedTab] = useState("");
+  const { handleLogout } = useAuthenticate();
   const commonTabClassName =
     "data-[state=active]:bg-primary/[.08] data-[state=active]:text-primary last:border-b-0";
 
   useEffect(() => {
-    // Match the tab value with the current route
     const tabValue = pathname.split("/").pop() || "dashboard";
     setSelectedTab(tabValue);
   }, [pathname]);
@@ -27,46 +28,50 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
     {
       value: "dashboard",
       href: ROUTES.MYACCOUNT_DASHBOARD,
-      label: "Dashboard",
+      label: localization.customer.account.dashboard,
       className: `${commonTabClassName} lg:rounded-t-lg`,
     },
     {
-      value: "edit",
-      href: ROUTES.MYACCOUNT_EDIT,
-      label: "Account Information",
+      value: "information",
+      href: ROUTES.MYACCOUNT_INFORMATION,
+      label: localization.customer.account.accountInformation,
       className: commonTabClassName,
     },
     {
       value: "address",
       href: ROUTES.MYACCOUNT_ADDRESS,
-      label: "Address Book",
+      label: localization.customer.account.address,
       className: commonTabClassName,
     },
     {
       value: "orders",
       href: ROUTES.MYACCOUNT_ORDERS,
-      label: "My Orders",
+      label: localization.customer.account.orders,
       className: commonTabClassName,
     },
     {
       value: "wishlist",
       href: ROUTES.MYACCOUNT_WISHLIST,
-      label: "My Wishlist",
+      label: localization.customer.account.wishlist,
       className: commonTabClassName,
     },
     {
       value: "reviews",
       href: ROUTES.MYACCOUNT_REVIEWS,
-      label: "Reviews",
+      label: localization.customer.account.reviews,
       className: commonTabClassName,
     },
     {
       value: "subscription",
       href: ROUTES.MYACCOUNT_SUBSCRIPTION,
-      label: "Subscription",
+      label: localization.customer.account.subscription,
       className: commonTabClassName,
     },
-    { value: "tab9", label: "Signout", className: commonTabClassName },
+    {
+      value: "signout",
+      label: localization.customer.account.signout,
+      className: commonTabClassName,
+    },
   ];
 
   const currentTab = tabList.find((tab) => tab.value === selectedTab);
@@ -86,7 +91,13 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
           <Tabs.Root
             className="w-full flex flex-wrap lg:items-start"
             value={selectedTab}
-            onValueChange={(value) => setSelectedTab(value)}
+            onValueChange={(value) => {
+              if (value === "signout") {
+                handleLogout();
+              } else {
+                setSelectedTab(value);
+              }
+            }}
             orientation="vertical"
           >
             <Tabs.List className="flex lg:flex-col overflow-x-auto w-full lg:w-80 bg-lightbg rounded-lg overflow-hidde *:border-b *:text-left *:text-nowrap *:xl:leading-8 *:p-3 lg:*:p-5 *:md:text-lg *:xl:text-xl *:font-medium *:transition-all *:duration-300 *:ease-in *:bg-transparent">

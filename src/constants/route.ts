@@ -3,7 +3,7 @@ export const ROUTES = {
   REGISTER: "/customer/account/create",
   LOGIN: "/customer/account/login",
   MYACCOUNT_DASHBOARD: "/customer/account/dashboard",
-  MYACCOUNT_EDIT: "/customer/account/edit",
+  MYACCOUNT_INFORMATION: "/customer/account/information",
   MYACCOUNT_ADDRESS: "/customer/account/address",
   MYACCOUNT_ORDERS: "/customer/account/orders",
   MYACCOUNT_WISHLIST: "/customer/account/wishlist",
@@ -14,3 +14,20 @@ export const ROUTES = {
   GOOGLE_AUTH_REDIRECT: "/api/callback/google",
   FACEBOOK_AUTH_REDIRECT: "/api/callback/facebook",
 };
+
+export const PROTECTED_ROUTES = {
+  DASHBOARD: ROUTES.MYACCOUNT_DASHBOARD,
+  INFORMATION: ROUTES.MYACCOUNT_INFORMATION,
+  ADDRESS: ROUTES.MYACCOUNT_ADDRESS,
+  ORDERS: ROUTES.MYACCOUNT_ORDERS,
+  WISHLIST: ROUTES.MYACCOUNT_WISHLIST,
+  REVIEWS: ROUTES.MYACCOUNT_REVIEWS,
+  SUBSCRIPTION: ROUTES.MYACCOUNT_SUBSCRIPTION,
+}
+
+export const AUTH_ROUTES = {
+  LOGIN: ROUTES.LOGIN,
+  REGISTER: ROUTES.REGISTER,
+  FORGOT_PASSWORD: ROUTES.FORGOT_PASSWORD,
+  RESET_PASSWORD: ROUTES.RESET_PASSWORD,
+}

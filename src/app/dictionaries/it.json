@@ -17,7 +17,8 @@
         "backToHome": "Torna alla Home",
         "clearAll": "Tout effacer",
         "remove": "Rimuovi",
-        "salva": "Salva"
+        "salva": "Salva",
+        "greetingMsg": "Ciao"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -72,11 +73,23 @@
             "resetMyPassword": "Reimposta la mia password",
             "setANewPassword": "Imposta una nuova password",
             "currentPassword": "Password attuale",
-            "accountInformation": "Informazioni account",
             "changeEmail": "Cambia Email",
             "changePassword": "Cambia Password",
             "phoneNumber": "Telefono",
             "companyName": "Azienda"
+        },
+        "account": {
+            "myAccount": "Il Mio Account",
+            "dashboard": "Cruscotto",
+            "accountInformation": "Informazioni Account",
+            "address": "Rubrica",
+            "orders": "I Miei Ordini",
+            "wishlist": "La Mia Lista dei Desideri",
+            "reviews": "Recensioni",
+            "subscription": "Abbonamento",
+            "signout": "Disconnettiti",
+            "login": "Accedi",
+            "signup": "Iscrivi"
         }
     },
     "errors": {
