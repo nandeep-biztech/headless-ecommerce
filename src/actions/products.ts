@@ -92,6 +92,17 @@ export const searchProducts = async (
   }
 };
 
+interface FetchCategoryProductsParams {
+  categoryId?: number;
+  pageNumber?: number;
+  searchText?: string;
+  sortableAttribute?: string;
+  sortOrder?: string;
+  customerToken?: string;
+  filterCriteria?: Record<string, unknown>;
+  minData?: boolean;
+}
+
 export const fetchCategoryProducts = async ({
   categoryId,
   pageNumber = 1,
@@ -100,11 +111,10 @@ export const fetchCategoryProducts = async ({
   sortOrder,
   customerToken,
   filterCriteria,
-}: Partial<
-  Omit<ProductAPI.ProductListBody, "storeId">
-> = {}): Promise<ProductAPI.ProductListResponse> => {
+  minData = false,
+}: FetchCategoryProductsParams): Promise<ProductAPI.ProductListResponse> => {
   try {
-    const payload: Omit<ProductAPI.ProductListBody, "storeId"> = {
+    const payload: FetchCategoryProductsParams = {
       ...(categoryId && { categoryId }),
       pageNumber,
       ...(searchText && { searchText }),
@@ -113,6 +123,7 @@ export const fetchCategoryProducts = async ({
       ...(customerToken && { customerToken }),
       ...(filterCriteria &&
         Object.keys(filterCriteria).length > 0 && { filterCriteria }),
+      ...(minData && { minData }),
     };
 
     const response = await (await client())

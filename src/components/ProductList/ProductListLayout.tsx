@@ -89,8 +89,11 @@ const ProductListLayout = ({
           if (values.length > 0) acc[key] = values;
           return acc;
         }, {} as Filters),
-        category_id: searchParams.getAll("filters[category_id]"),
+        ...(searchParams.getAll("filters[category_id]").length > 0 && {
+          category_id: searchParams.getAll("filters[category_id]"),
+        }),
       },
+      minData: Boolean(searchParams.get("minData")),
     }),
     [searchParams, filterState.keys]
   );
@@ -101,12 +104,13 @@ const ProductListLayout = ({
       ...ProductListService.generateFilterCriteria(
         parsedSearchParams.filters ?? {}
       ),
-      ...(categoryDetail?.id && {
-        category_id: [
-          ...(parsedSearchParams.filters?.category_id ?? []),
-          categoryDetail.id.toString(),
-        ].join(","),
-      }),
+      ...(categoryDetail?.id &&
+        parsedSearchParams.filters?.category_id && {
+          category_id: [
+            ...(parsedSearchParams.filters?.category_id ?? []),
+            categoryDetail.id.toString(),
+          ].join(","),
+        }),
     }),
     [parsedSearchParams.filters, categoryDetail?.id]
   );
@@ -166,6 +170,7 @@ const ProductListLayout = ({
         sortableAttribute: parsedSearchParams.sortableAttribute,
         sortOrder: parsedSearchParams.sortOrder,
         filterCriteria,
+        minData: parsedSearchParams.minData,
       });
 
       setProductState({
@@ -179,6 +184,8 @@ const ProductListLayout = ({
       setProductState((prev) => ({ ...prev, isLoading: false }));
     }
   }, [categoryDetail?.id, parsedSearchParams, filterCriteria]);
+
+  console.log(productState.products);
 
   useEffect(() => {
     const previousParams = previousSearchParamsRef.current;
