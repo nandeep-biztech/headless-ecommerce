@@ -1,4 +1,5 @@
 import { getBlogs } from "@/actions/widget";
+import { formatDate } from "@/utils/helpers";
 import Image from "next/image";
 import Link from "next/link";
 
@@ -41,8 +42,10 @@ const Blog = async ({ localization, containerClass }: Props) => {
                   </div>
                   <p className="text-lightgray text-sm leading-6">
                     {localization.categories}:{" "}
-                    {blog.categories.map((cat) => cat.name).join(", ")} /{" "}
-                    {blog.date || "N/A"}
+                    {blog.categories.length > 0
+                      ? blog.categories[0].name
+                      : "N/A"}{" "}
+                    / {formatDate(blog.date)}
                   </p>
                   <p
                     title={blog.name}

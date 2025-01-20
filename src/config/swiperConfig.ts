@@ -28,6 +28,7 @@ const swiperConfig: SwiperOptions = {
       slidesPerView: 6,
     },
   },
+  loop: true,
 };
 
 const brandedProductSwiperConfig: SwiperOptions = {
