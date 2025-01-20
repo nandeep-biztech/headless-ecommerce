@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 import omit from "lodash/omit";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { trimSpaces } from "@/utils/trimSpaces";
 
 export const useCustomer = () => {
   const [customerInfo, setCustomerInfo] =
@@ -33,12 +34,14 @@ export const useCustomer = () => {
   const handleCustomerInfoUpdate = async (data: AccountInformationFormData) => {
     clearAlert();
     try {
-      const dataToSubmit = omit(data, [
-        "confirmPassword",
-        "showPassword",
-        "changePassword",
-        "changeEmail",
-      ]);
+      const dataToSubmit = trimSpaces(
+        omit(data, [
+          "confirmPassword",
+          "showPassword",
+          "changePassword",
+          "changeEmail",
+        ])
+      );
       const response = await updateAccountInformation(dataToSubmit);
       if (response?.status === "success") {
         await updateCustomerInfo?.();
