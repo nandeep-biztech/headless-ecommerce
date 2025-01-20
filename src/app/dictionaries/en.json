@@ -16,7 +16,9 @@
         "pageNotFoundDescription": "Sorry, the page you are looking for does not exist or has been moved.",
         "backToHome": "Go to Home",
         "clearAll": "Clear All",
-        "remove": "Remove"
+        "remove": "Remove",
+        "save": "Save",
+        "greetingMsg": "Hi"
     },
     "products": {
         "cart": "Add to Cart",
@@ -64,7 +66,25 @@
             "createAccount": "Create An Account",
             "signIn": "Sign In",
             "resetMyPassword": "Reset My Password",
-            "setANewPassword": "Set a New Password"
+            "setANewPassword": "Set a New Password",
+            "currentPassword": "Current Password",
+            "changeEmail": "Change Email",
+            "changePassword": "Change Password",
+            "phoneNumber": "Phone",
+            "companyName": "Company"
+        },
+        "account": {
+            "myAccount": "My Account",
+            "dashboard": "Dashboard",
+            "accountInformation": "Account Information",
+            "address": "Address Book",
+            "orders": "My Orders",
+            "wishlist": "My Wishlist",
+            "reviews": "Reviews",
+            "subscription": "Subscription",
+            "signout": "Signout",
+            "login": "Login",
+            "signup": "Signup"
         }
     },
     "placeholders": {
@@ -88,6 +108,9 @@
         },
         "lastName": {
             "required": "Last name is required."
+        },
+        "phoneNumber": {
+            "invalid": "Invalid phone number."
         }
     },
     "messages": {
@@ -111,6 +134,9 @@
         },
         "resetPassword": {
             "success": "Password reset successful!"
+        },
+        "accountInformation": {
+            "success": "Account information updated successfully!"
         }
     },
     "pagination": {

@@ -7,7 +7,7 @@ import {
   registerUser,
   resetPasswordUser,
   socialLoginUser,
-} from "@/actions/customer";
+} from "@/actions/auth";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { AuthAPI } from "headless-api-wrapper-types";
@@ -19,7 +19,7 @@ import {
   ResetPasswordFormData,
   useAlert,
 } from "headless-ui-components";
-import { omit } from "lodash";
+import omit from "lodash/omit";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 

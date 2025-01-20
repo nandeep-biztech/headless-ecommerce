@@ -10,7 +10,7 @@ import {
 } from "headless-ui-components";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import NotFoundPage from "../../../not-found";
+import NotFoundPage from "../../../../not-found";
 
 const ResetPasswordView = ({
   config,
