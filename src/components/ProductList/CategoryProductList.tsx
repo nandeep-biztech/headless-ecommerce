@@ -3,10 +3,20 @@
 import { fetchCategoryDetails } from "@/actions/categories";
 import { Dictionary } from "@/app/dictionaries/types";
 import { CategoryAPI } from "headless-api-wrapper-types";
-import { useState, useEffect, useContext } from "react";
+import { useState, useEffect, useContext, Suspense } from "react";
 import ProductListLayout from "@/components/ProductList/ProductListLayout";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { BreadcrumbItem } from "@/types/productList.types";
+import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
+import dynamic from "next/dynamic";
+
+const CategoryFAQ = dynamic(
+  () => import("@/components/ProductList/CategoryFAQ"),
+  {
+    ssr: false,
+    loading: () => <FrequentlyAskedQuestionsSkeleton />,
+  }
+);
 
 const CategoryProductList = ({
   urlKey,
@@ -16,20 +26,21 @@ const CategoryProductList = ({
   localization: Dictionary;
 }) => {
   const { storeURL } = useContext(LocalizationContext);
-  const [categoryDetail, setCategoryDetail] = useState<
-    CategoryAPI.CategoryDetail | undefined
-  >(undefined);
-  const [breadcrumbs, setBreadcrumbs] = useState<
-    CategoryAPI.Breadcrumb[] | null
-  >(null);
+  const [categoryDetail, setCategoryDetail] =
+    useState<CategoryAPI.CategoryDetail>({} as CategoryAPI.CategoryDetail);
+  const [breadcrumbs, setBreadcrumbs] = useState<CategoryAPI.Breadcrumb[]>(
+    [] as CategoryAPI.Breadcrumb[]
+  );
   const [isCategoryDetailLoading, setIsCategoryDetailLoading] = useState(true);
 
   useEffect(() => {
     const fetchCategoryData = async () => {
       try {
         const response = await fetchCategoryDetails({ categoryUrl: urlKey });
-        setCategoryDetail(response?.data?.categoryDetail ?? undefined);
-        setBreadcrumbs(response?.data?.breadcrumbs ?? null);
+        setCategoryDetail(
+          response?.data?.categoryDetail ?? ({} as CategoryAPI.CategoryDetail)
+        );
+        setBreadcrumbs(response?.data?.breadcrumbs ?? []);
       } catch (error) {
         console.error("Error fetching category details:", error);
       } finally {
@@ -48,7 +59,7 @@ const CategoryProductList = ({
         label: name,
         href: `${storeURL}/${urlKey}`,
       }));
-    } else if (categoryDetail?.name) {
+    } else if (categoryDetail.name) {
       categoryItems = [
         {
           label: categoryDetail.name,
@@ -64,13 +75,21 @@ const CategoryProductList = ({
   };
 
   return (
-    <ProductListLayout
-      breadcrumbItems={getBreadcrumbItems(breadcrumbs ?? [])}
-      categoryDetail={categoryDetail}
-      localization={localization}
-      isCategoryPage={true}
-      isCategoryDetailLoading={isCategoryDetailLoading}
-    />
+    <>
+      <ProductListLayout
+        breadcrumbItems={getBreadcrumbItems(breadcrumbs ?? [])}
+        categoryDetail={categoryDetail}
+        localization={localization}
+        isCategoryPage={true}
+        isCategoryDetailLoading={isCategoryDetailLoading}
+      />
+      <Suspense fallback={<FrequentlyAskedQuestionsSkeleton />}>
+        <CategoryFAQ
+          categoryId={categoryDetail.id}
+          localization={localization}
+        />
+      </Suspense>
+    </>
   );
 };
 

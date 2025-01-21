@@ -6,7 +6,6 @@ import { redirect } from "next/navigation";
 import { SearchParams } from "@/types/productList.types";
 import { getCurrentStoreURL } from "@/utils/helpers";
 import { Suspense } from "react";
-import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
 import BlogSkeleton from "@/components/BlogSkeleton";
 
 type SearchPageProps = {
@@ -28,12 +27,6 @@ export async function generateMetadata({
     keywords: title,
   };
 }
-
-// Lazy load components
-const FrequentlyAskedQuestions = dynamic(
-  () => import("@/components/FrequentlyAskedQuestions"),
-  { ssr: false, loading: () => <FrequentlyAskedQuestionsSkeleton /> }
-);
 
 const Blog = dynamic(() => import("@/components/Blog"), {
   ssr: false,
@@ -62,9 +55,6 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
         localization={lDic}
         isSearchPage={true}
       />
-      <Suspense fallback={<FrequentlyAskedQuestionsSkeleton />}>
-        <FrequentlyAskedQuestions />
-      </Suspense>
       <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
         <Blog
           localization={{

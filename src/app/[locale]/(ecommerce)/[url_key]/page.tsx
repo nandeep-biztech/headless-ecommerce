@@ -4,17 +4,7 @@ import { Metadata } from "next";
 import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import CategoryProductList from "@/components/ProductList/CategoryProductList";
-import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
 import BlogSkeleton from "@/components/BlogSkeleton";
-
-// Dynamic imports with more specific loading states
-const FrequentlyAskedQuestions = dynamic(
-  () => import("@/components/FrequentlyAskedQuestions"),
-  {
-    ssr: false, // Disable SSR for this component
-    loading: () => <FrequentlyAskedQuestionsSkeleton />,
-  }
-);
 
 const Blog = dynamic(() => import("@/components/Blog"), {
   ssr: false, // Disable SSR for this component
@@ -50,9 +40,6 @@ const ProductListPage = async ({ params }: { params: { url_key: string } }) => {
   return (
     <>
       <CategoryProductList urlKey={params.url_key} localization={lDic} />
-      <Suspense fallback={<FrequentlyAskedQuestionsSkeleton />}>
-        <FrequentlyAskedQuestions />
-      </Suspense>
       <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
         <Blog
           localization={{

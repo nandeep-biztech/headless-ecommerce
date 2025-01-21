@@ -18,7 +18,8 @@
         "clearAll": "Clear All",
         "remove": "Remove",
         "save": "Save",
-        "greetingMsg": "Hi"
+        "greetingMsg": "Hi",
+        "frequentlyAskedQuestions": "Frequently Asked Questions"
     },
     "products": {
         "cart": "Add to Cart",
