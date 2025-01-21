@@ -1,4 +1,3 @@
-import { Dictionary } from "@/app/dictionaries/types";
 import { PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN } from "@/constants";
 import {
   AppliedFilterSection,
@@ -10,7 +9,7 @@ import {
 } from "headless-ui-components";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
-import { useState, useMemo, useCallback, memo } from "react";
+import { useState, useMemo, useCallback, memo, useContext } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import {
   AppliedFilterItem,
@@ -18,20 +17,20 @@ import {
   SearchParams,
 } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 
 const ProductListFilterPanel = ({
   filterPanel,
   isFilterSidebarOpen,
-  localization,
   setIsFilterSidebarOpen,
   parsedSearchParams,
 }: {
   filterPanel: CategoryAPI.ListingFilterSectionResponse;
   isFilterSidebarOpen: boolean;
-  localization: Dictionary;
   setIsFilterSidebarOpen: (isFilterSidebarOpen: boolean) => void;
   parsedSearchParams: SearchParams;
 }) => {
+  const { localization } = useContext(LocalizationContext);
   const router = useRouter();
   const pathname = usePathname();
   const isSearchPage = pathname.includes("search");

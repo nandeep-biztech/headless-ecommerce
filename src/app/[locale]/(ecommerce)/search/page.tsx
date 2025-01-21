@@ -52,7 +52,6 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
           { label: lDic.general.home, href: `${storeURL}` },
           { label: title, href: "" },
         ]}
-        localization={lDic}
         isSearchPage={true}
       />
       <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>

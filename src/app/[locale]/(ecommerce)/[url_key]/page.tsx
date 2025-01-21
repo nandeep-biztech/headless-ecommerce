@@ -39,7 +39,7 @@ const ProductListPage = async ({ params }: { params: { url_key: string } }) => {
 
   return (
     <>
-      <CategoryProductList urlKey={params.url_key} localization={lDic} />
+      <CategoryProductList urlKey={params.url_key} />
       <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
         <Blog
           localization={{

@@ -1,17 +1,12 @@
 import { fetchCategoryFaqs } from "@/actions/categories";
 import { FaqAPI } from "headless-api-wrapper-types";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import FrequentlyAskedQuestionsSkeleton from "../FrequentlyAskedQuestionsSkeleton";
 import { FrequentlyAskedQuestions } from "headless-ui-components";
-import { Dictionary } from "@/app/dictionaries/types";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 
-const CategoryFAQ = ({
-  categoryId,
-  localization,
-}: {
-  categoryId: number;
-  localization: Dictionary;
-}) => {
+const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
+  const { localization } = useContext(LocalizationContext);
   const [{ faqs, isLoading }, setState] = useState<{
     faqs: FaqAPI.FaqItem[];
     isLoading: boolean;

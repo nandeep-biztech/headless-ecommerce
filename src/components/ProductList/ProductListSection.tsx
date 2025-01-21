@@ -1,4 +1,3 @@
-import { Dictionary } from "@/app/dictionaries/types";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
@@ -10,21 +9,22 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo } from "react";
+import { useCallback, useContext, useMemo } from "react";
 import { usePagination } from "../../hooks/usePagination";
 import ProductListService from "@/services/ProductListService";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 
 const ProductListSection = ({
   products,
-  localization,
   pagination,
   sortingMethods,
 }: {
   products: ProductAPI.Product[];
-  localization: Dictionary;
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
 }) => {
+  const { localization } = useContext(LocalizationContext);
+
   const router = useRouter();
   const searchParams = useSearchParams();
 

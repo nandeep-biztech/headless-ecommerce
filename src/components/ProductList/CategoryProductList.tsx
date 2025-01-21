@@ -1,7 +1,6 @@
 "use client";
 
 import { fetchCategoryDetails } from "@/actions/categories";
-import { Dictionary } from "@/app/dictionaries/types";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import { useState, useEffect, useContext, Suspense } from "react";
 import ProductListLayout from "@/components/ProductList/ProductListLayout";
@@ -18,14 +17,8 @@ const CategoryFAQ = dynamic(
   }
 );
 
-const CategoryProductList = ({
-  urlKey,
-  localization,
-}: {
-  urlKey: string;
-  localization: Dictionary;
-}) => {
-  const { storeURL } = useContext(LocalizationContext);
+const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
+  const { storeURL, localization } = useContext(LocalizationContext);
   const [categoryDetail, setCategoryDetail] =
     useState<CategoryAPI.CategoryDetail>({} as CategoryAPI.CategoryDetail);
   const [breadcrumbs, setBreadcrumbs] = useState<CategoryAPI.Breadcrumb[]>(
@@ -79,15 +72,11 @@ const CategoryProductList = ({
       <ProductListLayout
         breadcrumbItems={getBreadcrumbItems(breadcrumbs ?? [])}
         categoryDetail={categoryDetail}
-        localization={localization}
         isCategoryPage={true}
         isCategoryDetailLoading={isCategoryDetailLoading}
       />
       <Suspense fallback={<FrequentlyAskedQuestionsSkeleton />}>
-        <CategoryFAQ
-          categoryId={categoryDetail.id}
-          localization={localization}
-        />
+        <CategoryFAQ categoryId={categoryDetail.id} />
       </Suspense>
     </>
   );
