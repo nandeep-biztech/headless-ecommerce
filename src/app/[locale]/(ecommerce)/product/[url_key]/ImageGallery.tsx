@@ -1,0 +1,107 @@
+"use client";
+import React, { useState, useMemo } from "react";
+import Image from "next/image";
+import { Gallery, SwiperContentSlider } from "headless-ui-components";
+import {
+	productDetailThumbnailConfig,
+	productDetailMainGalleryConfig,
+} from "@/config/swiperConfig";
+import { Swiper as SwiperType } from "swiper/types";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { ProductAPI } from "headless-api-wrapper-types";
+
+type ImageConfig = {
+	src: string;
+	alt: string;
+	title: string;
+	imageClass: string;
+	width: string;
+	height: string;
+};
+
+const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGalleryEntry[] }) => {
+	const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
+	const mainGallerySlides = useMemo(
+		() =>
+			productImages.map((image, index) => ({
+				id: index,
+				Component: Gallery,
+				props: {
+					configuration: {
+						divClass:
+							"cursor-pointer p-2 rounded-lg bg-graybg h-96 md:h-[650px]",
+						imageConfig: {
+							src: image.url,
+							alt: `Product Image ${productImages.indexOf(image) + 1}`,
+							title: `Product Image ${productImages.indexOf(image) + 1}`,
+							imageClass: "object-contain w-full h-full",
+							width: "540",
+							height: "540",
+						} as ImageConfig,
+					},
+					ImageComponent: Image,
+				},
+			})),
+		[productImages]
+	);
+	const thumbnailSlides = useMemo(
+		() =>
+			productImages.map((image, index) => ({
+				id: index,
+				Component: Gallery,
+				props: {
+					configuration: {
+						divClass:
+							"cursor-pointer p-2 rounded-lg bg-graybg h-[100px] mt-4 md:mt-0",
+						imageConfig: {
+							src: image.url,
+							alt: `Thumbnail Image ${productImages.indexOf(image) + 1}`,
+							title: `Thumbnail Image ${productImages.indexOf(image) + 1}`,
+							imageClass: "w-full h-full object-contain",
+							width: "88",
+							height: "88",
+						} as ImageConfig,
+					},
+					ImageComponent: Image,
+				},
+			})),
+		[productImages]
+	);
+	if (productImages.length === 0) {
+		return (
+			<div>
+				<Image
+					src={DEFAULT_IMAGE_PATH}
+					alt="No image available"
+					width={540}
+					height={540}
+				/>
+			</div>
+		); // Fallback for no images
+	}
+	return (
+		<div className="product-detail-slider flex flex-col-reverse md:flex-row w-full">
+			{/* Main Gallery */}
+			<SwiperContentSlider
+				slides={mainGallerySlides}
+				config={{
+					thumbs: { swiper: thumbsSwiper! },
+					...productDetailMainGalleryConfig,
+				}}
+				className="mySwiper2 w-full md:w-[calc(100%-100px)] h-full md:h-[650px] md:ms-3"
+			/>
+
+			{/* Thumbnail Navigation */}
+			<SwiperContentSlider
+				slides={thumbnailSlides}
+				swiperProps={{
+					onSwiper: (swiper) => setThumbsSwiper(swiper),
+				}}
+				config={productDetailThumbnailConfig}
+				className="mySwiper w-full md:w-[100px] md:h-[650px] -order-1"
+			/>
+		</div>
+	);
+};
+
+export default ImageGallery;

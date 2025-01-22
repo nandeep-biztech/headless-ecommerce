@@ -29,65 +29,65 @@ const SearchBar = () => {
   const [mounted, setMounted] = useState(false);
   const { localization, storeURL } = useLocalization();
 
-  const handleScroll = () => {
-    if (window.innerWidth > 1280) {
-      setScrolled(window.scrollY > 180);
-    } else {
-      setScrolled(window.scrollY > 100);
-    }
-  };
+	const handleScroll = () => {
+		if (window.innerWidth > 1280) {
+			setScrolled(window.scrollY > 180);
+		} else {
+			setScrolled(window.scrollY > 100);
+		}
+	};
 
-  const fetchSuggestions = async (query: string) => {
-    if (query.length < 2) {
-      setSuggestions(null);
-      return;
-    }
+	const fetchSuggestions = async (query: string) => {
+		if (query.length < 2) {
+			setSuggestions(null);
+			return;
+		}
 
-    setLoading(true);
-    try {
-      const products = await searchProducts({
-        searchText: query,
-        pageNumber: 1,
-      });
-      setSuggestions(products);
-    } catch (error) {
-      console.error("Error fetching suggestions:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
+		setLoading(true);
+		try {
+			const products = await searchProducts({
+				searchText: query,
+				pageNumber: 1,
+			});
+			setSuggestions(products);
+		} catch (error) {
+			console.error("Error fetching suggestions:", error);
+		} finally {
+			setLoading(false);
+		}
+	};
 
-  const debouncedFetchSuggestions = useCallback(
-    debounce((query: string) => {
-      fetchSuggestions(query);
-    }, 400),
-    []
-  );
+	const debouncedFetchSuggestions = useCallback(
+		debounce((query: string) => {
+			fetchSuggestions(query);
+		}, 400),
+		[]
+	);
 
-  const handleInputChange = (value: string) => {
-    setQuery(value);
-    debouncedFetchSuggestions(value);
-  };
+	const handleInputChange = (value: string) => {
+		setQuery(value);
+		debouncedFetchSuggestions(value);
+	};
 
-  const handleClickOutside = (event: MouseEvent) => {
-    if (
-      searchBarRef.current &&
-      !searchBarRef.current.contains(event.target as Node)
-    ) {
-      setSuggestions(null);
-    }
-  };
+	const handleClickOutside = (event: MouseEvent) => {
+		if (
+			searchBarRef.current &&
+			!searchBarRef.current.contains(event.target as Node)
+		) {
+			setSuggestions(null);
+		}
+	};
 
-  useEffect(() => {
-    window.addEventListener("scroll", handleScroll);
-    document.addEventListener("mousedown", handleClickOutside);
+	useEffect(() => {
+		window.addEventListener("scroll", handleScroll);
+		document.addEventListener("mousedown", handleClickOutside);
 
-    return () => {
-      window.removeEventListener("scroll", handleScroll);
-      document.removeEventListener("mousedown", handleClickOutside);
-      debouncedFetchSuggestions.cancel();
-    };
-  }, [debouncedFetchSuggestions]);
+		return () => {
+			window.removeEventListener("scroll", handleScroll);
+			document.removeEventListener("mousedown", handleClickOutside);
+			debouncedFetchSuggestions.cancel();
+		};
+	}, [debouncedFetchSuggestions]);
 
   useEffect(() => {
     setMounted(true);
