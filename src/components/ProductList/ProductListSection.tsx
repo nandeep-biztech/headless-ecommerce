@@ -23,7 +23,7 @@ const ProductListSection = ({
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
 }) => {
-  const { localization } = useContext(LocalizationContext);
+  const { localization, storeURL } = useContext(LocalizationContext);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -131,6 +131,7 @@ const ProductListSection = ({
           fractions: 0.1,
           readonly: true,
         }}
+        productDetailURL={`${storeURL}/product-detail/`}
       />
       {totalPages > 1 && (
         <Pagination

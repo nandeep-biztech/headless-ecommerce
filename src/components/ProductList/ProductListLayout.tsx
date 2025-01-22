@@ -243,8 +243,8 @@ const ProductListLayout = ({
       !isCategoryDetailLoading &&
       Object.keys(categoryDetail ?? {}).length === 0) ||
     (isSearchPage &&
-      !productState.isLoading &&
-      productState.products.length === 0)
+      !filterState.isLoading &&
+      filterState.response.data?.filterSection.length === 0)
   ) {
     return (
       <>
