@@ -284,3 +284,8 @@ div:has(+ footer) {
 .skeleton {
   @apply bg-slate-950/[.12] overflow-hidden relative after:content-[''] after:absolute after:top-0 after:left-0 after:w-full after:h-full after:animate-[loading_1.5s_infinite] after:bg-[linear-gradient(90deg,_rgba(255,_255,_255,_0),_rgba(255,_255,_255,.3),_rgba(255,_255,_255,_0))] after:transform after:translate-x-[-100%] after:z-[1];
 }
+
+input::file-selector-button {
+  display: none;
+  z-index: 0;
+}
