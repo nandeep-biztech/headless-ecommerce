@@ -1,4 +1,4 @@
-import { Autoplay, EffectFade, Navigation, Pagination } from "swiper/modules";
+import { Autoplay, FreeMode, EffectFade, Navigation, Thumbs, Pagination } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
 
 export type BannerSwiperKeys = "banner" | "brandedBanner";
@@ -65,5 +65,25 @@ const bannerSwiperConfig: BannerSwiperConfig = {
   },
 };
 
-export { brandedProductSwiperConfig, bannerSwiperConfig };
+const productDetailMainGalleryConfig: SwiperOptions = {
+  modules: [FreeMode, Navigation, Thumbs, EffectFade],
+  effect: "fade",
+  fadeEffect: { crossFade: true },
+};
+
+const productDetailThumbnailConfig: SwiperOptions = {
+  spaceBetween: 10,
+  slidesPerView: 4,
+  freeMode: true,
+  watchSlidesProgress: true,
+  modules: [FreeMode, Navigation, Thumbs],
+  breakpoints: {
+    768: {
+      slidesPerView: 6,
+      direction: "vertical",
+    },
+  },
+};
+
+export { brandedProductSwiperConfig, bannerSwiperConfig, productDetailMainGalleryConfig, productDetailThumbnailConfig };
 export default swiperConfig;
