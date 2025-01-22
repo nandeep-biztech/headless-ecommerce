@@ -5,7 +5,7 @@ import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 
 export const fetchProductDetail = async (
   payload: Omit<ProductAPI.ProductDetailsBody, "storeId">
-): Promise<ProductAPI.Product | null> => {
+): Promise<ProductAPI.ProductDetailsResult | null> => {
   try {
     const response = await (await client())
       .request("getProductDetails")
