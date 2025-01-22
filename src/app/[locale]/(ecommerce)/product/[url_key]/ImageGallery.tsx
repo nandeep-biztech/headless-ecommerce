@@ -20,18 +20,6 @@ type ImageConfig = {
 };
 
 const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGalleryEntry[] }) => {
-	if (productImages.length === 0) {
-		return (
-			<div>
-				<Image
-					src={DEFAULT_IMAGE_PATH}
-					alt="No image available"
-					width={540}
-					height={540}
-				/>
-			</div>
-		); // Fallback for no images
-	}
 	const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
 	const mainGallerySlides = useMemo(
 		() =>
@@ -79,6 +67,18 @@ const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGaller
 			})),
 		[productImages]
 	);
+	if (productImages.length === 0) {
+		return (
+			<div>
+				<Image
+					src={DEFAULT_IMAGE_PATH}
+					alt="No image available"
+					width={540}
+					height={540}
+				/>
+			</div>
+		); // Fallback for no images
+	}
 	return (
 		<div className="product-detail-slider flex flex-col-reverse md:flex-row w-full">
 			{/* Main Gallery */}

@@ -10,7 +10,6 @@ const Detail = async ({params}: { params: { url_key: string }}) => {
 
 	return (
 		<ProductDetails
-			params={{sku: params.url_key}}
 			localization={{
 				inStock: lDic.products.inStock,
 				outOfStock: lDic.products.outOfStock,
