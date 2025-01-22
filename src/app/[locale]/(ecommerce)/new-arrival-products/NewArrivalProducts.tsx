@@ -1,7 +1,10 @@
+"use client";
 import ProductSlider from "@/components/ProductSlider";
-import { fetchNewArrivalProducts } from "@/actions/products";
+import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
+import { ProductType, useProductTypes } from "@/hooks/useProductTypes";
 
 interface Props {
+  productType: ProductType;
   localization: {
     newArrivalProducts: string;
     shopNow: string;
@@ -11,10 +14,12 @@ interface Props {
   };
 }
 
-const NewArrivalProducts = async ({ localization }: Props) => {
-  const newArrivalProductList = await fetchNewArrivalProducts();
+const NewArrivalProducts = ({ productType, localization }: Props) => {
+  const { products, loading } = useProductTypes(productType);
 
-  if (!newArrivalProductList.length) return null;
+  if (loading) return <ProductSliderSkeleton length={6} />;
+
+  if (!products?.length) return null;
 
   return (
     <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
@@ -23,10 +28,7 @@ const NewArrivalProducts = async ({ localization }: Props) => {
           {localization.newArrivalProducts}
         </h2>
         <div className="product-slider relative">
-          <ProductSlider
-            products={newArrivalProductList}
-            localization={localization}
-          />
+          <ProductSlider products={products} localization={localization} />
         </div>
       </div>
     </section>

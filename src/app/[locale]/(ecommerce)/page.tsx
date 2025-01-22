@@ -58,6 +58,7 @@ const HomePage = async () => {
       />
       <PromotionalBlock blockType="promotionalBlock" />
       <PopularProducts
+        productType="popular"
         localization={{
           popularProducts: lDic.products.popularProducts,
           shopNow: lDic.products.shopNow,
@@ -67,6 +68,7 @@ const HomePage = async () => {
         }}
       />
       <TrendingProducts
+        productType="trending"
         localization={{
           trendingProducts: lDic.products.trendingProducts,
           shopNow: lDic.products.shopNow,
@@ -81,6 +83,7 @@ const HomePage = async () => {
         }}
       />
       <NewArrivalProducts
+        productType="newArrivals"
         localization={{
           newArrivalProducts: lDic.products.newArrivalProducts,
           shopNow: lDic.products.shopNow,
@@ -89,6 +92,7 @@ const HomePage = async () => {
           isOnSale: lDic.products.isOnSale,
         }}
       />
+
       <PropositionBlock blockType="propositionBlock" />
       <Blog
         localization={{

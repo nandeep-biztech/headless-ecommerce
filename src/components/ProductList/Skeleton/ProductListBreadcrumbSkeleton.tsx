@@ -1,4 +1,7 @@
 const ProductListBreadcrumbsSkeleton = () => {
+  // Pre-define categories to avoid array creation on each render
+  const CATEGORIES = ["category1", "category2"] as const;
+
   return (
     <div className="border-t border-b bg-lightbg mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
       <div className="container">
@@ -10,10 +13,10 @@ const ProductListBreadcrumbsSkeleton = () => {
               <span className="mx-1.5 text-lightgray text-sm">/</span>
             </li>
             {/* Additional breadcrumb items */}
-            {["category1", "category2"].map((item) => (
+            {CATEGORIES.map((item, index) => (
               <li key={item} className="flex items-center">
                 <div className="h-4 w-24 bg-gray-200 rounded animate-pulse" />
-                {item === "category1" && (
+                {index === 0 && (
                   <span className="mx-1.5 text-lightgray text-sm">/</span>
                 )}
               </li>

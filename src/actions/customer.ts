@@ -1,112 +1,29 @@
 "use server";
-import { COOKIE_STORAGE_KEY } from "@/constants/customer";
-import client, { createCustomerClientInstance } from "@/lib/apiClient";
-
-import { AccountAPI, AuthAPI } from "headless-api-wrapper-types";
-import { cookies } from "next/headers";
-import { getTokenExpirySettings } from "./settings";
-
-export async function registerUser(
-  data: Omit<AuthAPI.CustomerRegistrationBody, "storeId">
-): Promise<AuthAPI.CustomerRegistrationResponse> {
-  try {
-    return await (await client())
-      .request("customerRegister")
-      .body(data)
-      .execute();
-  } catch (error) {
-    console.error("Failed to register User:", error);
-    throw error;
-  }
-}
-
-export async function loginUser(
-  data: Omit<AuthAPI.CustomerLoginBody, "storeId">
-): Promise<AuthAPI.CustomerLoginResponse> {
-  try {
-    const response = await (await client())
-      .request("customerLogin")
-      .body(data)
-      .execute();
-    if (response.status === "success" && response.data?.customerToken) {
-      const expiryReesponse = await getTokenExpirySettings();
-      const hours = expiryReesponse.customer;
-      const expiryDate = new Date();
-      expiryDate.setHours(expiryDate.getHours() + hours);
-      cookies().set({
-        name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
-        value: response.data.customerToken,
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production" ? false : true,
-        expires: expiryDate,
-      });
-    }
-
-    return response;
-  } catch (error) {
-    console.error("Failed to login User:", error);
-    throw error;
-  }
-}
-
-export async function socialLoginUser(
-  data: Omit<AuthAPI.SocialLoginBody, "storeId">
-): Promise<AuthAPI.SocialLoginResponse> {
-  try {
-    const response = await (await client())
-      .request("socialLogin")
-      .body(data)
-      .execute();
-
-    return response;
-  } catch (error) {
-    console.error("Failed to login User:", error);
-    throw error;
-  }
-}
-
-export async function forgotPasswordUser(
-  data: Omit<AuthAPI.ForgotPasswordBody, "storeId">
-): Promise<AuthAPI.ForgotPasswordResponse> {
-  try {
-    return await (await client())
-      .request("forgotPassword")
-      .body(data)
-      .execute();
-  } catch (error) {
-    console.error("Failed to send forgot password link:", error);
-    throw error;
-  }
-}
-
-export async function resetPasswordUser(
-  data: Omit<AuthAPI.ResetPasswordBody, "storeId">
-): Promise<AuthAPI.ResetPasswordResponse> {
-  try {
-    return await (await client()).request("resetPassword").body(data).execute();
-  } catch (error) {
-    console.error("Failed to reset password:", error);
-    throw error;
-  }
-}
-
-export async function logoutUser(): Promise<{ status: string }> {
-  try {
-    cookies().delete(COOKIE_STORAGE_KEY.AUTH_TOKEN);
-    return {
-      status: "success",
-    };
-  } catch (error) {
-    console.error("Failed to fetch account info:", error);
-    throw error;
-  }
-}
+import { createCustomerClientInstance } from "@/lib/apiClient";
+import { AccountAPI } from "headless-api-wrapper-types";
 
 export async function getAccountInfo(): Promise<AccountAPI.CustomerInfoResponse | null> {
   try {
     const client = await createCustomerClientInstance();
     if (client) {
       return await client.request("getCustomerInfo").execute();
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Failed to fetch account info:", error);
+    throw error;
+  }
+}
+
+export async function updateAccountInformation(
+  data: AccountAPI.CustomerInfoBody
+): Promise<AccountAPI.CustomerInfoUpdateResponse | null> {
+  try {
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response = await client.request("updateCustomerInfo").body(data).execute();
+      return response;
     }
 
     return null;

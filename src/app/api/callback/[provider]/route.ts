@@ -1,4 +1,4 @@
-import { socialLoginUser } from "@/actions/customer";
+import { socialLoginUser } from "@/actions/auth";
 import { getTokenExpirySettings } from "@/actions/settings";
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
@@ -73,7 +73,7 @@ export async function GET(
         name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
         value: response.data.customerToken,
         httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
+        secure: process.env.NODE_ENV == "production" ? true : false,
         path: "/",
         expires: expiryDate,
       });

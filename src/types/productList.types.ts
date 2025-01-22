@@ -11,6 +11,7 @@ export interface SearchParams {
   sortableAttribute?: string;
   sortOrder?: string;
   filters?: Filters;
+  minData?: boolean;
 }
 
 export type AppliedFilterItem = {
@@ -19,4 +20,9 @@ export type AppliedFilterItem = {
   id: string | number;
   key: string;
   type: string;
+};
+
+export type BreadcrumbItem = {
+  label: string;
+  href: string;
 };

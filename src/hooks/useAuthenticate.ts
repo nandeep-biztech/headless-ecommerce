@@ -7,9 +7,10 @@ import {
   registerUser,
   resetPasswordUser,
   socialLoginUser,
-} from "@/actions/customer";
+} from "@/actions/auth";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { trimSpaces } from "@/utils/trimSpaces";
 import { AuthAPI } from "headless-api-wrapper-types";
 import {
   AlertType,
@@ -19,7 +20,7 @@ import {
   ResetPasswordFormData,
   useAlert,
 } from "headless-ui-components";
-import { omit } from "lodash";
+import omit from "lodash/omit";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
 
@@ -48,7 +49,9 @@ export const useAuthenticate = () => {
   const handleRegister = async (data: RegisterFormData, reset: () => void) => {
     clearAlert();
     try {
-      const dataToSubmit = omit(data, ["confirmPassword", "showPassword"]);
+      const dataToSubmit = trimSpaces(
+        omit(data, ["confirmPassword", "showPassword"])
+      );
       const response = await registerUser(dataToSubmit);
       if (response.status === "success") {
         reset();
