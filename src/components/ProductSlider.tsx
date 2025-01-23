@@ -8,7 +8,7 @@ import Link from "next/link";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useContext } from "react";
-import { getProductDetailUrl } from "@/utils/categoryUtils";
+import { getProductDetailUrl } from "@/utils/category";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];

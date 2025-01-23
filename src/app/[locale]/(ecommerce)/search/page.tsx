@@ -4,9 +4,9 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SearchParams } from "@/types/productList.types";
-import { getCurrentStoreURL } from "@/utils/helpers";
 import { Suspense } from "react";
 import BlogSkeleton from "@/components/BlogSkeleton";
+import { getCurrentStoreURL } from "@/utils/store";
 
 type SearchPageProps = {
   searchParams: SearchParams;

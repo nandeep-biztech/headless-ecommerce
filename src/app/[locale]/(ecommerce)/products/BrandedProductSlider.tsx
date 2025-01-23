@@ -7,7 +7,7 @@ import Link from "next/link";
 import { Autoplay } from "swiper/modules";
 
 import { brandedProductSwiperConfig } from "@/config/swiperConfig";
-import { getProductDetailUrl } from "@/utils/categoryUtils";
+import { getProductDetailUrl } from "@/utils/category";
 import { useContext } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 

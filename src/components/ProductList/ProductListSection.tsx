@@ -12,7 +12,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useContext, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { getProductDetailUrl } from "@/utils/categoryUtils";
+import { getProductDetailUrl } from "@/utils/category";
 import { usePagination } from "@/hooks/usePagination";
 
 const ProductListSection = ({
