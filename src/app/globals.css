@@ -177,12 +177,12 @@ a {
 }
 .banner-slider {
   .banner-content {
-    height: calc(100dvh - 158px);
+    @apply h-[calc(100dvh-124px)] lg:h-[calc(100dvh-154px)];
   }
 }
 header:has(.swiper .swiper-slide) ~ .banner-slider {
   .banner-content {
-    height: calc(100dvh - 194px);
+    @apply h-[calc(100dvh-160px)] lg:h-[calc(100dvh-190px)];
   }
 }
 /* Mega menu Block section options */
@@ -243,6 +243,15 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
   @apply flex-row-reverse justify-end;
   .block-image {
     @apply me-2;
+  }
+}
+.block-right-megamenu,
+.block-left-megamenu{
+  .block-image{
+    @apply xl:w-[300px] 3xl:w-[350px] 4xl:w-[440px];
+    a {
+      @apply h-52;
+    }
   }
 }
 /* Radio Group */
