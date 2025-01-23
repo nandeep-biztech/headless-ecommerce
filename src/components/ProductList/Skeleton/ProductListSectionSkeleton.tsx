@@ -1,4 +1,5 @@
 import { View } from "@/types/productList.types";
+import { generateUUID } from "@/utils/helpers";
 import { memo } from "react";
 
 type ProductListSkeletonProps = {
@@ -41,7 +42,7 @@ GridItemSkeleton.displayName = "GridItemSkeleton";
 const PaginationSkeleton = memo(() => (
   <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
     <div className="flex justify-center gap-x-2">
-      {Array.from({ length: 5 }, () => crypto.randomUUID()).map((id) => (
+      {Array.from({ length: 5 }, () => generateUUID()).map((id) => (
         <div
           key={id}
           className="bg-gray-300 animate-pulse w-10 h-10 rounded-md"
@@ -68,13 +69,13 @@ function ProductListSectionSkeleton({
 
       {view === "list" ? (
         <>
-          {Array.from({ length: 4 }, () => crypto.randomUUID()).map((id) => (
+          {Array.from({ length: 4 }, () => generateUUID()).map((id) => (
             <ListItemSkeleton key={id} />
           ))}
         </>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-          {Array.from({ length: 6 }, () => crypto.randomUUID()).map((id) => (
+          {Array.from({ length: 6 }, () => generateUUID()).map((id) => (
             <GridItemSkeleton key={id} />
           ))}
         </div>

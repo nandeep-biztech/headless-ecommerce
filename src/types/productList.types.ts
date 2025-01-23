@@ -11,7 +11,6 @@ export interface SearchParams {
   sortableAttribute?: string;
   sortOrder?: string;
   filters?: Filters;
-  minData?: boolean;
 }
 
 export type AppliedFilterItem = {

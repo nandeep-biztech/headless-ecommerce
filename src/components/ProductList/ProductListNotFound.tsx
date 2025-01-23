@@ -1,11 +1,10 @@
-import { Dictionary } from "@/app/dictionaries/types";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 import Image from "next/image";
+import { useContext } from "react";
 
-const ProductListNotFound = ({
-  localization,
-}: {
-  localization: Dictionary;
-}) => {
+const ProductListNotFound = () => {
+  const { localization } = useContext(LocalizationContext);
+
   return (
     <div className="flex flex-col items-center mt-6 pt-6 mb-6 xl:mb-10 2xl:mb-14 flex-1">
       <Image

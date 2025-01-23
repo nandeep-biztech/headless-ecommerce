@@ -1,4 +1,3 @@
-import { Dictionary } from "@/app/dictionaries/types";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
@@ -10,21 +9,25 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useMemo } from "react";
-import { usePagination } from "../../hooks/usePagination";
+import { useCallback, useContext, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { getProductDetailUrl } from "@/utils/category";
+import { usePagination } from "@/hooks/usePagination";
 
 const ProductListSection = ({
   products,
-  localization,
   pagination,
   sortingMethods,
+  categoryId,
 }: {
   products: ProductAPI.Product[];
-  localization: Dictionary;
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
+  categoryId?: number;
 }) => {
+  const { localization, storeURL } = useContext(LocalizationContext);
+
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -117,6 +120,7 @@ const ProductListSection = ({
         defaultImagePath={DEFAULT_IMAGE_PATH}
         ImageComponent={Image}
         LinkComponent={Link}
+        categoryId={categoryId}
         view={currentView}
         products={products}
         localization={{
@@ -131,6 +135,7 @@ const ProductListSection = ({
           fractions: 0.1,
           readonly: true,
         }}
+        productDetailURL={getProductDetailUrl(storeURL)}
       />
       {totalPages > 1 && (
         <Pagination

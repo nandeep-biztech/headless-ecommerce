@@ -1,11 +1,17 @@
 "use client";
 
-import { Dictionary } from "@/app/dictionaries/types";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import { Breadcrumb, FilterIcon } from "headless-ui-components";
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useCallback,
+  useMemo,
+  useContext,
+} from "react";
 import ProductListFilterPanel from "./ProductListFilterPanel";
 import ProductListSection from "./ProductListSection";
 import { useSearchParams } from "next/navigation";
@@ -24,10 +30,10 @@ import ProductListFilterPanelSkeleton from "./Skeleton/ProductListFilterPanelSke
 import ProductListSectionSkeleton from "./Skeleton/ProductListSectionSkeleton";
 import ProductListNotFound from "./ProductListNotFound";
 import ProductListService from "@/services/ProductListService";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
-  localization: Dictionary;
   categoryDetail?: CategoryAPI.CategoryDetail;
   isCategoryPage?: boolean;
   isCategoryDetailLoading?: boolean;
@@ -41,11 +47,12 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const ProductListLayout = ({
   breadcrumbItems,
   categoryDetail,
-  localization,
   isCategoryPage = false,
   isCategoryDetailLoading = false,
   isSearchPage = false,
 }: ProductListLayoutProps) => {
+  const { localization } = useContext(LocalizationContext);
+
   // URL and Search Parameters
   const searchParams = useSearchParams();
   const searchText = searchParams.get("searchText") ?? "";
@@ -93,7 +100,6 @@ const ProductListLayout = ({
           category_id: searchParams.getAll("filters[category_id]"),
         }),
       },
-      minData: Boolean(searchParams.get("minData")),
     }),
     [searchParams, filterState.keys]
   );
@@ -104,15 +110,8 @@ const ProductListLayout = ({
       ...ProductListService.generateFilterCriteria(
         parsedSearchParams.filters ?? {}
       ),
-      ...(categoryDetail?.id &&
-        parsedSearchParams.filters?.category_id && {
-          category_id: [
-            ...(parsedSearchParams.filters?.category_id ?? []),
-            categoryDetail.id.toString(),
-          ].join(","),
-        }),
     }),
-    [parsedSearchParams.filters, categoryDetail?.id]
+    [parsedSearchParams.filters]
   );
 
   // Utility Functions
@@ -170,7 +169,6 @@ const ProductListLayout = ({
         sortableAttribute: parsedSearchParams.sortableAttribute,
         sortOrder: parsedSearchParams.sortOrder,
         filterCriteria,
-        minData: parsedSearchParams.minData,
       });
 
       setProductState({
@@ -183,7 +181,7 @@ const ProductListLayout = ({
       console.error("Failed to fetch products:", error);
       setProductState((prev) => ({ ...prev, isLoading: false }));
     }
-  }, [categoryDetail?.id, parsedSearchParams, filterCriteria]);
+  }, [parsedSearchParams, filterCriteria, categoryDetail?.id]);
 
   useEffect(() => {
     if (filterState.isLoading) return;
@@ -236,8 +234,8 @@ const ProductListLayout = ({
       !isCategoryDetailLoading &&
       Object.keys(categoryDetail ?? {}).length === 0) ||
     (isSearchPage &&
-      !productState.isLoading &&
-      productState.products.length === 0)
+      !filterState.isLoading &&
+      filterState.response.data?.filterSection.length === 0)
   ) {
     return (
       <>
@@ -249,7 +247,7 @@ const ProductListLayout = ({
                 {pageTitle}
               </h1>
             </div>
-            <ProductListNotFound localization={localization} />
+            <ProductListNotFound />
           </div>
         </section>
       </>
@@ -291,7 +289,6 @@ const ProductListLayout = ({
               <ProductListFilterPanel
                 filterPanel={filterState.response}
                 isFilterSidebarOpen={isFilterSidebarOpen}
-                localization={localization}
                 setIsFilterSidebarOpen={setIsFilterSidebarOpen}
                 parsedSearchParams={parsedSearchParams}
               />
@@ -304,15 +301,15 @@ const ProductListLayout = ({
               <>
                 {productState.products.length > 0 ? (
                   <ProductListSection
-                    localization={localization}
                     products={productState.products}
                     pagination={productState.pagination}
                     sortingMethods={
                       filterState.response?.data?.sortingMethods ?? []
                     }
+                    categoryId={categoryDetail?.id}
                   />
                 ) : (
-                  <ProductListNotFound localization={localization} />
+                  <ProductListNotFound />
                 )}
               </>
             )}

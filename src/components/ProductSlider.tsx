@@ -6,6 +6,9 @@ import { Autoplay } from "swiper/modules";
 import Image from "next/image";
 import Link from "next/link";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { useContext } from "react";
+import { getProductDetailUrl } from "@/utils/category";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];
@@ -18,6 +21,8 @@ type ProductSliderProps = {
 };
 
 const ProductSlider = ({ products, localization }: ProductSliderProps) => {
+  const { storeURL } = useContext(LocalizationContext);
+
   const slides = products.map((product) => ({
     id: product.id,
     Component: ProductCard,
@@ -26,7 +31,10 @@ const ProductSlider = ({ products, localization }: ProductSliderProps) => {
       LinkComponent: Link,
       product: product,
       localization: localization,
-      productDetailURL: "/en",
+      productDetailURL: getProductDetailUrl(
+        storeURL,
+        product.customAttributes.urlKey
+      ),
       imageSliderConfig: {
         loop: true,
         modules: [Autoplay],

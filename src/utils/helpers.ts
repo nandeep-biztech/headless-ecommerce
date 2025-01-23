@@ -1,22 +1,7 @@
-import { fetchStoreDetailsFromCookies } from "./cookies";
 import padStart from "lodash/padStart";
 
 export const delay = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
-
-export const getCurrentStoreURL = () => {
-  const currentStoreDetails = fetchStoreDetailsFromCookies();
-  let storeURL = "/";
-  if (currentStoreDetails) {
-    const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
-    storeURL = `${protocol}://${currentStoreDetails.url}`;
-    storeURL += currentStoreDetails.withCode
-      ? `/${currentStoreDetails.localeCode}`
-      : "";
-  }
-
-  return storeURL;
-};
 
 export const formatDate = (
   dateString: string | undefined | null,
@@ -37,4 +22,13 @@ export const formatDate = (
     .replace("MMM", month)
     .replace("MMMM", fullMonth)
     .replace("YYYY", year.toString());
+};
+
+// Helper function to generate a random UUID
+export const generateUUID = () => {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    const v = c === "x" ? r : (r & 0x3) | 0x8;
+    return v.toString(16);
+  });
 };
