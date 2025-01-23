@@ -7,12 +7,17 @@ import Link from "next/link";
 import { Autoplay } from "swiper/modules";
 
 import { brandedProductSwiperConfig } from "@/config/swiperConfig";
+import { getProductDetailUrl } from "@/utils/categoryUtils";
+import { useContext } from "react";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 
 interface Props {
   products: ProductAPI.Product[];
 }
 
 const BrandedProductSlider = ({ products }: Props) => {
+  const { storeURL } = useContext(LocalizationContext);
+
   const slides = products.map((product) => ({
     id: product.id,
     Component: ProductCard,
@@ -20,7 +25,10 @@ const BrandedProductSlider = ({ products }: Props) => {
       ImageComponent: Image,
       LinkComponent: Link,
       product: product,
-      productDetailURL: "/en",
+      productDetailURL: getProductDetailUrl(
+        storeURL,
+        product.customAttributes.urlKey
+      ),
       imageSliderConfig: {
         loop: true,
         modules: [Autoplay],

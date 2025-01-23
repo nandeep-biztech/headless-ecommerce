@@ -100,7 +100,6 @@ const ProductListLayout = ({
           category_id: searchParams.getAll("filters[category_id]"),
         }),
       },
-      minData: Boolean(searchParams.get("minData")),
     }),
     [searchParams, filterState.keys]
   );
@@ -111,15 +110,8 @@ const ProductListLayout = ({
       ...ProductListService.generateFilterCriteria(
         parsedSearchParams.filters ?? {}
       ),
-      ...(categoryDetail?.id &&
-        parsedSearchParams.filters?.category_id && {
-          category_id: [
-            ...(parsedSearchParams.filters?.category_id ?? []),
-            categoryDetail.id.toString(),
-          ].join(","),
-        }),
     }),
-    [parsedSearchParams.filters, categoryDetail?.id]
+    [parsedSearchParams.filters]
   );
 
   // Utility Functions
@@ -177,7 +169,6 @@ const ProductListLayout = ({
         sortableAttribute: parsedSearchParams.sortableAttribute,
         sortOrder: parsedSearchParams.sortOrder,
         filterCriteria,
-        minData: parsedSearchParams.minData,
       });
 
       setProductState({
@@ -190,7 +181,7 @@ const ProductListLayout = ({
       console.error("Failed to fetch products:", error);
       setProductState((prev) => ({ ...prev, isLoading: false }));
     }
-  }, [categoryDetail?.id, parsedSearchParams, filterCriteria]);
+  }, [parsedSearchParams, filterCriteria, categoryDetail?.id]);
 
   useEffect(() => {
     if (filterState.isLoading) return;
@@ -315,6 +306,7 @@ const ProductListLayout = ({
                     sortingMethods={
                       filterState.response?.data?.sortingMethods ?? []
                     }
+                    categoryId={categoryDetail?.id}
                   />
                 ) : (
                   <ProductListNotFound />

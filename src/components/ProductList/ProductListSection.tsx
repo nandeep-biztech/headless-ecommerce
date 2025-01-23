@@ -10,18 +10,21 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useContext, useMemo } from "react";
-import { usePagination } from "../../hooks/usePagination";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { getProductDetailUrl } from "@/utils/categoryUtils";
+import { usePagination } from "@/hooks/usePagination";
 
 const ProductListSection = ({
   products,
   pagination,
   sortingMethods,
+  categoryId,
 }: {
   products: ProductAPI.Product[];
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
+  categoryId?: number;
 }) => {
   const { localization, storeURL } = useContext(LocalizationContext);
 
@@ -117,6 +120,7 @@ const ProductListSection = ({
         defaultImagePath={DEFAULT_IMAGE_PATH}
         ImageComponent={Image}
         LinkComponent={Link}
+        categoryId={categoryId}
         view={currentView}
         products={products}
         localization={{
@@ -131,7 +135,7 @@ const ProductListSection = ({
           fractions: 0.1,
           readonly: true,
         }}
-        productDetailURL={`${storeURL}/product-detail/`}
+        productDetailURL={getProductDetailUrl(storeURL)}
       />
       {totalPages > 1 && (
         <Pagination
