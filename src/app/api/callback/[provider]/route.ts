@@ -77,7 +77,7 @@ export async function GET(
         path: "/",
         expires: expiryDate,
       });
-      return NextResponse.redirect(`${storeURL}${ROUTES.HOME}`);
+      return NextResponse.redirect(`${storeURL}${ROUTES.HOME}?socialLogin=true`);
     } else {
       return NextResponse.redirect(
         `${storeURL}${
