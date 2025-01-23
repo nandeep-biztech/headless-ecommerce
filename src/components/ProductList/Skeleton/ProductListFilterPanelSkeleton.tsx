@@ -1,10 +1,12 @@
+import { generateUUID } from "@/utils/helpers";
+
 // Helper component for repeated skeleton items
 const SkeletonGroup = ({ lines = 3, showCircles = false }) => (
   <div>
     <div className="bg-gray-300 animate-pulse h-6 md:h-7 lg:h-8 rounded-md w-1/2 mb-3" />
     {showCircles ? (
       <div className="grid grid-cols-6 gap-x-2">
-        {Array.from({ length: 5 }, () => crypto.randomUUID()).map((id) => (
+        {Array.from({ length: 5 }, () => generateUUID()).map((id) => (
           <div
             key={id}
             className="bg-gray-300 animate-pulse h-9 w-9 rounded-full"
@@ -12,7 +14,7 @@ const SkeletonGroup = ({ lines = 3, showCircles = false }) => (
         ))}
       </div>
     ) : (
-      Array.from({ length: lines }, () => crypto.randomUUID()).map((id, i) => (
+      Array.from({ length: lines }, () => generateUUID()).map((id, i) => (
         <div
           key={id}
           className={`bg-gray-300 animate-pulse h-4 rounded-md ${

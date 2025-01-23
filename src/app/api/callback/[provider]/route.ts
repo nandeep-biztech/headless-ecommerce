@@ -2,7 +2,7 @@ import { socialLoginUser } from "@/actions/auth";
 import { getTokenExpirySettings } from "@/actions/settings";
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
-import { getCurrentStoreURL } from "@/utils/helpers";
+import { getCurrentStoreURL } from "@/utils/store";
 import { AuthAPI } from "headless-api-wrapper-types";
 
 import { cookies } from "next/headers";

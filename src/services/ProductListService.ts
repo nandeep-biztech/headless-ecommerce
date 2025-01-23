@@ -3,7 +3,7 @@ import {
   Filters,
   SearchParams,
 } from "@/types/productList.types";
-import { findCategoryById } from "@/utils/categoryUtils";
+import { findCategoryById } from "@/utils/category";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { ReadonlyURLSearchParams } from "next/navigation";

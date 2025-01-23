@@ -2,7 +2,7 @@
 
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
-import { CategoryAPI } from "headless-api-wrapper-types";
+import { CategoryAPI, FaqAPI } from "headless-api-wrapper-types";
 
 export async function getFeaturedCategories(): Promise<
   CategoryAPI.ExploreCategories[]
@@ -57,5 +57,28 @@ export async function fetchCategoryDetails({
       },
       status: "error",
     } as CategoryAPI.BreadcrumbCategoryResponse;
+  }
+}
+
+export async function fetchCategoryFaqs({
+  categoryId,
+}: Partial<
+  Omit<FaqAPI.CategoryFaqRequest, "storeId">
+> = {}): Promise<FaqAPI.CategoryFaqResponse> {
+  try {
+    const response = await fetch(
+      `${process.env.BASE_URL}/api/faqs/${categoryId}`
+    );
+    const data: FaqAPI.CategoryFaqResponse = await response.json();
+
+    return data;
+  } catch (error) {
+    console.error("Failed to fetch category FAQs:", error);
+    return {
+      data: {
+        faq: [],
+      },
+      status: "error",
+    } as FaqAPI.CategoryFaqResponse;
   }
 }

@@ -23,3 +23,13 @@ export const findCategoryById = (
   }
   return undefined;
 };
+
+export const getProductDetailUrl = (
+  storeURL: string,
+  urlKey?: string,
+  categoryId?: number
+) => {
+  const categoryParam = categoryId ? `?category_id=${categoryId}` : "";
+  const productPath = urlKey ? `/product/${urlKey}` : "/product";
+  return `${storeURL}${productPath}${categoryParam}`;
+};

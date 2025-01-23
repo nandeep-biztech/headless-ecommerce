@@ -19,7 +19,8 @@
         "clearAll": "Tout effacer",
         "remove": "Rimuovi",
         "salva": "Salva",
-        "greetingMsg": "Ciao"
+        "greetingMsg": "Ciao",
+        "frequentlyAskedQuestions": "Domande Frequenti"
     },
     "products": {
         "cart": "Aggiungi al Carrello",

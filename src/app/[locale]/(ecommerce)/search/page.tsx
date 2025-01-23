@@ -4,10 +4,9 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SearchParams } from "@/types/productList.types";
-import { getCurrentStoreURL } from "@/utils/helpers";
 import { Suspense } from "react";
-import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
 import BlogSkeleton from "@/components/BlogSkeleton";
+import { getCurrentStoreURL } from "@/utils/store";
 
 type SearchPageProps = {
   searchParams: SearchParams;
@@ -28,12 +27,6 @@ export async function generateMetadata({
     keywords: title,
   };
 }
-
-// Lazy load components
-const FrequentlyAskedQuestions = dynamic(
-  () => import("@/components/FrequentlyAskedQuestions"),
-  { ssr: false, loading: () => <FrequentlyAskedQuestionsSkeleton /> }
-);
 
 const Blog = dynamic(() => import("@/components/Blog"), {
   ssr: false,
@@ -59,12 +52,8 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
           { label: lDic.general.home, href: `${storeURL}` },
           { label: title, href: "" },
         ]}
-        localization={lDic}
         isSearchPage={true}
       />
-      <Suspense fallback={<FrequentlyAskedQuestionsSkeleton />}>
-        <FrequentlyAskedQuestions />
-      </Suspense>
       <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
         <Blog
           localization={{

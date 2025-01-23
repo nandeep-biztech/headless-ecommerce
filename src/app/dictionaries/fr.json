@@ -19,7 +19,8 @@
         "clearAll": "Tout effacer",
         "remove": "Supprimer",
         "save": "Sauvegarder",
-        "greetingMsg": "Bonjour"
+        "greetingMsg": "Bonjour",
+        "frequentlyAskedQuestions": "Questions Fréquemment Posées"
     },
     "products": {
         "cart": "Ajouter au panier",
