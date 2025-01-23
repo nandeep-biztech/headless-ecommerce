@@ -2,7 +2,7 @@ const BannerSkeleton = () => {
   return (
     <>
       <section className="relative">
-        <div className="h-[calc(100dvh-154px)] w-full skeleton">
+        <div className="h-[calc(100dvh-160px)] lg:h-[calc(100dvh-190px)] w-full skeleton">
           <div className="hidden mb-16"></div>
         </div>
       </section>
