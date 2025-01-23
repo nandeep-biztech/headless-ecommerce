@@ -16,7 +16,7 @@ interface Props {
 }
 
 const BrandedProductSlider = ({ products }: Props) => {
-  const { storeURL } = useContext(LocalizationContext);
+  const { storeURL, localization } = useContext(LocalizationContext);
 
   const slides = products.map((product) => ({
     id: product.id,
@@ -25,6 +25,10 @@ const BrandedProductSlider = ({ products }: Props) => {
       ImageComponent: Image,
       LinkComponent: Link,
       product: product,
+      localization: {
+        isNew: localization.products.isNew,
+        isOnSale: localization.products.isOnSale,
+      },
       productDetailURL: getProductDetailUrl(
         storeURL,
         product.customAttributes.urlKey
@@ -41,6 +45,12 @@ const BrandedProductSlider = ({ products }: Props) => {
       defaultImagePath: DEFAULT_IMAGE_PATH,
       showRatings: false,
       cardTheme: "modern",
+      wishlistButtonConfig: {
+        title: localization.products.addToWishlist,
+      },
+      shopNowButtonConfig: {
+        title: localization.products.shopNow,
+      },
     },
   }));
 

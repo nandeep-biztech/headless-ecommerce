@@ -33,6 +33,7 @@
         "trendingProducts": "Trending Products",
         "shopNow": "Shop Now",
         "addToWishlist": "Add to Wishlist",
+        "removeFromWishlist": "Remove from Wishlist",
         "inStock": "In Stock",
         "outOfStock": "Out of Stock",
         "gridView": "Grid View",

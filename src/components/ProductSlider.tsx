@@ -12,16 +12,10 @@ import { getProductDetailUrl } from "@/utils/category";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];
-  localization: {
-    shopNow: string;
-    addToWishlist: string;
-    isNew: string;
-    isOnSale: string;
-  };
 };
 
-const ProductSlider = ({ products, localization }: ProductSliderProps) => {
-  const { storeURL } = useContext(LocalizationContext);
+const ProductSlider = ({ products }: ProductSliderProps) => {
+  const { storeURL, localization } = useContext(LocalizationContext);
 
   const slides = products.map((product) => ({
     id: product.id,
@@ -30,7 +24,10 @@ const ProductSlider = ({ products, localization }: ProductSliderProps) => {
       ImageComponent: Image,
       LinkComponent: Link,
       product: product,
-      localization: localization,
+      localization: {
+        isNew: localization.products.isNew,
+        isOnSale: localization.products.isOnSale,
+      },
       productDetailURL: getProductDetailUrl(
         storeURL,
         product.customAttributes.urlKey
@@ -51,6 +48,12 @@ const ProductSlider = ({ products, localization }: ProductSliderProps) => {
         initialRating: product.rating,
         readonly: true,
         fractions: 0.1,
+      },
+      wishlistButtonConfig: {
+        title: localization.products.addToWishlist,
+      },
+      shopNowButtonConfig: {
+        title: localization.products.shopNow,
       },
     },
   }));

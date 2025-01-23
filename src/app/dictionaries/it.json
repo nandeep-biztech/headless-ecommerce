@@ -33,6 +33,7 @@
         "trendingProducts": "Prodotti di Tendenza",
         "shopNow": "Acquista Ora",
         "addToWishlist": "Aggiungi alla Lista Desideri",
+        "removeFromWishlist": "Rimuovi dalla lista dei desideri",
         "inStock": "In Stock",
         "outOfStock": "Esaurito",
         "gridView": "Vue in Griglia",
