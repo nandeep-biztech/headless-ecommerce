@@ -23,7 +23,7 @@ const ColorSizeSelector = () => {
 					{/* Size options */}
 					<label aria-label="Red" className="inline-block relative">
 						<input type="radio" name="sizes" className="hidden peer" />
-						<div className="rounded-md w-9 h-9 min-w-9 cursor-pointer border flex justify-center items-center peer-checked:bg-cyan-700 *:peer-checked:text-white">
+						<div className="rounded-md p-1 h-9 min-w-9 cursor-pointer border flex justify-center items-center peer-checked:bg-cyan-700 *:peer-checked:text-white">
 							<span>S</span>
 						</div>
 					</label>
