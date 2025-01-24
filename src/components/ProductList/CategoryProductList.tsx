@@ -8,6 +8,8 @@ import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { BreadcrumbItem } from "@/types/productList.types";
 import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
 import dynamic from "next/dynamic";
+import { ROUTES } from "@/constants/route";
+import { generateRoute } from "@/utils/helpers";
 
 const CategoryFAQ = dynamic(
   () => import("@/components/ProductList/CategoryFAQ"),
@@ -50,13 +52,20 @@ const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
     if (breadcrumbs?.length) {
       categoryItems = breadcrumbs.map(({ name, urlKey }) => ({
         label: name,
-        href: `${storeURL}/${urlKey}`,
+        href: generateRoute(`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`, {
+          urlKey,
+        }),
       }));
     } else if (categoryDetail.name) {
       categoryItems = [
         {
           label: categoryDetail.name,
-          href: `${storeURL}/${urlKey}`,
+          href: generateRoute(
+            `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
+            {
+              urlKey,
+            }
+          ),
         },
       ];
     }

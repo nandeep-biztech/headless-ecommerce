@@ -1,4 +1,6 @@
 import { CategoryAPI } from "headless-api-wrapper-types";
+import { generateRoute } from "./helpers";
+import { ROUTES } from "@/constants/route";
 
 type CategoryType = CategoryAPI.TrendingCategory | CategoryAPI.CategoryDetail;
 
@@ -30,6 +32,8 @@ export const getProductDetailUrl = (
   categoryId?: number
 ) => {
   const categoryParam = categoryId ? `?category_id=${categoryId}` : "";
-  const productPath = urlKey ? `/product/${urlKey}` : "/product";
+  const productPath = urlKey
+    ? `${generateRoute(ROUTES.PRODUCT_PAGE, { urlKey })}`
+    : ROUTES.PRODUCT_PAGE;
   return `${storeURL}${productPath}${categoryParam}`;
 };
