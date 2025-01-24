@@ -67,7 +67,7 @@ const ProductDetails = ({localization, productDetail}: Props) => {
   };
 
   return (
-    <div>
+    <>
 			<div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
           <div className="flex flex-wrap">
@@ -134,7 +134,7 @@ const ProductDetails = ({localization, productDetail}: Props) => {
           </Tabs.Root>
         </div>
       </div>
-		</div>
+		</>
   )
 }
 
