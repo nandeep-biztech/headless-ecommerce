@@ -8,6 +8,8 @@ import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { BreadcrumbItem } from "@/types/productList.types";
 import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
 import dynamic from "next/dynamic";
+import { ROUTES } from "@/constants/route";
+import { generateRoute } from "@/utils/helpers";
 
 const CategoryFAQ = dynamic(
   () => import("@/components/ProductList/CategoryFAQ"),
@@ -45,26 +47,27 @@ const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
   }, [urlKey]);
 
   const getBreadcrumbItems = (breadcrumbs: CategoryAPI.Breadcrumb[] | null) => {
-    let categoryItems: BreadcrumbItem[] = [];
+    const { home } = localization.general;
+    const lastBreadcrumbIndex = breadcrumbs?.length
+      ? breadcrumbs.length - 1
+      : -1;
 
-    if (breadcrumbs?.length) {
-      categoryItems = breadcrumbs.map(({ name, urlKey }) => ({
-        label: name,
-        href: `${storeURL}/${urlKey}`,
-      }));
-    } else if (categoryDetail.name) {
-      categoryItems = [
-        {
-          label: categoryDetail.name,
-          href: `${storeURL}/${urlKey}`,
-        },
-      ];
-    }
+    const categoryItems: BreadcrumbItem[] = breadcrumbs?.length
+      ? breadcrumbs.map(({ name, urlKey }, index) => ({
+          label: name,
+          href:
+            index === lastBreadcrumbIndex
+              ? undefined
+              : generateRoute(
+                  `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
+                  {
+                    urlKey,
+                  }
+                ),
+        }))
+      : [{ label: categoryDetail.name || urlKey }];
 
-    return [
-      { label: localization.general.home, href: `${storeURL}` },
-      ...categoryItems,
-    ];
+    return [{ label: home, href: storeURL }, ...categoryItems];
   };
 
   return (
