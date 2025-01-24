@@ -67,6 +67,21 @@ const ProductListSection = ({
     },
     [router, searchParams]
   );
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      router.push(
+        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+      );
+    },
+    [router, storeURL]
+  );
+
+  const handleShopNowClick = useCallback(
+    (product: ProductAPI.Product) => {
+      handleCardClick(product);
+    },
+    [handleCardClick]
+  );
 
   // Memoized header component
   const header = useMemo(
@@ -136,6 +151,8 @@ const ProductListSection = ({
           readonly: true,
         }}
         productDetailURL={getProductDetailUrl(storeURL)}
+        onCardClickHandler={handleCardClick}
+        onShopNowClickHandler={handleShopNowClick}
       />
       {totalPages > 1 && (
         <Pagination
