@@ -24,6 +24,11 @@ async function createApiClientInstance() {
     client.setGlobalData({ storeId: storeDetails.storeId });
   }
 
+  const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
+  if (customerToken) {
+    client.setGlobalHeaders({ CustomerToken: `Bearer ${customerToken}` });
+  }
+
   return client;
 }
 

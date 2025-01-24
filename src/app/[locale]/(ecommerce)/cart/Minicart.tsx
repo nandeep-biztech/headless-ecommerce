@@ -1,6 +1,9 @@
 "use client";
 
+import { ROUTES } from "@/constants/route";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import React from "react";
 
 interface MiniCartProps {
@@ -9,6 +12,13 @@ interface MiniCartProps {
 }
 
 const MiniCart: React.FC<MiniCartProps> = ({ isOpen, onClose }) => {
+  const { storeURL } = useLocalization();
+  const router = useRouter();
+
+  const handleViewCart = () => {
+    router.push(`${storeURL}${ROUTES.CART}`);
+    onClose();
+  };
   return (
     <div className="fixed z-[999]">
       <div
@@ -158,6 +168,7 @@ const MiniCart: React.FC<MiniCartProps> = ({ isOpen, onClose }) => {
           <button
             title="View Cart"
             className="w-full my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+            onClick={handleViewCart}
           >
             <span>View Cart</span>
           </button>

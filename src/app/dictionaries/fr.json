@@ -20,7 +20,8 @@
         "remove": "Supprimer",
         "save": "Sauvegarder",
         "greetingMsg": "Bonjour",
-        "frequentlyAskedQuestions": "Questions Fréquemment Posées"
+        "frequentlyAskedQuestions": "Questions Fréquemment Posées",
+        "continueShopping": "Continuer vos achats"
     },
     "products": {
         "cart": "Ajouter au panier",
@@ -90,6 +91,21 @@
             "login": "Connexion",
             "signup": "Inscription"
         }
+    },
+    "cart": {
+        "cart": "Panier",
+        "shoppingCart": "Panier de courses",
+        "checkout": "Procéder au paiement",
+        "emptyCart": "Vous n'avez aucun article dans votre panier de courses.",
+        "item": "Article",
+        "price": "Prix",
+        "quantity": "Quantité",
+        "subtotal": "Sous-total",
+        "edit": "Editer",
+        "delete": "Supprimer",
+        "moveToWishlist": "Déplacer dans la liste de souhaits",
+        "clearShoppingCart": "Vider le panier de courses",
+        "updateShoppingCart": "Mettre à jour le panier de courses"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",

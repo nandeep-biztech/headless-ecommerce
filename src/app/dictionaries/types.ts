@@ -48,6 +48,7 @@ export type Dictionary = {
     label: Record<string, string>;
     account: Record<string, string>;
   };
+  cart: Record<string, string>;
 };
 
 export type Dictionaries = {
