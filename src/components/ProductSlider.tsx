@@ -7,21 +7,33 @@ import Image from "next/image";
 import Link from "next/link";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import { getProductDetailUrl } from "@/utils/category";
+import { useRouter } from "next/navigation";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];
-  localization: {
-    shopNow: string;
-    addToWishlist: string;
-    isNew: string;
-    isOnSale: string;
-  };
 };
 
-const ProductSlider = ({ products, localization }: ProductSliderProps) => {
-  const { storeURL } = useContext(LocalizationContext);
+const ProductSlider = ({ products }: ProductSliderProps) => {
+  const router = useRouter();
+  const { storeURL, localization } = useContext(LocalizationContext);
+
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      router.push(
+        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+      );
+    },
+    [router, storeURL]
+  );
+
+  const handleShopNowClick = useCallback(
+    (product: ProductAPI.Product) => {
+      handleCardClick(product);
+    },
+    [handleCardClick]
+  );
 
   const slides = products.map((product) => ({
     id: product.id,
@@ -30,7 +42,10 @@ const ProductSlider = ({ products, localization }: ProductSliderProps) => {
       ImageComponent: Image,
       LinkComponent: Link,
       product: product,
-      localization: localization,
+      localization: {
+        isNew: localization.products.isNew,
+        isOnSale: localization.products.isOnSale,
+      },
       productDetailURL: getProductDetailUrl(
         storeURL,
         product.customAttributes.urlKey
@@ -52,6 +67,14 @@ const ProductSlider = ({ products, localization }: ProductSliderProps) => {
         readonly: true,
         fractions: 0.1,
       },
+      wishlistButtonConfig: {
+        title: localization.products.addToWishlist,
+      },
+      shopNowButtonConfig: {
+        title: localization.products.shopNow,
+      },
+      onCardClick: handleCardClick,
+      onShopNowClick: handleShopNowClick,
     },
   }));
 

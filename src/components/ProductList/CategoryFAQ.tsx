@@ -13,26 +13,19 @@ const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
   }>({ faqs: [], isLoading: true });
 
   useEffect(() => {
-    let mounted = true;
+    if (!categoryId) return;
 
     const fetchFaqs = async () => {
       try {
         const { data } = await fetchCategoryFaqs({ categoryId });
-        if (mounted) {
-          setState({ faqs: data?.faq ?? [], isLoading: false });
-        }
+        setState({ faqs: data?.faq ?? [], isLoading: false });
       } catch (error) {
         console.error("Failed to fetch FAQs:", error);
-        if (mounted) {
-          setState((prev) => ({ ...prev, isLoading: false }));
-        }
+        setState((prev) => ({ ...prev, isLoading: false }));
       }
     };
 
     fetchFaqs();
-    return () => {
-      mounted = false;
-    };
   }, [categoryId]);
 
   if (isLoading) return <FrequentlyAskedQuestionsSkeleton />;
