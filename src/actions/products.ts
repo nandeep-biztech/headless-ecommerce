@@ -82,7 +82,7 @@ export const searchProducts = async (
   try {
     const response = await (await client())
       .request("getProductData")
-      .body(payload)
+      .query(payload)
       .execute();
 
     return response.data?.products;
