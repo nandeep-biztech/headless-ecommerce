@@ -253,9 +253,9 @@ const ProductListLayout = ({
     (isCategoryPage &&
       !isCategoryDetailLoading &&
       Object.keys(categoryDetail ?? {}).length === 0) ||
-    (isSearchPage &&
-      !filterState.isLoading &&
-      filterState.response.data?.filterSection.length === 0)
+    (!filterState.isLoading &&
+      filterState.response.data?.filterSection.length === 0 &&
+      filterState.response.data?.trendingCategories.length === 0)
   ) {
     return (
       <>

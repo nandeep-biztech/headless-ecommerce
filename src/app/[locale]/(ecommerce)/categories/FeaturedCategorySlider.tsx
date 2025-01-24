@@ -5,17 +5,30 @@ import Image from "next/image";
 import categoryProps from "./categoryProps";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
+import { useRouter } from "next/navigation";
 
 interface Props {
   categories: CategoryAPI.ExploreCategories[];
 }
 
 const FeaturedCategorySlider = ({ categories }: Props) => {
+  const router = useRouter();
   const { storeURL } = useContext(LocalizationContext);
+
+  const handleCardClick = useCallback(
+    (category: CategoryAPI.ExploreCategories) => {
+      router.push(
+        generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+          urlKey: category.customAttributes.urlKey ?? "",
+        })
+      );
+    },
+    [router]
+  );
 
   const slides = categories.map((category) => ({
     id: category.id,
@@ -28,6 +41,7 @@ const FeaturedCategorySlider = ({ categories }: Props) => {
         { urlKey: category.customAttributes.urlKey ?? "" }
       ),
       category: category,
+      onCardClick: handleCardClick,
       ...categoryProps,
     },
   }));

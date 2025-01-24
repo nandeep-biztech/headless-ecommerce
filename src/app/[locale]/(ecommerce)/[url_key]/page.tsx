@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { Suspense } from "react";
 import CategoryProductList from "@/components/ProductList/CategoryProductList";
 import BlogSkeleton from "@/components/BlogSkeleton";
-import { notFound } from "next/navigation";
 
 const Blog = dynamic(() => import("@/components/Blog"), {
   ssr: false, // Disable SSR for this component
@@ -17,10 +16,14 @@ export async function generateMetadata({
 }: {
   params: { url_key: string };
 }): Promise<Metadata> {
+  const lDic = await getLocaleDictionary();
   const { data } = await fetchCategoryDetails({ categoryUrl: params.url_key });
 
   if (!data?.categoryDetail) {
-    notFound();
+    return {
+      title: lDic.general.comingSoon,
+      description: lDic.messages.search.searchNoResults,
+    };
   }
 
   return {
