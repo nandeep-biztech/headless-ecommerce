@@ -1,14 +1,87 @@
 "use client";
+
+import { getWishlist } from "@/actions/wishlist";
+import ProductListNotFound from "@/components/ProductList/ProductListNotFound";
+import { DEFAULT_IMAGE_PATH } from "@/constants/imagePaths";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { usePagination } from "@/hooks/usePagination";
+import { View } from "@/types/productList.types";
+import ProductListService from "@/services/ProductListService";
+import { getProductDetailUrl } from "@/utils/category";
+import { ProductAPI } from "headless-api-wrapper-types";
+import {
+  Pagination,
+  ProductListView,
+  ProductListViewSelection,
+} from "headless-ui-components";
 import Image from "next/image";
-import React, { useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useContext, useMemo, useEffect, useState } from "react";
+import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
+import { generateUUID } from "@/utils/helpers";
 
 const MyAccountWishlist = () => {
-  const [isGridView, setIsGridView] = useState(true);
+  const router = useRouter();
+  const { localization, storeURL } = useContext(LocalizationContext);
+  const searchParams = useSearchParams();
+
+  const currentView = useMemo(
+    () => searchParams.get("view") ?? "grid",
+    [searchParams]
+  );
+
+  const currentPage = useMemo(
+    () => Number(searchParams.get("pageNumber")) || 1,
+    [searchParams]
+  );
+
+  const [wishlistState, setWishlistState] = useState({
+    items: [] as ProductAPI.Product[],
+    pagination: {} as ProductAPI.Pagination,
+    isLoading: true,
+  });
+
+  useEffect(() => {
+    const fetchWishlist = async () => {
+      setWishlistState((prev) => ({ ...prev, isLoading: true }));
+      const response = await getWishlist();
+      setWishlistState({
+        items: response?.data?.items ?? [],
+        pagination: response?.data?.pagination ?? ({} as ProductAPI.Pagination),
+        isLoading: false,
+      });
+    };
+
+    fetchWishlist();
+  }, [currentPage]);
+
+  const handleViewChange = useCallback(
+    (view: string) =>
+      ProductListService.handleProductViewSelection(searchParams, view),
+    [searchParams]
+  );
+
+  const { startItem, endItem, totalPages } = usePagination({
+    currentPage,
+    itemsPerPage: wishlistState.pagination.limit,
+    total: wishlistState.pagination.total,
+  });
+
+  const handlePageChange = useCallback(
+    (page: number) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("pageNumber", page.toString());
+      router.push(`?${decodeURI(params.toString())}`);
+    },
+    [router, searchParams]
+  );
+
   return (
     <div className="border rounded-lg p-4 lg:p-7">
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex justify-between flex-wrap max-[767px]:relative">
         <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
-          My Wishlist
+          {localization.customer.account.wishlist}
         </h3>
         <div className="flex items-center justify-end">
           <div className="flex flex-wrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0">
@@ -27,229 +100,96 @@ const MyAccountWishlist = () => {
               <span>add all to cart</span>
             </button>
           </div>
-          <div className="flex items-center gap-x-2 ms-3 ps-3 md:border-l max-[767px]:absolute max-[767px]:top-0 max-[767px]:right-0">
-            <button title="Grid View" onClick={() => setIsGridView(true)}>
-              <div className="flex gap-x-[2.5px] overflow-hidden w-5">
-                <i
-                  className={`fa-solid fa-grip-vertical text-lg ${
-                    isGridView ? "text-slate-900" : "text-lightgray"
-                  }`}
-                ></i>
-                <i
-                  className={`fa-solid fa-grip-vertical text-lg ${
-                    isGridView ? "text-slate-900" : "text-lightgray"
-                  }`}
-                ></i>
-              </div>
-            </button>
-            <button title="List View" onClick={() => setIsGridView(false)}>
-              <i
-                className={`fa-solid fa-list-ul text-lg ${
-                  !isGridView ? "text-slate-900" : "text-lightgray"
-                }`}
-              ></i>
-            </button>
-          </div>
+          <ProductListViewSelection
+            containerClassName="ms-3 ps-3 md:border-l max-[767px]:absolute max-[767px]:top-0 max-[767px]:right-0"
+            view={currentView}
+            onViewChange={handleViewChange}
+            localization={{
+              gridView: localization.products.gridView,
+              listView: localization.products.listView,
+            }}
+          />
         </div>
       </div>
-      {isGridView ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-          <div>
-            <div className="mb-4 p-6 relative rounded-lg bg-graybg cursor-pointer group overflow-hidden transition-all duration-100 ease-in hover:bg-zinc-200">
-              <div className="h-[215px]">
-                <Image
-                  className="object-contain text-center w-full h-full transition-all duration-500 ease-in group-hover:scale-110"
-                  src="/images/product-1.png"
-                  title="Rectangle Flags"
-                  alt="Rectangle Flags"
-                  width="200"
-                  height="200"
-                />
-              </div>
-              <button
-                title="Shop Now"
-                className="btn-common btn-primary !absolute bottom-4 xl:bottom-0 left-1/2 -translate-x-1/2 text-nowrap transition-all duration-300 ease-in xl:opacity-0 xl:group-hover:bottom-4 xl:group-hover:opacity-100"
-              >
-                <span>Shop Now</span>
-                <i className="fa-solid fa-plus ms-2 text-sm"></i>
-              </button>
-              <div className="absolute top-3 right-3 xl:right-0 xl:opacity-0 transition-all duration-300 ease-in xl:group-hover:right-3 xl:group-hover:opacity-100">
-                <button
-                  title="Add to wishlist"
-                  className="w-10 h-10 flex items-center justify-center border rounded-full bg-white transition-all duration-300 ease-in hover:border-primary group"
-                >
-                  <i className="fa-regular fa-heart transition-all duration-300 ease-in group-hover/wishlist:text-primary"></i>
-                </button>
-              </div>
-            </div>
-            <div className="product-details text-center">
-              <h2>
-                <a
-                  href="/home"
-                  className="title lg:text-lg 4xl:text-xl lg:leading-8 font-medium mb-1 truncate block"
-                  title="Rectangle"
-                >
-                  Rectangle Flags
-                </a>
-              </h2>
-              <p className="price leading-8">
-                <span className="text-base text-lightgray me-2 line-through">
-                  $55.55
-                </span>
-                <span className="4xl:text-lg font-bold">$45.90</span>
-              </p>
-            </div>
+      {wishlistState.isLoading ? (
+        <ProductListSectionSkeleton
+          view={currentView as View}
+          displayPaginationSkeleton={false}
+          displayListHeaderSkeleton={false}
+        />
+      ) : (
+        <>
+          {wishlistState.items.length > 0 ? (
+            <ProductListView
+              view={currentView}
+              products={wishlistState.items}
+              productCardConfig={{
+                defaultImagePath: DEFAULT_IMAGE_PATH,
+                ImageComponent: Image,
+                LinkComponent: Link,
+                imageWidth: 200,
+                imageHeight: 200,
+                localization: {
+                  isNew: localization.products.isNew,
+                  isOnSale: localization.products.isOnSale,
+                },
+                ratingConfig: {
+                  emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+                  fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+                  fractions: 0.1,
+                  readonly: true,
+                },
+                productDetailURL: getProductDetailUrl(storeURL),
+                wishlistButtonConfig: {
+                  title: localization.products.removeFromWishlist,
+                  visibleOnHover: false,
+                  icon: (
+                    <i className="fa-solid fa-heart text-red-500 transition-all duration-300 ease-in group-hover/wishlist:text-red-500" />
+                  ),
+                },
+                shopNowButtonConfig: {
+                  title: localization.products.shopNow,
+                },
+                product: {} as ProductAPI.Product,
+              }}
+            />
+          ) : (
+            <ProductListNotFound />
+          )}
+        </>
+      )}
+      {wishlistState.isLoading ? (
+        <div className="border-t mt-4 lg:mt-7 pt-3 lg:pt-5 flex justify-between flex-wrap max-[767px]:relative">
+          <div className="flex items-center md:w-1/2">
+            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-5/6"></div>
           </div>
-          <div>
-            <div className="mb-4 p-6 relative rounded-lg bg-graybg cursor-pointer group overflow-hidden transition-all duration-100 ease-in hover:bg-zinc-200">
-              <div className="h-[215px]">
-                <Image
-                  className="object-contain text-center w-full h-full transition-all duration-500 ease-in group-hover:scale-110"
-                  src="/images/product-2.png"
-                  title="Rectangle Flags"
-                  alt="Rectangle Flags"
-                  width="200"
-                  height="200"
-                />
-              </div>
-              <button
-                title="Shop Now"
-                className="btn-common btn-primary !absolute bottom-0 left-1/2 -translate-x-1/2 text-nowrap transition-all duration-300 ease-in opacity-0 group-hover:bottom-4 group-hover:opacity-100"
-              >
-                <span>Shop Now</span>
-                <i className="fa-solid fa-plus ms-2 text-sm"></i>
-              </button>
-              <div className="absolute top-3 right-0 opacity-0 transition-all duration-300 ease-in group-hover:right-3 group-hover:opacity-100 group/wishlist">
-                <button
-                  title="Add to wishlist"
-                  className="w-10 h-10 flex items-center justify-center border rounded-full bg-white transition-all duration-300 ease-in hover:border-primary group"
-                >
-                  <i className="fa-regular fa-heart transition-all duration-300 ease-in group-hover/wishlist:text-primary"></i>
-                </button>
-              </div>
-            </div>
-            <div className="product-details text-center">
-              <h2>
-                <a
-                  href="/home"
-                  className="title lg:text-lg 4xl:text-xl lg:leading-8 font-medium mb-1 truncate block"
-                  title="Rectangle"
-                >
-                  Rectangle Flags
-                </a>
-              </h2>
-              <p className="price leading-8">
-                <span className="text-base text-lightgray me-2 line-through">
-                  $55.55
-                </span>
-                <span className="4xl:text-lg font-bold">$45.90</span>
-              </p>
-            </div>
-          </div>
-          <div>
-            <div className="mb-4 p-6 relative rounded-lg bg-graybg cursor-pointer group overflow-hidden transition-all duration-100 ease-in hover:bg-zinc-200">
-              <div className="h-[215px]">
-                <Image
-                  className="object-contain text-center w-full h-full transition-all duration-500 ease-in group-hover:scale-110"
-                  src="/images/product-3.png"
-                  title="Rectangle Flags"
-                  alt="Rectangle Flags"
-                  width="200"
-                  height="200"
-                />
-              </div>
-              <button
-                title="Shop Now"
-                className="btn-common btn-primary !absolute bottom-0 left-1/2 -translate-x-1/2 text-nowrap transition-all duration-300 ease-in opacity-0 group-hover:bottom-4 group-hover:opacity-100"
-              >
-                <span>Shop Now</span>
-                <i className="fa-solid fa-plus ms-2 text-sm"></i>
-              </button>
-              <div className="absolute top-3 right-0 opacity-0 transition-all duration-300 ease-in group-hover:right-3 group-hover:opacity-100 group/wishlist">
-                <button
-                  title="Add to wishlist"
-                  className="w-10 h-10 flex items-center justify-center border rounded-full bg-white transition-all duration-300 ease-in hover:border-primary group"
-                >
-                  <i className="fa-regular fa-heart transition-all duration-300 ease-in group-hover/wishlist:text-primary"></i>
-                </button>
-              </div>
-            </div>
-            <div className="product-details text-center">
-              <h2>
-                <a
-                  href="/home"
-                  className="title lg:text-lg 4xl:text-xl lg:leading-8 font-medium mb-1 truncate block"
-                  title="Rectangle"
-                >
-                  Rectangle Flags
-                </a>
-              </h2>
-              <p className="price leading-8">
-                <span className="text-base text-lightgray me-2 line-through">
-                  $55.55
-                </span>
-                <span className="4xl:text-lg font-bold">$45.90</span>
-              </p>
-            </div>
+          <div className="flex justify-center gap-x-2">
+            {Array.from({ length: 5 }, () => generateUUID()).map((id) => (
+              <div
+                key={id}
+                className="bg-gray-300 animate-pulse w-10 h-10 rounded-md"
+              ></div>
+            ))}
           </div>
         </div>
       ) : (
-        <div className="*:border-b *:pb-7 *:mb-7">
-          <div className="flex flex-wrap items-center last:border-b-0 last:pb-0 last:mb-0">
-            <div className="w-full xl:w-80 p-6 relative rounded-lg bg-graybg cursor-pointer group overflow-hidden transition-all duration-100 ease-in hover:bg-zinc-200">
-              <div className="h-[215px]">
-                <Image
-                  className="object-contain text-center w-full h-full transition-all duration-500 ease-in group-hover:scale-110"
-                  src="/images/product-2.png"
-                  title="Rectangle Flags"
-                  alt="Rectangle Flags"
-                  width="200"
-                  height="200"
-                />
-              </div>
-
-              <div className="absolute top-3 right-3 transition-all duration-300 ease-in group/wishlist">
-                <button
-                  title="Add to wishlist"
-                  className="w-10 h-10 flex items-center justify-center border rounded-full bg-white transition-all duration-300 ease-in hover:border-primary group"
-                >
-                  <i className="fa-regular fa-heart transition-all duration-300 ease-in group-hover/wishlist:text-primary"></i>
-                </button>
-              </div>
-            </div>
-            <div className="mt-5 xl:mt-0 xl:ps-7 w-full xl:flex-1">
-              <h2>
-                <a
-                  href="/home"
-                  className="title lg:text-lg 4xl:text-xl lg:leading-8 font-medium mb-1 truncate block"
-                  title="Rectangle"
-                >
-                  Rectangle Flags
-                </a>
-              </h2>
-              <p className="price leading-8 mb-4">
-                <span className="text-base text-lightgray me-2 line-through">
-                  $55.55
-                </span>
-                <span className="4xl:text-lg font-bold">$45.90</span>
-              </p>
-              <p className="text-lightgray line-clamp-3">
-                Our online printing services are intended to help you find high
-                quality customised products you need - visiting cards,
-                personalized clothing, gifting products, and much more. Our
-                online printing services are intended to help you find high
-                quality customised products you need - visiting cards,
-                personalized clothing, gifting products, and much more.
-              </p>
-              <button
-                title="Shop Now"
-                className="btn-common btn-primary text-nowrap mt-7 transition-all duration-300 ease-in"
-              >
-                <span>Shop Now</span>
-                <i className="fa-solid fa-plus ms-2 text-sm"></i>
-              </button>
-            </div>
-          </div>
+        <div className="border-t mt-4 lg:mt-7 pt-3 lg:pt-5 flex justify-between flex-wrap max-[767px]:relative">
+          <p className="text-lightgray leading-6 ps-3 ms-3 hidden lg:block">
+            {localization.pagination.showing} {startItem}–{endItem}{" "}
+            {localization.pagination.of} {wishlistState.pagination.total}{" "}
+            {localization.pagination.results}
+          </p>
+          {totalPages > 1 && (
+            <Pagination
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={handlePageChange}
+              localization={{
+                prevLabel: localization.pagination.prevLabel,
+                nextLabel: localization.pagination.nextLabel,
+              }}
+            />
+          )}
         </div>
       )}
     </div>

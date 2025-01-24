@@ -67,6 +67,21 @@ const ProductListSection = ({
     },
     [router, searchParams]
   );
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      router.push(
+        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+      );
+    },
+    [router, storeURL]
+  );
+
+  const handleShopNowClick = useCallback(
+    (product: ProductAPI.Product) => {
+      handleCardClick(product);
+    },
+    [handleCardClick]
+  );
 
   // Memoized header component
   const header = useMemo(
@@ -117,36 +132,49 @@ const ProductListSection = ({
     <div className="flex-1">
       {header}
       <ProductListView
-        defaultImagePath={DEFAULT_IMAGE_PATH}
-        ImageComponent={Image}
-        LinkComponent={Link}
         categoryId={categoryId}
         view={currentView}
         products={products}
-        localization={{
-          shopNow: localization.products.shopNow,
-          addToWishlist: localization.products.addToWishlist,
-          isNew: localization.products.isNew,
-          isOnSale: localization.products.isOnSale,
+        productCardConfig={{
+          defaultImagePath: DEFAULT_IMAGE_PATH,
+          ImageComponent: Image,
+          LinkComponent: Link,
+          imageWidth: 200,
+          imageHeight: 200,
+          localization: {
+            isNew: localization.products.isNew,
+            isOnSale: localization.products.isOnSale,
+          },
+          ratingConfig: {
+            emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+            fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+            fractions: 0.1,
+            readonly: true,
+          },
+          productDetailURL: getProductDetailUrl(storeURL),
+          wishlistButtonConfig: {
+            title: localization.products.addToWishlist,
+          },
+          shopNowButtonConfig: {
+            title: localization.products.shopNow,
+          },
+          product: {} as ProductAPI.Product,
+          onCardClick: handleCardClick,
+          onShopNowClick: handleShopNowClick,
         }}
-        ratingConfig={{
-          emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-          fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-          fractions: 0.1,
-          readonly: true,
-        }}
-        productDetailURL={getProductDetailUrl(storeURL)}
       />
       {totalPages > 1 && (
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={handlePageChange}
-          localization={{
-            prevLabel: localization.pagination.prevLabel,
-            nextLabel: localization.pagination.nextLabel,
-          }}
-        />
+        <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={handlePageChange}
+            localization={{
+              prevLabel: localization.pagination.prevLabel,
+              nextLabel: localization.pagination.nextLabel,
+            }}
+          />
+        </div>
       )}
     </div>
   );
