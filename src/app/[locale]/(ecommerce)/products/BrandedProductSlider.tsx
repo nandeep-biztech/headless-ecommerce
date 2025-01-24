@@ -5,18 +5,35 @@ import { ProductCard, SwiperContentSlider } from "headless-ui-components";
 import Image from "next/image";
 import Link from "next/link";
 import { Autoplay } from "swiper/modules";
-
 import { brandedProductSwiperConfig } from "@/config/swiperConfig";
 import { getProductDetailUrl } from "@/utils/category";
-import { useContext } from "react";
+import { useContext, useCallback } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { useRouter } from "next/navigation";
 
 interface Props {
   products: ProductAPI.Product[];
 }
 
 const BrandedProductSlider = ({ products }: Props) => {
+  const router = useRouter();
   const { storeURL, localization } = useContext(LocalizationContext);
+
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      router.push(
+        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+      );
+    },
+    [router, storeURL]
+  );
+
+  const handleShopNowClick = useCallback(
+    (product: ProductAPI.Product) => {
+      handleCardClick(product);
+    },
+    [handleCardClick]
+  );
 
   const slides = products.map((product) => ({
     id: product.id,
@@ -51,6 +68,8 @@ const BrandedProductSlider = ({ products }: Props) => {
       shopNowButtonConfig: {
         title: localization.products.shopNow,
       },
+      onCardClick: handleCardClick,
+      onShopNowClick: handleShopNowClick,
     },
   }));
 

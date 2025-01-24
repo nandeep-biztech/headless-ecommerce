@@ -7,15 +7,33 @@ import Image from "next/image";
 import Link from "next/link";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { useContext } from "react";
+import { useCallback, useContext } from "react";
 import { getProductDetailUrl } from "@/utils/category";
+import { useRouter } from "next/navigation";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];
 };
 
 const ProductSlider = ({ products }: ProductSliderProps) => {
+  const router = useRouter();
   const { storeURL, localization } = useContext(LocalizationContext);
+
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      router.push(
+        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+      );
+    },
+    [router, storeURL]
+  );
+
+  const handleShopNowClick = useCallback(
+    (product: ProductAPI.Product) => {
+      handleCardClick(product);
+    },
+    [handleCardClick]
+  );
 
   const slides = products.map((product) => ({
     id: product.id,
@@ -55,6 +73,8 @@ const ProductSlider = ({ products }: ProductSliderProps) => {
       shopNowButtonConfig: {
         title: localization.products.shopNow,
       },
+      onCardClick: handleCardClick,
+      onShopNowClick: handleShopNowClick,
     },
   }));
 

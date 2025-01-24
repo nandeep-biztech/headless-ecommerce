@@ -67,6 +67,21 @@ const ProductListSection = ({
     },
     [router, searchParams]
   );
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      router.push(
+        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+      );
+    },
+    [router, storeURL]
+  );
+
+  const handleShopNowClick = useCallback(
+    (product: ProductAPI.Product) => {
+      handleCardClick(product);
+    },
+    [handleCardClick]
+  );
 
   // Memoized header component
   const header = useMemo(
@@ -144,6 +159,8 @@ const ProductListSection = ({
             title: localization.products.shopNow,
           },
           product: {} as ProductAPI.Product,
+          onCardClick: handleCardClick,
+          onShopNowClick: handleShopNowClick,
         }}
       />
       {totalPages > 1 && (
