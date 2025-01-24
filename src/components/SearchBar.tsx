@@ -16,6 +16,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 
 const SearchBar = () => {
   const router = useRouter();
@@ -38,7 +39,7 @@ const SearchBar = () => {
 	};
 
 	const fetchSuggestions = async (query: string) => {
-		if (query.length < 2) {
+		if (query.length < MIN_SEARCH_LENGTH) {
 			setSuggestions(null);
 			return;
 		}
@@ -106,6 +107,12 @@ const SearchBar = () => {
     router.push(searchUrl);
   };
 
+  const handleEnterPress = (e: React.KeyboardEvent) => {
+    if (e.key === "Enter" && query.length >= MIN_SEARCH_LENGTH) {
+      handleViewAllClick(query);
+    }
+  };
+
   return (
     <div
       ref={searchBarRef}
@@ -116,6 +123,7 @@ const SearchBar = () => {
       <SearchInput
         query={query}
         onInputChange={handleInputChange}
+        onKeyDown={handleEnterPress}
         localization={{
           productSearchPlaceHolder:
             localization.placeholders.productSearchPlaceHolder,
