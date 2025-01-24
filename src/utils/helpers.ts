@@ -32,3 +32,16 @@ export const generateUUID = () => {
     return v.toString(16);
   });
 };
+
+export const generateRoute = (
+  url: string,
+  replacements: { [key: string]: string | number }
+) => {
+  for (const placeholder in replacements) {
+    if (replacements[placeholder]) {
+      const regex = new RegExp("\\{" + placeholder + "\\}", "g");
+      url = url.replace(regex, replacements[placeholder].toString());
+    }
+  }
+  return url;
+};

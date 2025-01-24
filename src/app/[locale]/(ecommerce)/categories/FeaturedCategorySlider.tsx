@@ -7,6 +7,8 @@ import { CategoryAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
 import { useContext } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { generateRoute } from "@/utils/helpers";
+import { ROUTES } from "@/constants/route";
 
 interface Props {
   categories: CategoryAPI.ExploreCategories[];
@@ -21,7 +23,10 @@ const FeaturedCategorySlider = ({ categories }: Props) => {
     props: {
       ImageComponent: Image,
       LinkComponent: Link,
-      categoryLink: `${storeURL}/${category.customAttributes.urlKey}`,
+      categoryLink: generateRoute(
+        `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
+        { urlKey: category.customAttributes.urlKey ?? "" }
+      ),
       category: category,
       ...categoryProps,
     },
