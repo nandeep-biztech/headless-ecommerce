@@ -1,8 +1,11 @@
 "use client";
 import { Dictionary } from "@/app/dictionaries/types";
 import { LocalizationProvider } from "@/contexts/LocalizationContext";
-import React from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import { CustomerProvider } from "./CustomerContext";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
+import { useCustomer } from "@/hooks/useCustomer";
 
 const ProviderLayout = ({
   children,
@@ -15,10 +18,72 @@ const ProviderLayout = ({
   locale: string;
   storeURL: string;
 }) => {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [isReady, setIsReady] = useState(false);
+  const {
+    isLoggedIn,
+    customerInfo,
+    isLoading,
+    fetchCustomerInfo,
+    setCustomerInfo,
+  } = useCustomer();
+
+  const handleSocialLoginParam = useCallback(
+    (socialLoginParam: string | null) => {
+      if (socialLoginParam === "true") {
+        const newSearchParams = new URLSearchParams(searchParams);
+        newSearchParams.delete("socialLogin");
+        router.replace(`?${newSearchParams.toString()}`);
+      }
+    },
+    [router, searchParams]
+  );
+
+  useEffect(() => {
+    const socialLoginParam = searchParams.get("socialLogin");
+    const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
+
+    handleSocialLoginParam(socialLoginParam);
+    fetchCustomerInfo();
+
+    if (socialLoginParam === "true") {
+      broadcast.postMessage({ type: "login" });
+    } else {
+      setIsReady(true);
+    }
+
+    broadcast.onmessage = (
+      messageEvent: MessageEvent<{ type: "login" | "logout" }>
+    ) => {
+      const { type: eventType } = messageEvent.data;
+      if (["login", "logout"].includes(eventType)) {
+        window.location.reload();
+      }
+    };
+
+    return () => {
+      broadcast.close();
+    };
+  }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
   return (
-    <LocalizationProvider localization={localization} locale={locale} storeURL={storeURL}>
-      <CustomerProvider>{children}</CustomerProvider>
-    </LocalizationProvider>
+    isReady && (
+      <LocalizationProvider
+        localization={localization}
+        locale={locale}
+        storeURL={storeURL}
+      >
+        <CustomerProvider
+          customerInfo={customerInfo}
+          isLoggedIn={isLoggedIn}
+          isLoading={isLoading}
+          fetchCustomerInfo={fetchCustomerInfo}
+          setCustomerInfo={setCustomerInfo}
+        >
+          {children}
+        </CustomerProvider>
+      </LocalizationProvider>
+    )
   );
 };
 

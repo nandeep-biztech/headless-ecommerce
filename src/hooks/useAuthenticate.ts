@@ -8,6 +8,7 @@ import {
   resetPasswordUser,
   socialLoginUser,
 } from "@/actions/auth";
+import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { trimSpaces } from "@/utils/trimSpaces";
@@ -82,6 +83,9 @@ export const useAuthenticate = () => {
           response.message || localization.messages.login.success,
           "success"
         );
+        const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
+        broadcast.postMessage({ type: "login" });
+        broadcast.close();
         window.location.href = `${storeURL}${ROUTES.HOME}`;
       } else {
         showAlert(response.message || localization.general.error, "error");
@@ -173,6 +177,9 @@ export const useAuthenticate = () => {
     try {
       const response = await logoutUser();
       if (response.status === "success") {
+        const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
+        broadcast.postMessage({ type: "logout" });
+        broadcast.close();
         window.location.href = `${storeURL}${ROUTES.HOME}`;
       }
     } catch (error) {

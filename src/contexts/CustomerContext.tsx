@@ -1,6 +1,11 @@
-import { useCustomer } from "@/hooks/useCustomer";
 import { AccountAPI } from "headless-api-wrapper-types";
-import React, { createContext, useCallback, useContext, useMemo } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+} from "react";
 
 interface CustomerContext {
   customerInfo: AccountAPI.CustomerInfoResult | null;
@@ -22,15 +27,26 @@ export const useCustomerInfo = () => useContext(CustomerContext);
 
 export const CustomerProvider = ({
   children,
+  customerInfo,
+  isLoggedIn,
+  isLoading,
+  fetchCustomerInfo,
+  setCustomerInfo,
 }: {
   children: React.ReactNode;
+  customerInfo: AccountAPI.CustomerInfoResult | null;
+  isLoggedIn: boolean;
+  isLoading: boolean;
+  fetchCustomerInfo: () => Promise<void>;
+  setCustomerInfo: (customerInfo: AccountAPI.CustomerInfoResult | null) => void;
 }) => {
-  const { isLoggedIn, customerInfo, isLoading, fetchCustomerInfo } =
-    useCustomer();
-
   const updateCustomerInfo = useCallback(async () => {
     await fetchCustomerInfo();
   }, [fetchCustomerInfo]);
+
+  useEffect(() => {
+    setCustomerInfo(customerInfo);
+  }, [customerInfo, setCustomerInfo]);
 
   const value = useMemo(() => {
     return {

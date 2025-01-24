@@ -2,7 +2,7 @@
 import { getAccountInfo, updateAccountInformation } from "@/actions/customer";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { AccountInformationFormData, useAlert } from "headless-ui-components";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import omit from "lodash/omit";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
@@ -17,7 +17,7 @@ export const useCustomer = () => {
   const { updateCustomerInfo } = useCustomerInfo();
   const isLoggedIn = !!customerInfo;
 
-  const fetchCustomerInfo = async () => {
+  const fetchCustomerInfo = useCallback(async () => {
     setIsLoading(true);
     try {
       const response = await getAccountInfo();
@@ -29,7 +29,7 @@ export const useCustomer = () => {
       console.error("Failed to fetch customer info:", error);
       setIsLoading(false);
     }
-  };
+  }, []);
 
   const handleCustomerInfoUpdate = async (data: AccountInformationFormData) => {
     clearAlert();
@@ -57,10 +57,6 @@ export const useCustomer = () => {
       showAlert(localization.general.error, "error");
     }
   };
-
-  useEffect(() => {
-    fetchCustomerInfo();
-  }, []);
 
   return {
     isLoading,
