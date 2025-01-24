@@ -47,33 +47,27 @@ const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
   }, [urlKey]);
 
   const getBreadcrumbItems = (breadcrumbs: CategoryAPI.Breadcrumb[] | null) => {
-    let categoryItems: BreadcrumbItem[] = [];
+    const { home } = localization.general;
+    const lastBreadcrumbIndex = breadcrumbs?.length
+      ? breadcrumbs.length - 1
+      : -1;
 
-    if (breadcrumbs?.length) {
-      categoryItems = breadcrumbs.map(({ name, urlKey }) => ({
-        label: name,
-        href: generateRoute(`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`, {
-          urlKey,
-        }),
-      }));
-    } else if (categoryDetail.name) {
-      categoryItems = [
-        {
-          label: categoryDetail.name,
-          href: generateRoute(
-            `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
-            {
-              urlKey,
-            }
-          ),
-        },
-      ];
-    }
+    const categoryItems: BreadcrumbItem[] = breadcrumbs?.length
+      ? breadcrumbs.map(({ name, urlKey }, index) => ({
+          label: name,
+          href:
+            index === lastBreadcrumbIndex
+              ? undefined
+              : generateRoute(
+                  `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
+                  {
+                    urlKey,
+                  }
+                ),
+        }))
+      : [{ label: categoryDetail.name || urlKey }];
 
-    return [
-      { label: localization.general.home, href: `${storeURL}` },
-      ...categoryItems,
-    ];
+    return [{ label: home, href: storeURL }, ...categoryItems];
   };
 
   return (

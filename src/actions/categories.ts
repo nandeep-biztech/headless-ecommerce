@@ -66,12 +66,12 @@ export async function fetchCategoryFaqs({
   Omit<FaqAPI.CategoryFaqRequest, "storeId">
 > = {}): Promise<FaqAPI.CategoryFaqResponse> {
   try {
-    const response = await fetch(
-      `${process.env.BASE_URL}/api/faqs/${categoryId}`
-    );
-    const data: FaqAPI.CategoryFaqResponse = await response.json();
+    const response: FaqAPI.CategoryFaqResponse = await (await client())
+      .request("getCategoryFaq")
+      .query({ categoryId })
+      .execute();
 
-    return data;
+    return response;
   } catch (error) {
     console.error("Failed to fetch category FAQs:", error);
     return {
