@@ -16,7 +16,8 @@ import AccountInfo from "./Header/AccountInfo";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
 import MegaMenuSkeleton from "./MegaMenu/MegaMenuSkeleton";
-import CurrencySelectionSkeleton from "./Header/CurrencySelectionSkeleton";
+import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
+import HelpSkeleton from "./Header/HelpSkeleton";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
 	ssr: false,
@@ -32,19 +33,20 @@ const Help = dynamic(
 	() => import("headless-ui-components").then((mod) => mod.Help),
 	{
 		ssr: false,
+		loading: () => <HelpSkeleton />
 	}
 );
 const CurrencySelection = dynamic(
 	() => import("headless-ui-components").then((mod) => mod.CurrencySelection),
 	{
 		ssr: false,
-		loading: () => <CurrencySelectionSkeleton />
 	}
 );
 const LanguageSelection = dynamic(
 	() => import("headless-ui-components").then((mod) => mod.LanguageSelection),
 	{
 		ssr: false,
+		loading: () => <CurrencyLanguageSkeleton />
 	}
 );
 
