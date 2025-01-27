@@ -4,8 +4,10 @@ import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
+import MegaMenuSkeleton from "../MegaMenu/MegaMenuSkeleton";
 const MegaMenu = dynamic(() => import("../MegaMenu/MegaMenu"), {
 	ssr: false,
+  loading: () => <MegaMenuSkeleton />,
 });
 const Help = dynamic(
 	() => import("headless-ui-components").then((mod) => mod.Help),

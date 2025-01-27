@@ -15,9 +15,13 @@ import { SwiperOptions } from "swiper/types";
 import AccountInfo from "./Header/AccountInfo";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
+import MegaMenuSkeleton from "./MegaMenu/MegaMenuSkeleton";
+import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
+import HelpSkeleton from "./Header/HelpSkeleton";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
 	ssr: false,
+  loading: () => <MegaMenuSkeleton />,
 });
 const MiniCart = dynamic(
 	() => import("@/app/[locale]/(ecommerce)/cart/Minicart"),
@@ -29,6 +33,7 @@ const Help = dynamic(
 	() => import("headless-ui-components").then((mod) => mod.Help),
 	{
 		ssr: false,
+		loading: () => <HelpSkeleton />
 	}
 );
 const CurrencySelection = dynamic(
@@ -41,6 +46,7 @@ const LanguageSelection = dynamic(
 	() => import("headless-ui-components").then((mod) => mod.LanguageSelection),
 	{
 		ssr: false,
+		loading: () => <CurrencyLanguageSkeleton />
 	}
 );
 
@@ -59,6 +65,7 @@ const Header = ({
 	const [isNavbarOpen, setIsNavbarOpen] = useState(false);
 	const [scrolled, setScrolled] = useState(false);
 	const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+	const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
 
 	const handleScroll = () => {
 		if (window.innerWidth > 1280) {
@@ -99,15 +106,27 @@ const Header = ({
 	const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
 		if (!data?.data?.sell) return [];
 
-		return data.data.sell.map(createSlide);
+		return visibleSlides.map((slide) => ({
+      id: slide.ruleId,
+      Component: HeaderBanner,
+      props: {
+        sell: slide,
+        onClose: () => handleSlideClose(slide.ruleId),
+      },
+    }));
 	};
-	const createSlide = (slide: WidgetAPI.SellItem) => ({
-		id: slide.ruleId,
-		Component: HeaderBanner,
-		props: {
-			sell: slide,
-		},
-	});
+
+	const handleSlideClose = (slideId: number) => {
+    setVisibleSlides((prev) => prev.filter((slide) => slide.ruleId !== slideId));
+  };
+
+	useEffect(() => {
+    // Initialize visible slides when headerData changes
+    if (headerData?.data?.sell) {
+      setVisibleSlides(headerData.data.sell);
+    }
+  }, [headerData]);
+
 	const headerSlides = getHeaderSlides(headerData);
 	const swiperConfig: SwiperOptions = {
 		autoplay: { delay: 3000, disableOnInteraction: false },
