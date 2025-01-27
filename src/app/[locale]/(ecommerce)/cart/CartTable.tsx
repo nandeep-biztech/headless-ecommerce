@@ -10,6 +10,7 @@ interface Props {
 }
 
 const CartTable = ({ cartDetails }: Props) => {
+  
   const { localization } = useLocalization();
   return (
     <table className="table-auto w-full">
@@ -69,7 +70,7 @@ const CartTable = ({ cartDetails }: Props) => {
                           key={index}
                           className="text-sm border rounded-md bg-lightbg leading-6 px-2"
                         >
-                          {attribute.optionValue}
+                          {attribute.value}
                         </p>
                       ))}
                     </div>

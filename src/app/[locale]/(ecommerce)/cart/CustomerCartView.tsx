@@ -1,12 +1,14 @@
 "use client";
 import CartPageSkeleton from "@/components/CartPageSkeleton";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { Breadcrumb } from "headless-ui-components";
+import { useCart } from "@/hooks/useCart";
+import { Breadcrumb, CustomerCart } from "headless-ui-components";
+import Image from "next/image";
 import Link from "next/link";
 import React from "react";
-import CartTable from "./CartTable";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -15,6 +17,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const CustomerCartView = () => {
   const { storeURL, localization } = useLocalization();
   const { cartDetails, isLoading } = useCartDetails();
+  const { handleQuantityChange } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
     {
@@ -22,7 +25,7 @@ const CustomerCartView = () => {
       href: `${storeURL}${ROUTES.CART}`,
     },
   ];
-  if(isLoading) return <CartPageSkeleton />
+  if (isLoading) return <CartPageSkeleton />;
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
@@ -33,7 +36,19 @@ const CustomerCartView = () => {
           </h1>
           <div className="flex flex-wrap">
             <div className="flex-1">
-              <CartTable cartDetails={cartDetails} />
+              <CustomerCart
+                cartDetails={cartDetails}
+                defaultImage={DEFAULT_IMAGE_PATH}
+                ImageComponent={Image}
+                LinkComponent={Link}
+                localization={{
+                  productHeader: localization.cart.item,
+                  priceHeader: localization.cart.price,
+                  quantityHeader: localization.cart.quantity,
+                  subtotalHeader: localization.cart.subtotal,
+                }}
+                handleQuantityChange={handleQuantityChange}
+              />
               <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2">
                 <div className="max-[767px]:w-full">
                   <button
