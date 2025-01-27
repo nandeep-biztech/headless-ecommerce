@@ -1,6 +1,6 @@
 import { fetchCategoryFaqs } from "@/actions/categories";
 import { FaqAPI } from "headless-api-wrapper-types";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useCallback } from "react";
 import FrequentlyAskedQuestionsSkeleton from "../FrequentlyAskedQuestionsSkeleton";
 import { FrequentlyAskedQuestions } from "headless-ui-components";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
@@ -12,30 +12,31 @@ const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
     isLoading: boolean;
   }>({ faqs: [], isLoading: true });
 
-  useEffect(() => {
-    let mounted = true;
+  const fetchFaqs = useCallback(async () => {
+    if (!categoryId) {
+      setState((prev) => ({ ...prev, isLoading: false }));
+      return;
+    }
 
-    const fetchFaqs = async () => {
-      try {
-        const { data } = await fetchCategoryFaqs({ categoryId });
-        if (mounted) {
-          setState({ faqs: data?.faq ?? [], isLoading: false });
-        }
-      } catch (error) {
-        console.error("Failed to fetch FAQs:", error);
-        if (mounted) {
-          setState((prev) => ({ ...prev, isLoading: false }));
-        }
-      }
-    };
-
-    fetchFaqs();
-    return () => {
-      mounted = false;
-    };
+    try {
+      const { data } = await fetchCategoryFaqs({ categoryId });
+      setState({ faqs: data?.faq ?? [], isLoading: false });
+    } catch (error) {
+      console.error("Failed to fetch FAQs:", error);
+      setState((prev) => ({
+        ...prev,
+        isLoading: false,
+      }));
+    }
   }, [categoryId]);
 
+  useEffect(() => {
+    fetchFaqs();
+  }, [fetchFaqs]);
+
   if (isLoading) return <FrequentlyAskedQuestionsSkeleton />;
+
+  if (!faqs.length) return null;
 
   return (
     <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">

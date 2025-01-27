@@ -229,13 +229,33 @@ const ProductListLayout = ({
     fetchProductData,
   ]);
 
+  useEffect(() => {
+    const handleScroll = (event: Event) => {
+      event.preventDefault();
+    };
+
+    if (isFilterSidebarOpen) {
+      document.body.classList.add("overflow-hidden");
+      window.addEventListener("scroll", handleScroll, { passive: false });
+    } else {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("scroll", handleScroll);
+    }
+
+    // Cleanup function to remove the class and event listener when the component unmounts
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [isFilterSidebarOpen]);
+
   if (
     (isCategoryPage &&
       !isCategoryDetailLoading &&
       Object.keys(categoryDetail ?? {}).length === 0) ||
-    (isSearchPage &&
-      !filterState.isLoading &&
-      filterState.response.data?.filterSection.length === 0)
+    (!filterState.isLoading &&
+      filterState.response.data?.filterSection.length === 0 &&
+      filterState.response.data?.trendingCategories.length === 0)
   ) {
     return (
       <>

@@ -50,7 +50,7 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
       <ProductListLayout
         breadcrumbItems={[
           { label: lDic.general.home, href: `${storeURL}` },
-          { label: title, href: "" },
+          { label: title },
         ]}
         isSearchPage={true}
       />

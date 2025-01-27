@@ -40,7 +40,7 @@ const Blog = async ({ localization, containerClass }: Props) => {
                       height={330}
                     />
                   </div>
-                  <p className="text-lightgray text-sm leading-6">
+                  <p className="text-lightgray text-sm leading-6 truncate">
                     {localization.categories}:{" "}
                     {blog.categories.length > 0
                       ? blog.categories[0].name
