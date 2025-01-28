@@ -158,6 +158,14 @@
         },
         "accountInformation": {
             "success": "Informazioni account aggiornate con successo!"
+        },
+        "cart": {
+            "updateQuantitySuccess": "Quantità aggiornata con successo!",
+            "updateQuantityError": "Impossibile aggiornare la quantità.",
+            "clearCustomerCartSuccess": "Panier del cliente cancellato con successo!",
+            "clearCustomerCartError": "Impossibile cancellare il panier del cliente.",
+            "removeItemSuccess": "Article supprimé du panier avec succès !",
+            "removeItemError": "Impossible de supprimer l'article du panier."
         }
     },
     "pagination": {

@@ -25,3 +25,39 @@ export async function getCustomerCart(
     throw error;
   }
 }
+
+export async function updateCartQuantity(
+  data: Omit<CartAPI.UpdateCartRequest, "storeId">
+): Promise<CartAPI.UpdateCartResponse> {
+  try {
+    return await (await client()).request("updateCart").body(data).execute();
+  } catch (error) {
+    console.error("Failed to update cart:", error);
+    throw error;
+  }
+}
+
+export async function clearCart(
+  data: Omit<CartAPI.ClearCartRequest, "storeId">
+): Promise<CartAPI.ClearCartResponse> {
+  try {
+    return await (await client()).request("clearCart").body(data).execute();
+  } catch (error) {
+    console.error("Failed to clear cart:", error);
+    throw error;
+  }
+}
+
+export async function removeCartItem(
+  data: Omit<CartAPI.RemoveCartItemRequest, "storeId">
+): Promise<CartAPI.RemoveCartItemResponse> {
+  try {
+    return await (await client())
+      .request("removeCartItem")
+      .body(data)
+      .execute();
+  } catch (error) {
+    console.error("Failed to remove cart item:", error);
+    throw error;
+  }
+}

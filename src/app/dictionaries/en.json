@@ -158,6 +158,14 @@
         },
         "accountInformation": {
             "success": "Account information updated successfully!"
+        },
+        "cart": {
+            "updateQuantitySuccess": "Quantity updated successfully!",
+            "updateQuantityError": "Failed to update quantity.",
+            "clearCustomerCartSuccess": "Customer cart cleared successfully!",
+            "clearCustomerCartError": "Failed to clear customer cart.",
+            "removeItemSuccess": "Item removed from cart successfully!",
+            "removeItemError": "Failed to remove item from cart."
         }
     },
     "pagination": {
