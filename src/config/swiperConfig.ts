@@ -24,7 +24,7 @@ const swiperConfig: SwiperOptions = {
     1400: {
       slidesPerView: 5,
     },
-    1600: {
+    1800: {
       slidesPerView: 6,
     },
   },
