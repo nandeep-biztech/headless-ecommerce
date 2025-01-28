@@ -1,4 +1,3 @@
-// "use client";
 import React from "react";
 import ProductDetails from "./ProductDetails";
 import { getLocaleDictionary } from "@/utils/dictionaries";
@@ -20,7 +19,8 @@ const Detail = async ({params}: { params: { url_key: string }}) => {
 				outOfStock: lDic.products.outOfStock,
 				customerReviews: lDic.general.customerReviews
 			}}
-			productDetail={productData} />
+			productSku={params.url_key}
+		/>
 	);
 };
 
