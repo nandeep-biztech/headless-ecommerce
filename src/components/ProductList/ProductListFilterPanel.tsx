@@ -42,11 +42,11 @@ const ProductListFilterPanel = ({
   const appliedFilters = useMemo(
     () =>
       ProductListService.getAppliedFilters(
-        selectedValues,
+        parsedSearchParams.filters,
         filterSection,
         trendingCategories
       ),
-    [selectedValues, filterSection, trendingCategories]
+    [parsedSearchParams.filters, filterSection, trendingCategories]
   );
 
   const handleFilterChange = useCallback(
