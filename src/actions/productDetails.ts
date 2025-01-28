@@ -50,3 +50,19 @@ export const saveProductReview = async (
     return null;
   }
 }
+
+export const fetchProductBreadcrumbDetail = async (
+  payload: Omit<ProductAPI.ProductBreadcrumbsBody, "storeId">
+): Promise<ProductAPI.ProductBreadcrumbsResult | null> => {
+  try {
+    const response = await (await client())
+      .request("getProductBreadcrumbs")
+      .query(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch product details:", error);
+    return null;
+  }
+}

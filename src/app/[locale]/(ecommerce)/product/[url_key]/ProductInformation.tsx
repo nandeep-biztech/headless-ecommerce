@@ -41,13 +41,13 @@ const ProductInformation = ({ product, localization }: Props) => {
 					</p>
 				</div>
 			</div>
-			<ProductPrice mainPrice={product?.price?.toString()} finalPrice={product?.finalPrice} />
+			<ProductPrice mainPrice={product?.price?.toString()} finalPrice={product?.finalPrice?.toString()} />
 			{product?.customAttributes?.shortDescription && (
 				<p className="text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3">
 					<RenderHtml htmlContent={product?.customAttributes?.shortDescription} />
 				</p>)
 			}
-			{product?.tierPrices && (
+			{(product?.tierPrices && product?.finalPrice > 0) && (
 				<TierPrices tierPrices={product?.tierPrices} mainPrice={product?.finalPrice} />
 			)}
 			{product?.attributes &&
@@ -67,6 +67,7 @@ const ProductInformation = ({ product, localization }: Props) => {
 						</button>
 						<input
 							type="text"
+							placeholder="1"
 							className="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
 						/>
 						<button
