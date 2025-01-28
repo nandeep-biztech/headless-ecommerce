@@ -42,7 +42,6 @@ const SearchBar = () => {
 
   const fetchSuggestions = async (query: string) => {
     const sanitizedQuery = sanitizeInput(query);
-    console.log(sanitizedQuery);
     if (sanitizedQuery.length < MIN_SEARCH_LENGTH) {
       setSuggestions(null);
       return;
