@@ -42,11 +42,11 @@ const ProductListFilterPanel = ({
   const appliedFilters = useMemo(
     () =>
       ProductListService.getAppliedFilters(
-        selectedValues,
+        parsedSearchParams.filters,
         filterSection,
         trendingCategories
       ),
-    [selectedValues, filterSection, trendingCategories]
+    [parsedSearchParams.filters, filterSection, trendingCategories]
   );
 
   const handleFilterChange = useCallback(
@@ -147,6 +147,7 @@ const ProductListFilterPanel = ({
         case "select":
         case "boolean":
         case "multiselect":
+        case "price":
           return (
             <CheckboxFilterSection
               key={`${section.label}-checkbox`}

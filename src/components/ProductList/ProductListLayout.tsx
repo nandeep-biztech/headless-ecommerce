@@ -285,7 +285,7 @@ const ProductListLayout = ({
         <div className="container container-small">
           {isCategoryDetailLoading ? (
             <div className="mb-6 xl:mb-10 max-[767px]:justify-center">
-              <div className="bg-gray-300 animate-pulse h-10 md:h-14 rounded-md w-full md:w-96 mt-2"></div>
+              <div className="bg-gray-300 skeleton h-10 md:h-14 rounded-md w-full md:w-96 mt-2"></div>
             </div>
           ) : (
             <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
