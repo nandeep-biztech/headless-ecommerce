@@ -70,10 +70,14 @@ const ProductListSection = ({
   const handleCardClick = useCallback(
     (product: ProductAPI.Product) => {
       router.push(
-        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+        getProductDetailUrl(
+          storeURL,
+          product.customAttributes.urlKey,
+          categoryId
+        )
       );
     },
-    [router, storeURL]
+    [router, storeURL, categoryId]
   );
 
   const handleShopNowClick = useCallback(

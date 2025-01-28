@@ -14,12 +14,14 @@ import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
+import { sanitizeInput } from "@/utils/trimSpaces";
 
 const SearchBar = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [scrolled, setScrolled] = useState(false);
   const [query, setQuery] = useState<string>("");
   const [suggestions, setSuggestions] = useState<ProductAPI.Product[] | null>(
@@ -30,86 +32,99 @@ const SearchBar = () => {
   const [mounted, setMounted] = useState(false);
   const { localization, storeURL } = useLocalization();
 
-	const handleScroll = () => {
-		if (window.innerWidth > 1280) {
-			setScrolled(window.scrollY > 180);
-		} else {
-			setScrolled(window.scrollY > 100);
-		}
-	};
+  const handleScroll = () => {
+    if (window.innerWidth > 1280) {
+      setScrolled(window.scrollY > 180);
+    } else {
+      setScrolled(window.scrollY > 100);
+    }
+  };
 
-	const fetchSuggestions = async (query: string) => {
-		if (query.length < MIN_SEARCH_LENGTH) {
-			setSuggestions(null);
-			return;
-		}
+  const fetchSuggestions = async (query: string) => {
+    const sanitizedQuery = sanitizeInput(query);
+    if (sanitizedQuery.length < MIN_SEARCH_LENGTH) {
+      setSuggestions(null);
+      return;
+    }
+    setLoading(true);
+    try {
+      const products = await searchProducts({
+        searchText: sanitizedQuery,
+        pageNumber: 1,
+      });
+      setSuggestions(products);
+    } catch (error) {
+      console.error("Error fetching suggestions:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
-		setLoading(true);
-		try {
-			const products = await searchProducts({
-				searchText: query,
-				pageNumber: 1,
-			});
-			setSuggestions(products);
-		} catch (error) {
-			console.error("Error fetching suggestions:", error);
-		} finally {
-			setLoading(false);
-		}
-	};
+  const debouncedFetchSuggestions = useCallback(
+    debounce((query: string) => {
+      fetchSuggestions(query);
+    }, 400),
+    []
+  );
 
-	const debouncedFetchSuggestions = useCallback(
-		debounce((query: string) => {
-			fetchSuggestions(query);
-		}, 400),
-		[]
-	);
+  const handleInputChange = (value: string) => {
+    if (value.startsWith(" ")) {
+      return;
+    }
+    setQuery(value);
+    debouncedFetchSuggestions(value);
+  };
 
-	const handleInputChange = (value: string) => {
-		setQuery(value);
-		debouncedFetchSuggestions(value);
-	};
+  const handleClickOutside = (event: MouseEvent) => {
+    if (
+      searchBarRef.current &&
+      !searchBarRef.current.contains(event.target as Node)
+    ) {
+      setSuggestions(null);
+    }
+  };
 
-	const handleClickOutside = (event: MouseEvent) => {
-		if (
-			searchBarRef.current &&
-			!searchBarRef.current.contains(event.target as Node)
-		) {
-			setSuggestions(null);
-		}
-	};
+  useEffect(() => {
+    window.addEventListener("scroll", handleScroll);
+    document.addEventListener("mousedown", handleClickOutside);
 
-	useEffect(() => {
-		window.addEventListener("scroll", handleScroll);
-		document.addEventListener("mousedown", handleClickOutside);
-
-		return () => {
-			window.removeEventListener("scroll", handleScroll);
-			document.removeEventListener("mousedown", handleClickOutside);
-			debouncedFetchSuggestions.cancel();
-		};
-	}, [debouncedFetchSuggestions]);
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      document.removeEventListener("mousedown", handleClickOutside);
+      debouncedFetchSuggestions.cancel();
+    };
+  }, [debouncedFetchSuggestions]);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    const urlQuery = sanitizeInput(searchParams.get("searchText") ?? "");
+    if (urlQuery) {
+      setQuery(urlQuery);
+    }
+  }, [searchParams]);
+
   if (!mounted) {
     return null;
   }
 
-  const handleViewAllClick = async (searchQuery: string) => {
-    const trimmedQuery = searchQuery.trim();
+  const handleViewAllClick = async () => {
+    const sanitizedQuery = sanitizeInput(query);
     setSuggestions(null);
+    setQuery(sanitizedQuery);
     const searchUrl = `${storeURL}/search?searchText=${encodeURIComponent(
-      trimmedQuery
+      sanitizedQuery
     )}`;
     router.push(searchUrl);
   };
 
   const handleEnterPress = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" && query.length >= MIN_SEARCH_LENGTH) {
-      handleViewAllClick(query);
+    const sanitizedQuery = sanitizeInput(query);
+    if (e.key === "Enter" && sanitizedQuery.length >= MIN_SEARCH_LENGTH) {
+      setQuery(sanitizedQuery);
+      handleViewAllClick();
     }
   };
 
@@ -149,7 +164,7 @@ const SearchBar = () => {
           localization={{
             viewAll: localization.general.viewAll,
           }}
-          onViewAllClick={() => handleViewAllClick(query)}
+          onViewAllClick={() => handleViewAllClick()}
         />
         <SearchSuggestionItem
           defaultImagePath={DEFAULT_IMAGE_PATH}

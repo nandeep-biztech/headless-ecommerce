@@ -51,7 +51,7 @@ const ProductSliderSkeleton = ({
                     ${index < 3 ? "lg:block" : "lg:hidden"}
                     ${index < 4 ? "xl:block" : "xl:hidden"}
                     ${index < 5 ? "min-[1400px]:block" : "xl:hidden"}
-                    ${index < 6 ? "3xl:block" : "3xl:hidden"}
+                    ${index < 6 ? "min-[1800px]:block" : "3xl:hidden"}
                   `}
                 >
                   <SkeletonSlide showTitle={showTitle} showPrice={showPrice} />
