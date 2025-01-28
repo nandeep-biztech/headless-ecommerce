@@ -32,8 +32,8 @@ export const getProductDetailUrl = (
   categoryId?: number
 ) => {
   const categoryParam = categoryId ? `?category_id=${categoryId}` : "";
-  const productPath = urlKey
-    ? `${generateRoute(ROUTES.PRODUCT_PAGE, { urlKey })}`
-    : ROUTES.PRODUCT_PAGE;
+  const productPath = generateRoute(ROUTES.PRODUCT_PAGE, {
+    urlKey: urlKey ?? "",
+  });
   return `${storeURL}${productPath}${categoryParam}`;
 };

@@ -78,9 +78,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
 
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
-    ...(currentTab?.label
-      ? [{ label: currentTab.label, href: `${storeURL}${currentTab.href}` }]
-      : []),
+    ...(currentTab?.label ? [{ label: currentTab.label }] : []),
   ];
 
   return (

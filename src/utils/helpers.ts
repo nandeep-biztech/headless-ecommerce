@@ -41,6 +41,9 @@ export const generateRoute = (
     if (replacements[placeholder]) {
       const regex = new RegExp("\\{" + placeholder + "\\}", "g");
       url = url.replace(regex, replacements[placeholder].toString());
+    } else {
+      const regex = new RegExp("\\{" + placeholder + "\\}", "g");
+      url = url.replace(regex, ""); // Remove the placeholder if no replacement is found
     }
   }
   return url;
