@@ -147,6 +147,7 @@ const ProductListFilterPanel = ({
         case "select":
         case "boolean":
         case "multiselect":
+        case "price":
           return (
             <CheckboxFilterSection
               key={`${section.label}-checkbox`}
