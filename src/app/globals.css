@@ -227,6 +227,15 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
 
 .block-right-megamenu {
   @apply justify-between;
+}
+.block-left-megamenu {
+  @apply flex-row-reverse justify-end;
+  .block-image {
+    @apply me-2;
+  }
+}
+.block-right-megamenu,
+.block-left-megamenu{
   &.no-blocks {
     ul {
       li {
@@ -238,15 +247,6 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
       }
     }
   }
-}
-.block-left-megamenu {
-  @apply flex-row-reverse justify-end;
-  .block-image {
-    @apply me-2;
-  }
-}
-.block-right-megamenu,
-.block-left-megamenu{
   .block-image{
     @apply xl:w-[300px] 3xl:w-[350px] 4xl:w-[440px];
     a {

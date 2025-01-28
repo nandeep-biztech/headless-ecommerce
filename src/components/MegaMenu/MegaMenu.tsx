@@ -1,15 +1,18 @@
-import React from "react";
+import React, { useContext } from "react";
 import { MegaMenuItem } from "headless-ui-components";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
 import Image from "next/image";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { ROUTES } from "@/constants/route";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 
 interface Props {
 	megaMenuData: WidgetAPI.MegaMenuResult[];
 }
 
 const MegaMenu = ({ megaMenuData }: Props) => {
+  const { storeURL } = useContext(LocalizationContext);
 	const hasNoSubItems = (menuDetails: WidgetAPI.MegaMenuResult) => {
 		return (
 			menuDetails?.subCategory.length === 0 &&
@@ -37,6 +40,8 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 					defaultImagePath={DEFAULT_IMAGE_PATH}
 					megaMenuDetails={menuData}
 					type={handleType(menuData)}
+					storeCategoryURL={`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`}
+					storeProductURL={`${storeURL}${ROUTES.PRODUCT_PAGE}`}
 				/>
 			))}
 		</ul>
