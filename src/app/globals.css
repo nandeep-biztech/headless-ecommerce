@@ -91,7 +91,7 @@ a {
     @apply border rounded-3xl px-4 min-h-11 outline-none;
   }
   .select-dropdown-content {
-    box-shadow: 0 3px 14px #0000001a;
+    @apply max-h-60 overflow-y-auto shadow-[0_3px_14px_#0000001a];
     .select-dropdown-item {
       @apply hover:bg-lightgray/[.08] leading-7 py-1 px-2 rounded-md cursor-pointer outline-none transition-all duration-300 ease-in mb-0.5 last:mb-0;
     }

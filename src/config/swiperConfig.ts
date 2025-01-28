@@ -66,9 +66,15 @@ const bannerSwiperConfig: BannerSwiperConfig = {
 };
 
 const productDetailMainGalleryConfig: SwiperOptions = {
-  modules: [FreeMode, Navigation, Thumbs, EffectFade],
+  modules: [FreeMode, Navigation, Thumbs, EffectFade, Autoplay],
+  autoplay: {
+    delay: 3000,
+    disableOnInteraction: false,
+  },
+  speed: 2800,
   effect: "fade",
   fadeEffect: { crossFade: true },
+  loop: true,
 };
 
 const productDetailThumbnailConfig: SwiperOptions = {
