@@ -48,3 +48,12 @@ export const generateRoute = (
   }
   return url;
 };
+
+export const toCamelCase = (str: string) => {
+  return str
+    .replace(/[-\s]+/g, ' ') // Remove dashes and replace with space
+    .replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, (match, index) =>
+      index === 0 ? match.toLowerCase() : match.toUpperCase()
+    )
+    .replace(/\s+/g, '');
+};
