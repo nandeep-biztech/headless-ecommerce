@@ -13,9 +13,19 @@ import { BreadcrumbItem } from '@/types/productList.types';
 import { LocalizationContext } from '@/contexts/LocalizationContext';
 import Link from 'next/link';
 import ProductDetailsSkeleton from './ProductDetailsSkeleton';
-import { generateRoute } from '@/utils/helpers';
+import { generateRoute, toCamelCase } from '@/utils/helpers';
 import { ROUTES } from '@/constants/route';
 import ReviewSectionSkeleton from './ReviewSectionSkeleton';
+
+export interface attributeOptions {
+  id: string;
+  label: string;
+  value: string;
+}
+
+export interface selectedAttribute {
+  [key: string]: attributeOptions | null;
+}
 
 interface Props {
   localization: {
@@ -31,7 +41,12 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 );
 
 const ProductDetails = ({localization, productSku}: Props) => {
+  const [currentSKU, setCurrentSKU] = useState<string>("");
   const [productDetails, setProductDetails] = useState<ProductAPI.ProductDetailsResult | null>(null);
+  const [attributes, setAttributes] = useState<boolean>(false);
+  const [attributesData, setAttributesData] = useState<ProductAPI.ProductAttribute[]>([]);
+  const [configurableProductLinks, setConfigurableProductLinks] = useState<ProductAPI.ConfigurableProductLinks[]>([]);
+  const [unavailableVariants, setUnavailableVariants] = useState<ProductAPI.UnavailableVariants | null>(null);
   const [productReviews, setProductReviews] = useState<ReviewAPI.ReviewData | null>(null);
   const [selectedTab, setSelectedTab] = useState<string>('tab1');
   const [getReviews, setGetReviews] = useState<boolean>(false);
@@ -50,6 +65,12 @@ const ProductDetails = ({localization, productSku}: Props) => {
       try {
         const productData = await fetchProductDetail({sku: productSku});
         setProductDetails(productData);
+        if (!attributes) {
+          setAttributesData(productData?.attributes ?? []);
+          setConfigurableProductLinks(productData?.configurableProductLinks ?? []);
+          setUnavailableVariants(productData?.unavailableVariants ?? null);
+          setAttributes(true);
+        }
         const productBreadcrumbData = await fetchProductBreadcrumbDetail({categoryId: Number(currentCategoryId), sku: productSku});
         getBreadcrumbItems(productBreadcrumbData?.data ?? null);
       } catch (error) {
@@ -61,10 +82,45 @@ const ProductDetails = ({localization, productSku}: Props) => {
 
     getterSetterProductData();
   }, []);
+
+  useEffect(() => {
+    const getVariantDetails = async () => {
+      const variantDetails = await fetchProductDetail({sku: currentSKU});
+      setProductDetails(variantDetails);
+    }
+
+    if (attributes && currentSKU != "") {
+      getVariantDetails();
+    }
+  }, [currentSKU, attributes]);
+
+  const fetchMatchingSKU = (
+    selectedAttributes: { [key: string]: string },
+    details: ProductAPI.ConfigurableProductLinks[]
+  ) => {
+      const matchingVariant = details.find(detail => 
+        Object.keys(selectedAttributes).every(
+          key => detail[key as keyof ProductAPI.ConfigurableProductLinks] === selectedAttributes[key]
+        )
+      );
+      if (matchingVariant) {
+        return matchingVariant.sku;
+      }
+      return "";
+  };
+
+  const handleAttributeSelection = (selectedAttributes: selectedAttribute) => {
+    const modifiedSelectedAttributes: { [key: string]: string } = {};
+    for (const key in selectedAttributes) {
+      if (selectedAttributes[key]) {
+        modifiedSelectedAttributes[toCamelCase(key)] = selectedAttributes[key].id;
+      }
+    }
+    const variantSku = fetchMatchingSKU(modifiedSelectedAttributes, configurableProductLinks);
+    setCurrentSKU(variantSku);
+  }
   
   const getBreadcrumbItems = (breadcrumbs: ProductAPI.BreadcrumbItem[] | null) => {
-    console.log(breadcrumbs, "breadcrumbs GD")
-    console.log(productDetails, "productDetails GD")
     const lastBreadcrumbIndex = breadcrumbs?.length
       ? breadcrumbs.length - 1
       : -1;
@@ -120,7 +176,7 @@ const ProductDetails = ({localization, productSku}: Props) => {
           }
           setGetReviews(false);
         } catch (error) {
-          console.log("Error fetching Product Reviews:", error);
+          console.error("Error fetching Product Reviews:", error);
         } finally {
           setIsReviewLoading(false);
         }
@@ -152,7 +208,10 @@ const ProductDetails = ({localization, productSku}: Props) => {
                   {productDetails && (
                     <ProductInformation
                       product={productDetails}
+                      attribute={attributesData}
                       localization={localization}
+                      unavailableVariants={unavailableVariants ?? {}}
+                      attributeSelection={handleAttributeSelection}
                     />
                   )}
                 </div>
