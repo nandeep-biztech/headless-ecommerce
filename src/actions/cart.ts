@@ -41,7 +41,9 @@ export async function clearCart(
   data: Omit<CartAPI.ClearCartRequest, "storeId">
 ): Promise<CartAPI.ClearCartResponse> {
   try {
-    return await (await client()).request("clearCart").body(data).execute();
+    
+    const response = await (await client()).request("clearCart").query(data).execute();
+    return response;
   } catch (error) {
     console.error("Failed to clear cart:", error);
     throw error;
@@ -54,7 +56,7 @@ export async function removeCartItem(
   try {
     return await (await client())
       .request("removeCartItem")
-      .body(data)
+      .query(data)
       .execute();
   } catch (error) {
     console.error("Failed to remove cart item:", error);

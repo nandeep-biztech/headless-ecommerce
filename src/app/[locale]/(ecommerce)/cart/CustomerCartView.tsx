@@ -17,6 +17,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import EmptyCart from "./EmptyCart";
 import { CartAPI } from "headless-api-wrapper-types";
+import CustomerCartSummary from "./CustomerCartSummary";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -99,6 +100,9 @@ const CustomerCartView = () => {
                     priceHeader: localization.cart.price,
                     quantityHeader: localization.cart.quantity,
                     subtotalHeader: localization.cart.subtotal,
+                    edit: localization.cart.edit,
+                    delete: localization.cart.delete,
+                    moveToWishlist: localization.cart.moveToWishlist,
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleCartItemAction={handleCartItemAction}
@@ -144,13 +148,7 @@ const CustomerCartView = () => {
                   </div>
                 </div>
               </div>
-              <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
-                <div className="bg-lightbg p-5 rounded-lg">
-                  <h2 className="text-xl 2xl:text-3xl border-b mb-5 pb-5 font-medium">
-                    Summary
-                  </h2>
-                </div>
-              </div>
+              <CustomerCartSummary />
             </div>
           ) : (
             <EmptyCart handleContinueShopping={handleContinueShopping} />
