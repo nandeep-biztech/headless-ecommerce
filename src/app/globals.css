@@ -204,6 +204,17 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
     @apply w-full xl:w-[300px] 3xl:w-[360px] my-3 xl:my-0;
   }
 }
+.block-right,
+.block-left{
+  .block-image {
+    > a {
+      @apply xl:h-[325px];
+      button{
+        @apply !py-2 !min-h-9 xl:!min-h-11 !leading-4;
+      }
+    }
+  }
+}
 .block-bottom {
   .categories {
     @apply w-full xl:max-h-[200px] xl:overflow-y-auto;
@@ -251,6 +262,9 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
     @apply xl:w-[300px] 3xl:w-[350px] 4xl:w-[440px];
     a {
       @apply h-52;
+      button{
+        @apply !py-2 !min-h-9 xl:!min-h-11 !leading-4;
+      }
     }
   }
 }
