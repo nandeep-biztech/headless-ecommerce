@@ -1,7 +1,11 @@
 "use client";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
-import { ProductCard, SwiperContentSlider } from "headless-ui-components";
+import {
+  Alert,
+  ProductCard,
+  SwiperContentSlider,
+} from "headless-ui-components";
 import Image from "next/image";
 import Link from "next/link";
 import { Autoplay } from "swiper/modules";
@@ -10,6 +14,8 @@ import { getProductDetailUrl } from "@/utils/category";
 import { useContext, useCallback } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useRouter } from "next/navigation";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { useWishlist } from "@/hooks/useWishlist";
 
 interface Props {
   products: ProductAPI.Product[];
@@ -18,6 +24,9 @@ interface Props {
 const BrandedProductSlider = ({ products }: Props) => {
   const router = useRouter();
   const { storeURL, localization } = useContext(LocalizationContext);
+  const { addItemToWishlist, removeItemFromWishlist, alert, clearAlert } =
+    useWishlist();
+  const { isLoggedIn } = useCustomerInfo();
 
   const handleCardClick = useCallback(
     (product: ProductAPI.Product) => {
@@ -33,6 +42,19 @@ const BrandedProductSlider = ({ products }: Props) => {
       handleCardClick(product);
     },
     [handleCardClick]
+  );
+
+  const handleWishlistClick = useCallback(
+    async (product: ProductAPI.Product) => {
+      const action = product.isWishlist
+        ? removeItemFromWishlist({ sku: product.sku })
+        : addItemToWishlist({ sku: product.sku, qty: 1 });
+
+      await action.then((response) => {
+        if (response) product.isWishlist = !product.isWishlist;
+      });
+    },
+    [addItemToWishlist, removeItemFromWishlist]
   );
 
   const slides = products.map((product) => ({
@@ -70,15 +92,22 @@ const BrandedProductSlider = ({ products }: Props) => {
       },
       onCardClick: handleCardClick,
       onShopNowClick: handleShopNowClick,
+      onWishlistClick: handleWishlistClick,
+      showWishlistButton: isLoggedIn,
     },
   }));
 
   return (
-    <SwiperContentSlider
-      slides={slides}
-      config={brandedProductSwiperConfig}
-      className="rounded-lg static"
-    />
+    <>
+      {alert && (
+        <Alert message={alert.message} type={alert.type} onClose={clearAlert} />
+      )}
+      <SwiperContentSlider
+        slides={slides}
+        config={brandedProductSwiperConfig}
+        className="rounded-lg static"
+      />
+    </>
   );
 };
 

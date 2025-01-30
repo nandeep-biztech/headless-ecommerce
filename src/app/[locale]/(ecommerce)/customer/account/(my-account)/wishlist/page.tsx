@@ -1,6 +1,5 @@
 "use client";
 
-import { getWishlist } from "@/actions/wishlist";
 import ProductListNotFound from "@/components/ProductList/ProductListNotFound";
 import { DEFAULT_IMAGE_PATH } from "@/constants/imagePaths";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
@@ -45,12 +44,12 @@ const MyAccountWishlist = () => {
   useEffect(() => {
     const fetchWishlist = async () => {
       setWishlistState((prev) => ({ ...prev, isLoading: true }));
-      const response = await getWishlist();
-      setWishlistState({
-        items: response?.data?.items ?? [],
-        pagination: response?.data?.pagination ?? ({} as ProductAPI.Pagination),
-        isLoading: false,
-      });
+      // const response = await getWishlist();
+      // setWishlistState({
+      //   items: response?.data?.items ?? [],
+      //   pagination: response?.data?.pagination ?? ({} as ProductAPI.Pagination),
+      //   isLoading: false,
+      // });
     };
 
     fetchWishlist();

@@ -1,6 +1,7 @@
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
+  Alert,
   Pagination,
   ProductListSortingOptions,
   ProductListView,
@@ -14,6 +15,8 @@ import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { getProductDetailUrl } from "@/utils/category";
 import { usePagination } from "@/hooks/usePagination";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { useWishlist } from "@/hooks/useWishlist";
 
 const ProductListSection = ({
   products,
@@ -27,6 +30,9 @@ const ProductListSection = ({
   categoryId?: number;
 }) => {
   const { localization, storeURL } = useContext(LocalizationContext);
+  const { isLoggedIn } = useCustomerInfo();
+  const { addItemToWishlist, alert, clearAlert, removeItemFromWishlist } =
+    useWishlist();
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -87,6 +93,20 @@ const ProductListSection = ({
     [handleCardClick]
   );
 
+  const handleWishlistClick = useCallback(
+    async (product: ProductAPI.Product): Promise<boolean> => {
+      const action = product.isWishlist
+        ? removeItemFromWishlist({ sku: product.sku })
+        : addItemToWishlist({ sku: product.sku, qty: 1 });
+
+      return await action.then((response) => {
+        if (response) product.isWishlist = !product.isWishlist;
+        return response;
+      });
+    },
+    [addItemToWishlist, removeItemFromWishlist]
+  );
+
   // Memoized header component
   const header = useMemo(
     () => (
@@ -134,6 +154,9 @@ const ProductListSection = ({
 
   return (
     <div className="flex-1">
+      {alert && (
+        <Alert message={alert.message} type={alert.type} onClose={clearAlert} />
+      )}
       {header}
       <ProductListView
         categoryId={categoryId}
@@ -165,6 +188,8 @@ const ProductListSection = ({
           product: {} as ProductAPI.Product,
           onCardClick: handleCardClick,
           onShopNowClick: handleShopNowClick,
+          onWishlistClick: handleWishlistClick,
+          showWishlistButton: isLoggedIn,
         }}
       />
       {totalPages > 1 && (
