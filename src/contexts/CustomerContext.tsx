@@ -14,6 +14,15 @@ interface CustomerContext {
   updateCustomerInfo?: () => Promise<void>;
 }
 
+interface CustomerContextProviderProps {
+  children: React.ReactNode;
+  customerInfo: AccountAPI.CustomerInfoResult | null;
+  isLoggedIn: boolean;
+  isLoading: boolean;
+  fetchCustomerInfo: () => Promise<void>;
+  setCustomerInfo: (customerInfo: AccountAPI.CustomerInfoResult | null) => void;
+}
+
 const contextData: CustomerContext = {
   customerInfo: null,
   isLoggedIn: false,
@@ -32,14 +41,7 @@ export const CustomerProvider = ({
   isLoading,
   fetchCustomerInfo,
   setCustomerInfo,
-}: {
-  children: React.ReactNode;
-  customerInfo: AccountAPI.CustomerInfoResult | null;
-  isLoggedIn: boolean;
-  isLoading: boolean;
-  fetchCustomerInfo: () => Promise<void>;
-  setCustomerInfo: (customerInfo: AccountAPI.CustomerInfoResult | null) => void;
-}) => {
+}: CustomerContextProviderProps) => {
   const updateCustomerInfo = useCallback(async () => {
     await fetchCustomerInfo();
   }, [fetchCustomerInfo]);

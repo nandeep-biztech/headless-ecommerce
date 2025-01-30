@@ -13,6 +13,7 @@ export const ROUTES = {
   RESET_PASSWORD: "/customer/account/reset-password",
   GOOGLE_AUTH_REDIRECT: "/api/callback/google",
   FACEBOOK_AUTH_REDIRECT: "/api/callback/facebook",
+  CART: "/cart",
   CATEGORY_PRODUCT_CMS_PAGE: "/{urlKey}",
   PRODUCT_PAGE: "/product/{urlKey}",
 };
