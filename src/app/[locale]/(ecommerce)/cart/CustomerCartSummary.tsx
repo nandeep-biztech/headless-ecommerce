@@ -71,8 +71,8 @@ const CustomerCartSummary = () => {
                 states={states}
                 onFieldChange={handleFieldChange}
                 localization={{
-                  countryFieldLabel: localization.cart.label.country,
-                  regionFieldLabel: localization.cart.label.region,
+                  countryFieldLabel: localization.cart.countryLabel,
+                  regionFieldLabel: localization.cart.regionLabel,
                   countryPlaceholder: localization.placeholders.country,
                   regionPlaceholder: localization.placeholders.region,
                   emptyDropdownPlaceholder:

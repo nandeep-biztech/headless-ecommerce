@@ -110,10 +110,8 @@
         "updateShoppingCart": "Mettre à jour le panier de courses",
         "cartEstimatedShippingTax": "Estimer les frais de port et les taxes",
         "cartEstimatedShippingTaxDescription": "Entrez votre destination pour obtenir une estimation des frais de port.",
-        "label" : {
-            "country": "Pays",
-            "region": "État/Province"
-        }
+        "countryLabel": "Pays",
+        "regionLabel": "État/Province"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",

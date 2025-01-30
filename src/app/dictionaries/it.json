@@ -118,10 +118,8 @@
         "updateShoppingCart": "Aggiorna Carrello della Spesa",
         "cartEstimatedShippingTax": "Stima Spedizione e Tasse",
         "cartEstimatedShippingTaxDescription": "Inserisci la tua destinazione per ottenere una stima della spedizione.",
-        "label" : {
-            "country": "Paese",
-            "region": "Stato/Provincia"
-        }
+        "countryLabel": "Paese",
+        "regionLabel": "Stato/Provincia"
     },
     "errors": {
         "email": {

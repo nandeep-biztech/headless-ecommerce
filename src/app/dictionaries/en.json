@@ -110,10 +110,8 @@
         "updateShoppingCart": "Update Shopping Cart",
         "cartEstimatedShippingTax": "Estimate Shipping and Tax",
         "cartEstimatedShippingTaxDescription": "Enter your destination to get a shipping estimate.",
-        "label" : {
-            "country": "Country",
-            "region": "State/Province"
-        }
+        "countryLabel": "Country",
+        "regionLabel": "State/Province"
     },
     "placeholders": {
         "email": "Enter your Email",
