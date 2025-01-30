@@ -21,7 +21,8 @@
         "save": "Save",
         "greetingMsg": "Hi",
         "frequentlyAskedQuestions": "Frequently Asked Questions",
-        "continueShopping": "Continue Shopping"
+        "continueShopping": "Continue Shopping",
+        "summary": "Summary"
     },
     "products": {
         "cart": "Add to Cart",
@@ -106,12 +107,21 @@
         "delete": "Delete",
         "moveToWishlist": "Move to Wishlist",
         "clearShoppingCart": "Clear Shopping Cart",
-        "updateShoppingCart": "Update Shopping Cart"
+        "updateShoppingCart": "Update Shopping Cart",
+        "cartEstimatedShippingTax": "Estimate Shipping and Tax",
+        "cartEstimatedShippingTaxDescription": "Enter your destination to get a shipping estimate.",
+        "label" : {
+            "country": "Country",
+            "region": "State/Province"
+        }
     },
     "placeholders": {
         "email": "Enter your Email",
         "password": "Enter your Password",
-        "productSearchPlaceHolder": "Search for products..."
+        "productSearchPlaceHolder": "Search for products...",
+        "country": "Select Country",
+        "region": "Select Region",
+        "emptyDropdown": "No results found" 
     },
     "errors": {
         "email": {

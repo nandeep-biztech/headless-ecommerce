@@ -21,7 +21,8 @@
         "save": "Sauvegarder",
         "greetingMsg": "Bonjour",
         "frequentlyAskedQuestions": "Questions Fréquemment Posées",
-        "continueShopping": "Continuer vos achats"
+        "continueShopping": "Continuer vos achats",
+        "summary": "Résumé"
     },
     "products": {
         "cart": "Ajouter au panier",
@@ -106,12 +107,21 @@
         "delete": "Supprimer",
         "moveToWishlist": "Déplacer dans la liste de souhaits",
         "clearShoppingCart": "Vider le panier de courses",
-        "updateShoppingCart": "Mettre à jour le panier de courses"
+        "updateShoppingCart": "Mettre à jour le panier de courses",
+        "cartEstimatedShippingTax": "Estimer les frais de port et les taxes",
+        "cartEstimatedShippingTaxDescription": "Entrez votre destination pour obtenir une estimation des frais de port.",
+        "label" : {
+            "country": "Pays",
+            "region": "État/Province"
+        }
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
         "password": "Entrez votre mot de passe",
-        "productSearchPlaceHolder": "Recherchez des produits..."
+        "productSearchPlaceHolder": "Recherchez des produits...",
+        "country": "Sélectionner un pays",
+        "region": "Sélectionner un état/province",
+        "emptyDropdown": "Aucun résultat trouvé" 
     },
     "errors": {
         "email": {
