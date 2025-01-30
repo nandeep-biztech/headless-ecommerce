@@ -3,14 +3,23 @@ import React from "react";
 import { AttributesSelector, CustomOptions, HeadingElement, ProductPrice, StockStatus, TierPrices } from "headless-ui-components";
 import RenderHtml from "@/components/RenderHtml";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { selectedAttribute } from "./ProductDetails";
 interface Props {
 	product: ProductAPI.ProductDetailsResult;
+	attribute: ProductAPI.ProductAttribute[];
 	localization: {
 		inStock: string;
 		outOfStock: string;
 	};
+	unavailableVariants: ProductAPI.UnavailableVariants;
+	attributeSelection: (updatedValues: selectedAttribute) => void;
 }
-const ProductInformation = ({ product, localization }: Props) => {
+const ProductInformation = ({
+	product,
+	attribute,
+	localization,
+	unavailableVariants,
+	attributeSelection }: Props) => {
 	const stockStatusClass = (stockStatus: boolean, getType: string) => {
 		const statusClass = stockStatus ? "bg-green-600" : "bg-error";
 		const stockStatusText = stockStatus
@@ -50,9 +59,11 @@ const ProductInformation = ({ product, localization }: Props) => {
 			{(product?.tierPrices && product?.finalPrice > 0) && (
 				<TierPrices tierPrices={product?.tierPrices} mainPrice={product?.finalPrice} />
 			)}
-			{product?.attributes &&
+			{attribute &&
 				<AttributesSelector
-					attributes={product?.attributes}
+					attributes={attribute}
+					unavailableVariants={unavailableVariants}
+					allAttributesSelected={attributeSelection}
 				/>
 			}
 			<CustomOptions options={product?.options} />

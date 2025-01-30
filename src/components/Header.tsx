@@ -9,7 +9,7 @@ import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 import { Autoplay } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
 import AccountInfo from "./Header/AccountInfo";
@@ -18,6 +18,8 @@ import dynamic from "next/dynamic";
 import MegaMenuSkeleton from "./MegaMenu/MegaMenuSkeleton";
 import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
 import HelpSkeleton from "./Header/HelpSkeleton";
+import { ROUTES } from "@/constants/route";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useWishlistContext } from "@/contexts/WishlistContext";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
@@ -63,6 +65,7 @@ const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
   const [scrolled, setScrolled] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
+  const { storeURL } = useContext(LocalizationContext);
   const { updateItems } = useWishlistContext();
   const [isAssignedWishlist, setIsAssignedWishlist] = useState<boolean>(false);
 
@@ -189,8 +192,10 @@ const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
                   ImageComponent={Image}
                   LinkComponent={Link}
                   type="desktop"
-                  src={headerData?.data?.logo?.image || ""}
+                  src={headerData?.data?.logo?.image ?? ""}
                   setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
+                  homeLink={`${storeURL}${ROUTES.HOME}`}
+                  imageAlt={headerData?.data?.logo?.imageAlt ?? ""}
                 />
                 <SearchBar />
                 <Help
