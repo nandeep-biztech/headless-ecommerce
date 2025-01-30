@@ -1,17 +1,32 @@
 import Image from "next/image";
-import React from "react";
+import React, { useContext } from "react";
 import MyAccountDropdown from "./MyAccountDropdown";
+import Link from "next/link";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { ROUTES } from "@/constants/route";
+import { useWishlistContext } from "@/contexts/WishlistContext";
 
 interface Props {
   setIsDrawerOpen: (isDrawerOpen: boolean) => void;
 }
 
 const AccountInfo = ({ setIsDrawerOpen }: Props) => {
+  const { isLoggedIn } = useCustomerInfo();
+  const { storeURL } = useContext(LocalizationContext);
+  const { items } = useWishlistContext();
+
+  const wishlistRedirectionURL = () => {
+    return isLoggedIn
+      ? `${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`
+      : `${storeURL}${ROUTES.LOGIN}`;
+  };
+
   return (
     <div className="flex items-center ps-8 gap-x-4 md:gap-x-6">
       <MyAccountDropdown />
       <div className="relative">
-        <a href="/home" title="Wishlist">
+        <Link href={wishlistRedirectionURL()} title="Wishlist" prefetch>
           <Image
             src="/images/icons/wishlist.svg"
             width="24"
@@ -20,10 +35,12 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
             title="Wishlist items"
             className="min-w-6"
           />
-          <span className="absolute -top-2 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap text-center bg-error">
-            1
-          </span>
-        </a>
+          {Boolean(items.length) && (
+            <span className="absolute -top-2 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap text-center bg-error">
+              {items.length}
+            </span>
+          )}
+        </Link>
       </div>
       <div className="relative flex">
         <button title="Cart" onClick={() => setIsDrawerOpen(true)}>

@@ -6,6 +6,7 @@ import { CustomerProvider } from "./CustomerContext";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
 import { useCustomer } from "@/hooks/useCustomer";
+import { WishlistProvider } from "./WishlistContext";
 
 const ProviderLayout = ({
   children,
@@ -80,7 +81,7 @@ const ProviderLayout = ({
           fetchCustomerInfo={fetchCustomerInfo}
           setCustomerInfo={setCustomerInfo}
         >
-          {children}
+          <WishlistProvider>{children}</WishlistProvider>
         </CustomerProvider>
       </LocalizationProvider>
     )
