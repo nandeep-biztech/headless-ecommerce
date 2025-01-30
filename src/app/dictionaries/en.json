@@ -20,7 +20,9 @@
         "remove": "Remove",
         "save": "Save",
         "greetingMsg": "Hi",
-        "frequentlyAskedQuestions": "Frequently Asked Questions"
+        "frequentlyAskedQuestions": "Frequently Asked Questions",
+        "continueShopping": "Continue Shopping",
+        "summary": "Summary"
     },
     "products": {
         "cart": "Add to Cart",
@@ -92,10 +94,34 @@
             "signup": "Signup"
         }
     },
+    "cart": {
+        "cart": "Cart",
+        "shoppingCart": "Shopping Cart",
+        "checkout": "Proceed to Checkout",
+        "emptyCart": "You have no items in your shopping cart.",
+        "item": "Item",
+        "price": "Price",
+        "quantity": "Quantity",
+        "subtotal": "Subtotal",
+        "edit": "Edit",
+        "delete": "Delete",
+        "moveToWishlist": "Move to Wishlist",
+        "clearShoppingCart": "Clear Shopping Cart",
+        "updateShoppingCart": "Update Shopping Cart",
+        "cartEstimatedShippingTax": "Estimate Shipping and Tax",
+        "cartEstimatedShippingTaxDescription": "Enter your destination to get a shipping estimate.",
+        "label" : {
+            "country": "Country",
+            "region": "State/Province"
+        }
+    },
     "placeholders": {
         "email": "Enter your Email",
         "password": "Enter your Password",
-        "productSearchPlaceHolder": "Search for products..."
+        "productSearchPlaceHolder": "Search for products...",
+        "country": "Select Country",
+        "region": "Select Region",
+        "emptyDropdown": "No results found" 
     },
     "errors": {
         "email": {
@@ -142,6 +168,14 @@
         },
         "accountInformation": {
             "success": "Account information updated successfully!"
+        },
+        "cart": {
+            "updateQuantitySuccess": "Quantity updated successfully!",
+            "updateQuantityError": "Failed to update quantity.",
+            "clearCustomerCartSuccess": "Customer cart cleared successfully!",
+            "clearCustomerCartError": "Failed to clear customer cart.",
+            "removeItemSuccess": "Item removed from cart successfully!",
+            "removeItemError": "Failed to remove item from cart."
         }
     },
     "pagination": {
