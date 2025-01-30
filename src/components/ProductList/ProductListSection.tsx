@@ -96,10 +96,13 @@ const ProductListSection = ({
   const handleWishlistClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
       const action = product.isWishlist
-        ? await removeItemFromWishlist({ sku: product.sku })
-        : await addItemToWishlist({ sku: product.sku, qty: 1 });
+        ? removeItemFromWishlist({ sku: product.sku })
+        : addItemToWishlist({ sku: product.sku, qty: 1 });
 
-      return action;
+      return await action.then((response) => {
+        if (response) product.isWishlist = !product.isWishlist;
+        return response;
+      });
     },
     [addItemToWishlist, removeItemFromWishlist]
   );
