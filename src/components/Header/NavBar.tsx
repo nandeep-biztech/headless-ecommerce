@@ -3,8 +3,10 @@ import { Logo } from "headless-ui-components";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useContext, useState } from "react";
 import MegaMenuSkeleton from "../MegaMenu/MegaMenuSkeleton";
+import { ROUTES } from "@/constants/route";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 const MegaMenu = dynamic(() => import("../MegaMenu/MegaMenu"), {
 	ssr: false,
   loading: () => <MegaMenuSkeleton />,
@@ -49,6 +51,7 @@ const NavBar = ({
 }: Props) => {
 	const [isLanguageOpen, setIsLanguageOpen] = useState(false);
 	const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
+  const { storeURL } = useContext(LocalizationContext);
 	const languageData = headerData?.data?.language ?? {
 		available: [],
 		defaultStoreCode: "",
@@ -70,6 +73,8 @@ const NavBar = ({
 					LinkComponent={Link}
 					src={headerData?.data?.logo?.image || ""}
 					setNavbarOpen={() => setIsNavbarOpen(false)}
+					homeLink={`${storeURL}${ROUTES.HOME}`}
+					imageAlt={headerData?.data?.logo?.imageAlt || ""}
 				/>
 				{/* Mega Menu STARTS */}
 				<MegaMenu megaMenuData={megaMenuData?.data ?? []} />
