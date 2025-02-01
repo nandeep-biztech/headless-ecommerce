@@ -85,9 +85,11 @@ const CustomerCartView = () => {
           <h1 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
             {localization.cart.shoppingCart}
           </h1>
-          {isLoading ? (
-            <CartPageSkeleton />
-          ) : hasItems ? (
+          {isLoading && <CartPageSkeleton />}
+          {!isLoading && !hasItems && (
+            <EmptyCart handleContinueShopping={handleContinueShopping} />
+          )}
+          {!isLoading && hasItems && (
             <div className="flex flex-wrap">
               <div className="flex-1">
                 <CustomerCart
@@ -150,8 +152,6 @@ const CustomerCartView = () => {
               </div>
               <CustomerCartSummary />
             </div>
-          ) : (
-            <EmptyCart handleContinueShopping={handleContinueShopping} />
           )}
         </div>
       </section>

@@ -576,26 +576,30 @@ const Cart = () => {
                       <p className="text-lightgray mb-4 pt-4">
                         Apply Discount content comes here
                       </p>
+                      <div>
+                        <label
+                          className="md:text-lg mb-1.5 block"
+                          htmlFor="discount"
+                        >
+                          Enter Discount Code
+                        </label>
+                        <input
+                          type="text"
+                          name="Code"
+                          placeholder="Enter Discount Code"
+                          className="w-full h-[50px] rounded-full bg-white border focus:border-primary outline-none px-4 py-2"
+                        />
+                        <button
+                          title="Apply Discount"
+                          className="w-full md:w-auto mt-4 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+                        >
+                          <span>Apply Discount</span>
+                        </button>
+                      </div>
                     </Accordion.Content>
                   </Accordion.Item>
                 </Accordion.Root>
-                <div>
-                  <label className="md:text-lg mb-1.5 block" htmlFor="discount">
-                    Enter Discount Code
-                  </label>
-                  <input
-                    type="text"
-                    name="Code"
-                    placeholder="Enter Discount Code"
-                    className="w-full h-[50px] rounded-full bg-white border focus:border-primary outline-none px-4 py-2"
-                  />
-                  <button
-                    title="Apply Discount"
-                    className="w-full md:w-auto mt-4 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
-                  >
-                    <span>Apply Discount</span>
-                  </button>
-                </div>
+
                 <div className="bg-white rounded-md my-8 md:my-12">
                   <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
                     <p className="flex-1 border-r">Subtotal</p>

@@ -111,7 +111,11 @@
         "cartEstimatedShippingTax": "Estimate Shipping and Tax",
         "cartEstimatedShippingTaxDescription": "Enter your destination to get a shipping estimate.",
         "countryLabel": "Country",
-        "regionLabel": "State/Province"
+        "regionLabel": "State/Province",
+        "postalCodeLabel": "Zip/Postal Code",
+        "applyDiscountCode": "Apply Discount Code",
+        "applyDiscount": "Apply Discount",
+        "discountCodeLabel": "Enter Discount Code"
     },
     "placeholders": {
         "email": "Enter your Email",
@@ -119,7 +123,9 @@
         "productSearchPlaceHolder": "Search for products...",
         "country": "Select Country",
         "region": "Select Region",
-        "emptyDropdown": "No results found" 
+        "regionTextField": "Enter Region",
+        "postalCode": "Enter Zip/Postal Code",
+        "emptyDropdown": "No results found"
     },
     "errors": {
         "email": {

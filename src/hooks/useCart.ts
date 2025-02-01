@@ -1,3 +1,4 @@
+
 import {
   clearCart,
   createCustomerCart,
@@ -5,11 +6,13 @@ import {
   removeCartItem,
   updateCartQuantity,
 } from "@/actions/cart";
+import { API_ROUTES } from "@/constants/apiRoutes";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { fetchClient } from "@/lib/fetchClient";
 import { CartAPI } from "headless-api-wrapper-types";
-import { useAlert } from "headless-ui-components";
+import { CartShippingFormData, useAlert } from "headless-ui-components";
 import { useCallback, useState } from "react";
 
 export const useCart = () => {
@@ -26,6 +29,9 @@ export const useCart = () => {
     CartAPI.UpdateCartRequest,
     "storeId"
   > | null>(null);
+  const [shippingRates, setShippingRates] = useState<
+    CartAPI.ShippingRate[] | []
+  >([]);
   const createCart = useCallback(async () => {
     try {
       const response = await createCustomerCart();
@@ -166,9 +172,39 @@ export const useCart = () => {
     }
   };
 
+  const fetchShippingRates = async (data: CartShippingFormData) => {
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    if (!cartId || !data || !data.countryId) return;
+
+    const payload: Omit<CartAPI.ShippingMethodsRequest, "storeId"> = {
+      address: {
+        postcode: data.postcode,
+        countryId: data.countryId,
+        region: data.region,
+        ...(data.regionId && { regionId: parseInt(data.regionId) }),
+      },
+      cartId: cartId,
+    };
+
+    try {
+      const response: CartAPI.ShippingMethodsResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_SHIPPING_METHODS)
+        .post(payload);
+
+      if (response?.status === "success") {
+        setShippingRates(response.data?.shippingRates ?? []);
+      }
+    } catch (error) {
+      console.error("Failed to fetch shipping rates:", error);
+      throw error;
+    }
+  };
+
   return {
     createCart,
     fetchCartDetails,
+    fetchShippingRates,
+    shippingRates,
     cartDetails,
     isLoading,
     handleQuantityChange,

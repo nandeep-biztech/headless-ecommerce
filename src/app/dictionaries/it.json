@@ -52,6 +52,8 @@
         "productSearchPlaceHolder": "Cerca prodotti...",
         "country": "Seleziona il Paese",
         "region": "Seleziona la Regione",
+        "regionTextField": "Inserisci la Regione",
+        "postalCode": "Inserisci il Codice Postale",
         "emptyDropdown": "Nessun risultato trovato" 
     },
     "registration": {
@@ -119,7 +121,11 @@
         "cartEstimatedShippingTax": "Stima Spedizione e Tasse",
         "cartEstimatedShippingTaxDescription": "Inserisci la tua destinazione per ottenere una stima della spedizione.",
         "countryLabel": "Paese",
-        "regionLabel": "Stato/Provincia"
+        "regionLabel": "Stato/Provincia",
+        "postalCodeLabel": "Codice Postale",
+        "applyDiscountCode": "Applica Codice Sconto",
+        "applyDiscount": "Applica Sconto",
+        "discountCodeLabel": "Inserisci Codice Sconto"
     },
     "errors": {
         "email": {

@@ -111,7 +111,11 @@
         "cartEstimatedShippingTax": "Estimer les frais de port et les taxes",
         "cartEstimatedShippingTaxDescription": "Entrez votre destination pour obtenir une estimation des frais de port.",
         "countryLabel": "Pays",
-        "regionLabel": "État/Province"
+        "regionLabel": "État/Province",
+        "postalCodeLabel": "Code postal",
+        "applyDiscountCode": "Appliquer le code de réduction",
+        "applyDiscount": "Appliquer la réduction",
+        "discountCodeLabel": "Entrez le code de réduction"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
@@ -119,6 +123,8 @@
         "productSearchPlaceHolder": "Recherchez des produits...",
         "country": "Sélectionner un pays",
         "region": "Sélectionner un état/province",
+        "regionTextField": "Entrez la région",
+        "postalCode": "Entrez le code postal",
         "emptyDropdown": "Aucun résultat trouvé" 
     },
     "errors": {

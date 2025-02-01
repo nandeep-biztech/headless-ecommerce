@@ -3,25 +3,39 @@ import { useEffect } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
 
-import { CartSummary, CartSummaryFieldType } from "headless-ui-components";
+import {
+  CartShippingFormFieldType,
+  CartShippingForm,
+  CartShippingFormData,
+} from "headless-ui-components";
 import { useAddress } from "@/hooks/useAddress";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { useCart } from "@/hooks/useCart";
 
 const CustomerCartSummary = () => {
   const { countries, fetchCountries, states, fetchStates } = useAddress();
+  const { fetchShippingRates, shippingRates } = useCart();
   const { localization } = useLocalization();
 
   const handleFieldChange = async (
-    field: CartSummaryFieldType,
-    value: string
+    field: CartShippingFormFieldType,
+    value: string,
+    formData: CartShippingFormData
   ) => {
     switch (field) {
       case "countryId":
-        await fetchStates(value);
+        fetchStates(value);
+        fetchShippingRates(formData);
         break;
       case "regionId":
+        fetchShippingRates(formData);
         break;
       case "region":
+        break;
+      case "postcode":
+        fetchShippingRates(formData);
+        break;
+      case "shippingMethod":
         break;
       default:
         break;
@@ -66,9 +80,10 @@ const CustomerCartSummary = () => {
               <p className="text-lightgray mb-4 pt-4">
                 {localization.general.cartEstimatedShippingTaxDescription}
               </p>
-              <CartSummary
+              <CartShippingForm
                 countries={countries}
                 states={states}
+                shippingRates={shippingRates}
                 onFieldChange={handleFieldChange}
                 localization={{
                   countryFieldLabel: localization.cart.countryLabel,
@@ -77,11 +92,81 @@ const CustomerCartSummary = () => {
                   regionPlaceholder: localization.placeholders.region,
                   emptyDropdownPlaceholder:
                     localization.placeholders.emptyDropdown,
+                  postalCodeLabel: localization.cart.postalCodeLabel,
+                  applyDiscountCode: localization.cart.applyDiscountCode,
+                  applyDiscount: localization.cart.applyDiscount,
+                  discountCodeLabel: localization.cart.discountCodeLabel,
+                  regionTextFieldPlaceholder:
+                    localization.placeholders.regionTextField,
+                  postalCodePlaceholder: localization.placeholders.postalCode,
                 }}
               />
             </Accordion.Content>
           </Accordion.Item>
+          <Accordion.Item value="item-2" className="border-b pb-5 mb-5">
+            <Accordion.Header>
+              <Accordion.Trigger
+                title="Apply Discount Code"
+                className="group flex justify-between w-full text-left text-lg lg:text-xl font-medium focus:outline-none"
+              >
+                <h3>Apply Discount Code</h3>
+                <ChevronDownIcon
+                  className="min-w-5 w-5 h-5 transition-transform duration-300 ease-in group-data-[state=open]:rotate-180"
+                  aria-hidden
+                />
+              </Accordion.Trigger>
+            </Accordion.Header>
+            <Accordion.Content className="overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown">
+              <div className="mt-4">
+                <label className="md:text-lg mb-1.5 block" htmlFor="discount">
+                  Enter Discount Code
+                </label>
+                <input
+                  type="text"
+                  name="Code"
+                  placeholder="Enter Discount Code"
+                  className="w-full h-[50px] rounded-full bg-white border focus:border-primary outline-none px-4 py-2"
+                />
+                <button
+                  title="Apply Discount"
+                  className="w-full md:w-auto mt-4 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+                >
+                  <span>Apply Discount</span>
+                </button>
+              </div>
+            </Accordion.Content>
+          </Accordion.Item>
         </Accordion.Root>
+        <div className="bg-white rounded-md my-8 md:my-12">
+          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+            <p className="flex-1 border-r">Subtotal</p>
+            <p className="w-28 text-right">$67.50</p>
+          </div>
+          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+            <h4 className="flex-1 border-r">Shipping (Flat Rate - Fixed)</h4>
+            <h4 className="w-28 text-right">$5.00</h4>
+          </div>
+          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+            <p className="flex-1 border-r">Tax</p>
+            <p className="w-28 text-right">$3.50</p>
+          </div>
+          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+            <p className="flex-1 border-r">Discount</p>
+            <p className="w-28 text-right">$0.00</p>
+          </div>
+          <div className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+            <p className="flex-1 border-r">Order Total</p>
+            <p className="w-28 text-right">$75.50</p>
+          </div>
+        </div>
+        <div className="w-full">
+          <button
+            title="Proceed To checkout"
+            className="btn-common btn-primary w-full uppercase"
+          >
+            <span>Proceed To checkout</span>
+          </button>
+        </div>
       </div>
     </div>
   );
