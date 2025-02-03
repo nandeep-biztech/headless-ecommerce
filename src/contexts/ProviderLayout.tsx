@@ -40,6 +40,7 @@ const ProviderLayout = ({
     cartDetails,
     fetchCartDetails,
     createCart,
+    fetchCartTotal,
   } = useCart();
 
   const handleSocialLoginParam = useCallback(
@@ -112,6 +113,7 @@ const ProviderLayout = ({
             isLoading={isLoadingCart}
             fetchCartDetails={fetchCartDetails}
             createCart={createCart}
+            fetchCartTotal={fetchCartTotal}
           >
             <WishlistProvider>{children}</WishlistProvider>
           </CartProvider>

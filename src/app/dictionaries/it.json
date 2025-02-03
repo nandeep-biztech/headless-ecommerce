@@ -125,6 +125,7 @@
         "postalCodeLabel": "Codice Postale",
         "applyDiscountCode": "Applica Codice Sconto",
         "applyDiscount": "Applica Sconto",
+        "cancelCoupon": "Annulla Coupon",
         "discountCodeLabel": "Inserisci Codice Sconto"
     },
     "errors": {
@@ -146,6 +147,9 @@
         },
         "phoneNumber": {
             "invalid": "Numero di telefono non valido."
+        },
+        "couponCode": {
+            "required": "Il codice coupon è richiesto."
         }
     },
     "messages": {
@@ -179,7 +183,9 @@
             "clearCustomerCartSuccess": "Panier del cliente cancellato con successo!",
             "clearCustomerCartError": "Impossibile cancellare il panier del cliente.",
             "removeItemSuccess": "Article supprimé du panier avec succès !",
-            "removeItemError": "Impossible de supprimer l'article du panier."
+            "removeItemError": "Impossible de supprimer l'article du panier.",
+            "couponSuccess": "Il coupon è stato applicato con successo!",
+            "couponError": "Impossibile applicare il coupon."
         }
     },
     "pagination": {

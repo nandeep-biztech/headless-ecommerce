@@ -115,6 +115,7 @@
         "postalCodeLabel": "Zip/Postal Code",
         "applyDiscountCode": "Apply Discount Code",
         "applyDiscount": "Apply Discount",
+        "cancelCoupon": "Cancel Coupon",
         "discountCodeLabel": "Enter Discount Code"
     },
     "placeholders": {
@@ -146,6 +147,9 @@
         },
         "phoneNumber": {
             "invalid": "Invalid phone number."
+        },
+        "couponCode": {
+            "required": "Coupon code is required."
         }
     },
     "messages": {
@@ -179,7 +183,9 @@
             "clearCustomerCartSuccess": "Customer cart cleared successfully!",
             "clearCustomerCartError": "Failed to clear customer cart.",
             "removeItemSuccess": "Item removed from cart successfully!",
-            "removeItemError": "Failed to remove item from cart."
+            "removeItemError": "Failed to remove item from cart.",
+            "couponSuccess": "Coupon applied successfully!",
+            "couponError": "Failed to apply coupon."
         }
     },
     "pagination": {

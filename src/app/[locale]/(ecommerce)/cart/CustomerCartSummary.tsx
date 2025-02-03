@@ -7,14 +7,33 @@ import {
   CartShippingFormFieldType,
   CartShippingForm,
   CartShippingFormData,
+  ApplyDiscount,
 } from "headless-ui-components";
 import { useAddress } from "@/hooks/useAddress";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { useCart } from "@/hooks/useCart";
+import { CartAPI } from "headless-api-wrapper-types";
+import { useCartDetails } from "@/contexts/CartContext";
 
-const CustomerCartSummary = () => {
+interface CustomerCartSummaryProps {
+  handleApplyDiscount: (
+    data: CartAPI.ApplyCouponRequest,
+    reset: () => void
+  ) => void;
+  shippingRates: CartAPI.ShippingRate[];
+  fetchShippingRates: (data: CartShippingFormData) => void;
+}
+
+const CustomerCartSummary = ({
+  handleApplyDiscount,
+  shippingRates,
+  fetchShippingRates,
+}: CustomerCartSummaryProps) => {
   const { countries, fetchCountries, states, fetchStates } = useAddress();
-  const { fetchShippingRates, shippingRates } = useCart();
+  const {
+    cartDetails: { orderSummary },
+    refetchCartTotal,
+  } = useCartDetails();
+
   const { localization } = useLocalization();
 
   const handleFieldChange = async (
@@ -26,6 +45,7 @@ const CustomerCartSummary = () => {
       case "countryId":
         fetchStates(value);
         fetchShippingRates(formData);
+        refetchCartTotal(formData);
         break;
       case "regionId":
         fetchShippingRates(formData);
@@ -34,8 +54,10 @@ const CustomerCartSummary = () => {
         break;
       case "postcode":
         fetchShippingRates(formData);
+        refetchCartTotal(formData);
         break;
       case "shippingMethod":
+        refetchCartTotal(formData);
         break;
       default:
         break;
@@ -103,68 +125,68 @@ const CustomerCartSummary = () => {
               />
             </Accordion.Content>
           </Accordion.Item>
-          <Accordion.Item value="item-2" className="border-b pb-5 mb-5">
-            <Accordion.Header>
-              <Accordion.Trigger
-                title="Apply Discount Code"
-                className="group flex justify-between w-full text-left text-lg lg:text-xl font-medium focus:outline-none"
-              >
-                <h3>Apply Discount Code</h3>
-                <ChevronDownIcon
-                  className="min-w-5 w-5 h-5 transition-transform duration-300 ease-in group-data-[state=open]:rotate-180"
-                  aria-hidden
-                />
-              </Accordion.Trigger>
-            </Accordion.Header>
-            <Accordion.Content className="overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown">
-              <div className="mt-4">
-                <label className="md:text-lg mb-1.5 block" htmlFor="discount">
-                  Enter Discount Code
-                </label>
-                <input
-                  type="text"
-                  name="Code"
-                  placeholder="Enter Discount Code"
-                  className="w-full h-[50px] rounded-full bg-white border focus:border-primary outline-none px-4 py-2"
-                />
-                <button
-                  title="Apply Discount"
-                  className="w-full md:w-auto mt-4 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
-                >
-                  <span>Apply Discount</span>
-                </button>
-              </div>
-            </Accordion.Content>
-          </Accordion.Item>
         </Accordion.Root>
-        <div className="bg-white rounded-md my-8 md:my-12">
-          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-            <p className="flex-1 border-r">Subtotal</p>
-            <p className="w-28 text-right">$67.50</p>
+        <ApplyDiscount
+          localization={{
+            applyDiscountCode: localization.cart.applyDiscountCode,
+            discountCodeLabel: localization.cart.discountCodeLabel,
+            applyDiscount: localization.cart.applyDiscount,
+            cancelCoupon: localization.cart.cancelCoupon,
+            couponCodeRequired:
+              localization.errors.couponCode.couponCodeRequired,
+          }}
+          couponCode={orderSummary?.couponCode}
+          onSubmit={handleApplyDiscount}
+        />
+        
+        {orderSummary && (
+          <div className="bg-white rounded-md my-8 md:my-12">
+            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+              <p className="flex-1 border-r">Subtotal</p>
+              <p className="w-28 text-right">
+                {orderSummary.subtotal || "$0.00"}
+              </p>
+            </div>
+            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+              <h4 className="flex-1 border-r">
+                {orderSummary.shippingTitle || "Shipping"}
+              </h4>
+              <h4 className="w-28 text-right">
+                {orderSummary.shippingAmount || "$0.00"}
+              </h4>
+            </div>
+            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+              <p className="flex-1 border-r">
+                {orderSummary.taxDetails?.title || "Tax"}
+              </p>
+              <p className="w-28 text-right">
+                {orderSummary.taxDetails?.value || "$0.00"}
+              </p>
+            </div>
+            {orderSummary?.discountAmount !== 0 && (
+              <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+                <p className="flex-1 border-r">
+                  {orderSummary.couponTitle || "Discount"}
+                </p>
+                <p className="w-28 text-right">
+                  {"$" + Math.abs(orderSummary.discountAmount || 0).toFixed(2)}
+                </p>
+              </div>
+            )}
+            <div className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+              <p className="flex-1 border-r">Order Total</p>
+              <p className="w-28 text-right">
+                {orderSummary.grandTotal || "$0.00"}
+              </p>
+            </div>
           </div>
-          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-            <h4 className="flex-1 border-r">Shipping (Flat Rate - Fixed)</h4>
-            <h4 className="w-28 text-right">$5.00</h4>
-          </div>
-          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-            <p className="flex-1 border-r">Tax</p>
-            <p className="w-28 text-right">$3.50</p>
-          </div>
-          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-            <p className="flex-1 border-r">Discount</p>
-            <p className="w-28 text-right">$0.00</p>
-          </div>
-          <div className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-            <p className="flex-1 border-r">Order Total</p>
-            <p className="w-28 text-right">$75.50</p>
-          </div>
-        </div>
+        )}
         <div className="w-full">
           <button
             title="Proceed To checkout"
             className="btn-common btn-primary w-full uppercase"
           >
-            <span>Proceed To checkout</span>
+            <span>Proceed To Checkout</span>
           </button>
         </div>
       </div>

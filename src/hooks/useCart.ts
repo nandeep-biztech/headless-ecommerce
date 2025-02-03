@@ -1,12 +1,14 @@
 import {
+  applyCoupon,
   clearCart,
   createCustomerCart,
+  getCartTotal,
   removeCartItem,
   updateCartQuantity,
 } from "@/actions/cart";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
-import { useCartDetails } from "@/contexts/CartContext";
+import { CartDetailsType, useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { CartAPI } from "headless-api-wrapper-types";
@@ -20,8 +22,9 @@ export const useCart = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
   const { refetchCartDetails } = useCartDetails();
-  const [cartDetails, setCartDetails] = useState<CartAPI.CartItemResult>({
+  const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     items: [],
+    orderSummary: null,
   });
   const [itemQuantities, setItemQuantities] = useState<Omit<
     CartAPI.UpdateCartRequest,
@@ -50,7 +53,12 @@ export const useCart = () => {
       const response: CartAPI.CartItemResponse = await fetchClient
         .endpoint(API_ROUTES.GET_CART)
         .get({ cartId: cartId });
-      if (response) setCartDetails({ items: response?.data?.items || [] });
+      if (response) {
+        setCartDetails((prevState) => ({
+          ...prevState,
+          items: response?.data?.items || [],
+        }));
+      }
     } catch (error) {
       console.error("Error creating cart:", error);
     } finally {
@@ -201,6 +209,62 @@ export const useCart = () => {
     }
   };
 
+  const applyDiscount = async (
+    data: CartAPI.ApplyCouponRequest,
+    reset: () => void
+  ) => {
+    try {
+      const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+      if (!cartId || !data) return;
+      const response = await applyCoupon({ ...data, cartId });
+      if (response?.status === "success") {
+        reset();
+        showAlert(
+          response.message || localization.messages.cart.couponSuccess,
+          "success"
+        );
+      } else {
+        showAlert(
+          response?.message || localization.messages.cart.couponError,
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Failed to apply coupon:", error);
+      throw error;
+    }
+  };
+
+  const fetchCartTotal = useCallback(async (data: CartShippingFormData) => {
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    if (!cartId || !data || !data.countryId || !data.shippingMethod) return;
+    try {
+      const payload: Omit<CartAPI.CartTotalRequest, "storeId"> = {
+        addressInformation: {
+          shippingAddress: {
+            postcode: data.postcode,
+            countryId: data.countryId,
+            region: data.region,
+            ...(data.regionId && { regionId: parseInt(data.regionId) }),
+          },
+          shippingCarrierCode: data.shippingMethod,
+          shippingMethodCode: data.shippingMethod,
+        },
+        cartId: cartId,
+      };
+      const response = await getCartTotal(payload);
+      if (response?.status === "success") {
+        setCartDetails((prevState) => ({
+          ...prevState,
+          orderSummary: response.data?.orderSummarry ?? null,
+        }));
+      }
+    } catch (error) {
+      console.error("Failed to fetch cart total:", error);
+      throw error;
+    }
+  }, []);
+
   return {
     createCart,
     fetchCartDetails,
@@ -217,5 +281,7 @@ export const useCart = () => {
     clearCustomerCart,
     isClearCartLoading,
     removeItemFromCart,
+    applyDiscount,
+    fetchCartTotal,
   };
 };

@@ -1,5 +1,6 @@
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { CartAPI } from "headless-api-wrapper-types";
+import { CartShippingFormData } from "headless-ui-components";
 import {
   createContext,
   useCallback,
@@ -8,30 +9,39 @@ import {
   useMemo,
 } from "react";
 
+export interface CartDetailsType {
+  items: CartAPI.Item[];
+  orderSummary: CartAPI.OrderSummary | null;
+}
+
 interface CartContextType {
-  cartDetails: CartAPI.CartItemResult;
+  cartDetails: CartDetailsType;
   isLoading: boolean;
   cartId: string | null;
   refetchCartDetails: () => Promise<void>;
   generateCartId: () => Promise<void>;
+  refetchCartTotal: (data: CartShippingFormData) => Promise<void>;
 }
 
 interface CartContextProviderProps {
   children: React.ReactNode;
-  cartDetails: CartAPI.CartItemResult;
+  cartDetails: CartDetailsType;
   isLoading: boolean;
   fetchCartDetails: () => Promise<void>;
   createCart: () => Promise<void>;
+  fetchCartTotal: (data: CartShippingFormData) => Promise<void>;
 }
 
 const cartContext: CartContextType = {
   cartDetails: {
     items: [],
+    orderSummary: null,
   },
   isLoading: false,
   cartId: null,
   refetchCartDetails: () => Promise.resolve(void 0),
   generateCartId: () => Promise.resolve(void 0),
+  refetchCartTotal: () => Promise.resolve(void 0),
 };
 
 export const CartContext = createContext<CartContextType>(cartContext);
@@ -43,6 +53,7 @@ export const CartProvider = ({
   cartDetails,
   isLoading,
   fetchCartDetails,
+  fetchCartTotal,
   createCart,
 }: CartContextProviderProps) => {
   const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
@@ -55,6 +66,13 @@ export const CartProvider = ({
     await fetchCartDetails();
   }, [fetchCartDetails]);
 
+  const refetchCartTotal = useCallback(
+    async (data: CartShippingFormData) => {
+      await fetchCartTotal(data);
+    },
+    [fetchCartTotal]
+  );
+
   const value = useMemo(() => {
     return {
       cartDetails: cartDetails,
@@ -62,8 +80,16 @@ export const CartProvider = ({
       cartId,
       refetchCartDetails,
       generateCartId,
+      refetchCartTotal,
     };
-  }, [cartDetails, isLoading, cartId, generateCartId, refetchCartDetails]);
+  }, [
+    cartDetails,
+    isLoading,
+    cartId,
+    generateCartId,
+    refetchCartDetails,
+    refetchCartTotal,
+  ]);
 
   useEffect(() => {
     (async () => {
