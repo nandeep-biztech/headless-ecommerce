@@ -1,8 +1,6 @@
-
 import {
   clearCart,
   createCustomerCart,
-  getCustomerCart,
   removeCartItem,
   updateCartQuantity,
 } from "@/actions/cart";
@@ -34,8 +32,9 @@ export const useCart = () => {
   >([]);
   const createCart = useCallback(async () => {
     try {
+      const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
       const response = await createCustomerCart();
-      if (response) {
+      if (response && (cartId === null || cartId !== response.cartId)) {
         localStorage.setItem(LOCAL_STORAGE_KEY.CART_ID, response.cartId);
       }
     } catch (error) {
@@ -48,7 +47,9 @@ export const useCart = () => {
     try {
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
       if (cartId === null) return;
-      const response = await getCustomerCart(cartId);
+      const response: CartAPI.CartItemResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_CART)
+        .get({ cartId: cartId });
       if (response) setCartDetails({ items: response?.data?.items || [] });
     } catch (error) {
       console.error("Error creating cart:", error);

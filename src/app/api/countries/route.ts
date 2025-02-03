@@ -1,7 +1,13 @@
 import { NextResponse } from "next/server";
 import client from "@/lib/apiClient";
+import { apiErrorResponse } from "@/utils/apiResponse";
 
 export async function GET() {
-  const response = await (await client()).request("getCountryList").execute();
-  return NextResponse.json(response);
+  try {
+    const response = await (await client()).request("getCountryList").execute();
+    return NextResponse.json(response);
+  } catch (error) {
+    console.error(`Failed to fetch countries:`, error);
+    return apiErrorResponse();
+  }
 }

@@ -78,9 +78,8 @@ export async function GET(req: Request) {
       case "newArrivals":
         data = await fetchProducts<ProductAPI.Product[]>(type);
         break;
-      case "branded_products":
-        data =
-          fetchProducts<ProductAPI.BrandedProductResponse>("branded_products");
+      case "branded":
+        data = await fetchProducts<ProductAPI.BrandedProductResponse>(type);
         break;
       default:
         return NextResponse.json(

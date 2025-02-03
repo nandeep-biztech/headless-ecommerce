@@ -20,8 +20,6 @@ export const useAddress = () => {
 
       if (response?.status === "success") {
         setCountries(response.data?.availableCountry ?? []);
-      } else {
-        showAlert(response?.message || localization.general.error, "error");
       }
     } catch (error) {
       console.error("Error fetching countries:", error);

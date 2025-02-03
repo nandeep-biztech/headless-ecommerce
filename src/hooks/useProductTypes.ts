@@ -1,33 +1,39 @@
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { ProductAPI } from "headless-api-wrapper-types";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
-export type ProductType = "popular" | "trending" | "newArrivals";
+export type ProductType = "popular" | "trending" | "newArrivals" | "branded";
 
-export const useProductTypes = (productType: ProductType) => {
+export const useProductTypes = () => {
   const [products, setProducts] = useState<ProductAPI.Product[] | undefined>(
     undefined
   );
+  const [brandedProducts, setBrandedProducts] = useState<
+    ProductAPI.BrandedProductResponse | undefined
+  >(undefined);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const fetchProductByType = async (type: ProductType) => {
+  const fetchProductByType = useCallback(async (type: ProductType) => {
     try {
       setLoading(true);
-      const response: ProductAPI.Product[] = await fetchClient
-        .endpoint(API_ROUTES.GET_PRODUCTS)
-        .get({ type });
-      setProducts(response);
+      if (type === "branded") {
+        const response: ProductAPI.BrandedProductResponse = await fetchClient
+          .endpoint(API_ROUTES.GET_PRODUCTS)
+          .get({ type });
+        setBrandedProducts(response);
+      } else {
+        const response: ProductAPI.Product[] = await fetchClient
+          .endpoint(API_ROUTES.GET_PRODUCTS)
+          .get({ type });
+        setProducts(response);
+      }
     } catch (error) {
       console.error(`Failed to fetch ${type} products:`, error);
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
-  useEffect(() => {
-    fetchProductByType(productType);
-  }, [productType]);
-
-  return { products, loading };
+  return { products, brandedProducts, loading, fetchProductByType };
 };
