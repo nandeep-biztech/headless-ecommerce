@@ -14,7 +14,6 @@ import { getProductDetailUrl } from "@/utils/category";
 import { useContext, useCallback } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useRouter } from "next/navigation";
-import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useWishlist } from "@/hooks/useWishlist";
 
 interface Props {
@@ -26,7 +25,6 @@ const BrandedProductSlider = ({ products }: Props) => {
   const { storeURL, localization } = useContext(LocalizationContext);
   const { addItemToWishlist, removeItemFromWishlist, alert, clearAlert } =
     useWishlist();
-  const { isLoggedIn } = useCustomerInfo();
 
   const handleCardClick = useCallback(
     (product: ProductAPI.Product) => {
@@ -67,6 +65,8 @@ const BrandedProductSlider = ({ products }: Props) => {
       localization: {
         isNew: localization.products.isNew,
         isOnSale: localization.products.isOnSale,
+        addToWishlist: localization.products.addToWishlist,
+        removeFromWishlist: localization.products.removeFromWishlist,
       },
       productDetailURL: getProductDetailUrl(
         storeURL,
@@ -84,16 +84,12 @@ const BrandedProductSlider = ({ products }: Props) => {
       defaultImagePath: DEFAULT_IMAGE_PATH,
       showRatings: false,
       cardTheme: "modern",
-      wishlistButtonConfig: {
-        title: localization.products.addToWishlist,
-      },
       shopNowButtonConfig: {
         title: localization.products.shopNow,
       },
       onCardClick: handleCardClick,
       onShopNowClick: handleShopNowClick,
       onWishlistClick: handleWishlistClick,
-      showWishlistButton: isLoggedIn,
     },
   }));
 

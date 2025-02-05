@@ -15,7 +15,6 @@ import { useCallback, useContext } from "react";
 import { getProductDetailUrl } from "@/utils/category";
 import { useRouter } from "next/navigation";
 import { useWishlist } from "@/hooks/useWishlist";
-import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];
@@ -26,7 +25,6 @@ const ProductSlider = ({ products }: ProductSliderProps) => {
   const { storeURL, localization } = useContext(LocalizationContext);
   const { addItemToWishlist, removeItemFromWishlist, alert, clearAlert } =
     useWishlist();
-  const { isLoggedIn } = useCustomerInfo();
 
   const handleCardClick = useCallback(
     (product: ProductAPI.Product) => {
@@ -67,6 +65,8 @@ const ProductSlider = ({ products }: ProductSliderProps) => {
       localization: {
         isNew: localization.products.isNew,
         isOnSale: localization.products.isOnSale,
+        addToWishlist: localization.products.addToWishlist,
+        removeFromWishlist: localization.products.removeFromWishlist,
       },
       productDetailURL: getProductDetailUrl(
         storeURL,
@@ -89,16 +89,12 @@ const ProductSlider = ({ products }: ProductSliderProps) => {
         readonly: true,
         fractions: 0.1,
       },
-      wishlistButtonConfig: {
-        title: localization.products.addToWishlist,
-      },
       shopNowButtonConfig: {
         title: localization.products.shopNow,
       },
       onCardClick: handleCardClick,
       onShopNowClick: handleShopNowClick,
       onWishlistClick: handleWishlistClick,
-      showWishlistButton: isLoggedIn,
     },
   }));
 
