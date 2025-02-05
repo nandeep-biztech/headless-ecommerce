@@ -8,10 +8,12 @@ import {
   updateCartQuantity,
 } from "@/actions/cart";
 import { API_ROUTES } from "@/constants/apiRoutes";
+import { moveCartToWishlist } from "@/actions/wishlist";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { CartDetailsType, useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
+import { useWishlistContext } from "@/contexts/WishlistContext";
 import { CartAPI } from "headless-api-wrapper-types";
 import { CartShippingFormData, useAlert } from "headless-ui-components";
 import { useCallback, useState } from "react";
@@ -34,6 +36,8 @@ export const useCart = () => {
   const [shippingRates, setShippingRates] = useState<
     CartAPI.ShippingRate[] | []
   >([]);
+  const { updateItems } = useWishlistContext();
+
   const createCart = useCallback(async () => {
     try {
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
@@ -277,6 +281,33 @@ export const useCart = () => {
     }
   }, []);
 
+  const moveItemToWishlist = async (item: CartAPI.Item) => {
+    clearAlert();
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    if (!cartId) return;
+
+    try {
+      const response = await moveCartToWishlist({
+        cartId,
+        itemId: item.itemId,
+      });
+
+      if (response?.status === "success") {
+        updateItems([item.name]);
+        showAlert(
+          localization.messages.cart.moveToWishlistSuccess ?? response.message,
+          "success"
+        );
+        await refetchCartDetails();
+      } else {
+        showAlert(localization.messages.cart.moveToWishlistError, "error");
+      }
+    } catch (error) {
+      console.error("Error moving product to wishlist:", error);
+      showAlert(localization.messages.general.unexpectedError, "error");
+    }
+  };
+
   return {
     createCart,
     fetchCartDetails,
@@ -295,5 +326,6 @@ export const useCart = () => {
     removeItemFromCart,
     fetchCartTotal,
     handleCoupon,
+    moveItemToWishlist,
   };
 };

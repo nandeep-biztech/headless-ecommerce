@@ -40,6 +40,7 @@ const CustomerCartView = () => {
     fetchShippingRates,
     shippingRates,
     handleCoupon,
+    moveItemToWishlist,
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -65,7 +66,7 @@ const CustomerCartView = () => {
         await removeItemFromCart(item.itemId);
         break;
       case "moveToWishlist":
-        console.log("Move to Wishlist action triggered for item:", item);
+        moveItemToWishlist(item);
         break;
       default:
         console.warn("Unknown action type:", actionType);

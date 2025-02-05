@@ -15,7 +15,6 @@ import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { getProductDetailUrl } from "@/utils/category";
 import { usePagination } from "@/hooks/usePagination";
-import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useWishlist } from "@/hooks/useWishlist";
 
 const ProductListSection = ({
@@ -30,7 +29,6 @@ const ProductListSection = ({
   categoryId?: number;
 }) => {
   const { localization, storeURL } = useContext(LocalizationContext);
-  const { isLoggedIn } = useCustomerInfo();
   const { addItemToWishlist, alert, clearAlert, removeItemFromWishlist } =
     useWishlist();
 
@@ -171,6 +169,8 @@ const ProductListSection = ({
           localization: {
             isNew: localization.products.isNew,
             isOnSale: localization.products.isOnSale,
+            addToWishlist: localization.products.addToWishlist,
+            removeFromWishlist: localization.products.removeFromWishlist,
           },
           ratingConfig: {
             emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
@@ -179,9 +179,6 @@ const ProductListSection = ({
             readonly: true,
           },
           productDetailURL: getProductDetailUrl(storeURL),
-          wishlistButtonConfig: {
-            title: localization.products.addToWishlist,
-          },
           shopNowButtonConfig: {
             title: localization.products.shopNow,
           },
@@ -189,7 +186,6 @@ const ProductListSection = ({
           onCardClick: handleCardClick,
           onShopNowClick: handleShopNowClick,
           onWishlistClick: handleWishlistClick,
-          showWishlistButton: isLoggedIn,
         }}
       />
       {totalPages > 1 && (

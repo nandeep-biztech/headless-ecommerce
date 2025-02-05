@@ -88,7 +88,11 @@
             "changeEmail": "Cambia Email",
             "changePassword": "Cambia Password",
             "phoneNumber": "Telefono",
-            "companyName": "Azienda"
+            "companyName": "Azienda",
+            "addAllToCart": "Aggiungi tutto al carrello",
+            "shareWishlist": "Condividi lista dei desideri",
+            "close": "Chiudi",
+            "share": "Condividi"
         },
         "account": {
             "myAccount": "Il Mio Account",
@@ -157,6 +161,9 @@
         }
     },
     "messages": {
+        "general": {
+            "unexpectedError": "Si è verificato un errore imprevisto. Riprova più tardi."
+        },
         "newsletter": {
             "success": "Ti sei iscritto con successo alla newsletter.",
             "error": "Iscrizione fallita. Per favore riprova più tardi."
@@ -191,7 +198,15 @@
             "couponSuccess": "Il coupon è stato applicato con successo!",
             "couponError": "Impossibile applicare il coupon.",
             "removeCouponSuccess": "Coupon rimosso con successo!",
-            "removeCouponError": "Impossibile rimuovere il coupon."
+            "removeCouponError": "Impossibile rimuovere il coupon.",
+            "moveToWishlistSuccess": "L'articolo è stato spostato con successo nella tua lista dei desideri.",
+            "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri."
+        },
+        "wishlist": {
+            "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri. Effettua il login per continuare.",
+            "addToWishlistError": "Qualcosa è andato storto durante l'aggiunta del prodotto alla tua lista dei desideri.",
+            "removeFromWishlistError": "Qualcosa è andato storto durante la rimozione del prodotto dalla tua lista dei desideri.",
+            "emptyWishlist": "Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!"
         }
     },
     "pagination": {

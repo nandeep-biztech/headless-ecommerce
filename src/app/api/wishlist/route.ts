@@ -3,6 +3,7 @@ export async function GET() {
     status: "success",
     message: "ok",
     data: {
+      wishlistId: 1,
       items: [
         {
           id: 180,
@@ -52,6 +53,7 @@ export async function GET() {
           },
           rating: 0,
           finalPrice: 42,
+          isWishlist: true,
         },
         {
           id: 1008,
@@ -101,6 +103,7 @@ export async function GET() {
           },
           rating: 0,
           finalPrice: 32,
+          isWishlist: true,
         },
       ],
       pagination: {

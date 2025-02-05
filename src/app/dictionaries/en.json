@@ -78,7 +78,11 @@
             "changeEmail": "Change Email",
             "changePassword": "Change Password",
             "phoneNumber": "Phone",
-            "companyName": "Company"
+            "companyName": "Company",
+            "addAllToCart": "Add All to Cart",
+            "shareWishlist": "Share Wishlist",
+            "close": "Close",
+            "share": "Share"
         },
         "account": {
             "myAccount": "My Account",
@@ -157,6 +161,9 @@
         }
     },
     "messages": {
+        "general": {
+            "unexpectedError": "An unexpected error occurred. Please try again later."
+        },
         "newsletter": {
             "success": "You have successfully subscribed to the newsletter.",
             "error": "Subscription failed. Please try again later."
@@ -191,7 +198,15 @@
             "couponSuccess": "Coupon applied successfully!",
             "couponError": "Failed to apply coupon.",
             "removeCouponSuccess": "Coupon removed successfully!",
-            "removeCouponError": "Failed to remove coupon."
+            "removeCouponError": "Failed to remove coupon.",
+            "moveToWishlistSuccess": "The item has been successfully moved to your wishlist.",
+            "moveToWishlistError": "An error occurred while moving the item to your wishlist."
+        },
+        "wishlist": {
+            "notLoggedIn": "You must be logged in to add products to your wishlist. Please log in to continue.",
+            "addToWishlistError": "Something went wrong while adding the product to your wishlist.",
+            "removeFromWishlistError": "Something went wrong while removing the product from your wishlist.",
+            "emptyWishlist": "Looks like your wishlist is empty. Start adding your favorites!"
         }
     },
     "pagination": {
