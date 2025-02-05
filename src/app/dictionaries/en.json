@@ -103,6 +103,10 @@
         "price": "Price",
         "quantity": "Quantity",
         "subtotal": "Subtotal",
+        "shipping": "Shipping",
+        "tax": "Tax",
+        "discount": "Discount",
+        "orderTotal": "Order Total",
         "edit": "Edit",
         "delete": "Delete",
         "moveToWishlist": "Move to Wishlist",
@@ -185,7 +189,9 @@
             "removeItemSuccess": "Item removed from cart successfully!",
             "removeItemError": "Failed to remove item from cart.",
             "couponSuccess": "Coupon applied successfully!",
-            "couponError": "Failed to apply coupon."
+            "couponError": "Failed to apply coupon.",
+            "removeCouponSuccess": "Coupon removed successfully!",
+            "removeCouponError": "Failed to remove coupon."
         }
     },
     "pagination": {

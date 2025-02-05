@@ -77,6 +77,17 @@ export async function applyCoupon(
   }
 }
 
+export async function removeCoupon(
+  data: Omit<CartAPI.RemoveCouponRequest, "storeId">
+): Promise<CartAPI.RemoveCouponResponse> {
+  try {
+    return await (await client()).request("removeCoupon").query(data).execute();
+  } catch (error) {
+    console.error("Failed to remove coupon:", error);
+    throw error;
+  }
+}
+
 export async function getCartTotal(
   data: Omit<CartAPI.CartTotalRequest, "storeId">
 ): Promise<CartAPI.CartTotalResponse> {

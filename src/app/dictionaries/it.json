@@ -113,6 +113,10 @@
         "price": "Prezzo",
         "quantity": "Quantità",
         "subtotal": "Totale parziale",
+        "shipping": "Spedizione",
+        "tax": "Tasse",
+        "discount": "Sconto",
+        "orderTotal": "Totale Ordine",
         "edit": "Modifica",
         "delete": "Elimina",
         "moveToWishlist": "Sposta nella Lista dei Desideri",
@@ -185,7 +189,9 @@
             "removeItemSuccess": "Article supprimé du panier avec succès !",
             "removeItemError": "Impossible de supprimer l'article du panier.",
             "couponSuccess": "Il coupon è stato applicato con successo!",
-            "couponError": "Impossibile applicare il coupon."
+            "couponError": "Impossibile applicare il coupon.",
+            "removeCouponSuccess": "Coupon rimosso con successo!",
+            "removeCouponError": "Impossibile rimuovere il coupon."
         }
     },
     "pagination": {

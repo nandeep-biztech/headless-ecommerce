@@ -39,7 +39,7 @@ const CustomerCartView = () => {
     removeItemFromCart,
     fetchShippingRates,
     shippingRates,
-    applyDiscount,
+    handleCoupon,
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -156,7 +156,7 @@ const CustomerCartView = () => {
               <CustomerCartSummary
                 shippingRates={shippingRates}
                 fetchShippingRates={fetchShippingRates}
-                handleApplyDiscount={applyDiscount}
+                handleCoupon={handleCoupon}
               />
             </div>
           )}

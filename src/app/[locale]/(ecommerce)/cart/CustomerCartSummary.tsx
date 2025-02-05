@@ -15,16 +15,17 @@ import { CartAPI } from "headless-api-wrapper-types";
 import { useCartDetails } from "@/contexts/CartContext";
 
 interface CustomerCartSummaryProps {
-  handleApplyDiscount: (
+  handleCoupon: (
     data: CartAPI.ApplyCouponRequest,
-    reset: () => void
+    reset: () => void,
+    isCouponApplied: boolean
   ) => void;
   shippingRates: CartAPI.ShippingRate[];
   fetchShippingRates: (data: CartShippingFormData) => void;
 }
 
 const CustomerCartSummary = ({
-  handleApplyDiscount,
+  handleCoupon,
   shippingRates,
   fetchShippingRates,
 }: CustomerCartSummaryProps) => {
@@ -136,57 +137,49 @@ const CustomerCartSummary = ({
               localization.errors.couponCode.couponCodeRequired,
           }}
           couponCode={orderSummary?.couponCode}
-          onSubmit={handleApplyDiscount}
+          onSubmit={handleCoupon}
         />
-        
+
         {orderSummary && (
           <div className="bg-white rounded-md my-8 md:my-12">
             <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-              <p className="flex-1 border-r">Subtotal</p>
-              <p className="w-28 text-right">
-                {orderSummary.subtotal || "$0.00"}
-              </p>
+              <p className="flex-1 border-r">{localization.cart.subtotal}</p>
+              <p className="w-28 text-right">{orderSummary.subtotal}</p>
             </div>
             <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
               <h4 className="flex-1 border-r">
-                {orderSummary.shippingTitle || "Shipping"}
+                {orderSummary.shippingTitle || localization.cart.shipping}
               </h4>
-              <h4 className="w-28 text-right">
-                {orderSummary.shippingAmount || "$0.00"}
-              </h4>
+              <h4 className="w-28 text-right">{orderSummary.shippingAmount}</h4>
             </div>
             <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
               <p className="flex-1 border-r">
-                {orderSummary.taxDetails?.title || "Tax"}
+                {orderSummary.taxDetails?.title || localization.cart.tax}
               </p>
               <p className="w-28 text-right">
-                {orderSummary.taxDetails?.value || "$0.00"}
+                {orderSummary.taxDetails?.value}
               </p>
             </div>
             {orderSummary?.discountAmount !== 0 && (
               <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
                 <p className="flex-1 border-r">
-                  {orderSummary.couponTitle || "Discount"}
+                  {orderSummary.couponTitle || localization.cart.discount}
                 </p>
-                <p className="w-28 text-right">
-                  {"$" + Math.abs(orderSummary.discountAmount || 0).toFixed(2)}
-                </p>
+                <p className="w-28 text-right">{orderSummary.discountAmount}</p>
               </div>
             )}
             <div className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-              <p className="flex-1 border-r">Order Total</p>
-              <p className="w-28 text-right">
-                {orderSummary.grandTotal || "$0.00"}
-              </p>
+              <p className="flex-1 border-r">{localization.cart.orderTotal}</p>
+              <p className="w-28 text-right">{orderSummary.grandTotal}</p>
             </div>
           </div>
         )}
         <div className="w-full">
           <button
-            title="Proceed To checkout"
+            title={localization.cart.checkout}
             className="btn-common btn-primary w-full uppercase"
           >
-            <span>Proceed To Checkout</span>
+            <span>{localization.cart.checkout}</span>
           </button>
         </div>
       </div>

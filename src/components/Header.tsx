@@ -21,6 +21,8 @@ import HelpSkeleton from "./Header/HelpSkeleton";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useWishlistContext } from "@/contexts/WishlistContext";
+import { useCartDetails } from "@/contexts/CartContext";
+import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -68,6 +70,7 @@ const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
   const { storeURL } = useContext(LocalizationContext);
   const { updateItems } = useWishlistContext();
   const [isAssignedWishlist, setIsAssignedWishlist] = useState<boolean>(false);
+  const { generateCartId } = useCartDetails();
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -169,6 +172,15 @@ const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
       document.body.classList.remove("overflow-hidden");
     };
   }, [isDrawerOpen]);
+
+  useEffect(() => {
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    (async () => {
+      if (!cartId) {
+        await generateCartId();
+      }
+    })();
+  }, [generateCartId]);
 
   return (
     <>

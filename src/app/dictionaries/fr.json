@@ -103,6 +103,10 @@
         "price": "Prix",
         "quantity": "Quantité",
         "subtotal": "Sous-total",
+        "shipping": "Livraison",
+        "tax": "Taxes",
+        "discount": "Réduction",
+        "orderTotal": "Total de la commande",
         "edit": "Editer",
         "delete": "Supprimer",
         "moveToWishlist": "Déplacer dans la liste de souhaits",
@@ -185,7 +189,9 @@
             "removeItemSuccess": "Article supprimé du panier avec succès !",
             "removeItemError": "Impossible de supprimer l'article du panier.",
             "couponSuccess": "Le coupon a été appliqué avec succès !",
-            "couponError": "Impossible d'appliquer le coupon."
+            "couponError": "Impossible d'appliquer le coupon.",
+            "removeCouponSuccess": "Coupon retiré avec succès !",
+            "removeCouponError": "Impossible de retirer le coupon."
         }
     },
     "pagination": {

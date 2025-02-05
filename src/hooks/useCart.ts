@@ -4,6 +4,7 @@ import {
   createCustomerCart,
   getCartTotal,
   removeCartItem,
+  removeCoupon,
   updateCartQuantity,
 } from "@/actions/cart";
 import { API_ROUTES } from "@/constants/apiRoutes";
@@ -209,28 +210,39 @@ export const useCart = () => {
     }
   };
 
-  const applyDiscount = async (
-    data: CartAPI.ApplyCouponRequest,
-    reset: () => void
+  const handleCoupon = async (
+    data: CartAPI.ApplyCouponRequest | CartAPI.RemoveCouponRequest,
+    reset: () => void,
+    isCouponApplied: boolean
   ) => {
     try {
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-      if (!cartId || !data) return;
-      const response = await applyCoupon({ ...data, cartId });
+      if (!cartId) return;
+  
+      const response = isCouponApplied
+        ? await removeCoupon({ ...data, cartId })
+        : await applyCoupon({ ...data, cartId });
+  
       if (response?.status === "success") {
         reset();
         showAlert(
-          response.message || localization.messages.cart.couponSuccess,
+          response.message ||
+            (isCouponApplied
+              ? localization.messages.cart.removeCouponSuccess
+              : localization.messages.cart.couponSuccess),
           "success"
         );
       } else {
         showAlert(
-          response?.message || localization.messages.cart.couponError,
+          response?.message ||
+            (isCouponApplied
+              ? localization.messages.cart.removeCouponError
+              : localization.messages.cart.couponError),
           "error"
         );
       }
     } catch (error) {
-      console.error("Failed to apply coupon:", error);
+      console.error(`Failed to ${isCouponApplied ? "remove" : "apply"} coupon:`, error);
       throw error;
     }
   };
@@ -256,7 +268,7 @@ export const useCart = () => {
       if (response?.status === "success") {
         setCartDetails((prevState) => ({
           ...prevState,
-          orderSummary: response.data?.orderSummarry ?? null,
+          orderSummary: response.data?.orderSummary ?? null,
         }));
       }
     } catch (error) {
@@ -281,7 +293,7 @@ export const useCart = () => {
     clearCustomerCart,
     isClearCartLoading,
     removeItemFromCart,
-    applyDiscount,
     fetchCartTotal,
+    handleCoupon,
   };
 };

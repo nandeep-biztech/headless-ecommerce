@@ -1,4 +1,5 @@
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
+import { useCart } from "@/hooks/useCart";
 import { CartAPI } from "headless-api-wrapper-types";
 import { CartShippingFormData } from "headless-ui-components";
 import {
@@ -25,11 +26,6 @@ interface CartContextType {
 
 interface CartContextProviderProps {
   children: React.ReactNode;
-  cartDetails: CartDetailsType;
-  isLoading: boolean;
-  fetchCartDetails: () => Promise<void>;
-  createCart: () => Promise<void>;
-  fetchCartTotal: (data: CartShippingFormData) => Promise<void>;
 }
 
 const cartContext: CartContextType = {
@@ -48,15 +44,15 @@ export const CartContext = createContext<CartContextType>(cartContext);
 
 export const useCartDetails = () => useContext(CartContext);
 
-export const CartProvider = ({
-  children,
-  cartDetails,
-  isLoading,
-  fetchCartDetails,
-  fetchCartTotal,
-  createCart,
-}: CartContextProviderProps) => {
+export const CartProvider = ({ children }: CartContextProviderProps) => {
   const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+  const {
+    isLoading,
+    cartDetails,
+    fetchCartDetails,
+    createCart,
+    fetchCartTotal,
+  } = useCart();
 
   const generateCartId = useCallback(async () => {
     await createCart();
