@@ -20,7 +20,9 @@
         "remove": "Rimuovi",
         "salva": "Salva",
         "greetingMsg": "Ciao",
-        "frequentlyAskedQuestions": "Domande Frequenti"
+        "frequentlyAskedQuestions": "Domande Frequenti",
+        "continueShopping": "Continua a fare shopping",
+        "summary": "Sommario"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -104,6 +106,25 @@
             "signup": "Iscrivi"
         }
     },
+    "cart": {
+        "cart": "Carrello",
+        "shoppingCart": "Carrello della Spesa",
+        "checkout": "Procedi al Checkout",
+        "emptyCart": "Non hai articoli nel tuo carrello della spesa.",
+        "item": "Articolo",
+        "price": "Prezzo",
+        "quantity": "Quantità",
+        "subtotal": "Totale parziale",
+        "edit": "Modifica",
+        "delete": "Elimina",
+        "moveToWishlist": "Sposta nella Lista dei Desideri",
+        "clearShoppingCart": "Svuota Carrello della Spesa",
+        "updateShoppingCart": "Aggiorna Carrello della Spesa",
+        "cartEstimatedShippingTax": "Stima Spedizione e Tasse",
+        "cartEstimatedShippingTaxDescription": "Inserisci la tua destinazione per ottenere una stima della spedizione.",
+        "countryLabel": "Paese",
+        "regionLabel": "Stato/Provincia"
+    },
     "errors": {
         "email": {
             "required": "L'email è richiesta.",
@@ -156,10 +177,10 @@
         "cart": {
             "updateQuantitySuccess": "Quantità aggiornata con successo!",
             "updateQuantityError": "Impossibile aggiornare la quantità.",
-            "clearCustomerCartSuccess": "Carrello del cliente svuotato con successo!",
-            "clearCustomerCartError": "Impossibile svuotare il carrello del cliente.",
-            "removeItemSuccess": "Articolo rimosso dal carrello con successo!",
-            "removeItemError": "Impossibile rimuovere l'articolo dal carrello.",
+            "clearCustomerCartSuccess": "Panier del cliente cancellato con successo!",
+            "clearCustomerCartError": "Impossibile cancellare il panier del cliente.",
+            "removeItemSuccess": "Article supprimé du panier avec succès !",
+            "removeItemError": "Impossible de supprimer l'article du panier.",
             "moveToWishlistSuccess": "L'articolo è stato spostato con successo nella tua lista dei desideri.",
             "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri."
         },

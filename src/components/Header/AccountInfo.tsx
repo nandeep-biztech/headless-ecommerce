@@ -6,6 +6,7 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
 import { useWishlistContext } from "@/contexts/WishlistContext";
+import { useCartDetails } from "@/contexts/CartContext";
 
 interface Props {
   setIsDrawerOpen: (isDrawerOpen: boolean) => void;
@@ -22,6 +23,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
       : `${storeURL}${ROUTES.LOGIN}`;
   };
 
+  const { cartDetails } = useCartDetails();
   return (
     <div className="flex items-center ps-8 gap-x-4 md:gap-x-6">
       <MyAccountDropdown />
@@ -53,7 +55,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
             className="min-w-6"
           />
           <span className="absolute -top-1.5 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap text-center bg-error">
-            1
+            {cartDetails.items?.length || 0}
           </span>
         </button>
       </div>

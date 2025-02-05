@@ -4,9 +4,14 @@ import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useState } from "react";
 import { CustomerProvider } from "./CustomerContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
+import {
+  AUTH_BROADHCAST_CHANNEL,
+  LOCAL_STORAGE_KEY,
+} from "@/constants/customer";
 import { useCustomer } from "@/hooks/useCustomer";
 import { WishlistProvider } from "./WishlistContext";
+import { CartProvider } from "./CartContext";
+import { useCart } from "@/hooks/useCart";
 
 const ProviderLayout = ({
   children,
@@ -30,6 +35,13 @@ const ProviderLayout = ({
     setCustomerInfo,
   } = useCustomer();
 
+  const {
+    isLoading: isLoadingCart,
+    cartDetails,
+    fetchCartDetails,
+    createCart,
+  } = useCart();
+
   const handleSocialLoginParam = useCallback(
     (socialLoginParam: string | null) => {
       if (socialLoginParam === "true") {
@@ -47,6 +59,13 @@ const ProviderLayout = ({
 
     handleSocialLoginParam(socialLoginParam);
     fetchCustomerInfo();
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    (async () => {
+      if (!cartId) {
+        await createCart();
+      }
+      await fetchCartDetails();
+    })();
 
     if (socialLoginParam === "true") {
       broadcast.postMessage({ type: "login" });
@@ -66,7 +85,14 @@ const ProviderLayout = ({
     return () => {
       broadcast.close();
     };
-  }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
+  }, [
+    router,
+    searchParams,
+    handleSocialLoginParam,
+    fetchCustomerInfo,
+    createCart,
+    fetchCartDetails,
+  ]);
   return (
     isReady && (
       <LocalizationProvider
@@ -81,7 +107,14 @@ const ProviderLayout = ({
           fetchCustomerInfo={fetchCustomerInfo}
           setCustomerInfo={setCustomerInfo}
         >
-          <WishlistProvider>{children}</WishlistProvider>
+          <CartProvider
+            cartDetails={cartDetails}
+            isLoading={isLoadingCart}
+            fetchCartDetails={fetchCartDetails}
+            createCart={createCart}
+          >
+            <WishlistProvider>{children}</WishlistProvider>
+          </CartProvider>
         </CustomerProvider>
       </LocalizationProvider>
     )

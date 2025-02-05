@@ -22,6 +22,15 @@ type Pagination = {
   results: string;
 };
 
+// type CartTypes = Record<string, string>;
+
+// type CartLabel = {
+//   label: {
+//     country: string;
+//     region: string;
+//   }
+// };
+
 export type Dictionary = {
   general: Record<string, string>;
   products: Record<string, string>;
@@ -48,6 +57,7 @@ export type Dictionary = {
     label: Record<string, string>;
     account: Record<string, string>;
   };
+  cart: Record<string, string>;
 };
 
 export type Dictionaries = {

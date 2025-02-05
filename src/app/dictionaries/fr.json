@@ -20,7 +20,9 @@
         "remove": "Supprimer",
         "save": "Sauvegarder",
         "greetingMsg": "Bonjour",
-        "frequentlyAskedQuestions": "Questions Fréquemment Posées"
+        "frequentlyAskedQuestions": "Questions Fréquemment Posées",
+        "continueShopping": "Continuer vos achats",
+        "summary": "Résumé"
     },
     "products": {
         "cart": "Ajouter au panier",
@@ -96,6 +98,25 @@
             "signup": "Inscription"
         }
     },
+    "cart": {
+        "cart": "Panier",
+        "shoppingCart": "Panier de courses",
+        "checkout": "Procéder au paiement",
+        "emptyCart": "Vous n'avez aucun article dans votre panier de courses.",
+        "item": "Article",
+        "price": "Prix",
+        "quantity": "Quantité",
+        "subtotal": "Sous-total",
+        "edit": "Editer",
+        "delete": "Supprimer",
+        "moveToWishlist": "Déplacer dans la liste de souhaits",
+        "clearShoppingCart": "Vider le panier de courses",
+        "updateShoppingCart": "Mettre à jour le panier de courses",
+        "cartEstimatedShippingTax": "Estimer les frais de port et les taxes",
+        "cartEstimatedShippingTaxDescription": "Entrez votre destination pour obtenir une estimation des frais de port.",
+        "countryLabel": "Pays",
+        "regionLabel": "État/Province"
+    },
     "placeholders": {
         "email": "Entrez votre e-mail",
         "password": "Entrez votre mot de passe",
@@ -154,12 +175,12 @@
             "success": "Les informations du compte ont été mises à jour avec succès !"
         },
         "cart": {
-            "updateQuantitySuccess": "Quantité mise à jour avec succès !",
-            "updateQuantityError": "Échec de la mise à jour de la quantité.",
-            "clearCustomerCartSuccess": "Le panier du client a été vidé avec succès !",
-            "clearCustomerCartError": "Échec du vidage du panier du client.",
-            "removeItemSuccess": "Article retiré du panier avec succès !",
-            "removeItemError": "Échec de la suppression de l'article du panier.",
+            "updateQuantitySuccess": "La quantité a été mise à jour avec succès !",
+            "updateQuantityError": "Echec de la mise à jour de la quantité.",
+            "clearCustomerCartSuccess": "Panier du client vidé avec succès !",
+            "clearCustomerCartError": "Impossible de vider le panier du client.",
+            "removeItemSuccess": "Article supprimé du panier avec succès !",
+            "removeItemError": "Impossible de supprimer l'article du panier.",
             "moveToWishlistSuccess": "L'article a été déplacé avec succès dans votre liste de souhaits.",
             "moveToWishlistError": "Une erreur s'est produite lors du déplacement de l'article dans votre liste de souhaits."
         },
