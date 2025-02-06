@@ -1,12 +1,12 @@
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { Pagination } from "headless-ui-components/Utilities";
 import {
-  Alert,
-  Pagination,
   ProductListSortingOptions,
   ProductListView,
   ProductListViewSelection,
-} from "headless-ui-components";
+} from "headless-ui-components/ProductList";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";

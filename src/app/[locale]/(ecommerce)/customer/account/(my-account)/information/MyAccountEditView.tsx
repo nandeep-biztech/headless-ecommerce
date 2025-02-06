@@ -4,10 +4,12 @@ import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { SettingsAPI } from "headless-api-wrapper-types";
-import { AccountInformationForm, Alert } from "headless-ui-components";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCustomer } from "@/hooks/useCustomer";
+import { AccountInformationForm } from "headless-ui-components/Account";
+
 
 const MyAccountEditView = ({
   config,

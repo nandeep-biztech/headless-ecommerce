@@ -7,13 +7,13 @@ import { View } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 import { getProductDetailUrl } from "@/utils/category";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { Pagination } from "headless-ui-components/Utilities";
 import {
-  Alert,
-  Pagination,
   ProductListView,
   ProductListViewSelection,
-  ShareWishlist,
-} from "headless-ui-components";
+} from "headless-ui-components/ProductList";
+import { ShareWishlist } from "headless-ui-components/Account";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";

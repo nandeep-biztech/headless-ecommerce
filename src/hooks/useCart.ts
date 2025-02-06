@@ -15,7 +15,8 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { useWishlistContext } from "@/contexts/WishlistContext";
 import { CartAPI } from "headless-api-wrapper-types";
-import { CartShippingFormData, useAlert } from "headless-ui-components";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { CartShippingFormData } from "headless-ui-components/Cart";
 import { useCallback, useState } from "react";
 
 export const useCart = () => {
@@ -222,11 +223,11 @@ export const useCart = () => {
     try {
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
       if (!cartId) return;
-  
+
       const response = isCouponApplied
         ? await removeCoupon({ ...data, cartId })
         : await applyCoupon({ ...data, cartId });
-  
+
       if (response?.status === "success") {
         reset();
         showAlert(
@@ -246,7 +247,10 @@ export const useCart = () => {
         );
       }
     } catch (error) {
-      console.error(`Failed to ${isCouponApplied ? "remove" : "apply"} coupon:`, error);
+      console.error(
+        `Failed to ${isCouponApplied ? "remove" : "apply"} coupon:`,
+        error
+      );
       throw error;
     }
   };

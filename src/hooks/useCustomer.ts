@@ -1,7 +1,8 @@
 "use client";
 import { updateAccountInformation } from "@/actions/customer";
 import { AccountAPI } from "headless-api-wrapper-types";
-import { AccountInformationFormData, useAlert } from "headless-ui-components";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { AccountInformationFormData } from "headless-ui-components/Account";
 import { useCallback, useState } from "react";
 import omit from "lodash/omit";
 import { useLocalization } from "@/contexts/LocalizationContext";

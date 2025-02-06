@@ -9,7 +9,7 @@ import {
   SearchSuggestionItem,
   SearchSuggestions,
   ViewAllButton,
-} from "headless-ui-components";
+} from "headless-ui-components/SearchBar";
 import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";

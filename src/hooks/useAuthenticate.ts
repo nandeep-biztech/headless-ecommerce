@@ -14,17 +14,16 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { trimSpaces } from "@/utils/trimSpaces";
 import { AuthAPI } from "headless-api-wrapper-types";
 import {
-  AlertType,
   ForgotPasswordFormData,
   LoginFormData,
   RegisterFormData,
   ResetPasswordFormData,
-  useAlert,
-} from "headless-ui-components";
+} from "headless-ui-components/Auth";
+import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
+
 import omit from "lodash/omit";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback } from "react";
-
 export const useAuthenticate = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization, storeURL } = useLocalization();

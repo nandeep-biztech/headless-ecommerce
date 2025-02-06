@@ -1,12 +1,13 @@
 import { PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN } from "@/constants";
+
 import {
   AppliedFilterSection,
   CheckboxFilterSection,
   FilterSectionHeader,
-  NestedCategoryList,
   RangeSlider,
   SwatchFilterSection,
-} from "headless-ui-components";
+} from "headless-ui-components/FilterPanel";
+import { NestedCategoryList } from "headless-ui-components/Category";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import { useState, useMemo, useCallback, memo, useContext } from "react";

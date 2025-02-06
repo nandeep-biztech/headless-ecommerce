@@ -3,16 +3,17 @@ import { useEffect } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
 
+import { useAddress } from "@/hooks/useAddress";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { CartAPI } from "headless-api-wrapper-types";
+import { useCartDetails } from "@/contexts/CartContext";
+
 import {
   CartShippingFormFieldType,
   CartShippingForm,
   CartShippingFormData,
   ApplyDiscount,
-} from "headless-ui-components";
-import { useAddress } from "@/hooks/useAddress";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { CartAPI } from "headless-api-wrapper-types";
-import { useCartDetails } from "@/contexts/CartContext";
+} from "headless-ui-components/Cart";
 
 interface CustomerCartSummaryProps {
   handleCoupon: (

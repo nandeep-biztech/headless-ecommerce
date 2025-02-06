@@ -1,11 +1,10 @@
 "use client";
 import swiperConfig from "@/config/swiperConfig";
 import { ProductAPI } from "headless-api-wrapper-types";
-import {
-  Alert,
-  ProductCard,
-  SwiperContentSlider,
-} from "headless-ui-components";
+
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { SwiperContentSlider } from "headless-ui-components/Utilities";
+import { ProductCard } from "headless-ui-components/Product";
 import { Autoplay } from "swiper/modules";
 import Image from "next/image";
 import Link from "next/link";

@@ -3,11 +3,11 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useCustomer } from "@/hooks/useCustomer";
 import { SettingsAPI } from "headless-api-wrapper-types";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 import {
-  Alert,
-  ResetPasswordForm,
   ResetPasswordFormData,
-} from "headless-ui-components";
+  ResetPasswordForm,
+} from "headless-ui-components/Auth/ResetPassword";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import NotFoundPage from "../../../../not-found";

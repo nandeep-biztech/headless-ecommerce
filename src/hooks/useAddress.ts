@@ -2,7 +2,7 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { AccountAPI } from "headless-api-wrapper-types";
-import { useAlert } from "headless-ui-components";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 
 export const useAddress = () => {

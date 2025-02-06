@@ -2,7 +2,7 @@ import { fetchCategoryFaqs } from "@/actions/categories";
 import { FaqAPI } from "headless-api-wrapper-types";
 import { useContext, useEffect, useState, useCallback } from "react";
 import FrequentlyAskedQuestionsSkeleton from "../FrequentlyAskedQuestionsSkeleton";
-import { FrequentlyAskedQuestions } from "headless-ui-components";
+import { FrequentlyAskedQuestions } from "headless-ui-components/Utilities";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 
 const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {

@@ -5,12 +5,12 @@ import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
-import {
-  Alert,
-  Breadcrumb,
-  Button,
-  CustomerCart,
-} from "headless-ui-components";
+
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { Button } from "headless-ui-components/Utilities/Button";
+import { CustomerCart } from "headless-ui-components/Cart";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ROUTES } from "@/constants/route";
 import { usePathname } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { Breadcrumb } from "headless-ui-components";
+import { Breadcrumb } from "headless-ui-components/Utilities";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
