@@ -1,8 +1,10 @@
 "use server";
 
 import client from "@/lib/apiClient";
+import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 import { validEmail } from "@/utils/validation";
 import { NewsletterAPI, BlogAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { unstable_cache } from "next/cache";
 
 export type StaticBlockType =
   | "promotionalBlock"
@@ -24,11 +26,37 @@ const ENDPOINTS: Record<StaticBlockType, string> = {
   bannerSlider: "getBannerInfo",
 };
 
+// export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
+//   try {
+//     const response = await (await client()).request(endpoint).execute();
+
+//     return response.data;
+//   } catch (error) {
+//     console.error("Failed to fetch block: " + endpoint, error);
+//     return null;
+//   }
+// }
+
 export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
   try {
-    const response = await (await client()).request(endpoint).execute();
+    const storeDetails = fetchStoreDetailsFromCookies();
+    if (storeDetails?.storeId) {
+      const clientApi = await await client();
+      const response = await unstable_cache(
+        async () => {
+          return clientApi.request(endpoint).execute();
+        },
+        [`static-blocks-${endpoint}-${storeDetails.storeId}`],
+        {
+          tags: [`static-blocks-${endpoint}-${storeDetails.storeId}`],
+          revalidate: 3600,
+        }
+      )();
 
-    return response.data;
+      return response.data;
+    }
+
+    return null;
   } catch (error) {
     console.error("Failed to fetch block: " + endpoint, error);
     return null;

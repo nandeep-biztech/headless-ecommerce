@@ -23,6 +23,8 @@ import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useWishlistContext } from "@/contexts/WishlistContext";
 import { useCartDetails } from "@/contexts/CartContext";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -57,11 +59,10 @@ const LanguageSelection = dynamic(
 
 interface Props {
   headerData: WidgetAPI.GetHeaderInfoResponse;
-  megaMenuData: WidgetAPI.MegaMenuResponse;
   currentLocale: string;
 }
 
-const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
+const Header = ({ headerData, currentLocale }: Props) => {
   const router = useRouter();
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -71,6 +72,8 @@ const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
   const { updateItems } = useWishlistContext();
   const [isAssignedWishlist, setIsAssignedWishlist] = useState<boolean>(false);
   const { generateCartId } = useCartDetails();
+  const [megaMenuData, setMegaMenuData] =
+    useState<WidgetAPI.MegaMenuResponse | null>(null);
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -181,6 +184,17 @@ const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
       }
     })();
   }, [generateCartId]);
+
+  useEffect(() => {
+    (async () => {
+      const response: WidgetAPI.MegaMenuResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_MEGA_MENU)
+        .get();
+      if (response?.status === "success") {
+        setMegaMenuData(response);
+      }
+    })();
+  }, []);
 
   return (
     <>

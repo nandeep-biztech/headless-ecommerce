@@ -6,4 +6,5 @@ export const API_ROUTES = {
   GET_BANNER: "/api/widget",
   GET_CUSTOMER_INFO: "/api/customer",
   GET_CART: "/api/cart",
+  GET_MEGA_MENU: "/api/mega-menu",
 };

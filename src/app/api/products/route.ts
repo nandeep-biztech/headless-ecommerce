@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
+import { unstable_cache } from "next/cache";
+import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 
 type ProductRequestConfig = {
   endpoint: string;
@@ -49,17 +51,29 @@ const fetchProducts = async <T>(
     > = {
       productType: config.payloadType,
     };
-    const response = await (await client())
-      .request(config.endpoint)
-      .query(payload)
-      .execute();
+    const storeDetails = fetchStoreDetailsFromCookies();
+    if (storeDetails?.storeId) {
+      const clientApi = await await client();
+      const response = await unstable_cache(
+        async () => {
+          return clientApi.request(config.endpoint).query(payload).execute();
+        },
+        [`products-${config.payloadType}-${storeDetails.storeId}`],
+        {
+          tags: [`products-${config.payloadType}-${storeDetails.storeId}`],
+          revalidate: 3600,
+        }
+      )();
 
-    if (config.responseKey) {
-      const data = response.data as Record<string, T>;
-      return data[config.responseKey] || ([] as T);
+      if (config.responseKey) {
+        const data = response.data as Record<string, T>;
+        return data[config.responseKey] || ([] as T);
+      }
+
+      return response as T;
     }
 
-    return response as T;
+    return [] as T;
   } catch (error) {
     console.error(`Failed to fetch ${config.errorMessage} products:`, error);
     return [] as T;
