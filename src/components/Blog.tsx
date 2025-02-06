@@ -1,26 +1,36 @@
+"use client";
+
 import { getBlogs } from "@/actions/widget";
+import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { formatDate } from "@/utils/helpers";
+import { BlogAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
+import { useContext, useEffect, useState } from "react";
 
 interface Props {
-  localization: {
-    blogs: string;
-    categories: string;
-    readMore: string;
-    viewAllBlogs: string;
-  };
   containerClass?: string;
 }
 
-const Blog = async ({ localization, containerClass }: Props) => {
-  const blogs = (await getBlogs()).slice(0, 4);
+const Blog = ({ containerClass }: Props) => {
+  const { localization } = useContext(LocalizationContext);
+  const [blogs, setBlogs] = useState<BlogAPI.Blog[]>([]);
+
+  useEffect(() => {
+    const fetchBlogs = async () => {
+      const blogs = (await getBlogs()).slice(0, 4);
+      setBlogs(blogs);
+    };
+
+    fetchBlogs();
+  }, []);
+
   return (
     blogs.length != 0 && (
       <section>
         <div className={`container mx-auto px-4 ${containerClass}`}>
           <h5 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 xl:mb-8 text-center">
-            {localization.blogs}
+            {localization.general.blogs}
           </h5>
           <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-8">
             {blogs.map((blog) => (
@@ -41,7 +51,7 @@ const Blog = async ({ localization, containerClass }: Props) => {
                     />
                   </div>
                   <p className="text-lightgray text-sm leading-6 truncate">
-                    {localization.categories}:{" "}
+                    {localization.general.categories}:{" "}
                     {blog.categories.length > 0
                       ? blog.categories[0].name
                       : "N/A"}{" "}
@@ -54,10 +64,10 @@ const Blog = async ({ localization, containerClass }: Props) => {
                     {blog.name}
                   </p>
                   <button
-                    title={localization.readMore}
+                    title={localization.general.readMore}
                     className="text-primary font-bold underline underline-offset-2 uppercase hover:decoration-transparent transition-all duration-300 ease-in"
                   >
-                    {localization.readMore}
+                    {localization.general.readMore}
                   </button>
                 </Link>
               </div>
@@ -65,10 +75,10 @@ const Blog = async ({ localization, containerClass }: Props) => {
           </div>
           <div className="flex justify-center mt-4 lg:mt-8">
             <button
-              title={localization.viewAllBlogs}
+              title={localization.general.viewAllBlogs}
               className="btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
             >
-              <span>{localization.viewAllBlogs}</span>
+              <span>{localization.general.viewAllBlogs}</span>
               <i className="fa-solid fa-chevron-right text-[12px] lg:text-sm ms-3 lg:ms-4"></i>
             </button>
           </div>

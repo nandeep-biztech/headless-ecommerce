@@ -1,9 +1,10 @@
-import { fetchCategoryFaqs } from "@/actions/categories";
 import { FaqAPI } from "headless-api-wrapper-types";
 import { useContext, useEffect, useState, useCallback } from "react";
 import FrequentlyAskedQuestionsSkeleton from "../FrequentlyAskedQuestionsSkeleton";
 import { FrequentlyAskedQuestions } from "headless-ui-components";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
 
 const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
   const { localization } = useContext(LocalizationContext);
@@ -19,7 +20,10 @@ const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
     }
 
     try {
-      const { data } = await fetchCategoryFaqs({ categoryId });
+      const { data }: FaqAPI.CategoryFaqResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_CATEGORY_FAQ)
+        .get({ categoryId });
+
       setState({ faqs: data?.faq ?? [], isLoading: false });
     } catch (error) {
       console.error("Failed to fetch FAQs:", error);
