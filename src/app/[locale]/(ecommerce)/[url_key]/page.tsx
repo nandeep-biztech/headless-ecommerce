@@ -6,7 +6,6 @@ import { notFound } from "next/navigation";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { SettingsAPI } from "headless-api-wrapper-types";
-import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList"),
@@ -60,19 +59,6 @@ const Page = ({ params }: { params: { url_key: string } }) => {
       isMounted = false;
     };
   }, [params.url_key]);
-
-  if (moduleName == null) {
-    return (
-      <>
-        <ProductListBreadcrumbsSkeleton />
-        <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-          <div className="container container-small">
-            <div className="min-h-[500px]"></div>
-          </div>
-        </div>
-      </>
-    );
-  }
 
   if (moduleName === "notFound") {
     notFound();
