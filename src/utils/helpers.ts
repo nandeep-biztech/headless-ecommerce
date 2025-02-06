@@ -51,9 +51,32 @@ export const generateRoute = (
 
 export const toCamelCase = (str: string) => {
   return str
-    .replace(/[-\s]+/g, ' ') // Remove dashes and replace with space
+    .replace(/[-\s]+/g, " ") // Remove dashes and replace with space
     .replace(/(?:^\w|[A-Z]|\b\w|\s+)/g, (match, index) =>
       index === 0 ? match.toLowerCase() : match.toUpperCase()
     )
-    .replace(/\s+/g, '');
+    .replace(/\s+/g, "");
+};
+
+export const setSEODetails = ({
+  metaTitle,
+  metaDescription,
+  metaKeywords,
+}: {
+  metaTitle: string;
+  metaDescription: string;
+  metaKeywords: string;
+}) => {
+  document.title = metaTitle;
+
+  ["description", "keywords"].forEach((name, i) => {
+    const metaTag =
+      (document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement) ||
+      document.createElement("meta");
+
+    metaTag.name = name;
+    metaTag.content = i === 0 ? metaDescription : metaKeywords;
+
+    if (!metaTag.parentNode) document.head.appendChild(metaTag);
+  });
 };

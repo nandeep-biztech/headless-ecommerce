@@ -70,14 +70,7 @@ const HomePage = async () => {
       <NewArrivalProducts productType="newArrivals" />
 
       <PropositionBlock blockType="propositionBlock" />
-      <Blog
-        localization={{
-          blogs: lDic.general.blogs,
-          categories: lDic.general.categories,
-          readMore: lDic.general.readMore,
-          viewAllBlogs: lDic.general.viewAllBlogs,
-        }}
-      />
+      <Blog />
     </>
   );
 };

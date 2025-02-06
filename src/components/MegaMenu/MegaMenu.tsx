@@ -41,7 +41,7 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 					megaMenuDetails={menuData}
 					type={handleType(menuData)}
 					storeCategoryURL={`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`}
-					storeProductURL={`${storeURL}${ROUTES.PRODUCT_PAGE}`}
+					storeProductURL={`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`}
 				/>
 			))}
 		</ul>

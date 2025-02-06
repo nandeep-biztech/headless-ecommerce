@@ -17,10 +17,6 @@ import ProductListSection from "./ProductListSection";
 import { useSearchParams } from "next/navigation";
 import ProductListBreadcrumbsSkeleton from "./Skeleton/ProductListBreadcrumbSkeleton";
 import {
-  fetchCategoryProducts,
-  fetchProductFilterPanel,
-} from "@/actions/products";
-import {
   BreadcrumbItem,
   Filters,
   SearchParams,
@@ -31,6 +27,8 @@ import ProductListSectionSkeleton from "./Skeleton/ProductListSectionSkeleton";
 import ProductListNotFound from "./ProductListNotFound";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -137,10 +135,15 @@ const ProductListLayout = ({
     const fetchFilterPanelData = async () => {
       try {
         setFilterState((prev) => ({ ...prev, isLoading: true }));
-        const filterResponse = await fetchProductFilterPanel({
-          categoryId: categoryDetail?.id,
-          searchText,
-        });
+        const startTime = performance.now(); // Capture start time
+        const filterResponse: CategoryAPI.ListingFilterSectionResponse =
+          await fetchClient.endpoint(API_ROUTES.GET_CATEGORY_FILTER_PANEL).get({
+            ...(categoryDetail?.id && { categoryId: categoryDetail?.id }),
+            ...(searchText && { searchText }),
+          });
+        const endTime = performance.now(); // Capture end time
+        const timeTaken = ((endTime - startTime) / 1000).toFixed(2); // Convert to seconds and round to 2 decimal places
+        console.log(`fetchFilterPanelData : ${timeTaken} seconds`);
 
         setFilterState({
           response: filterResponse,
@@ -162,14 +165,22 @@ const ProductListLayout = ({
   const fetchProductData = useCallback(async () => {
     try {
       setProductState((prev) => ({ ...prev, isLoading: true }));
-      const productResponse = await fetchCategoryProducts({
-        categoryId: categoryDetail?.id,
-        pageNumber: parsedSearchParams.pageNumber,
-        searchText: parsedSearchParams.searchText,
-        sortableAttribute: parsedSearchParams.sortableAttribute,
-        sortOrder: parsedSearchParams.sortOrder,
-        filterCriteria,
-      });
+      const startTime = performance.now(); // Capture start time
+
+      const productResponse: ProductAPI.ProductListResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_CATEGORY_PRODUCTS)
+        .get({
+          categoryId: categoryDetail?.id,
+          pageNumber: parsedSearchParams.pageNumber,
+          searchText: parsedSearchParams.searchText,
+          sortableAttribute: parsedSearchParams.sortableAttribute,
+          sortOrder: parsedSearchParams.sortOrder,
+          filterCriteria,
+        });
+
+      const endTime = performance.now(); // Capture end time
+      const timeTaken = ((endTime - startTime) / 1000).toFixed(2); // Convert to seconds and round to 2 decimal places
+      console.log(`fetchProductData : ${timeTaken} seconds`);
 
       setProductState({
         products: productResponse?.data?.products ?? [],

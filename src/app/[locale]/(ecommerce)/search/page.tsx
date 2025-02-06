@@ -55,15 +55,7 @@ const CatalogSearchPage = async ({ searchParams }: SearchPageProps) => {
         isSearchPage={true}
       />
       <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
-        <Blog
-          localization={{
-            blogs: lDic.general.blogs,
-            categories: lDic.general.categories,
-            readMore: lDic.general.readMore,
-            viewAllBlogs: lDic.general.viewAllBlogs,
-          }}
-          containerClass="container-small"
-        />
+        <Blog containerClass="container-small" />
       </Suspense>
     </>
   );

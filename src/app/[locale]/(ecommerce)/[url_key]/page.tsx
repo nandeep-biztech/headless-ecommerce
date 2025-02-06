@@ -1,58 +1,85 @@
-import { fetchCategoryDetails } from "@/actions/categories";
-import { getLocaleDictionary } from "@/utils/dictionaries";
-import { Metadata } from "next";
+"use client";
+
 import dynamic from "next/dynamic";
-import { Suspense } from "react";
-import CategoryProductList from "@/components/ProductList/CategoryProductList";
-import BlogSkeleton from "@/components/BlogSkeleton";
+import { Suspense, useEffect, useState } from "react";
+import { notFound } from "next/navigation";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
+import { SettingsAPI } from "headless-api-wrapper-types";
+
+const CategoryProductList = dynamic(
+  () => import("@/components/ProductList/CategoryProductList"),
+  { ssr: false }
+);
+
+const ProductDetailPage = dynamic(
+  () => import("../product/[url_key]/ProductDetailPage"),
+  { ssr: false }
+);
+
+const BlogSkeleton = dynamic(() => import("@/components/BlogSkeleton"), {
+  ssr: false,
+});
 
 const Blog = dynamic(() => import("@/components/Blog"), {
-  ssr: false, // Disable SSR for this component
+  ssr: false,
   loading: () => <BlogSkeleton containerClass="container-small" />,
 });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { url_key: string };
-}): Promise<Metadata> {
-  const lDic = await getLocaleDictionary();
-  const { data } = await fetchCategoryDetails({ categoryUrl: params.url_key });
+const Page = ({ params }: { params: { url_key: string } }) => {
+  const [moduleName, setModuleName] = useState<string | null>(null);
 
-  if (!data?.categoryDetail) {
-    return {
-      title: lDic.general.comingSoon,
-      description: lDic.messages.search.searchNoResults,
+  useEffect(() => {
+    let isMounted = true;
+
+    const getModuleData = async () => {
+      try {
+        const startTime = performance.now(); // Capture start time
+
+        const response: SettingsAPI.IdentifyModuleResponse = await fetchClient
+          .endpoint(API_ROUTES.IDENTIFY_MODULE)
+          .get({ urlKey: params.url_key });
+
+        const endTime = performance.now(); // Capture end time
+        const timeTaken = ((endTime - startTime) / 1000).toFixed(2); // Convert to seconds and round to 2 decimal places
+        console.log(`getModuleData : ${timeTaken} seconds`);
+
+        if (isMounted) {
+          setModuleName(response.data?.moduleName ?? "notFound");
+        }
+      } catch (error) {
+        if (isMounted) setModuleName("notFound");
+        console.error(`Failed to identify page: ${error}`);
+      }
     };
+
+    getModuleData();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [params.url_key]);
+
+  if (moduleName === "notFound") {
+    notFound();
   }
-
-  return {
-    title: data?.categoryDetail?.metaTitle ?? data?.categoryDetail?.name,
-    description:
-      data?.categoryDetail?.metaDescription ?? data?.categoryDetail?.name,
-    keywords: data?.categoryDetail?.metaKeywords ?? data?.categoryDetail?.name,
-  };
-}
-
-const ProductListPage = async ({ params }: { params: { url_key: string } }) => {
-  const lDic = await getLocaleDictionary();
 
   return (
     <>
-      <CategoryProductList urlKey={params.url_key} />
-      <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
-        <Blog
-          localization={{
-            blogs: lDic.general.blogs,
-            categories: lDic.general.categories,
-            readMore: lDic.general.readMore,
-            viewAllBlogs: lDic.general.viewAllBlogs,
-          }}
-          containerClass="container-small"
-        />
-      </Suspense>
+      {moduleName === "category" && (
+        <>
+          <CategoryProductList urlKey={params.url_key} />
+          <Suspense
+            fallback={<BlogSkeleton containerClass="container-small" />}
+          >
+            <Blog containerClass="container-small" />
+          </Suspense>
+        </>
+      )}
+
+      {moduleName === "product" && <ProductDetailPage params={params} />}
     </>
   );
 };
 
-export default ProductListPage;
+export default Page;

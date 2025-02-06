@@ -1,5 +1,32 @@
-class APIClient<TData = Record<string, unknown>> {
-  private endpointUrl: string;
+// Define a reusable type alias for query parameter values
+type QueryParamValue = string | number | boolean | object | null | undefined;
+
+function buildQueryParams(
+  data: Record<string, QueryParamValue>,
+  parentKey = ""
+): string[][] {
+  return Object.entries(data).flatMap(([key, value]) => {
+    const newKey = parentKey ? `${parentKey}[${key}]` : key;
+
+    if (Array.isArray(value)) {
+      return value.flatMap((v, index) =>
+        buildQueryParams({ [index]: v }, newKey)
+      );
+    } else if (value !== null && typeof value === "object") {
+      return buildQueryParams(value as Record<string, QueryParamValue>, newKey);
+    } else {
+      return [[newKey, String(value)]];
+    }
+  });
+}
+
+class APIClient<
+  TData extends Record<string, QueryParamValue> = Record<
+    string,
+    QueryParamValue
+  >
+> {
+  private readonly endpointUrl: string;
 
   constructor(endpoint: string) {
     this.endpointUrl = endpoint;
@@ -21,11 +48,9 @@ class APIClient<TData = Record<string, unknown>> {
 
     if (method === "GET" && data) {
       const queryString = new URLSearchParams(
-        Object.entries(data as Record<string, string | number | boolean>)
-          .filter(([_key, value]) => value !== undefined)
-          .map(([key, value]) => [key, String(value)])
+        buildQueryParams(data as Record<string, QueryParamValue>)
       ).toString();
-      url += `?${queryString}`;
+      url += `?${decodeURI(queryString)}`;
     } else if (data) {
       config.body = JSON.stringify(data);
     }
@@ -58,5 +83,12 @@ class APIClient<TData = Record<string, unknown>> {
 
 // ✅ Export an API client factory
 export const fetchClient = {
-  endpoint: <TData = Record<string, unknown>>(endpoint: string) => new APIClient<TData>(endpoint),
+  endpoint: <
+    TData extends Record<string, QueryParamValue> = Record<
+      string,
+      QueryParamValue
+    >
+  >(
+    endpoint: string
+  ) => new APIClient<TData>(endpoint),
 };
