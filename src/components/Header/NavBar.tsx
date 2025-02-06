@@ -33,7 +33,7 @@ const LanguageSelection = dynamic(
 interface Props {
 	isNavbarOpen: boolean;
 	setIsNavbarOpen: (isNavbarOpen: boolean) => void;
-	megaMenuData: WidgetAPI.MegaMenuResponse;
+	megaMenuData: WidgetAPI.MegaMenuResponse | null;
 	headerData: WidgetAPI.GetHeaderInfoResponse;
 	currentLocale: string;
 	onLanguageSelect: (languageCode: string) => void;
