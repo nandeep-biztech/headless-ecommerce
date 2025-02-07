@@ -1,7 +1,8 @@
 "use client";
 
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
-import { Breadcrumb, FilterIcon } from "headless-ui-components";
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import { FilterIcon } from "headless-ui-components/FilterPanel";
 import Image from "next/image";
 import Link from "next/link";
 import {

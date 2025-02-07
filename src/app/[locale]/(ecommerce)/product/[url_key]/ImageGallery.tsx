@@ -1,7 +1,8 @@
 "use client";
 import React, { useState, useMemo } from "react";
 import Image from "next/image";
-import { Gallery, SwiperContentSlider } from "headless-ui-components";
+import { Gallery } from "headless-ui-components/ProductDetails";
+import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import {
 	productDetailThumbnailConfig,
 	productDetailMainGalleryConfig,

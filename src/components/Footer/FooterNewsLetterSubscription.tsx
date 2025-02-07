@@ -3,7 +3,7 @@
 import { subscribeToNewsletter } from "@/actions/widget";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { validEmail } from "@/utils/validation";
-import { Button } from "headless-ui-components";
+import { Button } from "headless-ui-components/Utilities/Button";
 import { useState } from "react";
 
 const FooterNewsletterSubscription = () => {

@@ -1,5 +1,5 @@
 import { WidgetAPI } from "headless-api-wrapper-types";
-import { Logo } from "headless-ui-components";
+import { Logo } from "headless-ui-components/Header";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
@@ -12,19 +12,19 @@ const MegaMenu = dynamic(() => import("../MegaMenu/MegaMenu"), {
   loading: () => <MegaMenuSkeleton />,
 });
 const Help = dynamic(
-	() => import("headless-ui-components").then((mod) => mod.Help),
+	() => import("headless-ui-components/Header").then((mod) => mod.Help),
 	{
 		ssr: false,
 	}
 );
 const CurrencySelection = dynamic(
-	() => import("headless-ui-components").then((mod) => mod.CurrencySelection),
+	() => import("headless-ui-components/Header").then((mod) => mod.CurrencySelection),
 	{
 		ssr: false,
 	}
 );
 const LanguageSelection = dynamic(
-	() => import("headless-ui-components").then((mod) => mod.LanguageSelection),
+	() => import("headless-ui-components/Header").then((mod) => mod.LanguageSelection),
 	{
 		ssr: false,
 	}

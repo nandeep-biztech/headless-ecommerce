@@ -1,6 +1,12 @@
 "use client";
 import React from "react";
-import { AttributesSelector, CustomOptions, HeadingElement, ProductPrice, StockStatus, TierPrices } from "headless-ui-components";
+import {
+  AttributesSelector,
+  CustomOptions,
+  ProductPrice,
+  TierPrices,
+} from "headless-ui-components/ProductDetails";
+import { HeadingElement, StockStatus } from "headless-ui-components/Utilities";
 import RenderHtml from "@/components/RenderHtml";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { selectedAttribute } from "./ProductDetails";

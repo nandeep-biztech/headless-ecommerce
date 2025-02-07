@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Alert, Rating, useAlert } from "headless-ui-components";
+
+import { Alert, useAlert } from "headless-ui-components/Utilities/Alert";
+import { Rating } from "headless-ui-components/Utilities";
 import { ReviewAPI } from "headless-api-wrapper-types";
 import { saveProductReview } from "@/actions/productDetails";
 import { omit } from "lodash";

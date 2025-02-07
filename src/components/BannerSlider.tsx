@@ -4,7 +4,7 @@ import { WidgetAPI } from "headless-api-wrapper-types";
 import {
   DynamicHTMLRenderer,
   SwiperContentSlider,
-} from "headless-ui-components";
+} from "headless-ui-components/Utilities";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 

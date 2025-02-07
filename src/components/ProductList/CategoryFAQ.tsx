@@ -1,7 +1,7 @@
 import { FaqAPI } from "headless-api-wrapper-types";
 import { useContext, useEffect, useState, useCallback } from "react";
 import FrequentlyAskedQuestionsSkeleton from "../FrequentlyAskedQuestionsSkeleton";
-import { FrequentlyAskedQuestions } from "headless-ui-components";
+import { FrequentlyAskedQuestions } from "headless-ui-components/Utilities";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";

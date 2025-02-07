@@ -1,14 +1,22 @@
 import type { Config } from "tailwindcss";
-import headlessShopConfig from "headless-ui-components/tailwind.config";
 
 const config: Config = {
-  presets: [headlessShopConfig],
+  presets: [
+    {
+      content: ["./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}"],
+      theme: {
+        extend: {},
+      },
+      plugins: [],
+    },
+  ],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}",
   ],
+  exclude: ["node_modules"],
   theme: {
     extend: {
       colors: {

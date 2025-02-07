@@ -2,7 +2,8 @@
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useCustomer } from "@/hooks/useCustomer";
-import { Alert, ForgotPasswordForm } from "headless-ui-components";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { ForgotPasswordForm } from "headless-ui-components/Auth/ForgotPassword";
 import { useRouter } from "next/navigation";
 import { useEffect } from "react";
 

@@ -5,7 +5,7 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useWishlistContext } from "@/contexts/WishlistContext";
 import { WishlistAPI } from "headless-api-wrapper-types";
-import { useAlert } from "headless-ui-components";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useContext } from "react";
 
 export const useWishlist = () => {

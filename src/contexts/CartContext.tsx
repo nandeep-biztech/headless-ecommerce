@@ -1,7 +1,7 @@
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { useCart } from "@/hooks/useCart";
 import { CartAPI } from "headless-api-wrapper-types";
-import { CartShippingFormData } from "headless-ui-components";
+import { CartShippingFormData } from "headless-ui-components/Cart";
 import {
   createContext,
   useCallback,
