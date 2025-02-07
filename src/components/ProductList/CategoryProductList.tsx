@@ -32,15 +32,10 @@ const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
   useEffect(() => {
     const fetchCategoryData = async () => {
       try {
-        const startTime = performance.now(); // Capture start time
         const response: CategoryAPI.BreadcrumbCategoryResponse =
           await fetchClient
             .endpoint(API_ROUTES.GET_CATEGORY_DETAILS)
             .get({ urlKey });
-        const endTime = performance.now(); // Capture end time
-        const timeTaken = ((endTime - startTime) / 1000).toFixed(2); // Convert to seconds and round to 2 decimal places
-        console.log(`fetchCategoryData : ${timeTaken} seconds`);
-
         setCategoryDetail(
           response?.data?.categoryDetail ?? ({} as CategoryAPI.CategoryDetail)
         );

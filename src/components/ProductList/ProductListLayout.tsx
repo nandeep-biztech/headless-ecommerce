@@ -135,16 +135,11 @@ const ProductListLayout = ({
     const fetchFilterPanelData = async () => {
       try {
         setFilterState((prev) => ({ ...prev, isLoading: true }));
-        const startTime = performance.now(); // Capture start time
         const filterResponse: CategoryAPI.ListingFilterSectionResponse =
           await fetchClient.endpoint(API_ROUTES.GET_CATEGORY_FILTER_PANEL).get({
             ...(categoryDetail?.id && { categoryId: categoryDetail?.id }),
             ...(searchText && { searchText }),
           });
-        const endTime = performance.now(); // Capture end time
-        const timeTaken = ((endTime - startTime) / 1000).toFixed(2); // Convert to seconds and round to 2 decimal places
-        console.log(`fetchFilterPanelData : ${timeTaken} seconds`);
-
         setFilterState({
           response: filterResponse,
           keys:
@@ -165,8 +160,6 @@ const ProductListLayout = ({
   const fetchProductData = useCallback(async () => {
     try {
       setProductState((prev) => ({ ...prev, isLoading: true }));
-      const startTime = performance.now(); // Capture start time
-
       const productResponse: ProductAPI.ProductListResponse = await fetchClient
         .endpoint(API_ROUTES.GET_CATEGORY_PRODUCTS)
         .get({
@@ -177,11 +170,6 @@ const ProductListLayout = ({
           sortOrder: parsedSearchParams.sortOrder,
           filterCriteria,
         });
-
-      const endTime = performance.now(); // Capture end time
-      const timeTaken = ((endTime - startTime) / 1000).toFixed(2); // Convert to seconds and round to 2 decimal places
-      console.log(`fetchProductData : ${timeTaken} seconds`);
-
       setProductState({
         products: productResponse?.data?.products ?? [],
         pagination:
