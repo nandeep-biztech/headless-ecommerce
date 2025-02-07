@@ -1,58 +1,82 @@
-import { fetchCategoryDetails } from "@/actions/categories";
-import { getLocaleDictionary } from "@/utils/dictionaries";
-import { Metadata } from "next";
 import dynamic from "next/dynamic";
-import { Suspense } from "react";
-import CategoryProductList from "@/components/ProductList/CategoryProductList";
-import BlogSkeleton from "@/components/BlogSkeleton";
+import { notFound } from "next/navigation";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
+import { SettingsAPI } from "headless-api-wrapper-types";
+import { createClient } from "redis";
+
+const CategoryProductList = dynamic(
+  () => import("@/components/ProductList/CategoryProductList"),
+  { ssr: false }
+);
+
+const ProductDetailPage = dynamic(
+  () => import("../product/[url_key]/ProductDetailPage"),
+  { ssr: false }
+);
+
+const BlogSkeleton = dynamic(() => import("@/components/BlogSkeleton"), {
+  ssr: false,
+});
 
 const Blog = dynamic(() => import("@/components/Blog"), {
-  ssr: false, // Disable SSR for this component
+  ssr: false,
   loading: () => <BlogSkeleton containerClass="container-small" />,
 });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { url_key: string };
-}): Promise<Metadata> {
-  const lDic = await getLocaleDictionary();
-  const { data } = await fetchCategoryDetails({ categoryUrl: params.url_key });
+// Initialize Redis Client (Singleton)
+const redisClient = createClient({ url: process.env.REDIS_URL });
 
-  if (!data?.categoryDetail) {
-    return {
-      title: lDic.general.comingSoon,
-      description: lDic.messages.search.searchNoResults,
-    };
-  }
-
-  return {
-    title: data?.categoryDetail?.metaTitle ?? data?.categoryDetail?.name,
-    description:
-      data?.categoryDetail?.metaDescription ?? data?.categoryDetail?.name,
-    keywords: data?.categoryDetail?.metaKeywords ?? data?.categoryDetail?.name,
-  };
+if (!redisClient.isOpen) {
+  redisClient
+    .connect()
+    .catch((err) => console.error("Redis connection error:", err.message));
 }
 
-const ProductListPage = async ({ params }: { params: { url_key: string } }) => {
-  const lDic = await getLocaleDictionary();
+const getModuleData = async (url_key: string): Promise<string> => {
+  try {
+    const cacheKey = `url_key:${url_key}`;
+    const cachedModule = await redisClient.get(cacheKey);
 
-  return (
-    <>
-      <CategoryProductList urlKey={params.url_key} />
-      <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
-        <Blog
-          localization={{
-            blogs: lDic.general.blogs,
-            categories: lDic.general.categories,
-            readMore: lDic.general.readMore,
-            viewAllBlogs: lDic.general.viewAllBlogs,
-          }}
-          containerClass="container-small"
-        />
-      </Suspense>
-    </>
-  );
+    if (cachedModule) return cachedModule;
+
+    const response: SettingsAPI.IdentifyModuleResponse = await fetchClient
+      .endpoint(`${process.env.BASE_URL}${API_ROUTES.IDENTIFY_MODULE}`)
+      .get({ urlKey: url_key });
+
+    const moduleName = response.data?.moduleName ?? "notFound";
+
+    if (moduleName !== "notFound") {
+      await redisClient.set(cacheKey, moduleName, { EX: 3600 }); // Cache for 1 hour
+    }
+
+    return moduleName;
+  } catch (error) {
+    console.error("Failed to identify module:", (error as Error).message);
+    return "notFound";
+  }
 };
 
-export default ProductListPage;
+const Page = async ({ params }: { params: { url_key: string } }) => {
+  const moduleName = await getModuleData(params.url_key);
+
+  if (moduleName === "notFound") {
+    return notFound();
+  }
+
+  switch (moduleName) {
+    case "category":
+      return (
+        <>
+          <CategoryProductList urlKey={params.url_key} />
+          <Blog containerClass="container-small" />
+        </>
+      );
+    case "product":
+      return <ProductDetailPage params={params} />;
+    default:
+      return notFound();
+  }
+};
+
+export default Page;
