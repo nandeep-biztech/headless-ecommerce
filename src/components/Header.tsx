@@ -2,9 +2,9 @@
 import { WidgetAPI } from "headless-api-wrapper-types";
 import {
   HeaderBanner,
-  Logo,
-  SwiperContentSlider,
-} from "headless-ui-components";
+  Logo
+} from "headless-ui-components/Header";
+import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
@@ -26,6 +26,7 @@ import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 
+
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
   loading: () => <MegaMenuSkeleton />,
@@ -37,20 +38,20 @@ const MiniCart = dynamic(
   }
 );
 const Help = dynamic(
-  () => import("headless-ui-components").then((mod) => mod.Help),
+  () => import("headless-ui-components/Header").then((mod) => mod.Help),
   {
     ssr: false,
     loading: () => <HelpSkeleton />,
   }
 );
 const CurrencySelection = dynamic(
-  () => import("headless-ui-components").then((mod) => mod.CurrencySelection),
+  () => import("headless-ui-components/Header").then((mod) => mod.CurrencySelection),
   {
     ssr: false,
   }
 );
 const LanguageSelection = dynamic(
-  () => import("headless-ui-components").then((mod) => mod.LanguageSelection),
+  () => import("headless-ui-components/Header").then((mod) => mod.LanguageSelection),
   {
     ssr: false,
     loading: () => <CurrencyLanguageSkeleton />,
