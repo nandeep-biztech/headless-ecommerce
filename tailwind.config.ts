@@ -3,7 +3,7 @@ import type { Config } from "tailwindcss";
 const config: Config = {
   presets: [
     {
-      content: ["./node_modules/headless-ui-components/src/**/*.{js,ts,jsx,tsx}"],
+      content: ["./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}"],
       theme: {
         extend: {},
       },
