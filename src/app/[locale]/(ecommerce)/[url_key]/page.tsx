@@ -1,11 +1,9 @@
-"use client";
-
 import dynamic from "next/dynamic";
-import { Suspense, useEffect, useState } from "react";
 import { notFound } from "next/navigation";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { SettingsAPI } from "headless-api-wrapper-types";
+import { createClient } from "redis";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList"),
@@ -26,60 +24,59 @@ const Blog = dynamic(() => import("@/components/Blog"), {
   loading: () => <BlogSkeleton containerClass="container-small" />,
 });
 
-const Page = ({ params }: { params: { url_key: string } }) => {
-  const [moduleName, setModuleName] = useState<string | null>(null);
+// Initialize Redis Client (Singleton)
+const redisClient = createClient({ url: process.env.REDIS_URL });
 
-  useEffect(() => {
-    let isMounted = true;
+if (!redisClient.isOpen) {
+  redisClient
+    .connect()
+    .catch((err) => console.error("Redis connection error:", err.message));
+}
 
-    const getModuleData = async () => {
-      try {
-        const startTime = performance.now(); // Capture start time
+const getModuleData = async (url_key: string): Promise<string> => {
+  try {
+    const cacheKey = `url_key:${url_key}`;
+    const cachedModule = await redisClient.get(cacheKey);
 
-        const response: SettingsAPI.IdentifyModuleResponse = await fetchClient
-          .endpoint(API_ROUTES.IDENTIFY_MODULE)
-          .get({ urlKey: params.url_key });
+    if (cachedModule) return cachedModule;
 
-        const endTime = performance.now(); // Capture end time
-        const timeTaken = ((endTime - startTime) / 1000).toFixed(2); // Convert to seconds and round to 2 decimal places
-        console.log(`getModuleData : ${timeTaken} seconds`);
+    const response: SettingsAPI.IdentifyModuleResponse = await fetchClient
+      .endpoint(`${process.env.BASE_URL}${API_ROUTES.IDENTIFY_MODULE}`)
+      .get({ urlKey: url_key });
 
-        if (isMounted) {
-          setModuleName(response.data?.moduleName ?? "notFound");
-        }
-      } catch (error) {
-        if (isMounted) setModuleName("notFound");
-        console.error(`Failed to identify page: ${error}`);
-      }
-    };
+    const moduleName = response.data?.moduleName ?? "notFound";
 
-    getModuleData();
+    if (moduleName !== "notFound") {
+      await redisClient.set(cacheKey, moduleName, { EX: 3600 }); // Cache for 1 hour
+    }
 
-    return () => {
-      isMounted = false;
-    };
-  }, [params.url_key]);
+    return moduleName;
+  } catch (error) {
+    console.error("Failed to identify module:", (error as Error).message);
+    return "notFound";
+  }
+};
+
+const Page = async ({ params }: { params: { url_key: string } }) => {
+  const moduleName = await getModuleData(params.url_key);
 
   if (moduleName === "notFound") {
-    notFound();
+    return notFound();
   }
 
-  return (
-    <>
-      {moduleName === "category" && (
+  switch (moduleName) {
+    case "category":
+      return (
         <>
           <CategoryProductList urlKey={params.url_key} />
-          <Suspense
-            fallback={<BlogSkeleton containerClass="container-small" />}
-          >
-            <Blog containerClass="container-small" />
-          </Suspense>
+          <Blog containerClass="container-small" />
         </>
-      )}
-
-      {moduleName === "product" && <ProductDetailPage params={params} />}
-    </>
-  );
+      );
+    case "product":
+      return <ProductDetailPage params={params} />;
+    default:
+      return notFound();
+  }
 };
 
 export default Page;
