@@ -12,7 +12,6 @@ export const useReview = () => {
   const { localization } = useLocalization();
 
   const handleReviewFormSubmit = async (data: ReviewFormData, reset: () => void) => {
-    console.log(data, " data GD")
     clearAlert();
     try {
       const response = await saveProductReview(data);
