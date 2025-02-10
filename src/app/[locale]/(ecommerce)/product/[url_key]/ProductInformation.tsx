@@ -48,7 +48,7 @@ const ProductInformation = ({
 			"class"
 		)} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`
 	};
-	const handleCustomOptionChange = (optionId: number, selectedOption: any) => {
+	const handleCustomOptionChange = (optionId: number, selectedOption: ProductAPI.ProductOptionValue) => {
 		setSelectedCustomOption(prevState => ({ ...prevState, [optionId]: selectedOption }));
 		console.log(selectedCustomOption, "selectedCustomOption GD");
 		// Logic to set the selected option data into Zod form

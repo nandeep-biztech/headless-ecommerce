@@ -2,7 +2,6 @@
 
 import client from "@/lib/apiClient";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
-import { Product } from "headless-api-wrapper-types/src/modules/common/product";
 
 export const fetchProductDetail = async (
   payload: Omit<ProductAPI.ProductDetailsBody, "storeId">

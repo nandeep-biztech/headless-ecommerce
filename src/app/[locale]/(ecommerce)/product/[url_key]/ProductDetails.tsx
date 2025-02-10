@@ -1,6 +1,6 @@
 "use client";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import React, { useContext, useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import ImageGallery from "./ImageGallery";
 import ProductInformation from "./ProductInformation";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
@@ -8,23 +8,21 @@ import * as Tabs from "@radix-ui/react-tabs";
 import {
 	fetchProductBreadcrumbDetail,
 	fetchProductDetail,
-	fetchProductReviews,
-	saveProductReview,
+	fetchProductReviews
 } from "@/actions/productDetails";
 import {
-	AdditionalInformation,
 	Breadcrumb,
-	HeadingElement,
+	HeadingElement
+} from "headless-ui-components/Utilities";
+import {
+	AdditionalInformation,
 	ReviewSection,
 	ReviewForm,
-	useAlert,
-	Alert
-} from "headless-ui-components";
+} from "headless-ui-components/ProductDetails";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 import RenderHtml from "@/components/RenderHtml";
-// import ReviewForm from "./ReviewForm";
 import { useSearchParams } from "next/navigation";
 import { BreadcrumbItem } from "@/types/productList.types";
-import { LocalizationContext } from "@/contexts/LocalizationContext";
 import Link from "next/link";
 import ProductDetailsSkeleton from "./ProductDetailsSkeleton";
 import { generateRoute, toCamelCase } from "@/utils/helpers";
