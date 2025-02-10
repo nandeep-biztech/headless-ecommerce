@@ -44,7 +44,8 @@
         "nowShoppingBy": "Now Shopping By",
         "trendingCategories": "Trending Categories",
         "isNew": "New",
-        "isOnSale": "Sale"
+        "isOnSale": "Sale",
+        "relatedProducts": "Related Products"
     },
     "registration": {
         "createAccount": "Create New Account",
@@ -140,6 +141,15 @@
         },
         "phoneNumber": {
             "invalid": "Invalid phone number."
+        },
+        "nickname": {
+            "required": "Nickname is required."
+        },
+        "title": {
+            "required": "Title is required."
+        },
+        "detail": {
+            "required": "Detail is required."
         }
     },
     "messages": {

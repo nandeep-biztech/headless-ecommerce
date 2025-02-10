@@ -1,6 +1,14 @@
 "use client";
-import React from "react";
-import { AttributesSelector, CustomOptions, HeadingElement, ProductPrice, StockStatus, TierPrices } from "headless-ui-components";
+import React, { useState } from "react";
+import {
+	AttributesSelector,
+	CustomOptions,
+	HeadingElement,
+	ProductPrice,
+	Rating,
+	StockStatus,
+	TierPrices
+} from "headless-ui-components";
 import RenderHtml from "@/components/RenderHtml";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { selectedAttribute } from "./ProductDetails";
@@ -20,6 +28,14 @@ const ProductInformation = ({
 	localization,
 	unavailableVariants,
 	attributeSelection }: Props) => {
+		const [selectedCustomOption, setSelectedCustomOption] = useState({});
+		const ratingConfig = {
+			emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+			fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+			fractions: 0.1,
+			readonly: true,
+			initialRating: product.rating
+		};
 	const stockStatusClass = (stockStatus: boolean, getType: string) => {
 		const statusClass = stockStatus ? "bg-green-600" : "bg-error";
 		const stockStatusText = stockStatus
@@ -28,11 +44,17 @@ const ProductInformation = ({
 		return getType == "class" ? statusClass : stockStatusText;
 	};
 	const stockConfigureClasses = {
-		divClass: "max-[767px]:w-full",
+		divClass: "",
 		pClass: `${stockStatusClass(
 			product?.stock ?? true,
 			"class"
 		)} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`
+	};
+	const handleCustomOptionChange = (optionId: number, selectedOption: any) => {
+		setSelectedCustomOption(prevState => ({ ...prevState, [optionId]: selectedOption }));
+		console.log(selectedCustomOption, "selectedCustomOption GD");
+		// Logic to set the selected option data into Zod form
+		// Example: form.setValue('customOption', selectedOption);
 	};
 	return (
 		<>
@@ -43,7 +65,20 @@ const ProductInformation = ({
 				{product?.name}
 			</HeadingElement>
 			<div className="flex flex-wrap items-center justify-between gap-y-2 md:gap-y-0">
-				<StockStatus configureStatus={stockConfigureClasses} statusName={stockStatusClass(product?.stock?? true, "name")}/>
+				<div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
+					<StockStatus configureStatus={stockConfigureClasses} statusName={stockStatusClass(product?.stock?? true, "name")}/>
+					{product?.reviewCount &&
+					<div className="flex items-center justify-center space-x-1">
+						<div className="flex">
+							<Rating {...ratingConfig} />
+						</div>
+						{product.reviewCount && (product.reviewCount ?? 0) && (
+							<p className="text-sm leading-4 text-lightgray">
+								({product.reviewCount ?? 0})
+							</p>
+						)}
+					</div>}
+				</div>
 				<div>
 					<p className="text-lightgray md:text-lg">
 						SKU: <span>{product?.sku}</span>
@@ -66,7 +101,11 @@ const ProductInformation = ({
 					allAttributesSelected={attributeSelection}
 				/>
 			}
-			<CustomOptions options={product?.options} />
+			<CustomOptions
+				options={product?.options}
+				selectedCustomOption={selectedCustomOption}
+				onOptionSelect={handleCustomOptionChange}
+			/>
 			<div className="bg-lightbg border-t px-4 py-7">
 				<div className="flex justify-between mb-7">
 					<div className="flex relative ms-[25px]">

@@ -44,7 +44,8 @@
         "nowShoppingBy": "Ora Shopping By",
         "trendingCategories": "Categorie di Tendenza",
         "isNew": "Nuovo",
-        "isOnSale": "Scontato"
+        "isOnSale": "Scontato",
+        "relatedProducts": "Prodotti Correlati"
     },
     "placeholders": {
         "email": "Inserisci la tua Email",
@@ -140,6 +141,15 @@
         },
         "phoneNumber": {
             "invalid": "Numero di telefono non valido."
+        },
+        "nickname": {
+            "required": "Il soprannome è obbligatorio."
+        },
+        "title": {
+            "required": "Il titolo è obbligatorio."
+        },
+        "detail": {
+            "required": "Il dettaglio è obbligatorio."
         }
     },
     "messages": {

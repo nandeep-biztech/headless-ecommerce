@@ -44,7 +44,8 @@
         "nowShoppingBy": "Achetez maintenant par",
         "trendingCategories": "Catégories tendance",
         "isNew": "Nouveau",
-        "isOnSale": "En solde"
+        "isOnSale": "En solde",
+        "relatedProducts": "Produits connexes"
     },
     "registration": {
         "createAccount": "Créer un nouveau compte",
@@ -140,6 +141,15 @@
         },
         "phoneNumber": {
             "invalid": "Numéro de téléphone invalide."
+        },
+        "nickname": {
+            "required": "Le pseudo est obligatoire."
+        },
+        "title": {
+            "required": "Le titre est requis."
+        },
+        "detail": {
+            "required": "Des détails sont requis."
         }
     },
     "messages": {
