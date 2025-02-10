@@ -1,6 +1,5 @@
 "use client";
 
-import ProductListNotFound from "@/components/ProductList/ProductListNotFound";
 import { DEFAULT_IMAGE_PATH } from "@/constants/imagePaths";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { usePagination } from "@/hooks/usePagination";
@@ -8,22 +7,28 @@ import { View } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 import { getProductDetailUrl } from "@/utils/category";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { Pagination } from "headless-ui-components/Utilities";
 import {
-  Pagination,
   ProductListView,
   ProductListViewSelection,
-} from "headless-ui-components";
+} from "headless-ui-components/ProductList";
+import { ShareWishlist } from "headless-ui-components/Account";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useContext, useMemo, useEffect, useState } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import { generateUUID } from "@/utils/helpers";
+import { getWishlist } from "@/actions/wishlist";
+import EmptyWishlist from "./EmptyWishlist";
+import { useWishlist } from "@/hooks/useWishlist";
 
 const MyAccountWishlist = () => {
   const router = useRouter();
   const { localization, storeURL } = useContext(LocalizationContext);
   const searchParams = useSearchParams();
+  const { alert, clearAlert, removeItemFromWishlist } = useWishlist();
 
   const currentView = useMemo(
     () => searchParams.get("view") ?? "grid",
@@ -41,19 +46,25 @@ const MyAccountWishlist = () => {
     isLoading: true,
   });
 
-  useEffect(() => {
-    const fetchWishlist = async () => {
-      setWishlistState((prev) => ({ ...prev, isLoading: true }));
-      // const response = await getWishlist();
-      // setWishlistState({
-      //   items: response?.data?.items ?? [],
-      //   pagination: response?.data?.pagination ?? ({} as ProductAPI.Pagination),
-      //   isLoading: false,
-      // });
-    };
+  const fetchWishlist = useCallback(async () => {
+    setWishlistState((prev) => ({ ...prev, isLoading: true }));
+    try {
+      const response = await getWishlist();
+      const { items = [], pagination = {} } = response?.data || {};
+      setWishlistState({
+        items,
+        pagination: pagination as ProductAPI.Pagination,
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error("Failed to fetch wishlist:", error);
+      setWishlistState((prev) => ({ ...prev, isLoading: false }));
+    }
+  }, []);
 
+  useEffect(() => {
     fetchWishlist();
-  }, [currentPage]);
+  }, [fetchWishlist, currentPage]);
 
   const handleViewChange = useCallback(
     (view: string) =>
@@ -76,39 +87,87 @@ const MyAccountWishlist = () => {
     [router, searchParams]
   );
 
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      router.push(
+        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+      );
+    },
+    [router, storeURL]
+  );
+
+  const handleShopNowClick = useCallback(
+    (product: ProductAPI.Product) => {
+      handleCardClick(product);
+    },
+    [handleCardClick]
+  );
+
+  const updateWishlistState = (sku: string) => {
+    setWishlistState((prev) => ({
+      ...prev,
+      items: prev.items.filter((item) => item.sku !== sku),
+    }));
+  };
+
+  const handleWishlistClick = useCallback(
+    async (product: ProductAPI.Product): Promise<boolean> => {
+      const action = removeItemFromWishlist({ sku: product.sku });
+
+      return await action.then((response) => {
+        if (response) {
+          updateWishlistState(product.sku);
+        }
+        return response;
+      });
+    },
+    [removeItemFromWishlist]
+  );
+
   return (
     <div className="border rounded-lg p-4 lg:p-7">
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex justify-between flex-wrap max-[767px]:relative">
         <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
           {localization.customer.account.wishlist}
         </h3>
-        <div className="flex items-center justify-end">
-          <div className="flex flex-wrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0">
-            <button
-              title="Proceed To Checkout"
-              className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08]"
-            >
-              <i className="fa-solid fa-share-nodes me-2"></i>
-              <span>share wishlist</span>
-            </button>
-            <button
-              title="Proceed To Checkout"
-              className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08]"
-            >
-              <i className="fa-solid fa-plus me-2"></i>
-              <span>add all to cart</span>
-            </button>
+        {wishlistState.isLoading ? (
+          <div className="flex flex-wrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0 items-center md:w-1/2">
+            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-2/5"></div>
+            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-2/5"></div>
+            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-10"></div>
+            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-10"></div>
           </div>
-          <ProductListViewSelection
-            containerClassName="ms-3 ps-3 md:border-l max-[767px]:absolute max-[767px]:top-0 max-[767px]:right-0"
-            view={currentView}
-            onViewChange={handleViewChange}
-            localization={{
-              gridView: localization.products.gridView,
-              listView: localization.products.listView,
-            }}
-          />
-        </div>
+        ) : (
+          wishlistState.items.length > 0 && (
+            <div className="flex items-center justify-end">
+              <div className="flex flex-wrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0">
+                <ShareWishlist
+                  localization={{
+                    shareWishlist: localization.customer.label.shareWishlist,
+                    close: localization.customer.label.close,
+                    share: localization.customer.label.share,
+                  }}
+                />
+                <button
+                  title={localization.customer.label.addAllToCart}
+                  className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08]"
+                >
+                  <i className="fa-solid fa-plus me-2"></i>
+                  <span>{localization.customer.label.addAllToCart}</span>
+                </button>
+              </div>
+              <ProductListViewSelection
+                containerClassName="ms-3 ps-3 md:border-l max-[767px]:absolute max-[767px]:top-0 max-[767px]:right-0"
+                view={currentView}
+                onViewChange={handleViewChange}
+                localization={{
+                  gridView: localization.products.gridView,
+                  listView: localization.products.listView,
+                }}
+              />
+            </div>
+          )
+        )}
       </div>
       {wishlistState.isLoading ? (
         <ProductListSectionSkeleton
@@ -118,6 +177,13 @@ const MyAccountWishlist = () => {
         />
       ) : (
         <>
+          {alert && (
+            <Alert
+              message={alert.message}
+              type={alert.type}
+              onClose={clearAlert}
+            />
+          )}
           {wishlistState.items.length > 0 ? (
             <ProductListView
               view={currentView}
@@ -131,6 +197,8 @@ const MyAccountWishlist = () => {
                 localization: {
                   isNew: localization.products.isNew,
                   isOnSale: localization.products.isOnSale,
+                  addToWishlist: localization.products.addToWishlist,
+                  removeFromWishlist: localization.products.removeFromWishlist,
                 },
                 ratingConfig: {
                   emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
@@ -139,21 +207,17 @@ const MyAccountWishlist = () => {
                   readonly: true,
                 },
                 productDetailURL: getProductDetailUrl(storeURL),
-                wishlistButtonConfig: {
-                  title: localization.products.removeFromWishlist,
-                  visibleOnHover: false,
-                  icon: (
-                    <i className="fa-solid fa-heart text-red-500 transition-all duration-300 ease-in group-hover/wishlist:text-red-500" />
-                  ),
-                },
                 shopNowButtonConfig: {
                   title: localization.products.shopNow,
                 },
                 product: {} as ProductAPI.Product,
+                onCardClick: handleCardClick,
+                onShopNowClick: handleShopNowClick,
+                onWishlistClick: handleWishlistClick,
               }}
             />
           ) : (
-            <ProductListNotFound />
+            <EmptyWishlist />
           )}
         </>
       )}
@@ -172,13 +236,15 @@ const MyAccountWishlist = () => {
           </div>
         </div>
       ) : (
-        <div className="border-t mt-4 lg:mt-7 pt-3 lg:pt-5 flex justify-between flex-wrap max-[767px]:relative">
-          <p className="text-lightgray leading-6 ps-3 ms-3 hidden lg:block">
-            {localization.pagination.showing} {startItem}–{endItem}{" "}
-            {localization.pagination.of} {wishlistState.pagination.total}{" "}
-            {localization.pagination.results}
-          </p>
-          {totalPages > 1 && (
+        wishlistState.items.length > 0 &&
+        totalPages > 1 && (
+          <div className="border-t mt-4 lg:mt-7 pt-3 lg:pt-5 flex justify-between flex-wrap max-[767px]:relative">
+            <p className="text-lightgray leading-6 ps-3 ms-3 hidden lg:block">
+              {localization.pagination.showing} {startItem}–{endItem}{" "}
+              {localization.pagination.of} {wishlistState.pagination.total}{" "}
+              {localization.pagination.results}
+            </p>
+
             <Pagination
               currentPage={currentPage}
               totalPages={totalPages}
@@ -188,8 +254,8 @@ const MyAccountWishlist = () => {
                 nextLabel: localization.pagination.nextLabel,
               }}
             />
-          )}
-        </div>
+          </div>
+        )
       )}
     </div>
   );

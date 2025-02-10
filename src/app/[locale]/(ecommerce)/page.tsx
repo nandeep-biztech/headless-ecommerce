@@ -3,12 +3,12 @@ import dynamic from "next/dynamic";
 
 import BlogSkeleton from "@/components/BlogSkeleton";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
-import Banner from "./banner/Banner";
 import PromotionalBlockSkeleton from "./blocks/PromotionalBlockSkeleton";
 import PropositionBlockSkeleton from "./blocks/PropositionBlockSkeleton";
 import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
 import BrandedSkeleton from "./products/BrandedSkeleton";
+import BannerSkeleton from "./banner/BannerSkeleton";
 
 const FeaturedCategories = dynamic(
   () => import("./categories/FeaturedCategories"),
@@ -17,6 +17,9 @@ const FeaturedCategories = dynamic(
     loading: () => <FeaturedCategorySkeleton length={6} {...categoryProps} />,
   }
 );
+const Banner = dynamic(() => import("./banner/Banner"), {
+  loading: () => <BannerSkeleton />,
+});
 const PromotionalBlock = dynamic(() => import("./blocks/StaticBlock"), {
   ssr: false,
   loading: () => <PromotionalBlockSkeleton />,
@@ -61,20 +64,13 @@ const HomePage = async () => {
       <TrendingProducts productType="trending" />
       <BrandedProducts
         localization={{
-          brandedProducts: lDic.general.brandedProducts,
+          brandedProductsTitle: lDic.general.brandedProducts,
         }}
       />
       <NewArrivalProducts productType="newArrivals" />
 
       <PropositionBlock blockType="propositionBlock" />
-      <Blog
-        localization={{
-          blogs: lDic.general.blogs,
-          categories: lDic.general.categories,
-          readMore: lDic.general.readMore,
-          viewAllBlogs: lDic.general.viewAllBlogs,
-        }}
-      />
+      <Blog />
     </>
   );
 };

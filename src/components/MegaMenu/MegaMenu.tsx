@@ -1,5 +1,5 @@
 import React, { useContext } from "react";
-import { MegaMenuItem } from "headless-ui-components";
+import { MegaMenuItem } from "headless-ui-components/Header/MegaMenu";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
 import Image from "next/image";
@@ -41,7 +41,7 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 					megaMenuDetails={menuData}
 					type={handleType(menuData)}
 					storeCategoryURL={`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`}
-					storeProductURL={`${storeURL}${ROUTES.PRODUCT_PAGE}`}
+					storeProductURL={`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`}
 				/>
 			))}
 		</ul>

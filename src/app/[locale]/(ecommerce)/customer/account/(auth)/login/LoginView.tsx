@@ -2,7 +2,8 @@
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useCustomer } from "@/hooks/useCustomer";
-import { Alert, LoginForm } from "headless-ui-components";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { LoginForm } from "headless-ui-components/Auth/Login";
 import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/constants/route";

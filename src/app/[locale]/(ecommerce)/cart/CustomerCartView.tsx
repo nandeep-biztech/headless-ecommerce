@@ -5,12 +5,12 @@ import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
-import {
-  Alert,
-  Breadcrumb,
-  Button,
-  CustomerCart,
-} from "headless-ui-components";
+
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { Button } from "headless-ui-components/Utilities/Button";
+import { CustomerCart } from "headless-ui-components/Cart";
+
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -37,6 +37,10 @@ const CustomerCartView = () => {
     alert,
     clearAlert,
     removeItemFromCart,
+    fetchShippingRates,
+    shippingRates,
+    handleCoupon,
+    moveItemToWishlist,
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -62,7 +66,7 @@ const CustomerCartView = () => {
         await removeItemFromCart(item.itemId);
         break;
       case "moveToWishlist":
-        console.log("Move to Wishlist action triggered for item:", item);
+        moveItemToWishlist(item);
         break;
       default:
         console.warn("Unknown action type:", actionType);
@@ -85,9 +89,11 @@ const CustomerCartView = () => {
           <h1 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
             {localization.cart.shoppingCart}
           </h1>
-          {isLoading ? (
-            <CartPageSkeleton />
-          ) : hasItems ? (
+          {isLoading && <CartPageSkeleton />}
+          {!isLoading && !hasItems && (
+            <EmptyCart handleContinueShopping={handleContinueShopping} />
+          )}
+          {!isLoading && hasItems && (
             <div className="flex flex-wrap">
               <div className="flex-1">
                 <CustomerCart
@@ -148,10 +154,12 @@ const CustomerCartView = () => {
                   </div>
                 </div>
               </div>
-              <CustomerCartSummary />
+              <CustomerCartSummary
+                shippingRates={shippingRates}
+                fetchShippingRates={fetchShippingRates}
+                handleCoupon={handleCoupon}
+              />
             </div>
-          ) : (
-            <EmptyCart handleContinueShopping={handleContinueShopping} />
           )}
         </div>
       </section>

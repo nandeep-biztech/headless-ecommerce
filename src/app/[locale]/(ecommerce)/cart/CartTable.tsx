@@ -10,7 +10,6 @@ interface Props {
 }
 
 const CartTable = ({ cartDetails }: Props) => {
-  
   const { localization } = useLocalization();
   return (
     <table className="table-auto w-full">
@@ -40,14 +39,21 @@ const CartTable = ({ cartDetails }: Props) => {
       </thead>
       <tbody className="max-[1023px]:flex max-[1023px]:flex-wrap ">
         {cartDetails.items.map((item) => (
-          <tr key={item.itemId} className="w-full md:w-1/2 lg:w-auto max-[1023px]:flex max-[1023px]:flex-col relative max-[1023px]:pb-14 max-[1023px]:mb-7 border-b max-[767px]:last:mb-0">
+          <tr
+            key={item.itemId}
+            className="w-full md:w-1/2 lg:w-auto max-[1023px]:flex max-[1023px]:flex-col relative max-[1023px]:pb-14 max-[1023px]:mb-7 border-b max-[767px]:last:mb-0"
+          >
             <td className="lg:w-3/5 lg:py-7 lg:border-b">
               <div className="flex flex-wrap lg:items-start">
                 <div className="w-full lg:w-[120px] p-3 md:mr-3 relative rounded-lg bg-graybg cursor-pointer group overflow-hidden transition-all duration-100 ease-in hover:bg-zinc-200">
                   <div className="h-44 lg:h-24">
                     <Image
                       className="object-contain text-center w-full h-full transition duration-500 ease-in group-hover:scale-110"
-                      src={item.image && item.image !== "" ? item.image : DEFAULT_IMAGE_PATH}
+                      src={
+                        item.image && item.image !== ""
+                          ? item.image
+                          : DEFAULT_IMAGE_PATH
+                      }
                       title={item.name}
                       alt={item.name}
                       width="100"
@@ -58,7 +64,7 @@ const CartTable = ({ cartDetails }: Props) => {
                 <div className="lg:flex-1 flex flex-col justify-between h-full mt-4 lg:mt-0">
                   <div>
                     <a
-                      href="/home"
+                      href="/"
                       className="title line-clamp-1 text-lg xl:text-xl mb-1 w-fit"
                       title="Rectangle"
                     >

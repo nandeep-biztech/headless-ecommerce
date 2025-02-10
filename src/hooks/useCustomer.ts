@@ -1,12 +1,15 @@
 "use client";
-import { getAccountInfo, updateAccountInformation } from "@/actions/customer";
+import { updateAccountInformation } from "@/actions/customer";
 import { AccountAPI } from "headless-api-wrapper-types";
-import { AccountInformationFormData, useAlert } from "headless-ui-components";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { AccountInformationFormData } from "headless-ui-components/Account";
 import { useCallback, useState } from "react";
 import omit from "lodash/omit";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { trimSpaces } from "@/utils/trimSpaces";
+import { fetchClient } from "@/lib/fetchClient";
+import { API_ROUTES } from "@/constants/apiRoutes";
 
 export const useCustomer = () => {
   const [customerInfo, setCustomerInfo] =
@@ -20,8 +23,10 @@ export const useCustomer = () => {
   const fetchCustomerInfo = useCallback(async () => {
     setIsLoading(true);
     try {
-      const response = await getAccountInfo();
-      if (response?.status === "success") {
+      const response: AccountAPI.CustomerInfoResponse | null = await fetchClient
+        .endpoint(API_ROUTES.GET_CUSTOMER_INFO)
+        .get();
+      if (response?.status === "success" && response.data) {
         setCustomerInfo(response.data);
       }
       setIsLoading(false);

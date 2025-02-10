@@ -1,7 +1,8 @@
-import { getCountires, getStates } from "@/actions/address";
+import { API_ROUTES } from "@/constants/apiRoutes";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { fetchClient } from "@/lib/fetchClient";
 import { AccountAPI } from "headless-api-wrapper-types";
-import { useAlert } from "headless-ui-components";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 
 export const useAddress = () => {
@@ -13,11 +14,12 @@ export const useAddress = () => {
   const fetchCountries = useCallback(async () => {
     setCountries([]);
     try {
-      const response = await getCountires();
+      const response: AccountAPI.CountryListResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_COUNTRIES)
+        .get();
+
       if (response?.status === "success") {
         setCountries(response.data?.availableCountry ?? []);
-      } else {
-        showAlert(response?.message || localization.general.error, "error");
       }
     } catch (error) {
       console.error("Error fetching countries:", error);
@@ -27,7 +29,13 @@ export const useAddress = () => {
   const fetchStates = async (countryId: string) => {
     setStates([]);
     try {
-      const response = await getStates(countryId);
+      const payload: Omit<AccountAPI.StateBasedOnCountryRequest, "storeId"> = {
+        countryCode: countryId,
+      };
+      const response: AccountAPI.StateBasedOnCountryResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_STATES)
+        .get(payload);
+
       if (response?.status === "success") {
         setStates(response.data?.availableRegions ?? []);
       } else {
@@ -37,6 +45,7 @@ export const useAddress = () => {
       console.error("Error fetching states:", error);
     }
   };
+
   return {
     fetchCountries,
     fetchStates,

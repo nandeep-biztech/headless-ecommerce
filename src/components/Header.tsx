@@ -2,9 +2,9 @@
 import { WidgetAPI } from "headless-api-wrapper-types";
 import {
   HeaderBanner,
-  Logo,
-  SwiperContentSlider,
-} from "headless-ui-components";
+  Logo
+} from "headless-ui-components/Header";
+import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +21,11 @@ import HelpSkeleton from "./Header/HelpSkeleton";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useWishlistContext } from "@/contexts/WishlistContext";
+import { useCartDetails } from "@/contexts/CartContext";
+import { LOCAL_STORAGE_KEY } from "@/constants/customer";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
+
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -33,20 +38,20 @@ const MiniCart = dynamic(
   }
 );
 const Help = dynamic(
-  () => import("headless-ui-components").then((mod) => mod.Help),
+  () => import("headless-ui-components/Header").then((mod) => mod.Help),
   {
     ssr: false,
     loading: () => <HelpSkeleton />,
   }
 );
 const CurrencySelection = dynamic(
-  () => import("headless-ui-components").then((mod) => mod.CurrencySelection),
+  () => import("headless-ui-components/Header").then((mod) => mod.CurrencySelection),
   {
     ssr: false,
   }
 );
 const LanguageSelection = dynamic(
-  () => import("headless-ui-components").then((mod) => mod.LanguageSelection),
+  () => import("headless-ui-components/Header").then((mod) => mod.LanguageSelection),
   {
     ssr: false,
     loading: () => <CurrencyLanguageSkeleton />,
@@ -55,11 +60,10 @@ const LanguageSelection = dynamic(
 
 interface Props {
   headerData: WidgetAPI.GetHeaderInfoResponse;
-  megaMenuData: WidgetAPI.MegaMenuResponse;
   currentLocale: string;
 }
 
-const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
+const Header = ({ headerData, currentLocale }: Props) => {
   const router = useRouter();
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -68,6 +72,9 @@ const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
   const { storeURL } = useContext(LocalizationContext);
   const { updateItems } = useWishlistContext();
   const [isAssignedWishlist, setIsAssignedWishlist] = useState<boolean>(false);
+  const { generateCartId } = useCartDetails();
+  const [megaMenuData, setMegaMenuData] =
+    useState<WidgetAPI.MegaMenuResponse | null>(null);
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -169,6 +176,26 @@ const Header = ({ headerData, megaMenuData, currentLocale }: Props) => {
       document.body.classList.remove("overflow-hidden");
     };
   }, [isDrawerOpen]);
+
+  useEffect(() => {
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    (async () => {
+      if (!cartId) {
+        await generateCartId();
+      }
+    })();
+  }, [generateCartId]);
+
+  useEffect(() => {
+    (async () => {
+      const response: WidgetAPI.MegaMenuResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_MEGA_MENU)
+        .get();
+      if (response?.status === "success") {
+        setMegaMenuData(response);
+      }
+    })();
+  }, []);
 
   return (
     <>

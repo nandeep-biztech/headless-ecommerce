@@ -41,8 +41,10 @@ export async function clearCart(
   data: Omit<CartAPI.ClearCartRequest, "storeId">
 ): Promise<CartAPI.ClearCartResponse> {
   try {
-    
-    const response = await (await client()).request("clearCart").query(data).execute();
+    const response = await (await client())
+      .request("clearCart")
+      .query(data)
+      .execute();
     return response;
   } catch (error) {
     console.error("Failed to clear cart:", error);
@@ -60,6 +62,39 @@ export async function removeCartItem(
       .execute();
   } catch (error) {
     console.error("Failed to remove cart item:", error);
+    throw error;
+  }
+}
+
+export async function applyCoupon(
+  data: Omit<CartAPI.ApplyCouponRequest, "storeId">
+): Promise<CartAPI.ApplyCouponResponse> {
+  try {
+    return await (await client()).request("applyCoupon").body(data).execute();
+  } catch (error) {
+    console.error("Failed to apply coupon:", error);
+    throw error;
+  }
+}
+
+export async function removeCoupon(
+  data: Omit<CartAPI.RemoveCouponRequest, "storeId">
+): Promise<CartAPI.RemoveCouponResponse> {
+  try {
+    return await (await client()).request("removeCoupon").query(data).execute();
+  } catch (error) {
+    console.error("Failed to remove coupon:", error);
+    throw error;
+  }
+}
+
+export async function getCartTotal(
+  data: Omit<CartAPI.CartTotalRequest, "storeId">
+): Promise<CartAPI.CartTotalResponse> {
+  try {
+    return await (await client()).request("cartTotal").body(data).execute();
+  } catch (error) {
+    console.error("Failed to get cart total:", error);
     throw error;
   }
 }

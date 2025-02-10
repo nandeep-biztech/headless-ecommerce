@@ -3,25 +3,63 @@ import { useEffect } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
 
-import { CartSummary, CartSummaryFieldType } from "headless-ui-components";
 import { useAddress } from "@/hooks/useAddress";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { CartAPI } from "headless-api-wrapper-types";
+import { useCartDetails } from "@/contexts/CartContext";
 
-const CustomerCartSummary = () => {
+import {
+  CartShippingFormFieldType,
+  CartShippingForm,
+  CartShippingFormData,
+  ApplyDiscount,
+} from "headless-ui-components/Cart";
+
+interface CustomerCartSummaryProps {
+  handleCoupon: (
+    data: CartAPI.ApplyCouponRequest,
+    reset: () => void,
+    isCouponApplied: boolean
+  ) => void;
+  shippingRates: CartAPI.ShippingRate[];
+  fetchShippingRates: (data: CartShippingFormData) => void;
+}
+
+const CustomerCartSummary = ({
+  handleCoupon,
+  shippingRates,
+  fetchShippingRates,
+}: CustomerCartSummaryProps) => {
   const { countries, fetchCountries, states, fetchStates } = useAddress();
+  const {
+    cartDetails: { orderSummary },
+    refetchCartTotal,
+  } = useCartDetails();
+
   const { localization } = useLocalization();
 
   const handleFieldChange = async (
-    field: CartSummaryFieldType,
-    value: string
+    field: CartShippingFormFieldType,
+    value: string,
+    formData: CartShippingFormData
   ) => {
     switch (field) {
       case "countryId":
-        await fetchStates(value);
+        fetchStates(value);
+        fetchShippingRates(formData);
+        refetchCartTotal(formData);
         break;
       case "regionId":
+        fetchShippingRates(formData);
         break;
       case "region":
+        break;
+      case "postcode":
+        fetchShippingRates(formData);
+        refetchCartTotal(formData);
+        break;
+      case "shippingMethod":
+        refetchCartTotal(formData);
         break;
       default:
         break;
@@ -66,9 +104,10 @@ const CustomerCartSummary = () => {
               <p className="text-lightgray mb-4 pt-4">
                 {localization.general.cartEstimatedShippingTaxDescription}
               </p>
-              <CartSummary
+              <CartShippingForm
                 countries={countries}
                 states={states}
+                shippingRates={shippingRates}
                 onFieldChange={handleFieldChange}
                 localization={{
                   countryFieldLabel: localization.cart.countryLabel,
@@ -77,11 +116,73 @@ const CustomerCartSummary = () => {
                   regionPlaceholder: localization.placeholders.region,
                   emptyDropdownPlaceholder:
                     localization.placeholders.emptyDropdown,
+                  postalCodeLabel: localization.cart.postalCodeLabel,
+                  applyDiscountCode: localization.cart.applyDiscountCode,
+                  applyDiscount: localization.cart.applyDiscount,
+                  discountCodeLabel: localization.cart.discountCodeLabel,
+                  regionTextFieldPlaceholder:
+                    localization.placeholders.regionTextField,
+                  postalCodePlaceholder: localization.placeholders.postalCode,
                 }}
               />
             </Accordion.Content>
           </Accordion.Item>
         </Accordion.Root>
+        <ApplyDiscount
+          localization={{
+            applyDiscountCode: localization.cart.applyDiscountCode,
+            discountCodeLabel: localization.cart.discountCodeLabel,
+            applyDiscount: localization.cart.applyDiscount,
+            cancelCoupon: localization.cart.cancelCoupon,
+            couponCodeRequired:
+              localization.errors.couponCode.couponCodeRequired,
+          }}
+          couponCode={orderSummary?.couponCode}
+          onSubmit={handleCoupon}
+        />
+
+        {orderSummary && (
+          <div className="bg-white rounded-md my-8 md:my-12">
+            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+              <p className="flex-1 border-r">{localization.cart.subtotal}</p>
+              <p className="w-28 text-right">{orderSummary.subtotal}</p>
+            </div>
+            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+              <h4 className="flex-1 border-r">
+                {orderSummary.shippingTitle || localization.cart.shipping}
+              </h4>
+              <h4 className="w-28 text-right">{orderSummary.shippingAmount}</h4>
+            </div>
+            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+              <p className="flex-1 border-r">
+                {orderSummary.taxDetails?.title || localization.cart.tax}
+              </p>
+              <p className="w-28 text-right">
+                {orderSummary.taxDetails?.value}
+              </p>
+            </div>
+            {orderSummary?.discountAmount !== 0 && (
+              <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+                <p className="flex-1 border-r">
+                  {orderSummary.couponTitle || localization.cart.discount}
+                </p>
+                <p className="w-28 text-right">{orderSummary.discountAmount}</p>
+              </div>
+            )}
+            <div className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+              <p className="flex-1 border-r">{localization.cart.orderTotal}</p>
+              <p className="w-28 text-right">{orderSummary.grandTotal}</p>
+            </div>
+          </div>
+        )}
+        <div className="w-full">
+          <button
+            title={localization.cart.checkout}
+            className="btn-common btn-primary w-full uppercase"
+          >
+            <span>{localization.cart.checkout}</span>
+          </button>
+        </div>
       </div>
     </div>
   );

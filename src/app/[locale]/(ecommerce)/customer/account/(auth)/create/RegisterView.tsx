@@ -1,6 +1,7 @@
 "use client";
 
-import { Alert, RegisterForm } from "headless-ui-components";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { RegisterForm } from "headless-ui-components/Auth/Register";
 
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useLocalization } from "@/contexts/LocalizationContext";

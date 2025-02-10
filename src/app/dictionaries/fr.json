@@ -79,7 +79,11 @@
             "changeEmail": "Changer l'email",
             "changePassword": "Changer le mot de passe",
             "phoneNumber": "Téléphone",
-            "companyName": "Entreprise"
+            "companyName": "Entreprise",
+            "addAllToCart": "Ajouter tout au panier",
+            "shareWishlist": "Partager la liste de souhaits",
+            "close": "Fermer",
+            "share": "Partager"
         },
         "account": {
             "myAccount": "Mon Compte",
@@ -104,6 +108,10 @@
         "price": "Prix",
         "quantity": "Quantité",
         "subtotal": "Sous-total",
+        "shipping": "Livraison",
+        "tax": "Taxes",
+        "discount": "Réduction",
+        "orderTotal": "Total de la commande",
         "edit": "Editer",
         "delete": "Supprimer",
         "moveToWishlist": "Déplacer dans la liste de souhaits",
@@ -112,7 +120,12 @@
         "cartEstimatedShippingTax": "Estimer les frais de port et les taxes",
         "cartEstimatedShippingTaxDescription": "Entrez votre destination pour obtenir une estimation des frais de port.",
         "countryLabel": "Pays",
-        "regionLabel": "État/Province"
+        "regionLabel": "État/Province",
+        "postalCodeLabel": "Code postal",
+        "applyDiscountCode": "Appliquer le code de réduction",
+        "applyDiscount": "Appliquer la réduction",
+        "cancelCoupon": "Annuler le bon de réduction",
+        "discountCodeLabel": "Entrez le code de réduction"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
@@ -120,6 +133,8 @@
         "productSearchPlaceHolder": "Recherchez des produits...",
         "country": "Sélectionner un pays",
         "region": "Sélectionner un état/province",
+        "regionTextField": "Entrez la région",
+        "postalCode": "Entrez le code postal",
         "emptyDropdown": "Aucun résultat trouvé" 
     },
     "errors": {
@@ -150,9 +165,15 @@
         },
         "detail": {
             "required": "Des détails sont requis."
+        },
+        "couponCode": {
+            "required": "Le code de réduction est requis."
         }
     },
     "messages": {
+        "general": {
+            "unexpectedError": "Une erreur inattendue s'est produite. Veuillez réessayer plus tard."
+        },
         "newsletter": {
             "success": "Vous vous êtes abonné avec succès à la newsletter.",
             "error": "L'abonnement a échoué. Veuillez réessayer plus tard."
@@ -183,7 +204,19 @@
             "clearCustomerCartSuccess": "Panier du client vidé avec succès !",
             "clearCustomerCartError": "Impossible de vider le panier du client.",
             "removeItemSuccess": "Article supprimé du panier avec succès !",
-            "removeItemError": "Impossible de supprimer l'article du panier."
+            "removeItemError": "Impossible de supprimer l'article du panier.",
+            "couponSuccess": "Le coupon a été appliqué avec succès !",
+            "couponError": "Impossible d'appliquer le coupon.",
+            "removeCouponSuccess": "Coupon retiré avec succès !",
+            "removeCouponError": "Impossible de retirer le coupon.",
+            "moveToWishlistSuccess": "L'article a été déplacé avec succès dans votre liste de souhaits.",
+            "moveToWishlistError": "Une erreur s'est produite lors du déplacement de l'article dans votre liste de souhaits."
+        },
+        "wishlist": {
+            "notLoggedIn": "Vous devez être connecté pour ajouter des produits à votre liste de souhaits. Veuillez vous connecter pour continuer.",
+            "addToWishlistError": "Une erreur s'est produite lors de l'ajout du produit à votre liste de souhaits.",
+            "removeFromWishlistError": "Une erreur s'est produite lors de la suppression du produit de votre liste de souhaits.",
+            "emptyWishlist": "Il semble que votre liste de souhaits soit vide. Commencez à ajouter vos favoris !"
         }
     },
     "pagination": {

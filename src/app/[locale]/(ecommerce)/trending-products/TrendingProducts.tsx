@@ -3,7 +3,7 @@ import ProductSlider from "@/components/ProductSlider";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { ProductType, useProductTypes } from "@/hooks/useProductTypes";
-import { useContext } from "react";
+import { useContext, useEffect } from "react";
 
 interface Props {
   productType: ProductType;
@@ -11,7 +11,11 @@ interface Props {
 
 const TrendingProducts = ({ productType }: Props) => {
   const { localization } = useContext(LocalizationContext);
-  const { products, loading } = useProductTypes(productType);
+  const { products, loading, fetchProductByType } = useProductTypes();
+
+  useEffect(() => {
+    fetchProductByType(productType);
+  }, [productType, fetchProductByType]);
 
   if (loading) return <ProductSliderSkeleton length={6} />;
 

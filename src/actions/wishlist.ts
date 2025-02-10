@@ -1,17 +1,28 @@
 "use server";
 
 import { createCustomerClientInstance } from "@/lib/apiClient";
-import { WishlistAPI } from "headless-api-wrapper-types";
+import {
+  ApiResponse,
+  CartAPI,
+  ProductAPI,
+  WishlistAPI,
+} from "headless-api-wrapper-types";
 
-export async function getWishlist(): Promise<WishlistAPI.GetWishlistResponse> {
+interface WishlistResponse {
+  wishlistId: string;
+  items: ProductAPI.Product[];
+  pagination: ProductAPI.Pagination;
+}
+
+export async function getWishlist(): Promise<ApiResponse<WishlistResponse>> {
   try {
     const response = await fetch(`/api/wishlist`);
-    const data: WishlistAPI.GetWishlistResponse = await response.json();
+    const data: ApiResponse<WishlistResponse> = await response.json();
 
     return data;
   } catch (error) {
     console.error("Failed to fetch wishlist:", error);
-    return {} as WishlistAPI.GetWishlistResponse;
+    return {} as ApiResponse<WishlistResponse>;
   }
 }
 
@@ -74,5 +85,35 @@ export async function removeFromWishlist({
   } catch (error) {
     console.error("Failed to delete to wishlist:", error);
     return {} as WishlistAPI.DeleteWishlistItemResponse;
+  }
+}
+
+export async function moveCartToWishlist({
+  cartId,
+  itemId,
+}: Omit<
+  CartAPI.MoveToWishlistRequest,
+  "storeId"
+>): Promise<CartAPI.MoveToWishlistResponse> {
+  try {
+    const payload: Omit<CartAPI.MoveToWishlistRequest, "storeId"> = {
+      cartId,
+      itemId,
+    };
+
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response = await client
+        .request("moveToWishlist")
+        .body(payload)
+        .execute();
+
+      return response;
+    }
+
+    return {} as CartAPI.MoveToWishlistResponse;
+  } catch (error) {
+    console.error("Failed to delete to wishlist:", error);
+    return {} as CartAPI.MoveToWishlistResponse;
   }
 }
