@@ -2,14 +2,14 @@
 import React from "react";
 import {
   AttributesSelector,
-  CustomOptions,
   ProductPrice,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
 import { HeadingElement, StockStatus } from "headless-ui-components/Utilities";
 import RenderHtml from "@/components/RenderHtml";
-import { ProductAPI } from "headless-api-wrapper-types";
+import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
 import { selectedAttribute } from "./ProductDetails";
+import { CartItemCounter, CustomOptions } from "headless-ui-components";
 interface Props {
 	product: ProductAPI.ProductDetailsResult;
 	attribute: ProductAPI.ProductAttribute[];
@@ -18,14 +18,24 @@ interface Props {
 		outOfStock: string;
 	};
 	unavailableVariants: ProductAPI.UnavailableVariants;
+	quantity: number;
+	selectedCustomOptions: CartAPI.AddToCartOption[];
+	setQuantity: (value: number) => void;
 	attributeSelection: (updatedValues: selectedAttribute) => void;
+	handleWishlistClick: () => void;
+	handleCustomOptionChange: (value: CartAPI.AddToCartOption) => void;
 }
 const ProductInformation = ({
 	product,
 	attribute,
 	localization,
 	unavailableVariants,
-	attributeSelection }: Props) => {
+	quantity,
+	selectedCustomOptions,
+	setQuantity,
+	attributeSelection,
+	handleCustomOptionChange,
+	handleWishlistClick }: Props) => {
 	const stockStatusClass = (stockStatus: boolean, getType: string) => {
 		const statusClass = stockStatus ? "bg-green-600" : "bg-error";
 		const stockStatusText = stockStatus
@@ -72,28 +82,21 @@ const ProductInformation = ({
 					allAttributesSelected={attributeSelection}
 				/>
 			}
-			<CustomOptions options={product?.options} />
+      <CustomOptions
+        options={product?.options}
+        handleCustomOptionChange={handleCustomOptionChange}
+				selectedValues={selectedCustomOptions}
+      />
 			<div className="bg-lightbg border-t px-4 py-7">
 				<div className="flex justify-between mb-7">
-					<div className="flex relative ms-[25px]">
-						<button
-							title="Minus Quantity"
-							className="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-						>
-							<i className="fa-solid fa-minus text-primary"></i>
-						</button>
-						<input
-							type="text"
-							placeholder="1"
-							className="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
-						/>
-						<button
-							title="Plus Quantity"
-							className="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-						>
-							<i className="fa-solid fa-plus text-primary"></i>
-						</button>
-					</div>
+					<CartItemCounter
+            quantity={quantity}
+            onQuantityChange={setQuantity}
+            containerClassName="flex relative ms-[25px]"
+            incrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
+            decrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
+            inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
+          />
 					<div>
 						<button
 							title="Add To Cart"
@@ -108,6 +111,7 @@ const ProductInformation = ({
 					<button
 						title="Add To Cart"
 						className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
+						onClick={handleWishlistClick}
 					>
 						<i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
 						Add To Wishlist

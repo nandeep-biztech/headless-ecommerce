@@ -6,7 +6,7 @@ import { usePagination } from "@/hooks/usePagination";
 import { View } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 import { getProductDetailUrl } from "@/utils/category";
-import { ProductAPI } from "headless-api-wrapper-types";
+import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { Pagination } from "headless-ui-components/Utilities";
 import {
@@ -20,15 +20,19 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useContext, useMemo, useEffect, useState } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import { generateUUID } from "@/utils/helpers";
-import { getWishlist } from "@/actions/wishlist";
 import EmptyWishlist from "./EmptyWishlist";
 import { useWishlist } from "@/hooks/useWishlist";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
 
 const MyAccountWishlist = () => {
   const router = useRouter();
   const { localization, storeURL } = useContext(LocalizationContext);
   const searchParams = useSearchParams();
   const { alert, clearAlert, removeItemFromWishlist } = useWishlist();
+  const [wishlistItemIds, setWishlistItemIds] = useState<
+    Record<string, number>
+  >({});
 
   const currentView = useMemo(
     () => searchParams.get("view") ?? "grid",
@@ -40,8 +44,12 @@ const MyAccountWishlist = () => {
     [searchParams]
   );
 
-  const [wishlistState, setWishlistState] = useState({
-    items: [] as ProductAPI.Product[],
+  const [wishlistState, setWishlistState] = useState<{
+    items: ProductAPI.Product[] | undefined;
+    pagination: ProductAPI.Pagination | undefined;
+    isLoading: boolean;
+  }>({
+    items: [],
     pagination: {} as ProductAPI.Pagination,
     isLoading: true,
   });
@@ -49,11 +57,25 @@ const MyAccountWishlist = () => {
   const fetchWishlist = useCallback(async () => {
     setWishlistState((prev) => ({ ...prev, isLoading: true }));
     try {
-      const response = await getWishlist();
-      const { items = [], pagination = {} } = response?.data || {};
+      const response: WishlistAPI.GetWishlistResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_WISHLIST)
+        .get();
+
+      const items = response.data?.items;
+      const pagination = response.data?.pagination;
+      const products = items?.map((item) => item.product);
+      setWishlistItemIds(
+        items?.length
+          ? items.reduce((acc, item) => {
+              acc[item.product.sku] = item.wishlistItemId;
+              return acc;
+            }, {} as Record<string, number>) // Ensure correct typing
+          : {}
+      );
+
       setWishlistState({
-        items,
-        pagination: pagination as ProductAPI.Pagination,
+        items: products,
+        pagination: pagination ?? ({} as ProductAPI.Pagination),
         isLoading: false,
       });
     } catch (error) {
@@ -74,8 +96,8 @@ const MyAccountWishlist = () => {
 
   const { startItem, endItem, totalPages } = usePagination({
     currentPage,
-    itemsPerPage: wishlistState.pagination.limit,
-    total: wishlistState.pagination.total,
+    itemsPerPage: wishlistState?.pagination?.limit ?? 0,
+    total: wishlistState?.pagination?.total ?? 0,
   });
 
   const handlePageChange = useCallback(
@@ -106,13 +128,16 @@ const MyAccountWishlist = () => {
   const updateWishlistState = (sku: string) => {
     setWishlistState((prev) => ({
       ...prev,
-      items: prev.items.filter((item) => item.sku !== sku),
+      items: prev?.items?.filter((item) => item.sku !== sku),
     }));
   };
 
   const handleWishlistClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
-      const action = removeItemFromWishlist({ sku: product.sku });
+      const action = removeItemFromWishlist({
+        sku: product.sku,
+        wishlistItemId: wishlistItemIds[product.sku],
+      });
 
       return await action.then((response) => {
         if (response) {
@@ -121,7 +146,7 @@ const MyAccountWishlist = () => {
         return response;
       });
     },
-    [removeItemFromWishlist]
+    [removeItemFromWishlist, wishlistItemIds]
   );
 
   return (
@@ -138,7 +163,8 @@ const MyAccountWishlist = () => {
             <div className="bg-gray-300 animate-pulse h-9 rounded-md w-10"></div>
           </div>
         ) : (
-          wishlistState.items.length > 0 && (
+          wishlistState?.items &&
+          wishlistState?.items.length > 0 && (
             <div className="flex items-center justify-end">
               <div className="flex flex-wrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0">
                 <ShareWishlist
@@ -184,10 +210,10 @@ const MyAccountWishlist = () => {
               onClose={clearAlert}
             />
           )}
-          {wishlistState.items.length > 0 ? (
+          {wishlistState?.items && wishlistState?.items.length > 0 ? (
             <ProductListView
               view={currentView}
-              products={wishlistState.items}
+              products={wishlistState?.items}
               productCardConfig={{
                 defaultImagePath: DEFAULT_IMAGE_PATH,
                 ImageComponent: Image,
@@ -236,12 +262,13 @@ const MyAccountWishlist = () => {
           </div>
         </div>
       ) : (
+        wishlistState.items &&
         wishlistState.items.length > 0 &&
         totalPages > 1 && (
           <div className="border-t mt-4 lg:mt-7 pt-3 lg:pt-5 flex justify-between flex-wrap max-[767px]:relative">
             <p className="text-lightgray leading-6 ps-3 ms-3 hidden lg:block">
               {localization.pagination.showing} {startItem}–{endItem}{" "}
-              {localization.pagination.of} {wishlistState.pagination.total}{" "}
+              {localization.pagination.of} {wishlistState?.pagination?.total}{" "}
               {localization.pagination.results}
             </p>
 

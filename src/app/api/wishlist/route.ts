@@ -1,117 +1,23 @@
+import { createCustomerClientInstance } from "@/lib/apiClient";
+import { WishlistAPI } from "headless-api-wrapper-types";
+import { getCookie } from "@/utils/cookies";
+
 export async function GET() {
-  return Response.json({
-    status: "success",
-    message: "ok",
-    data: {
-      wishlistId: 1,
-      items: [
-        {
-          id: 180,
-          sku: "MH08",
-          name: "Oslo Trek Hoodie",
-          price: 42,
-          typeId: "configurable",
-          mediaGalleryEntries: [
-            {
-              id: 280,
-              mediaType: "image",
-              label: "",
-              position: 1,
-              disabled: false,
-              types: ["image", "small_image", "thumbnail"],
-              file: "/m/h/mh08-brown_main_1.jpg",
-              url: "http://dev.headless-magento.com/media/catalog/product/m/h/mh08-brown_main_1.jpg",
-            },
-            {
-              id: 281,
-              mediaType: "image",
-              label: "",
-              position: 2,
-              disabled: false,
-              types: [],
-              file: "/m/h/mh08-brown_alt1_1.jpg",
-              url: "http://dev.headless-magento.com/media/catalog/product/m/h/mh08-brown_alt1_1.jpg",
-            },
-            {
-              id: 282,
-              mediaType: "image",
-              label: "",
-              position: 3,
-              disabled: false,
-              types: [],
-              file: "/m/h/mh08-brown_back_1.jpg",
-              url: "http://dev.headless-magento.com/media/catalog/product/m/h/mh08-brown_back_1.jpg",
-            },
-          ],
-          reviewCount: 0,
-          customAttributes: {
-            shortDescription:
-              "Our online printing services are intended to help you find high quality customised products you need - visiting cards, personalized clothing, gifting products, and much more. Our online printing services are intended to help you find high quality customised products you need - visiting cards, personalized clothing, gifting products, and much more.",
-            urlKey: "oslo-trek-hoodie",
-            new: false,
-            sale: false,
-          },
-          rating: 0,
-          finalPrice: 42,
-          isWishlist: true,
-        },
-        {
-          id: 1008,
-          sku: "MSH10",
-          name: "Sol Active Short",
-          price: 32,
-          typeId: "configurable",
-          mediaGalleryEntries: [
-            {
-              id: 1702,
-              mediaType: "image",
-              label: "",
-              position: 1,
-              disabled: false,
-              types: ["image", "small_image", "thumbnail"],
-              file: "/m/s/msh10-blue_main_1.jpg",
-              url: "http://dev.headless-magento.com/media/catalog/product/m/s/msh10-blue_main_1.jpg",
-            },
-            {
-              id: 1703,
-              mediaType: "image",
-              label: "",
-              position: 2,
-              disabled: false,
-              types: [],
-              file: "/m/s/msh10-blue_alt1_1.jpg",
-              url: "http://dev.headless-magento.com/media/catalog/product/m/s/msh10-blue_alt1_1.jpg",
-            },
-            {
-              id: 1704,
-              mediaType: "image",
-              label: "",
-              position: 3,
-              disabled: false,
-              types: [],
-              file: "/m/s/msh10-blue_back_1.jpg",
-              url: "http://dev.headless-magento.com/media/catalog/product/m/s/msh10-blue_back_1.jpg",
-            },
-          ],
-          reviewCount: 0,
-          customAttributes: {
-            shortDescription:
-              "Our online printing services are intended to help you find high quality customised products you need - visiting cards, personalized clothing, gifting products, and much more. Our online printing services are intended to help you find high quality customised products you need - visiting cards, personalized clothing, gifting products, and much more.",
-            urlKey: "sol-active-short",
-            new: true,
-            sale: false,
-          },
-          rating: 0,
-          finalPrice: 32,
-          isWishlist: true,
-        },
-      ],
-      pagination: {
-        currentPage: 2,
-        total: 74,
-        limit: 20,
-        nextPage: 3,
-      },
-    },
-  });
+  try {
+    const payload = {
+      currencyCode: getCookie("CURRENT_CURRENCY"),
+    };
+
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response: WishlistAPI.GetWishlistResponse = await client
+        .request("getWishlist")
+        .query(payload)
+        .execute();
+
+      return Response.json(response);
+    }
+  } catch (error) {
+    console.error("Failed to fetch wishlist:", error);
+  }
 }

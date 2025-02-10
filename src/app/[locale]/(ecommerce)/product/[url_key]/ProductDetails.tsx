@@ -1,11 +1,11 @@
 "use client";
-import React, { useContext, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import ImageGallery from './ImageGallery';
 import ProductInformation from './ProductInformation';
-import { ProductAPI, ReviewAPI } from 'headless-api-wrapper-types';
+import { CartAPI, ProductAPI, ReviewAPI } from 'headless-api-wrapper-types';
 import * as Tabs from "@radix-ui/react-tabs";
 import { fetchProductBreadcrumbDetail, fetchProductDetail, fetchProductReviews } from '@/actions/productDetails';
-import { AdditionalInformation, Breadcrumb, HeadingElement, ReviewSection } from 'headless-ui-components';
+import { AdditionalInformation, Alert, Breadcrumb, HeadingElement, ReviewSection } from 'headless-ui-components';
 import RenderHtml from '@/components/RenderHtml';
 import ReviewForm from './ReviewForm';
 import { useSearchParams } from 'next/navigation';
@@ -16,6 +16,8 @@ import ProductDetailsSkeleton from './ProductDetailsSkeleton';
 import { generateRoute, toCamelCase } from '@/utils/helpers';
 import { ROUTES } from '@/constants/route';
 import ReviewSectionSkeleton from './ReviewSectionSkeleton';
+import { useWishlist } from '@/hooks/useWishlist';
+import { DEFAULT_QUANTITY } from '@/constants';
 
 export interface attributeOptions {
   id: string;
@@ -60,6 +62,14 @@ const ProductDetails = ({localization, productSku}: Props) => {
     () => searchParams.get("category_id") ?? "",
     [searchParams]
   );
+ const [selectedConfigurations, setSelectedConfigurations] = useState<
+   CartAPI.AddToCartAttribute[]
+ >([]);
+ const [selectedCustomOptions, setSelectedCustomOptions] = useState<
+   CartAPI.AddToCartOption[]
+ >([]);
+ const [quantity, setQuantity] = useState<number>(DEFAULT_QUANTITY);
+
   useEffect(() => {
     const getterSetterProductData = async () => {
       try {
@@ -111,11 +121,22 @@ const ProductDetails = ({localization, productSku}: Props) => {
 
   const handleAttributeSelection = (selectedAttributes: selectedAttribute) => {
     const modifiedSelectedAttributes: { [key: string]: string } = {};
+    const configurations = [];
     for (const key in selectedAttributes) {
       if (selectedAttributes[key]) {
         modifiedSelectedAttributes[toCamelCase(key)] = selectedAttributes[key].id;
+        const attribute = attributesData.find(
+          (attribute) => toCamelCase(attribute.label) === key
+        );
+        if (attribute) {
+          configurations.push({
+            optionId: attribute.id,
+            optionValue: modifiedSelectedAttributes[key],
+          })
+        }
       }
     }
+    setSelectedConfigurations(configurations);
     const variantSku = fetchMatchingSKU(modifiedSelectedAttributes, configurableProductLinks);
     setCurrentSKU(variantSku);
   }
@@ -188,6 +209,47 @@ const ProductDetails = ({localization, productSku}: Props) => {
     return (productDetails && productDetails?.reviewCount > 0) ? `Reviews (${productDetails.reviewCount})` : `Reviews`;
   };
 
+  const { addItemToWishlist, alert, clearAlert } = useWishlist();
+  const handleWishlistClick = useCallback(async () => {
+    if (productDetails) {
+      await addItemToWishlist(
+        {
+          sku: productDetails.sku,
+          qty: quantity,
+          attributes: selectedConfigurations,
+          options: selectedCustomOptions,
+        },
+        true
+      );
+    }
+  }, [
+    addItemToWishlist,
+    productDetails,
+    quantity,
+    selectedConfigurations,
+    selectedCustomOptions,
+  ]);
+
+  const handleCustomOptionChange = (
+    selectedCustomOption: CartAPI.AddToCartOption
+  ) => {
+    setSelectedCustomOptions((prevOptions) =>
+      prevOptions
+        .map((option) =>
+          option.optionId === selectedCustomOption.optionId
+            ? { ...option, ...selectedCustomOption }
+            : option
+        )
+        .some((option) => option.optionId === selectedCustomOption.optionId)
+        ? prevOptions.map((option) =>
+            option.optionId === selectedCustomOption.optionId
+              ? { ...option, ...selectedCustomOption }
+              : option
+          )
+        : [...prevOptions, selectedCustomOption]
+    );
+  };  
+
   return (
     <>
       { isProductDetailLoading ? (
@@ -200,6 +262,9 @@ const ProductDetails = ({localization, productSku}: Props) => {
           />
           <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
             <div className="container container-small">
+              {alert && (
+                <Alert message={alert.message} type={alert.type} onClose={clearAlert} />
+              )}
               <div className="flex flex-wrap">
                 <div className="w-full xl:w-[640px] 2xl:w-[760px]">
                   <ImageGallery productImages={productDetails?.mediaGalleryEntries || []} />
@@ -212,6 +277,11 @@ const ProductDetails = ({localization, productSku}: Props) => {
                       localization={localization}
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}
+                      handleWishlistClick={handleWishlistClick}
+                      quantity={quantity}
+                      setQuantity={setQuantity}
+                      handleCustomOptionChange={handleCustomOptionChange}
+                      selectedCustomOptions={selectedCustomOptions}
                     />
                   )}
                 </div>

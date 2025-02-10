@@ -15,7 +15,8 @@ export const useWishlist = () => {
   const { isLoggedIn } = useCustomerInfo();
 
   const addItemToWishlist = async (
-    payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">
+    payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+    isFromDetail: boolean = false
   ): Promise<boolean> => {
     clearAlert();
     try {
@@ -26,6 +27,12 @@ export const useWishlist = () => {
       const response = await addToWishlist(payload);
 
       if (response?.status === "success") {
+        if (isFromDetail)
+          showAlert(
+            localization.messages.wishlist.addToWishlistSuccess ??
+              response.message,
+            "success"
+          );
         updateItems([payload.sku]);
         return true;
       } else {

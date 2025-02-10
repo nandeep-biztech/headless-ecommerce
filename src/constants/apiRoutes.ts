@@ -12,4 +12,5 @@ export const API_ROUTES = {
   GET_CATEGORY_FILTER_PANEL: "/api/category/filter-panel",
   GET_CATEGORY_PRODUCTS: "/api/category/products",
   GET_CATEGORY_FAQ: "/api/category/faq",
+  GET_WISHLIST: "/api/wishlist",
 };
