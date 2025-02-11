@@ -47,7 +47,8 @@
         "trendingCategories": "Categorie di Tendenza",
         "isNew": "Nuovo",
         "isOnSale": "Scontato",
-        "relatedProducts": "Prodotti Correlati"
+        "relatedProducts": "Prodotti Correlati",
+        "noReview": "Nessuna recensione disponibile."
     },
     "placeholders": {
         "email": "Inserisci la tua Email",
@@ -57,7 +58,7 @@
         "region": "Seleziona la Regione",
         "regionTextField": "Inserisci la Regione",
         "postalCode": "Inserisci il Codice Postale",
-        "emptyDropdown": "Nessun risultato trovato" 
+        "emptyDropdown": "Nessun risultato trovato"
     },
     "registration": {
         "createAccount": "Crea un nuovo account",
@@ -217,9 +218,12 @@
             "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri."
         },
         "wishlist": {
-            "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri. Effettua il login per continuare.",
+            "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri.",
+            "loginNow": "Accedi ora",
+            "toContinue": "per continuare.",
             "addToWishlistError": "Qualcosa è andato storto durante l'aggiunta del prodotto alla tua lista dei desideri.",
             "removeFromWishlistError": "Qualcosa è andato storto durante la rimozione del prodotto dalla tua lista dei desideri.",
+            "addToWishlistSuccess": "Il prodotto è stato aggiunto con successo alla tua lista dei desideri.",
             "emptyWishlist": "Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!"
         }
     },

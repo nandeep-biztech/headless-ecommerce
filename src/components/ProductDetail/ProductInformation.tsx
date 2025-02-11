@@ -1,15 +1,15 @@
 "use client";
-import React, { useState } from "react";
+import React from "react";
 import {
   AttributesSelector,
-  CustomOptions,
   ProductPrice,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
 import { HeadingElement, StockStatus, Rating } from "headless-ui-components/Utilities";
 import RenderHtml from "@/components/RenderHtml";
-import { ProductAPI } from "headless-api-wrapper-types";
-import { selectedAttribute } from "./ProductDetails";
+import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
+import { SelectedAttribute } from "./ProductDetails";
+import { CartItemCounter, CustomOptions } from "headless-ui-components";
 interface Props {
 	product: ProductAPI.ProductDetailsResult;
 	attribute: ProductAPI.ProductAttribute[];
@@ -18,15 +18,24 @@ interface Props {
 		outOfStock: string;
 	};
 	unavailableVariants: ProductAPI.UnavailableVariants;
-	attributeSelection: (updatedValues: selectedAttribute) => void;
+	quantity: number;
+	selectedCustomOptions: CartAPI.AddToCartOption[];
+	setQuantity: (value: number) => void;
+	attributeSelection: (updatedValues: SelectedAttribute) => void;
+	handleWishlistClick: () => void;
+	handleCustomOptionChange: (value: CartAPI.AddToCartOption) => void;
 }
 const ProductInformation = ({
 	product,
 	attribute,
 	localization,
 	unavailableVariants,
-	attributeSelection }: Props) => {
-		const [selectedCustomOption, setSelectedCustomOption] = useState({});
+	quantity,
+	selectedCustomOptions,
+	setQuantity,
+	attributeSelection,
+	handleCustomOptionChange,
+	handleWishlistClick }: Props) => {
 		const ratingConfig = {
 			emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
 			fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
@@ -48,12 +57,7 @@ const ProductInformation = ({
 			"class"
 		)} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`
 	};
-	const handleCustomOptionChange = (optionId: number, selectedOption: ProductAPI.ProductOptionValue) => {
-		setSelectedCustomOption(prevState => ({ ...prevState, [optionId]: selectedOption }));
-		console.log(selectedCustomOption, "selectedCustomOption GD");
-		// Logic to set the selected option data into Zod form
-		// Example: form.setValue('customOption', selectedOption);
-	};
+
 	return (
 		<>
 			<HeadingElement
@@ -99,32 +103,21 @@ const ProductInformation = ({
 					allAttributesSelected={attributeSelection}
 				/>
 			}
-			<CustomOptions
-				options={product?.options}
-				selectedCustomOption={selectedCustomOption}
-				onOptionSelect={handleCustomOptionChange}
-			/>
+      <CustomOptions
+        options={product?.options}
+        handleCustomOptionChange={handleCustomOptionChange}
+				selectedValues={selectedCustomOptions}
+      />
 			<div className="bg-lightbg border-t px-4 py-7">
 				<div className="flex justify-between mb-7">
-					<div className="flex relative ms-[25px]">
-						<button
-							title="Minus Quantity"
-							className="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-						>
-							<i className="fa-solid fa-minus text-primary"></i>
-						</button>
-						<input
-							type="text"
-							placeholder="1"
-							className="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
-						/>
-						<button
-							title="Plus Quantity"
-							className="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-						>
-							<i className="fa-solid fa-plus text-primary"></i>
-						</button>
-					</div>
+					<CartItemCounter
+            quantity={quantity}
+            onQuantityChange={setQuantity}
+            containerClassName="flex relative ms-[25px]"
+            incrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
+            decrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
+            inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
+          />
 					<div>
 						<button
 							title="Add To Cart"
@@ -139,6 +132,7 @@ const ProductInformation = ({
 					<button
 						title="Add To Cart"
 						className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
+						onClick={handleWishlistClick}
 					>
 						<i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
 						Add To Wishlist

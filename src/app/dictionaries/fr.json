@@ -47,7 +47,8 @@
         "trendingCategories": "Catégories tendance",
         "isNew": "Nouveau",
         "isOnSale": "En solde",
-        "relatedProducts": "Produits connexes"
+        "relatedProducts": "Produits connexes",
+        "noReview": "Aucun avis disponible."
     },
     "registration": {
         "createAccount": "Créer un nouveau compte",
@@ -217,8 +218,11 @@
             "moveToWishlistError": "Une erreur s'est produite lors du déplacement de l'article dans votre liste de souhaits."
         },
         "wishlist": {
-            "notLoggedIn": "Vous devez être connecté pour ajouter des produits à votre liste de souhaits. Veuillez vous connecter pour continuer.",
+            "notLoggedIn": "Vous devez être connecté pour ajouter des produits à votre liste de souhaits.",
+            "loginNow": "Connectez-vous maintenant",
+            "toContinue": "pour continuer.",
             "addToWishlistError": "Une erreur s'est produite lors de l'ajout du produit à votre liste de souhaits.",
+            "addToWishlistSuccess": "Le produit a été ajouté avec succès à votre liste de souhaits.",
             "removeFromWishlistError": "Une erreur s'est produite lors de la suppression du produit de votre liste de souhaits.",
             "emptyWishlist": "Il semble que votre liste de souhaits soit vide. Commencez à ajouter vos favoris !"
         }
