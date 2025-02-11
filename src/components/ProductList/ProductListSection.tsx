@@ -153,7 +153,15 @@ const ProductListSection = ({
   return (
     <div className="flex-1">
       {alert && (
-        <Alert message={alert.message} type={alert.type} onClose={clearAlert} />
+        <Alert
+          message={alert.message}
+          type={alert.type}
+          onClose={clearAlert}
+          LinkComponent={Link}
+          link={alert.link}
+          linkText={alert.linkText}
+          afterLinkMessage={alert.afterLinkMessage}
+        />
       )}
       {header}
       <ProductListView
