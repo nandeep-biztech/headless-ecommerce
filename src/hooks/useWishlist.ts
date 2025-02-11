@@ -1,31 +1,44 @@
 "use client";
 
 import { addToWishlist, removeFromWishlist } from "@/actions/wishlist";
+import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
-import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import { useWishlistContext } from "@/contexts/WishlistContext";
 import { WishlistAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
-import { useContext } from "react";
 
 export const useWishlist = () => {
-  const { localization } = useContext(LocalizationContext);
+  const { localization, storeURL } = useLocalization();
   const { showAlert, clearAlert, alert } = useAlert();
   const { updateItems, removeItems } = useWishlistContext();
   const { isLoggedIn } = useCustomerInfo();
 
   const addItemToWishlist = async (
-    payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">
+    payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+    isFromDetail: boolean = false
   ): Promise<boolean> => {
     clearAlert();
     try {
       if (!isLoggedIn) {
-        showAlert(localization.messages.wishlist.notLoggedIn, "info");
+        showAlert(
+          localization.messages.wishlist.notLoggedIn,
+          "info",
+          `${storeURL}${ROUTES.LOGIN}`,
+          localization.messages.wishlist.loginNow,
+          localization.messages.wishlist.toContinue
+        );
         return false;
       }
       const response = await addToWishlist(payload);
 
       if (response?.status === "success") {
+        if (isFromDetail)
+          showAlert(
+            localization.messages.wishlist.addToWishlistSuccess ??
+              response.message,
+            "success"
+          );
         updateItems([payload.sku]);
         return true;
       } else {

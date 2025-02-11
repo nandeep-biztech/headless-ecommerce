@@ -29,8 +29,8 @@ export async function getWishlist(): Promise<ApiResponse<WishlistResponse>> {
 export async function addToWishlist({
   sku,
   qty,
-  configurableOptions,
-  customOptions,
+  attributes,
+  options,
 }: Omit<
   WishlistAPI.AddToWishlistRequest,
   "storeId"
@@ -39,8 +39,8 @@ export async function addToWishlist({
     const payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId"> = {
       sku,
       qty: qty ?? 1,
-      ...(configurableOptions && { configurableOptions }),
-      ...(customOptions && { customOptions }),
+      ...(attributes && { attributes }),
+      ...(options && { options }),
     };
 
     const client = await createCustomerClientInstance();
@@ -62,6 +62,7 @@ export async function addToWishlist({
 
 export async function removeFromWishlist({
   sku,
+  wishlistItemId
 }: Omit<
   WishlistAPI.DeleteWishlistItemRequest,
   "storeId"
@@ -69,6 +70,7 @@ export async function removeFromWishlist({
   try {
     const payload: Omit<WishlistAPI.DeleteWishlistItemRequest, "storeId"> = {
       sku,
+      ...(wishlistItemId && { wishlistItemId }),
     };
 
     const client = await createCustomerClientInstance();

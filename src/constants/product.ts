@@ -1,2 +1,4 @@
 export const PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN = 6;
 export const DEFAULT_PAGINATION_LIMIT = 20;
+export const DEFAULT_QUANTITY = 1;
+export const ONE_DAY_SECONDS = 86400;
