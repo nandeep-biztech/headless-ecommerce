@@ -45,7 +45,8 @@
         "trendingCategories": "Catégories tendance",
         "isNew": "Nouveau",
         "isOnSale": "En solde",
-        "relatedProducts": "Produits connexes"
+        "relatedProducts": "Produits connexes",
+        "noReview": "Aucun avis disponible."
     },
     "registration": {
         "createAccount": "Créer un nouveau compte",

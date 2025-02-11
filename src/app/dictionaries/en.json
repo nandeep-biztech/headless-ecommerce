@@ -45,7 +45,8 @@
         "trendingCategories": "Trending Categories",
         "isNew": "New",
         "isOnSale": "Sale",
-        "relatedProducts": "Related Products"
+        "relatedProducts": "Related Products",
+        "noReview": "No reviews available."
     },
     "registration": {
         "createAccount": "Create New Account",
