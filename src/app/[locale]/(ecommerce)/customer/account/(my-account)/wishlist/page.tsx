@@ -45,11 +45,13 @@ const MyAccountWishlist = () => {
   );
 
   const [wishlistState, setWishlistState] = useState<{
-    items: ProductAPI.Product[] | undefined;
+    items: WishlistAPI.WishlistItem[] | undefined;
+    products: WishlistAPI.WishlistProduct[] | undefined;
     pagination: ProductAPI.Pagination | undefined;
     isLoading: boolean;
   }>({
     items: [],
+    products: [],
     pagination: {} as ProductAPI.Pagination,
     isLoading: true,
   });
@@ -74,7 +76,8 @@ const MyAccountWishlist = () => {
       );
 
       setWishlistState({
-        items: products,
+        items: items,
+        products: products,
         pagination: pagination ?? ({} as ProductAPI.Pagination),
         isLoading: false,
       });
@@ -125,12 +128,20 @@ const MyAccountWishlist = () => {
     [handleCardClick]
   );
 
-  const updateWishlistState = (sku: string) => {
-    setWishlistState((prev) => ({
-      ...prev,
-      items: prev?.items?.filter((item) => item.sku !== sku),
-    }));
-  };
+  const updateWishlistState = useCallback(
+    (wishlistItemId: number) => {
+      const items = wishlistState.items?.filter(
+        (item) => item.wishlistItemId !== wishlistItemId
+      );
+      const products = items?.map((item) => item.product);
+      setWishlistState((prev) => ({
+        ...prev,
+        items: items,
+        products: products,
+      }));
+    },
+    [wishlistState.items]
+  );
 
   const handleWishlistClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
@@ -141,12 +152,12 @@ const MyAccountWishlist = () => {
 
       return await action.then((response) => {
         if (response) {
-          updateWishlistState(product.sku);
+          updateWishlistState(wishlistItemIds[product.sku]);
         }
         return response;
       });
     },
-    [removeItemFromWishlist, wishlistItemIds]
+    [removeItemFromWishlist, wishlistItemIds, updateWishlistState]
   );
 
   return (
@@ -213,7 +224,7 @@ const MyAccountWishlist = () => {
           {wishlistState?.items && wishlistState?.items.length > 0 ? (
             <ProductListView
               view={currentView}
-              products={wishlistState?.items}
+              products={wishlistState?.products ?? []}
               productCardConfig={{
                 defaultImagePath: DEFAULT_IMAGE_PATH,
                 ImageComponent: Image,
@@ -240,6 +251,7 @@ const MyAccountWishlist = () => {
                 onCardClick: handleCardClick,
                 onShopNowClick: handleShopNowClick,
                 onWishlistClick: handleWishlistClick,
+                cardTheme: "wishlist",
               }}
             />
           ) : (

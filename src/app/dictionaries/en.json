@@ -213,7 +213,9 @@
             "moveToWishlistError": "An error occurred while moving the item to your wishlist."
         },
         "wishlist": {
-            "notLoggedIn": "You must be logged in to add products to your wishlist. Please log in to continue.",
+            "notLoggedIn": "You must be logged in to add products to your wishlist.",
+            "loginNow": "Log in now",
+            "toContinue": "to continue.",
             "addToWishlistError": "Something went wrong while adding the product to your wishlist.",
             "addToWishlistSuccess": "The product has been successfully added to your wishlist.",
             "removeFromWishlistError": "Something went wrong while removing the product from your wishlist.",
