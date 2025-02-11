@@ -66,3 +66,19 @@ export const fetchProductBreadcrumbDetail = async (
     return null;
   }
 }
+
+export const fetchRelatedProducts = async (
+  payload: Omit<ProductAPI.RelatedProductQuery, "storeId">
+): Promise<ProductAPI.Product[] | null> => {
+  try {
+    const response = await (await client())
+      .request("getRelatedProducts")
+      .query(payload)
+      .execute();
+
+    return response.data?.relatedProducts;
+  } catch (error) {
+    console.error("Failed to fetch product details:", error);
+    return null;
+  }
+}

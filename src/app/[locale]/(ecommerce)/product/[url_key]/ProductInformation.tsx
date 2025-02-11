@@ -5,10 +5,10 @@ import {
   ProductPrice,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
-import { HeadingElement, StockStatus } from "headless-ui-components/Utilities";
+import { HeadingElement, StockStatus, Rating } from "headless-ui-components/Utilities";
 import RenderHtml from "@/components/RenderHtml";
 import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
-import { selectedAttribute } from "./ProductDetails";
+import { SelectedAttribute } from "./ProductDetails";
 import { CartItemCounter, CustomOptions } from "headless-ui-components";
 interface Props {
 	product: ProductAPI.ProductDetailsResult;
@@ -21,7 +21,7 @@ interface Props {
 	quantity: number;
 	selectedCustomOptions: CartAPI.AddToCartOption[];
 	setQuantity: (value: number) => void;
-	attributeSelection: (updatedValues: selectedAttribute) => void;
+	attributeSelection: (updatedValues: SelectedAttribute) => void;
 	handleWishlistClick: () => void;
 	handleCustomOptionChange: (value: CartAPI.AddToCartOption) => void;
 }
@@ -36,6 +36,13 @@ const ProductInformation = ({
 	attributeSelection,
 	handleCustomOptionChange,
 	handleWishlistClick }: Props) => {
+		const ratingConfig = {
+			emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+			fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+			fractions: 0.1,
+			readonly: true,
+			initialRating: product.rating
+		};
 	const stockStatusClass = (stockStatus: boolean, getType: string) => {
 		const statusClass = stockStatus ? "bg-green-600" : "bg-error";
 		const stockStatusText = stockStatus
@@ -44,12 +51,13 @@ const ProductInformation = ({
 		return getType == "class" ? statusClass : stockStatusText;
 	};
 	const stockConfigureClasses = {
-		divClass: "max-[767px]:w-full",
+		divClass: "",
 		pClass: `${stockStatusClass(
 			product?.stock ?? true,
 			"class"
 		)} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`
 	};
+
 	return (
 		<>
 			<HeadingElement
@@ -59,7 +67,20 @@ const ProductInformation = ({
 				{product?.name}
 			</HeadingElement>
 			<div className="flex flex-wrap items-center justify-between gap-y-2 md:gap-y-0">
-				<StockStatus configureStatus={stockConfigureClasses} statusName={stockStatusClass(product?.stock?? true, "name")}/>
+				<div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
+					<StockStatus configureStatus={stockConfigureClasses} statusName={stockStatusClass(product?.stock?? true, "name")}/>
+					{product?.reviewCount &&
+					<div className="flex items-center justify-center space-x-1">
+						<div className="flex">
+							<Rating {...ratingConfig} />
+						</div>
+						{product.reviewCount && (product.reviewCount ?? 0) && (
+							<p className="text-sm leading-4 text-lightgray">
+								({product.reviewCount ?? 0})
+							</p>
+						)}
+					</div>}
+				</div>
 				<div>
 					<p className="text-lightgray md:text-lg">
 						SKU: <span>{product?.sku}</span>
