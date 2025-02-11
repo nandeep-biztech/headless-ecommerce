@@ -2,6 +2,8 @@ import { createCustomerClientInstance } from "@/lib/apiClient";
 import { WishlistAPI } from "headless-api-wrapper-types";
 import { getCookie } from "@/utils/cookies";
 
+export const dynamic = 'force-dynamic';
+
 export async function GET() {
   try {
     const payload = {
