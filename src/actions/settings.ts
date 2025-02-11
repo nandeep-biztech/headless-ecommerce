@@ -1,6 +1,7 @@
 "use server";
 import client from "@/lib/apiClient";
 import {
+  cartTaxConfig,
   passwordConfig,
   socialConfig,
   tokeyExpiryConfig,
@@ -43,4 +44,13 @@ export const getTokenExpirySettings =
       return settings.data?.tokenExpiryHrs ?? tokeyExpiryConfig;
 
     return tokeyExpiryConfig;
+  };
+
+export const getCartTaxSettings =
+  async (): Promise<SettingsAPI.CartTaxSettings> => {
+    const settings = await fetchSettings();
+    if (settings.status === "success")
+      return settings.data?.taxShippingCartDisplay ?? cartTaxConfig;
+
+    return cartTaxConfig;
   };
