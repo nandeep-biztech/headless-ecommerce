@@ -59,8 +59,8 @@ const ProductListSection = ({
 
   const handleSortingChange = useCallback(
     (option: CategoryAPI.SortingMethod) =>
-      ProductListService.handleSortingChange(searchParams, option, router),
-    [searchParams, router]
+      ProductListService.handleSortingChange(searchParams, option),
+    [searchParams]
   );
 
   const handlePageChange = useCallback(
