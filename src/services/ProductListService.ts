@@ -5,7 +5,6 @@ import {
 } from "@/types/productList.types";
 import { findCategoryById } from "@/utils/category";
 import { CategoryAPI } from "headless-api-wrapper-types";
-import { AppRouterInstance } from "next/dist/shared/lib/app-router-context.shared-runtime";
 import { ReadonlyURLSearchParams } from "next/navigation";
 
 class ProductListService {
@@ -119,8 +118,7 @@ class ProductListService {
   public static updateUrlParams(
     searchParams: SearchParams,
     newValues: Filters,
-    isSearchPage: boolean,
-    router: AppRouterInstance
+    isSearchPage: boolean
   ): void {
     const params = new URLSearchParams();
 
@@ -145,7 +143,7 @@ class ProductListService {
       );
     });
 
-    router.push(`?${decodeURI(params.toString())}`);
+    window.history.pushState(null, "", `?${decodeURI(params.toString())}`);
   }
 
   private static updateFilterValues(
@@ -224,8 +222,7 @@ class ProductListService {
 
   public static handleSortingChange(
     searchParams: ReadonlyURLSearchParams,
-    option: CategoryAPI.SortingMethod,
-    router: AppRouterInstance
+    option: CategoryAPI.SortingMethod
   ) {
     const params = new URLSearchParams(searchParams.toString());
 
@@ -239,7 +236,8 @@ class ProductListService {
     }
 
     params.set("pageNumber", "1");
-    router.push(`?${decodeURI(params.toString())}`);
+
+    window.history.pushState(null, "", `?${decodeURI(params.toString())}`);
   }
 }
 
