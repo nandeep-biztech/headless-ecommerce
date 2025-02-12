@@ -45,7 +45,8 @@
         "trendingCategories": "Categorie di Tendenza",
         "isNew": "Nuovo",
         "isOnSale": "Scontato",
-        "relatedProducts": "Prodotti Correlati"
+        "relatedProducts": "Prodotti Correlati",
+        "noReview": "Nessuna recensione disponibile."
     },
     "placeholders": {
         "email": "Inserisci la tua Email",

@@ -412,6 +412,7 @@ const ProductDetails = ({ productSku }: Props) => {
                     <ReviewSection
                       localization={{
                         headingText: localization.general.customerReviews,
+                        noReview: localization.products.noReview,
                         prevLabel: localization.pagination.prevLabel,
                         nextLabel: localization.pagination.nextLabel,
                       }}
