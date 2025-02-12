@@ -84,7 +84,9 @@
             "addAllToCart": "Add All to Cart",
             "shareWishlist": "Share Wishlist",
             "close": "Close",
-            "share": "Share"
+            "share": "Share",
+            "emails": "Email addresses, separated by commas",
+            "message": "Message"
         },
         "account": {
             "myAccount": "My Account",
@@ -220,7 +222,13 @@
             "addToWishlistError": "Something went wrong while adding the product to your wishlist.",
             "addToWishlistSuccess": "The product has been successfully added to your wishlist.",
             "removeFromWishlistError": "Something went wrong while removing the product from your wishlist.",
-            "emptyWishlist": "Looks like your wishlist is empty. Start adding your favorites!"
+            "emptyWishlist": "Looks like your wishlist is empty. Start adding your favorites!",
+            "emailRequired": "Email is required.",
+            "emailInvalid": "Invalid email(s):",
+            "emailLimitExceeded": "You have exceeded the allowed number of email addresses.",
+            "textLimitExceeded": "The text exceeds the allowed character limit.",
+            "shareWishlistSuccess": "Your wishlist has been successfully shared via email!",
+            "shareWishlistFailure": "Something went wrong. Unable to send the email. Please try again later."
         }
     },
     "pagination": {

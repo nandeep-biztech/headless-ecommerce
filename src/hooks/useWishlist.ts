@@ -1,6 +1,10 @@
 "use client";
 
-import { addToWishlist, removeFromWishlist } from "@/actions/wishlist";
+import {
+  addToWishlist,
+  removeFromWishlist,
+  shareWishlist,
+} from "@/actions/wishlist";
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -80,9 +84,39 @@ export const useWishlist = () => {
     }
   };
 
+  const shareWishlistItems = async (
+    payload: WishlistAPI.ShareWishlistRequest,
+  ): Promise<boolean> => {
+    clearAlert();
+    try {
+      const response = await shareWishlist(payload);
+
+      if (response?.status === "success") {
+        showAlert(
+          localization.messages.wishlist.shareWishlistSuccess ??
+            response.message,
+          "success"
+        );
+        return true;
+      } else {
+        showAlert(
+          localization.messages.wishlist.shareWishlistFailure ??
+            response.message,
+          "error"
+        );
+        return false;
+      }
+    } catch (error) {
+      console.error("Error sharing wishlist items:", error);
+      showAlert(localization.messages.general.unexpectedError, "error");
+      return false;
+    }
+  };
+
   return {
     addItemToWishlist,
     removeItemFromWishlist,
+    shareWishlistItems,
     alert,
     clearAlert,
   };

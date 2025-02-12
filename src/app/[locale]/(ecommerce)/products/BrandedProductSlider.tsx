@@ -94,7 +94,15 @@ const BrandedProductSlider = ({ products }: Props) => {
   return (
     <>
       {alert && (
-        <Alert message={alert.message} type={alert.type} onClose={clearAlert} />
+        <Alert
+          message={alert.message}
+          type={alert.type}
+          onClose={clearAlert}
+          LinkComponent={Link}
+          link={alert.link}
+          linkText={alert.linkText}
+          afterLinkMessage={alert.afterLinkMessage}
+        />
       )}
       <SwiperContentSlider
         slides={slides}

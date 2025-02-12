@@ -4,6 +4,7 @@ import {
   passwordConfig,
   socialConfig,
   tokeyExpiryConfig,
+  shareWishlistConfig,
 } from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
 
@@ -43,4 +44,13 @@ export const getTokenExpirySettings =
       return settings.data?.tokenExpiryHrs ?? tokeyExpiryConfig;
 
     return tokeyExpiryConfig;
+  };
+
+export const getShareWishlistSettings =
+  async (): Promise<SettingsAPI.ShareWishlistSettings> => {
+    const settings = await fetchSettings();
+    if (settings.status === "success")
+      return settings.data?.shareWishlist ?? shareWishlistConfig;
+
+    return shareWishlistConfig;
   };
