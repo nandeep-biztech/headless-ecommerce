@@ -1,36 +1,13 @@
 "use server";
 
 import { createCustomerClientInstance } from "@/lib/apiClient";
-import {
-  ApiResponse,
-  CartAPI,
-  ProductAPI,
-  WishlistAPI,
-} from "headless-api-wrapper-types";
-
-interface WishlistResponse {
-  wishlistId: string;
-  items: ProductAPI.Product[];
-  pagination: ProductAPI.Pagination;
-}
-
-export async function getWishlist(): Promise<ApiResponse<WishlistResponse>> {
-  try {
-    const response = await fetch(`/api/wishlist`);
-    const data: ApiResponse<WishlistResponse> = await response.json();
-
-    return data;
-  } catch (error) {
-    console.error("Failed to fetch wishlist:", error);
-    return {} as ApiResponse<WishlistResponse>;
-  }
-}
+import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
 
 export async function addToWishlist({
   sku,
   qty,
-  configurableOptions,
-  customOptions,
+  attributes,
+  options,
 }: Omit<
   WishlistAPI.AddToWishlistRequest,
   "storeId"
@@ -39,8 +16,8 @@ export async function addToWishlist({
     const payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId"> = {
       sku,
       qty: qty ?? 1,
-      ...(configurableOptions && { configurableOptions }),
-      ...(customOptions && { customOptions }),
+      ...(attributes && { attributes }),
+      ...(options && { options }),
     };
 
     const client = await createCustomerClientInstance();
@@ -62,6 +39,7 @@ export async function addToWishlist({
 
 export async function removeFromWishlist({
   sku,
+  wishlistItemId,
 }: Omit<
   WishlistAPI.DeleteWishlistItemRequest,
   "storeId"
@@ -69,6 +47,7 @@ export async function removeFromWishlist({
   try {
     const payload: Omit<WishlistAPI.DeleteWishlistItemRequest, "storeId"> = {
       sku,
+      ...(wishlistItemId && { wishlistItemId }),
     };
 
     const client = await createCustomerClientInstance();
@@ -115,5 +94,38 @@ export async function moveCartToWishlist({
   } catch (error) {
     console.error("Failed to delete to wishlist:", error);
     return {} as CartAPI.MoveToWishlistResponse;
+  }
+}
+
+export async function shareWishlist({
+  emails,
+  message,
+  customerId,
+  frontendUrl,
+  currencyCode,
+}: WishlistAPI.ShareWishlistRequest): Promise<WishlistAPI.ShareWishlistResponse> {
+  try {
+    const payload: WishlistAPI.ShareWishlistRequest = {
+      emails,
+      message,
+      customerId,
+      frontendUrl,
+      currencyCode,
+    };
+
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response = await client
+        .request("shareWishlist")
+        .body(payload)
+        .execute();
+
+      return response;
+    }
+
+    return {} as WishlistAPI.ShareWishlistResponse;
+  } catch (error) {
+    console.error("Failed to share wishlist:", error);
+    return {} as WishlistAPI.ShareWishlistResponse;
   }
 }

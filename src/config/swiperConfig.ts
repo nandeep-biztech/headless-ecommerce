@@ -1,4 +1,4 @@
-import { Autoplay, FreeMode, EffectFade, Navigation, Thumbs, Pagination } from "swiper/modules";
+import { Autoplay, FreeMode, EffectFade, Navigation, Thumbs, Pagination, Virtual } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
 
 export type BannerSwiperKeys = "banner" | "brandedBanner";
@@ -7,7 +7,7 @@ type BannerSwiperConfig = Record<BannerSwiperKeys, SwiperOptions>;
 
 const swiperConfig: SwiperOptions = {
   navigation: true,
-  modules: [Navigation],
+  modules: [Navigation, Virtual],
   spaceBetween: 30,
   slidesPerView: 1,
   speed: 1800,
@@ -28,7 +28,7 @@ const swiperConfig: SwiperOptions = {
       slidesPerView: 6,
     },
   },
-  loop: true,
+  virtual: true,
 };
 
 const brandedProductSwiperConfig: SwiperOptions = {
@@ -56,12 +56,12 @@ const bannerSwiperConfig: BannerSwiperConfig = {
     loop: true,
   },
   brandedBanner: {
-    modules: [Pagination],
+    modules: [Pagination, Virtual],
     spaceBetween: 0,
     pagination: { clickable: true },
     slidesPerView: 1,
     breakpoints: {},
-    loop: true,
+    virtual: true,
   },
 };
 
@@ -88,5 +88,10 @@ const productDetailThumbnailConfig: SwiperOptions = {
   },
 };
 
-export { brandedProductSwiperConfig, bannerSwiperConfig, productDetailMainGalleryConfig, productDetailThumbnailConfig };
+export {
+  brandedProductSwiperConfig,
+  bannerSwiperConfig,
+  productDetailMainGalleryConfig,
+  productDetailThumbnailConfig,
+};
 export default swiperConfig;

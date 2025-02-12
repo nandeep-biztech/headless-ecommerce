@@ -11,7 +11,7 @@ import { NestedCategoryList } from "headless-ui-components/Category";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import { useState, useMemo, useCallback, memo, useContext } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
 import {
   AppliedFilterItem,
   Filters,
@@ -32,7 +32,6 @@ const ProductListFilterPanel = ({
   parsedSearchParams: SearchParams;
 }) => {
   const { localization } = useContext(LocalizationContext);
-  const router = useRouter();
   const pathname = usePathname();
   const isSearchPage = pathname.includes("search");
   const { filterSection, trendingCategories } = filterPanel?.data ?? {};
@@ -61,11 +60,10 @@ const ProductListFilterPanel = ({
       ProductListService.updateUrlParams(
         parsedSearchParams,
         newValues,
-        isSearchPage,
-        router
+        isSearchPage
       );
     },
-    [parsedSearchParams, isSearchPage, router, selectedValues]
+    [parsedSearchParams, isSearchPage, selectedValues]
   );
 
   const handleRemoveFilter = (item: AppliedFilterItem) => {
@@ -77,19 +75,13 @@ const ProductListFilterPanel = ({
     ProductListService.updateUrlParams(
       parsedSearchParams,
       newValues,
-      isSearchPage,
-      router
+      isSearchPage
     );
   };
 
   const handleClearAll = () => {
     setSelectedValues({});
-    ProductListService.updateUrlParams(
-      parsedSearchParams,
-      {},
-      isSearchPage,
-      router
-    );
+    ProductListService.updateUrlParams(parsedSearchParams, {}, isSearchPage);
   };
 
   const renderFilterSection = useCallback(

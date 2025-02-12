@@ -22,7 +22,9 @@
         "greetingMsg": "Ciao",
         "frequentlyAskedQuestions": "Domande Frequenti",
         "continueShopping": "Continua a fare shopping",
-        "summary": "Sommario"
+        "summary": "Sommario",
+        "add": "Aggiungi",
+        "subtract": "Sottrai"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
@@ -45,7 +47,8 @@
         "trendingCategories": "Categorie di Tendenza",
         "isNew": "Nuovo",
         "isOnSale": "Scontato",
-        "relatedProducts": "Prodotti Correlati"
+        "relatedProducts": "Prodotti Correlati",
+        "noReview": "Nessuna recensione disponibile."
     },
     "placeholders": {
         "email": "Inserisci la tua Email",
@@ -55,7 +58,7 @@
         "region": "Seleziona la Regione",
         "regionTextField": "Inserisci la Regione",
         "postalCode": "Inserisci il Codice Postale",
-        "emptyDropdown": "Nessun risultato trovato" 
+        "emptyDropdown": "Nessun risultato trovato"
     },
     "registration": {
         "createAccount": "Crea un nuovo account",
@@ -93,7 +96,9 @@
             "addAllToCart": "Aggiungi tutto al carrello",
             "shareWishlist": "Condividi lista dei desideri",
             "close": "Chiudi",
-            "share": "Condividi"
+            "share": "Condividi",
+            "emails": "Indirizzi email, separati da virgole",
+            "message": "Messaggio"
         },
         "account": {
             "myAccount": "Il Mio Account",
@@ -122,6 +127,8 @@
         "tax": "Tasse",
         "discount": "Sconto",
         "orderTotal": "Totale Ordine",
+        "cartTotal": "Totale Carrello",
+        "viewCart": "Vedi Carrello",
         "edit": "Modifica",
         "delete": "Elimina",
         "moveToWishlist": "Sposta nella Lista dei Desideri",
@@ -213,10 +220,19 @@
             "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri."
         },
         "wishlist": {
-            "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri. Effettua il login per continuare.",
+            "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri.",
+            "loginNow": "Accedi ora",
+            "toContinue": "per continuare.",
             "addToWishlistError": "Qualcosa è andato storto durante l'aggiunta del prodotto alla tua lista dei desideri.",
             "removeFromWishlistError": "Qualcosa è andato storto durante la rimozione del prodotto dalla tua lista dei desideri.",
-            "emptyWishlist": "Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!"
+            "addToWishlistSuccess": "Il prodotto è stato aggiunto con successo alla tua lista dei desideri.",
+            "emptyWishlist": "Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!",
+            "emailRequired": "L'email è obbligatoria.",
+            "emailInvalid": "Email non valida:",
+            "emailLimitExceeded": "Hai superato il numero consentito di indirizzi email.",
+            "textLimitExceeded": "Il testo supera il limite massimo di caratteri.",
+            "shareWishlistSuccess": "La tua lista dei desideri è stata condivisa con successo via email!",
+            "shareWishlistFailure": "Qualcosa è andato storto. Impossibile inviare l'email. Riprova più tardi."
         }
     },
     "pagination": {
