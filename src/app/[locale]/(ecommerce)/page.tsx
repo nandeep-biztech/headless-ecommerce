@@ -9,6 +9,10 @@ import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
 import BrandedSkeleton from "./products/BrandedSkeleton";
 import BannerSkeleton from "./banner/BannerSkeleton";
+import { Suspense } from "react";
+
+import PropositionBlock from "./blocks/StaticBlock";
+import PromotionalBlock from "./blocks/StaticBlock";
 
 const FeaturedCategories = dynamic(
   () => import("./categories/FeaturedCategories"),
@@ -20,10 +24,7 @@ const FeaturedCategories = dynamic(
 const Banner = dynamic(() => import("./banner/Banner"), {
   loading: () => <BannerSkeleton />,
 });
-const PromotionalBlock = dynamic(() => import("./blocks/StaticBlock"), {
-  ssr: false,
-  loading: () => <PromotionalBlockSkeleton />,
-});
+
 const PopularProducts = dynamic(
   () => import("./popular-products/PopularProducts"),
   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
@@ -40,10 +41,6 @@ const NewArrivalProducts = dynamic(
   () => import("./new-arrival-products/NewArrivalProducts"),
   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
 );
-const PropositionBlock = dynamic(() => import("./blocks/StaticBlock"), {
-  ssr: false,
-  loading: () => <PropositionBlockSkeleton />,
-});
 const Blog = dynamic(() => import("@/components/Blog"), {
   ssr: false,
   loading: () => <BlogSkeleton />,
@@ -59,7 +56,9 @@ const HomePage = async () => {
           categories: lDic.general.categories,
         }}
       />
-      <PromotionalBlock blockType="promotionalBlock" />
+      <Suspense fallback={<PromotionalBlockSkeleton />}>
+        <PromotionalBlock blockType="promotionalBlock" />
+      </Suspense>
       <PopularProducts productType="popular" />
       <TrendingProducts productType="trending" />
       <BrandedProducts
@@ -68,8 +67,9 @@ const HomePage = async () => {
         }}
       />
       <NewArrivalProducts productType="newArrivals" />
-
-      <PropositionBlock blockType="propositionBlock" />
+      <Suspense fallback={<PropositionBlockSkeleton />}>
+        <PropositionBlock blockType="propositionBlock" />
+      </Suspense>
       <Blog />
     </>
   );
