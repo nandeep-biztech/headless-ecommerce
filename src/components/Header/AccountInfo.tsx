@@ -54,7 +54,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
             title="Cart Items"
             className="min-w-6"
           />
-          <span className="absolute -top-1.5 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap text-center bg-error">
+          <span className="absolute -top-1.5 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white font-medium h-4 min-w-4 text-nowrap text-center bg-error">
             {cartDetails.items?.length || 0}
           </span>
         </button>
