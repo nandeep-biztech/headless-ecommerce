@@ -5,7 +5,7 @@ import "swiper/css/bundle";
 
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
-import { fetchStoreDetailsFromCookies, getCookie } from "@/utils/cookies";
+import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { WidgetAPI } from "headless-api-wrapper-types";
 
@@ -22,7 +22,6 @@ import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import ProviderLayout from "@/contexts/ProviderLayout";
 import { getCurrentStoreURL } from "@/utils/store";
-import { unstable_cache } from "next/cache";
 
 const dmSans = localFont({
   src: [
@@ -67,46 +66,46 @@ export const metadata: Metadata = {
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
 
-// const fetchHeaderData = async () => {
-//   try {
-//     const client = await createApiClientInstance();
-//     const headerResponse: HeaderInfoResponse = await client
-//       .request("getHeaderInfo")
-//       .query({ customerToken: "" })
-//       .execute();
-//     return headerResponse;
-//   } catch (error) {
-//     console.error("Error fetching header data:", error);
-//     return null;
-//   }
-// };
 const fetchHeaderData = async () => {
   try {
-    const storeDetails = fetchStoreDetailsFromCookies();
-    if (storeDetails?.storeId) {
-      const clientApi = await createApiClientInstance();
-      const headerResponse = await unstable_cache(
-        async () => {
-          return clientApi
-            .request("getHeaderInfo")
-            .query({ customerToken: "" })
-            .execute();
-        },
-        [`header-info-${storeDetails.storeId}`],
-        {
-          tags: [`header-info-${storeDetails.storeId}`],
-          revalidate: 3600,
-        }
-      )();
-      return headerResponse;
-    } else {
-      return null;
-    }
+    const client = await createApiClientInstance();
+    const headerResponse: HeaderInfoResponse = await client
+      .request("getHeaderInfo")
+      .query({ customerToken: "" })
+      .execute();
+    return headerResponse;
   } catch (error) {
     console.error("Error fetching header data:", error);
     return null;
   }
 };
+// const fetchHeaderData = async () => {
+//   try {
+//     const storeDetails = fetchStoreDetailsFromCookies();
+//     if (storeDetails?.storeId) {
+//       const clientApi = await createApiClientInstance();
+//       const headerResponse = await unstable_cache(
+//         async () => {
+//           return clientApi
+//             .request("getHeaderInfo")
+//             .query({ customerToken: "" })
+//             .execute();
+//         },
+//         [`header-info-${storeDetails.storeId}`],
+//         {
+//           tags: [`header-info-${storeDetails.storeId}`],
+//           revalidate: 3600,
+//         }
+//       )();
+//       return headerResponse;
+//     } else {
+//       return null;
+//     }
+//   } catch (error) {
+//     console.error("Error fetching header data:", error);
+//     return null;
+//   }
+// };
 
 export default async function RootLayout({
   children,
