@@ -22,11 +22,15 @@ import { useCallback, useState } from "react";
 export const useCart = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
+  const [isItemRemoving, setIsItemRemoving] = useState(false);
   const [isClearCartLoading, setIsClearCartLoading] = useState(false);
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
   const { refetchCartDetails } = useCartDetails();
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
+    cartCount: 0,
+    subtotal: "$0",
+    subtotalInclTax: "$0",
     items: [],
     orderSummary: null,
   });
@@ -63,6 +67,7 @@ export const useCart = () => {
         setCartDetails((prevState) => ({
           ...prevState,
           items: response?.data?.items || [],
+          cartCount: response?.data?.cartCount || 0,
         }));
       }
     } catch (error) {
@@ -106,20 +111,20 @@ export const useCart = () => {
     });
   };
 
-  const updateQuantity = async () => {
+  const updateQuantity = useCallback(async () => {
     clearAlert();
     setIsQuantityUpdating(true);
     try {
       if (itemQuantities === null) return;
       const response = await updateCartQuantity(itemQuantities);
       if (response?.status === "success") {
+        await refetchCartDetails();
         showAlert(
           response.message || localization.messages.cart.updateQuantitySuccess,
           "success"
         );
-        setItemQuantities(null);
-        await refetchCartDetails();
       } else {
+        await refetchCartDetails();
         showAlert(
           response?.message || localization.cart.updateQuantityError,
           "error"
@@ -128,9 +133,10 @@ export const useCart = () => {
     } catch (error) {
       console.error("Error updating cart:", error);
     } finally {
+      setItemQuantities(null);
       setIsQuantityUpdating(false);
     }
-  };
+  }, []);
 
   const clearCustomerCart = async () => {
     clearAlert();
@@ -142,13 +148,14 @@ export const useCart = () => {
         cartId: cartId,
       });
       if (response?.status === "success") {
+        await refetchCartDetails();
         showAlert(
           response.message ||
             localization.messages.cart.clearCustomerCartSuccess,
           "success"
         );
-        await refetchCartDetails();
       } else {
+        await refetchCartDetails();
         showAlert(
           response?.message || localization.cart.clearCustomerCartError,
           "error"
@@ -163,6 +170,7 @@ export const useCart = () => {
 
   const removeItemFromCart = async (itemId: number) => {
     clearAlert();
+    setIsItemRemoving(true);
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId) return;
     try {
@@ -171,12 +179,13 @@ export const useCart = () => {
         itemId: itemId,
       });
       if (response?.status === "success") {
+        await refetchCartDetails();
         showAlert(
           response.message || localization.messages.cart.removeItemSuccess,
           "success"
         );
-        await refetchCartDetails();
       } else {
+        await refetchCartDetails();
         showAlert(
           response?.message || localization.cart.removeItemError,
           "error"
@@ -184,6 +193,9 @@ export const useCart = () => {
       }
     } catch (error) {
       console.error("Error removing item from cart:", error);
+    } finally {
+      setItemQuantities(null);
+      setIsItemRemoving(false);
     }
   };
 
@@ -331,5 +343,6 @@ export const useCart = () => {
     fetchCartTotal,
     handleCoupon,
     moveItemToWishlist,
+    isItemRemoving,
   };
 };

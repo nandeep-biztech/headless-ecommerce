@@ -1,6 +1,7 @@
 "use server";
 import client from "@/lib/apiClient";
 import {
+  cartTaxConfig,
   passwordConfig,
   socialConfig,
   tokeyExpiryConfig,
@@ -53,4 +54,13 @@ export const getShareWishlistSettings =
       return settings.data?.shareWishlist ?? shareWishlistConfig;
 
     return shareWishlistConfig;
+  };
+
+export const getCartTaxSettings =
+  async (): Promise<SettingsAPI.CartTaxSettings> => {
+    const settings = await fetchSettings();
+    if (settings.status === "success")
+      return settings.data?.taxShippingCartDisplay ?? cartTaxConfig;
+
+    return cartTaxConfig;
   };

@@ -22,7 +22,9 @@
         "greetingMsg": "Hi",
         "frequentlyAskedQuestions": "Frequently Asked Questions",
         "continueShopping": "Continue Shopping",
-        "summary": "Summary"
+        "summary": "Summary",
+        "add": "Add",
+        "subtract": "Subtract"
     },
     "products": {
         "cart": "Add to Cart",
@@ -115,6 +117,8 @@
         "tax": "Tax",
         "discount": "Discount",
         "orderTotal": "Order Total",
+        "cartTotal": "Cart Total",
+        "viewCart": "View Cart",
         "edit": "Edit",
         "delete": "Delete",
         "moveToWishlist": "Move to Wishlist",

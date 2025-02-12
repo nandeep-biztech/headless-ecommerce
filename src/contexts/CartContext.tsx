@@ -11,6 +11,9 @@ import {
 } from "react";
 
 export interface CartDetailsType {
+  cartCount: number;
+  subtotal: string;
+  subtotalInclTax: string;
   items: CartAPI.Item[];
   orderSummary: CartAPI.OrderSummary | null;
 }
@@ -30,6 +33,9 @@ interface CartContextProviderProps {
 
 const cartContext: CartContextType = {
   cartDetails: {
+    cartCount: 0,
+    subtotal: '$0',
+    subtotalInclTax: '$0',
     items: [],
     orderSummary: null,
   },

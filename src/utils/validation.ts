@@ -24,3 +24,9 @@ export const shareWishlistConfig: SettingsAPI.ShareWishlistSettings = {
   textLimit: 255,
   maxEmails: 10,
 };
+
+export const cartTaxConfig: SettingsAPI.CartTaxSettings = {
+  price: 1,
+  subtotal: 1,
+  shipping: 1,
+};
