@@ -155,6 +155,9 @@ const Header = ({ headerData, currentLocale }: Props) => {
     available: [],
     default: "",
   };
+  if (!Cookies.get("CURRENT_CURRENCY")) {
+    Cookies.set("CURRENT_CURRENCY", currencyData.default, { path: "/" });
+  }
 
   if (!isAssignedWishlist) {
     const wishlistItems = headerData?.data?.wishlistItems ?? [];

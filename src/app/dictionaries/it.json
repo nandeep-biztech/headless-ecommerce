@@ -93,7 +93,9 @@
             "addAllToCart": "Aggiungi tutto al carrello",
             "shareWishlist": "Condividi lista dei desideri",
             "close": "Chiudi",
-            "share": "Condividi"
+            "share": "Condividi",
+            "emails": "Indirizzi email, separati da virgole",
+            "message": "Messaggio"
         },
         "account": {
             "myAccount": "Il Mio Account",
@@ -219,7 +221,13 @@
             "addToWishlistError": "Qualcosa è andato storto durante l'aggiunta del prodotto alla tua lista dei desideri.",
             "removeFromWishlistError": "Qualcosa è andato storto durante la rimozione del prodotto dalla tua lista dei desideri.",
             "addToWishlistSuccess": "Il prodotto è stato aggiunto con successo alla tua lista dei desideri.",
-            "emptyWishlist": "Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!"
+            "emptyWishlist": "Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!",
+            "emailRequired": "L'email è obbligatoria.",
+            "emailInvalid": "Email non valida:",
+            "emailLimitExceeded": "Hai superato il numero consentito di indirizzi email.",
+            "textLimitExceeded": "Il testo supera il limite massimo di caratteri.",
+            "shareWishlistSuccess": "La tua lista dei desideri è stata condivisa con successo via email!",
+            "shareWishlistFailure": "Qualcosa è andato storto. Impossibile inviare l'email. Riprova più tardi."
         }
     },
     "pagination": {

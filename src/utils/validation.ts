@@ -19,3 +19,8 @@ export const tokeyExpiryConfig: SettingsAPI.TokenExpirySettings = {
   customer: 8,
   admin: 8,
 };
+
+export const shareWishlistConfig: SettingsAPI.ShareWishlistSettings = {
+  textLimit: 255,
+  maxEmails: 10,
+};

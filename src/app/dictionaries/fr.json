@@ -83,7 +83,9 @@
             "addAllToCart": "Ajouter tout au panier",
             "shareWishlist": "Partager la liste de souhaits",
             "close": "Fermer",
-            "share": "Partager"
+            "share": "Partager",
+            "emails": "Adresses e-mail, séparées par des virgules",
+            "message": "Message"
         },
         "account": {
             "myAccount": "Mon Compte",
@@ -135,7 +137,7 @@
         "region": "Sélectionner un état/province",
         "regionTextField": "Entrez la région",
         "postalCode": "Entrez le code postal",
-        "emptyDropdown": "Aucun résultat trouvé" 
+        "emptyDropdown": "Aucun résultat trouvé"
     },
     "errors": {
         "email": {
@@ -219,7 +221,13 @@
             "addToWishlistError": "Une erreur s'est produite lors de l'ajout du produit à votre liste de souhaits.",
             "addToWishlistSuccess": "Le produit a été ajouté avec succès à votre liste de souhaits.",
             "removeFromWishlistError": "Une erreur s'est produite lors de la suppression du produit de votre liste de souhaits.",
-            "emptyWishlist": "Il semble que votre liste de souhaits soit vide. Commencez à ajouter vos favoris !"
+            "emptyWishlist": "Il semble que votre liste de souhaits soit vide. Commencez à ajouter vos favoris !",
+            "emailRequired": "L'e-mail est requis.",
+            "emailInvalid": "E-mail(s) invalide(s) :",
+            "emailLimitExceeded": "Vous avez dépassé le nombre autorisé d'adresses e-mail.",
+            "textLimitExceeded": "Le texte dépasse la limite de caractères autorisée.",
+            "shareWishlistSuccess": "Votre liste de souhaits a été partagée avec succès par e-mail !",
+            "shareWishlistFailure": "Une erreur s'est produite. Impossible d'envoyer l'e-mail. Veuillez réessayer plus tard."
         }
     },
     "pagination": {
