@@ -272,16 +272,26 @@ export const useCart = () => {
     if (!cartId || !data || !data.countryId || !data.shippingMethod) return;
     try {
       const payload: Omit<CartAPI.CartTotalRequest, "storeId"> = {
-        addressInformation: {
-          shippingAddress: {
-            postcode: data.postcode,
-            countryId: data.countryId,
-            region: data.region,
-            ...(data.regionId && { regionId: parseInt(data.regionId) }),
-          },
-          shippingCarrierCode: data.shippingMethod,
-          shippingMethodCode: data.shippingMethod,
+        shippingAddress: {
+          postcode: data.postcode,
+          countryId: data.countryId,
+          region: data.region,
+          regionCode: "",
+          street: [""],
+          city: "",
+          regionId: data.regionId ? parseInt(data.regionId) : 0,
         },
+        billingAddress: {
+          postcode: data.postcode,
+          countryId: data.countryId,
+          region: data.region,
+          regionCode: "",
+          street: [""],
+          city: "",
+          regionId: data.regionId ? parseInt(data.regionId) : 0,
+        },
+        shippingCarrierCode: data.shippingMethod,
+        shippingMethodCode: data.shippingMethod,
         cartId: cartId,
       };
       const response = await getCartTotal(payload);
