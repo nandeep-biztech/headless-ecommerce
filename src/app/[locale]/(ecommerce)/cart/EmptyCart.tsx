@@ -13,7 +13,7 @@ const EmptyCart = ({
       <div className="flex-1">
         <Image
           src="/images/empty-cart.svg"
-          alt={localization.cart.emptyMessage}
+          alt={localization.cart.emptyCart}
           width={300}
           height={300}
           priority={false}
