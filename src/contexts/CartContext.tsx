@@ -34,8 +34,8 @@ interface CartContextProviderProps {
 const cartContext: CartContextType = {
   cartDetails: {
     cartCount: 0,
-    subtotal: '$0',
-    subtotalInclTax: '$0',
+    subtotal: '$0.00',
+    subtotalInclTax: '$0.00',
     items: [],
     orderSummary: null,
   },

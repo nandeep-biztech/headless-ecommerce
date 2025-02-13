@@ -18,6 +18,7 @@ import React from "react";
 import EmptyCart from "./EmptyCart";
 import { CartAPI } from "headless-api-wrapper-types";
 import CustomerCartSummary from "./CustomerCartSummary";
+import ProductBlock from "@/components/ProductBlock";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -77,7 +78,7 @@ const CustomerCartView = () => {
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
-      <section className="">
+      <section className="mb-10">
         <div className="container container-small">
           {alert && (
             <Alert
@@ -163,6 +164,7 @@ const CustomerCartView = () => {
           )}
         </div>
       </section>
+      <ProductBlock productType="crossSell" blockTitle={localization.products.crossSellProducts} headerPositionClassName="text-left"/>
     </>
   );
 };
