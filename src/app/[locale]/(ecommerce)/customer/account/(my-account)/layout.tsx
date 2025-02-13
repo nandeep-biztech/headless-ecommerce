@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import Link from "next/link";
 import { ROUTES } from "@/constants/route";
@@ -19,60 +19,66 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const commonTabClassName =
     "data-[state=active]:bg-primary/[.08] data-[state=active]:text-primary last:border-b-0";
 
-  useEffect(() => {
-    const tabValue = pathname.split("/").pop() || "dashboard";
-    setSelectedTab(tabValue);
-  }, [pathname]);
   const { storeURL, localization } = useLocalization();
-  const tabList = [
-    {
-      value: "dashboard",
-      href: ROUTES.MYACCOUNT_DASHBOARD,
-      label: localization.customer.account.dashboard,
-      className: `${commonTabClassName} lg:rounded-t-lg`,
-    },
-    {
-      value: "information",
-      href: ROUTES.MYACCOUNT_INFORMATION,
-      label: localization.customer.account.accountInformation,
-      className: commonTabClassName,
-    },
-    {
-      value: "address",
-      href: ROUTES.MYACCOUNT_ADDRESS,
-      label: localization.customer.account.address,
-      className: commonTabClassName,
-    },
-    {
-      value: "orders",
-      href: ROUTES.MYACCOUNT_ORDERS,
-      label: localization.customer.account.orders,
-      className: commonTabClassName,
-    },
-    {
-      value: "wishlist",
-      href: ROUTES.MYACCOUNT_WISHLIST,
-      label: localization.customer.account.wishlist,
-      className: commonTabClassName,
-    },
-    {
-      value: "reviews",
-      href: ROUTES.MYACCOUNT_REVIEWS,
-      label: localization.customer.account.reviews,
-      className: commonTabClassName,
-    },
-    {
-      value: "subscription",
-      href: ROUTES.MYACCOUNT_SUBSCRIPTION,
-      label: localization.customer.account.subscription,
-      className: commonTabClassName,
-    },
-    {
-      value: "signout",
-      label: localization.customer.account.signout,
-      className: commonTabClassName,
-    },
-  ];
+  const tabList = useMemo(
+    () => [
+      {
+        value: "dashboard",
+        href: ROUTES.MYACCOUNT_DASHBOARD,
+        label: localization.customer.account.dashboard,
+        className: `${commonTabClassName} lg:rounded-t-lg`,
+      },
+      {
+        value: "information",
+        href: ROUTES.MYACCOUNT_INFORMATION,
+        label: localization.customer.account.accountInformation,
+        className: commonTabClassName,
+      },
+      {
+        value: "address",
+        href: ROUTES.MYACCOUNT_ADDRESS,
+        label: localization.customer.account.address,
+        className: commonTabClassName,
+      },
+      {
+        value: "orders",
+        href: ROUTES.MYACCOUNT_ORDERS,
+        label: localization.customer.account.orders,
+        className: commonTabClassName,
+      },
+      {
+        value: "wishlist",
+        href: ROUTES.MYACCOUNT_WISHLIST,
+        label: localization.customer.account.wishlist,
+        className: commonTabClassName,
+      },
+      {
+        value: "reviews",
+        href: ROUTES.MYACCOUNT_REVIEWS,
+        label: localization.customer.account.reviews,
+        className: commonTabClassName,
+      },
+      {
+        value: "subscription",
+        href: ROUTES.MYACCOUNT_SUBSCRIPTION,
+        label: localization.customer.account.subscription,
+        className: commonTabClassName,
+      },
+      {
+        value: "signout",
+        label: localization.customer.account.signout,
+        className: commonTabClassName,
+      },
+    ],
+    [localization, commonTabClassName]
+  );
+
+  useEffect(() => {
+    const urlParts = `/${pathname.split("/").slice(2).join("/")}`;
+    const tab =
+      tabList.find((tab) => tab.href && urlParts.startsWith(tab.href)) || null;
+    setSelectedTab(tab?.value ?? "dashboard");
+  }, [pathname, tabList]);
 
   const currentTab = tabList.find((tab) => tab.value === selectedTab);
 
