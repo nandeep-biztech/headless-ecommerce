@@ -14,7 +14,7 @@ interface Props {
 const AccountInfo = ({ setIsDrawerOpen }: Props) => {
   const { isLoggedIn } = useCustomerInfo();
   const { storeURL, localization } = useLocalization();
-  const { items } = useWishlistContext();
+  const { wishlistCount } = useWishlistContext();
 
   const wishlistRedirectionURL = () => {
     return isLoggedIn
@@ -36,9 +36,9 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
             title="Wishlist items"
             className="min-w-6"
           />
-          {Boolean(items.length) && (
+          {Boolean(wishlistCount) && (
             <span className="absolute -top-2 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap text-center bg-error">
-              {items.length}
+              {wishlistCount}
             </span>
           )}
         </Link>

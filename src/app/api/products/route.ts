@@ -61,7 +61,7 @@ const fetchProducts = async <T>(
     };
     const storeDetails = fetchStoreDetailsFromCookies();
     if (storeDetails?.storeId) {
-      const clientApi = await await client();
+      const clientApi = await client();
       payload = {
         ...payload,
         cartId,
@@ -75,7 +75,7 @@ const fetchProducts = async <T>(
           },
           [cacheKey],
           {
-            tags: [cacheKey],
+            tags: ["product-slider"],
             revalidate: 3600,
           }
         )();

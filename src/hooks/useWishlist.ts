@@ -3,19 +3,22 @@
 import {
   addToWishlist,
   removeFromWishlist,
+  revalidateProductSlider,
   shareWishlist,
 } from "@/actions/wishlist";
+import { API_ROUTES } from "@/constants/apiRoutes";
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useWishlistContext } from "@/contexts/WishlistContext";
+import { fetchClient } from "@/lib/fetchClient";
 import { WishlistAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
   const { showAlert, clearAlert, alert } = useAlert();
-  const { updateItems, removeItems } = useWishlistContext();
+  const { updateCount } = useWishlistContext();
   const { isLoggedIn } = useCustomerInfo();
 
   const addItemToWishlist = async (
@@ -43,7 +46,7 @@ export const useWishlist = () => {
               response.message,
             "success"
           );
-        updateItems([payload.sku]);
+        await fetchWishlistCount();
         return true;
       } else {
         showAlert(
@@ -67,7 +70,7 @@ export const useWishlist = () => {
       const response = await removeFromWishlist(payload);
 
       if (response?.status === "success") {
-        removeItems(payload.sku);
+        await fetchWishlistCount();
         return true;
       } else {
         showAlert(
@@ -85,7 +88,7 @@ export const useWishlist = () => {
   };
 
   const shareWishlistItems = async (
-    payload: WishlistAPI.ShareWishlistRequest,
+    payload: WishlistAPI.ShareWishlistRequest
   ): Promise<boolean> => {
     clearAlert();
     try {
@@ -113,11 +116,25 @@ export const useWishlist = () => {
     }
   };
 
+  const fetchWishlistCount = async () => {
+    clearAlert();
+    try {
+      const response: WishlistAPI.WishlistCountResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_WISHLIST_COUNT)
+        .get();
+      updateCount(response.data?.count ?? null);
+      await revalidateProductSlider(); 
+    } catch (error) {
+      console.error("Failed to fetch wishlist count:", error);
+    }
+  };
+
   return {
     addItemToWishlist,
     removeItemFromWishlist,
     shareWishlistItems,
     alert,
     clearAlert,
+    fetchWishlistCount,
   };
 };
