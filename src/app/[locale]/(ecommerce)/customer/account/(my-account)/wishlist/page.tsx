@@ -33,7 +33,7 @@ import { getShareWishlistSettings } from "@/actions/settings";
 import { shareWishlistConfig } from "@/utils/validation";
 import Cookies from "js-cookie";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
-import { Button } from "headless-ui-components";
+import { Button } from "headless-ui-components/Utilities/Button";
 
 const MyAccountWishlist = () => {
   const router = useRouter();

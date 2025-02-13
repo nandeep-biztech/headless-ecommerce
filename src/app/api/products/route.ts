@@ -30,6 +30,12 @@ const PRODUCT_CONFIGS: Record<string, ProductRequestConfig> = {
     responseKey: "newArrivalProducts",
     errorMessage: "new arrival",
   },
+  crossSell: {
+    endpoint: "crossSellingProducts",
+    payloadType: "cross-sell",
+    responseKey: "crossSell",
+    errorMessage: "cross sell",
+  },
   branded: {
     endpoint: "getBrandedProducts",
     payloadType: "branded_products",
@@ -38,15 +44,17 @@ const PRODUCT_CONFIGS: Record<string, ProductRequestConfig> = {
 };
 
 const fetchProducts = async <T>(
-  type: keyof typeof PRODUCT_CONFIGS
+  type: keyof typeof PRODUCT_CONFIGS,
+  cartId: string
 ): Promise<T> => {
   const config = PRODUCT_CONFIGS[type];
   try {
-    const payload: Omit<
+    let payload: Omit<
       | ProductAPI.PopularProductBody
       | ProductAPI.NewArrivalsProductBody
       | ProductAPI.TrendingProductBody
-      | ProductAPI.BrandedProductBody,
+      | ProductAPI.BrandedProductBody
+      | ProductAPI.CrossSellingProductRequest,
       "storeId"
     > = {
       productType: config.payloadType,
@@ -54,17 +62,29 @@ const fetchProducts = async <T>(
     const storeDetails = fetchStoreDetailsFromCookies();
     if (storeDetails?.storeId) {
       const clientApi = await client();
-      const response = await unstable_cache(
-        async () => {
-          return clientApi.request(config.endpoint).query(payload).execute();
-        },
-        [`products-${config.payloadType}-${storeDetails.storeId}`],
-        {
-          tags: ["product-slider"],
-          revalidate: 3600,
-        }
-      )();
-
+      payload = {
+        ...payload,
+        cartId,
+      };
+      let response;
+      if (config.payloadType !== "cross-sell") {
+        const cacheKey = `products-${config.payloadType}-${storeDetails.storeId}`;
+        response = await unstable_cache(
+          async () => {
+            return clientApi.request(config.endpoint).query(payload).execute();
+          },
+          [cacheKey],
+          {
+            tags: ["product-slider"],
+            revalidate: 3600,
+          }
+        )();
+      } else {
+        response = await clientApi
+          .request(config.endpoint)
+          .query(payload)
+          .execute();
+      }
       if (config.responseKey) {
         const data = response.data as Record<string, T>;
         return data[config.responseKey] || ([] as T);
@@ -83,6 +103,7 @@ const fetchProducts = async <T>(
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type");
+  const cartId = searchParams.get("cartId");
 
   try {
     let data;
@@ -90,10 +111,14 @@ export async function GET(req: Request) {
       case "popular":
       case "trending":
       case "newArrivals":
-        data = await fetchProducts<ProductAPI.Product[]>(type);
+      case "crossSell":
+        data = await fetchProducts<ProductAPI.Product[]>(type, cartId || "");
         break;
       case "branded":
-        data = await fetchProducts<ProductAPI.BrandedProductResponse>(type);
+        data = await fetchProducts<ProductAPI.BrandedProductResponse>(
+          type,
+          cartId || ""
+        );
         break;
       default:
         return NextResponse.json(

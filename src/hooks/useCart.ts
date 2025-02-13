@@ -29,8 +29,8 @@ export const useCart = () => {
   const { refetchCartDetails } = useCartDetails();
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
-    subtotal: "$0",
-    subtotalInclTax: "$0",
+    subtotal: "$0.00",
+    subtotalInclTax: "$0.00",
     items: [],
     orderSummary: null,
   });
@@ -42,6 +42,7 @@ export const useCart = () => {
     CartAPI.ShippingRate[] | []
   >([]);
   const { fetchWishlistCount } = useWishlist();
+  const [itemsBeingUpdated, setItemsBeingUpdated] = useState<number[]>([]);
 
   const createCart = useCallback(async () => {
     try {
@@ -63,11 +64,13 @@ export const useCart = () => {
       const response: CartAPI.CartItemResponse = await fetchClient
         .endpoint(API_ROUTES.GET_CART)
         .get({ cartId: cartId });
-      if (response) {
+      if (response?.status == "success") {
         setCartDetails((prevState) => ({
           ...prevState,
           items: response?.data?.items || [],
           cartCount: response?.data?.cartCount || 0,
+          subtotal: response?.data?.subtotal || "$0.00",
+          subtotalInclTax: response?.data?.subtotalInclTax || "$0.00",
         }));
       }
     } catch (error) {
@@ -116,6 +119,7 @@ export const useCart = () => {
     setIsQuantityUpdating(true);
     try {
       if (itemQuantities === null) return;
+      setItemsBeingUpdated(itemQuantities.cartItem.map((item) => item.itemId));
       const response = await updateCartQuantity(itemQuantities);
       if (response?.status === "success") {
         await refetchCartDetails();
@@ -135,8 +139,9 @@ export const useCart = () => {
     } finally {
       setItemQuantities(null);
       setIsQuantityUpdating(false);
+      setItemsBeingUpdated([]);
     }
-  }, []);
+  }, [itemQuantities]);
 
   const clearCustomerCart = async () => {
     clearAlert();
@@ -173,6 +178,7 @@ export const useCart = () => {
     setIsItemRemoving(true);
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId) return;
+    setItemsBeingUpdated((prev) => [...prev, itemId]);
     try {
       const response = await removeCartItem({
         cartId: cartId,
@@ -196,6 +202,7 @@ export const useCart = () => {
     } finally {
       setItemQuantities(null);
       setIsItemRemoving(false);
+      setItemsBeingUpdated([]);
     }
   };
 
@@ -353,5 +360,6 @@ export const useCart = () => {
     handleCoupon,
     moveItemToWishlist,
     isItemRemoving,
+    itemsBeingUpdated,
   };
 };
