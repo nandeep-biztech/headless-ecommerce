@@ -1,9 +1,15 @@
 import { API_ROUTES } from "@/constants/apiRoutes";
+import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { fetchClient } from "@/lib/fetchClient";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useCallback, useState } from "react";
 
-export type ProductType = "popular" | "trending" | "newArrivals" | "branded";
+export type ProductType =
+  | "popular"
+  | "trending"
+  | "newArrivals"
+  | "branded"
+  | "crossSell";
 
 export const useProductTypes = () => {
   const [products, setProducts] = useState<ProductAPI.Product[] | undefined>(
@@ -22,6 +28,12 @@ export const useProductTypes = () => {
           .endpoint(API_ROUTES.GET_PRODUCTS)
           .get({ type });
         setBrandedProducts(response);
+      } else if (type === "crossSell") {
+        const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+        const response: ProductAPI.Product[] = await fetchClient
+          .endpoint(API_ROUTES.GET_PRODUCTS)
+          .get({ type, cartId });
+        setProducts(response);
       } else {
         const response: ProductAPI.Product[] = await fetchClient
           .endpoint(API_ROUTES.GET_PRODUCTS)

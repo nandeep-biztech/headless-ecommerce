@@ -4,7 +4,7 @@ import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useRouter } from "next/navigation";
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect } from "react";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,7 +21,7 @@ interface MiniCartProps {
 }
 
 const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
-  const [itemsBeingUpdated, setItemsBeingUpdated] = useState<number[]>([]);
+  
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
   const { cartDetails, isLoading } = useCartDetails();
@@ -34,6 +34,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     clearAlert,
     removeItemFromCart,
     isItemRemoving,
+    itemsBeingUpdated
   } = useCart();
 
   const handleViewCart = () => {
@@ -42,22 +43,18 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   };
 
   const handleRemoveItem = async (item: CartAPI.Item) => {
-    setItemsBeingUpdated((prev) => [...prev, item.itemId]);
     await removeItemFromCart(item.itemId);
-    setItemsBeingUpdated([]);
   };
 
   const debouncedHandleQuantityChange = useCallback(
-    debounce(handleQuantityChange, 500),
+    debounce(handleQuantityChange, 200),
     []
   );
 
   useEffect(() => {
     if (itemQuantities !== null) {
-      setItemsBeingUpdated(itemQuantities.cartItem.map((item) => item.itemId));
       (async () => {
         await updateQuantity();
-        setItemsBeingUpdated([]);
       })();
     }
   }, [itemQuantities, updateQuantity]);
@@ -118,7 +115,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                   {localization.cart.cartTotal}
                 </p>
                 <p className="text-lg lg:text-xl 4xl:text-2xl font-bold">
-                  {cartDetails.subtotal}
+                  {cartDetails.subtotalInclTax}
                 </p>
               </div>
               <button
