@@ -53,14 +53,14 @@ const fetchProducts = async <T>(
     };
     const storeDetails = fetchStoreDetailsFromCookies();
     if (storeDetails?.storeId) {
-      const clientApi = await await client();
+      const clientApi = await client();
       const response = await unstable_cache(
         async () => {
           return clientApi.request(config.endpoint).query(payload).execute();
         },
         [`products-${config.payloadType}-${storeDetails.storeId}`],
         {
-          tags: [`products-${config.payloadType}-${storeDetails.storeId}`],
+          tags: ["product-slider"],
           revalidate: 3600,
         }
       )();

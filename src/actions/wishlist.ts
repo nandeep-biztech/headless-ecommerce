@@ -2,6 +2,8 @@
 
 import { createCustomerClientInstance } from "@/lib/apiClient";
 import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { revalidateTag } from "next/cache";
+
 
 export async function addToWishlist({
   sku,
@@ -127,5 +129,13 @@ export async function shareWishlist({
   } catch (error) {
     console.error("Failed to share wishlist:", error);
     return {} as WishlistAPI.ShareWishlistResponse;
+  }
+}
+
+export async function revalidateProductSlider() {
+  try {
+    revalidateTag("product-slider");
+  } catch (error) {
+    console.error("Failed to revalidate product-slider cache:", error);
   }
 }

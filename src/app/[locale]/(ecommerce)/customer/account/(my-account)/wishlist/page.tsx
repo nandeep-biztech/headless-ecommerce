@@ -148,7 +148,7 @@ const MyAccountWishlist = () => {
     await shareWishlistItems({
       emails: data.emails,
       message: data.message ?? "",
-      frontendUrl: storeURL,
+      frontendUrl: `${storeURL}/`,
       customerId: customerInfo?.id ?? 0,
       currencyCode: Cookies.get("CURRENT_CURRENCY") ?? "",
     }).then((response) => {

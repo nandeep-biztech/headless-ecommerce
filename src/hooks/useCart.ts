@@ -13,11 +13,11 @@ import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { CartDetailsType, useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
-import { useWishlistContext } from "@/contexts/WishlistContext";
 import { CartAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { CartShippingFormData } from "headless-ui-components/Cart";
 import { useCallback, useState } from "react";
+import { useWishlist } from "@/hooks/useWishlist";
 
 export const useCart = () => {
   const [isLoading, setIsLoading] = useState(true);
@@ -41,7 +41,7 @@ export const useCart = () => {
   const [shippingRates, setShippingRates] = useState<
     CartAPI.ShippingRate[] | []
   >([]);
-  const { updateItems } = useWishlistContext();
+  const { fetchWishlistCount } = useWishlist();
 
   const createCart = useCallback(async () => {
     try {
@@ -319,12 +319,11 @@ export const useCart = () => {
       });
 
       if (response?.status === "success") {
-        updateItems([item.name]);
         showAlert(
           localization.messages.cart.moveToWishlistSuccess ?? response.message,
           "success"
         );
-        await refetchCartDetails();
+        await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
       } else {
         showAlert(localization.messages.cart.moveToWishlistError, "error");
       }
