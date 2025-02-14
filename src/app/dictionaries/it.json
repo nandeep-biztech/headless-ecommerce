@@ -176,6 +176,11 @@
         },
         "couponCode": {
             "required": "Il codice coupon è richiesto."
+        },
+        "general": {
+            "required": "Questo campo è obbligatorio.",
+            "maxLength": "La lunghezza massima è di {max} caratteri.",
+            "allowedFiles": "Tipi di file consentiti: {types}"
         }
     },
     "messages": {

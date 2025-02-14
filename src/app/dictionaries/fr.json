@@ -176,6 +176,11 @@
         },
         "couponCode": {
             "required": "Le code de réduction est requis."
+        },
+        "general": {
+            "required": "Ce champ est obligatoire.",
+            "maxLength": "La longueur maximale est de {max} caractères.",
+            "allowedFiles": "Types de fichiers autorisés : {types}."
         }
     },
     "messages": {

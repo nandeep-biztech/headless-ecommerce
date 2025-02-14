@@ -255,6 +255,9 @@ const ProductDetails = ({ productSku }: Props) => {
   const productDetailLocalization = {
     inStock: localization.products.inStock,
     outOfStock: localization.products.outOfStock,
+    required: localization.errors.general.required,
+    maxLength: localization.errors.general.maxLength,
+    allowedFiles: localization.errors.general.allowedFiles,
   };
 
   const reviewFormErrorLocalization = {
