@@ -13,4 +13,5 @@ export const API_ROUTES = {
   GET_CATEGORY_PRODUCTS: "/api/category/products",
   GET_CATEGORY_FAQ: "/api/category/faq",
   GET_WISHLIST: "/api/wishlist",
+  GET_ACCOUNT_REVIEW: "/api/account/review",
 };
