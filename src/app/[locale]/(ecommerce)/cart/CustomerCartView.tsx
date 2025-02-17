@@ -42,6 +42,8 @@ const CustomerCartView = () => {
     shippingRates,
     handleCoupon,
     moveItemToWishlist,
+    isItemRemoving,
+    itemsBeingUpdated
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -113,6 +115,8 @@ const CustomerCartView = () => {
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleCartItemAction={handleCartItemAction}
+                  itemsBeingUpdated={itemsBeingUpdated}
+                  isItemRemoving={isItemRemoving}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2">
                   <div className="max-[767px]:w-full">

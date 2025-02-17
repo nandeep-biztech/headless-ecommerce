@@ -1,5 +1,5 @@
 "use client";
-import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { CartAPI, WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { HeaderBanner, Logo } from "headless-ui-components/Header";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
@@ -22,6 +22,7 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import { useTransition } from "react";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -70,6 +71,10 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const { generateCartId } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
+  const [,startTransition] = useTransition();
+  const [selectedCurrency, setSelectedCurrency] = useState<string>(
+    Cookies.get("CURRENT_CURRENCY") || ""
+  );
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -118,8 +123,21 @@ const Header = ({ headerData, currentLocale }: Props) => {
   };
 
   const handleCurrencySelection = (currencyCode: string) => {
-    Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" });
-    window.location.reload();
+    startTransition(async () => {
+      Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" });
+      setSelectedCurrency(currencyCode);
+      try {
+        const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+        const response: CartAPI.ChangeCurrencyResponse = await fetchClient
+          .endpoint(API_ROUTES.CHANGE_CURRENCY)
+          .post({ currencyCode, cartId });
+        if (response.status === "success") {
+          window.location.reload();
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    });
   };
 
   const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
@@ -167,6 +185,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
   };
   if (!Cookies.get("CURRENT_CURRENCY")) {
     Cookies.set("CURRENT_CURRENCY", currencyData.default, { path: "/" });
+    setSelectedCurrency(currencyData.default);
   }
 
   useEffect(() => {
@@ -251,6 +270,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
                       LinkComponent={Link}
                       type="desktop"
                       onCurrencySelect={handleCurrencySelection}
+                      selectedCurrency={selectedCurrency}
                     />
                   </div>
                   <AccountInfo setIsDrawerOpen={setIsDrawerOpen} />

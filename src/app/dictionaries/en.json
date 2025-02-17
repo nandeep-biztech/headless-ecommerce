@@ -223,7 +223,9 @@
             "removeCouponSuccess": "Coupon removed successfully!",
             "removeCouponError": "Failed to remove coupon.",
             "moveToWishlistSuccess": "The item has been successfully moved to your wishlist.",
-            "moveToWishlistError": "An error occurred while moving the item to your wishlist."
+            "moveToWishlistError": "An error occurred while moving the item to your wishlist.",
+            "addToCartSuccess": "The item has been successfully added to your cart.",
+            "addToCartError": "An error occurred while adding the item to your cart."
         },
         "wishlist": {
             "notLoggedIn": "You must be logged in to add products to your wishlist.",

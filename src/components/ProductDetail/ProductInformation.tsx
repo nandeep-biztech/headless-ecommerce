@@ -13,7 +13,7 @@ import { CustomOptions } from "headless-ui-components/ProductDetails";
 import { CartItemCounter } from "headless-ui-components/Cart";
 import { FormProvider } from "react-hook-form";
 import { Button } from "headless-ui-components/Utilities/Button";
-import { ProductFormData, useCartWishlistForm } from "headless-ui-components/Cart/CartForm";
+import { CartWishListFormData, useCartWishlistForm } from "headless-ui-components/Cart/CartForm";
 interface Props {
 	product: ProductAPI.ProductDetailsResult;
 	attribute: ProductAPI.ProductAttribute[];
@@ -29,8 +29,10 @@ interface Props {
 	selectedCustomOptions: CartAPI.AddToCartOption[];
 	setQuantity: (value: number) => void;
 	attributeSelection: (updatedValues: SelectedAttribute) => void;
-	handleWishlistClick: () => void;
+	handleWishlistClick: (data: CartWishListFormData) => void;
+	handleCartClick: (data: CartWishListFormData) => void;
 	handleCustomOptionChange: (value: CartAPI.AddToCartOption) => void;
+	isAddToCartLoading: boolean;
 }
 const ProductInformation = ({
 	product,
@@ -42,7 +44,9 @@ const ProductInformation = ({
 	setQuantity,
 	attributeSelection,
 	handleCustomOptionChange,
-	handleWishlistClick }: Props) => {
+	handleWishlistClick,
+	handleCartClick,
+	isAddToCartLoading }: Props) => {
 		const ratingConfig = {
 			emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
 			fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
@@ -65,18 +69,16 @@ const ProductInformation = ({
 		)} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`
 	};
 	
-	const handleCartSubmit = async(data: ProductFormData) => {
-		console.log("Adding to Cart:", data);
+	const handleCartSubmit = async(data: CartWishListFormData) => {
+		await handleCartClick(data);
 	};
 	
-	const handleWishListSubmit = async(data: ProductFormData) => {
-		handleWishlistClick();
-		console.log("Wishlist:", data);
+	const handleWishListSubmit = async(data: CartWishListFormData) => {
+		await handleWishlistClick(data);
 	};
 
 	const form = useCartWishlistForm(product?.options, attribute, localization, handleCartSubmit, handleWishListSubmit);
 	const { handleSubmit, methods } = form;
-
 	return (
 		<>
 			<HeadingElement
@@ -140,7 +142,7 @@ const ProductInformation = ({
             inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
           />
 					<div>
-					<Button title="Add To Cart" className="btn-common btn-primary transition-all duration-300 ease-in uppercase" onClick={(event) => handleSubmit("cart")(event as React.FormEvent<HTMLButtonElement>)}>
+					<Button title="Add To Cart" className="btn-common btn-primary transition-all duration-300 ease-in uppercase" loading={isAddToCartLoading} onClick={(event) => handleSubmit("cart")(event as React.FormEvent<HTMLButtonElement>)}>
 						<i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
 						<span>Add To Cart</span>
 					</Button>

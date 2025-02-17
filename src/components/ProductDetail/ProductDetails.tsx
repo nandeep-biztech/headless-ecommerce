@@ -31,6 +31,8 @@ import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { useReview } from "@/hooks/useReview";
 import { useWishlist } from "@/hooks/useWishlist";
 import { DEFAULT_QUANTITY } from "@/constants";
+import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
+import { useCart } from "@/hooks/useCart";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -85,7 +87,7 @@ const ProductDetails = ({ productSku }: Props) => {
     [searchParams]
   );
 
-  const [selectedConfigurations, setSelectedConfigurations] = useState<
+  const [, setSelectedConfigurations] = useState<
     CartAPI.AddToCartAttribute[]
   >([]);
   const [selectedCustomOptions, setSelectedCustomOptions] = useState<
@@ -271,13 +273,12 @@ const ProductDetails = ({ productSku }: Props) => {
     alert: wishlistAlert,
     clearAlert: clearWishlistAlert,
   } = useWishlist();
-  const handleWishlistClick = useCallback(async () => {
+  const handleWishlistClick = useCallback(async (data: CartWishListFormData) => {
     await addItemToWishlist(
       {
         sku: configurableProductSku,
         qty: quantity,
-        attributes: selectedConfigurations,
-        options: selectedCustomOptions,
+        ...data,
       },
       true
     );
@@ -285,9 +286,30 @@ const ProductDetails = ({ productSku }: Props) => {
     addItemToWishlist,
     configurableProductSku,
     quantity,
-    selectedConfigurations,
-    selectedCustomOptions,
   ]);
+
+  const {
+    addToCart,
+    alert: cartAlert,
+    clearAlert: clearCartAlert,
+    isAddToCartLoading,
+  } = useCart();
+  const handleCartClick = useCallback(async (data: CartWishListFormData) => {
+    await addToCart(
+      {
+        sku: configurableProductSku,
+        qty: quantity,
+        ...data,
+      },
+    );
+  }, [
+    addToCart,
+    configurableProductSku,
+    quantity,
+  ]);
+
+  const mergedAlert = wishlistAlert || cartAlert
+  const mergedClearAlert = clearWishlistAlert || clearCartAlert
 
   const handleCustomOptionChange = (
     selectedCustomOption: CartAPI.AddToCartOption
@@ -321,15 +343,15 @@ const ProductDetails = ({ productSku }: Props) => {
           />
           <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
             <div className="container container-small">
-              {wishlistAlert && (
+              {mergedAlert && (
                 <Alert
-                  message={wishlistAlert.message}
-                  type={wishlistAlert.type}
-                  onClose={clearWishlistAlert}
+                  message={mergedAlert.message}
+                  type={mergedAlert.type}
+                  onClose={mergedClearAlert}
                   LinkComponent={Link}
-                  link={wishlistAlert.link}
-                  linkText={wishlistAlert.linkText}
-                  afterLinkMessage={wishlistAlert.afterLinkMessage}
+                  link={mergedAlert.link}
+                  linkText={mergedAlert.linkText}
+                  afterLinkMessage={mergedAlert.afterLinkMessage}
                 />
               )}
               <div className="flex flex-wrap">
@@ -351,6 +373,8 @@ const ProductDetails = ({ productSku }: Props) => {
                       setQuantity={setQuantity}
                       handleCustomOptionChange={handleCustomOptionChange}
                       selectedCustomOptions={selectedCustomOptions}
+                      handleCartClick={handleCartClick}
+                      isAddToCartLoading={isAddToCartLoading}
                     />
                   )}
                 </div>

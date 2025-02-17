@@ -1,4 +1,5 @@
 import {
+  addProductToCart,
   applyCoupon,
   clearCart,
   createCustomerCart,
@@ -24,6 +25,7 @@ export const useCart = () => {
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
   const [isItemRemoving, setIsItemRemoving] = useState(false);
   const [isClearCartLoading, setIsClearCartLoading] = useState(false);
+  const [isAddToCartLoading, setIsAddToCartLoading] = useState(false);
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
   const { refetchCartDetails } = useCartDetails();
@@ -185,11 +187,11 @@ export const useCart = () => {
         itemId: itemId,
       });
       if (response?.status === "success") {
-        await refetchCartDetails();
         showAlert(
           response.message || localization.messages.cart.removeItemSuccess,
           "success"
         );
+        await refetchCartDetails();
       } else {
         await refetchCartDetails();
         showAlert(
@@ -340,6 +342,38 @@ export const useCart = () => {
     }
   };
 
+  const addToCart = async (data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">) => {
+    clearAlert();
+    setIsAddToCartLoading(true);
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    if (!cartId) return;
+    const payload = {
+      ...data,
+      cartId: cartId,
+    };
+    
+    try {
+      const response = await addProductToCart(payload);
+      if (response?.status === "success") {
+        await refetchCartDetails();
+        showAlert(
+          response.message || localization.messages.cart.addToCartSuccess,
+          "success"
+        );
+      } else {
+        await refetchCartDetails();
+        showAlert(
+          response?.message || localization.cart.addToCartError,
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error adding product to cart:", error);
+    } finally {
+      setIsAddToCartLoading(false);
+    }
+  };
+
   return {
     createCart,
     fetchCartDetails,
@@ -361,5 +395,7 @@ export const useCart = () => {
     moveItemToWishlist,
     isItemRemoving,
     itemsBeingUpdated,
+    addToCart,
+    isAddToCartLoading,
   };
 };
