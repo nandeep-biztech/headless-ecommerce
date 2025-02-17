@@ -80,14 +80,6 @@ const MyAccountDropdown = () => {
           </li>
           <li>
             <Link
-              href={`${storeURL}${ROUTES.MYACCOUNT_REVIEWS}`}
-              title={localization.customer.reviews.title}
-            >
-              {localization.customer.reviews.title}
-            </Link>
-          </li>
-          <li>
-            <Link
               href="#"
               title={localization.customer.account.signout}
               onClick={(e) => {

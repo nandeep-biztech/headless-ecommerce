@@ -1,9 +1,11 @@
 "use server";
 import client from "@/lib/apiClient";
 import {
+  cartTaxConfig,
   passwordConfig,
   socialConfig,
   tokeyExpiryConfig,
+  shareWishlistConfig,
 } from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
 
@@ -43,4 +45,22 @@ export const getTokenExpirySettings =
       return settings.data?.tokenExpiryHrs ?? tokeyExpiryConfig;
 
     return tokeyExpiryConfig;
+  };
+
+export const getShareWishlistSettings =
+  async (): Promise<SettingsAPI.ShareWishlistSettings> => {
+    const settings = await fetchSettings();
+    if (settings.status === "success")
+      return settings.data?.shareWishlist ?? shareWishlistConfig;
+
+    return shareWishlistConfig;
+  };
+
+export const getCartTaxSettings =
+  async (): Promise<SettingsAPI.CartTaxSettings> => {
+    const settings = await fetchSettings();
+    if (settings.status === "success")
+      return settings.data?.taxShippingCartDisplay ?? cartTaxConfig;
+
+    return cartTaxConfig;
   };

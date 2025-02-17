@@ -92,34 +92,35 @@ const ProductDetails = ({ productSku }: Props) => {
     CartAPI.AddToCartOption[]
   >([]);
   const [quantity, setQuantity] = useState<number>(DEFAULT_QUANTITY);
+  const [configurableProductSku, setConfigurableProductSku] =
+    useState<string>("");
 
-  const getBreadcrumbItems = useCallback(
-    (breadcrumbs: ProductAPI.BreadcrumbItem[] | null) => {
-      const lastBreadcrumbIndex = breadcrumbs?.length
-        ? breadcrumbs.length - 1
-        : -1;
-      const productBreadcrumbItems: BreadcrumbItem[] = breadcrumbs?.length
-        ? breadcrumbs.map(({ name, urlKey }, index) => ({
-            label: name,
-            href:
-              index === lastBreadcrumbIndex
-                ? undefined
-                : generateRoute(
-                    `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
-                    {
-                      urlKey,
-                    }
-                  ),
-          }))
-        : [{ label: productDetails?.name ?? productSku }];
+  const getBreadcrumbItems = (
+    breadcrumbs: ProductAPI.BreadcrumbItem[] | null
+  ) => {
+    const lastBreadcrumbIndex = breadcrumbs?.length
+      ? breadcrumbs.length - 1
+      : -1;
+    const productBreadcrumbItems: BreadcrumbItem[] = breadcrumbs?.length
+      ? breadcrumbs.map(({ name, urlKey }, index) => ({
+          label: name,
+          href:
+            index === lastBreadcrumbIndex
+              ? undefined
+              : generateRoute(
+                  `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
+                  {
+                    urlKey,
+                  }
+                ),
+        }))
+      : [{ label: productDetails?.name ?? productSku }];
 
-      setDisplayBreadcrumbs([
-        { label: "Home", href: `${storeURL}` },
-        ...productBreadcrumbItems,
-      ]);
-    },
-    [storeURL, productDetails?.name, productSku]
-  );
+    setDisplayBreadcrumbs([
+      { label: "Home", href: `${storeURL}` },
+      ...productBreadcrumbItems,
+    ]);
+  };
 
   useEffect(() => {
     const getterSetterProductData = async () => {
@@ -127,6 +128,7 @@ const ProductDetails = ({ productSku }: Props) => {
         const productData = await fetchProductDetail({ sku: productSku });
         setProductDetails(productData);
         if (!attributes) {
+          setConfigurableProductSku(productData?.sku ?? "");
           setAttributesData(productData?.attributes ?? []);
           setConfigurableProductLinks(
             productData?.configurableProductLinks ?? []
@@ -147,7 +149,7 @@ const ProductDetails = ({ productSku }: Props) => {
     };
 
     getterSetterProductData();
-  }, [attributes, currentCategoryId, getBreadcrumbItems, productSku]);
+  }, []);
 
   useEffect(() => {
     const getVariantDetails = async () => {
@@ -185,12 +187,12 @@ const ProductDetails = ({ productSku }: Props) => {
         modifiedSelectedAttributes[toCamelCase(key)] =
           selectedAttributes[key].id;
         const attribute = attributesData.find(
-          (attribute) => toCamelCase(attribute.label) === key
+          (attribute) => attribute.label === key
         );
         if (attribute) {
           configurations.push({
             optionId: attribute.id,
-            optionValue: modifiedSelectedAttributes[key],
+            optionValue: modifiedSelectedAttributes[toCamelCase(key)],
           });
         }
       }
@@ -267,20 +269,18 @@ const ProductDetails = ({ productSku }: Props) => {
     clearAlert: clearWishlistAlert,
   } = useWishlist();
   const handleWishlistClick = useCallback(async () => {
-    if (productDetails) {
-      await addItemToWishlist(
-        {
-          sku: productDetails.sku,
-          qty: quantity,
-          attributes: selectedConfigurations,
-          options: selectedCustomOptions,
-        },
-        true
-      );
-    }
+    await addItemToWishlist(
+      {
+        sku: configurableProductSku,
+        qty: quantity,
+        attributes: selectedConfigurations,
+        options: selectedCustomOptions,
+      },
+      true
+    );
   }, [
     addItemToWishlist,
-    productDetails,
+    configurableProductSku,
     quantity,
     selectedConfigurations,
     selectedCustomOptions,
@@ -323,6 +323,10 @@ const ProductDetails = ({ productSku }: Props) => {
                   message={wishlistAlert.message}
                   type={wishlistAlert.type}
                   onClose={clearWishlistAlert}
+                  LinkComponent={Link}
+                  link={wishlistAlert.link}
+                  linkText={wishlistAlert.linkText}
+                  afterLinkMessage={wishlistAlert.afterLinkMessage}
                 />
               )}
               <div className="flex flex-wrap">

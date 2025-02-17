@@ -108,6 +108,20 @@ a {
         }
       }
     }
+    .swiper-thumbs{
+      .swiper-button-prev {
+        @apply top-[calc(50%+8px)] md:top-7 left-3 md:left-1/2 md:-translate-x-1/2 -rotate-90 md:rotate-0;
+        &::after{
+          --tw-content: '\f062';
+        }
+      }
+      .swiper-button-next{
+        @apply top-[calc(50%+8px)] md:top-[calc(100%-28px)] left-[calc(100%-40px)] -rotate-90 md:rotate-0 md:left-1/2 md:-translate-x-1/2;
+        &::after{
+          --tw-content: '\f063';
+        }
+      }
+    }
   }
   /* Scrollbar handle and thumb Design */
   .scrollbar {

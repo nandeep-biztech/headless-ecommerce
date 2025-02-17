@@ -9,7 +9,8 @@ import { HeadingElement, StockStatus, Rating } from "headless-ui-components/Util
 import RenderHtml from "@/components/RenderHtml";
 import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
 import { SelectedAttribute } from "./ProductDetails";
-import { CartItemCounter, CustomOptions } from "headless-ui-components";
+import { CustomOptions } from "headless-ui-components/ProductDetails";
+import { CartItemCounter } from "headless-ui-components/Cart";
 interface Props {
 	product: ProductAPI.ProductDetailsResult;
 	attribute: ProductAPI.ProductAttribute[];

@@ -56,6 +56,9 @@ const ProductListLayout = ({
   const searchParams = useSearchParams();
   const searchText = searchParams.get("searchText") ?? "";
   const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
+  const hasFetchedInitialData = useRef<boolean>(false);
+  const [isFetchingInitialData, setIsFetchingInitialData] =
+    useState<boolean>(false);
 
   // UI State
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
@@ -126,37 +129,31 @@ const ProductListLayout = ({
     []
   );
 
-  useEffect(() => {
-    if (
-      (isCategoryPage && !categoryDetail?.id) ||
-      (isSearchPage && !searchText)
-    )
-      return;
+  const fetchFilterPanelData = useCallback(async () => {
+    try {
+      setFilterState((prev) => ({ ...prev, isLoading: true }));
 
-    const fetchFilterPanelData = async () => {
-      try {
-        setFilterState((prev) => ({ ...prev, isLoading: true }));
-        const filterResponse: CategoryAPI.ListingFilterSectionResponse =
-          await fetchClient.endpoint(API_ROUTES.GET_CATEGORY_FILTER_PANEL).get({
-            ...(categoryDetail?.id && { categoryId: categoryDetail?.id }),
-            ...(searchText && { searchText }),
-          });
-        setFilterState({
-          response: filterResponse,
-          keys:
-            filterResponse.data?.filterSection
-              ?.filter((item) => item.code)
-              .map((item) => item.code) ?? [],
-          isLoading: false,
+      const filterResponse: CategoryAPI.ListingFilterSectionResponse =
+        await fetchClient.endpoint(API_ROUTES.GET_CATEGORY_FILTER_PANEL).get({
+          ...(categoryDetail?.id && { categoryId: categoryDetail?.id }),
+          ...(searchText && { searchText }),
         });
-      } catch (error) {
-        console.error("Failed to fetch filter panel:", error);
-        setFilterState((prev) => ({ ...prev, isLoading: false }));
-      }
-    };
 
-    fetchFilterPanelData();
-  }, [categoryDetail?.id, searchText, isCategoryPage, isSearchPage]);
+      const updatedKeys =
+        filterResponse.data?.filterSection
+          ?.filter((item) => item.code)
+          .map((item) => item.code) ?? [];
+
+      setFilterState({
+        response: filterResponse,
+        keys: updatedKeys,
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error("Failed to fetch filter panel:", error);
+      setFilterState((prev) => ({ ...prev, isLoading: false }));
+    }
+  }, [categoryDetail?.id, searchText]);
 
   const fetchProductData = useCallback(async () => {
     try {
@@ -184,7 +181,12 @@ const ProductListLayout = ({
   }, [parsedSearchParams, filterCriteria, categoryDetail?.id]);
 
   useEffect(() => {
-    if (filterState.isLoading) return;
+    if (
+      (isCategoryPage && !categoryDetail?.id) ||
+      (isSearchPage && !searchText)
+    ) {
+      return;
+    }
 
     const previousParams = previousSearchParamsRef.current;
     const currentParams = searchParams;
@@ -207,26 +209,37 @@ const ProductListLayout = ({
     const changedKeys = getChangedKeys();
     previousSearchParamsRef.current = searchParams;
 
-    if (
-      (isCategoryPage && !categoryDetail?.id) ||
-      (isSearchPage && !searchText) ||
-      (changedKeys.length === 1 && changedKeys.includes("view"))
-    ) {
-      return;
-    }
+    const shouldFetchProductData =
+      !isFetchingInitialData &&
+      !(
+        (changedKeys.length === 1 && changedKeys.includes("view")) ||
+        changedKeys.length === 0
+      );
 
-    fetchProductData();
+    if (!hasFetchedInitialData.current && !isFetchingInitialData) {
+      setIsFetchingInitialData(true);
+      Promise.all([fetchFilterPanelData(), fetchProductData()])
+        .then(() => {
+          hasFetchedInitialData.current = true;
+          setIsFetchingInitialData(false);
+        })
+        .catch((error) =>
+          console.error("Failed to fetch initial data:", error)
+        );
+    } else if (shouldFetchProductData) {
+      fetchProductData();
+    }
   }, [
-    filterState.isLoading,
     categoryDetail?.id,
+    searchText,
     isCategoryPage,
     isSearchPage,
-    searchText,
-    filterState.keys,
-    searchParams,
     parsedSearchParams,
-    compareParamArrays,
     fetchProductData,
+    fetchFilterPanelData,
+    searchParams,
+    compareParamArrays,
+    isFetchingInitialData,
   ]);
 
   useEffect(() => {

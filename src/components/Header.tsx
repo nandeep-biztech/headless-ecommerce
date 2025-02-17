@@ -1,9 +1,6 @@
 "use client";
-import { WidgetAPI } from "headless-api-wrapper-types";
-import {
-  HeaderBanner,
-  Logo
-} from "headless-ui-components/Header";
+import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { HeaderBanner, Logo } from "headless-ui-components/Header";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
 import Image from "next/image";
@@ -25,7 +22,6 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
-
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -70,8 +66,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
-  const { updateItems } = useWishlistContext();
-  const [isAssignedWishlist, setIsAssignedWishlist] = useState<boolean>(false);
+  const { updateCount } = useWishlistContext();
   const { generateCartId } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
@@ -88,6 +83,21 @@ const Header = ({ headerData, currentLocale }: Props) => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    const fetchWishlistCount = async () => {
+      try {
+        const response: WishlistAPI.WishlistCountResponse = await fetchClient
+          .endpoint(API_ROUTES.GET_WISHLIST_COUNT)
+          .get();
+        updateCount(response.data?.count ?? null);
+      } catch (error) {
+        console.error("Failed to fetch wishlist count:", error);
+      }
+    };
+
+    fetchWishlistCount();
+  }, [updateCount]);
 
   const handleLanguageSelection = (languageCode: string) => {
     const currentPath = window.location.pathname;
@@ -155,14 +165,8 @@ const Header = ({ headerData, currentLocale }: Props) => {
     available: [],
     default: "",
   };
-
-  if (!isAssignedWishlist) {
-    const wishlistItems = headerData?.data?.wishlistItems ?? [];
-    const validWishlistItems = Array.isArray(wishlistItems)
-      ? wishlistItems
-      : [];
-    updateItems(validWishlistItems);
-    setIsAssignedWishlist(true);
+  if (!Cookies.get("CURRENT_CURRENCY")) {
+    Cookies.set("CURRENT_CURRENCY", currencyData.default, { path: "/" });
   }
 
   useEffect(() => {
