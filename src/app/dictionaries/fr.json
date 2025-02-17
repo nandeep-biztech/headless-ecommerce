@@ -93,11 +93,16 @@
             "address": "Carnet d'adresses",
             "orders": "Mes commandes",
             "wishlist": "Ma liste de souhaits",
-            "reviews": "Avis",
             "subscription": "Abonnement",
             "signout": "Se déconnecter",
             "login": "Connexion",
             "signup": "Inscription"
+        },
+        "reviews": {
+            "title": "Avis",
+            "approvedStatus": "Approuvé",
+            "pendingStatus": "En attente",
+            "notApprovedStatus": "Non approuvé"
         }
     },
     "cart": {

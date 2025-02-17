@@ -93,11 +93,17 @@
             "address": "Address Book",
             "orders": "My Orders",
             "wishlist": "My Wishlist",
-            "reviews": "Reviews",
             "subscription": "Subscription",
             "signout": "Signout",
             "login": "Login",
             "signup": "Signup"
+        },
+        "reviews": {
+            "title": "Reviews",
+            "postedOn" : " Posted On ",
+            "approvedStatus": "Approved",
+            "pendingStatus": "Pending",
+            "notApprovedStatus": "Rejected"
         }
     },
     "cart": {

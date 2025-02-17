@@ -58,7 +58,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
     {
       value: "reviews",
       href: ROUTES.MYACCOUNT_REVIEWS,
-      label: localization.customer.account.reviews,
+      label: localization.customer.reviews.title,
       className: commonTabClassName,
     },
     {

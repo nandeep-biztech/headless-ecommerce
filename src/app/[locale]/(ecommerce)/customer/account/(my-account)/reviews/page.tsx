@@ -7,8 +7,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
   const lDic = await getLocaleDictionary();
 
   return {
-    title: lDic.customer.account.reviews,
-    description: lDic.customer.account.reviews,
+    title: lDic.customer.reviews.title,
+    description: lDic.customer.reviews.title,
   };
 };
 const MyAccountReviews = async () => {
@@ -16,8 +16,8 @@ const MyAccountReviews = async () => {
   return (
     <div className="border rounded-lg p-4 lg:p-7">
       <div>
-        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium border-b mb-4 lg:mb-7 pb-3 lg:pb-5">
-          {lDic.customer.account.reviews}
+        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium border-b pb-3 lg:pb-5">
+          {lDic.customer.reviews.title}
         </h3>
         <ReviewListing />
       </div>

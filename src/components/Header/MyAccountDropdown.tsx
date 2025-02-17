@@ -81,9 +81,9 @@ const MyAccountDropdown = () => {
           <li>
             <Link
               href={`${storeURL}${ROUTES.MYACCOUNT_REVIEWS}`}
-              title={localization.customer.account.reviews}
+              title={localization.customer.reviews.title}
             >
-              {localization.customer.account.reviews}
+              {localization.customer.reviews.title}
             </Link>
           </li>
           <li>

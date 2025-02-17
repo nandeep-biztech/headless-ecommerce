@@ -22,6 +22,7 @@ const ReviewListing = () => {
           .endpoint(API_ROUTES.GET_ACCOUNT_REVIEW)
           .get({ pageNumber: pageNumber });
         if (response?.status === "success" && response.data) {
+          console.log(response.data, 'response.data')
           setCustomerReviews(response.data.reviews);
         }
         setIsLoading(false);
@@ -38,18 +39,19 @@ const ReviewListing = () => {
       name: 'Products',
       selector: (row: ReviewAPI.Review) => row.product.title,
       sortable: true,
-      cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='product' />
+      cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='product' localization={localization} />
     },
     {
       name: 'Reviews',
       selector: (row: ReviewAPI.Review) => row.reviewId,
       sortable: true,
-      cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='reviews' />
+      cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='reviews' localization={localization} />
     },
     {
       name: 'Status',
-      selector: (row: ReviewAPI.Review) => row.status,
+      selector: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='status' localization={localization} />,
       sortable: true,
+      center: true
     },
   ];
 
@@ -62,6 +64,7 @@ const ReviewListing = () => {
           data={customerReviews}
           columns={columns}
           progressPending={isLoading}
+          customPagination={true}
           localization={{
             prevLabel: localization.pagination.prevLabel,
             nextLabel: localization.pagination.nextLabel,

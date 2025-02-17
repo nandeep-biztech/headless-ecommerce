@@ -317,3 +317,22 @@ input::file-selector-button {
   display: none;
   z-index: 0;
 }
+
+/* Table CSS */
+.rdt_Table{
+  .rdt_TableHead{
+    .rdt_TableHeadRow{
+      @apply min-h-[60px];
+      .rdt_TableCol{
+        @apply ps-2 pe-2 *:text-base *:text-black *:font-bold *:uppercase *:text-left *:text-nowrap;
+      }
+    }
+  }
+  .rdt_TableBody{
+    .rdt_TableRow{
+      .rdt_TableCell{
+        @apply ps-2 pe-2 py-4;
+      }
+    }
+  }
+}

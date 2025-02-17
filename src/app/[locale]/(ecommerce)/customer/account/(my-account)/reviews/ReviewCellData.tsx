@@ -1,36 +1,93 @@
+import { Dictionary } from '@/app/dictionaries/types';
 import { ReviewAPI } from 'headless-api-wrapper-types'
+import { Rating } from 'headless-ui-components/Utilities';
+import Image from 'next/image';
 import React from 'react'
 
 interface Props {
   column: string;
   rowData: ReviewAPI.Review;
+  localization: Dictionary;
 }
 
-const ReviewCellData = ({column, rowData} : Props) => {
+const ReviewCellData = ({column, rowData, localization} : Props) => {
   if (column === 'product') {
-    return ProductCellData(rowData);
+    return ProductColumn(rowData);
   } else if (column === 'reviews') {
-    return ReviewColumnData(rowData);
+    return ReviewColumn(rowData, localization);
+  } else if (column === 'status') {
+    return StatusColumn(rowData, localization);
   } else {
     return <div>No Data</div>;
   }
 }
 
-const ProductCellData = (rowData: ReviewAPI.Review) => {
+const ProductColumn = (rowData: ReviewAPI.Review) => {
+  return (
+    <>
+      <div className='w-[120px] p-3 relative rounded-lg bg-graybg cursor-pointer group overflow-hidden transition-all duration-100 ease-in hover:bg-zinc-200'>
+      <div className='h-24'>
+      <Image
+        className="object-contain text-center w-full h-full transition duration-500 ease-in group-hover:scale-110"
+        src={rowData?.product?.thumbnail}
+        title={rowData?.product?.title}
+        alt={rowData?.product?.title}
+        width="100"
+        height="100"
+      />
+      </div>
+    </div>
+    <p className='lg:text-lg ms-2.5'>{rowData?.product?.title}</p>
+    </>
+  );
+}
+
+const ReviewColumn = (rowData: ReviewAPI.Review, localization: Dictionary) => {
+  const ratingConfig = {
+		emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-1",
+		fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-1",
+		fractions: 1,
+    readonly: true,
+	};
   return (
     <div>
-      <span>{rowData?.product?.title}</span>
-      <p>{rowData?.product?.thumbnail}</p>
+      <div className='flex gap-x-2.5 items-center'>
+        <p className='*:!flex'>
+        <Rating
+          {...ratingConfig}
+          initialRating={rowData.rating}
+        />
+        </p>
+        <p className='flex items-center gap-x-1 *:italic *:text-base *:text-nowrap'>
+          <span className='text-lightgray'>{localization.customer.reviews.postedOn}</span>
+          <span>{rowData?.createdAt}</span>
+        </p>
+      </div>
+      <p className='text-base mt-2.5'>{rowData?.detail}</p>
     </div>
   );
 }
 
-const ReviewColumnData = (rowData: ReviewAPI.Review) => {
+const StatusColumn = (rowData: ReviewAPI.Review, localization: Dictionary) => {
+  const statusMap = {
+    "1": {
+      text: localization.customer.reviews.approvedStatus,
+      className: 'bg-green-600 text-base font-semibold rounded-full text-white w-fit px-3 py-1',
+    },
+    "2": {
+      text: localization.customer.reviews.pendingStatus,
+      className: 'bg-yellow-400 text-base font-semibold rounded-full text-white w-fit px-3 py-1',
+    },
+    "3": {
+      text: localization.customer.reviews.notApprovedStatus,
+      className: 'bg-error text-base font-semibold rounded-full text-white w-fit px-3 py-1',
+    },
+  };
+
+  const status = statusMap[rowData.statusId as keyof typeof statusMap] || { text: '', className: '' };
+
   return (
-    <div>
-      <span>{rowData?.rating}</span>{" Posted On "}<p>{rowData?.createdAt}</p>
-      <p>{rowData?.detail}</p>
-    </div>
+    <p className={status.className}>{status.text}</p>
   );
 }
 

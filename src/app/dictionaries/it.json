@@ -103,11 +103,16 @@
             "address": "Rubrica",
             "orders": "I Miei Ordini",
             "wishlist": "La Mia Lista dei Desideri",
-            "reviews": "Recensioni",
             "subscription": "Abbonamento",
             "signout": "Disconnettiti",
             "login": "Accedi",
             "signup": "Iscrivi"
+        },
+        "reviews": {
+            "title": "Recensioni",
+            "approvedStatus": "Approvato",
+            "pendingStatus": "In attesa",
+            "notApprovedStatus": "Non approvato"
         }
     },
     "cart": {
