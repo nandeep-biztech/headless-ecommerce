@@ -8,7 +8,7 @@ import {
 import { cookies } from "next/headers";
 
 const API_URL = process.env.API_URL ?? "";
-async function createApiClientInstance() {
+async function createApiClientInstance(setGlobalCurrency = true) {
   const API_TOKEN = await ensureValidToken();
 
   if (!API_TOKEN || !API_URL) {
@@ -23,8 +23,10 @@ async function createApiClientInstance() {
   if (storeDetails) {
     client.setGlobalData({ storeId: storeDetails.storeId });
   }
-  const currency = fetchCurrentCurrencyFromCookies();
-  client.setGlobalData({ currencyCode: currency });
+  if(setGlobalCurrency){
+    const currency = fetchCurrentCurrencyFromCookies();
+    client.setGlobalData({ currencyCode: currency });
+  }
 
   const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
   if (customerToken) {
@@ -34,7 +36,7 @@ async function createApiClientInstance() {
   return client;
 }
 
-export async function createCustomerClientInstance() {
+export async function createCustomerClientInstance(setGlobalCurrency = true) {
   const API_TOKEN = await ensureValidToken();
 
   if (!API_TOKEN || !API_URL) {
@@ -55,8 +57,10 @@ export async function createCustomerClientInstance() {
   if (storeDetails) {
     client.setGlobalData({ storeId: storeDetails.storeId });
   }
-  const currency = fetchCurrentCurrencyFromCookies();
-  client.setGlobalData({ currencyCode: currency });
+  if(setGlobalCurrency){
+    const currency = fetchCurrentCurrencyFromCookies();
+    client.setGlobalData({ currencyCode: currency });
+  }
 
   return client;
 }

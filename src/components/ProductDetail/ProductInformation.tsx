@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import {
   AttributesSelector,
   ProductPrice,
@@ -7,7 +7,7 @@ import {
 } from "headless-ui-components/ProductDetails";
 import { HeadingElement, StockStatus, Rating } from "headless-ui-components/Utilities";
 import RenderHtml from "@/components/RenderHtml";
-import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
+import { ProductAPI } from "headless-api-wrapper-types";
 import { SelectedAttribute } from "./ProductDetails";
 import { CustomOptions } from "headless-ui-components/ProductDetails";
 import { CartItemCounter } from "headless-ui-components/Cart";
@@ -23,15 +23,13 @@ interface Props {
 		required: string;
 		maxLength: string;
 		allowedFiles: string;
+		addToCart: string;
+		addToWishlist: string;
 	};
 	unavailableVariants: ProductAPI.UnavailableVariants;
-	quantity: number;
-	selectedCustomOptions: CartAPI.AddToCartOption[];
-	setQuantity: (value: number) => void;
 	attributeSelection: (updatedValues: SelectedAttribute) => void;
-	handleWishlistClick: (data: CartWishListFormData) => void;
-	handleCartClick: (data: CartWishListFormData) => void;
-	handleCustomOptionChange: (value: CartAPI.AddToCartOption) => void;
+	handleWishlistClick: (data: CartWishListFormData, reset: () => void) => void;
+	handleCartClick: (data: CartWishListFormData, reset: () => void) => void;
 	isAddToCartLoading: boolean;
 }
 const ProductInformation = ({
@@ -39,14 +37,13 @@ const ProductInformation = ({
 	attribute,
 	localization,
 	unavailableVariants,
-	quantity,
-	selectedCustomOptions,
-	setQuantity,
 	attributeSelection,
-	handleCustomOptionChange,
 	handleWishlistClick,
 	handleCartClick,
 	isAddToCartLoading }: Props) => {
+		
+	const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
+
 		const ratingConfig = {
 			emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
 			fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
@@ -69,16 +66,20 @@ const ProductInformation = ({
 		)} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`
 	};
 	
-	const handleCartSubmit = async(data: CartWishListFormData) => {
-		await handleCartClick(data);
+	const handleCartSubmit = async(data: CartWishListFormData, reset: () => void) => {
+		await handleCartClick(data, reset);
 	};
 	
-	const handleWishListSubmit = async(data: CartWishListFormData) => {
-		await handleWishlistClick(data);
+	const handleWishListSubmit = async(data: CartWishListFormData, reset: () => void) => {
+		setIsWishlistSubmitting(true);
+		await handleWishlistClick(data, reset);
+		setIsWishlistSubmitting(false);
 	};
 
 	const form = useCartWishlistForm(product?.options, attribute, localization, handleCartSubmit, handleWishListSubmit);
 	const { handleSubmit, methods } = form;
+	const { watch, setValue } = methods;
+	const quantity = watch("qty");
 	return (
 		<>
 			<HeadingElement
@@ -128,37 +129,30 @@ const ProductInformation = ({
 			}
       <CustomOptions
         options={product?.options}
-        handleCustomOptionChange={handleCustomOptionChange}
-				selectedValues={selectedCustomOptions}
       />
 			<div className="bg-lightbg border-t px-4 py-7">
 				<div className="flex justify-between mb-7">
 					<CartItemCounter
             quantity={quantity}
-            onQuantityChange={setQuantity}
+            onQuantityChange={(newQuantity) => setValue("qty", newQuantity)}
             containerClassName="flex relative ms-[25px]"
             decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
             incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
             inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
           />
 					<div>
-					<Button title="Add To Cart" className="btn-common btn-primary transition-all duration-300 ease-in uppercase" loading={isAddToCartLoading} onClick={(event) => handleSubmit("cart")(event as React.FormEvent<HTMLButtonElement>)}>
+					<Button title={localization.addToCart} className="btn-common btn-primary transition-all duration-300 ease-in uppercase" loading={isAddToCartLoading} onClick={(event) => handleSubmit("cart")(event as React.FormEvent<HTMLButtonElement>)}>
 						<i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
-						<span>Add To Cart</span>
+						<span>{localization.addToCart}</span>
 					</Button>
 						
 					</div>
 				</div>
 				<div className="flex gap-x-10">
-					<button
-						type="button"
-						title="Add To Wishlist"
-						className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
-						onClick={(event) => handleSubmit("wishlist")(event)}
-					>
+					<Button title={localization.addToWishlist} className="text-lightgray hover:text-primary group transition-all duration-300 ease-in" spinnerTextColorClassName="*:!text-slate-900" loading={isWishlistSubmitting} onClick={(event) => handleSubmit("wishlist")(event as React.FormEvent<HTMLButtonElement>)}>
 						<i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
-						Add To Wishlist
-					</button>
+						{localization.addToWishlist}
+					</Button>
 				</div>
 			</div>
 			</form>

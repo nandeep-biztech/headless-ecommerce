@@ -30,3 +30,7 @@ export const cartTaxConfig: SettingsAPI.CartTaxSettings = {
   subtotal: 1,
   shipping: 1,
 };
+
+export const shippingOrigin: SettingsAPI.ShippingOrigin = {
+  country: "IN",
+};

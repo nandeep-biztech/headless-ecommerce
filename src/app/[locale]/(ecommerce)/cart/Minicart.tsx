@@ -1,19 +1,20 @@
 "use client";
 
+import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { useRouter } from "next/navigation";
-import React, { useCallback, useEffect } from "react";
-import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { useCart } from "@/hooks/useCart";
+import { CartAPI } from "headless-api-wrapper-types";
+import { MiniCartItems } from "headless-ui-components/Cart";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
-import { useCart } from "@/hooks/useCart";
-import { MiniCartItems } from "headless-ui-components/Cart";
-import debounce from "lodash/debounce";
-import { Alert } from "headless-ui-components/Utilities/Alert";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect } from "react";
 import EmptyCart from "./EmptyCart";
-import { CartAPI } from "headless-api-wrapper-types";
+import MinicartSkeleton from "./MinicartSkeleton";
 
 interface MiniCartProps {
   isOpen: boolean;
@@ -81,6 +82,9 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
           </button>
         </div>
         {!isLoading && !hasItems && <EmptyCart />}
+        {isLoading && !hasItems && (
+          <MinicartSkeleton />
+        )}
         {hasItems && (
           <>
             <div className="flex-grow h-full overflow-y-auto p-5 scrollbar">
@@ -107,6 +111,8 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                   add: localization.general.add,
                   subtract: localization.general.subtract,
                 }}
+                storeURL={storeURL}
+                onClose={onClose}
               />
             </div>
             <div className="p-5 border-t">

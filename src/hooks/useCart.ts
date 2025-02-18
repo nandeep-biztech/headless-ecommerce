@@ -16,7 +16,6 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { CartAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
-import { CartShippingFormData } from "headless-ui-components/Cart";
 import { useCallback, useState } from "react";
 import { useWishlist } from "@/hooks/useWishlist";
 
@@ -26,9 +25,15 @@ export const useCart = () => {
   const [isItemRemoving, setIsItemRemoving] = useState(false);
   const [isClearCartLoading, setIsClearCartLoading] = useState(false);
   const [isAddToCartLoading, setIsAddToCartLoading] = useState(false);
+  const [isFetchingCartSummary, setIsFetchingCartSummary] = useState(false);
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
-  const { refetchCartDetails } = useCartDetails();
+  const {
+    refetchCartDetails,
+    refetchCartTotal,
+    shippingAddress,
+    shippingMethod,
+  } = useCartDetails();
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
     subtotal: "$0.00",
@@ -208,16 +213,16 @@ export const useCart = () => {
     }
   };
 
-  const fetchShippingRates = async (data: CartShippingFormData) => {
+  const fetchShippingRates = async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId || !data || !data.countryId) return;
+    if (!cartId || !shippingAddress || !shippingAddress.countryId) return;
 
     const payload: Omit<CartAPI.ShippingMethodsRequest, "storeId"> = {
       address: {
-        postcode: data.postcode,
-        countryId: data.countryId,
-        region: data.region,
-        ...(data.regionId && { regionId: parseInt(data.regionId) }),
+        ...shippingAddress,
+        regionId: shippingAddress.regionId
+          ? Number(shippingAddress.regionId)
+          : 0,
       },
       cartId: cartId,
     };
@@ -258,6 +263,7 @@ export const useCart = () => {
               : localization.messages.cart.couponSuccess),
           "success"
         );
+        await refetchCartTotal();
       } else {
         showAlert(
           response?.message ||
@@ -276,31 +282,26 @@ export const useCart = () => {
     }
   };
 
-  const fetchCartTotal = useCallback(async (data: CartShippingFormData) => {
+  const fetchCartTotal = useCallback(async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId || !data || !data.countryId || !data.shippingMethod) return;
+    if (
+      !cartId ||
+      !shippingAddress ||
+      !shippingAddress.countryId ||
+      !shippingMethod.shippingMethodCode
+    )
+      return;
+    setIsFetchingCartSummary(true);
     try {
       const payload: Omit<CartAPI.CartTotalRequest, "storeId"> = {
         shippingAddress: {
-          postcode: data.postcode,
-          countryId: data.countryId,
-          region: data.region,
-          regionCode: "",
-          street: [""],
-          city: "",
-          regionId: data.regionId ? parseInt(data.regionId) : 0,
+          ...shippingAddress,
+          regionId: shippingAddress.regionId
+            ? Number(shippingAddress.regionId)
+            : 0,
         },
-        billingAddress: {
-          postcode: data.postcode,
-          countryId: data.countryId,
-          region: data.region,
-          regionCode: "",
-          street: [""],
-          city: "",
-          regionId: data.regionId ? parseInt(data.regionId) : 0,
-        },
-        shippingCarrierCode: data.shippingMethod,
-        shippingMethodCode: data.shippingMethod,
+        shippingCarrierCode: shippingMethod.shippingMethodCode,
+        shippingMethodCode: shippingMethod.shippingCarrierCode,
         cartId: cartId,
       };
       const response = await getCartTotal(payload);
@@ -313,6 +314,8 @@ export const useCart = () => {
     } catch (error) {
       console.error("Failed to fetch cart total:", error);
       throw error;
+    } finally {
+      setIsFetchingCartSummary(false);
     }
   }, []);
 
@@ -342,7 +345,10 @@ export const useCart = () => {
     }
   };
 
-  const addToCart = async (data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">) => {
+  const addToCart = async (
+    data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
+    reset: () => void
+  ) => {
     clearAlert();
     setIsAddToCartLoading(true);
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
@@ -351,7 +357,7 @@ export const useCart = () => {
       ...data,
       cartId: cartId,
     };
-    
+
     try {
       const response = await addProductToCart(payload);
       if (response?.status === "success") {
@@ -360,6 +366,7 @@ export const useCart = () => {
           response.message || localization.messages.cart.addToCartSuccess,
           "success"
         );
+        reset();
       } else {
         await refetchCartDetails();
         showAlert(
@@ -397,5 +404,6 @@ export const useCart = () => {
     itemsBeingUpdated,
     addToCart,
     isAddToCartLoading,
+    isFetchingCartSummary,
   };
 };

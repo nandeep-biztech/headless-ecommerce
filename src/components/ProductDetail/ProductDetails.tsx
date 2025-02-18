@@ -4,7 +4,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ImageGallery from "./ImageGallery";
 import ProductInformation from "./ProductInformation";
-import { CartAPI, ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
+import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   fetchProductBreadcrumbDetail,
@@ -30,7 +30,6 @@ import dynamic from "next/dynamic";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { useReview } from "@/hooks/useReview";
 import { useWishlist } from "@/hooks/useWishlist";
-import { DEFAULT_QUANTITY } from "@/constants";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCart } from "@/hooks/useCart";
 
@@ -87,13 +86,6 @@ const ProductDetails = ({ productSku }: Props) => {
     [searchParams]
   );
 
-  const [, setSelectedConfigurations] = useState<
-    CartAPI.AddToCartAttribute[]
-  >([]);
-  const [selectedCustomOptions, setSelectedCustomOptions] = useState<
-    CartAPI.AddToCartOption[]
-  >([]);
-  const [quantity, setQuantity] = useState<number>(DEFAULT_QUANTITY);
   const [configurableProductSku, setConfigurableProductSku] =
     useState<string>("");
 
@@ -199,7 +191,7 @@ const ProductDetails = ({ productSku }: Props) => {
         }
       }
     }
-    setSelectedConfigurations(configurations);
+
     const variantSku = fetchMatchingSKU(
       modifiedSelectedAttributes,
       configurableProductLinks
@@ -260,6 +252,8 @@ const ProductDetails = ({ productSku }: Props) => {
     required: localization.errors.general.required,
     maxLength: localization.errors.general.maxLength,
     allowedFiles: localization.errors.general.allowedFiles,
+    addToCart: localization.products.cart,
+    addToWishlist: localization.products.addToWishlist,
   };
 
   const reviewFormErrorLocalization = {
@@ -273,19 +267,18 @@ const ProductDetails = ({ productSku }: Props) => {
     alert: wishlistAlert,
     clearAlert: clearWishlistAlert,
   } = useWishlist();
-  const handleWishlistClick = useCallback(async (data: CartWishListFormData) => {
+  const handleWishlistClick = useCallback(async (data: CartWishListFormData, reset: () => void) => {
     await addItemToWishlist(
       {
         sku: configurableProductSku,
-        qty: quantity,
         ...data,
       },
-      true
+      true,
+      reset
     );
   }, [
     addItemToWishlist,
     configurableProductSku,
-    quantity,
   ]);
 
   const {
@@ -294,42 +287,21 @@ const ProductDetails = ({ productSku }: Props) => {
     clearAlert: clearCartAlert,
     isAddToCartLoading,
   } = useCart();
-  const handleCartClick = useCallback(async (data: CartWishListFormData) => {
+  const handleCartClick = useCallback(async (data: CartWishListFormData, reset: () => void) => {
     await addToCart(
       {
         sku: configurableProductSku,
-        qty: quantity,
         ...data,
       },
+      reset
     );
   }, [
     addToCart,
     configurableProductSku,
-    quantity,
   ]);
 
   const mergedAlert = wishlistAlert || cartAlert
   const mergedClearAlert = clearWishlistAlert || clearCartAlert
-
-  const handleCustomOptionChange = (
-    selectedCustomOption: CartAPI.AddToCartOption
-  ) => {
-    setSelectedCustomOptions((prevOptions) =>
-      prevOptions
-        .map((option) =>
-          option.optionId === selectedCustomOption.optionId
-            ? { ...option, ...selectedCustomOption }
-            : option
-        )
-        .some((option) => option.optionId === selectedCustomOption.optionId)
-        ? prevOptions.map((option) =>
-            option.optionId === selectedCustomOption.optionId
-              ? { ...option, ...selectedCustomOption }
-              : option
-          )
-        : [...prevOptions, selectedCustomOption]
-    );
-  };
 
   return (
     <>
@@ -369,10 +341,6 @@ const ProductDetails = ({ productSku }: Props) => {
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}
                       handleWishlistClick={handleWishlistClick}
-                      quantity={quantity}
-                      setQuantity={setQuantity}
-                      handleCustomOptionChange={handleCustomOptionChange}
-                      selectedCustomOptions={selectedCustomOptions}
                       handleCartClick={handleCartClick}
                       isAddToCartLoading={isAddToCartLoading}
                     />

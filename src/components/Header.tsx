@@ -68,10 +68,10 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
   const { updateCount } = useWishlistContext();
-  const { generateCartId } = useCartDetails();
+  const { generateCartId, refetchCartDetails } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
-  const [,startTransition] = useTransition();
+  const [, startTransition] = useTransition();
   const [selectedCurrency, setSelectedCurrency] = useState<string>(
     Cookies.get("CURRENT_CURRENCY") || ""
   );
@@ -122,17 +122,19 @@ const Header = ({ headerData, currentLocale }: Props) => {
       : `/${languageCode}${currentPath}`;
   };
 
-  const handleCurrencySelection = (currencyCode: string) => {
+  const handleCurrencySelection = (currencyCode: string, reloadPage: boolean = true, refetchCart: boolean = false) => {
     startTransition(async () => {
-      Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" });
+      Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" , expires: 365 });
       setSelectedCurrency(currencyCode);
       try {
         const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
         const response: CartAPI.ChangeCurrencyResponse = await fetchClient
           .endpoint(API_ROUTES.CHANGE_CURRENCY)
           .post({ currencyCode, cartId });
-        if (response.status === "success") {
+        if (response.status === "success" && reloadPage) {
           window.location.reload();
+        }else if (response.status === "success" && refetchCart) {
+          await refetchCartDetails();
         }
       } catch (error) {
         console.error(error);
@@ -184,8 +186,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
     default: "",
   };
   if (!Cookies.get("CURRENT_CURRENCY")) {
-    Cookies.set("CURRENT_CURRENCY", currencyData.default, { path: "/" });
-    setSelectedCurrency(currencyData.default);
+    handleCurrencySelection(currencyData.default, false, true);
   }
 
   useEffect(() => {
