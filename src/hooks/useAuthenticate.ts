@@ -8,6 +8,7 @@ import {
   resetPasswordUser,
   socialLoginUser,
 } from "@/actions/auth";
+import { revalidateProductSlider } from "@/actions/wishlist";
 import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -85,6 +86,7 @@ export const useAuthenticate = () => {
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "login" });
         broadcast.close();
+        await revalidateProductSlider();
         window.location.href = `${storeURL}${ROUTES.HOME}`;
       } else {
         showAlert(response.message || localization.general.error, "error");
