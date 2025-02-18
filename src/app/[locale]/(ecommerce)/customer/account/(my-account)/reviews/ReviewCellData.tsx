@@ -60,7 +60,7 @@ const ReviewColumn = (rowData: ReviewAPI.Review, localization: Dictionary) => {
         </p>
         <p className='flex items-center gap-x-1 *:italic *:text-base *:text-nowrap'>
           <span className='text-lightgray'>{localization.customer.reviews.postedOn}</span>
-          <span>{rowData?.createdAt}</span>
+          <span>{new Date(rowData?.createdAt).toLocaleDateString()}</span>
         </p>
       </div>
       <p className='text-base mt-2.5'>{rowData?.detail}</p>

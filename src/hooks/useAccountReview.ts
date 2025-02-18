@@ -15,7 +15,6 @@ export const useAccountReview = () => {
       const response: ReviewAPI.GetReviewsResponse | null = await fetchClient
         .endpoint(API_ROUTES.GET_ACCOUNT_REVIEW)
         .get();
-        console.log(response, "GetReviewsResponse GD")
       if (response?.status === "success" && response.data) {
         setCustomerReviews(response.data);
       }

@@ -8,10 +8,11 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const pageNumber = searchParams.get("pageNumber");
+    const limit = searchParams.get("limit");
 
     const response = await (await client())
       .request("getReviews")
-      .query({ pageNumber })
+      .query({ pageNumber, limit })
       .execute();
 
     return NextResponse.json(response);
