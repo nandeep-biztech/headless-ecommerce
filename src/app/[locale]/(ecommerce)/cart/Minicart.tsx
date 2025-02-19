@@ -25,7 +25,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
-  const { cartDetails, isLoading } = useCartDetails();
+  const { cartDetails, isLoading, refetchCartTotal } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -39,6 +39,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   } = useCart();
 
   const handleViewCart = () => {
+    refetchCartTotal();
     router.push(`${storeURL}${ROUTES.CART}`);
     onClose();
   };
