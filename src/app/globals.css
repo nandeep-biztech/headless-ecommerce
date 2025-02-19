@@ -339,14 +339,24 @@ input::file-selector-button {
       @apply min-h-[60px];
       .rdt_TableCol{
         @apply ps-2 pe-2 *:text-base *:text-black *:font-bold *:uppercase *:text-left *:text-nowrap;
+        &:last-child{
+          flex: none;
+        }
       }
     }
   }
   .rdt_TableBody{
     .rdt_TableRow{
       .rdt_TableCell{
-        @apply ps-2 pe-2 py-4;
+        @apply ps-2 pe-2 py-4 min-w-60;
+        &:last-child{
+          flex: none;
+          min-width: auto;
+        }
       }
     }
   }
+}
+.rdt_Pagination{
+  @apply !text-base;
 }
