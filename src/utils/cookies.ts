@@ -78,3 +78,9 @@ export function fetchStoreDetailsFromCookies(): StoreDetails | null {
 
   return null;
 }
+
+export function fetchCurrentCurrencyFromCookies(): string | "USD" {
+  const currentCurrencyCookie = getCookie("CURRENT_CURRENCY");
+
+  return currentCurrencyCookie || "USD";
+}

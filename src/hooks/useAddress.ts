@@ -1,13 +1,16 @@
+import { getShippingOrigin } from "@/actions/settings";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
-import { AccountAPI } from "headless-api-wrapper-types";
+import { AccountAPI, SettingsAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 
 export const useAddress = () => {
   const [countries, setCountries] = useState<AccountAPI.Country[] | []>([]);
   const [states, setStates] = useState<AccountAPI.Region[] | []>([]);
+  const [shippingOrigin, setShippingOrigin] =
+    useState<SettingsAPI.ShippingOrigin>({ country: "" });
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
 
@@ -46,6 +49,15 @@ export const useAddress = () => {
     }
   };
 
+  const fetchShippingSettings = useCallback(async () => {
+    try {
+      const response = await getShippingOrigin();
+      setShippingOrigin(response);
+    } catch (error) {
+      console.error("Error fetching shipping settings:", error);
+    }
+  }, []);
+
   return {
     fetchCountries,
     fetchStates,
@@ -53,5 +65,7 @@ export const useAddress = () => {
     states,
     alert,
     clearAlert,
+    shippingOrigin,
+    fetchShippingSettings,
   };
 };

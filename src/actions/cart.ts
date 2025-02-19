@@ -92,9 +92,20 @@ export async function getCartTotal(
   data: Omit<CartAPI.CartTotalRequest, "storeId">
 ): Promise<CartAPI.CartTotalResponse> {
   try {
-    return await (await client()).request("cartTotal").body(data).execute();
+    return await (await client(false)).request("cartTotal").body(data).execute();
   } catch (error) {
     console.error("Failed to get cart total:", error);
+    throw error;
+  }
+}
+
+export async function addProductToCart(
+  data: Omit<CartAPI.AddToCartRequest, "storeId">
+): Promise<CartAPI.AddToCartResponse> {
+  try {
+    return await (await client()).request("addToCart").body(data).execute();
+  } catch (error) {
+    console.error("Failed to add product to cart:", error);
     throw error;
   }
 }

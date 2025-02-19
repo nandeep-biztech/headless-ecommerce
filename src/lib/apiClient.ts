@@ -1,5 +1,5 @@
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
-import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
+import { fetchCurrentCurrencyFromCookies, fetchStoreDetailsFromCookies } from "@/utils/cookies";
 import { ensureValidToken } from "@/utils/redis";
 import {
   createApiClient,
@@ -8,7 +8,7 @@ import {
 import { cookies } from "next/headers";
 
 const API_URL = process.env.API_URL ?? "";
-async function createApiClientInstance() {
+async function createApiClientInstance(setGlobalCurrency = true) {
   const API_TOKEN = await ensureValidToken();
 
   if (!API_TOKEN || !API_URL) {
@@ -23,6 +23,10 @@ async function createApiClientInstance() {
   if (storeDetails) {
     client.setGlobalData({ storeId: storeDetails.storeId });
   }
+  if(setGlobalCurrency){
+    const currency = fetchCurrentCurrencyFromCookies();
+    client.setGlobalData({ currencyCode: currency });
+  }
 
   const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
   if (customerToken) {
@@ -32,17 +36,30 @@ async function createApiClientInstance() {
   return client;
 }
 
-export async function createCustomerClientInstance() {
+export async function createCustomerClientInstance(setGlobalCurrency = true) {
+  const API_TOKEN = await ensureValidToken();
+
+  if (!API_TOKEN || !API_URL) {
+    throw new Error(
+      "API_TOKEN and API_URL must be defined in the environment variables"
+    );
+  }
+  
   const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
   if (!customerToken) {
     return null;
   }
-  const client = createApiClient(customerToken, API_URL);
+  
+  const client = createApiClient(API_TOKEN, API_URL);
   client.setGlobalHeaders({ CustomerToken: `Bearer ${customerToken}` });
 
   const storeDetails = fetchStoreDetailsFromCookies();
   if (storeDetails) {
     client.setGlobalData({ storeId: storeDetails.storeId });
+  }
+  if(setGlobalCurrency){
+    const currency = fetchCurrentCurrencyFromCookies();
+    client.setGlobalData({ currencyCode: currency });
   }
 
   return client;
