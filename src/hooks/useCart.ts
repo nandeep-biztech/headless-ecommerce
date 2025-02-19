@@ -19,6 +19,22 @@ import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 import { useWishlist } from "@/hooks/useWishlist";
 
+export interface Address {
+  region: string;
+  regionId: string;
+  regionCode: string;
+  countryId: string;
+  street: string[];
+  postcode?: string;
+  city: string;
+  telephone?: string;
+}
+
+export interface ShippingMethod {
+  shippingCarrierCode: string;
+  shippingMethodCode: string;
+}
+
 export const useCart = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
@@ -28,12 +44,7 @@ export const useCart = () => {
   const [isFetchingCartSummary, setIsFetchingCartSummary] = useState(false);
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
-  const {
-    refetchCartDetails,
-    refetchCartTotal,
-    shippingAddress,
-    shippingMethod,
-  } = useCartDetails();
+  const { refetchCartDetails, refetchCartTotal } = useCartDetails();
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
     subtotal: "$0.00",
@@ -50,6 +61,20 @@ export const useCart = () => {
   >([]);
   const { fetchWishlistCount } = useWishlist();
   const [itemsBeingUpdated, setItemsBeingUpdated] = useState<number[]>([]);
+  const [shippingAddress, setShippingAddress] = useState<Address>({
+    postcode: "",
+    countryId: "",
+    region: "",
+    regionCode: "",
+    street: [],
+    city: "",
+    regionId: "",
+  });
+
+  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>({
+    shippingCarrierCode: "",
+    shippingMethodCode: "",
+  });
 
   const createCart = useCallback(async () => {
     try {
@@ -213,7 +238,7 @@ export const useCart = () => {
     }
   };
 
-  const fetchShippingRates = async () => {
+  const fetchShippingRates = useCallback(async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId || !shippingAddress || !shippingAddress.countryId) return;
 
@@ -239,7 +264,7 @@ export const useCart = () => {
       console.error("Failed to fetch shipping rates:", error);
       throw error;
     }
-  };
+  }, [shippingAddress]);
 
   const handleCoupon = async (
     data: CartAPI.ApplyCouponRequest | CartAPI.RemoveCouponRequest,
@@ -282,24 +307,36 @@ export const useCart = () => {
     }
   };
 
+  const setShippingAddressState = (address: Partial<Address>) => {
+    setShippingAddress((prev) => ({
+      ...prev,
+      ...address,
+    }));
+  };
+
+  const setShippingMethodState = (method: Partial<ShippingMethod>) => {
+    setShippingMethod((prev) => ({
+      ...prev,
+      ...method,
+    }));
+  };
+
   const fetchCartTotal = useCallback(async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (
-      !cartId ||
-      !shippingAddress ||
-      !shippingAddress.countryId ||
-      !shippingMethod.shippingMethodCode
-    )
-      return;
+    if (!cartId) return;
     setIsFetchingCartSummary(true);
     try {
       const payload: Omit<CartAPI.CartTotalRequest, "storeId"> = {
-        shippingAddress: {
-          ...shippingAddress,
-          regionId: shippingAddress.regionId
-            ? Number(shippingAddress.regionId)
-            : 0,
-        },
+        ...(shippingAddress.countryId
+          ? {
+              shippingAddress: {
+                ...shippingAddress,
+                regionId: shippingAddress.regionId
+                  ? Number(shippingAddress.regionId)
+                  : 0,
+              },
+            }
+          : {}),
         shippingCarrierCode: shippingMethod.shippingMethodCode,
         shippingMethodCode: shippingMethod.shippingCarrierCode,
         cartId: cartId,
@@ -317,7 +354,7 @@ export const useCart = () => {
     } finally {
       setIsFetchingCartSummary(false);
     }
-  }, []);
+  }, [shippingAddress, shippingMethod]);
 
   const moveItemToWishlist = async (item: CartAPI.Item) => {
     clearAlert();
@@ -405,5 +442,9 @@ export const useCart = () => {
     addToCart,
     isAddToCartLoading,
     isFetchingCartSummary,
+    shippingAddress,
+    shippingMethod,
+    setShippingAddressState,
+    setShippingMethodState,
   };
 };

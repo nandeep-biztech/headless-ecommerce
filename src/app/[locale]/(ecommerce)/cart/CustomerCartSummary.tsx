@@ -24,37 +24,29 @@ interface CustomerCartSummaryProps {
     reset: () => void,
     isCouponApplied: boolean
   ) => void;
-  shippingRates: CartAPI.ShippingRate[];
-  fetchShippingRates: () => void;
 }
 
-const CustomerCartSummary = ({
-  handleCoupon,
-  shippingRates,
-  fetchShippingRates,
-}: CustomerCartSummaryProps) => {
+const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
   const {
     countries,
     fetchCountries,
     states,
     fetchStates,
-    shippingOrigin,
     fetchShippingSettings,
   } = useAddress();
   const {
     cartDetails: { orderSummary },
-    refetchCartTotal,
     isFetchingCartSummary,
-    setShippingAddress,
-    setShippingMethod,
+    setShippingAddressState,
+    setShippingMethodState,
+    shippingRates,
   } = useCartDetails();
 
   const { localization } = useLocalization();
 
   const debouncedPostcodeUpdate = useCallback(
-    debounce(() => {
-      fetchShippingRates();
-      refetchCartTotal();
+    debounce((updatedFormData) => {
+      setShippingAddressState(updatedFormData);
     }, 500),
     []
   );
@@ -64,33 +56,35 @@ const CustomerCartSummary = ({
     value: string,
     formData: CartShippingFormData
   ) => {
-    const { shippingMethodCode, shippingCarrierCode, ...updatedFormData } = formData; // Remove shippingMethodCode
-    setShippingAddress(updatedFormData);
+    if (
+      field === "countryId" ||
+      field === "shippingMethodCode" ||
+      field === "shippingCarrierCode"
+    ) {
+      localStorage.setItem("cartShippingData", JSON.stringify(formData));
+    }
+    const { shippingMethodCode, shippingCarrierCode, ...updatedFormData } =
+      formData;
+
     switch (field) {
       case "countryId":
-        setShippingAddress(updatedFormData);
+        setShippingAddressState(updatedFormData);
         fetchStates(value);
-        fetchShippingRates();
-        refetchCartTotal();
         break;
       case "regionId":
-        fetchShippingRates();
-        setShippingAddress(updatedFormData);
-        refetchCartTotal();
+        setShippingAddressState(updatedFormData);
         break;
       case "region":
         break;
       case "postcode":
-        setShippingAddress(updatedFormData);
-        debouncedPostcodeUpdate();
+        debouncedPostcodeUpdate(updatedFormData);
         break;
       case "shippingMethodCode":
       case "shippingCarrierCode":
-        setShippingMethod({
+        setShippingMethodState({
           shippingCarrierCode: shippingMethodCode,
-          shippingMethodCode: shippingCarrierCode
+          shippingMethodCode: shippingCarrierCode,
         });
-        refetchCartTotal();
         break;
       default:
         break;
@@ -103,6 +97,20 @@ const CustomerCartSummary = ({
       await fetchShippingSettings();
     })();
   }, [fetchCountries, fetchShippingSettings]);
+
+  const savedShippingData = localStorage.getItem("cartShippingData");
+  let parsedData: CartShippingFormData = {
+    countryId: "",
+    regionId: "",
+    region: "",
+    postcode: "",
+    shippingMethodCode: "",
+    shippingCarrierCode: "",
+  };
+
+  if (savedShippingData) {
+    parsedData = { ...parsedData, ...JSON.parse(savedShippingData) };
+  }
 
   return (
     <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
@@ -137,7 +145,7 @@ const CustomerCartSummary = ({
                 {localization.general.cartEstimatedShippingTaxDescription}
               </p>
               <CartShippingForm
-                defaultShippingOrigin={shippingOrigin}
+                defaultFormValues={parsedData}
                 countries={countries}
                 states={states}
                 shippingRates={shippingRates}
@@ -162,22 +170,21 @@ const CustomerCartSummary = ({
             </Accordion.Content>
           </Accordion.Item>
         </Accordion.Root>
+        <ApplyDiscount
+          localization={{
+            applyDiscountCode: localization.cart.applyDiscountCode,
+            discountCodeLabel: localization.cart.discountCodeLabel,
+            applyDiscount: localization.cart.applyDiscount,
+            cancelCoupon: localization.cart.cancelCoupon,
+            couponCodeRequired:
+              localization.errors.couponCode.couponCodeRequired,
+          }}
+          couponCode={orderSummary?.couponCode}
+          onSubmit={handleCoupon}
+        />
         {isFetchingCartSummary && <CartSummarySkeleton />}
         {!isFetchingCartSummary && (
           <>
-            <ApplyDiscount
-              localization={{
-                applyDiscountCode: localization.cart.applyDiscountCode,
-                discountCodeLabel: localization.cart.discountCodeLabel,
-                applyDiscount: localization.cart.applyDiscount,
-                cancelCoupon: localization.cart.cancelCoupon,
-                couponCodeRequired:
-                  localization.errors.couponCode.couponCodeRequired,
-              }}
-              couponCode={orderSummary?.couponCode}
-              onSubmit={handleCoupon}
-            />
-
             {orderSummary && (
               <div className="bg-white rounded-md my-8 md:my-12">
                 <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">

@@ -7,7 +7,6 @@ import {
   useContext,
   useEffect,
   useMemo,
-  useState,
 } from "react";
 
 export interface Address {
@@ -38,14 +37,16 @@ interface CartContextType {
   cartDetails: CartDetailsType;
   shippingAddress: Address;
   shippingMethod: ShippingMethod;
+  shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;
   isFetchingCartSummary: boolean;
   cartId: string | null;
   refetchCartDetails: () => Promise<void>;
   generateCartId: () => Promise<void>;
   refetchCartTotal: () => Promise<void>;
-  setShippingAddress: (address: Partial<Address>) => void;
-  setShippingMethod: (method: ShippingMethod) => void;
+  setShippingAddressState: (address: Partial<Address>) => void;
+  setShippingMethodState: (method: ShippingMethod) => void;
+  fetchShippingRates: () => void;
 }
 
 interface CartContextProviderProps {
@@ -73,14 +74,16 @@ const cartContext: CartContextType = {
     shippingCarrierCode: "",
     shippingMethodCode: "",
   },
+  shippingRates: [],
   isLoading: false,
   isFetchingCartSummary: false,
   cartId: null,
   refetchCartDetails: () => Promise.resolve(void 0),
   generateCartId: () => Promise.resolve(void 0),
   refetchCartTotal: () => Promise.resolve(void 0),
-  setShippingAddress: () => void 0,
-  setShippingMethod: () => void 0,
+  setShippingAddressState: () => void 0,
+  setShippingMethodState: () => void 0,
+  fetchShippingRates: () => void 0,
 };
 
 export const CartContext = createContext<CartContextType>(cartContext);
@@ -96,22 +99,13 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     fetchCartDetails,
     createCart,
     fetchCartTotal,
+    shippingAddress,
+    shippingMethod,
+    setShippingAddressState,
+    setShippingMethodState,
+    fetchShippingRates,
+    shippingRates,
   } = useCart();
-
-  const [shippingAddress, setShippingAddressState] = useState<Address>({
-    postcode: "",
-    countryId: "",
-    region: "",
-    regionCode: "",
-    street: [],
-    city: "",
-    regionId: "",
-  });
-
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>({
-    shippingCarrierCode: "",
-    shippingMethodCode: "",
-  });
 
   const generateCartId = useCallback(async () => {
     await createCart();
@@ -121,19 +115,9 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     await fetchCartDetails();
   }, [fetchCartDetails]);
 
-  const refetchCartTotal = useCallback(
-    async () => {
-      await fetchCartTotal();
-    },
-    [fetchCartTotal]
-  );
-
-  const setShippingAddress = useCallback((address: Partial<Address>) => {
-    setShippingAddressState((prev) => ({
-      ...prev,
-      ...address,
-    }));
-  }, []);
+  const refetchCartTotal = useCallback(async () => {
+    await fetchCartTotal();
+  }, [fetchCartTotal]);
 
   const value = useMemo(() => {
     return {
@@ -146,8 +130,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       refetchCartTotal,
       shippingAddress,
       shippingMethod,
-      setShippingAddress,
-      setShippingMethod,
+      setShippingAddressState,
+      setShippingMethodState,
+      fetchShippingRates: fetchShippingRates,
+      shippingRates,
     };
   }, [
     cartDetails,
@@ -159,8 +145,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     refetchCartTotal,
     shippingAddress,
     shippingMethod,
-    setShippingAddress,
-    setShippingMethod,
+    setShippingAddressState,
+    setShippingMethodState,
+    fetchShippingRates,
+    shippingRates
   ]);
 
   useEffect(() => {
@@ -168,6 +156,18 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       await refetchCartDetails();
     })();
   }, [cartId, refetchCartDetails]);
+
+  useEffect(() => {
+    (async () => {
+      await refetchCartTotal();
+    })();
+  }, [shippingMethod, shippingAddress]);
+
+  useEffect(() => {
+    (async () => {
+      await fetchShippingRates();
+    })();
+  }, [shippingAddress]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 };

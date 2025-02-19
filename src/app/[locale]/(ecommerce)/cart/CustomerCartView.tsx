@@ -38,8 +38,6 @@ const CustomerCartView = () => {
     alert,
     clearAlert,
     removeItemFromCart,
-    fetchShippingRates,
-    shippingRates,
     handleCoupon,
     moveItemToWishlist,
     isItemRemoving,
@@ -161,8 +159,6 @@ const CustomerCartView = () => {
                 </div>
               </div>
               <CustomerCartSummary
-                shippingRates={shippingRates}
-                fetchShippingRates={fetchShippingRates}
                 handleCoupon={handleCoupon}
               />
             </div>
