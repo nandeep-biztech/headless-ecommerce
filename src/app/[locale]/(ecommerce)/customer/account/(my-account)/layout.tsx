@@ -55,7 +55,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
       {
         value: "reviews",
         href: ROUTES.MYACCOUNT_REVIEWS,
-        label: localization.customer.account.reviews,
+        label: localization.customer.reviews.title,
         className: commonTabClassName,
       },
       {
@@ -119,7 +119,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                 </Tabs.Trigger>
               ))}
             </Tabs.List>
-            <div className="flex-1 mt-5 lg:mt-0 lg:ps-7">{children}</div>
+            <div className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7">{children}</div>
           </Tabs.Root>
         </div>
       </section>

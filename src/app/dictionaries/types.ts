@@ -56,6 +56,7 @@ export type Dictionary = {
   customer: {
     label: Record<string, string>;
     account: Record<string, string>;
+    reviews: Record<string, string>;
   };
   cart: Record<string, string>;
 };

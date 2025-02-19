@@ -1,6 +1,6 @@
 "use server";
 
-import client from "@/lib/apiClient";
+import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 
 export const fetchProductDetail = async (
@@ -36,15 +36,25 @@ export const fetchProductReviews = async (
 }
 
 export const saveProductReview = async (
-  formData: Omit<ReviewAPI.ReviewSubmitBody, "storeId">
+  formData: Omit<ReviewAPI.ReviewSubmitBody, "storeId">,
+  isLoggedIn: boolean
 ): Promise<ReviewAPI.ReviewSubmitResponse | null> => {
   try{
-    const response = await (await client())
-      .request("saveReviewData")
-      .body(formData)
-      .execute();
+    let clientInstance;
+    if (isLoggedIn) {
+      clientInstance = await createCustomerClientInstance();
+    } else {
+      clientInstance = await client();
+    }
+    if (clientInstance) {
+      const response = await clientInstance
+        .request("saveReviewData")
+        .body(formData)
+        .execute();
 
       return response;
+    }
+    return {} as ReviewAPI.ReviewSubmitResponse;
   } catch (error) {
     console.error("Failed to save product review:", error);
     return null;
