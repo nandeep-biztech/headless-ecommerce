@@ -1,9 +1,29 @@
-import React from "react";
+"use client";
+import React, { useState, useRef } from "react";
 import * as Menubar from "@radix-ui/react-menubar";
 import * as Dialog from "@radix-ui/react-dialog";
 import Image from "next/image";
 
 const MyAccountDashboard = () => {
+  const [imageSrc, setImageSrc] = useState("/images/user.jpg"); // Default image
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === "string") {
+          setImageSrc(reader.result);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const openFilePicker = () => {
+    fileInputRef.current?.click();
+  };
   return (
     <div className="border rounded-lg p-4 lg:p-7">
       <div>
@@ -12,14 +32,29 @@ const MyAccountDashboard = () => {
         </h3>
         <div className="border rounded-lg p-5 mb-7 md:mb-10 xl:mb-12">
           <div className="flex flex-wrap items-center">
-            <div className="h-[74px] md:h-[100px]">
+            <div className="relative group h-[74px] md:h-[100px] w-[74px] md:w-[100px]">
               <Image
-                className="object-cover w-full h-full rounded-full"
-                src="/images/user.jpg"
-                title="Jack Jennas"
-                alt="Jack Jennas"
-                width="100"
-                height="100"
+                className="object-cover w-full h-full rounded-full border"
+                src={imageSrc}
+                title="User Profile"
+                alt="User Profile"
+                width={100}
+                height={100}
+              />
+
+              <button
+                title="Upload Profile"
+                className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 ease-in cursor-pointer"
+                onClick={openFilePicker}
+              >
+                <i className="fa-solid fa-camera text-white"></i>
+              </button>
+              <input
+                type="file"
+                accept="image/*"
+                ref={fileInputRef}
+                className="hidden"
+                onChange={handleImageChange}
               />
             </div>
             <div className="w-full mt-3 md:mt-0 md:flex-1 md:ps-3">
