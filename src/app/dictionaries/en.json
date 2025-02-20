@@ -139,7 +139,8 @@
         "applyDiscountCode": "Apply Discount Code",
         "applyDiscount": "Apply Discount",
         "cancelCoupon": "Cancel Coupon",
-        "discountCodeLabel": "Enter Discount Code"
+        "discountCodeLabel": "Enter Discount Code",
+        "exclTaxPriceTitle": "Excl. Tax"
     },
     "placeholders": {
         "email": "Enter your Email",
@@ -186,7 +187,9 @@
         "general": {
             "required": "This field is required.",
             "maxLength": "Maximum length is {max} characters.",
-            "allowedFiles": "Allowed file types: {types}"
+            "allowedFiles": "Allowed file types: {types}",
+            "invalidImageDimensions": "Invalid image dimensions. Required: {requiredWidth}x{requiredHeight}, but got: {receivedWidth}x{receivedHeight}.",
+            "invalidImage": "Invalid image."
         }
     },
     "messages": {

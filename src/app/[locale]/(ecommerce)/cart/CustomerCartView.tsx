@@ -12,7 +12,7 @@ import { Alert } from "headless-ui-components/Utilities/Alert";
 import { Button } from "headless-ui-components/Utilities/Button";
 
 import ProductBlock from "@/components/ProductBlock";
-import { CartAPI } from "headless-api-wrapper-types";
+import { CartAPI, SettingsAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -27,7 +27,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const CustomerCartView = () => {
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
-  const { cartDetails, isLoading } = useCartDetails();
+  const { cartDetails, isLoading, cartTaxSettings } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -41,7 +41,7 @@ const CustomerCartView = () => {
     handleCoupon,
     moveItemToWishlist,
     isItemRemoving,
-    itemsBeingUpdated
+    itemsBeingUpdated,
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -79,7 +79,7 @@ const CustomerCartView = () => {
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="mb-10">
-        <div className="container container-small">
+        <div className="container">
           {alert && (
             <Alert
               message={alert.message}
@@ -110,12 +110,17 @@ const CustomerCartView = () => {
                     edit: localization.cart.edit,
                     delete: localization.cart.delete,
                     moveToWishlist: localization.cart.moveToWishlist,
+                    exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleCartItemAction={handleCartItemAction}
                   itemsBeingUpdated={itemsBeingUpdated}
                   isItemRemoving={isItemRemoving}
                   storeURL={storeURL}
+                  displayPrice={
+                    cartTaxSettings?.price ||
+                    SettingsAPI.TaxDisplayOptions.EXCLUDING
+                  }
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2">
                   <div className="max-[767px]:w-full">
@@ -158,14 +163,16 @@ const CustomerCartView = () => {
                   </div>
                 </div>
               </div>
-              <CustomerCartSummary
-                handleCoupon={handleCoupon}
-              />
+              <CustomerCartSummary handleCoupon={handleCoupon} />
             </div>
           )}
         </div>
       </section>
-      <ProductBlock productType="crossSell" blockTitle={localization.products.crossSellProducts} headerPositionClassName="text-left"/>
+      <ProductBlock
+        productType="crossSell"
+        blockTitle={localization.products.crossSellProducts}
+        headerPositionClassName="text-left"
+      />
     </>
   );
 };

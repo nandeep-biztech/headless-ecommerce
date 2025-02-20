@@ -29,6 +29,8 @@ export const cartTaxConfig: SettingsAPI.CartTaxSettings = {
   price: 1,
   subtotal: 1,
   shipping: 1,
+  grandtotal: SettingsAPI.GrandTotalWithouTax.NO,
+  fullSummary: SettingsAPI.DisplayFullTaxSummary.NO,
 };
 
 export const shippingOrigin: SettingsAPI.ShippingOrigin = {

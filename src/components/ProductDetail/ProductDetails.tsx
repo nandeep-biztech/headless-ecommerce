@@ -252,8 +252,12 @@ const ProductDetails = ({ productSku }: Props) => {
     required: localization.errors.general.required,
     maxLength: localization.errors.general.maxLength,
     allowedFiles: localization.errors.general.allowedFiles,
+    invalidImageDimensions: localization.errors.general.invalidImageDimensions,
+    invalidImage: localization.errors.general.invalidImage,
     addToCart: localization.products.cart,
     addToWishlist: localization.products.addToWishlist,
+    add: localization.general.add,
+    subtract: localization.general.subtract,
   };
 
   const reviewFormErrorLocalization = {
@@ -300,8 +304,8 @@ const ProductDetails = ({ productSku }: Props) => {
     configurableProductSku,
   ]);
 
-  const mergedAlert = wishlistAlert || cartAlert
-  const mergedClearAlert = clearWishlistAlert || clearCartAlert
+  const mergedAlert = wishlistAlert || cartAlert;
+  const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;
 
   return (
     <>

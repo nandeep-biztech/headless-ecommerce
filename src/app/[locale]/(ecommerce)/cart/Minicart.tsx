@@ -5,7 +5,7 @@ import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
-import { CartAPI } from "headless-api-wrapper-types";
+import { CartAPI, SettingsAPI } from "headless-api-wrapper-types";
 import { MiniCartItems } from "headless-ui-components/Cart";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import debounce from "lodash/debounce";
@@ -22,10 +22,10 @@ interface MiniCartProps {
 }
 
 const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
-  
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
-  const { cartDetails, isLoading, refetchCartTotal } = useCartDetails();
+  const { cartDetails, isLoading, refetchCartTotal, cartTaxSettings } =
+    useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -35,7 +35,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     clearAlert,
     removeItemFromCart,
     isItemRemoving,
-    itemsBeingUpdated
+    itemsBeingUpdated,
   } = useCart();
 
   const handleViewCart = () => {
@@ -83,9 +83,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
           </button>
         </div>
         {!isLoading && !hasItems && <EmptyCart />}
-        {isLoading && !hasItems && (
-          <MinicartSkeleton />
-        )}
+        {isLoading && !hasItems && <MinicartSkeleton />}
         {hasItems && (
           <>
             <div className="flex-grow h-full overflow-y-auto p-5 scrollbar">
@@ -111,9 +109,14 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                   delete: localization.cart.delete,
                   add: localization.general.add,
                   subtract: localization.general.subtract,
+                  exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
                 }}
                 storeURL={storeURL}
                 onClose={onClose}
+                displayPrice={
+                  cartTaxSettings?.price ||
+                  SettingsAPI.TaxDisplayOptions.EXCLUDING
+                }
               />
             </div>
             <div className="p-5 border-t">

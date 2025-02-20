@@ -1,7 +1,7 @@
 "use client";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -43,6 +43,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
   } = useCartDetails();
 
   const { localization } = useLocalization();
+  const [isTaxExpanded, setIsTaxExpanded] = useState(false);
 
   const debouncedPostcodeUpdate = useCallback(
     debounce((updatedFormData) => {
@@ -201,14 +202,43 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                     {orderSummary.shippingAmount}
                   </h4>
                 </div>
-                <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-                  <p className="flex-1 border-r">
+                <div
+                  className={`flex justify-between items-center cursor-pointer *:text-lightgray *:lg:text-lg *:leading-8 *:p-2.5 ${
+                    !isTaxExpanded && "border-b"
+                  }`}
+                  onClick={() => setIsTaxExpanded(!isTaxExpanded)}
+                >
+                  <p className={`flex-1 ${!isTaxExpanded && "border-r"}`}>
                     {orderSummary.taxDetails?.title || localization.cart.tax}
                   </p>
                   <p className="w-28 text-right">
                     {orderSummary.taxDetails?.value}
+                    <span className="ml-2 text-sm">
+                      {isTaxExpanded ? (
+                        <i className="fa fa-chevron-up" />
+                      ) : (
+                        <i className="fa fa-chevron-down" />
+                      )}
+                    </span>
                   </p>
                 </div>
+                {isTaxExpanded &&
+                  orderSummary.taxDetails?.tax &&
+                  orderSummary.taxDetails.tax.length > 0 && (
+                    <div className="*:p-2.5">
+                      {orderSummary.taxDetails.tax.map((taxItem, index) => (
+                        <div
+                          className="flex w-full *:text-gray-600 *:lg:text-lg *:leading-8 last:border-b"
+                          key={index}
+                        >
+                          <p className="flex-1">
+                            {taxItem.title} ({taxItem.percent}%)
+                          </p>
+                          <p className="w-28 text-right">{taxItem.taxAmount}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 {orderSummary?.discountAmount !== 0 && (
                   <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
                     <p className="flex-1 border-r">

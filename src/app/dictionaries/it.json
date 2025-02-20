@@ -148,7 +148,8 @@
         "applyDiscountCode": "Applica Codice Sconto",
         "applyDiscount": "Applica Sconto",
         "cancelCoupon": "Annulla Coupon",
-        "discountCodeLabel": "Inserisci Codice Sconto"
+        "discountCodeLabel": "Inserisci Codice Sconto",
+        "exclTaxPriceTitle": "Escl. tasse"
     },
     "errors": {
         "email": {
@@ -185,7 +186,9 @@
         "general": {
             "required": "Questo campo è obbligatorio.",
             "maxLength": "La lunghezza massima è di {max} caratteri.",
-            "allowedFiles": "Tipi di file consentiti: {types}"
+            "allowedFiles": "Tipi di file consentiti: {types}",
+            "invalidImageDimensions": "Dimensioni immagine non valide. Richiesto: {requiredWidth}x{requiredHeight}, ma ottenuto: {receivedWidth}x{receivedHeight}.",
+            "invalidImage": "Immagine non valida."
         }
     },
     "messages": {
