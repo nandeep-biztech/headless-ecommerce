@@ -20,6 +20,12 @@ export const ROUTES = {
   CATEGORY_PRODUCT_CMS_PAGE: "/{urlKey}",
 };
 
+export const PRINTING_ROUTES = {
+  PRINT_ORDER_DETAILS: "/customer/account/orders/{orderId}/print",
+  PRINT_ALL_INVOICES: "/customer/account/orders/{orderId}/{tab}/print",
+  PRINT_INVOICE: "/customer/account/orders/{orderId}/invoice/{invoiceId}/print",
+};
+
 export const PROTECTED_ROUTES = {
   DASHBOARD: ROUTES.MYACCOUNT_DASHBOARD,
   INFORMATION: ROUTES.MYACCOUNT_INFORMATION,
@@ -31,6 +37,7 @@ export const PROTECTED_ROUTES = {
   WISHLIST: ROUTES.MYACCOUNT_WISHLIST,
   REVIEWS: ROUTES.MYACCOUNT_REVIEWS,
   SUBSCRIPTION: ROUTES.MYACCOUNT_SUBSCRIPTION,
+  ...PRINTING_ROUTES,
 };
 
 export const AUTH_ROUTES = {

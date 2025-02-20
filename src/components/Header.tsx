@@ -22,6 +22,7 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import { useCustomer } from "@/hooks/useCustomer";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -68,6 +69,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const { storeURL } = useContext(LocalizationContext);
   const { updateCount } = useWishlistContext();
   const { generateCartId } = useCartDetails();
+  const { isLoggedIn } = useCustomer();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
 
@@ -96,8 +98,8 @@ const Header = ({ headerData, currentLocale }: Props) => {
       }
     };
 
-    fetchWishlistCount();
-  }, [updateCount]);
+    if (isLoggedIn) fetchWishlistCount();
+  }, [updateCount, isLoggedIn]);
 
   const handleLanguageSelection = (languageCode: string) => {
     const currentPath = window.location.pathname;

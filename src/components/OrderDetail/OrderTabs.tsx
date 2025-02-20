@@ -1,35 +1,35 @@
 "use client";
 
-import * as Tabs from "@radix-ui/react-tabs";
-import OrderTabList from "./OrderTabList";
-import ItemsOrderedTab from "@/components/OrderDetail/Tabs/ItemsOrderedTab";
-import InvoicesTab from "@/components/OrderDetail/Tabs/InvoicesTab";
-import ShipmentsTab from "@/components/OrderDetail/Tabs/ShipmentsTab";
-import RefundsTab from "@/components/OrderDetail/Tabs/RefundsTab";
 import { useRouter } from "next/navigation";
 import { OrderAPI } from "headless-api-wrapper-types";
-import OrderInformation from "./OrderInformation";
-import OrderSummary from "./OrderSummary";
 import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { ORDER_DETAIL_TABS } from "@/constants";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import {
+  TabView,
+  ItemsOrderedTab,
+  InvoicesTab,
+} from "headless-ui-components/OrderDetail";
+import Link from "next/link";
 
 const OrderTabs = ({
-  orderDetails,
+  response,
+  orderId,
   activeTab,
 }: {
-  orderDetails: OrderAPI.OrderDetails;
+  response: OrderAPI.OrderedItemResponse | OrderAPI.OrderInvoiceResponse;
+  orderId: number;
   activeTab: string;
 }) => {
   const router = useRouter();
+  const { localization } = useLocalization();
 
-  const { orderSummary, items } = orderDetails;
-
-  const changeTab = (value: string) => {
+  const handleTabChange = (value: string) => {
     if (value === ORDER_DETAIL_TABS.ITEMS_ORDERED) {
       router.push(
         generateRoute(ROUTES.MYACCOUNT_ORDER_DETAILS, {
-          orderId: orderDetails.entityId,
+          orderId: orderId,
         })
       );
 
@@ -38,46 +38,97 @@ const OrderTabs = ({
 
     router.push(
       generateRoute(ROUTES.MYACCOUNT_ORDER_INVOICES_SHIPMENTS_REFUNDS, {
-        orderId: orderDetails.entityId,
+        orderId: orderId,
         tab: value,
       })
     );
   };
 
   return (
-    <Tabs.Root
-      className="w-full"
-      value={activeTab}
-      onValueChange={changeTab}
-      defaultValue={ORDER_DETAIL_TABS.ITEMS_ORDERED}
+    <TabView
+      response={response}
+      activeTab={activeTab}
+      localization={{
+        orderDetails: {
+          itemsOrdered: localization.orderDetails.itemsOrdered,
+          invoices: localization.orderDetails.invoices,
+          shipments: localization.orderDetails.shipments,
+          refunds: localization.orderDetails.refunds,
+        },
+      }}
+      handleTabChange={handleTabChange}
+      ORDER_DETAIL_TABS={ORDER_DETAIL_TABS}
     >
-      <OrderTabList />
-      <div className="border rounded-lg p-4 lg:p-7">
-        <div className="w-full overflow-x-auto">
-          <Tabs.Content value={ORDER_DETAIL_TABS.ITEMS_ORDERED}>
-            <ItemsOrderedTab items={items} />
-          </Tabs.Content>
-          <Tabs.Content value={ORDER_DETAIL_TABS.INVOICES}>
-            <InvoicesTab items={items} />
-          </Tabs.Content>
-          <Tabs.Content value={ORDER_DETAIL_TABS.SHIPMENTS}>
-            <ShipmentsTab items={items} />
-          </Tabs.Content>
-          <Tabs.Content value={ORDER_DETAIL_TABS.REFUNDS}>
-            <RefundsTab items={items} />
-          </Tabs.Content>
-          {activeTab !== ORDER_DETAIL_TABS.SHIPMENTS && (
-            <OrderSummary orderSummary={orderSummary} />
-          )}
-          <OrderInformation
-            shippingAddress={orderDetails.shippingAddress}
-            billingAddress={orderDetails.billingAddress}
-            paymentMethod={orderDetails.paymentMethod}
-            shippingMethod={orderDetails.orderSummary.shippingMethod}
-          />
-        </div>
-      </div>
-    </Tabs.Root>
+      {activeTab === ORDER_DETAIL_TABS.ITEMS_ORDERED && (
+        <ItemsOrderedTab
+          response={response as OrderAPI.OrderedItemResponse}
+          localization={{
+            orderDetails: {
+              productName: localization.orderDetails.productName,
+              sku: localization.orderDetails.sku,
+              price: localization.orderDetails.price,
+              qty: localization.orderDetails.qty,
+              ordered: localization.orderDetails.ordered,
+              shipped: localization.orderDetails.shipped,
+              refunded: localization.orderDetails.refunded,
+              subtotal: localization.orderDetails.subtotal,
+              exclTax: localization.orderDetails.exclTax,
+              inclTax: localization.orderDetails.inclTax,
+              shippingHandling: localization.orderDetails.shippingHandling,
+              grandTotal: localization.orderDetails.grandTotal,
+              tax: localization.orderDetails.tax,
+              orderInformation: localization.orderDetails.orderInformation,
+              shipping: localization.orderDetails.shipping,
+              billing: localization.orderDetails.billing,
+              address: localization.orderDetails.address,
+              methodInformation: localization.orderDetails.methodInformation,
+              payment: localization.orderDetails.payment,
+            },
+            cart: {
+              discount: localization.cart.discount,
+            },
+          }}
+        />
+      )}
+
+      {activeTab === ORDER_DETAIL_TABS.INVOICES && (
+        <InvoicesTab
+          response={response as OrderAPI.OrderInvoiceResponse}
+          localization={{
+            orderDetails: {
+              productName: localization.orderDetails.productName,
+              sku: localization.orderDetails.sku,
+              price: localization.orderDetails.price,
+              qty: localization.orderDetails.qty,
+              ordered: localization.orderDetails.ordered,
+              shipped: localization.orderDetails.shipped,
+              refunded: localization.orderDetails.refunded,
+              subtotal: localization.orderDetails.subtotal,
+              exclTax: localization.orderDetails.exclTax,
+              inclTax: localization.orderDetails.inclTax,
+              shippingHandling: localization.orderDetails.shippingHandling,
+              grandTotal: localization.orderDetails.grandTotal,
+              tax: localization.orderDetails.tax,
+              orderInformation: localization.orderDetails.orderInformation,
+              shipping: localization.orderDetails.shipping,
+              billing: localization.orderDetails.billing,
+              address: localization.orderDetails.address,
+              methodInformation: localization.orderDetails.methodInformation,
+              payment: localization.orderDetails.payment,
+              printAllInvoices: localization.orderDetails.printAllInvoices,
+              printInvoice: localization.orderDetails.printInvoice,
+              invoice: localization.orderDetails.invoice,
+              qtyInvoiced: localization.orderDetails.qtyInvoiced,
+            },
+            cart: {
+              discount: localization.cart.discount,
+            },
+          }}
+          isDisplayActions={true}
+          LinkComponent={Link}
+        />
+      )}
+    </TabView>
   );
 };
 

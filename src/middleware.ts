@@ -17,6 +17,8 @@ export function middleware(request: NextRequest) {
   const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
 
+  res.headers.set("x-current-path", request.nextUrl.pathname);  
+
   const storeDetails = (() => {
     try {
         return process.env.NEXT_PUBLIC_STORE_DETAILS ? JSON.parse(process.env.NEXT_PUBLIC_STORE_DETAILS) : [];

@@ -3,7 +3,7 @@ import { OrderAPI } from "headless-api-wrapper-types";
 import SimpleTable from "../SimpleTable";
 import { Button } from "headless-ui-components/Utilities/Button";
 
-const ShipmentsTab = ({ items }: { items: OrderAPI.OrderDetails["items"] }) => {
+const ShipmentsTab = ({ items }: { items: OrderAPI.ShipmentItem[] }) => {
   const { localization } = useLocalization();
 
   return (

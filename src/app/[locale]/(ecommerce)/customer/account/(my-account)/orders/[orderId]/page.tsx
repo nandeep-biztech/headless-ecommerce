@@ -1,11 +1,15 @@
 import { getOrderDetails } from "@/actions/order";
-import { ROUTES } from "@/constants/route";
+import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
 import { redirect } from "next/navigation";
-import OrderTabs from "@/components/OrderDetail/OrderTabs";
 import { OrderAPI } from "headless-api-wrapper-types";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import OrderDetailHeader from "@/components/OrderDetail/OrderDetailHeader";
-import OrderDetailStatusHistory from "@/components/OrderDetail/OrderDetailStatusHistory";
+import {
+  OrderDetailHeader,
+  OrderDetailStatusHistory,
+} from "headless-ui-components/OrderDetail";
+import Link from "next/link";
+import { formatDate, generateRoute } from "@/utils/helpers";
+import OrderTabs from "@/components/OrderDetail/OrderTabs";
 
 const OrderDetailPage = async ({
   params: { orderId },
@@ -27,27 +31,40 @@ const OrderDetailPage = async ({
   return (
     <>
       <OrderDetailHeader
-        orderDetails={orderDetails}
-        localization={localization}
+        orderDetails={{
+          status: orderDetails.status,
+          orderId: orderDetails.orderId,
+          entityId: orderDetails.entityId,
+          createdAt: formatDate(orderDetails.createdAt),
+        }}
+        localization={{
+          order: localization.orderDetails.order,
+          status: localization.orderDetails.status,
+          createdAt: localization.orderDetails.createdAt,
+          reorder: localization.orderDetails.reorder,
+          printOrder: localization.orderDetails.printOrder,
+        }}
+        LinkComponent={Link}
+        printOrderDetailsRoute={generateRoute(
+          PRINTING_ROUTES.PRINT_ORDER_DETAILS,
+          {
+            orderId: orderDetails.entityId,
+          }
+        )}
       />
 
       <OrderDetailStatusHistory
-        histories={[
-          {
-            createdAt: "2024-01-10 10:30:00",
-            status: "Processing",
-            comment: "Order placed successfully.",
-          },
-          {
-            createdAt: "2024-01-10 10:30:00",
-            status: "Processing",
-            comment: "Order placed successfully.",
-          },
-        ]}
+        histories={orderDetails.statusHistories}
+        heading={localization.orderDetails.aboutYourOrder}
+        formatDate={formatDate}
       />
 
       {/* Pass order details to client component */}
-      <OrderTabs orderDetails={orderDetails} activeTab={"items-ordered"} />
+      <OrderTabs
+        response={response}
+        activeTab={"items-ordered"}
+        orderId={orderId}
+      />
     </>
   );
 };

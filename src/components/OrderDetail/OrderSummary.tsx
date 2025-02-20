@@ -1,3 +1,5 @@
+"use client";
+
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { OrderAPI } from "headless-api-wrapper-types";
 
@@ -10,13 +12,13 @@ export interface SummaryRow {
 const OrderSummary = ({
   orderSummary,
 }: {
-  orderSummary: OrderAPI.OrderDetails["orderSummary"];
+  orderSummary: OrderAPI.OrderSummary;
 }) => {
   const { localization } = useLocalization();
 
   const formatLabel = (label: string, taxType?: string) => {
     return taxType ? label + " (" + taxType + ")" : label;
-  };  
+  };
 
   const summaryRows: SummaryRow[] = [
     {

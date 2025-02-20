@@ -14,6 +14,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
+  const isPrintingPage = pathname.includes("/print");
   const [selectedTab, setSelectedTab] = useState("");
   const { handleLogout } = useAuthenticate();
   const commonTabClassName =
@@ -86,6 +87,8 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
     { label: localization.general.home, href: `${storeURL}` },
     ...(currentTab?.label ? [{ label: currentTab.label }] : []),
   ];
+
+  if (isPrintingPage) return <>{children}</>;
 
   return (
     <>

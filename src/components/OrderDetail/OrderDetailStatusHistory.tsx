@@ -4,7 +4,7 @@ import { formatDate, generateUUID } from "@/utils/helpers";
 const OrderDetailStatusHistory = ({
   histories,
 }: {
-  histories: OrderAPI.OrderDetails["statusHistories"];
+  histories: OrderAPI.StatusHistory[];
 }) => {
   return (
     <div className="p-5 border rounded-lg mb-6">
