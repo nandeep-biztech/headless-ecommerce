@@ -5,7 +5,7 @@ import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
-import { CartAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { CartAPI } from "headless-api-wrapper-types";
 import { MiniCartItems } from "headless-ui-components/Cart";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import debounce from "lodash/debounce";
@@ -24,7 +24,7 @@ interface MiniCartProps {
 const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
-  const { cartDetails, isLoading, refetchCartTotal, cartTaxSettings } =
+  const { cartDetails, isLoading, refetchCartTotal } =
     useCartDetails();
   const {
     handleQuantityChange,
@@ -113,10 +113,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                 }}
                 storeURL={storeURL}
                 onClose={onClose}
-                displayPrice={
-                  cartTaxSettings?.price ||
-                  SettingsAPI.TaxDisplayOptions.EXCLUDING
-                }
+                displayPrice={3}
               />
             </div>
             <div className="p-5 border-t">
