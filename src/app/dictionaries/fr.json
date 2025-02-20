@@ -181,6 +181,11 @@
         },
         "couponCode": {
             "required": "Le code de réduction est requis."
+        },
+        "general": {
+            "required": "Ce champ est obligatoire.",
+            "maxLength": "La longueur maximale est de {max} caractères.",
+            "allowedFiles": "Types de fichiers autorisés : {types}."
         }
     },
     "messages": {
@@ -223,7 +228,9 @@
             "removeCouponSuccess": "Coupon retiré avec succès !",
             "removeCouponError": "Impossible de retirer le coupon.",
             "moveToWishlistSuccess": "L'article a été déplacé avec succès dans votre liste de souhaits.",
-            "moveToWishlistError": "Une erreur s'est produite lors du déplacement de l'article dans votre liste de souhaits."
+            "moveToWishlistError": "Une erreur s'est produite lors du déplacement de l'article dans votre liste de souhaits.",
+            "addToCartSuccess": "L'article a été ajouté avec succès à votre panier.",
+            "addToCartError": "Une erreur s'est produite lors de l'ajout de l'article à votre panier."
         },
         "wishlist": {
             "notLoggedIn": "Vous devez être connecté pour ajouter des produits à votre liste de souhaits.",

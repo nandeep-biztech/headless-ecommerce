@@ -6,19 +6,19 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
 
+import { CustomerCart } from "headless-ui-components/Cart";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { Button } from "headless-ui-components/Utilities/Button";
-import { CustomerCart } from "headless-ui-components/Cart";
 
+import ProductBlock from "@/components/ProductBlock";
+import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
-import EmptyCart from "./EmptyCart";
-import { CartAPI } from "headless-api-wrapper-types";
 import CustomerCartSummary from "./CustomerCartSummary";
-import ProductBlock from "@/components/ProductBlock";
+import EmptyCart from "./EmptyCart";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -38,10 +38,10 @@ const CustomerCartView = () => {
     alert,
     clearAlert,
     removeItemFromCart,
-    fetchShippingRates,
-    shippingRates,
     handleCoupon,
     moveItemToWishlist,
+    isItemRemoving,
+    itemsBeingUpdated
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -113,6 +113,9 @@ const CustomerCartView = () => {
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleCartItemAction={handleCartItemAction}
+                  itemsBeingUpdated={itemsBeingUpdated}
+                  isItemRemoving={isItemRemoving}
+                  storeURL={storeURL}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2">
                   <div className="max-[767px]:w-full">
@@ -156,8 +159,6 @@ const CustomerCartView = () => {
                 </div>
               </div>
               <CustomerCartSummary
-                shippingRates={shippingRates}
-                fetchShippingRates={fetchShippingRates}
                 handleCoupon={handleCoupon}
               />
             </div>

@@ -8,7 +8,7 @@ import {
   resetPasswordUser,
   socialLoginUser,
 } from "@/actions/auth";
-import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
+import { AUTH_BROADHCAST_CHANNEL, LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { trimSpaces } from "@/utils/trimSpaces";
@@ -75,13 +75,16 @@ export const useAuthenticate = () => {
     clearAlert();
     try {
       const dataToSubmit = omit(data, ["showPassword"]);
-      const response = await loginUser(dataToSubmit);
+      const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID) || "";
+      const response = await loginUser(dataToSubmit, cartId);
       if (response.status === "success") {
         reset();
         showAlert(
           response.message || localization.messages.login.success,
           "success"
         );
+        if(response.cartId)
+        localStorage.setItem(LOCAL_STORAGE_KEY.CART_ID, response.cartId);
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "login" });
         broadcast.close();
@@ -176,6 +179,7 @@ export const useAuthenticate = () => {
     try {
       const response = await logoutUser();
       if (response.status === "success") {
+        localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "logout" });
         broadcast.close();

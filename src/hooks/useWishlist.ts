@@ -23,7 +23,8 @@ export const useWishlist = () => {
 
   const addItemToWishlist = async (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
-    isFromDetail: boolean = false
+    isFromDetail: boolean = false,
+    reset?: () => void
   ): Promise<boolean> => {
     clearAlert();
     try {
@@ -46,8 +47,9 @@ export const useWishlist = () => {
               response.message,
             "success"
           );
-        await fetchWishlistCount();
-        return true;
+          if(reset) reset();
+          await fetchWishlistCount();
+          return true;
       } else {
         showAlert(
           localization.messages.wishlist.addToWishlistError ?? response.message,

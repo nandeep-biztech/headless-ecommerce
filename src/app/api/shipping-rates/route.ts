@@ -11,7 +11,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const response = await (await client())
+    const response = await (await client(false))
       .request("shippingMethods")
       .body(data)
       .execute();
