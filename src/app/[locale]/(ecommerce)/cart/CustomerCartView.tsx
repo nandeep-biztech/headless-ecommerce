@@ -41,7 +41,7 @@ const CustomerCartView = () => {
     handleCoupon,
     moveItemToWishlist,
     isItemRemoving,
-    itemsBeingUpdated
+    itemsBeingUpdated,
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -117,7 +117,7 @@ const CustomerCartView = () => {
                   isItemRemoving={isItemRemoving}
                   storeURL={storeURL}
                 />
-                <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2">
+                <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
                     <button
                       title={localization.general.continueShopping}
@@ -131,7 +131,7 @@ const CustomerCartView = () => {
                   <div className="flex flex-wrap gap-x-3 w-full md:w-auto max-[767px]:gap-y-2">
                     <Button
                       title={localization.cart.clearShoppingCart}
-                      className="w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+                      className="flex justify-center items-center w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 md:min-w-48"
                       onClick={clearCustomerCart}
                       spinnerTextColorClassName="*:!text-slate-900"
                       loading={isClearCartLoading}
@@ -142,7 +142,7 @@ const CustomerCartView = () => {
 
                     <Button
                       title={localization.cart.updateShoppingCart}
-                      className="w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+                      className="flex justify-center items-center w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 md:min-w-48"
                       onClick={updateQuantity}
                       spinnerTextColorClassName="*:!text-slate-900"
                       loading={isQuantityUpdating}
@@ -158,14 +158,16 @@ const CustomerCartView = () => {
                   </div>
                 </div>
               </div>
-              <CustomerCartSummary
-                handleCoupon={handleCoupon}
-              />
+              <CustomerCartSummary handleCoupon={handleCoupon} />
             </div>
           )}
         </div>
       </section>
-      <ProductBlock productType="crossSell" blockTitle={localization.products.crossSellProducts} headerPositionClassName="text-left"/>
+      <ProductBlock
+        productType="crossSell"
+        blockTitle={localization.products.crossSellProducts}
+        headerPositionClassName="text-left"
+      />
     </>
   );
 };
