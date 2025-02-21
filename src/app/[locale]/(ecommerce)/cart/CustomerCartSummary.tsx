@@ -113,6 +113,9 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     parsedData = { ...parsedData, ...JSON.parse(savedShippingData) };
   }
 
+  const hasTaxBreakdown =
+    orderSummary?.taxDetails?.tax && orderSummary.taxDetails.tax.length > 0;
+
   return (
     <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
       <div className="bg-lightbg p-5 rounded-lg">
@@ -203,42 +206,46 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                   </h4>
                 </div>
                 <div
-                  className={`flex justify-between items-center cursor-pointer *:text-lightgray *:lg:text-lg *:leading-8 *:p-2.5 ${
+                  className={`flex justify-between items-center ${
+                    hasTaxBreakdown ? "cursor-pointer" : ""
+                  } *:text-lightgray *:lg:text-lg *:leading-8 *:p-2.5 ${
                     !isTaxExpanded && "border-b"
                   }`}
-                  onClick={() => setIsTaxExpanded(!isTaxExpanded)}
+                  onClick={() => {
+                    if (hasTaxBreakdown) setIsTaxExpanded(!isTaxExpanded);
+                  }}
                 >
                   <p className={`flex-1 ${!isTaxExpanded && "border-r"}`}>
                     {orderSummary.taxDetails?.title || localization.cart.tax}
                   </p>
                   <p className="w-28 text-right">
                     {orderSummary.taxDetails?.value}
-                    <span className="ml-2 text-sm">
-                      {isTaxExpanded ? (
-                        <i className="fa fa-chevron-up" />
-                      ) : (
-                        <i className="fa fa-chevron-down" />
-                      )}
-                    </span>
+                    {hasTaxBreakdown && (
+                      <span className="ml-2 text-sm">
+                        {isTaxExpanded ? (
+                          <i className="fa fa-chevron-up" />
+                        ) : (
+                          <i className="fa fa-chevron-down" />
+                        )}
+                      </span>
+                    )}
                   </p>
                 </div>
-                {isTaxExpanded &&
-                  orderSummary.taxDetails?.tax &&
-                  orderSummary.taxDetails.tax.length > 0 && (
-                    <div className="*:p-2.5">
-                      {orderSummary.taxDetails.tax.map((taxItem, index) => (
-                        <div
-                          className="flex w-full *:text-gray-600 *:lg:text-lg *:leading-8 last:border-b"
-                          key={index}
-                        >
-                          <p className="flex-1">
-                            {taxItem.title} ({taxItem.percent}%)
-                          </p>
-                          <p className="w-28 text-right">{taxItem.taxAmount}</p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                {isTaxExpanded && hasTaxBreakdown && (
+                  <div className="*:p-2.5">
+                    {orderSummary.taxDetails.tax.map((taxItem, index) => (
+                      <div
+                        className="flex w-full *:text-gray-600 *:lg:text-lg *:leading-8 last:border-b"
+                        key={index}
+                      >
+                        <p className="flex-1">
+                          {taxItem.title} ({taxItem.percent}%)
+                        </p>
+                        <p className="w-28 text-right">{taxItem.taxAmount}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
                 {orderSummary?.discountAmount !== 0 && (
                   <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
                     <p className="flex-1 border-r">
