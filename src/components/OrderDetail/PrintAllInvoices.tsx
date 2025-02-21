@@ -1,0 +1,105 @@
+"use client";
+
+import React, { useMemo } from "react";
+import { ROUTES } from "@/constants/route";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { formatDate } from "@/utils/helpers";
+import { OrderAPI } from "headless-api-wrapper-types";
+import {
+  InvoicesTab,
+  OrderDetailHeader,
+} from "headless-ui-components/OrderDetail";
+import Image from "next/image";
+import { redirect } from "next/navigation";
+
+interface PrintAllInvoicesProps {
+  response: OrderAPI.OrderInvoiceResponse;
+}
+
+const PrintAllInvoices: React.FC<PrintAllInvoicesProps> = ({ response }) => {
+  const { localization } = useLocalization();
+
+  const orderDetails = response.data?.orderDetails;
+  if (!orderDetails) {
+    redirect(ROUTES.MYACCOUNT_ORDERS);
+  }
+
+  const logoConfigurations = useMemo(
+    () => ({
+      url: "https://dev-headless-magento.printxpand.net/media/logo/default/Headless_logo.png",
+      width: 200,
+      height: 200,
+      title: "Print Order Details",
+      className: "Print Order Details",
+    }),
+    []
+  );
+
+  const headerLocalization = useMemo(
+    () => ({
+      order: localization.orderDetails.order,
+      status: localization.orderDetails.status,
+      createdAt: localization.orderDetails.createdAt,
+      reorder: localization.orderDetails.reorder,
+      printOrder: localization.orderDetails.printOrder,
+    }),
+    [localization]
+  );
+
+  const invoiceLocalization = useMemo(
+    () => ({
+      productName: localization.orderDetails.productName,
+      sku: localization.orderDetails.sku,
+      price: localization.orderDetails.price,
+      qty: localization.orderDetails.qty,
+      ordered: localization.orderDetails.ordered,
+      shipped: localization.orderDetails.shipped,
+      refunded: localization.orderDetails.refunded,
+      subtotal: localization.orderDetails.subtotal,
+      exclTax: localization.orderDetails.exclTax,
+      inclTax: localization.orderDetails.inclTax,
+      shippingHandling: localization.orderDetails.shippingHandling,
+      grandTotal: localization.orderDetails.grandTotal,
+      tax: localization.orderDetails.tax,
+      orderInformation: localization.orderDetails.orderInformation,
+      shipping: localization.orderDetails.shipping,
+      billing: localization.orderDetails.billing,
+      address: localization.orderDetails.address,
+      methodInformation: localization.orderDetails.methodInformation,
+      payment: localization.orderDetails.payment,
+      printAllInvoices: localization.orderDetails.printAllInvoices,
+      printInvoice: localization.orderDetails.printInvoice,
+      invoice: localization.orderDetails.invoice,
+      qtyInvoiced: localization.orderDetails.qtyInvoiced,
+      discount: localization.cart.discount,
+    }),
+    [localization]
+  );
+
+  return (
+    <>
+      <OrderDetailHeader
+        orderDetails={{
+          status: orderDetails.status,
+          orderId: orderDetails.orderId,
+          entityId: orderDetails.entityId,
+          createdAt: formatDate(orderDetails.createdAt),
+        }}
+        localization={headerLocalization}
+        isPrintOrderVisible={false}
+        isReorderVisible={false}
+        isDisplayLogo={true}
+        logoConfigurations={logoConfigurations}
+        ImageComponent={Image}
+      />
+      <InvoicesTab
+        response={response}
+        localization={invoiceLocalization}
+        isPrintAllInvoiceVisible={false}
+        isPrintInvoiceVisible={false}
+      />
+    </>
+  );
+};
+
+export default PrintAllInvoices;

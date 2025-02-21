@@ -119,7 +119,6 @@ export const useWishlist = () => {
   };
 
   const fetchWishlistCount = async () => {
-    clearAlert();
     try {
       const response: WishlistAPI.WishlistCountResponse = await fetchClient
         .endpoint(API_ROUTES.GET_WISHLIST_COUNT)

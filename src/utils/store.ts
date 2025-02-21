@@ -1,3 +1,4 @@
+import { headers } from "next/headers";
 import { fetchStoreDetailsFromCookies } from "./cookies";
 
 export const getCurrentStoreURL = () => {
@@ -12,4 +13,11 @@ export const getCurrentStoreURL = () => {
   }
 
   return storeURL;
+};
+
+export const isPrintingRoute = () => {
+  const headersList = headers();
+  const currentPath = headersList.get("x-current-path") ?? "";
+
+  return currentPath.includes("/print") && currentPath.includes("/orders");
 };
