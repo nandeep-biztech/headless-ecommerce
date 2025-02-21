@@ -1,12 +1,12 @@
 "use client";
-import { useEffect } from "react";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
+import { useCallback, useEffect } from "react";
 
-import { useAddress } from "@/hooks/useAddress";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { CartAPI } from "headless-api-wrapper-types";
 import { useCartDetails } from "@/contexts/CartContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useAddress } from "@/hooks/useAddress";
+import { CartAPI } from "headless-api-wrapper-types";
 
 import {
   CartShippingFormFieldType,
@@ -15,51 +15,76 @@ import {
   ApplyDiscount,
 } from "headless-ui-components/Cart";
 
+import debounce from "lodash/debounce";
+import CartSummarySkeleton from "./CartSummarySkeleton";
+
 interface CustomerCartSummaryProps {
   handleCoupon: (
     data: CartAPI.ApplyCouponRequest,
     reset: () => void,
     isCouponApplied: boolean
   ) => void;
-  shippingRates: CartAPI.ShippingRate[];
-  fetchShippingRates: (data: CartShippingFormData) => void;
 }
 
-const CustomerCartSummary = ({
-  handleCoupon,
-  shippingRates,
-  fetchShippingRates,
-}: CustomerCartSummaryProps) => {
-  const { countries, fetchCountries, states, fetchStates } = useAddress();
+const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
+  const {
+    countries,
+    fetchCountries,
+    states,
+    fetchStates,
+    fetchShippingSettings,
+  } = useAddress();
   const {
     cartDetails: { orderSummary },
-    refetchCartTotal,
+    isFetchingCartSummary,
+    setShippingAddressState,
+    setShippingMethodState,
+    shippingRates,
   } = useCartDetails();
 
   const { localization } = useLocalization();
+
+  const debouncedPostcodeUpdate = useCallback(
+    debounce((updatedFormData) => {
+      setShippingAddressState(updatedFormData);
+    }, 500),
+    []
+  );
 
   const handleFieldChange = async (
     field: CartShippingFormFieldType,
     value: string,
     formData: CartShippingFormData
   ) => {
+    if (
+      field === "countryId" ||
+      field === "shippingMethodCode" ||
+      field === "shippingCarrierCode"
+    ) {
+      localStorage.setItem("cartShippingData", JSON.stringify(formData));
+    }
+    const { shippingMethodCode, shippingCarrierCode, ...updatedFormData } =
+      formData;
+
     switch (field) {
       case "countryId":
+        setShippingAddressState(updatedFormData);
         fetchStates(value);
-        fetchShippingRates(formData);
-        refetchCartTotal(formData);
         break;
       case "regionId":
-        fetchShippingRates(formData);
+        setShippingAddressState(updatedFormData);
         break;
       case "region":
         break;
       case "postcode":
-        fetchShippingRates(formData);
-        refetchCartTotal(formData);
+        debouncedPostcodeUpdate(updatedFormData);
         break;
-      case "shippingMethod":
-        refetchCartTotal(formData);
+      case "shippingMethodCode":
+      case "shippingCarrierCode":
+        setShippingMethodState({
+          shippingCarrierCode: shippingMethodCode,
+          shippingMethodCode: shippingCarrierCode,
+        });
         break;
       default:
         break;
@@ -69,8 +94,23 @@ const CustomerCartSummary = ({
   useEffect(() => {
     (async () => {
       await fetchCountries();
+      await fetchShippingSettings();
     })();
-  }, [fetchCountries]);
+  }, [fetchCountries, fetchShippingSettings]);
+
+  const savedShippingData = localStorage.getItem("cartShippingData");
+  let parsedData: CartShippingFormData = {
+    countryId: "",
+    regionId: "",
+    region: "",
+    postcode: "",
+    shippingMethodCode: "",
+    shippingCarrierCode: "",
+  };
+
+  if (savedShippingData) {
+    parsedData = { ...parsedData, ...JSON.parse(savedShippingData) };
+  }
 
   return (
     <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
@@ -105,6 +145,7 @@ const CustomerCartSummary = ({
                 {localization.general.cartEstimatedShippingTaxDescription}
               </p>
               <CartShippingForm
+                defaultFormValues={parsedData}
                 countries={countries}
                 states={states}
                 shippingRates={shippingRates}
@@ -124,6 +165,7 @@ const CustomerCartSummary = ({
                     localization.placeholders.regionTextField,
                   postalCodePlaceholder: localization.placeholders.postalCode,
                 }}
+                isFetchingCartSummary={isFetchingCartSummary}
               />
             </Accordion.Content>
           </Accordion.Item>
@@ -140,49 +182,61 @@ const CustomerCartSummary = ({
           couponCode={orderSummary?.couponCode}
           onSubmit={handleCoupon}
         />
-
-        {orderSummary && (
-          <div className="bg-white rounded-md my-8 md:my-12">
-            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-              <p className="flex-1 border-r">{localization.cart.subtotal}</p>
-              <p className="w-28 text-right">{orderSummary.subtotal}</p>
-            </div>
-            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-              <h4 className="flex-1 border-r">
-                {orderSummary.shippingTitle || localization.cart.shipping}
-              </h4>
-              <h4 className="w-28 text-right">{orderSummary.shippingAmount}</h4>
-            </div>
-            <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-              <p className="flex-1 border-r">
-                {orderSummary.taxDetails?.title || localization.cart.tax}
-              </p>
-              <p className="w-28 text-right">
-                {orderSummary.taxDetails?.value}
-              </p>
-            </div>
-            {orderSummary?.discountAmount !== 0 && (
-              <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-                <p className="flex-1 border-r">
-                  {orderSummary.couponTitle || localization.cart.discount}
-                </p>
-                <p className="w-28 text-right">{orderSummary.discountAmount}</p>
+        {isFetchingCartSummary && <CartSummarySkeleton />}
+        {!isFetchingCartSummary && (
+          <>
+            {orderSummary && (
+              <div className="bg-white rounded-md my-8 md:my-12">
+                <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+                  <p className="flex-1 border-r">
+                    {localization.cart.subtotal}
+                  </p>
+                  <p className="w-28 text-right">{orderSummary.subtotal}</p>
+                </div>
+                <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+                  <h4 className="flex-1 border-r">
+                    {orderSummary.shippingTitle || localization.cart.shipping}
+                  </h4>
+                  <h4 className="w-28 text-right">
+                    {orderSummary.shippingAmount}
+                  </h4>
+                </div>
+                <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+                  <p className="flex-1 border-r">
+                    {orderSummary.taxDetails?.title || localization.cart.tax}
+                  </p>
+                  <p className="w-28 text-right">
+                    {orderSummary.taxDetails?.value}
+                  </p>
+                </div>
+                {orderSummary?.discountAmount !== 0 && (
+                  <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+                    <p className="flex-1 border-r">
+                      {orderSummary.couponTitle || localization.cart.discount}
+                    </p>
+                    <p className="w-28 text-right">
+                      {orderSummary.discountAmount}
+                    </p>
+                  </div>
+                )}
+                <div className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+                  <p className="flex-1 border-r">
+                    {localization.cart.orderTotal}
+                  </p>
+                  <p className="w-28 text-right">{orderSummary.grandTotal}</p>
+                </div>
               </div>
             )}
-            <div className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-              <p className="flex-1 border-r">{localization.cart.orderTotal}</p>
-              <p className="w-28 text-right">{orderSummary.grandTotal}</p>
+            <div className="w-full">
+              <button
+                title={localization.cart.checkout}
+                className="btn-common btn-primary w-full uppercase"
+              >
+                <span>{localization.cart.checkout}</span>
+              </button>
             </div>
-          </div>
+          </>
         )}
-        <div className="w-full">
-          <button
-            title={localization.cart.checkout}
-            className="btn-common btn-primary w-full uppercase"
-          >
-            <span>{localization.cart.checkout}</span>
-          </button>
-        </div>
       </div>
     </div>
   );

@@ -1,5 +1,5 @@
 "use client";
-import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { CartAPI, WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { HeaderBanner, Logo } from "headless-ui-components/Header";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
@@ -23,6 +23,7 @@ import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { useCustomer } from "@/hooks/useCustomer";
+import { useTransition } from "react";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -68,10 +69,14 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
   const { updateCount } = useWishlistContext();
-  const { generateCartId } = useCartDetails();
   const { isLoggedIn } = useCustomer();
+  const { generateCartId, refetchCartDetails } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
+  const [, startTransition] = useTransition();
+  const [selectedCurrency, setSelectedCurrency] = useState<string>(
+    Cookies.get("CURRENT_CURRENCY") || ""
+  );
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -119,9 +124,24 @@ const Header = ({ headerData, currentLocale }: Props) => {
       : `/${languageCode}${currentPath}`;
   };
 
-  const handleCurrencySelection = (currencyCode: string) => {
-    Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" });
-    window.location.reload();
+  const handleCurrencySelection = (currencyCode: string, reloadPage: boolean = true, refetchCart: boolean = false) => {
+    startTransition(async () => {
+      Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" , expires: 365 });
+      setSelectedCurrency(currencyCode);
+      try {
+        const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+        const response: CartAPI.ChangeCurrencyResponse = await fetchClient
+          .endpoint(API_ROUTES.CHANGE_CURRENCY)
+          .post({ currencyCode, cartId });
+        if (response.status === "success" && reloadPage) {
+          window.location.reload();
+        }else if (response.status === "success" && refetchCart) {
+          await refetchCartDetails();
+        }
+      } catch (error) {
+        console.error(error);
+      }
+    });
   };
 
   const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
@@ -168,7 +188,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
     default: "",
   };
   if (!Cookies.get("CURRENT_CURRENCY")) {
-    Cookies.set("CURRENT_CURRENCY", currencyData.default, { path: "/" });
+    handleCurrencySelection(currencyData.default, false, true);
   }
 
   useEffect(() => {
@@ -253,6 +273,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
                       LinkComponent={Link}
                       type="desktop"
                       onCurrencySelect={handleCurrencySelection}
+                      selectedCurrency={selectedCurrency}
                     />
                   </div>
                   <AccountInfo setIsDrawerOpen={setIsDrawerOpen} />

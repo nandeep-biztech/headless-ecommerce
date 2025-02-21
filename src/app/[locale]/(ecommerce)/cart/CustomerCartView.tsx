@@ -6,19 +6,19 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
 
+import { CustomerCart } from "headless-ui-components/Cart";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { Button } from "headless-ui-components/Utilities/Button";
-import { CustomerCart } from "headless-ui-components/Cart";
 
+import ProductBlock from "@/components/ProductBlock";
+import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React from "react";
-import EmptyCart from "./EmptyCart";
-import { CartAPI } from "headless-api-wrapper-types";
 import CustomerCartSummary from "./CustomerCartSummary";
-import ProductBlock from "@/components/ProductBlock";
+import EmptyCart from "./EmptyCart";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -38,10 +38,10 @@ const CustomerCartView = () => {
     alert,
     clearAlert,
     removeItemFromCart,
-    fetchShippingRates,
-    shippingRates,
     handleCoupon,
     moveItemToWishlist,
+    isItemRemoving,
+    itemsBeingUpdated,
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -113,8 +113,11 @@ const CustomerCartView = () => {
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleCartItemAction={handleCartItemAction}
+                  itemsBeingUpdated={itemsBeingUpdated}
+                  isItemRemoving={isItemRemoving}
+                  storeURL={storeURL}
                 />
-                <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2">
+                <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
                     <button
                       title={localization.general.continueShopping}
@@ -128,7 +131,7 @@ const CustomerCartView = () => {
                   <div className="flex flex-wrap gap-x-3 w-full md:w-auto max-[767px]:gap-y-2">
                     <Button
                       title={localization.cart.clearShoppingCart}
-                      className="w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+                      className="flex justify-center items-center w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 md:min-w-48"
                       onClick={clearCustomerCart}
                       spinnerTextColorClassName="*:!text-slate-900"
                       loading={isClearCartLoading}
@@ -139,7 +142,7 @@ const CustomerCartView = () => {
 
                     <Button
                       title={localization.cart.updateShoppingCart}
-                      className="w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+                      className="flex justify-center items-center w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 md:min-w-48"
                       onClick={updateQuantity}
                       spinnerTextColorClassName="*:!text-slate-900"
                       loading={isQuantityUpdating}
@@ -155,16 +158,16 @@ const CustomerCartView = () => {
                   </div>
                 </div>
               </div>
-              <CustomerCartSummary
-                shippingRates={shippingRates}
-                fetchShippingRates={fetchShippingRates}
-                handleCoupon={handleCoupon}
-              />
+              <CustomerCartSummary handleCoupon={handleCoupon} />
             </div>
           )}
         </div>
       </section>
-      <ProductBlock productType="crossSell" blockTitle={localization.products.crossSellProducts} headerPositionClassName="text-left"/>
+      <ProductBlock
+        productType="crossSell"
+        blockTitle={localization.products.crossSellProducts}
+        headerPositionClassName="text-left"
+      />
     </>
   );
 };

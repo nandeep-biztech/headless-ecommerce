@@ -21,18 +21,27 @@ export async function registerUser(
 }
 
 export async function loginUser(
-  data: Omit<AuthAPI.CustomerLoginBody, "storeId">
-): Promise<AuthAPI.CustomerLoginResponse> {
+  data: Omit<AuthAPI.CustomerLoginBody, "storeId">,
+  cartId?: string
+): Promise<AuthAPI.CustomerLoginResponse & { cartId?: string }> {
   try {
     const response = await (await client())
       .request("customerLogin")
       .body(data)
       .execute();
+    let mergedCartId = cartId;
     if (response.status === "success" && response.data?.customerToken) {
       const expiryReesponse = await getTokenExpirySettings();
       const hours = expiryReesponse.customer;
       const expiryDate = new Date();
       expiryDate.setHours(expiryDate.getHours() + hours);
+      
+      if(cartId) {
+        const mergeCartResponse = await (await client()).request("mergeCart").headers({"CustomerToken": `Bearer ${response.data.customerToken}`}).body({cartId}).execute();
+        if (mergeCartResponse.status === "success" && mergeCartResponse.data?.cartId) {
+          mergedCartId = mergeCartResponse.data.cartId;
+        }
+      }
       cookies().set({
         name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
         value: response.data.customerToken,
@@ -42,7 +51,7 @@ export async function loginUser(
       });
     }
 
-    return response;
+    return { ...response, cartId: mergedCartId };
   } catch (error) {
     console.error("Failed to login User:", error);
     throw error;

@@ -98,11 +98,17 @@
             "address": "Address Book",
             "orders": "My Orders",
             "wishlist": "My Wishlist",
-            "reviews": "Reviews",
             "subscription": "Subscription",
             "signout": "Signout",
             "login": "Login",
             "signup": "Signup"
+        },
+        "reviews": {
+            "title": "Reviews",
+            "postedOn" : " Posted On ",
+            "approvedStatus": "Approved",
+            "pendingStatus": "Pending",
+            "notApprovedStatus": "Rejected"
         }
     },
     "cart": {
@@ -176,6 +182,11 @@
         },
         "couponCode": {
             "required": "Coupon code is required."
+        },
+        "general": {
+            "required": "This field is required.",
+            "maxLength": "Maximum length is {max} characters.",
+            "allowedFiles": "Allowed file types: {types}"
         }
     },
     "messages": {
@@ -218,7 +229,9 @@
             "removeCouponSuccess": "Coupon removed successfully!",
             "removeCouponError": "Failed to remove coupon.",
             "moveToWishlistSuccess": "The item has been successfully moved to your wishlist.",
-            "moveToWishlistError": "An error occurred while moving the item to your wishlist."
+            "moveToWishlistError": "An error occurred while moving the item to your wishlist.",
+            "addToCartSuccess": "The item has been successfully added to your cart.",
+            "addToCartError": "An error occurred while adding the item to your cart."
         },
         "wishlist": {
             "notLoggedIn": "You must be logged in to add products to your wishlist.",
