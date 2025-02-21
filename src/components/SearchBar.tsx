@@ -106,6 +106,16 @@ const SearchBar = () => {
     }
   }, [searchParams]);
 
+  const SearchBarItemLink = (props: React.ComponentProps<typeof Link>) => (
+    <Link
+      {...props}
+      onClick={() => {
+        setSuggestions(null);
+        setQuery("");
+      }}
+    />
+  );
+
   if (!mounted) {
     return null;
   }
@@ -190,7 +200,7 @@ const SearchBar = () => {
         <SearchSuggestionItem
           defaultImagePath={DEFAULT_IMAGE_PATH}
           ImageComponent={Image}
-          LinkComponent={Link}
+          LinkComponent={SearchBarItemLink}
           storeURL={storeURL}
         />
       </SearchSuggestions>

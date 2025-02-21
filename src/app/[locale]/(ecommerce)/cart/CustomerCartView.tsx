@@ -79,7 +79,7 @@ const CustomerCartView = () => {
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="mb-10">
-        <div className="container container-small">
+        <div className="container">
           {alert && (
             <Alert
               message={alert.message}
@@ -110,12 +110,14 @@ const CustomerCartView = () => {
                     edit: localization.cart.edit,
                     delete: localization.cart.delete,
                     moveToWishlist: localization.cart.moveToWishlist,
+                    exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleCartItemAction={handleCartItemAction}
                   itemsBeingUpdated={itemsBeingUpdated}
                   isItemRemoving={isItemRemoving}
                   storeURL={storeURL}
+                  displayPrice={1}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">

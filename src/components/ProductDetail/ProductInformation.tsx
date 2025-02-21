@@ -30,8 +30,12 @@ interface Props {
     required: string;
     maxLength: string;
     allowedFiles: string;
+    invalidImageDimensions: string;
+    invalidImage: string;
     addToCart: string;
     addToWishlist: string;
+    add: string;
+    subtract: string;
   };
   unavailableVariants: ProductAPI.UnavailableVariants;
   attributeSelection: (updatedValues: SelectedAttribute) => void;
@@ -165,6 +169,8 @@ const ProductInformation = ({
                 quantity={quantity}
                 onQuantityChange={(newQuantity) => setValue("qty", newQuantity)}
                 containerClassName="flex relative ms-[25px]"
+                incrementButtonTitle={localization.add}
+                decrementButtonTitle={localization.subtract}
                 decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                 incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                 inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"

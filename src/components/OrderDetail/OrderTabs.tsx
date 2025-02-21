@@ -133,6 +133,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
       printRefund: localization.orderDetails.printRefund,
       printAllRefunds: localization.orderDetails.printAllRefunds,
       discountAmount: localization.orderDetails.discountAmount,
+      rowTotal: localization.orderDetails.rowTotal
     }),
     [itemsOrderedLocalization, localization]
   );
@@ -185,7 +186,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
           localization={refundLocalization}
           isPrintAllRefundsVisible={true}
           isPrintRefundVisible={true}
-          printAllRefundRoute={generateRoute(
+          printAllRefundsRoute={generateRoute(
             PROTECTED_ROUTES.PRINT_ALL_INVOICES_SHIPMENTS_REFUNDS,
             { orderId, tab: ORDER_DETAIL_TABS.REFUNDS }
           )}

@@ -1,7 +1,7 @@
 const CartPageSkeleton = () => {
   return (
     <section>
-      <div className="container container-small">
+      <div className="container">
         <div className="flex flex-wrap">
           <div className="flex-1">
             <table className="table-auto w-full">
