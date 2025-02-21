@@ -50,7 +50,7 @@ export const useAuthenticate = () => {
     clearAlert();
     try {
       const dataToSubmit = trimSpaces(
-        omit(data, ["confirmPassword", "showPassword"])
+        omit(data, ["confirmPassword"])
       );
       const response = await registerUser(dataToSubmit);
       if (response.status === "success") {
@@ -74,7 +74,7 @@ export const useAuthenticate = () => {
   const handleLogin = async (data: LoginFormData, reset: () => void) => {
     clearAlert();
     try {
-      const dataToSubmit = omit(data, ["showPassword"]);
+      const dataToSubmit = data;
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID) || "";
       const response = await loginUser(dataToSubmit, cartId);
       if (response.status === "success") {
@@ -151,7 +151,7 @@ export const useAuthenticate = () => {
   ) => {
     clearAlert();
     try {
-      const dataToSubmit = omit(data, ["confirmPassword", "showPassword"]);
+      const dataToSubmit = omit(data, ["confirmPassword"]);
       const response = await resetPasswordUser({
         ...dataToSubmit,
         id,
