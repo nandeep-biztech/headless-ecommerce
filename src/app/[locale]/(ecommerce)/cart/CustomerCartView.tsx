@@ -117,7 +117,7 @@ const CustomerCartView = () => {
                   itemsBeingUpdated={itemsBeingUpdated}
                   isItemRemoving={isItemRemoving}
                   storeURL={storeURL}
-                  displayPrice={3}
+                  displayPrice={1}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">

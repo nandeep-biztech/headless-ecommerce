@@ -113,7 +113,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                 }}
                 storeURL={storeURL}
                 onClose={onClose}
-                displayPrice={3}
+                displayPrice={1}
               />
             </div>
             <div className="p-5 border-t">
