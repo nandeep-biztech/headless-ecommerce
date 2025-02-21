@@ -142,6 +142,12 @@
         "discountCodeLabel": "Enter Discount Code",
         "exclTaxPriceTitle": "Excl. Tax"
     },
+    "checkout": {    
+        "checkout": "Checkout",
+        "emailNotice": "We'll send your order confirmation here.",
+        "accountAfterCheckout": "You can create an account after checkout.",
+        "emailExists": "This email is already registered. Please log in to continue."
+    },
     "placeholders": {
         "email": "Enter your Email",
         "password": "Enter your Password",

@@ -96,11 +96,16 @@ function checkAuthentication(
 
   // Redirect logged-in users to the home page if they try to access auth routes
   if (isLoggedIn && isAuthRoute) {
-    res = NextResponse.redirect(currentStoreURL + ROUTES.HOME); // Redirect to home page
+    console.log(pathname);
+    console.log(request.nextUrl);
+    console.log('// Redirect logged-in users to the home page if they try to access auth routes');
+    const redirectUrl = request.nextUrl.searchParams.get("redirect") || (currentStoreURL + ROUTES.HOME);
+    res = NextResponse.redirect(redirectUrl);
   }
 
   // Redirect users who are not logged in to the login page if they try to access protected pages
   if (!isLoggedIn && isProtectedRoute) {
+    console.log('// Redirect users who are not logged in to the login page if they try to access protected pages');
     res = NextResponse.redirect(currentStoreURL + ROUTES.LOGIN); // Redirect to login page
   }
 

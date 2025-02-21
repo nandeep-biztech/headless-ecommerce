@@ -16,7 +16,7 @@ const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization, storeURL } = useLocalization();
-  const { handleLogin, clearAlert, alert, handleAlertFromQuery } =
+  const { handleLogin, clearAlert, alert, email, handleAlertFromQuery } =
     useAuthenticate();
   const isGoogleLoginEnabled = !!config.google;
   const isFacebookLoginEnabled = !!config.facebook;
@@ -63,6 +63,7 @@ const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
               />
             )}
             <LoginForm
+              defaultEmail={email}
               formLabelLocalization={formLocalization}
               errorsLocalization={errorsLocalization}
               onSubmit={handleLogin}

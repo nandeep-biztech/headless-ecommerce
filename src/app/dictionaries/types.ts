@@ -59,6 +59,7 @@ export type Dictionary = {
     reviews: Record<string, string>;
   };
   cart: Record<string, string>;
+  checkout: Record<string, string>;
 };
 
 export type Dictionaries = {

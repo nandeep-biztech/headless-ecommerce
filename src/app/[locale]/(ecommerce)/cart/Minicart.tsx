@@ -44,6 +44,11 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     onClose();
   };
 
+  const handleProceedToCheckout = () => {
+    router.push(`${storeURL}${ROUTES.CHECKOUT}`);
+    onClose();
+  };
+
   const handleRemoveItem = async (item: CartAPI.Item) => {
     await removeItemFromCart(item.itemId);
   };
@@ -135,6 +140,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
               <button
                 title={localization.cart.checkout}
                 className="btn btn-primary w-full uppercase"
+                onClick={handleProceedToCheckout}
               >
                 <span>{localization.cart.checkout}</span>
               </button>

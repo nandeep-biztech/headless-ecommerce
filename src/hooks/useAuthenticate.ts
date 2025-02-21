@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  checkCustomer,
   forgotPasswordUser,
   loginUser,
   logoutUser,
@@ -8,7 +9,10 @@ import {
   resetPasswordUser,
   socialLoginUser,
 } from "@/actions/auth";
-import { AUTH_BROADHCAST_CHANNEL, LOCAL_STORAGE_KEY } from "@/constants/customer";
+import {
+  AUTH_BROADHCAST_CHANNEL,
+  LOCAL_STORAGE_KEY,
+} from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { trimSpaces } from "@/utils/trimSpaces";
@@ -23,35 +27,39 @@ import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 
 import omit from "lodash/omit";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback } from "react";
+import { useCallback, useState } from "react";
 export const useAuthenticate = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization, storeURL } = useLocalization();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [email, setEmail] = useState("");
 
   const handleAlertFromQuery = useCallback(() => {
     const alertType = searchParams.get("alert_type");
     const alertMessage = searchParams.get("alert_message");
+    const emailParam = searchParams.get("email");
 
     if (alertType && alertMessage) {
       showAlert(alertMessage, alertType as AlertType);
-
-      // Remove query parameters from the URL after processing
-      const newSearchParams = new URLSearchParams(searchParams);
-      newSearchParams.delete("alert_type");
-      newSearchParams.delete("alert_message");
-
-      router.replace(`?${newSearchParams.toString()}`);
     }
+
+    // Remove query parameters from the URL after processing
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete("alert_type");
+    newSearchParams.delete("alert_message");
+    if (emailParam) {
+      setEmail(emailParam);
+      newSearchParams.delete("email");
+    }
+
+    router.replace(`?${newSearchParams.toString()}`);
   }, [router, searchParams, showAlert]);
 
   const handleRegister = async (data: RegisterFormData, reset: () => void) => {
     clearAlert();
     try {
-      const dataToSubmit = trimSpaces(
-        omit(data, ["confirmPassword"])
-      );
+      const dataToSubmit = trimSpaces(omit(data, ["confirmPassword"]));
       const response = await registerUser(dataToSubmit);
       if (response.status === "success") {
         reset();
@@ -83,12 +91,17 @@ export const useAuthenticate = () => {
           response.message || localization.messages.login.success,
           "success"
         );
-        if(response.cartId)
-        localStorage.setItem(LOCAL_STORAGE_KEY.CART_ID, response.cartId);
+        if (response.cartId)
+          localStorage.setItem(LOCAL_STORAGE_KEY.CART_ID, response.cartId);
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "login" });
         broadcast.close();
-        window.location.href = `${storeURL}${ROUTES.HOME}`;
+
+        const redirectUrl =
+          searchParams.get("redirect") || `${storeURL}${ROUTES.HOME}`;
+        console.log("redirectUrl", redirectUrl);
+
+        // window.location.href = redirectUrl;
       } else {
         showAlert(response.message || localization.general.error, "error");
       }
@@ -190,6 +203,17 @@ export const useAuthenticate = () => {
     }
   };
 
+  const checkCustomerExists = async (email: string): Promise<boolean> => {
+    const response = await checkCustomer({
+      email,
+    });
+    if (response?.status === "success") {
+      return true;
+    } else {
+      return false;
+    }
+  };
+
   return {
     handleRegister,
     handleLogin,
@@ -200,5 +224,8 @@ export const useAuthenticate = () => {
     alert,
     clearAlert,
     handleAlertFromQuery,
+    checkCustomerExists,
+    email,
+    setEmail,
   };
 };
