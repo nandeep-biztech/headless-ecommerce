@@ -22,8 +22,12 @@ export const ROUTES = {
 
 export const PRINTING_ROUTES = {
   PRINT_ORDER_DETAILS: "/customer/account/orders/{orderId}/print",
-  PRINT_ALL_INVOICES: "/customer/account/orders/{orderId}/{tab}/print",
+  PRINT_ALL_INVOICES_SHIPMENTS_REFUNDS:
+    "/customer/account/orders/{orderId}/{tab}/print",
   PRINT_INVOICE: "/customer/account/orders/{orderId}/invoice/{invoiceId}/print",
+  PRINT_SHIPMENT:
+    "/customer/account/orders/{orderId}/shipment/{shipmentId}/print",
+  PRINT_REFUND: "/customer/account/orders/{orderId}/refund/{refundId}/print",
 };
 
 export const PROTECTED_ROUTES = {

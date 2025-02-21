@@ -6,12 +6,12 @@ import {
   ReviewFormData
 } from "headless-ui-components/ProductDetails/Review";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
-import { useCustomer } from "./useCustomer";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 export const useReview = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
-  const { isLoggedIn } = useCustomer();
+  const { isLoggedIn } = useCustomerInfo();
 
   const handleReviewFormSubmit = async (data: ReviewFormData, reset: () => void) => {
     clearAlert();
