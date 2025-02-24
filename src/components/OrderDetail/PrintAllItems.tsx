@@ -8,15 +8,22 @@ import { OrderAPI } from "headless-api-wrapper-types";
 import {
   InvoicesTab,
   OrderDetailHeader,
+  RefundsTab,
+  ShipmentsTab,
 } from "headless-ui-components/OrderDetail";
 import Image from "next/image";
 import { redirect } from "next/navigation";
+import { ORDER_DETAIL_TABS } from "@/constants";
 
-interface PrintAllInvoicesProps {
-  response: OrderAPI.OrderInvoiceResponse;
+interface PrintAllItemsProps {
+  response:
+    | OrderAPI.OrderInvoiceResponse
+    | OrderAPI.OrderShipmentResponse
+    | OrderAPI.OrderRefundsResponse;
+  tab: string;
 }
 
-const PrintAllInvoices: React.FC<PrintAllInvoicesProps> = ({ response }) => {
+const PrintAllItems: React.FC<PrintAllItemsProps> = ({ response, tab }) => {
   const { localization } = useLocalization();
 
   const orderDetails = response.data?.orderDetails;
@@ -76,6 +83,30 @@ const PrintAllInvoices: React.FC<PrintAllInvoicesProps> = ({ response }) => {
     [localization]
   );
 
+  const shipmentLocalization = useMemo(
+    () => ({
+      ...invoiceLocalization,
+      shipment: localization.orderDetails.shipment,
+      printAllShipments: localization.orderDetails.printAllShipments,
+      printShipment: localization.orderDetails.printShipment,
+      trackThisShipment: localization.orderDetails.trackThisShipment,
+      qtyShipped: localization.orderDetails.qtyShipped,
+    }),
+    [invoiceLocalization, localization]
+  );
+
+  const refundLocalization = useMemo(
+    () => ({
+      ...invoiceLocalization,
+      refund: localization.orderDetails.refund,
+      printRefund: localization.orderDetails.printRefund,
+      printAllRefunds: localization.orderDetails.printAllRefunds,
+      discountAmount: localization.orderDetails.discountAmount,
+      rowTotal: localization.orderDetails.rowTotal,
+    }),
+    [invoiceLocalization, localization]
+  );
+
   return (
     <>
       <OrderDetailHeader
@@ -92,14 +123,34 @@ const PrintAllInvoices: React.FC<PrintAllInvoicesProps> = ({ response }) => {
         logoConfigurations={logoConfigurations}
         ImageComponent={Image}
       />
-      <InvoicesTab
-        response={response}
-        localization={invoiceLocalization}
-        isPrintAllInvoiceVisible={false}
-        isPrintInvoiceVisible={false}
-      />
+      {tab === ORDER_DETAIL_TABS.INVOICES && (
+        <InvoicesTab
+          response={response as OrderAPI.OrderInvoiceResponse}
+          localization={invoiceLocalization}
+          isPrintAllInvoiceVisible={false}
+          isPrintInvoiceVisible={false}
+          displayPrice={3}
+        />
+      )}
+      {tab === ORDER_DETAIL_TABS.REFUNDS && (
+        <RefundsTab
+          response={response as OrderAPI.OrderRefundsResponse}
+          localization={refundLocalization}
+          isPrintAllRefundsVisible={false}
+          isPrintRefundVisible={false}
+          displayPrice={3}
+        />
+      )}
+      {tab === ORDER_DETAIL_TABS.SHIPMENTS && (
+        <ShipmentsTab
+          orderShipmentResponse={response as OrderAPI.OrderShipmentResponse}
+          localization={shipmentLocalization}
+          isPrintAllShipmentsVisible={false}
+          isPrintShipmentVisible={false}
+        />
+      )}
     </>
   );
 };
 
-export default PrintAllInvoices;
+export default PrintAllItems;

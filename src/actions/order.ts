@@ -69,3 +69,91 @@ export async function getOrderInvoice({
     return {} as OrderAPI.InvoicePrintResponse;
   }
 }
+
+export async function getOrderShipments({
+  orderId,
+}: OrderAPI.OrderId): Promise<OrderAPI.OrderShipmentResponse> {
+  try {
+    const payload: Omit<OrderAPI.OrderShipmentRequest, "storeId"> = {
+      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
+      includeOrderDetails: 1,
+    };
+
+    const response: OrderAPI.OrderShipmentResponse = await (await client())
+      .request("orderShipment")
+      .params({ orderId })
+      .query(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch order shipments:", error);
+    return {} as OrderAPI.OrderShipmentResponse;
+  }
+}
+
+export async function getOrderShipment({
+  shipmentId,
+}: OrderAPI.ShipmentPrintParams): Promise<OrderAPI.ShipmentDetailsResponse> {
+  try {
+    const payload: Omit<OrderAPI.ShipmentPrintRequest, "storeId"> = {
+      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
+      includeOrderDetails: 1,
+    };
+
+    const response: OrderAPI.ShipmentDetailsResponse = await (await client())
+      .request("shipmentPrint")
+      .params({ shipmentId })
+      .query(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch order shipment:", error);
+    return {} as OrderAPI.ShipmentDetailsResponse;
+  }
+}
+
+export async function getOrderRefunds({
+  orderId,
+}: OrderAPI.OrderId): Promise<OrderAPI.OrderRefundsResponse> {
+  try {
+    const payload: Omit<OrderAPI.OrderRefundsRequest, "storeId"> = {
+      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
+      includeOrderDetails: 1,
+    };
+
+    const response: OrderAPI.OrderRefundsResponse = await (await client())
+      .request("orderRefunds")
+      .params({ orderId })
+      .query(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch order refunds:", error);
+    return {} as OrderAPI.OrderRefundsResponse;
+  }
+}
+
+export async function getOrderRefund({
+  refundId,
+}: OrderAPI.RefundPrintParams): Promise<OrderAPI.RefundPrintResponse> {
+  try {
+    const payload: Omit<OrderAPI.RefundPrintRequest, "storeId"> = {
+      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
+      includeOrderDetails: 1,
+    };
+
+    const response: OrderAPI.RefundPrintResponse = await (await client())
+      .request("shipmentPrint")
+      .params({ refundId })
+      .query(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch order refund:", error);
+    return {} as OrderAPI.RefundPrintResponse;
+  }
+}

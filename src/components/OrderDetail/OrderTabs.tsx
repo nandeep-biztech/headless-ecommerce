@@ -150,6 +150,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
         <ItemsOrderedTab
           response={response as OrderAPI.OrderedItemResponse}
           localization={itemsOrderedLocalization}
+          displayPrice={3}
         />
       )}
       {activeTab === ORDER_DETAIL_TABS.INVOICES && (
@@ -164,6 +165,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
             { orderId, tab: ORDER_DETAIL_TABS.INVOICES }
           )}
           getPrintInvoiceRoute={getPrintInvoiceRoute}
+          displayPrice={3}
         />
       )}
       {activeTab === ORDER_DETAIL_TABS.SHIPMENTS && (
@@ -191,6 +193,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
             { orderId, tab: ORDER_DETAIL_TABS.REFUNDS }
           )}
           getPrintRefundRoute={getPrintRefundRoute}
+          displayPrice={3}
         />
       )}
     </TabView>
