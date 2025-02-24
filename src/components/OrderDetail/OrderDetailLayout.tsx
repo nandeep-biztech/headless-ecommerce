@@ -15,7 +15,11 @@ import { redirect } from "next/navigation";
 import { ORDER_DETAIL_TABS } from "@/constants";
 
 interface OrderDetailLayoutProps {
-  response: OrderAPI.OrderedItemResponse | OrderAPI.OrderInvoiceResponse;
+  response:
+    | OrderAPI.OrderedItemResponse
+    | OrderAPI.OrderInvoiceResponse
+    | OrderAPI.OrderShipmentResponse
+    | OrderAPI.OrderRefundsResponse;
   tab: string;
 }
 

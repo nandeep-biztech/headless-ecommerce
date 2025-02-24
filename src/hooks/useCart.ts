@@ -9,7 +9,6 @@ import {
   updateCartQuantity,
 } from "@/actions/cart";
 import { API_ROUTES } from "@/constants/apiRoutes";
-import { moveCartToWishlist } from "@/actions/wishlist";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { CartDetailsType, useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -17,7 +16,6 @@ import { fetchClient } from "@/lib/fetchClient";
 import { CartAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
-import { useWishlist } from "@/hooks/useWishlist";
 
 export interface Address {
   region: string;
@@ -59,7 +57,6 @@ export const useCart = () => {
   const [shippingRates, setShippingRates] = useState<
     CartAPI.ShippingRate[] | []
   >([]);
-  const { fetchWishlistCount } = useWishlist();
   const [itemsBeingUpdated, setItemsBeingUpdated] = useState<number[]>([]);
   const [shippingAddress, setShippingAddress] = useState<Address>({
     postcode: "",
@@ -356,32 +353,6 @@ export const useCart = () => {
     }
   }, [shippingAddress, shippingMethod]);
 
-  const moveItemToWishlist = async (item: CartAPI.Item) => {
-    clearAlert();
-    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId) return;
-
-    try {
-      const response = await moveCartToWishlist({
-        cartId,
-        itemId: item.itemId,
-      });
-
-      if (response?.status === "success") {
-        showAlert(
-          localization.messages.cart.moveToWishlistSuccess ?? response.message,
-          "success"
-        );
-        await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
-      } else {
-        showAlert(localization.messages.cart.moveToWishlistError, "error");
-      }
-    } catch (error) {
-      console.error("Error moving product to wishlist:", error);
-      showAlert(localization.messages.general.unexpectedError, "error");
-    }
-  };
-
   const addToCart = async (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
     reset: () => void
@@ -436,7 +407,6 @@ export const useCart = () => {
     removeItemFromCart,
     fetchCartTotal,
     handleCoupon,
-    moveItemToWishlist,
     isItemRemoving,
     itemsBeingUpdated,
     addToCart,

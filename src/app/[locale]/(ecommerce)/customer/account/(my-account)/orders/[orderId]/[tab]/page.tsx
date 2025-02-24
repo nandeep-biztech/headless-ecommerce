@@ -1,4 +1,8 @@
-import { getOrderInvoices } from "@/actions/order";
+import {
+  getOrderInvoices,
+  getOrderRefunds,
+  getOrderShipments,
+} from "@/actions/order";
 import { redirect } from "next/navigation";
 import { generateRoute } from "@/utils/helpers";
 import { ORDER_DETAIL_TABS } from "@/constants";
@@ -20,6 +24,10 @@ const OrderDetailPage = async ({
   let response = null;
   if (tab === ORDER_DETAIL_TABS.INVOICES) {
     response = await getOrderInvoices({ orderId });
+  } else if (tab === ORDER_DETAIL_TABS.SHIPMENTS) {
+    response = await getOrderShipments({ orderId });
+  } else if (tab === ORDER_DETAIL_TABS.REFUNDS) {
+    response = await getOrderRefunds({ orderId });
   }
 
   if (!response?.data) {

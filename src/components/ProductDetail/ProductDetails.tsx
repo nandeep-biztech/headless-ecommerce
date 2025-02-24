@@ -256,6 +256,7 @@ const ProductDetails = ({ productSku }: Props) => {
     invalidImage: localization.errors.general.invalidImage,
     addToCart: localization.products.cart,
     addToWishlist: localization.products.addToWishlist,
+    addingToWishlist: localization.products.addingToWishlist,
     add: localization.general.add,
     subtract: localization.general.subtract,
   };
