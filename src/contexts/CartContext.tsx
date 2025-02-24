@@ -176,6 +176,12 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
 
   useEffect(() => {
     (async () => {
+      await fetchCartTaxSettings();
+    })();
+  }, [fetchCartTaxSettings]);
+
+  useEffect(() => {
+    (async () => {
       await refetchCartDetails();
     })();
   }, [cartId, refetchCartDetails]);

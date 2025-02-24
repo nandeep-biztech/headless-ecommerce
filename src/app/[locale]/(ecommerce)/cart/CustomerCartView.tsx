@@ -7,7 +7,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
 
 import { CustomerCart } from "headless-ui-components/Cart";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb, TaxOptions } from "headless-ui-components/Utilities";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { Button } from "headless-ui-components/Utilities/Button";
 
@@ -27,7 +27,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const CustomerCartView = () => {
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
-  const { cartDetails, isLoading } = useCartDetails();
+  const { cartDetails, isLoading, cartTaxSettings } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -117,7 +117,9 @@ const CustomerCartView = () => {
                   itemsBeingUpdated={itemsBeingUpdated}
                   isItemRemoving={isItemRemoving}
                   storeURL={storeURL}
-                  displayPrice={1}
+                  displayPrice={
+                    cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
+                  }
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">

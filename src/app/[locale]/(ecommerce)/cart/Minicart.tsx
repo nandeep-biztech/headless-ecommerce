@@ -15,6 +15,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MinicartSkeleton";
+import { TaxOptions } from "headless-ui-components/Utilities";
 
 interface MiniCartProps {
   isOpen: boolean;
@@ -24,8 +25,13 @@ interface MiniCartProps {
 const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
-  const { cartDetails, isLoading, refetchCartTotal, hasCartError } =
-    useCartDetails();
+  const {
+    cartDetails,
+    isLoading,
+    refetchCartTotal,
+    hasCartError,
+    cartTaxSettings,
+  } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -113,7 +119,9 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                 }}
                 storeURL={storeURL}
                 onClose={onClose}
-                displayPrice={1}
+                displayPrice={
+                  cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
+                }
               />
             </div>
             <div className="p-5 border-t">
