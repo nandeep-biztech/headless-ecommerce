@@ -1,5 +1,5 @@
 "use client";
-import { CartAPI, WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { HeaderBanner, Logo } from "headless-ui-components/Header";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
@@ -23,6 +23,7 @@ import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { useTransition } from "react";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -68,6 +69,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
   const { updateCount } = useWishlistContext();
+  const { isLoggedIn } = useCustomerInfo();
   const { generateCartId, refetchCartDetails, fetchCartTaxSettings } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
@@ -101,8 +103,8 @@ const Header = ({ headerData, currentLocale }: Props) => {
       }
     };
 
-    fetchWishlistCount();
-  }, [updateCount]);
+    if (isLoggedIn) fetchWishlistCount();
+  }, [updateCount, isLoggedIn]);
 
   const handleLanguageSelection = (languageCode: string) => {
     const currentPath = window.location.pathname;
@@ -128,12 +130,12 @@ const Header = ({ headerData, currentLocale }: Props) => {
       setSelectedCurrency(currencyCode);
       try {
         const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-        const response: CartAPI.ChangeCurrencyResponse = await fetchClient
+        await fetchClient
           .endpoint(API_ROUTES.CHANGE_CURRENCY)
           .post({ currencyCode, cartId });
-        if (response.status === "success" && reloadPage) {
+        if (reloadPage) {
           window.location.reload();
-        }else if (response.status === "success" && refetchCart) {
+        }else if (refetchCart) {
           await refetchCartDetails();
         }
       } catch (error) {

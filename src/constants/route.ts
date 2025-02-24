@@ -7,6 +7,8 @@ export const ROUTES = {
   MYACCOUNT_ADDRESS: "/customer/account/address",
   MYACCOUNT_ORDERS: "/customer/account/orders",
   MYACCOUNT_ORDER_DETAILS: "/customer/account/orders/{orderId}",
+  MYACCOUNT_ORDER_INVOICES_SHIPMENTS_REFUNDS:
+    "/customer/account/orders/{orderId}/{tab}",
   MYACCOUNT_WISHLIST: "/customer/account/wishlist",
   MYACCOUNT_REVIEWS: "/customer/account/reviews",
   MYACCOUNT_SUBSCRIPTION: "/customer/account/subscription",
@@ -18,15 +20,28 @@ export const ROUTES = {
   CATEGORY_PRODUCT_CMS_PAGE: "/{urlKey}",
 };
 
+export const PRINTING_ROUTES = {
+  PRINT_ORDER_DETAILS: "/customer/account/orders/{orderId}/print",
+  PRINT_ALL_INVOICES_SHIPMENTS_REFUNDS:
+    "/customer/account/orders/{orderId}/{tab}/print",
+  PRINT_INVOICE: "/customer/account/orders/{orderId}/invoice/{invoiceId}/print",
+  PRINT_SHIPMENT:
+    "/customer/account/orders/{orderId}/shipment/{shipmentId}/print",
+  PRINT_REFUND: "/customer/account/orders/{orderId}/refund/{refundId}/print",
+};
+
 export const PROTECTED_ROUTES = {
   DASHBOARD: ROUTES.MYACCOUNT_DASHBOARD,
   INFORMATION: ROUTES.MYACCOUNT_INFORMATION,
   ADDRESS: ROUTES.MYACCOUNT_ADDRESS,
   ORDERS: ROUTES.MYACCOUNT_ORDERS,
   ORDER_DETAILS: ROUTES.MYACCOUNT_ORDER_DETAILS,
+  ORDER_INVOICES_SHIPMENTS_REFUNDS:
+    ROUTES.MYACCOUNT_ORDER_INVOICES_SHIPMENTS_REFUNDS,
   WISHLIST: ROUTES.MYACCOUNT_WISHLIST,
   REVIEWS: ROUTES.MYACCOUNT_REVIEWS,
   SUBSCRIPTION: ROUTES.MYACCOUNT_SUBSCRIPTION,
+  ...PRINTING_ROUTES,
 };
 
 export const AUTH_ROUTES = {

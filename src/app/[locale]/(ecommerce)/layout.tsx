@@ -21,7 +21,7 @@ const Footer = dynamic(() => import("@/components/Footer/Footer"), {
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import ProviderLayout from "@/contexts/ProviderLayout";
-import { getCurrentStoreURL } from "@/utils/store";
+import { getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
 
 const dmSans = localFont({
   src: [
@@ -118,6 +118,8 @@ export default async function RootLayout({
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
 
   const storeURL = getCurrentStoreURL();
+  const isPrintingPage = isPrintingRoute();
+
   return (
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
@@ -126,9 +128,11 @@ export default async function RootLayout({
           locale={localeToUse}
           storeURL={storeURL}
         >
-          <Header headerData={headerData} currentLocale={localeToUse} />
+          {!isPrintingPage && (
+            <Header headerData={headerData} currentLocale={localeToUse} />
+          )}
           {children}
-          <Footer />
+          {!isPrintingPage && <Footer />}
         </ProviderLayout>
       </body>
     </html>
