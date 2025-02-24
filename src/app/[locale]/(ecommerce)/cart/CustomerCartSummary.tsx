@@ -40,6 +40,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     setShippingAddressState,
     setShippingMethodState,
     shippingRates,
+    hasCartError,
   } = useCartDetails();
 
   const { localization } = useLocalization();
@@ -195,13 +196,13 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                   <p className="flex-1 border-r">
                     {localization.cart.subtotal}
                   </p>
-                  <p className="w-28 text-right">{orderSummary.subtotal}</p>
+                  <p className="w-28 text-right break-all">{orderSummary.subtotal}</p>
                 </div>
                 <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
                   <h4 className="flex-1 border-r">
                     {orderSummary.shippingTitle || localization.cart.shipping}
                   </h4>
-                  <h4 className="w-28 text-right">
+                  <h4 className="w-28 text-right break-all">
                     {orderSummary.shippingAmount}
                   </h4>
                 </div>
@@ -218,7 +219,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                   <p className={`flex-1 ${!isTaxExpanded && "border-r"}`}>
                     {orderSummary.taxDetails?.title || localization.cart.tax}
                   </p>
-                  <p className="w-28 text-right">
+                  <p className="w-28 text-right break-all">
                     {orderSummary.taxDetails?.value}
                     {hasTaxBreakdown && (
                       <span className="ml-2 text-sm">
@@ -241,7 +242,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                         <p className="flex-1">
                           {taxItem.title} ({taxItem.percent}%)
                         </p>
-                        <p className="w-28 text-right">{taxItem.taxAmount}</p>
+                        <p className="w-28 text-right break-all">{taxItem.taxAmount}</p>
                       </div>
                     ))}
                   </div>
@@ -251,7 +252,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                     <p className="flex-1 border-r">
                       {orderSummary.couponTitle || localization.cart.discount}
                     </p>
-                    <p className="w-28 text-right">
+                    <p className="w-28 text-right break-all">
                       {orderSummary.discountAmount}
                     </p>
                   </div>
@@ -260,18 +261,20 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                   <p className="flex-1 border-r">
                     {localization.cart.orderTotal}
                   </p>
-                  <p className="w-28 text-right">{orderSummary.grandTotal}</p>
+                  <p className="w-28 text-right break-all">{orderSummary.grandTotal}</p>
                 </div>
               </div>
             )}
-            <div className="w-full">
-              <button
-                title={localization.cart.checkout}
-                className="btn-common btn-primary w-full uppercase"
-              >
-                <span>{localization.cart.checkout}</span>
-              </button>
-            </div>
+            {!hasCartError && (
+              <div className="w-full">
+                <button
+                  title={localization.cart.checkout}
+                  className="btn-common btn-primary w-full uppercase"
+                >
+                  <span>{localization.cart.checkout}</span>
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>
