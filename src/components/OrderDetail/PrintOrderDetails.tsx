@@ -91,6 +91,7 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
       <ItemsOrderedTab
         response={response}
         localization={itemsOrderedLocalization}
+        displayPrice={3}
       />
     </>
   );
