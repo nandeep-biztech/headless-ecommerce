@@ -1,10 +1,14 @@
-import { getOrderInvoices } from "@/actions/order";
+import {
+  getOrderInvoices,
+  getOrderRefunds,
+  getOrderShipments,
+} from "@/actions/order";
 import { ROUTES } from "@/constants/route";
 import { redirect } from "next/navigation";
 import { generateRoute } from "@/utils/helpers";
 import { ORDER_DETAIL_TABS } from "@/constants";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
-import PrintAllInvoices from "@/components/OrderDetail/PrintAllInvoices";
+import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 
 const PrintPage = async ({
   params: { orderId, tab },
@@ -21,6 +25,10 @@ const PrintPage = async ({
   let response = null;
   if (tab === ORDER_DETAIL_TABS.INVOICES) {
     response = await getOrderInvoices({ orderId });
+  } else if (tab === ORDER_DETAIL_TABS.SHIPMENTS) {
+    response = await getOrderShipments({ orderId });
+  } else if (tab === ORDER_DETAIL_TABS.REFUNDS) {
+    response = await getOrderRefunds({ orderId });
   }
 
   if (!response?.data) {
@@ -31,9 +39,7 @@ const PrintPage = async ({
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(response?.data.orderDetails).length > 0 && <PrintTrigger />}
       {/* This will trigger print on page load */}
-      {tab === ORDER_DETAIL_TABS.INVOICES && (
-        <PrintAllInvoices response={response} />
-      )}
+      <PrintAllItems response={response} tab={tab}/>
     </div>
   );
 };

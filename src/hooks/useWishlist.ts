@@ -2,17 +2,20 @@
 
 import {
   addToWishlist,
+  moveCartToWishlist,
   removeFromWishlist,
   revalidateProductSlider,
   shareWishlist,
 } from "@/actions/wishlist";
 import { API_ROUTES } from "@/constants/apiRoutes";
+import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useWishlistContext } from "@/contexts/WishlistContext";
 import { fetchClient } from "@/lib/fetchClient";
-import { WishlistAPI } from "headless-api-wrapper-types";
+import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { useCartDetails } from "@/contexts/CartContext";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 
 export const useWishlist = () => {
@@ -20,6 +23,7 @@ export const useWishlist = () => {
   const { showAlert, clearAlert, alert } = useAlert();
   const { updateCount } = useWishlistContext();
   const { isLoggedIn } = useCustomerInfo();
+  const { refetchCartDetails } = useCartDetails();
 
   const addItemToWishlist = async (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
@@ -47,9 +51,9 @@ export const useWishlist = () => {
               response.message,
             "success"
           );
-          if(reset) reset();
-          await fetchWishlistCount();
-          return true;
+        if (reset) reset();
+        await fetchWishlistCount();
+        return true;
       } else {
         showAlert(
           localization.messages.wishlist.addToWishlistError ?? response.message,
@@ -124,9 +128,47 @@ export const useWishlist = () => {
         .endpoint(API_ROUTES.GET_WISHLIST_COUNT)
         .get();
       updateCount(response.data?.count ?? null);
-      await revalidateProductSlider(); 
+      await revalidateProductSlider();
     } catch (error) {
       console.error("Failed to fetch wishlist count:", error);
+    }
+  };
+
+  const moveItemToWishlist = async (item: CartAPI.Item) => {
+    clearAlert();
+
+    if (!isLoggedIn) {
+      showAlert(
+        localization.messages.wishlist.notLoggedIn,
+        "info",
+        `${storeURL}${ROUTES.LOGIN}`,
+        localization.messages.wishlist.loginNow,
+        localization.messages.wishlist.toContinue
+      );
+      return false;
+    }
+
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    if (!cartId) return;
+
+    try {
+      const response = await moveCartToWishlist({
+        cartId,
+        itemId: item.itemId,
+      });
+
+      if (response?.status === "success") {
+        showAlert(
+          localization.messages.cart.moveToWishlistSuccess ?? response.message,
+          "success"
+        );
+        await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
+      } else {
+        showAlert(localization.messages.cart.moveToWishlistError, "error");
+      }
+    } catch (error) {
+      console.error("Error moving product to wishlist:", error);
+      showAlert(localization.messages.general.unexpectedError, "error");
     }
   };
 
@@ -137,5 +179,6 @@ export const useWishlist = () => {
     alert,
     clearAlert,
     fetchWishlistCount,
+    moveItemToWishlist,
   };
 };

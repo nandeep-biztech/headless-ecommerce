@@ -4,6 +4,7 @@ import {
   AttributesSelector,
   ProductPrice,
   TierPrices,
+  CustomOptions
 } from "headless-ui-components/ProductDetails";
 import {
   HeadingElement,
@@ -13,7 +14,6 @@ import {
 import RenderHtml from "@/components/RenderHtml";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { SelectedAttribute } from "./ProductDetails";
-import { CustomOptions } from "headless-ui-components/ProductDetails";
 import { CartItemCounter } from "headless-ui-components/Cart";
 import { FormProvider } from "react-hook-form";
 import { Button } from "headless-ui-components/Utilities/Button";
@@ -34,6 +34,7 @@ interface Props {
     invalidImage: string;
     addToCart: string;
     addToWishlist: string;
+    addingToWishlist: string;
     add: string;
     subtract: string;
   };
@@ -196,15 +197,20 @@ const ProductInformation = ({
                 title={localization.addToWishlist}
                 className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
                 spinnerTextColorClassName="*:!text-slate-900"
-                loading={isWishlistSubmitting}
                 onClick={(event) =>
                   handleSubmit("wishlist")(
                     event as React.FormEvent<HTMLButtonElement>
                   )
                 }
               >
-                <i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
-                {localization.addToWishlist}
+                {isWishlistSubmitting ? (
+                  localization.addingToWishlist
+                ) : (
+                  <>
+                    <i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
+                    {localization.addToWishlist}
+                  </>
+                )}
               </Button>
             </div>
           </div>

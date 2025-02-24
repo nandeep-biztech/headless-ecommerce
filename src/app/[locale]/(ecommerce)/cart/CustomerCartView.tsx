@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
+import { useWishlist } from "@/hooks/useWishlist";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -26,6 +27,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const CustomerCartView = () => {
   const router = useRouter();
+  const { moveItemToWishlist, alert, clearAlert } = useWishlist();
   const { storeURL, localization } = useLocalization();
   const { cartDetails, isLoading, cartTaxSettings } = useCartDetails();
   const {
@@ -35,11 +37,8 @@ const CustomerCartView = () => {
     isQuantityUpdating,
     isClearCartLoading,
     itemQuantities,
-    alert,
-    clearAlert,
     removeItemFromCart,
     handleCoupon,
-    moveItemToWishlist,
     isItemRemoving,
     itemsBeingUpdated,
   } = useCart();
