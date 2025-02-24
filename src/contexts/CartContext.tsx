@@ -44,6 +44,7 @@ interface CartContextType {
   isFetchingCartSummary: boolean;
   cartId: string | null;
   cartTaxSettings: SettingsAPI.CartTaxSettings | null;
+  hasCartError: boolean;
   refetchCartDetails: () => Promise<void>;
   generateCartId: () => Promise<void>;
   refetchCartTotal: () => Promise<void>;
@@ -83,6 +84,7 @@ const cartContext: CartContextType = {
   isFetchingCartSummary: false,
   cartId: null,
   cartTaxSettings: null,
+  hasCartError: false,
   refetchCartDetails: () => Promise.resolve(void 0),
   generateCartId: () => Promise.resolve(void 0),
   refetchCartTotal: () => Promise.resolve(void 0),
@@ -98,6 +100,7 @@ export const useCartDetails = () => useContext(CartContext);
 
 export const CartProvider = ({ children }: CartContextProviderProps) => {
   const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+  const [hasCartError, setHasCartError] = useState(false);
   const {
     isLoading,
     isFetchingCartSummary,
@@ -150,6 +153,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       shippingRates,
       fetchCartTaxSettings,
       cartTaxSettings: cartTaxSettings,
+      hasCartError: hasCartError,
     };
   }, [
     cartDetails,
@@ -167,6 +171,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     shippingRates,
     fetchCartTaxSettings,
     cartTaxSettings,
+    hasCartError,
   ]);
 
   useEffect(() => {
@@ -174,6 +179,16 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       await refetchCartDetails();
     })();
   }, [cartId, refetchCartDetails]);
+
+  useEffect(() => {
+    const itemsWithErrors = cartDetails.items.filter(
+      (item) => item.errorMessage && item.errorMessage.trim() !== ""
+    );
+
+    if (itemsWithErrors.length > 0) {
+      setHasCartError(true);
+    }
+  }, [cartDetails]);
 
   useEffect(() => {
     (async () => {

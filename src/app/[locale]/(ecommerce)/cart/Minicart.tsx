@@ -24,7 +24,7 @@ interface MiniCartProps {
 const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
-  const { cartDetails, isLoading, refetchCartTotal } =
+  const { cartDetails, isLoading, refetchCartTotal, hasCartError } =
     useCartDetails();
   const {
     handleQuantityChange,
@@ -132,12 +132,14 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
               >
                 <span>{localization.cart.viewCart}</span>
               </button>
-              <button
-                title={localization.cart.checkout}
-                className="btn btn-primary w-full uppercase"
-              >
-                <span>{localization.cart.checkout}</span>
-              </button>
+              {!hasCartError && (
+                <button
+                  title={localization.cart.checkout}
+                  className="btn btn-primary w-full uppercase"
+                >
+                  <span>{localization.cart.checkout}</span>
+                </button>
+              )}
             </div>
           </>
         )}
