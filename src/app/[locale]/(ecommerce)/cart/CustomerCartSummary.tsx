@@ -40,6 +40,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     setShippingAddressState,
     setShippingMethodState,
     shippingRates,
+    hasCartError,
   } = useCartDetails();
 
   const { localization } = useLocalization();
@@ -264,14 +265,16 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                 </div>
               </div>
             )}
-            <div className="w-full">
-              <button
-                title={localization.cart.checkout}
-                className="btn-common btn-primary w-full uppercase"
-              >
-                <span>{localization.cart.checkout}</span>
-              </button>
-            </div>
+            {!hasCartError && (
+              <div className="w-full">
+                <button
+                  title={localization.cart.checkout}
+                  className="btn-common btn-primary w-full uppercase"
+                >
+                  <span>{localization.cart.checkout}</span>
+                </button>
+              </div>
+            )}
           </>
         )}
       </div>

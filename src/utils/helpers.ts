@@ -17,11 +17,19 @@ export const formatDate = (
   const fullMonth = date.toLocaleString("en-US", { month: "long" });
   const year = date.getFullYear();
 
+  let hours = date.getHours();
+  const minutes = date.getMinutes().toString().padStart(2, "0");
+  const amPm = hours >= 12 ? "PM" : "AM";
+  hours = hours % 12 || 12; // Convert 24-hour to 12-hour format
+
   return format
     .replace("DD", day)
     .replace("MMM", month)
     .replace("MMMM", fullMonth)
-    .replace("YYYY", year.toString());
+    .replace("YYYY", year.toString())
+    .replace("hh", hours.toString().padStart(2, "0"))
+    .replace("mm", minutes)
+    .replace("A", amPm);
 };
 
 // Helper function to generate a random UUID

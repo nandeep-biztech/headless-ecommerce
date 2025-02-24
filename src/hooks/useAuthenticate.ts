@@ -9,6 +9,7 @@ import {
   resetPasswordUser,
   socialLoginUser,
 } from "@/actions/auth";
+import { revalidateProductSlider } from "@/actions/wishlist";
 import {
   AUTH_BROADHCAST_CHANNEL,
   LOCAL_STORAGE_KEY,
@@ -99,9 +100,8 @@ export const useAuthenticate = () => {
 
         const redirectUrl =
           searchParams.get("redirect") || `${storeURL}${ROUTES.HOME}`;
-        console.log("redirectUrl", redirectUrl);
-
-        // window.location.href = redirectUrl;
+        await revalidateProductSlider();
+        window.location.href = redirectUrl;
       } else {
         showAlert(response.message || localization.general.error, "error");
       }
