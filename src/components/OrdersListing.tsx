@@ -60,9 +60,9 @@ const columns = [
   {
     name: "Action",
     cell: () => (
-      <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
-        <i className="fa-regular fa-eye"></i>
-        <i className="fa-solid fa-arrows-rotate"></i>
+      <p className="flex items-center gap-x-2 *:text-base *:text-nowrap w-full lg:w-auto">
+        <i className="fa-regular fa-eye text-lightgray cursor-pointer hover:text-primary transition-all duration-300 ease-in"></i>
+        <i className="fa-solid fa-arrows-rotate text-lightgray cursor-pointer hover:text-primary transition-all duration-300 ease-in"></i>
       </p>
     ),
     sortable: true,
@@ -78,7 +78,7 @@ const OrdersListing = ({
   pagination: ProductAPI.Pagination;
 }) => {
   return (
-    <div className="border rounded-lg p-4 lg:p-7">
+    <div className="border rounded-lg p-4 lg:p-7 order-table">
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap max-[767px]:relative">
         <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
           My Order list
