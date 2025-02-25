@@ -102,11 +102,23 @@
             "subscription": "Subscription",
             "signout": "Signout",
             "login": "Login",
-            "signup": "Signup"
+            "signup": "Signup",
+            "search": "Search",
+            "date": "Date",
+            "shipTo": "Ship to",
+            "status": "Status",
+            "actions": "Actions",
+            "last7Days": "Last 7 Days",
+            "last30Days": "Last 30 Days",
+            "last1Month": "Last 1 Month",
+            "last3Months": "Last 3 Months",
+            "last6Months": "Last 6 Months",
+            "last1Year": "Last 1 Year",
+            "view": "View"
         },
         "reviews": {
             "title": "Reviews",
-            "postedOn" : " Posted On ",
+            "postedOn": " Posted On ",
             "approvedStatus": "Approved",
             "pendingStatus": "Pending",
             "notApprovedStatus": "Rejected"
