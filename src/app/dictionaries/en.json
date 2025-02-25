@@ -109,6 +109,25 @@
             "approvedStatus": "Approved",
             "pendingStatus": "Pending",
             "notApprovedStatus": "Rejected"
+        },
+        "addresses": {
+            "title": "Address",
+            "addAddress": "ADD ADDRESS",
+            "addNewAddress": "Add New Address",
+            "editAddress": "Edit Address",
+            "shipping": "Shipping",
+            "setAsDefault": "Set As Default"
+        },
+        "addNewAddress": {
+            "title": "ADD NEW ADDRESS",
+            "addAddress": "ADD ADDRESS",
+            "streetAddress1Label": "Street Address",
+            "streetAddress2Label": "Street Address: Line 2",
+            "cityLabel": "City",
+            "companyLabel": "Company",
+            "phoneNumberLabel": "Phone Number",
+            "defaultBillingLabel": "Use as my default billing address",
+            "defaultShippingLabel": "Use as my default shipping address"
         }
     },
     "cart": {
@@ -121,6 +140,7 @@
         "quantity": "Quantity",
         "subtotal": "Subtotal",
         "shipping": "Shipping",
+        "billing": "Billing",
         "tax": "Tax",
         "discount": "Discount",
         "orderTotal": "Order Total",
@@ -168,7 +188,26 @@
         "lastName": {
             "required": "Last name is required."
         },
+        "street": {
+            "required": "Street Address is required."
+        },
+        "city": {
+            "required": "City is required."
+        },
+        "region": {
+            "required": "Please Select Region."
+        },
+        "postcode": {
+            "required": "Zip/Postal Code is required."
+        },
+        "company": {
+            "required": "Company is required."
+        },
+        "country": {
+            "required": "Please Select Country."
+        },
         "phoneNumber": {
+            "required": "Phone Number is required",
             "invalid": "Invalid phone number."
         },
         "nickname": {
