@@ -134,7 +134,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
   const fetchCartTaxSettings = useCallback(async () => {
     const configSettings = await getCartTaxSettings();
     setCartTaxSettings(configSettings);
-  }, [fetchShippingRates]);
+  }, []);
 
   const value = useMemo(() => {
     return {

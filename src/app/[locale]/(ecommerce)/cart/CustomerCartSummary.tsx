@@ -249,7 +249,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                   taxTitle={localization.cart.tax}
                 />
 
-                {orderSummary?.discountAmount !== 0 && (
+                {orderSummary?.discount !== 0 && (
                   <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
                     <p className="flex-1 border-r">
                       {orderSummary.couponTitle || localization.cart.discount}
@@ -264,7 +264,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                   titleClassName="flex-1 border-r"
                   priceClassName="w-28 text-right break-all"
                   price={orderSummary.grandTotal}
-                  inclTaxPrice={orderSummary.grandTotal}
+                  inclTaxPrice={orderSummary.grandTotalInclTax}
                   displayPrice={
                     cartTaxSettings?.grandtotal ||
                     DisplayOrderTotalWithoutTax.NO
