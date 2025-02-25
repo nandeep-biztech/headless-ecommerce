@@ -157,3 +157,28 @@ export async function getOrderRefund({
     return {} as OrderAPI.RefundPrintResponse;
   }
 }
+
+export async function getOrders({
+  pageNumber = 1,
+  search,
+}: Omit<
+  OrderAPI.GetAccountOrderRequest,
+  "storeId"
+>): Promise<OrderAPI.GetAccountOrdersResponse> {
+  try {
+    const payload: Omit<OrderAPI.GetAccountOrderRequest, "storeId"> = {
+      pageNumber,
+      ...(search && { search }),
+    };
+
+    const response: OrderAPI.GetAccountOrdersResponse = await (await client())
+      .request("getAccountOrders")
+      .query(payload)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch orders:", error);
+    return {} as OrderAPI.GetAccountOrdersResponse;
+  }
+}

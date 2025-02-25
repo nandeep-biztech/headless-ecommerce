@@ -1,14 +1,18 @@
+import { getOrders } from "@/actions/order";
+import OrdersListing from "@/components/OrdersListing";
+import { ProductAPI } from "headless-api-wrapper-types";
 import React from "react";
 
-const MyAccountOrders = () => {
+const MyAccountOrders = async () => {
+  const getOrderResponse = await getOrders({ pageNumber: 1, search: "" });
+  const orders = getOrderResponse.data?.orders;
+  const pagination = getOrderResponse.data?.pagination;
+
   return (
-    <div className="border rounded-lg p-4 lg:p-7">
-      <div>
-        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium border-b mb-4 lg:mb-7 pb-3 lg:pb-5">
-          My Order Content
-        </h3>
-      </div>
-    </div>
+    <OrdersListing
+      initialOrders={orders ?? []}
+      initialPagination={pagination ?? ({} as ProductAPI.Pagination)}
+    />
   );
 };
 
