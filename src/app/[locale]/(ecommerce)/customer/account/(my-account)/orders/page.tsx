@@ -10,8 +10,8 @@ const MyAccountOrders = async () => {
 
   return (
     <OrdersListing
-      orders={orders ?? []}
-      pagination={pagination ?? ({} as ProductAPI.Pagination)}
+      initialOrders={orders ?? []}
+      initialPagination={pagination ?? ({} as ProductAPI.Pagination)}
     />
   );
 };
