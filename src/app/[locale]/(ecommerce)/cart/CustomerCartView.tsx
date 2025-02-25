@@ -7,7 +7,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
 
 import { CustomerCart } from "headless-ui-components/Cart";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb, TaxOptions } from "headless-ui-components/Utilities";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { Button } from "headless-ui-components/Utilities/Button";
 
@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation";
 import React from "react";
 import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
+import { useWishlist } from "@/hooks/useWishlist";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -26,8 +27,13 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const CustomerCartView = () => {
   const router = useRouter();
+  const {
+    moveItemToWishlist,
+    alert: wishlistAlert,
+    clearAlert: clearWishlistAlert,
+  } = useWishlist();
   const { storeURL, localization } = useLocalization();
-  const { cartDetails, isLoading } = useCartDetails();
+  const { cartDetails, isLoading, cartTaxSettings } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -35,13 +41,12 @@ const CustomerCartView = () => {
     isQuantityUpdating,
     isClearCartLoading,
     itemQuantities,
-    alert,
-    clearAlert,
     removeItemFromCart,
     handleCoupon,
-    moveItemToWishlist,
     isItemRemoving,
     itemsBeingUpdated,
+    alert: cartAlert,
+    clearAlert: clearCartAlert,
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -75,16 +80,23 @@ const CustomerCartView = () => {
   };
 
   const hasItems = cartDetails?.items?.length > 0;
+
+  const mergedAlert = wishlistAlert || cartAlert;
+  const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="mb-10">
         <div className="container">
-          {alert && (
+          {mergedAlert && (
             <Alert
-              message={alert.message}
-              type={alert.type}
-              onClose={clearAlert}
+              message={mergedAlert.message}
+              type={mergedAlert.type}
+              onClose={mergedClearAlert}
+              LinkComponent={Link}
+              link={mergedAlert.link}
+              linkText={mergedAlert.linkText}
+              afterLinkMessage={mergedAlert.afterLinkMessage}
             />
           )}
           <h1 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
@@ -117,7 +129,9 @@ const CustomerCartView = () => {
                   itemsBeingUpdated={itemsBeingUpdated}
                   isItemRemoving={isItemRemoving}
                   storeURL={storeURL}
-                  displayPrice={1}
+                  displayPrice={
+                    cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
+                  }
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">

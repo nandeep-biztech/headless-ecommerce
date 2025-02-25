@@ -360,3 +360,27 @@ input::file-selector-button {
 .rdt_Pagination {
   @apply !text-base;
 }
+
+.order-table {
+  .rdt_Table {
+    .rdt_TableHead {
+      .rdt_TableHeadRow {
+        .rdt_TableCol {
+          &:last-child {
+            @apply justify-start;
+          }
+        }
+      }
+    }
+    .rdt_TableBody {
+      .rdt_TableRow {
+        .rdt_TableCell {
+          @apply min-w-[100px];
+          &:last-child {
+            @apply justify-start;
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 import { getOrderInvoice } from "@/actions/order";
-import PrintAllInvoices from "@/components/OrderDetail/PrintAllInvoices";
+import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
+import { ORDER_DETAIL_TABS } from "@/constants";
 import { ROUTES } from "@/constants/route";
 import { OrderAPI } from "headless-api-wrapper-types";
 import { redirect } from "next/navigation";
@@ -39,7 +40,10 @@ const PrintInvoicePage = async ({
   return (
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(orderDetails).length > 0 && <PrintTrigger />}
-      <PrintAllInvoices response={invoiceResponse} />
+      <PrintAllItems
+        response={invoiceResponse}
+        tab={ORDER_DETAIL_TABS.INVOICES}
+      />
     </div>
   );
 };

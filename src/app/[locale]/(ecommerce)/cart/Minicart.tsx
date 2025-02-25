@@ -15,6 +15,8 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MinicartSkeleton";
+import { TaxOptions } from "headless-ui-components/Utilities";
+import TotalPrice from "./TotalPrice";
 
 interface MiniCartProps {
   isOpen: boolean;
@@ -24,8 +26,13 @@ interface MiniCartProps {
 const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
-  const { cartDetails, isLoading, refetchCartTotal, hasCartError } =
-    useCartDetails();
+  const {
+    cartDetails,
+    isLoading,
+    refetchCartTotal,
+    hasCartError,
+    cartTaxSettings,
+  } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -118,18 +125,26 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                 }}
                 storeURL={storeURL}
                 onClose={onClose}
-                displayPrice={1}
+                displayPrice={
+                  cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
+                }
               />
             </div>
             <div className="p-5 border-t">
-              <div className="flex items-center justify-between">
-                <p className="font-medium lg:text-lg 4xl:text-xl">
-                  {localization.cart.cartTotal}
-                </p>
-                <p className="text-lg lg:text-xl 4xl:text-2xl font-bold">
-                  {cartDetails.subtotalInclTax}
-                </p>
-              </div>
+              <TotalPrice
+                price={cartDetails.subtotal}
+                inclTaxPrice={cartDetails.subtotalInclTax}
+                displayPrice={
+                  cartTaxSettings?.subtotal || TaxOptions.EXCLUDING_TAX
+                }
+                localization={{
+                  priceTitle: localization.cart.orderTotal,
+                  exclTaxPriceTitle:
+                    localization.cart.orderTotalExclTaxPriceTitle,
+                  inclTaxPriceTitle:
+                    localization.cart.orderTotalInclTaxPriceTitle,
+                }}
+              />
               <button
                 title={localization.cart.viewCart}
                 className="w-full my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
