@@ -125,23 +125,27 @@ const Header = ({ headerData, currentLocale }: Props) => {
   };
 
   const handleCurrencySelection = (currencyCode: string, reloadPage: boolean = true, refetchCart: boolean = false) => {
-    startTransition(async () => {
-      Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" , expires: 365 });
+    startTransition(() => {
+      Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/", expires: 365 });
       setSelectedCurrency(currencyCode);
+    });
+  
+    (async () => {
       try {
         const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
         await fetchClient
           .endpoint(API_ROUTES.CHANGE_CURRENCY)
           .post({ currencyCode, cartId });
-        if (reloadPage) {
-          window.location.reload();
-        }else if (refetchCart) {
-          await refetchCartDetails();
-        }
+  
+          if (reloadPage) {
+            window.location.reload();
+          } else if (refetchCart) {
+            await refetchCartDetails();
+          }
       } catch (error) {
         console.error(error);
       }
-    });
+    })();
   };
 
   const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {

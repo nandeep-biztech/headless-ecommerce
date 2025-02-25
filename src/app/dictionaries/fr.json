@@ -140,7 +140,13 @@
         "applyDiscount": "Appliquer la réduction",
         "cancelCoupon": "Annuler le bon de réduction",
         "discountCodeLabel": "Entrez le code de réduction",
-        "exclTaxPriceTitle": "Hors taxe"
+        "exclTaxPriceTitle": "Hors taxe",
+        "orderTotalExclTaxPriceTitle": "Total de la commande hors taxe",
+        "orderTotalInclTaxPriceTitle": "Total de la commande TTC",
+        "subTotalExclTaxPriceTitle": "Sous-total hors taxe",
+        "subTotalInclTaxPriceTitle": "Sous-total TTC",
+        "shippingExclTaxPriceTitle": "Livraison hors taxe",
+        "shippingInclTaxPriceTitle": "Livraison TTC"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",

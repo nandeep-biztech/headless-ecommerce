@@ -27,7 +27,11 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const CustomerCartView = () => {
   const router = useRouter();
-  const { moveItemToWishlist, alert, clearAlert } = useWishlist();
+  const {
+    moveItemToWishlist,
+    alert: wishlistAlert,
+    clearAlert: clearWishlistAlert,
+  } = useWishlist();
   const { storeURL, localization } = useLocalization();
   const { cartDetails, isLoading, cartTaxSettings } = useCartDetails();
   const {
@@ -41,6 +45,8 @@ const CustomerCartView = () => {
     handleCoupon,
     isItemRemoving,
     itemsBeingUpdated,
+    alert: cartAlert,
+    clearAlert: clearCartAlert,
   } = useCart();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -74,16 +80,23 @@ const CustomerCartView = () => {
   };
 
   const hasItems = cartDetails?.items?.length > 0;
+
+  const mergedAlert = wishlistAlert || cartAlert;
+  const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="mb-10">
         <div className="container">
-          {alert && (
+          {mergedAlert && (
             <Alert
-              message={alert.message}
-              type={alert.type}
-              onClose={clearAlert}
+              message={mergedAlert.message}
+              type={mergedAlert.type}
+              onClose={mergedClearAlert}
+              LinkComponent={Link}
+              link={mergedAlert.link}
+              linkText={mergedAlert.linkText}
+              afterLinkMessage={mergedAlert.afterLinkMessage}
             />
           )}
           <h1 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">

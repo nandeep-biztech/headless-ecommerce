@@ -150,7 +150,13 @@
         "applyDiscount": "Applica Sconto",
         "cancelCoupon": "Annulla Coupon",
         "discountCodeLabel": "Inserisci Codice Sconto",
-        "exclTaxPriceTitle": "Escl. tasse"
+        "exclTaxPriceTitle": "Escl. tasse",
+        "orderTotalExclTaxPriceTitle": "Totale Ordine Escl. Tasse",
+        "orderTotalInclTaxPriceTitle": "Totale Ordine Incl. Tasse",
+        "subTotalExclTaxPriceTitle": "Totale Parziale Escl. Tasse",
+        "subTotalInclTaxPriceTitle": "Totale Parziale Incl. Tasse",
+        "shippingExclTaxPriceTitle": "Spedizione Escl. Tasse",
+        "shippingInclTaxPriceTitle": "Spedizione Incl. Tasse"
     },
     "errors": {
         "email": {

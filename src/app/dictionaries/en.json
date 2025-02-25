@@ -141,7 +141,13 @@
         "applyDiscount": "Apply Discount",
         "cancelCoupon": "Cancel Coupon",
         "discountCodeLabel": "Enter Discount Code",
-        "exclTaxPriceTitle": "Excl. Tax"
+        "exclTaxPriceTitle": "Excl. Tax",
+        "orderTotalExclTaxPriceTitle": "Order Total Excl. Tax",
+        "orderTotalInclTaxPriceTitle": "Order Total Incl. Tax",
+        "subTotalExclTaxPriceTitle": "Subtotal Excl. Tax",
+        "subTotalInclTaxPriceTitle": "Subtotal Incl. Tax",
+        "shippingExclTaxPriceTitle": "Shipping Excl. Tax",
+        "shippingInclTaxPriceTitle": "Shipping Incl. Tax"
     },
     "placeholders": {
         "email": "Enter your Email",
