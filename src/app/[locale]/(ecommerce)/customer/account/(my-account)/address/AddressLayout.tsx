@@ -11,6 +11,7 @@ const AddressLayout = () => {
   const {
     countries,
     states,
+    fetchStates,
     fetchCountries,
     handleCountrySelection,
     alert,
@@ -50,6 +51,7 @@ const AddressLayout = () => {
         handleDeleteAddress={handleDeleteAddress}
         handlePageChange={handlePageChange}
         fetchCountries={fetchCountries}
+        fetchStates={fetchStates}
         countries={countries}
         states={states}
         handleCountrySelection={handleCountrySelection}

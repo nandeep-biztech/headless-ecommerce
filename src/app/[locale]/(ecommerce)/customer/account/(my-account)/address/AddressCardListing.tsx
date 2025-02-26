@@ -16,6 +16,7 @@ interface Props {
   handleAddAddressFormSubmit: (formData: AddAddressFormData, reset: () => void) => Promise<boolean>;
   handleDeleteAddress: (addressId: number) => Promise<void>;
   handlePageChange: (page: number) => void;
+  fetchStates: (countryId: string) => Promise<void>;
   fetchCountries: () => Promise<void>;
   countries: [] | AccountAPI.Country[];
   states: [] | AccountAPI.Region[];
@@ -33,6 +34,7 @@ const AddressCardListing = ({
   fetchCountries,
   countries,
   states,
+  fetchStates,
   handleCountrySelection
 } : Props) => {
   const { localization } = useLocalization();
@@ -54,6 +56,7 @@ const AddressCardListing = ({
   const handleOnEdit = (currentAddress: AccountAPI.Address) => {
     setSelectedAddress(currentAddress);
     setIsDialogOpen(true);
+    fetchStates(currentAddress.countryId);
   }
   const handleOnDelete = (addressId: number) => {
     handleDeleteAddress(addressId);
