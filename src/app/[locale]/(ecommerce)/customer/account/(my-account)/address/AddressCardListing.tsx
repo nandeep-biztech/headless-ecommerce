@@ -1,0 +1,133 @@
+"use client";
+import { AccountAPI, ProductAPI } from 'headless-api-wrapper-types';
+import React, { useEffect, useState } from 'react'
+import { AddAddressFormData, AddNewAddressForm, AddressCard, AddressDialog } from 'headless-ui-components/Account';
+import { useLocalization } from '@/contexts/LocalizationContext';
+import AddressListingSkeleton from './AddressListingSkeleton';
+import { addNewAddressErrorLocalization, addNewAddressFormLocalization, addressCardLocalization } from './addressLocalization';
+import { usePagination } from '@/hooks/usePagination';
+import { Pagination } from 'headless-ui-components/Utilities';
+interface Props {
+  currentPage: number;
+  pagination: ProductAPI.Pagination | object;
+  isLoading: boolean;
+  customerAddress: AccountAPI.Address[];
+  clearAlert: () => void
+  handleAddAddressFormSubmit: (formData: AddAddressFormData, reset: () => void) => Promise<boolean>;
+  handleDeleteAddress: (addressId: number) => Promise<void>;
+  handlePageChange: (page: number) => void;
+  fetchStates: (countryId: string) => Promise<void>;
+  fetchCountries: () => Promise<void>;
+  countries: [] | AccountAPI.Country[];
+  states: [] | AccountAPI.Region[];
+  handleCountrySelection: (value: string | number) => Promise<void>;
+}
+const AddressCardListing = ({
+  currentPage,
+  pagination,
+  isLoading,
+  customerAddress,
+  clearAlert,
+  handleAddAddressFormSubmit,
+  handleDeleteAddress,
+  handlePageChange,
+  fetchCountries,
+  countries,
+  states,
+  fetchStates,
+  handleCountrySelection
+} : Props) => {
+  const { localization } = useLocalization();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [selectedAddress, setSelectedAddress] = useState<AccountAPI.Address | []>([]);
+  
+  useEffect(() => {
+    (async () => {
+      await fetchCountries();
+    })();
+  }, [fetchCountries]);
+
+  const saveAddressFormData = (formData: AddAddressFormData, reset: () => void) => {
+    handleAddAddressFormSubmit(formData, reset)
+      .then((response) => {
+        if (response) setIsDialogOpen(false);
+      })
+  }
+  const handleOnEdit = (currentAddress: AccountAPI.Address) => {
+    setSelectedAddress(currentAddress);
+    setIsDialogOpen(true);
+    fetchStates(currentAddress.countryId);
+  }
+  const handleOnDelete = (addressId: number) => {
+    handleDeleteAddress(addressId);
+  }
+
+  const { totalPages } = usePagination({
+    currentPage,
+    itemsPerPage: 'limit' in pagination ? pagination.limit : 10,
+    total: 'total' in pagination ? pagination.total : 0,
+  });
+
+  return (
+    <>
+      {isLoading ? (
+        <AddressListingSkeleton />
+      ) : (
+        <>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+            {customerAddress.map((address) => (
+              <AddressCard 
+                key={address.addressId}
+                address={address}
+                localization={addressCardLocalization(localization)}
+                isButtonDisplay={true}
+                onEdit={handleOnEdit}
+                onDelete={handleOnDelete}
+                onSetAsDefault={handleOnEdit}
+              />
+            ))}
+            <AddressDialog
+              isDialogOpen={isDialogOpen}
+              buttonTitle=""
+              dialogTitle={localization.customer.addresses.editAddress}
+              localization={{
+                close:localization.customer.label.close
+              }}
+              setIsDialogOpen={setIsDialogOpen}
+            >
+              <AddNewAddressForm
+                addressDetails={selectedAddress}
+                countries={countries}
+                states={states}
+                localization={addNewAddressFormLocalization(localization)}
+                errorLocalization={addNewAddressErrorLocalization(localization)}
+                onCountrySelection={handleCountrySelection}
+                onFormSubmit={saveAddressFormData}
+                onClose={() => {
+                  setIsDialogOpen(false);
+                  clearAlert();
+                }}
+              />
+            </AddressDialog>
+          </div>
+
+          {totalPages > 1 && (
+            <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                localization={{
+                  prevLabel: localization.pagination.prevLabel,
+                  nextLabel: localization.pagination.nextLabel,
+                }}
+              />
+            </div>
+          )}
+        </>
+    )}
+    </>
+  )
+}
+
+export default AddressCardListing

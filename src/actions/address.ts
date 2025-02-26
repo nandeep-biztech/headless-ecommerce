@@ -1,6 +1,6 @@
 "use server";
 
-import client from "@/lib/apiClient";
+import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { AccountAPI } from "headless-api-wrapper-types";
 
 export async function getCountires(): Promise<AccountAPI.CountryListResponse> {
@@ -22,6 +22,59 @@ export async function getStates(
       .execute();
   } catch (error) {
     console.error("Failed to get states:", error);
+    throw error;
+  }
+}
+
+export async function saveAddress(
+  formData: AccountAPI.AddCustomerAddressRequest
+): Promise<AccountAPI.AddCustomerAddressResponse | null> {
+  try {
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response = await client.request("addCustomerAddress").body(formData).execute();
+      return response;
+    }
+
+    return null;
+  } catch (error) {
+    console.error("Failed to save address: ", error);
+    throw error;
+  }
+}
+
+export async function deleteAddress(
+  {addressId}: AccountAPI.DeleteCustomerAddressRequest
+): Promise<AccountAPI.DeleteCustomerAddressResponse | null> {
+  try {
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response = await client.request("deleteCustomerAddress")
+        .params({addressId})
+        .execute();
+        console.log(response, "response GD Test")
+      return response;
+    }
+    console.log('object')
+
+    return null;
+  } catch (error) {
+    console.error("Failed to delete address: ", error);
+    throw error;
+  }
+}
+
+export async function getAllCustomerAddress(): Promise<AccountAPI.GetAllAddressResponse | []> {
+  try {
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response = await client.request("getAllAddress").execute();
+      return response;
+    }
+
+    return [];
+  } catch (error) {
+    console.error("Failed to get all customer address:", error);
     throw error;
   }
 }
