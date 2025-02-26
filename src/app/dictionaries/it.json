@@ -38,6 +38,7 @@
         "crossSellProducts": "Prodotti di cross selling che potresti gradire",
         "shopNow": "Acquista Ora",
         "addToWishlist": "Aggiungi alla Lista Desideri",
+        "addingToWishlist": "Aggiunta alla lista dei desideri...",
         "removeFromWishlist": "Rimuovi dalla lista dei desideri",
         "inStock": "In Stock",
         "outOfStock": "Esaurito",
@@ -162,7 +163,14 @@
         "applyDiscountCode": "Applica Codice Sconto",
         "applyDiscount": "Applica Sconto",
         "cancelCoupon": "Annulla Coupon",
-        "discountCodeLabel": "Inserisci Codice Sconto"
+        "discountCodeLabel": "Inserisci Codice Sconto",
+        "exclTaxPriceTitle": "Escl. tasse",
+        "orderTotalExclTaxPriceTitle": "Totale Ordine Escl. Tasse",
+        "orderTotalInclTaxPriceTitle": "Totale Ordine Incl. Tasse",
+        "subTotalExclTaxPriceTitle": "Totale Parziale Escl. Tasse",
+        "subTotalInclTaxPriceTitle": "Totale Parziale Incl. Tasse",
+        "shippingExclTaxPriceTitle": "Spedizione Escl. Tasse",
+        "shippingInclTaxPriceTitle": "Spedizione Incl. Tasse"
     },
     "errors": {
         "email": {
@@ -214,6 +222,13 @@
         },
         "couponCode": {
             "required": "Il codice coupon è richiesto."
+        },
+        "general": {
+            "required": "Questo campo è obbligatorio.",
+            "maxLength": "La lunghezza massima è di {max} caratteri.",
+            "allowedFiles": "Tipi di file consentiti: {types}",
+            "invalidImageDimensions": "Dimensioni immagine non valide. Richiesto: {requiredWidth}x{requiredHeight}, ma ottenuto: {receivedWidth}x{receivedHeight}.",
+            "invalidImage": "Immagine non valida."
         }
     },
     "messages": {
@@ -256,7 +271,9 @@
             "removeCouponSuccess": "Coupon rimosso con successo!",
             "removeCouponError": "Impossibile rimuovere il coupon.",
             "moveToWishlistSuccess": "L'articolo è stato spostato con successo nella tua lista dei desideri.",
-            "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri."
+            "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri.",
+            "addToCartSuccess": "L'articolo è stato aggiunto con successo al tuo carrello.",
+            "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello."
         },
         "wishlist": {
             "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri.",
@@ -280,5 +297,48 @@
         "showing": "Mostra",
         "of": "di",
         "results": "risultati"
+    },
+    "orderDetails": {
+        "order": "Ordine",
+        "reorder": "Riordina",
+        "printOrder": "Stampa Ordine",
+        "productName": "Nome del Prodotto",
+        "sku": "Codice Prodotto",
+        "price": "Prezzo",
+        "qty": "Quantità",
+        "subtotal": "Subtotale",
+        "ordered": "Ordinato",
+        "shipped": "Spedito",
+        "refunded": "Rimborsato",
+        "exclTax": "Escl. IVA",
+        "inclTax": "Incl. IVA",
+        "shippingHandling": "Spedizione e Gestione",
+        "grandTotal": "Totale Generale",
+        "tax": "Tasse",
+        "orderInformation": "Informazioni sull'Ordine",
+        "shipping": "Spedizione",
+        "address": "Indirizzo",
+        "billing": "Fatturazione",
+        "methodInformation": "Informazioni sul Metodo",
+        "payment": "Pagamento",
+        "itemsOrdered": "Articoli Ordinati",
+        "invoice": "Fattura",
+        "invoices": "Fatture",
+        "shipments": "Spedizioni",
+        "shipment": "Spedizione",
+        "refunds": "Rimborsi",
+        "qtyShipped": "Quantità Spedita",
+        "printInvoice": "Stampa Fattura",
+        "printAllInvoices": "Stampa Tutte le Fatture",
+        "qtyInvoiced": "Quantità Fatturata",
+        "printShipment": "Stampa Spedizione",
+        "printAllShipments": "Stampa Tutte le Spedizioni",
+        "trackThisShipment": "Traccia Questa Spedizione",
+        "refund": "Rimborso",
+        "printRefund": "Stampa Rimborso",
+        "printAllRefunds": "Stampa Tutti i Rimborsi",
+        "discountAmount": "Importo Sconto",
+        "rowTotal": "Totale Riga",
+        "aboutYourOrder": "Informazioni sul tuo ordine"
     }
 }

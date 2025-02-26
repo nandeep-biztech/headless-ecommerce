@@ -22,6 +22,8 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import { useTransition } from "react";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -67,9 +69,14 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
   const { updateCount } = useWishlistContext();
-  const { generateCartId } = useCartDetails();
+  const { isLoggedIn } = useCustomerInfo();
+  const { generateCartId, refetchCartDetails, fetchCartTaxSettings } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
+  const [, startTransition] = useTransition();
+  const [selectedCurrency, setSelectedCurrency] = useState<string>(
+    Cookies.get("CURRENT_CURRENCY") || ""
+  );
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -96,8 +103,8 @@ const Header = ({ headerData, currentLocale }: Props) => {
       }
     };
 
-    fetchWishlistCount();
-  }, [updateCount]);
+    if (isLoggedIn) fetchWishlistCount();
+  }, [updateCount, isLoggedIn]);
 
   const handleLanguageSelection = (languageCode: string) => {
     const currentPath = window.location.pathname;
@@ -117,9 +124,28 @@ const Header = ({ headerData, currentLocale }: Props) => {
       : `/${languageCode}${currentPath}`;
   };
 
-  const handleCurrencySelection = (currencyCode: string) => {
-    Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/" });
-    window.location.reload();
+  const handleCurrencySelection = (currencyCode: string, reloadPage: boolean = true, refetchCart: boolean = false) => {
+    startTransition(() => {
+      Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/", expires: 365 });
+      setSelectedCurrency(currencyCode);
+    });
+  
+    (async () => {
+      try {
+        const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+        await fetchClient
+          .endpoint(API_ROUTES.CHANGE_CURRENCY)
+          .post({ currencyCode, cartId });
+  
+          if (reloadPage) {
+            window.location.reload();
+          } else if (refetchCart) {
+            await refetchCartDetails();
+          }
+      } catch (error) {
+        console.error(error);
+      }
+    })();
   };
 
   const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
@@ -166,7 +192,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
     default: "",
   };
   if (!Cookies.get("CURRENT_CURRENCY")) {
-    Cookies.set("CURRENT_CURRENCY", currencyData.default, { path: "/" });
+    handleCurrencySelection(currencyData.default, false, true);
   }
 
   useEffect(() => {
@@ -187,8 +213,9 @@ const Header = ({ headerData, currentLocale }: Props) => {
       if (!cartId) {
         await generateCartId();
       }
+      await fetchCartTaxSettings();
     })();
-  }, [generateCartId]);
+  }, [generateCartId, fetchCartTaxSettings]);
 
   useEffect(() => {
     (async () => {
@@ -251,6 +278,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
                       LinkComponent={Link}
                       type="desktop"
                       onCurrencySelect={handleCurrencySelection}
+                      selectedCurrency={selectedCurrency}
                     />
                   </div>
                   <AccountInfo setIsDrawerOpen={setIsDrawerOpen} />

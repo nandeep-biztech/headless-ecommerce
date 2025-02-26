@@ -29,4 +29,10 @@ export const cartTaxConfig: SettingsAPI.CartTaxSettings = {
   price: 1,
   subtotal: 1,
   shipping: 1,
+  grandtotal: 0,
+  fullSummary: 0,
+};
+
+export const shippingOrigin: SettingsAPI.ShippingOrigin = {
+  country: "IN",
 };

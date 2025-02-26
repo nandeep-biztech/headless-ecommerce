@@ -14,6 +14,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
+  const isPrintingPage = pathname.includes("/print");
   const [selectedTab, setSelectedTab] = useState("");
   const { handleLogout } = useAuthenticate();
   const commonTabClassName =
@@ -87,6 +88,8 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
     ...(currentTab?.label ? [{ label: currentTab.label }] : []),
   ];
 
+  if (isPrintingPage) return <>{children}</>;
+
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
@@ -119,7 +122,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                 </Tabs.Trigger>
               ))}
             </Tabs.List>
-            <div className="flex-1 mt-5 lg:mt-0 lg:ps-7">{children}</div>
+            <div className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7">{children}</div>
           </Tabs.Root>
         </div>
       </section>

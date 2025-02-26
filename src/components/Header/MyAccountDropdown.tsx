@@ -32,7 +32,7 @@ const MyAccountDropdown = () => {
             className="min-w-[18px] sm:min-w-4"
           />
         </p>
-        {isLoading ? (
+        {isLoading && !isLoggedIn ? (
           <span className="hidden sm:inline ms-2">
             <span className="inline-block w-16 h-5 bg-gray-300 animate-pulse rounded"></span>
           </span>

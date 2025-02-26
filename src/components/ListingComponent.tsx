@@ -66,7 +66,7 @@ const ListingComponent = ({
     },
     {
       name: 'Status',
-      selector: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='status' localization={localization} />,
+      cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='status' localization={localization} />,
       sortable: true,
       center: true
     },
@@ -77,7 +77,7 @@ const ListingComponent = ({
     {isLoading ? (
       <ReviewListingSkeleton />
     ) : (
-      <Table 
+      <Table<ReviewAPI.Review> 
         data={customerReviews}
         columns={columns}
         paginationData={customerReviewsPagination}

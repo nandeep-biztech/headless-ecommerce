@@ -1,19 +1,22 @@
 "use client";
 
+import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { useRouter } from "next/navigation";
-import React, { useCallback, useEffect } from "react";
-import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { useCart } from "@/hooks/useCart";
+import { CartAPI } from "headless-api-wrapper-types";
+import { MiniCartItems } from "headless-ui-components/Cart";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
-import { useCart } from "@/hooks/useCart";
-import { MiniCartItems } from "headless-ui-components/Cart";
-import debounce from "lodash/debounce";
-import { Alert } from "headless-ui-components/Utilities/Alert";
+import { useRouter } from "next/navigation";
+import { useCallback, useEffect } from "react";
 import EmptyCart from "./EmptyCart";
-import { CartAPI } from "headless-api-wrapper-types";
+import MinicartSkeleton from "./MinicartSkeleton";
+import { TaxOptions } from "headless-ui-components/Utilities";
+import TotalPrice from "./TotalPrice";
 
 interface MiniCartProps {
   isOpen: boolean;
@@ -21,10 +24,15 @@ interface MiniCartProps {
 }
 
 const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
-  
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
-  const { cartDetails, isLoading } = useCartDetails();
+  const {
+    cartDetails,
+    isLoading,
+    refetchCartTotal,
+    hasCartError,
+    cartTaxSettings,
+  } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -34,10 +42,11 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     clearAlert,
     removeItemFromCart,
     isItemRemoving,
-    itemsBeingUpdated
+    itemsBeingUpdated,
   } = useCart();
 
   const handleViewCart = () => {
+    refetchCartTotal();
     router.push(`${storeURL}${ROUTES.CART}`);
     onClose();
   };
@@ -81,6 +90,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
           </button>
         </div>
         {!isLoading && !hasItems && <EmptyCart />}
+        {isLoading && !hasItems && <MinicartSkeleton />}
         {hasItems && (
           <>
             <div className="flex-grow h-full overflow-y-auto p-5 scrollbar">
@@ -106,18 +116,30 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                   delete: localization.cart.delete,
                   add: localization.general.add,
                   subtract: localization.general.subtract,
+                  exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
                 }}
+                storeURL={storeURL}
+                onClose={onClose}
+                displayPrice={
+                  cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
+                }
               />
             </div>
             <div className="p-5 border-t">
-              <div className="flex items-center justify-between">
-                <p className="font-medium lg:text-lg 4xl:text-xl">
-                  {localization.cart.cartTotal}
-                </p>
-                <p className="text-lg lg:text-xl 4xl:text-2xl font-bold">
-                  {cartDetails.subtotalInclTax}
-                </p>
-              </div>
+              <TotalPrice
+                price={cartDetails.subtotal}
+                inclTaxPrice={cartDetails.subtotalInclTax}
+                displayPrice={
+                  cartTaxSettings?.subtotal || TaxOptions.EXCLUDING_TAX
+                }
+                localization={{
+                  priceTitle: localization.cart.orderTotal,
+                  exclTaxPriceTitle:
+                    localization.cart.orderTotalExclTaxPriceTitle,
+                  inclTaxPriceTitle:
+                    localization.cart.orderTotalInclTaxPriceTitle,
+                }}
+              />
               <button
                 title={localization.cart.viewCart}
                 className="w-full my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
@@ -125,12 +147,14 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
               >
                 <span>{localization.cart.viewCart}</span>
               </button>
-              <button
-                title={localization.cart.checkout}
-                className="btn btn-primary w-full uppercase"
-              >
-                <span>{localization.cart.checkout}</span>
-              </button>
+              {!hasCartError && (
+                <button
+                  title={localization.cart.checkout}
+                  className="btn btn-primary w-full uppercase"
+                >
+                  <span>{localization.cart.checkout}</span>
+                </button>
+              )}
             </div>
           </>
         )}

@@ -61,6 +61,7 @@ export type Dictionary = {
     addNewAddress: Record<string, string>;
   };
   cart: Record<string, string>;
+  orderDetails: Record<string, string>;
 };
 
 export type Dictionaries = {

@@ -106,6 +106,16 @@ const SearchBar = () => {
     }
   }, [searchParams]);
 
+  const SearchBarItemLink = (props: React.ComponentProps<typeof Link>) => (
+    <Link
+      {...props}
+      onClick={() => {
+        setSuggestions(null);
+        setQuery("");
+      }}
+    />
+  );
+
   if (!mounted) {
     return null;
   }
@@ -151,9 +161,30 @@ const SearchBar = () => {
         displayLoader={true}
       >
         <SearchLoader>
-          <p className="text-center p-3 text-sm text-gray-500">
-            {localization.general.loading}
-          </p>
+          <div className="bg-white shadow-lg absolute right-0 left-0  z-[999]">
+            <ul className="*:border-b *:pb-3 *:mb-3 max-h-96 scrollbar p-3 overflow-y-auto">
+              <li className="flex items-start last:pb-0 last:mb-0 last:border-b-0">
+                <div className="w-16 h-16 min-w-16 min-h-16">
+                  <div className="bg-gray-300 animate-pulse rounded-lg w-full h-full"></div>
+                </div>
+                <div className="ps-4 flex-1">
+                  <div className="bg-gray-300 animate-pulse h-5 rounded-md w-1/2"></div>
+                  <div className="bg-gray-300 animate-pulse h-5 rounded-md w-11/12 my-1"></div>
+                  <div className="bg-gray-300 animate-pulse h-5 rounded-md w-1/4"></div>
+                </div>
+              </li>
+              <li className="flex items-start last:pb-0 last:mb-0 last:border-b-0">
+                <div className="w-16 h-16 min-w-16 min-h-16">
+                  <div className="bg-gray-300 animate-pulse rounded-lg w-full h-full"></div>
+                </div>
+                <div className="ps-4 flex-1">
+                  <div className="bg-gray-300 animate-pulse h-5 rounded-md w-1/2"></div>
+                  <div className="bg-gray-300 animate-pulse h-5 rounded-md w-11/12 my-1"></div>
+                  <div className="bg-gray-300 animate-pulse h-5 rounded-md w-1/4"></div>
+                </div>
+              </li>
+            </ul>
+          </div>
         </SearchLoader>
         <NoResults
           localization={{
@@ -169,7 +200,8 @@ const SearchBar = () => {
         <SearchSuggestionItem
           defaultImagePath={DEFAULT_IMAGE_PATH}
           ImageComponent={Image}
-          LinkComponent={Link}
+          LinkComponent={SearchBarItemLink}
+          storeURL={storeURL}
         />
       </SearchSuggestions>
     </div>
