@@ -118,12 +118,12 @@ const ProductInformation = ({
             configureStatus={stockConfigureClasses}
             statusName={stockStatusClass(product?.stock ?? true, "name")}
           />
-          {product?.reviewCount && (
+          {product?.reviewCount > 0 && (
             <div className="flex items-center justify-center space-x-1">
               <div className="flex">
                 <Rating {...ratingConfig} />
               </div>
-              {product.reviewCount && (product.reviewCount ?? 0) && (
+              {product?.reviewCount > 0 && (
                 <p className="text-sm leading-4 text-lightgray">
                   ({product.reviewCount ?? 0})
                 </p>
