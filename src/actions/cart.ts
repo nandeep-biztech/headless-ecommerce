@@ -109,3 +109,25 @@ export async function addProductToCart(
     throw error;
   }
 }
+
+export async function getCartItem(
+  data: Omit<CartAPI.CartItemEditRequest, "storeId">
+): Promise<CartAPI.CartItemEditResponse> {
+  try {
+    return await (await client()).request("cartItemEdit").query(data).execute();
+  } catch (error) {
+    console.error("Failed to get cart item:", error);
+    throw error;
+  }
+}
+
+export async function cartItemUpdate(
+  data: Omit<CartAPI.CartItemUpdateRequest, "storeId">
+): Promise<CartAPI.CartItemUpdateResponse> {
+  try {
+    return await (await client()).request("cartItemUpdate").body(data).execute();
+  } catch (error) {
+    console.error("Failed to update cart item:", error);
+    throw error;
+  }
+}

@@ -28,6 +28,7 @@
     },
     "products": {
         "cart": "Add to Cart",
+        "updateCart": "Update Cart",
         "productList": "Product List",
         "categoryList": "Category List",
         "quickView": "Quick View",
@@ -298,7 +299,8 @@
             "moveToWishlistSuccess": "The item has been successfully moved to your wishlist.",
             "moveToWishlistError": "An error occurred while moving the item to your wishlist.",
             "addToCartSuccess": "The item has been successfully added to your cart.",
-            "addToCartError": "An error occurred while adding the item to your cart."
+            "addToCartError": "An error occurred while adding the item to your cart.",
+            "cartItemNotFound": "The cart item isn't found. Verify the item and try again."
         },
         "wishlist": {
             "notLoggedIn": "You must be logged in to add products to your wishlist.",

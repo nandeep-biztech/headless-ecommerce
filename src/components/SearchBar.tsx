@@ -133,6 +133,7 @@ const SearchBar = () => {
   const handleEnterPress = (e: React.KeyboardEvent) => {
     const sanitizedQuery = sanitizeInput(query);
     if (e.key === "Enter" && sanitizedQuery.length >= MIN_SEARCH_LENGTH) {
+      setSuggestions(null);
       setQuery(sanitizedQuery);
       handleViewAllClick();
     }

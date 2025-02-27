@@ -41,7 +41,8 @@ const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
 export interface AttributeOptions {
   id: string;
   label: string;
-  value: string;
+  optionId: string;
+  optionValue: string;
 }
 
 export interface SelectedAttribute {
@@ -255,6 +256,7 @@ const ProductDetails = ({ productSku }: Props) => {
     invalidImageDimensions: localization.errors.general.invalidImageDimensions,
     invalidImage: localization.errors.general.invalidImage,
     addToCart: localization.products.cart,
+    updateCart: localization.products.updateCart,
     addToWishlist: localization.products.addToWishlist,
     addingToWishlist: localization.products.addingToWishlist,
     add: localization.general.add,
@@ -288,22 +290,34 @@ const ProductDetails = ({ productSku }: Props) => {
 
   const {
     addToCart,
+    updateCartItem,
     alert: cartAlert,
     clearAlert: clearCartAlert,
     isAddToCartLoading,
   } = useCart();
-  const handleCartClick = useCallback(async (data: CartWishListFormData, reset: () => void) => {
-    await addToCart(
-      {
-        sku: configurableProductSku,
-        ...data,
-      },
-      reset
-    );
-  }, [
-    addToCart,
-    configurableProductSku,
-  ]);
+  const handleCartClick = useCallback(
+    async (data: CartWishListFormData, reset: () => void, itemId: string) => {
+      if (itemId != "") {
+        await updateCartItem(
+          {
+            sku: configurableProductSku,
+            itemId: Number(itemId),
+            ...data,
+          },
+          reset
+        );
+      } else {
+        await addToCart(
+          {
+            sku: configurableProductSku,
+            ...data,
+          },
+          reset
+        );
+      }
+    },
+    [addToCart, configurableProductSku]
+  );
 
   const mergedAlert = wishlistAlert || cartAlert;
   const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;

@@ -28,6 +28,7 @@
     },
     "products": {
         "cart": "Aggiungi al Carrello",
+        "updateCart": "Aggiorna Carrello",
         "productList": "Lista Prodotti",
         "categoryList": "Lista Categorie",
         "quickView": "Anteprima Rapida",
@@ -273,7 +274,8 @@
             "moveToWishlistSuccess": "L'articolo è stato spostato con successo nella tua lista dei desideri.",
             "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri.",
             "addToCartSuccess": "L'articolo è stato aggiunto con successo al tuo carrello.",
-            "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello."
+            "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello.",
+            "cartItemNotFound": "L'articolo del carrello non è stato trovato. Verificare l'articolo e riprovare."
         },
         "wishlist": {
             "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri.",

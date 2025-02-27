@@ -16,10 +16,11 @@ import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useEffect } from "react";
 import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useAuthenticate } from "@/hooks/useAuthenticate";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -48,6 +49,8 @@ const CustomerCartView = () => {
     alert: cartAlert,
     clearAlert: clearCartAlert,
   } = useCart();
+
+  const { handleAlertFromQuery, alert : queryAlert, clearAlert: clearQueryAlert } = useAuthenticate();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
     {
@@ -66,7 +69,7 @@ const CustomerCartView = () => {
   ) => {
     switch (actionType) {
       case "edit":
-        console.log("Edit action triggered for item:", item);
+        router.push(`${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`);
         break;
       case "delete":
         await removeItemFromCart(item.itemId);
@@ -81,8 +84,17 @@ const CustomerCartView = () => {
 
   const hasItems = cartDetails?.items?.length > 0;
 
-  const mergedAlert = wishlistAlert || cartAlert;
-  const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;
+  const mergedAlert = wishlistAlert || cartAlert || queryAlert;
+  const mergedClearAlert = wishlistAlert
+    ? clearWishlistAlert
+    : cartAlert
+      ? clearCartAlert
+      : clearQueryAlert;
+
+  useEffect(() => {
+    handleAlertFromQuery();
+  }, [handleAlertFromQuery]);
+
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
