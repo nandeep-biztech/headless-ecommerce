@@ -121,7 +121,9 @@
             "postedOn": " Posted On ",
             "approvedStatus": "Approved",
             "pendingStatus": "Pending",
-            "notApprovedStatus": "Rejected"
+            "notApprovedStatus": "Rejected",
+            "youAreReviewingText": "You're reviewing",
+            "yourRatingText": "Your Rating"
         },
         "addresses": {
             "title": "Address",
@@ -229,6 +231,15 @@
         "phoneNumber": {
             "required": "Phone Number is required",
             "invalid": "Invalid phone number."
+        },
+        "summary": {
+            "required": "Summary is required."
+        },
+        "reviewDetail": {
+            "required": "Review Description is required."
+        },
+        "rating": {
+            "required": "Please select one of each of the ratings above."
         },
         "nickname": {
             "required": "Nickname is required."

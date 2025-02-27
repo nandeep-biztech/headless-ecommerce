@@ -235,8 +235,8 @@ const ProductDetails = ({ productSku }: Props) => {
   }, [selectedTab, getReviews, productDetails?.sku, currentPageNumber]);
   const reviewTabTitle = () => {
     return productDetails && productDetails?.reviewCount > 0
-      ? `Reviews (${productDetails.reviewCount})`
-      : `Reviews`;
+      ? `${localization.customer.reviews.title} (${productDetails.reviewCount})`
+      : `${localization.customer.reviews.title}`;
   };
 
   const ratingConfig = {
@@ -260,11 +260,15 @@ const ProductDetails = ({ productSku }: Props) => {
     add: localization.general.add,
     subtract: localization.general.subtract,
   };
-
+  const reviewFormLocalization = {
+    youAreReviewingText: localization.customer.reviews.youAreReviewingText,
+    yourRatingText: localization.customer.reviews.yourRatingText
+  };
   const reviewFormErrorLocalization = {
-    nickNameRequired: localization.errors.nickname.required,
-    titleRequired: localization.errors.title.required,
-    detailRequired: localization.errors.detail.required,
+    firstNameRequired: localization.errors.firstName.required,
+    summaryRequired: localization.errors.summary.required,
+    reviewDetailRequired: localization.errors.reviewDetail.required,
+    ratingRequired: localization.errors.rating.required,
   };
 
   const {
@@ -431,7 +435,9 @@ const ProductDetails = ({ productSku }: Props) => {
                     {productDetails && productReviews && (
                       <ReviewForm
                         sku={productDetails.sku}
+                        title={productDetails.name}
                         ratingConfig={ratingConfig}
+                        localization={reviewFormLocalization}
                         ratingDetail={productReviews.reviewAttributes}
                         errorsLocalization={reviewFormErrorLocalization}
                         onFormSubmit={handleReviewFormSubmit}
