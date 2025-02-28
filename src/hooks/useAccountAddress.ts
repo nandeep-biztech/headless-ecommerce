@@ -15,7 +15,7 @@ export const useAccountAddress = () => {
   const [customerAddress, setCustomerAddress] = useState<AccountAPI.Address[] | []>([]);
   const [pagination, setPagination] = useState<ProductAPI.Pagination | object>({});
   const [isLoading, setIsLoading] = useState(true);
-  const { countries, fetchCountries, states, fetchStates } = useAddress();
+  const { countries, fetchCountries, states, fetchStatesBasedOnCountry } = useAddress();
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
 
@@ -109,13 +109,13 @@ export const useAccountAddress = () => {
   const handleCountrySelection = async (
     value: string | number
   ) => {
-    fetchStates(String(value));
+    fetchStatesBasedOnCountry(String(value));
   }
 
   return {
     countries,
     states,
-    fetchStates,
+    fetchStatesBasedOnCountry,
     fetchCountries,
     handleCountrySelection,
     currentPage,

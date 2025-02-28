@@ -16,10 +16,11 @@ import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import React from "react";
+import React, { useEffect } from "react";
 import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useAuthenticate } from "@/hooks/useAuthenticate";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -50,6 +51,12 @@ const CustomerCartView = () => {
     reOrderErrors,
     setReOrderErrors,
   } = useCart();
+
+  const {
+    handleAlertFromQuery,
+    alert: queryAlert,
+    clearAlert: clearQueryAlert,
+  } = useAuthenticate();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
     {
@@ -67,9 +74,6 @@ const CustomerCartView = () => {
     actionType: string
   ) => {
     switch (actionType) {
-      case "edit":
-        console.log("Edit action triggered for item:", item);
-        break;
       case "delete":
         await removeItemFromCart(item.itemId);
         break;
@@ -81,10 +85,23 @@ const CustomerCartView = () => {
     }
   };
 
+  const generateEditCartLink = (item: CartAPI.Item) => {
+    return `${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`;
+  };
+
   const hasItems = cartDetails?.items?.length > 0;
 
-  const mergedAlert = wishlistAlert || cartAlert;
-  const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;
+  const mergedAlert = wishlistAlert || cartAlert || queryAlert;
+  const mergedClearAlert = wishlistAlert
+    ? clearWishlistAlert
+    : cartAlert
+    ? clearCartAlert
+    : clearQueryAlert;
+
+  useEffect(() => {
+    handleAlertFromQuery();
+  }, [handleAlertFromQuery]);
+
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
@@ -143,6 +160,7 @@ const CustomerCartView = () => {
                   displayPrice={
                     cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
                   }
+                  generateEditCartLink={generateEditCartLink}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
@@ -190,11 +208,13 @@ const CustomerCartView = () => {
           )}
         </div>
       </section>
-      <ProductBlock
-        productType="crossSell"
-        blockTitle={localization.products.crossSellProducts}
-        headerPositionClassName="text-left"
-      />
+      {!isLoading && cartDetails.cartCount > 0 && (
+        <ProductBlock
+          productType="crossSell"
+          blockTitle={localization.products.crossSellProducts}
+          headerPositionClassName="text-left"
+        />
+      )}
     </>
   );
 };

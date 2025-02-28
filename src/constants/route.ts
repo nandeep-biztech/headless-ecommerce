@@ -18,6 +18,7 @@ export const ROUTES = {
   FACEBOOK_AUTH_REDIRECT: "/api/callback/facebook",
   CART: "/cart",
   CATEGORY_PRODUCT_CMS_PAGE: "/{urlKey}",
+  CHECKOUT: "/checkout"
 };
 
 export const PRINTING_ROUTES = {

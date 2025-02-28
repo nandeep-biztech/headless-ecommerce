@@ -98,7 +98,8 @@ function checkAuthentication(
 
   // Redirect logged-in users to the home page if they try to access auth routes
   if (isLoggedIn && isAuthRoute) {
-    res = NextResponse.redirect(currentStoreURL + ROUTES.HOME); // Redirect to home page
+    const redirectUrl = request.nextUrl.searchParams.get("redirect") || (currentStoreURL + ROUTES.HOME);
+    res = NextResponse.redirect(redirectUrl);
   }
 
   // Redirect users who are not logged in to the login page if they try to access protected pages
