@@ -109,7 +109,7 @@ export const useCart = () => {
         }));
       }
     } catch (error) {
-      console.error("Error creating cart:", error);
+      console.error("Error fetching cart details:", error);
     } finally {
       setIsLoading(false);
     }
@@ -407,7 +407,7 @@ export const useCart = () => {
         cartId: cartId,
         itemId: parsedCartItemId,
       });
-      if (response?.status === "success") {
+      if (response?.status === "success" && response?.data?.qty) {
         return response.data;
       }
       router.push(
@@ -417,7 +417,6 @@ export const useCart = () => {
           localization.messages.cart.cartItemNotFound
         )}`
       );
-      
     } catch (error) {
       console.error("Failed to fetch cart items:", error);
       throw error;
@@ -430,7 +429,6 @@ export const useCart = () => {
     data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
     reset: () => void
   ) => {
-    console.log("updateCartItem",data);
     clearAlert();
     setIsAddToCartLoading(true);
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);

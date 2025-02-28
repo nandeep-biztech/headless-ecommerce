@@ -24,7 +24,10 @@
         "continueShopping": "Continuer vos achats",
         "summary": "Résumé",
         "add": "Ajouter",
-        "subtract": "Soustraire"
+        "subtract": "Soustraire",
+        "chooseFile": "Choisir un fichier",
+        "cancel": "Annuler",
+        "change": "Changer"
     },
     "products": {
         "cart": "Ajouter au panier",

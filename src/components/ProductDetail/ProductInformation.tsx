@@ -25,6 +25,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import { useCart } from "@/hooks/useCart";
 import CartFormSkeleton from "./CartFormSkeleton";
+import { useLocalization } from "@/contexts/LocalizationContext";
 interface Props {
   product: ProductAPI.ProductDetailsResult;
   attribute: ProductAPI.ProductAttribute[];
@@ -63,9 +64,10 @@ const ProductInformation = ({
   handleCartClick,
   isAddToCartLoading,
 }: Props) => {
+  const { localization : translation } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
-    [] as CartAPI.AddToCartOption[]
+    [] as CartAPI.CartItemOptions[]
   );
   const [attributeValues, setAttributeValues] = useState(
     {} as { [key: string]: AttributeOptions }
@@ -76,6 +78,14 @@ const ProductInformation = ({
     () => searchParams.get("cart_item_id") ?? "",
     [searchParams]
   );
+
+  const customOptionsLocalization = {
+    chooseFile: translation.general.chooseFile,
+    cancel: translation.general.cancel,
+    delete: translation.cart.delete,
+    change: translation.general.change,
+  };
+
   const { fetchCartItem, setIsFetchingCartItem, isFetchingCartItem } =
     useCart();
 
@@ -233,6 +243,7 @@ const ProductInformation = ({
               <CustomOptions
                 options={product?.options}
                 defaultValues={customOptionsValues}
+                customOptionsLocalization={customOptionsLocalization}
               />
               <div className="bg-lightbg border-t px-4 py-7">
                 <div className="flex justify-between mb-7">
