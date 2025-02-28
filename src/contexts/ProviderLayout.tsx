@@ -8,17 +8,21 @@ import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
 import { useCustomer } from "@/hooks/useCustomer";
 import { WishlistProvider } from "./WishlistContext";
 import { CartProvider } from "./CartContext";
+import { LogoProvider } from "./LogoContext";
+import { WidgetAPI } from "headless-api-wrapper-types";
 
 const ProviderLayout = ({
   children,
   localization,
   locale,
   storeURL,
+  logo
 }: {
   children: React.ReactNode;
   localization: Dictionary;
   locale: string;
   storeURL: string;
+  logo: WidgetAPI.Logo | null;
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -70,23 +74,25 @@ const ProviderLayout = ({
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
   return (
     isReady && (
-      <LocalizationProvider
-        localization={localization}
-        locale={locale}
-        storeURL={storeURL}
-      >
-        <CustomerProvider
-          customerInfo={customerInfo}
-          isLoggedIn={isLoggedIn}
-          isLoading={isLoading}
-          fetchCustomerInfo={fetchCustomerInfo}
-          setCustomerInfo={setCustomerInfo}
+      <LogoProvider logo={logo}>
+        <LocalizationProvider
+          localization={localization}
+          locale={locale}
+          storeURL={storeURL}
         >
-          <CartProvider>
-            <WishlistProvider>{children}</WishlistProvider>
-          </CartProvider>
-        </CustomerProvider>
-      </LocalizationProvider>
+          <CustomerProvider
+            customerInfo={customerInfo}
+            isLoggedIn={isLoggedIn}
+            isLoading={isLoading}
+            fetchCustomerInfo={fetchCustomerInfo}
+            setCustomerInfo={setCustomerInfo}
+          >
+            <CartProvider>
+              <WishlistProvider>{children}</WishlistProvider>
+            </CartProvider>
+          </CustomerProvider>
+        </LocalizationProvider>
+      </LogoProvider>
     )
   );
 };

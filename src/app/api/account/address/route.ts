@@ -8,7 +8,6 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const pageNumber = searchParams.get("pageNumber");
-    console.log(pageNumber, "pageNumber GD")
     const client = await createCustomerClientInstance();
 
     if (client) {
@@ -16,7 +15,6 @@ export async function GET(request: Request) {
         .request("getAllAddress")
         .query({ pageNumber })
         .execute();
-        console.log(response, "response GD 2")
 
         return NextResponse.json(response);
     }

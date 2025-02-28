@@ -9,6 +9,7 @@ import { generateRoute } from "@/utils/helpers";
 import { ORDER_DETAIL_TABS } from "@/constants";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
+import { getOrderDetailTaxSettings } from "@/actions/settings";
 
 const PrintPage = async ({
   params: { orderId, tab },
@@ -35,11 +36,13 @@ const PrintPage = async ({
     redirect(ROUTES.MYACCOUNT_ORDERS);
   }
 
+  const taxSettings = await getOrderDetailTaxSettings();
+
   return (
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(response?.data.orderDetails).length > 0 && <PrintTrigger />}
       {/* This will trigger print on page load */}
-      <PrintAllItems response={response} tab={tab}/>
+      <PrintAllItems response={response} tab={tab} taxSettings={taxSettings} />
     </div>
   );
 };

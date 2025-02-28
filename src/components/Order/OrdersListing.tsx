@@ -7,10 +7,15 @@ import { Table } from "headless-ui-components/Utilities/Table";
 import React, { useState, useEffect } from "react";
 import { getOrders } from "@/actions/order";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { DEFAULT_PAGINATION, FILTER_OPTIONS } from "@/constants";
+import { DEFAULT_PAGINATION, STATUS_COLORS } from "@/constants";
+import { OrderListSkeletonLoader } from "./OrderListSkeletonLoader";
+import Link from "next/link";
+import { generateRoute } from "@/utils/helpers";
+import { ROUTES } from "@/constants/route";
+import { getStartEndDate } from "./helper";
 
 const useColumns = () => {
-  const { localization } = useLocalization();
+  const { localization, storeURL } = useLocalization();
 
   return [
     {
@@ -57,21 +62,34 @@ const useColumns = () => {
       name: localization.customer.account.status,
       selector: (row: OrderAPI.Order) => row.status,
       cell: (row: OrderAPI.Order) => (
-        <p className="bg-green-600 text-sm font-semibold rounded-full text-white w-fit px-3 py-1 capitalize">
+        <p
+          className={`${
+            STATUS_COLORS[
+              (
+                row.statusCode ?? row.status
+              ).toLowerCase() as keyof typeof STATUS_COLORS
+            ]
+          } text-sm font-semibold rounded-full w-fit px-3 py-1 capitalize`}
+        >
           {row.status}
         </p>
       ),
       sortable: true,
-      center: true,
     },
     {
       name: localization.customer.account.actions,
-      cell: () => (
+      cell: (row: OrderAPI.Order) => (
         <p className="flex items-center gap-x-2 *:text-base *:text-nowrap w-full lg:w-auto">
-          <i
-            className="fa-regular fa-eye text-lightgray cursor-pointer hover:text-primary transition-all duration-300 ease-in"
-            title={localization.customer.account.view}
-          ></i>
+          <Link
+            href={`${storeURL}/${generateRoute(ROUTES.MYACCOUNT_ORDER_DETAILS, {
+              orderId: row.entityId,
+            })}`}
+          >
+            <i
+              className="fa-regular fa-eye text-lightgray cursor-pointer hover:text-primary transition-all duration-300 ease-in"
+              title={localization.customer.account.view}
+            ></i>
+          </Link>
           <i
             className="fa-solid fa-arrows-rotate text-lightgray cursor-pointer hover:text-primary transition-all duration-300 ease-in"
             title={localization.orderDetails.reorder}
@@ -83,47 +101,35 @@ const useColumns = () => {
   ];
 };
 
-const SkeletonLoader = () => {
-  const rows = Array.from({ length: 5 });
-
-  return (
-    <div className="animate-pulse">
-      <div className="grid grid-cols-6 gap-4">
-        <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-        <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-        <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-        <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-        <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-        <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-      </div>
-      {rows.map((_, index) => (
-        <div className="grid grid-cols-6 gap-4 mt-4" key={index}>
-          <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-          <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-          <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-          <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-          <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-          <div className="col-span-1 bg-gray-200 h-12 rounded"></div>
-        </div>
-      ))}
-    </div>
-  );
-};
+interface OrdersListingProps {
+  currentPage: number;
+  rowsPerPage: number;
+  searchTerm: string;
+  date: { startDate: string; endDate: string } | null;
+  activeFilter: string | null;
+  setCurrentPage: React.Dispatch<React.SetStateAction<number>>;
+  setRowsPerPage: React.Dispatch<React.SetStateAction<number>>;
+  setSearchTerm: React.Dispatch<React.SetStateAction<string>>;
+  setDate: React.Dispatch<
+    React.SetStateAction<{ startDate: string; endDate: string } | null>
+  >;
+  setActiveFilter: React.Dispatch<React.SetStateAction<string | null>>;
+}
 
 const OrdersListing = ({
-  initialOrders,
-  initialPagination,
-}: {
-  initialOrders: OrderAPI.Order[];
-  initialPagination: ProductAPI.Pagination;
-}) => {
-  const [orders, setOrders] = useState<OrderAPI.Order[]>(initialOrders);
-  const [pagination, setPagination] =
-    useState<ProductAPI.Pagination>(initialPagination);
-  const [searchTerm, setSearchTerm] = useState<string>("");
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const [rowsPerPage, setRowsPerPage] = useState<number>(10);
-  const [filter, setFilter] = useState<string>("");
+  currentPage,
+  rowsPerPage,
+  searchTerm,
+  date,
+  activeFilter,
+  setCurrentPage,
+  setRowsPerPage,
+  setSearchTerm,
+  setDate,
+  setActiveFilter,
+}: OrdersListingProps) => {
+  const [orders, setOrders] = useState<OrderAPI.Order[]>();
+  const [pagination, setPagination] = useState<ProductAPI.Pagination>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { localization } = useLocalization();
   const columns = useColumns();
@@ -133,7 +139,9 @@ const OrdersListing = ({
       setIsLoading(true);
       const getOrderResponse = await getOrders({
         pageNumber: currentPage,
-        search: searchTerm,
+        limit: rowsPerPage,
+        ...(searchTerm && { search: searchTerm }),
+        ...(date && { filters: date }),
       });
       setOrders(getOrderResponse.data?.orders ?? []);
       setPagination(
@@ -143,25 +151,43 @@ const OrdersListing = ({
     };
 
     fetchOrders();
-  }, [currentPage, rowsPerPage, searchTerm, filter]);
+  }, [currentPage, rowsPerPage, searchTerm, date]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
   };
 
   const handleChangeRowsPerPage = (limit: number) => {
-    setRowsPerPage(limit);
-    setCurrentPage(1); // Reset to first page on rows per page change
+    if (limit !== rowsPerPage) {
+      setRowsPerPage(limit);
+      setCurrentPage(1); // Reset to first page only if rowsPerPage changes
+    }
   };
 
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchTerm(event.target.value);
-    setCurrentPage(1); // Reset to first page on search term change
+    const newSearchTerm = event.target.value;
+    if (newSearchTerm !== searchTerm) {
+      setSearchTerm(newSearchTerm);
+      setCurrentPage(1); // Reset to first page only if searchTerm changes
+    }
   };
 
   const handleFilterSelect = (selectedFilter: string) => {
-    setFilter(selectedFilter);
-    setCurrentPage(1); // Reset to first page on filter change
+    const dates = getStartEndDate(selectedFilter);
+    if (!dates) return;
+
+    setDate(dates);
+    setActiveFilter(selectedFilter);
+    setCurrentPage(1);
+  };
+
+  const FILTER_OPTIONS = {
+    LAST_7_DAYS: localization.customer.account.last7Days,
+    LAST_30_DAYS: localization.customer.account.last30Days,
+    LAST_MONTH: localization.customer.account.lastMonth,
+    LAST_3_MONTHS: localization.customer.account.last3Months,
+    LAST_6_MONTHS: localization.customer.account.last6Months,
+    LAST_1_YEAR: localization.customer.account.last1Year,
   };
 
   return (
@@ -183,10 +209,17 @@ const OrdersListing = ({
             <i className="fas fa-search absolute top-4 left-5 text-primary"></i>
           </div>
           <DropdownMenu.Root modal={false}>
-            <DropdownMenu.Trigger className="select-dropdown border-none pe-0">
+            <DropdownMenu.Trigger className="select-dropdown border-none pe-0 overflow-visible relative">
+              {!isLoading && activeFilter && (
+                <span
+                  id="filter-indicator"
+                  className="w-[15px] h-[15px] bg-[#775397] rounded-full absolute top-[-4px] end-[2px] shadow-lg border border-white z-[10]"
+                ></span>
+              )}
               <button
                 title={localization.products.filter}
-                className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] flex items-center"
+                className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary 
+        hover:after:bg-primary/[0.08] flex items-center relative"
               >
                 <Image
                   className="me-2"
@@ -208,13 +241,18 @@ const OrdersListing = ({
                 minWidth: "var(--radix-popper-anchor-width)",
               }}
             >
-              {FILTER_OPTIONS.map((option) => (
+              {Object.entries(FILTER_OPTIONS).map(([key, label]) => (
                 <DropdownMenu.Item
-                  key={option}
-                  className="select-dropdown-item"
-                  onSelect={() => handleFilterSelect(option)}
+                  key={key}
+                  className="select-dropdown-item px-2 py-1 rounded-md transition-colors"
+                  style={{
+                    backgroundColor:
+                      activeFilter === key ? "rgb(107 114 128 / 1)" : "",
+                    color: activeFilter === key ? "white" : "", // Corrected color value
+                  }}
+                  onClick={() => handleFilterSelect(key)}
                 >
-                  {option}
+                  {label}
                 </DropdownMenu.Item>
               ))}
             </DropdownMenu.Content>
@@ -223,12 +261,12 @@ const OrdersListing = ({
       </div>
       <div>
         {isLoading ? (
-          <SkeletonLoader />
+          <OrderListSkeletonLoader />
         ) : (
           <Table<OrderAPI.Order>
             columns={columns}
-            data={orders}
-            paginationData={pagination}
+            data={orders ?? []}
+            paginationData={pagination ?? ({} as ProductAPI.Pagination)}
             paginationRowsPerPageOptions={DEFAULT_PAGINATION}
             customPagination={false}
             currentPage={currentPage}
@@ -238,6 +276,7 @@ const OrdersListing = ({
             }}
             handlePageChange={handlePageChange}
             handleChangeRowsPerPage={handleChangeRowsPerPage}
+            paginationPerPage={rowsPerPage}
           />
         )}
       </div>

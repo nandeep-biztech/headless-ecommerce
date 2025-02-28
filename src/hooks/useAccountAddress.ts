@@ -58,7 +58,6 @@ export const useAccountAddress = () => {
     }
     try {
       const response = await saveAddress(data);
-      console.log(response, "response Address GD");
       if (response?.status === 'success') {
         reset();
         showAlert(
@@ -84,10 +83,8 @@ export const useAccountAddress = () => {
     addressId: number
   ) => {
     clearAlert();
-    console.log('Testing GD')
     try {
       const response = await deleteAddress({addressId});
-      console.log(response, "response GD")
       if (response?.status === 'success') {
         showAlert(
           response.message || "",

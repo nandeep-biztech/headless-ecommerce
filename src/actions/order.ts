@@ -1,23 +1,22 @@
 "use server";
 
-import { getCookie } from "@/utils/cookies";
 import { OrderAPI } from "headless-api-wrapper-types";
-import client from "@/lib/apiClient";
+import { createCustomerClientInstance } from "@/lib/apiClient";
 
 export async function getOrderDetails({
   orderId,
 }: OrderAPI.OrderId): Promise<OrderAPI.OrderedItemResponse> {
   try {
-    const payload: Omit<OrderAPI.OrderedItemRequest, "storeId"> = {
-      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
-      includeOrderDetails: 1,
-    };
+    const client = await createCustomerClientInstance();
+    let response: OrderAPI.OrderedItemResponse =
+      {} as OrderAPI.OrderedItemResponse;
 
-    const response: OrderAPI.OrderedItemResponse = await (await client())
-      .request("orderedItem")
-      .params({ orderId })
-      .query(payload)
-      .execute();
+    if (client) {
+      response = await client
+        .request("orderedItem")
+        .params({ orderId })
+        .execute();
+    }
 
     return response;
   } catch (error) {
@@ -30,16 +29,16 @@ export async function getOrderInvoices({
   orderId,
 }: OrderAPI.OrderId): Promise<OrderAPI.OrderInvoiceResponse> {
   try {
-    const payload: Omit<OrderAPI.OrderInvoiceRequest, "storeId"> = {
-      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
-      includeOrderDetails: 1,
-    };
+    const client = await createCustomerClientInstance();
+    let response: OrderAPI.OrderInvoiceResponse =
+      {} as OrderAPI.OrderInvoiceResponse;
 
-    const response: OrderAPI.OrderInvoiceResponse = await (await client())
-      .request("orderInvoice")
-      .params({ orderId })
-      .query(payload)
-      .execute();
+    if (client) {
+      response = await client
+        .request("orderInvoice")
+        .params({ orderId })
+        .execute();
+    }
 
     return response;
   } catch (error) {
@@ -52,16 +51,16 @@ export async function getOrderInvoice({
   invoiceId,
 }: OrderAPI.InvoiceId): Promise<OrderAPI.InvoicePrintResponse> {
   try {
-    const payload: Omit<OrderAPI.InvoicePrintRequest, "storeId"> = {
-      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
-      includeOrderDetails: 1,
-    };
+    const client = await createCustomerClientInstance();
+    let response: OrderAPI.InvoicePrintResponse =
+      {} as OrderAPI.InvoicePrintResponse;
 
-    const response: OrderAPI.InvoicePrintResponse = await (await client())
-      .request("invoicePrint")
-      .params({ invoiceId })
-      .query(payload)
-      .execute();
+    if (client) {
+      response = await client
+        .request("invoicePrint")
+        .params({ invoiceId })
+        .execute();
+    }
 
     return response;
   } catch (error) {
@@ -74,16 +73,16 @@ export async function getOrderShipments({
   orderId,
 }: OrderAPI.OrderId): Promise<OrderAPI.OrderShipmentResponse> {
   try {
-    const payload: Omit<OrderAPI.OrderShipmentRequest, "storeId"> = {
-      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
-      includeOrderDetails: 1,
-    };
+    const client = await createCustomerClientInstance();
+    let response: OrderAPI.OrderShipmentResponse =
+      {} as OrderAPI.OrderShipmentResponse;
 
-    const response: OrderAPI.OrderShipmentResponse = await (await client())
-      .request("orderShipment")
-      .params({ orderId })
-      .query(payload)
-      .execute();
+    if (client) {
+      response = await client
+        .request("orderShipment")
+        .params({ orderId })
+        .execute();
+    }
 
     return response;
   } catch (error) {
@@ -96,16 +95,16 @@ export async function getOrderShipment({
   shipmentId,
 }: OrderAPI.ShipmentPrintParams): Promise<OrderAPI.ShipmentDetailsResponse> {
   try {
-    const payload: Omit<OrderAPI.ShipmentPrintRequest, "storeId"> = {
-      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
-      includeOrderDetails: 1,
-    };
+    const client = await createCustomerClientInstance();
+    let response: OrderAPI.ShipmentDetailsResponse =
+      {} as OrderAPI.ShipmentDetailsResponse;
 
-    const response: OrderAPI.ShipmentDetailsResponse = await (await client())
-      .request("shipmentPrint")
-      .params({ shipmentId })
-      .query(payload)
-      .execute();
+    if (client) {
+      response = await client
+        .request("shipmentPrint")
+        .params({ shipmentId })
+        .execute();
+    }
 
     return response;
   } catch (error) {
@@ -118,16 +117,16 @@ export async function getOrderRefunds({
   orderId,
 }: OrderAPI.OrderId): Promise<OrderAPI.OrderRefundsResponse> {
   try {
-    const payload: Omit<OrderAPI.OrderRefundsRequest, "storeId"> = {
-      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
-      includeOrderDetails: 1,
-    };
+    const client = await createCustomerClientInstance();
+    let response: OrderAPI.OrderRefundsResponse =
+      {} as OrderAPI.OrderRefundsResponse;
 
-    const response: OrderAPI.OrderRefundsResponse = await (await client())
-      .request("orderRefunds")
-      .params({ orderId })
-      .query(payload)
-      .execute();
+    if (client) {
+      response = await client
+        .request("orderRefunds")
+        .params({ orderId })
+        .execute();
+    }
 
     return response;
   } catch (error) {
@@ -140,16 +139,16 @@ export async function getOrderRefund({
   refundId,
 }: OrderAPI.RefundPrintParams): Promise<OrderAPI.RefundPrintResponse> {
   try {
-    const payload: Omit<OrderAPI.RefundPrintRequest, "storeId"> = {
-      currencyCode: getCookie("CURRENT_CURRENCY") ?? "",
-      includeOrderDetails: 1,
-    };
+    const client = await createCustomerClientInstance();
+    let response: OrderAPI.RefundPrintResponse =
+      {} as OrderAPI.RefundPrintResponse;
 
-    const response: OrderAPI.RefundPrintResponse = await (await client())
-      .request("shipmentPrint")
-      .params({ refundId })
-      .query(payload)
-      .execute();
+    if (client) {
+      response = await client
+        .request("refundPrint")
+        .params({ refundId })
+        .execute();
+    }
 
     return response;
   } catch (error) {
@@ -161,6 +160,8 @@ export async function getOrderRefund({
 export async function getOrders({
   pageNumber = 1,
   search,
+  limit,
+  filters,
 }: Omit<
   OrderAPI.GetAccountOrderRequest,
   "storeId"
@@ -168,13 +169,21 @@ export async function getOrders({
   try {
     const payload: Omit<OrderAPI.GetAccountOrderRequest, "storeId"> = {
       pageNumber,
+      limit,
       ...(search && { search }),
+      ...(filters && { filters }),
     };
 
-    const response: OrderAPI.GetAccountOrdersResponse = await (await client())
-      .request("getAccountOrders")
-      .query(payload)
-      .execute();
+    const client = await createCustomerClientInstance();
+    let response: OrderAPI.GetAccountOrdersResponse =
+      {} as OrderAPI.GetAccountOrdersResponse;
+
+    if (client) {
+      response = await client
+        .request("getAccountOrders")
+        .query(payload)
+        .execute();
+    }
 
     return response;
   } catch (error) {
