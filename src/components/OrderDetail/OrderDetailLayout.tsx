@@ -11,8 +11,9 @@ import { formatDate, generateRoute } from "@/utils/helpers";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import Link, { LinkProps } from "next/link";
 import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
-import { redirect } from "next/navigation";
+import { redirect, useRouter } from "next/navigation";
 import { ORDER_DETAIL_TABS } from "@/constants";
+import { reOrder } from "@/actions/order";
 
 interface OrderDetailLayoutProps {
   response:
@@ -29,6 +30,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   response,
   tab,
 }) => {
+  const router = useRouter()
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
 
@@ -48,6 +50,14 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
     }
     return [];
   }, [orderDetails, tab]);
+
+  const handleReOrder = async () => {
+    const response = await reOrder(orderDetails.orderId);
+    if (response?.status === 'failure') {
+      localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
+    }
+    router.push(ROUTES.CART);
+  }
 
   return (
     <>
@@ -72,6 +82,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
             orderId: orderDetails.entityId,
           }
         )}
+        reorderHandler={handleReOrder}
       />
 
       {tab === ORDER_DETAIL_TABS.ITEMS_ORDERED && (

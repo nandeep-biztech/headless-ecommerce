@@ -15,7 +15,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { CartAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export interface Address {
   region: string;
@@ -43,6 +43,7 @@ export const useCart = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
   const { refetchCartDetails, refetchCartTotal } = useCartDetails();
+  const [reOrderErrors, setReOrderErrors] = useState([]);
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
     subtotal: "$0.00",
@@ -72,6 +73,10 @@ export const useCart = () => {
     shippingCarrierCode: "",
     shippingMethodCode: "",
   });
+
+  useEffect(() => {
+    handleCartAlert();
+  }, []);
 
   const createCart = useCallback(async () => {
     try {
@@ -389,6 +394,17 @@ export const useCart = () => {
     }
   };
 
+  const handleCartAlert = async () => {
+    const alertMessages = localStorage.getItem("reOrderMessage");
+    await refetchCartDetails();
+    if (alertMessages != null) {
+      const reOrderMessage = JSON.parse(alertMessages);
+      const messages = reOrderMessage.map((msg: { message: string }) => msg.message);
+      setReOrderErrors(messages);
+      localStorage.removeItem("reOrderMessage");
+    }
+  }
+
   return {
     createCart,
     fetchCartDetails,
@@ -416,5 +432,8 @@ export const useCart = () => {
     shippingMethod,
     setShippingAddressState,
     setShippingMethodState,
+    reOrderErrors,
+    setReOrderErrors,
+    handleCartAlert
   };
 };

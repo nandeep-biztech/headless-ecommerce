@@ -182,3 +182,18 @@ export async function getOrders({
     return {} as OrderAPI.GetAccountOrdersResponse;
   }
 }
+
+export async function reOrder(orderId: string): Promise<OrderAPI.ReorderResponse | null> {
+  try {
+    const response: OrderAPI.ReorderResponse = await (await client())
+      .request("reorder")
+      .body({orderId})
+      .execute();
+
+    return response;
+
+  } catch (error) {
+    console.error("Failed to save address: ", error);
+    throw error;
+  }
+}
