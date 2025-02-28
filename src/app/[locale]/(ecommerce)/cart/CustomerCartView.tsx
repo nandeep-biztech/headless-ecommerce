@@ -50,7 +50,11 @@ const CustomerCartView = () => {
     clearAlert: clearCartAlert,
   } = useCart();
 
-  const { handleAlertFromQuery, alert : queryAlert, clearAlert: clearQueryAlert } = useAuthenticate();
+  const {
+    handleAlertFromQuery,
+    alert: queryAlert,
+    clearAlert: clearQueryAlert,
+  } = useAuthenticate();
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
     {
@@ -68,9 +72,6 @@ const CustomerCartView = () => {
     actionType: string
   ) => {
     switch (actionType) {
-      case "edit":
-        router.push(`${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`);
-        break;
       case "delete":
         await removeItemFromCart(item.itemId);
         break;
@@ -82,14 +83,18 @@ const CustomerCartView = () => {
     }
   };
 
+  const generateEditCartLink = (item: CartAPI.Item) => {
+    return `${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`;
+  };
+
   const hasItems = cartDetails?.items?.length > 0;
 
   const mergedAlert = wishlistAlert || cartAlert || queryAlert;
   const mergedClearAlert = wishlistAlert
     ? clearWishlistAlert
     : cartAlert
-      ? clearCartAlert
-      : clearQueryAlert;
+    ? clearCartAlert
+    : clearQueryAlert;
 
   useEffect(() => {
     handleAlertFromQuery();
@@ -144,6 +149,7 @@ const CustomerCartView = () => {
                   displayPrice={
                     cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
                   }
+                  generateEditCartLink={generateEditCartLink}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
@@ -191,11 +197,13 @@ const CustomerCartView = () => {
           )}
         </div>
       </section>
-      <ProductBlock
-        productType="crossSell"
-        blockTitle={localization.products.crossSellProducts}
-        headerPositionClassName="text-left"
-      />
+      {!isLoading && cartDetails.cartCount > 0 && (
+        <ProductBlock
+          productType="crossSell"
+          blockTitle={localization.products.crossSellProducts}
+          headerPositionClassName="text-left"
+        />
+      )}
     </>
   );
 };

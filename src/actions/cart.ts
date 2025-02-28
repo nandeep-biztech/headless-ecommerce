@@ -125,9 +125,26 @@ export async function cartItemUpdate(
   data: Omit<CartAPI.CartItemUpdateRequest, "storeId">
 ): Promise<CartAPI.CartItemUpdateResponse> {
   try {
-    return await (await client()).request("cartItemUpdate").body(data).execute();
+    return await (await client())
+      .request("cartItemUpdate")
+      .body(data)
+      .execute();
   } catch (error) {
     console.error("Failed to update cart item:", error);
+    throw error;
+  }
+}
+
+export async function getSavedCart(
+  data: Omit<CartAPI.RefreshCheckoutPageRequest, "storeId" | "currencyCode">
+): Promise<CartAPI.RefreshCheckoutPageResponse> {
+  try {
+    return await (await client())
+      .request("refreshCheckoutPage")
+      .query(data)
+      .execute();
+  } catch (error) {
+    console.error("Failed to get saved cart:", error);
     throw error;
   }
 }

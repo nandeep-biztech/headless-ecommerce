@@ -34,13 +34,7 @@ interface CustomerCartSummaryProps {
 }
 
 const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
-  const {
-    countries,
-    fetchCountries,
-    states,
-    fetchStates,
-    fetchShippingSettings,
-  } = useAddress();
+  const { countries, fetchCountries, states, fetchStates } = useAddress();
   const {
     cartDetails: { orderSummary },
     isFetchingCartSummary,
@@ -49,6 +43,13 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     shippingRates,
     hasCartError,
     cartTaxSettings,
+    defaultFormValues,
+    fetchShippingSettings,
+    fetchSavedCartDetails,
+    refetchCartTotal,
+    shippingMethod,
+    shippingAddress,
+    fetchShippingRates,
   } = useCartDetails();
 
   const { localization } = useLocalization();
@@ -65,13 +66,6 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     value: string,
     formData: CartShippingFormData
   ) => {
-    if (
-      field === "countryId" ||
-      field === "shippingMethodCode" ||
-      field === "shippingCarrierCode"
-    ) {
-      localStorage.setItem("cartShippingData", JSON.stringify(formData));
-    }
     const { shippingMethodCode, shippingCarrierCode, ...updatedFormData } =
       formData;
 
@@ -103,27 +97,34 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
   useEffect(() => {
     (async () => {
       await fetchCountries();
+    })();
+  }, [fetchCountries]);
+
+  useEffect(() => {
+    (async () => {
+      await fetchSavedCartDetails();
       await fetchShippingSettings();
     })();
-  }, [fetchCountries, fetchShippingSettings]);
+  }, [fetchSavedCartDetails, fetchShippingSettings]);
 
-  const savedShippingData = localStorage.getItem("cartShippingData");
-  let parsedData: CartShippingFormData = {
-    countryId: "",
-    regionId: "",
-    region: "",
-    postcode: "",
-    shippingMethodCode: "",
-    shippingCarrierCode: "",
-  };
+  useEffect(() => {
+    (async () => {
+      await refetchCartTotal();
+    })();
+  }, [shippingMethod, shippingAddress]);
 
-  if (savedShippingData) {
-    parsedData = { ...parsedData, ...JSON.parse(savedShippingData) };
-  }
+  useEffect(() => {
+    (async () => {
+      await fetchShippingRates();
+    })();
+  }, [shippingAddress]);
 
   const generateShippingMessage = (text: string, title: string): string => {
-    const match = text.match(/\((.*?)\)/);
-    return match ? `${title} (${match[1]})` : title;
+    if (text) {
+      const match = text.match(/\((.*?)\)/);
+      return match ? `${title} (${match[1]})` : title;
+    }
+    return title;
   };
 
   return (
@@ -159,7 +160,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                 {localization.general.cartEstimatedShippingTaxDescription}
               </p>
               <CartShippingForm
-                defaultFormValues={parsedData}
+                defaultFormValues={defaultFormValues}
                 countries={countries}
                 states={states}
                 shippingRates={shippingRates}

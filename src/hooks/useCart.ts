@@ -6,6 +6,7 @@ import {
   createCustomerCart,
   getCartItem,
   getCartTotal,
+  getSavedCart,
   removeCartItem,
   removeCoupon,
   updateCartQuantity,
@@ -463,6 +464,25 @@ export const useCart = () => {
     }
   };
 
+  const getSavedCartDetails = async () => {
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    if (!cartId) return;
+
+    const response = await getSavedCart({ cartId: cartId });
+    if (response?.status === "success") {
+      if (response.data?.shippingAddress) {
+        setShippingAddress({
+          ...response.data.shippingAddress,
+          regionId: response.data.shippingAddress.regionId.toString(),
+        });
+      }
+      setShippingMethod({
+        shippingCarrierCode: response.data?.carrierCode || "",
+        shippingMethodCode: response.data?.methodCode || "",
+      });
+    }
+  };
+
   return {
     createCart,
     fetchCartDetails,
@@ -494,5 +514,6 @@ export const useCart = () => {
     isFetchingCartItem,
     setIsFetchingCartItem,
     updateCartItem,
+    getSavedCartDetails,
   };
 };
