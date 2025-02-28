@@ -7,6 +7,7 @@ import {
   tokeyExpiryConfig,
   shareWishlistConfig,
   shippingOrigin,
+  orderTaxConfig,
 } from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
 
@@ -66,11 +67,20 @@ export const getCartTaxSettings =
     return cartTaxConfig;
   };
 
-  export const getShippingOrigin =
+export const getShippingOrigin =
   async (): Promise<SettingsAPI.ShippingOrigin> => {
     const settings = await fetchSettings();
     if (settings.status === "success")
       return settings.data?.shippingOrigin ?? shippingOrigin;
 
     return shippingOrigin;
+  };
+
+export const getOrderDetailTaxSettings =
+  async (): Promise<SettingsAPI.OrderTaxDisplaySettings> => {
+    const settings = await fetchSettings();
+    if (settings.status === "success")
+      return settings.data?.orderDisplay ?? orderTaxConfig;
+
+    return orderTaxConfig;
   };

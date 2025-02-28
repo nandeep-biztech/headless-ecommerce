@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { OrderAPI } from "headless-api-wrapper-types";
+import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   OrderDetailHeader,
   OrderDetailStatusHistory,
@@ -12,7 +12,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import Link, { LinkProps } from "next/link";
 import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
 import { redirect, useRouter } from "next/navigation";
-import { ORDER_DETAIL_TABS } from "@/constants";
+import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { reOrder } from "@/actions/order";
 
 interface OrderDetailLayoutProps {
@@ -22,6 +22,7 @@ interface OrderDetailLayoutProps {
     | OrderAPI.OrderShipmentResponse
     | OrderAPI.OrderRefundsResponse;
   tab: string;
+  taxSettings: SettingsAPI.OrderTaxDisplaySettings;
 }
 
 const LinkComponent = (props: LinkProps) => <Link {...props} />;
@@ -29,6 +30,7 @@ const LinkComponent = (props: LinkProps) => <Link {...props} />;
 const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   response,
   tab,
+  taxSettings,
 }) => {
   const router = useRouter()
   const { localization } = useLocalization();
@@ -83,9 +85,16 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
           }
         )}
         reorderHandler={handleReOrder}
+        statusColor={
+          STATUS_COLORS[
+            (
+              orderDetails.statusCode ?? orderDetails.status
+            ).toLowerCase() as keyof typeof STATUS_COLORS
+          ]
+        }
       />
 
-      {tab === ORDER_DETAIL_TABS.ITEMS_ORDERED && (
+      {tab === ORDER_DETAIL_TABS.ITEMS_ORDERED && orderHistories.length > 0 && (
         <OrderDetailStatusHistory
           histories={orderHistories}
           heading={localization.orderDetails.aboutYourOrder}
@@ -96,6 +105,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
         response={response}
         activeTab={tab}
         orderId={orderDetails.entityId}
+        taxSettings={taxSettings}
       />
     </>
   );

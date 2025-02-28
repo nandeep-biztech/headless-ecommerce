@@ -1,17 +1,33 @@
-import { getOrders } from "@/actions/order";
-import OrdersListing from "@/components/OrdersListing";
-import { ProductAPI } from "headless-api-wrapper-types";
-import React from "react";
+"use client";
 
-const MyAccountOrders = async () => {
-  const getOrderResponse = await getOrders({ pageNumber: 1, search: "" });
-  const orders = getOrderResponse.data?.orders;
-  const pagination = getOrderResponse.data?.pagination;
+import React, { useState } from "react";
+import OrdersListing from "@/components/Order/OrdersListing";
+import { getStartEndDate } from "@/components/Order/helper";
+
+const MyAccountOrders = () => {
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const [rowsPerPage, setRowsPerPage] = useState<number>(10);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+  const [activeFilter, setActiveFilter] = useState<string | null>(
+    "LAST_30_DAYS"
+  );
+  const [date, setDate] = useState<{
+    startDate: string;
+    endDate: string;
+  } | null>(activeFilter ? getStartEndDate(activeFilter) : null);
 
   return (
     <OrdersListing
-      initialOrders={orders ?? []}
-      initialPagination={pagination ?? ({} as ProductAPI.Pagination)}
+      currentPage={currentPage}
+      rowsPerPage={rowsPerPage}
+      searchTerm={searchTerm}
+      date={date}
+      activeFilter={activeFilter}
+      setCurrentPage={setCurrentPage}
+      setRowsPerPage={setRowsPerPage}
+      setSearchTerm={setSearchTerm}
+      setDate={setDate}
+      setActiveFilter={setActiveFilter}
     />
   );
 };

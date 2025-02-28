@@ -52,10 +52,8 @@ export async function deleteAddress(
       const response = await client.request("deleteCustomerAddress")
         .params({addressId})
         .execute();
-        console.log(response, "response GD Test")
       return response;
     }
-    console.log('object')
 
     return null;
   } catch (error) {
