@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { OrderAPI } from "headless-api-wrapper-types";
+import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   OrderDetailHeader,
   OrderDetailStatusHistory,
@@ -21,6 +21,7 @@ interface OrderDetailLayoutProps {
     | OrderAPI.OrderShipmentResponse
     | OrderAPI.OrderRefundsResponse;
   tab: string;
+  taxSettings: SettingsAPI.OrderTaxDisplaySettings;
 }
 
 const LinkComponent = (props: LinkProps) => <Link {...props} />;
@@ -28,6 +29,7 @@ const LinkComponent = (props: LinkProps) => <Link {...props} />;
 const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   response,
   tab,
+  taxSettings,
 }) => {
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
@@ -92,6 +94,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
         response={response}
         activeTab={tab}
         orderId={orderDetails.entityId}
+        taxSettings={taxSettings}
       />
     </>
   );

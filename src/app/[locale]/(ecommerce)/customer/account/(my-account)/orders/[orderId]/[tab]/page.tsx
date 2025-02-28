@@ -8,6 +8,7 @@ import { generateRoute } from "@/utils/helpers";
 import { ORDER_DETAIL_TABS } from "@/constants";
 import OrderDetailLayout from "@/components/OrderDetail/OrderDetailLayout";
 import { ROUTES } from "@/constants/route";
+import { getOrderDetailTaxSettings } from "@/actions/settings";
 
 const OrderDetailPage = async ({
   params: { orderId, tab },
@@ -34,7 +35,15 @@ const OrderDetailPage = async ({
     redirect(ROUTES.MYACCOUNT_ORDERS);
   }
 
-  return <OrderDetailLayout response={response} tab={tab} />;
+  const taxSettings = await getOrderDetailTaxSettings();
+
+  return (
+    <OrderDetailLayout
+      response={response}
+      tab={tab}
+      taxSettings={taxSettings}
+    />
+  );
 };
 
 export default OrderDetailPage;

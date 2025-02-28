@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { formatDate } from "@/utils/helpers";
-import { OrderAPI } from "headless-api-wrapper-types";
+import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   InvoicesTab,
   OrderDetailHeader,
@@ -14,6 +14,7 @@ import {
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
+import { useLogoContext } from "@/contexts/LogoContext";
 
 interface PrintAllItemsProps {
   response:
@@ -21,9 +22,15 @@ interface PrintAllItemsProps {
     | OrderAPI.OrderShipmentResponse
     | OrderAPI.OrderRefundsResponse;
   tab: string;
+  taxSettings: SettingsAPI.OrderTaxDisplaySettings;
 }
 
-const PrintAllItems: React.FC<PrintAllItemsProps> = ({ response, tab }) => {
+const PrintAllItems: React.FC<PrintAllItemsProps> = ({
+  response,
+  tab,
+  taxSettings,
+}) => {
+  const { logo } = useLogoContext();
   const { localization } = useLocalization();
 
   const orderDetails = response.data?.orderDetails;
@@ -33,13 +40,12 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({ response, tab }) => {
 
   const logoConfigurations = useMemo(
     () => ({
-      url: "https://dev-headless-magento.printxpand.net/media/logo/default/Headless_logo.png",
+      url: logo?.image ?? "",
       width: 200,
       height: 200,
-      title: "Print Order Details",
-      className: "Print Order Details",
+      title: logo?.imageAlt ?? "",
     }),
-    []
+    [logo]
   );
 
   const headerLocalization = useMemo(
@@ -137,7 +143,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({ response, tab }) => {
           localization={invoiceLocalization}
           isPrintAllInvoiceVisible={false}
           isPrintInvoiceVisible={false}
-          displayPrice={3}
+          taxSettings={taxSettings}
         />
       )}
       {tab === ORDER_DETAIL_TABS.REFUNDS && (
@@ -146,7 +152,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({ response, tab }) => {
           localization={refundLocalization}
           isPrintAllRefundsVisible={false}
           isPrintRefundVisible={false}
-          displayPrice={3}
+          taxSettings={taxSettings}
         />
       )}
       {tab === ORDER_DETAIL_TABS.SHIPMENTS && (

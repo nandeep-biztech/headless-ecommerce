@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { formatDate } from "@/utils/helpers";
-import { OrderAPI } from "headless-api-wrapper-types";
+import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   ItemsOrderedTab,
   OrderDetailHeader,
@@ -12,12 +12,18 @@ import {
 import Image from "next/image";
 import { redirect } from "next/navigation";
 import { STATUS_COLORS } from "@/constants";
+import { useLogoContext } from "@/contexts/LogoContext";
 
 interface PrintOrderDetailProps {
   response: OrderAPI.OrderedItemResponse;
+  taxSettings: SettingsAPI.OrderTaxDisplaySettings;
 }
 
-const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
+const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({
+  response,
+  taxSettings,
+}) => {
+  const { logo } = useLogoContext();
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
 
@@ -27,13 +33,12 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
 
   const logoConfigurations = useMemo(
     () => ({
-      url: "https://dev-headless-magento.printxpand.net/media/logo/default/Headless_logo.png",
+      url: logo?.image ?? "",
       width: 200,
       height: 200,
-      title: "Print Order Details",
-      className: "Print Order Details",
+      title: logo?.imageAlt ?? "",
     }),
-    []
+    [logo]
   );
 
   const headerLocalization = useMemo(
@@ -100,7 +105,7 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
       <ItemsOrderedTab
         response={response}
         localization={itemsOrderedLocalization}
-        displayPrice={3}
+        taxSettings={taxSettings}
       />
     </>
   );
