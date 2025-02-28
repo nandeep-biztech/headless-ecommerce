@@ -12,7 +12,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import Link, { LinkProps } from "next/link";
 import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
 import { redirect } from "next/navigation";
-import { ORDER_DETAIL_TABS } from "@/constants";
+import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 
 interface OrderDetailLayoutProps {
   response:
@@ -72,9 +72,16 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
             orderId: orderDetails.entityId,
           }
         )}
+        statusColor={
+          STATUS_COLORS[
+            (
+              orderDetails.statusCode ?? orderDetails.status
+            ).toLowerCase() as keyof typeof STATUS_COLORS
+          ]
+        }
       />
 
-      {tab === ORDER_DETAIL_TABS.ITEMS_ORDERED && (
+      {tab === ORDER_DETAIL_TABS.ITEMS_ORDERED && orderHistories.length > 0 && (
         <OrderDetailStatusHistory
           histories={orderHistories}
           heading={localization.orderDetails.aboutYourOrder}

@@ -95,6 +95,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
       orderInformation: localization.orderDetails.orderInformation,
       shipping: localization.orderDetails.shipping,
       billing: localization.orderDetails.billing,
+      phone: localization.customer.label.phoneNumber,
       address: localization.orderDetails.address,
       methodInformation: localization.orderDetails.methodInformation,
       payment: localization.orderDetails.payment,
