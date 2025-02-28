@@ -40,7 +40,7 @@ interface CartContextType {
   cartDetails: CartDetailsType;
   shippingAddress: Address;
   shippingMethod: ShippingMethod;
-  defaultFormValues: Address & ShippingMethod;
+  defaultFormValues: Partial<Address> & Partial<ShippingMethod> | null;
   shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;
   isFetchingCartSummary: boolean;
@@ -83,17 +83,7 @@ const cartContext: CartContextType = {
     shippingCarrierCode: "",
     shippingMethodCode: "",
   },
-  defaultFormValues: {
-    postcode: "",
-    countryId: "",
-    region: "",
-    regionCode: "",
-    street: [],
-    city: "",
-    regionId: "",
-    shippingCarrierCode: "",
-    shippingMethodCode: "",
-  },
+  defaultFormValues: null,
   shippingRates: [],
   isLoading: false,
   isFetchingCartSummary: false,

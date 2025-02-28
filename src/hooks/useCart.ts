@@ -294,6 +294,7 @@ export const useCart = () => {
         );
         await refetchCartTotal();
       } else {
+        reset();
         showAlert(
           response?.message ||
             (isCouponApplied

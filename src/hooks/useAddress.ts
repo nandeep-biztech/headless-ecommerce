@@ -7,6 +7,7 @@ import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 
 export const useAddress = () => {
+  const [selectedCountry, setSelectedCountry] = useState<string>("");
   const [countries, setCountries] = useState<AccountAPI.Country[] | []>([]);
   const [states, setStates] = useState<AccountAPI.Region[] | []>([]);
   const [shippingOrigin, setShippingOrigin] =
@@ -29,11 +30,12 @@ export const useAddress = () => {
     }
   }, []);
 
-  const fetchStates = async (countryId: string) => {
+  const fetchStates = useCallback(async () => {
+    if (!selectedCountry) return;
     setStates([]);
     try {
       const payload: Omit<AccountAPI.StateBasedOnCountryRequest, "storeId"> = {
-        countryCode: countryId,
+        countryCode: selectedCountry,
       };
       const response: AccountAPI.StateBasedOnCountryResponse = await fetchClient
         .endpoint(API_ROUTES.GET_STATES)
@@ -47,7 +49,7 @@ export const useAddress = () => {
     } catch (error) {
       console.error("Error fetching states:", error);
     }
-  };
+  }, [selectedCountry]);
 
   const fetchShippingSettings = useCallback(async () => {
     try {
@@ -67,5 +69,7 @@ export const useAddress = () => {
     clearAlert,
     shippingOrigin,
     fetchShippingSettings,
+    setSelectedCountry,
+    selectedCountry,
   };
 };
