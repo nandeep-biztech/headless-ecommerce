@@ -2,7 +2,7 @@
 
 import React, { useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { OrderAPI } from "headless-api-wrapper-types";
+import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import { generateRoute } from "@/utils/helpers";
 import { PROTECTED_ROUTES, ROUTES } from "@/constants/route";
 import { ORDER_DETAIL_TABS } from "@/constants";
@@ -24,12 +24,14 @@ interface OrderTabsProps {
     | OrderAPI.OrderRefundsResponse;
   orderId: string;
   activeTab: string;
+  taxSettings: SettingsAPI.OrderTaxDisplaySettings;
 }
 
 const OrderTabs: React.FC<OrderTabsProps> = ({
   response,
   orderId,
   activeTab,
+  taxSettings,
 }) => {
   const router = useRouter();
   const { localization } = useLocalization();
@@ -95,6 +97,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
       orderInformation: localization.orderDetails.orderInformation,
       shipping: localization.orderDetails.shipping,
       billing: localization.orderDetails.billing,
+      phone: localization.customer.label.phoneNumber,
       address: localization.orderDetails.address,
       methodInformation: localization.orderDetails.methodInformation,
       payment: localization.orderDetails.payment,
@@ -133,7 +136,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
       printRefund: localization.orderDetails.printRefund,
       printAllRefunds: localization.orderDetails.printAllRefunds,
       discountAmount: localization.orderDetails.discountAmount,
-      rowTotal: localization.orderDetails.rowTotal
+      rowTotal: localization.orderDetails.rowTotal,
     }),
     [itemsOrderedLocalization, localization]
   );
@@ -150,7 +153,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
         <ItemsOrderedTab
           response={response as OrderAPI.OrderedItemResponse}
           localization={itemsOrderedLocalization}
-          displayPrice={3}
+          taxSettings={taxSettings}
         />
       )}
       {activeTab === ORDER_DETAIL_TABS.INVOICES && (
@@ -165,7 +168,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
             { orderId, tab: ORDER_DETAIL_TABS.INVOICES }
           )}
           getPrintInvoiceRoute={getPrintInvoiceRoute}
-          displayPrice={3}
+          taxSettings={taxSettings}
         />
       )}
       {activeTab === ORDER_DETAIL_TABS.SHIPMENTS && (
@@ -193,7 +196,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
             { orderId, tab: ORDER_DETAIL_TABS.REFUNDS }
           )}
           getPrintRefundRoute={getPrintRefundRoute}
-          displayPrice={3}
+          taxSettings={taxSettings}
         />
       )}
     </TabView>

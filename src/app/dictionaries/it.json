@@ -116,27 +116,47 @@
             "subscription": "Abbonamento",
             "signout": "Disconnettiti",
             "login": "Accedi",
-            "signup": "Iscrivi"
+            "signup": "Iscrivi",
+            "search": "Cerca",
+            "date": "Data",
+            "shipTo": "Spedisci a",
+            "status": "Stato",
+            "actions": "Azioni",
+            "last7Days": "Ultimi 7 Giorni",
+            "last30Days": "Ultimi 30 Giorni",
+            "lastMonth": "Ultimo Mese",
+            "last3Months": "Ultimi 3 Mesi",
+            "last6Months": "Ultimi 6 Mesi",
+            "last1Year": "Ultimo Anno",
+            "view": "Visualizza"
         },
         "reviews": {
             "title": "Recensioni",
+            "postedOn": " Pubblicato il ",
             "approvedStatus": "Approvato",
             "pendingStatus": "In attesa",
-            "notApprovedStatus": "Non approvato"
+            "notApprovedStatus": "Rifiutato",
+            "youAreReviewingText": "Stai recensendo",
+            "yourRatingText": "La tua valutazione"
         },
         "addresses": {
-            "title": "Adresse",
-            "addAddress": "AJOUTER UNE ADRESSE",
-            "addNewAddress": "Ajouter une nouvelle adresse"
+            "title": "Indirizzo",
+            "addAddress": "AGGIUNGI INDIRIZZO",
+            "addNewAddress": "Aggiungi Nuovo Indirizzo",
+            "editAddress": "Modifica Indirizzo",
+            "shipping": "Spedizione",
+            "setAsDefault": "Imposta come Predefinito"
         },
         "addNewAddress": {
-            "title": "AJOUTER UNE NOUVELLE ADRESSE",
-            "addAddress": "AJOUTER UNE ADRESSE",
-            "streetAddress1Label": "Adresse",
-            "streetAddress2Label": "Adresse : Ligne 2",
-            "cityLabel": "Ville",
-            "companyLabel": "Société",
-            "phoneNumberLabel": "Numéro de téléphone"
+            "title": "AGGIUNGI NUOVO INDIRIZZO",
+            "addAddress": "AGGIUNGI INDIRIZZO",
+            "streetAddress1Label": "Indirizzo",
+            "streetAddress2Label": "Indirizzo: Linea 2",
+            "cityLabel": "Città",
+            "companyLabel": "Azienda",
+            "phoneNumberLabel": "Numero di Telefono",
+            "defaultBillingLabel": "Usa come mio indirizzo di fatturazione predefinito",
+            "defaultShippingLabel": "Usa come mio indirizzo di spedizione predefinito"
         }
     },
     "cart": {
@@ -149,6 +169,7 @@
         "quantity": "Quantità",
         "subtotal": "Totale parziale",
         "shipping": "Spedizione",
+        "billing": "Fatturazione",
         "tax": "Tasse",
         "discount": "Sconto",
         "orderTotal": "Totale Ordine",
@@ -214,6 +235,15 @@
         "phoneNumber": {
             "required": "Le numéro de téléphone est requis.",
             "invalid": "Numéro de téléphone invalide."
+        },
+        "summary": {
+            "required": "Il riepilogo è obbligatorio."
+        },
+        "reviewDetail": {
+            "required": "La descrizione della recensione è obbligatoria."
+        },
+        "rating": {
+            "required": "Seleziona uno di ciascuno dei punteggi sopra."
         },
         "nickname": {
             "required": "Il soprannome è obbligatorio."

@@ -127,6 +127,7 @@ export default async function RootLayout({
           localization={lDic}
           locale={localeToUse}
           storeURL={storeURL}
+          logo={headerData?.data?.logo ?? null}
         >
           {!isPrintingPage && (
             <Header headerData={headerData} currentLocale={localeToUse} />

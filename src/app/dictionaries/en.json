@@ -114,7 +114,7 @@
             "actions": "Actions",
             "last7Days": "Last 7 Days",
             "last30Days": "Last 30 Days",
-            "last1Month": "Last 1 Month",
+            "lastMonth": "Last Month",
             "last3Months": "Last 3 Months",
             "last6Months": "Last 6 Months",
             "last1Year": "Last 1 Year",
@@ -125,7 +125,9 @@
             "postedOn": " Posted On ",
             "approvedStatus": "Approved",
             "pendingStatus": "Pending",
-            "notApprovedStatus": "Rejected"
+            "notApprovedStatus": "Rejected",
+            "youAreReviewingText": "You're reviewing",
+            "yourRatingText": "Your Rating"
         },
         "addresses": {
             "title": "Address",
@@ -239,6 +241,15 @@
         "phoneNumber": {
             "required": "Phone Number is required",
             "invalid": "Invalid phone number."
+        },
+        "summary": {
+            "required": "Summary is required."
+        },
+        "reviewDetail": {
+            "required": "Review Description is required."
+        },
+        "rating": {
+            "required": "Please select one of each of the ratings above."
         },
         "nickname": {
             "required": "Nickname is required."

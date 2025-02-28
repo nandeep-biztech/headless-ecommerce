@@ -48,6 +48,8 @@ const CustomerCartView = () => {
     itemsBeingUpdated,
     alert: cartAlert,
     clearAlert: clearCartAlert,
+    reOrderErrors,
+    setReOrderErrors,
   } = useCart();
 
   const {
@@ -105,6 +107,15 @@ const CustomerCartView = () => {
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="mb-10">
         <div className="container">
+          {reOrderErrors.length > 0 && reOrderErrors.map((message: string, index: number) => (
+            <Alert
+              key={index}
+              message={message}
+              type="error"
+              autoDismissTime={10000}
+              onClose={() => setReOrderErrors(reOrderErrors.filter((_, messageIndex) => index !== messageIndex))}
+            />
+          ))}
           {mergedAlert && (
             <Alert
               message={mergedAlert.message}

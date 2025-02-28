@@ -106,27 +106,47 @@
             "subscription": "Abonnement",
             "signout": "Se déconnecter",
             "login": "Connexion",
-            "signup": "Inscription"
+            "signup": "Inscription",
+            "search": "Recherche",
+            "date": "Date",
+            "shipTo": "Expédier à",
+            "status": "Statut",
+            "actions": "Actions",
+            "last7Days": "Derniers 7 jours",
+            "last30Days": "Derniers 30 jours",
+            "lastMonth": "Dernier mois",
+            "last3Months": "Derniers 3 mois",
+            "last6Months": "Derniers 6 mois",
+            "last1Year": "Dernière année",
+            "view": "Voir"
         },
         "reviews": {
             "title": "Avis",
+            "postedOn": "Publié le",
             "approvedStatus": "Approuvé",
             "pendingStatus": "En attente",
-            "notApprovedStatus": "Non approuvé"
+            "notApprovedStatus": "Rejeté",
+            "youAreReviewingText": "Vous évaluez",
+            "yourRatingText": "Votre évaluation"
         },
         "addresses": {
             "title": "Adresse",
             "addAddress": "AJOUTER UNE ADRESSE",
-            "addNewAddress": "Ajouter une nouvelle adresse"
+            "addNewAddress": "Ajouter une nouvelle adresse",
+            "editAddress": "Modifier l'adresse",
+            "shipping": "Expédition",
+            "setAsDefault": "Définir comme par défaut"
         },
         "addNewAddress": {
             "title": "AJOUTER UNE NOUVELLE ADRESSE",
             "addAddress": "AJOUTER UNE ADRESSE",
             "streetAddress1Label": "Adresse",
-            "streetAddress2Label": "Adresse : Ligne 2",
+            "streetAddress2Label": "Adresse: Ligne 2",
             "cityLabel": "Ville",
             "companyLabel": "Société",
-            "phoneNumberLabel": "Numéro de téléphone"
+            "phoneNumberLabel": "Numéro de téléphone",
+            "defaultBillingLabel": "Utiliser comme adresse de facturation par défaut",
+            "defaultShippingLabel": "Utiliser comme adresse d'expédition par défaut"
         }
     },
     "cart": {
@@ -139,6 +159,7 @@
         "quantity": "Quantité",
         "subtotal": "Sous-total",
         "shipping": "Livraison",
+        "billing": "Facturation",
         "tax": "Taxes",
         "discount": "Réduction",
         "orderTotal": "Total de la commande",
@@ -214,6 +235,15 @@
         "phoneNumber": {
             "required": "Le numéro de téléphone est requis.",
             "invalid": "Numéro de téléphone invalide."
+        },
+        "summary": {
+            "required": "Le résumé est requis."
+        },
+        "reviewDetail": {
+            "required": "La description de l'avis est requise."
+        },
+        "rating": {
+            "required": "Veuillez sélectionner l'une des évaluations ci-dessus."
         },
         "nickname": {
             "required": "Le pseudo est obligatoire."
