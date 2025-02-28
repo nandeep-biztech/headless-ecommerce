@@ -194,12 +194,17 @@ export async function getOrders({
 
 export async function reOrder(orderId: string): Promise<OrderAPI.ReorderResponse | null> {
   try {
-    const response: OrderAPI.ReorderResponse = await (await client())
-      .request("reorder")
-      .body({orderId})
-      .execute();
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response: OrderAPI.ReorderResponse = await (client)
+        .request("reorder")
+        .body({orderId})
+        .execute();
+        
+        return response;
+    }
 
-    return response;
+    return null;
 
   } catch (error) {
     console.error("Failed to save address: ", error);

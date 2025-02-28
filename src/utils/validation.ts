@@ -1,3 +1,4 @@
+"use client";
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { DisplayFullTaxSummary, TaxOptions } from "headless-ui-components/Utilities";
 
