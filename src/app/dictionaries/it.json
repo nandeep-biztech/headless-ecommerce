@@ -197,6 +197,12 @@
         "shippingExclTaxPriceTitle": "Spedizione Escl. Tasse",
         "shippingInclTaxPriceTitle": "Spedizione Incl. Tasse"
     },
+    "checkout": {    
+        "checkout": "Checkout",
+        "emailNotice": "Ti invieremo la conferma dell'ordine qui.",
+        "accountAfterCheckout": "Puoi creare un account dopo il checkout.",
+        "emailExists": "Questa email è già registrata. Si prega di eseguire l'accesso per continuare."
+    },
     "errors": {
         "email": {
             "required": "L'email è richiesta.",

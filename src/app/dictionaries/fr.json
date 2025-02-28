@@ -187,6 +187,12 @@
         "shippingExclTaxPriceTitle": "Livraison hors taxe",
         "shippingInclTaxPriceTitle": "Livraison TTC"
     },
+    "checkout": {    
+        "checkout": "Paiement",
+        "emailNotice": "Nous vous enverrons une confirmation de votre commande par e-mail.",
+        "accountAfterCheckout": "Vous pouvez créer un compte après le paiement.",
+        "emailExists": "Cet e-mail est déjà enregistré. Veuillez vous connecter pour continuer."
+    },
     "placeholders": {
         "email": "Entrez votre e-mail",
         "password": "Entrez votre mot de passe",
