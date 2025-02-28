@@ -51,6 +51,25 @@ export const useAddress = () => {
     }
   }, [selectedCountry]);
 
+  const fetchStatesBasedOnCountry = async (countryCode: string) => {
+    try {
+      const payload: Omit<AccountAPI.StateBasedOnCountryRequest, "storeId"> = {
+        countryCode: countryCode,
+      };
+      const response: AccountAPI.StateBasedOnCountryResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_STATES)
+        .get(payload);
+
+      if (response?.status === "success") {
+        setStates(response.data?.availableRegions ?? []);
+      } else {
+        showAlert(response?.message || localization.general.error, "error");
+      }
+    } catch (error) {
+      console.error("Error fetching states:", error);
+    }
+  };
+
   const fetchShippingSettings = useCallback(async () => {
     try {
       const response = await getShippingOrigin();
@@ -71,5 +90,6 @@ export const useAddress = () => {
     fetchShippingSettings,
     setSelectedCountry,
     selectedCountry,
+    fetchStatesBasedOnCountry
   };
 };
