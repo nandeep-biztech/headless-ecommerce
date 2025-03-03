@@ -46,7 +46,7 @@ const PrintRefundPage = async ({
       <PrintAllItems
         response={refundResponse}
         tab={ORDER_DETAIL_TABS.REFUNDS}
-        taxSettings={taxSettings}
+        taxSettings={{ ...taxSettings, fullSummary: 0 }}
       />
     </div>
   );

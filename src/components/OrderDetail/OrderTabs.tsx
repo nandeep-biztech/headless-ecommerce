@@ -173,11 +173,12 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
       )}
       {activeTab === ORDER_DETAIL_TABS.SHIPMENTS && (
         <ShipmentsTab
-          orderShipmentResponse={response as OrderAPI.OrderShipmentResponse}
+          response={response as OrderAPI.OrderShipmentResponse}
           localization={shipmentLocalization}
           isPrintAllShipmentsVisible={true}
           isPrintShipmentVisible={true}
           isTrackShipmentVisible={false}
+          LinkComponent={Link}
           printAllShipmentRoute={generateRoute(
             PROTECTED_ROUTES.PRINT_ALL_INVOICES_SHIPMENTS_REFUNDS,
             { orderId, tab: ORDER_DETAIL_TABS.SHIPMENTS }
@@ -191,6 +192,7 @@ const OrderTabs: React.FC<OrderTabsProps> = ({
           localization={refundLocalization}
           isPrintAllRefundsVisible={true}
           isPrintRefundVisible={true}
+          LinkComponent={Link}
           printAllRefundsRoute={generateRoute(
             PROTECTED_ROUTES.PRINT_ALL_INVOICES_SHIPMENTS_REFUNDS,
             { orderId, tab: ORDER_DETAIL_TABS.REFUNDS }

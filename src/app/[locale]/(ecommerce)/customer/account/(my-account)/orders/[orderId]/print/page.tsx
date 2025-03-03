@@ -26,7 +26,10 @@ const PrintOrderDetailPage = async ({
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(orderDetails).length > 0 && <PrintTrigger />}
       {/* This will trigger print on page load */}
-      <PrintOrderDetails response={response} taxSettings={taxSettings} />
+      <PrintOrderDetails
+        response={response}
+        taxSettings={{ ...taxSettings, fullSummary: 0 }}
+      />
     </div>
   );
 };

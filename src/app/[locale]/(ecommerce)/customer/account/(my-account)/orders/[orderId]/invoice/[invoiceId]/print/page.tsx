@@ -46,7 +46,7 @@ const PrintInvoicePage = async ({
       <PrintAllItems
         response={invoiceResponse}
         tab={ORDER_DETAIL_TABS.INVOICES}
-        taxSettings={taxSettings}
+        taxSettings={{ ...taxSettings, fullSummary: 0 }}
       />
     </div>
   );
