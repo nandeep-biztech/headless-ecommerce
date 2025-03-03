@@ -4,13 +4,24 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useRouter } from "next/navigation";
 
+import {
+  addNewAddressErrorLocalization,
+  addNewAddressFormLocalization,
+} from "@/app/[locale]/(ecommerce)/customer/account/(my-account)/address/addressLocalization";
+
 import { useCustomerInfo } from "@/contexts/CustomerContext";
-import Link from "next/link";
+import { useAddress } from "@/hooks/useAddress";
+import { useAuthenticate } from "@/hooks/useAuthenticate";
+
+import {
+  AddAddressFormData,
+  AddNewAddressForm,
+} from "headless-ui-components/Account";
 import { Breadcrumb } from "headless-ui-components/Utilities";
+import debounce from "lodash/debounce";
+import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import CheckUserAccount from "./CheckUserAccount";
-import { useAuthenticate } from "@/hooks/useAuthenticate";
-import debounce from "lodash/debounce";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -23,6 +34,29 @@ const CustomerCheckoutView = () => {
   const [isCheckoutPageValid, setIsCheckoutPageValid] = useState(false);
   const { isLoggedIn, isLoading: isCustomerInfoLoading } = useCustomerInfo();
   const { checkCustomerExists, email, setEmail } = useAuthenticate();
+  const { shippingAddress, setShippingAddressState, fetchShippingRates } =
+    useCartDetails();
+
+  const {
+    setSelectedCountry,
+    selectedCountry,
+    countries,
+    states,
+    fetchStates,
+    fetchCountries,
+  } = useAddress();
+
+  useEffect(() => {
+    (async () => {
+      await fetchCountries();
+    })();
+  }, [fetchCountries]);
+
+  useEffect(() => {
+    (async () => {
+      await fetchStates();
+    })();
+  }, [fetchStates, selectedCountry]);
 
   useEffect(() => {
     if (cartDetails.cartCount == 0 && !isLoading) {
@@ -48,6 +82,46 @@ const CustomerCheckoutView = () => {
     }, 500),
     []
   );
+
+  const handleCountrySelection = async (value: string | number) => {
+    setSelectedCountry(String(value));
+    setShippingAddressState({ countryId: String(value) });
+  };
+
+  const debouncedPostcodeUpdate = useCallback(
+    debounce((value) => {
+      setShippingAddressState({ postcode: value });
+    }, 500),
+    []
+  );
+
+  const debouncedRegionUpdate = useCallback(
+    debounce((value: string | number) => {
+      setShippingAddressState({ region: String(value) });
+    }, 500),
+    []
+  );
+
+  const handleFieldChange = async (
+    field: string,
+    formData: AddAddressFormData
+  ) => {
+    if (field === "postcode") {
+      debouncedPostcodeUpdate(formData.postcode);
+    }
+    if (field !== "countryId" && field !== "region" && field !== "postcode")
+      setShippingAddressState({ ...formData });
+  };
+
+  useEffect(() => {
+    (async () => {
+      await fetchShippingRates();
+    })();
+  }, [
+    shippingAddress.countryId,
+    shippingAddress.regionId,
+    shippingAddress.postcode,
+  ]);
 
   useEffect(() => {
     if (email !== "") {
@@ -78,34 +152,40 @@ const CustomerCheckoutView = () => {
               <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
                 Shipping Address
               </h3>
-              <form>
-                {!isLoggedIn && (
-                  <CheckUserAccount
-                    handleEmailChange={debouncedCheckEmail}
-                    localization={{
-                      emailLabel: localization.customer.label.email,
-                      emailInvalid: localization.errors.email.invalid,
-                      emailNotice: localization.checkout.emailNotice,
-                      accountAfterCheckout:
-                        localization.checkout.accountAfterCheckout,
-                      createAccount: localization.registration.createAccount,
-                    }}
+
+              {!isLoggedIn && (
+                <>
+                  <form>
+                    <CheckUserAccount
+                      handleEmailChange={debouncedCheckEmail}
+                      localization={{
+                        emailLabel: localization.customer.label.email,
+                        emailInvalid: localization.errors.email.invalid,
+                        emailNotice: localization.checkout.emailNotice,
+                        accountAfterCheckout:
+                          localization.checkout.accountAfterCheckout,
+                        createAccount: localization.registration.createAccount,
+                      }}
+                    />
+                  </form>
+                  <AddNewAddressForm
+                    className="px-5 py-4"
+                    formFieldContainerClassName="grid grid-cols-1 gap-7"
+                    displayDefaultBillingCheckbox={false}
+                    displayDefaultShippingCheckbox={false}
+                    addressDetails={shippingAddress}
+                    countries={countries}
+                    states={states}
+                    localization={addNewAddressFormLocalization(localization)}
+                    errorLocalization={addNewAddressErrorLocalization(
+                      localization
+                    )}
+                    onCountrySelection={handleCountrySelection}
+                    onStateSelection={debouncedRegionUpdate}
+                    onFieldChange={handleFieldChange}
                   />
-                )}
-                <div className="mb-4">
-                  <label
-                    className="md:text-lg mb-1.5 block"
-                    htmlFor="First Name"
-                  >
-                    First Name
-                  </label>
-                  <input
-                    type="text"
-                    name="First Name"
-                    className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
-                  />
-                </div>
-              </form>
+                </>
+              )}
             </div>
           </div>
         </div>

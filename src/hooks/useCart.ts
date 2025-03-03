@@ -23,14 +23,20 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 export interface Address {
+  addressId: string;
+  firstName: string;
+  lastName: string;
   region: string;
   regionId: string;
   regionCode: string;
   countryId: string;
   street: string[];
-  postcode?: string;
+  company: string;
+  postcode: string;
   city: string;
-  telephone?: string;
+  telephone: string;
+  isDefaultBilling: boolean;
+  isDefaultShipping: boolean;
 }
 
 export interface ShippingMethod {
@@ -67,13 +73,20 @@ export const useCart = () => {
   >([]);
   const [itemsBeingUpdated, setItemsBeingUpdated] = useState<number[]>([]);
   const [shippingAddress, setShippingAddress] = useState<Address>({
+    addressId: "",
+    firstName: "",
+    lastName: "",
     postcode: "",
     countryId: "",
     region: "",
     regionCode: "",
     street: [],
+    company: "",
     city: "",
+    telephone: "",
     regionId: "",
+    isDefaultBilling: false,
+    isDefaultShipping: false,
   });
 
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>({
@@ -250,6 +263,8 @@ export const useCart = () => {
   const fetchShippingRates = useCallback(async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId || !shippingAddress || !shippingAddress.countryId) return;
+    // const { firstName, lastName, addressId, telephone, isDefaultBilling, isDefaultShipping,id, ...updatedFormData } =
+    // shippingAddress;
 
     const payload: Omit<CartAPI.ShippingMethodsRequest, "storeId"> = {
       address: {
@@ -479,12 +494,17 @@ export const useCart = () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId) return;
 
-    const response = await getSavedCart({ cartId: cartId });
+    const response: CartAPI.RefreshCheckoutPageResponse = await getSavedCart({ cartId: cartId });
     if (response?.status === "success") {
       if (response.data?.shippingAddress) {
         setShippingAddress({
           ...response.data.shippingAddress,
+          addressId: response.data.shippingAddress.id.toString(),
           regionId: response.data.shippingAddress.regionId.toString(),
+          company: response.data.shippingAddress.company || "",
+          telephone: response.data.shippingAddress.telephone || "",
+          isDefaultBilling: false,
+          isDefaultShipping: false,
         });
       }
       setShippingMethod({

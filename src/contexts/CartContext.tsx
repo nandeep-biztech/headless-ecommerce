@@ -13,14 +13,20 @@ import {
 } from "react";
 
 export interface Address {
+  addressId: string;
+  firstName: string;
+  lastName: string;
   region: string;
   regionId: string;
   regionCode: string;
   countryId: string;
   street: string[];
-  postcode?: string;
+  company: string;
+  postcode: string;
   city: string;
-  telephone?: string;
+  telephone: string;
+  isDefaultBilling: boolean;
+  isDefaultShipping: boolean;
 }
 
 export interface ShippingMethod {
@@ -40,7 +46,7 @@ interface CartContextType {
   cartDetails: CartDetailsType;
   shippingAddress: Address;
   shippingMethod: ShippingMethod;
-  defaultFormValues: Partial<Address> & Partial<ShippingMethod> | null;
+  defaultFormValues: (Partial<Address> & Partial<ShippingMethod>) | null;
   shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;
   isFetchingCartSummary: boolean;
@@ -71,13 +77,20 @@ const cartContext: CartContextType = {
     orderSummary: null,
   },
   shippingAddress: {
+    addressId: "",
+    firstName: "",
+    lastName: "",
     postcode: "",
     countryId: "",
     region: "",
     regionCode: "",
     street: [],
+    company: "",
     city: "",
+    telephone: "",
     regionId: "",
+    isDefaultBilling: false,
+    isDefaultShipping: false,
   },
   shippingMethod: {
     shippingCarrierCode: "",
