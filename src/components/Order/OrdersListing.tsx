@@ -56,7 +56,7 @@ const useColumns = () => {
           <span className="text-lightgray">{row.orderTotal}</span>
         </p>
       ),
-      sortable: true,
+      sortable: false,
     },
     {
       name: localization.customer.account.status,

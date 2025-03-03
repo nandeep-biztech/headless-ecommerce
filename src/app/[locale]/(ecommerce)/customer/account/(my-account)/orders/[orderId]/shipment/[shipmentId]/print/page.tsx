@@ -46,7 +46,7 @@ const PrintShipmentPage = async ({
       <PrintAllItems
         response={shipmentResponse}
         tab={ORDER_DETAIL_TABS.SHIPMENTS}
-        taxSettings={taxSettings}
+        taxSettings={{ ...taxSettings, fullSummary: 0 }}
       />
     </div>
   );

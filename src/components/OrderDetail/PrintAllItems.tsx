@@ -157,7 +157,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
       )}
       {tab === ORDER_DETAIL_TABS.SHIPMENTS && (
         <ShipmentsTab
-          orderShipmentResponse={response as OrderAPI.OrderShipmentResponse}
+          response={response as OrderAPI.OrderShipmentResponse}
           localization={shipmentLocalization}
           isPrintAllShipmentsVisible={false}
           isPrintShipmentVisible={false}
