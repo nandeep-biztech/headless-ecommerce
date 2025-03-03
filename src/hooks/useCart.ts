@@ -347,8 +347,13 @@ export const useCart = () => {
               },
             }
           : {}),
-        shippingCarrierCode: shippingMethod.shippingMethodCode,
-        shippingMethodCode: shippingMethod.shippingCarrierCode,
+        ...(shippingMethod.shippingMethodCode !== "" &&
+        shippingMethod.shippingCarrierCode !== ""
+          ? {
+              shippingCarrierCode: shippingMethod.shippingMethodCode,
+              shippingMethodCode: shippingMethod.shippingCarrierCode,
+            }
+          : {}),
         cartId: cartId,
       };
       const response = await getCartTotal(payload);
@@ -493,11 +498,13 @@ export const useCart = () => {
     await refetchCartDetails();
     if (alertMessages != null) {
       const reOrderMessage = JSON.parse(alertMessages);
-      const messages = reOrderMessage.map((msg: { message: string }) => msg.message);
+      const messages = reOrderMessage.map(
+        (msg: { message: string }) => msg.message
+      );
       setReOrderErrors(messages);
       localStorage.removeItem("reOrderMessage");
     }
-  }
+  };
 
   return {
     createCart,
@@ -533,6 +540,6 @@ export const useCart = () => {
     getSavedCartDetails,
     reOrderErrors,
     setReOrderErrors,
-    handleCartAlert
+    handleCartAlert,
   };
 };
