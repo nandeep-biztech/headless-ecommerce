@@ -45,7 +45,7 @@ const PrintPage = async ({
       <PrintAllItems
         response={response}
         tab={tab}
-        taxSettings={{ ...taxSettings, fullSummary: 0 }}
+        taxSettings={taxSettings}
       />
     </div>
   );

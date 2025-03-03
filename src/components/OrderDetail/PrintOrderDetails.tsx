@@ -106,6 +106,7 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({
         response={response}
         localization={itemsOrderedLocalization}
         taxSettings={taxSettings}
+        showTaxSummaryForPrintPage={true}
       />
     </>
   );

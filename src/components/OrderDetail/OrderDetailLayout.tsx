@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useMemo, useState } from "react";
 import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   OrderDetailHeader,
@@ -32,9 +32,10 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   tab,
   taxSettings,
 }) => {
-  const router = useRouter()
+  const router = useRouter();
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
+  const [isReordering, setIsReordering] = useState(false);
 
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
@@ -54,12 +55,14 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   }, [orderDetails, tab]);
 
   const handleReOrder = async () => {
+    setIsReordering(true);
     const response = await reOrder(orderDetails.orderId);
-    if (response?.status === 'failure') {
+    if (response?.status === "failure") {
       localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
     }
+    setIsReordering(false);
     router.push(ROUTES.CART);
-  }
+  };
 
   return (
     <>
@@ -92,6 +95,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
             ).toLowerCase() as keyof typeof STATUS_COLORS
           ]
         }
+        isReordering={isReordering}
       />
 
       {tab === ORDER_DETAIL_TABS.ITEMS_ORDERED && orderHistories.length > 0 && (
