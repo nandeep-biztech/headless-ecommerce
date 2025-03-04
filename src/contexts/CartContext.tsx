@@ -45,6 +45,7 @@ export interface CartDetailsType {
 interface CartContextType {
   cartDetails: CartDetailsType;
   shippingAddress: Address;
+  billingAddress: Address;
   shippingMethod: ShippingMethod;
   defaultFormValues: (Partial<Address> & Partial<ShippingMethod>) | null;
   shippingRates: CartAPI.ShippingRate[];
@@ -57,8 +58,9 @@ interface CartContextType {
   generateCartId: () => Promise<void>;
   refetchCartTotal: () => Promise<void>;
   setShippingAddressState: (address: Partial<Address>) => void;
+  setBillingAddressState: (address: Partial<Address>) => void;
   setShippingMethodState: (method: ShippingMethod) => void;
-  fetchShippingRates: () => void;
+  fetchShippingRates: () => Promise<void>;
   fetchCartTaxSettings: () => Promise<void>;
   fetchSavedCartDetails: () => Promise<void>;
   fetchShippingSettings: () => Promise<void>;
@@ -92,6 +94,22 @@ const cartContext: CartContextType = {
     isDefaultBilling: false,
     isDefaultShipping: false,
   },
+  billingAddress: {
+    addressId: "",
+    firstName: "",
+    lastName: "",
+    postcode: "",
+    countryId: "",
+    region: "",
+    regionCode: "",
+    street: [],
+    company: "",
+    city: "",
+    telephone: "",
+    regionId: "",
+    isDefaultBilling: false,
+    isDefaultShipping: false,
+  },
   shippingMethod: {
     shippingCarrierCode: "",
     shippingMethodCode: "",
@@ -107,8 +125,9 @@ const cartContext: CartContextType = {
   generateCartId: () => Promise.resolve(void 0),
   refetchCartTotal: () => Promise.resolve(void 0),
   setShippingAddressState: () => void 0,
+  setBillingAddressState: () => void 0,
   setShippingMethodState: () => void 0,
-  fetchShippingRates: () => void 0,
+  fetchShippingRates: () => Promise.resolve(void 0),
   fetchCartTaxSettings: () => Promise.resolve(void 0),
   fetchSavedCartDetails: () => Promise.resolve(void 0),
   fetchShippingSettings: () => Promise.resolve(void 0),
@@ -129,8 +148,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     createCart,
     fetchCartTotal,
     shippingAddress,
+    billingAddress,
     shippingMethod,
     setShippingAddressState,
+    setBillingAddressState,
     setShippingMethodState,
     fetchShippingRates,
     shippingRates,
@@ -182,8 +203,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       generateCartId,
       refetchCartTotal,
       shippingAddress,
+      billingAddress,
       shippingMethod,
       setShippingAddressState,
+      setBillingAddressState,
       setShippingMethodState,
       fetchShippingRates: fetchShippingRates,
       shippingRates,
@@ -203,8 +226,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     refetchCartDetails,
     refetchCartTotal,
     shippingAddress,
+    billingAddress,
     shippingMethod,
     setShippingAddressState,
+    setBillingAddressState,
     setShippingMethodState,
     fetchShippingRates,
     shippingRates,

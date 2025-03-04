@@ -4,24 +4,18 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useRouter } from "next/navigation";
 
-import {
-  addNewAddressErrorLocalization,
-  addNewAddressFormLocalization,
-} from "@/app/[locale]/(ecommerce)/customer/account/(my-account)/address/addressLocalization";
-
 import { useCustomerInfo } from "@/contexts/CustomerContext";
-import { useAddress } from "@/hooks/useAddress";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 
-import {
-  AddAddressFormData,
-  AddNewAddressForm,
-} from "headless-ui-components/Account";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import debounce from "lodash/debounce";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import CheckUserAccount from "./CheckUserAccount";
+import GuestShippingAddressForm from "./GuestShippingAddressForm";
+import CustomerAddressList from "./CustomerAddressList";
+import { useAddress } from "@/hooks/useAddress";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -30,12 +24,16 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const CustomerCheckoutView = () => {
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
-  const { cartDetails, isLoading } = useCartDetails();
+  const {
+    shippingAddress,
+    cartDetails,
+    isLoading,
+    setShippingAddressState,
+    fetchShippingRates,
+  } = useCartDetails();
   const [isCheckoutPageValid, setIsCheckoutPageValid] = useState(false);
   const { isLoggedIn, isLoading: isCustomerInfoLoading } = useCustomerInfo();
   const { checkCustomerExists, email, setEmail } = useAuthenticate();
-  const { shippingAddress, setShippingAddressState, fetchShippingRates } =
-    useCartDetails();
 
   const {
     setSelectedCountry,
@@ -44,6 +42,9 @@ const CustomerCheckoutView = () => {
     states,
     fetchStates,
     fetchCountries,
+    alert,
+    showAlert,
+    clearAlert,
   } = useAddress();
 
   useEffect(() => {
@@ -57,6 +58,33 @@ const CustomerCheckoutView = () => {
       await fetchStates();
     })();
   }, [fetchStates, selectedCountry]);
+
+  useEffect(() => {
+    (async () => {
+      await fetchShippingRates();
+    })();
+  }, [
+    shippingAddress.countryId,
+    shippingAddress.regionId,
+    shippingAddress.postcode,
+  ]);
+
+  const handleCountrySelection = async (
+    value: string | number,
+    setShippingAddress = true
+  ) => {
+    setSelectedCountry(String(value));
+    if (setShippingAddress)
+      setShippingAddressState({ countryId: String(value) });
+  };
+
+  const debouncedCheckEmail = useCallback(
+    debounce(async (email: string) => {
+      const exists = await checkCustomerExists(email);
+      if (exists) setEmail(email);
+    }, 500),
+    []
+  );
 
   useEffect(() => {
     if (cartDetails.cartCount == 0 && !isLoading) {
@@ -74,54 +102,6 @@ const CustomerCheckoutView = () => {
       href: `${storeURL}${ROUTES.CHECKOUT}`,
     },
   ];
-
-  const debouncedCheckEmail = useCallback(
-    debounce(async (email: string) => {
-      const exists = await checkCustomerExists(email);
-      if (exists) setEmail(email);
-    }, 500),
-    []
-  );
-
-  const handleCountrySelection = async (value: string | number) => {
-    setSelectedCountry(String(value));
-    setShippingAddressState({ countryId: String(value) });
-  };
-
-  const debouncedPostcodeUpdate = useCallback(
-    debounce((value) => {
-      setShippingAddressState({ postcode: value });
-    }, 500),
-    []
-  );
-
-  const debouncedRegionUpdate = useCallback(
-    debounce((value: string | number) => {
-      setShippingAddressState({ region: String(value) });
-    }, 500),
-    []
-  );
-
-  const handleFieldChange = async (
-    field: string,
-    formData: AddAddressFormData
-  ) => {
-    if (field === "postcode") {
-      debouncedPostcodeUpdate(formData.postcode);
-    }
-    if (field !== "countryId" && field !== "region" && field !== "postcode")
-      setShippingAddressState({ ...formData });
-  };
-
-  useEffect(() => {
-    (async () => {
-      await fetchShippingRates();
-    })();
-  }, [
-    shippingAddress.countryId,
-    shippingAddress.regionId,
-    shippingAddress.postcode,
-  ]);
 
   useEffect(() => {
     if (email !== "") {
@@ -147,6 +127,13 @@ const CustomerCheckoutView = () => {
           <h2 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
             {localization.checkout.checkout}
           </h2>
+          {alert && (
+            <Alert
+              message={alert.message}
+              type={alert.type}
+              onClose={clearAlert}
+            />
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
             <div className="border rounded-lg p-3 lg:p-5 h-fit">
               <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
@@ -168,23 +155,20 @@ const CustomerCheckoutView = () => {
                       }}
                     />
                   </form>
-                  <AddNewAddressForm
-                    className="px-5 py-4"
-                    formFieldContainerClassName="grid grid-cols-1 gap-7"
-                    displayDefaultBillingCheckbox={false}
-                    displayDefaultShippingCheckbox={false}
-                    addressDetails={shippingAddress}
+                  <GuestShippingAddressForm
                     countries={countries}
                     states={states}
-                    localization={addNewAddressFormLocalization(localization)}
-                    errorLocalization={addNewAddressErrorLocalization(
-                      localization
-                    )}
-                    onCountrySelection={handleCountrySelection}
-                    onStateSelection={debouncedRegionUpdate}
-                    onFieldChange={handleFieldChange}
+                    handleCountrySelection={handleCountrySelection}
                   />
                 </>
+              )}
+              {isLoggedIn && (
+                <CustomerAddressList
+                  countries={countries}
+                  states={states}
+                  handleCountrySelection={handleCountrySelection}
+                  showAlert={showAlert}
+                />
               )}
             </div>
           </div>

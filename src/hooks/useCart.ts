@@ -89,6 +89,23 @@ export const useCart = () => {
     isDefaultShipping: false,
   });
 
+  const [billingAddress, setBillingAddress] = useState<Address>({
+    addressId: "",
+    firstName: "",
+    lastName: "",
+    postcode: "",
+    countryId: "",
+    region: "",
+    regionCode: "",
+    street: [],
+    company: "",
+    city: "",
+    telephone: "",
+    regionId: "",
+    isDefaultBilling: false,
+    isDefaultShipping: false,
+  });
+
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>({
     shippingCarrierCode: "",
     shippingMethodCode: "",
@@ -263,8 +280,6 @@ export const useCart = () => {
   const fetchShippingRates = useCallback(async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId || !shippingAddress || !shippingAddress.countryId) return;
-    // const { firstName, lastName, addressId, telephone, isDefaultBilling, isDefaultShipping,id, ...updatedFormData } =
-    // shippingAddress;
 
     const payload: Omit<CartAPI.ShippingMethodsRequest, "storeId"> = {
       address: {
@@ -334,6 +349,13 @@ export const useCart = () => {
 
   const setShippingAddressState = (address: Partial<Address>) => {
     setShippingAddress((prev) => ({
+      ...prev,
+      ...address,
+    }));
+  };
+
+  const setBillingAddressState = (address: Partial<Address>) => {
+    setBillingAddress((prev) => ({
       ...prev,
       ...address,
     }));
@@ -550,8 +572,10 @@ export const useCart = () => {
     isAddToCartLoading,
     isFetchingCartSummary,
     shippingAddress,
+    billingAddress,
     shippingMethod,
     setShippingAddressState,
+    setBillingAddressState,
     setShippingMethodState,
     fetchCartItem,
     isFetchingCartItem,
