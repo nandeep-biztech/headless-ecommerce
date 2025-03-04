@@ -28,7 +28,7 @@ const PrintOrderDetailPage = async ({
       {/* This will trigger print on page load */}
       <PrintOrderDetails
         response={response}
-        taxSettings={{ ...taxSettings, fullSummary: 0 }}
+        taxSettings={taxSettings}
       />
     </div>
   );
