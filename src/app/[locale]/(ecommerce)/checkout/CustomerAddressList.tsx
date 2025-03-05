@@ -21,6 +21,7 @@ import {
 import { AlertType } from "headless-ui-components/Utilities/Alert";
 import { usePagination } from "@/hooks/usePagination";
 import { Pagination } from "headless-ui-components/Utilities";
+import { emptyAddress } from "@/hooks/useCart";
 
 interface Props {
   countries: [] | AccountAPI.Country[];
@@ -85,6 +86,12 @@ const CustomerAddressList = ({
   };
   const handleOnDelete = (addressId: number) => {
     handleDeleteAddress(addressId);
+    if (addressId == parseInt(shippingAddress.addressId)) {
+      setShippingAddressState(emptyAddress);
+    }
+    if (addressId == parseInt(billingAddress.addressId)) {
+      setBillingAddressState(emptyAddress);
+    }
   };
 
   const onAddressSelect = (
@@ -161,7 +168,7 @@ const CustomerAddressList = ({
 
           {customerAddress.map((address) => (
             <AddressCard
-              className="p-5 border rounded-lg mb-4 bg-lightbg"
+              className="p-5 border rounded-lg mb-4"
               key={address.addressId}
               address={address}
               localization={addressCardLocalization(localization)}

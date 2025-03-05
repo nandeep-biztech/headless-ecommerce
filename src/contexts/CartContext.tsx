@@ -2,7 +2,7 @@ import { getCartTaxSettings } from "@/actions/settings";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { useAddress } from "@/hooks/useAddress";
 import { useCart } from "@/hooks/useCart";
-import { CartAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { AccountAPI, CartAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   createContext,
   useCallback,
@@ -11,23 +11,6 @@ import {
   useMemo,
   useState,
 } from "react";
-
-export interface Address {
-  addressId: string;
-  firstName: string;
-  lastName: string;
-  region: string;
-  regionId: string;
-  regionCode: string;
-  countryId: string;
-  street: string[];
-  company: string;
-  postcode: string;
-  city: string;
-  telephone: string;
-  isDefaultBilling: boolean;
-  isDefaultShipping: boolean;
-}
 
 export interface ShippingMethod {
   shippingCarrierCode: string;
@@ -44,10 +27,12 @@ export interface CartDetailsType {
 
 interface CartContextType {
   cartDetails: CartDetailsType;
-  shippingAddress: Address;
-  billingAddress: Address;
+  shippingAddress: AccountAPI.Address;
+  billingAddress: AccountAPI.Address;
   shippingMethod: ShippingMethod;
-  defaultFormValues: (Partial<Address> & Partial<ShippingMethod>) | null;
+  defaultFormValues:
+    | (Partial<AccountAPI.Address> & Partial<ShippingMethod>)
+    | null;
   shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;
   isFetchingCartSummary: boolean;
@@ -57,8 +42,8 @@ interface CartContextType {
   refetchCartDetails: () => Promise<void>;
   generateCartId: () => Promise<void>;
   refetchCartTotal: () => Promise<void>;
-  setShippingAddressState: (address: Partial<Address>) => void;
-  setBillingAddressState: (address: Partial<Address>) => void;
+  setShippingAddressState: (address: Partial<AccountAPI.Address>) => void;
+  setBillingAddressState: (address: Partial<AccountAPI.Address>) => void;
   setShippingMethodState: (method: ShippingMethod) => void;
   fetchShippingRates: () => Promise<void>;
   fetchCartTaxSettings: () => Promise<void>;
@@ -85,7 +70,6 @@ const cartContext: CartContextType = {
     postcode: "",
     countryId: "",
     region: "",
-    regionCode: "",
     street: [],
     company: "",
     city: "",
@@ -101,7 +85,6 @@ const cartContext: CartContextType = {
     postcode: "",
     countryId: "",
     region: "",
-    regionCode: "",
     street: [],
     company: "",
     city: "",

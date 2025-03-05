@@ -30,6 +30,7 @@ const CustomerCheckoutView = () => {
     isLoading,
     setShippingAddressState,
     fetchShippingRates,
+    hasCartError,
   } = useCartDetails();
   const [isCheckoutPageValid, setIsCheckoutPageValid] = useState(false);
   const { isLoggedIn, isLoading: isCustomerInfoLoading } = useCustomerInfo();
@@ -87,10 +88,10 @@ const CustomerCheckoutView = () => {
   );
 
   useEffect(() => {
-    if (cartDetails.cartCount == 0 && !isLoading) {
+    if ((cartDetails.cartCount == 0 || hasCartError) && !isLoading) {
       router.push(`${storeURL}${ROUTES.CART}`);
     }
-    if (!isLoading && !isCustomerInfoLoading) {
+    if (!isLoading && !isCustomerInfoLoading && !hasCartError) {
       setIsCheckoutPageValid(true);
     }
   }, [cartDetails, isLoading, isCustomerInfoLoading]);
