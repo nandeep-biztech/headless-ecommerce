@@ -28,7 +28,7 @@ export interface Address {
   regionCode: string;
   countryId: string;
   street: string[];
-  postcode?: string;
+  postcode: string;
   city: string;
   telephone?: string;
 }
