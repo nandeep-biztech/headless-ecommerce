@@ -235,7 +235,7 @@ const ProductDetails = ({ productSku }: Props) => {
     fetchReviews();
   }, [selectedTab, getReviews, productDetails?.sku, currentPageNumber]);
   const reviewTabTitle = () => {
-    return productDetails && productDetails?.reviewCount > 0
+    return productDetails && productDetails?.reviewCount && productDetails?.reviewCount > 0 
       ? `${localization.customer.reviews.title} (${productDetails.reviewCount})`
       : `${localization.customer.reviews.title}`;
   };
