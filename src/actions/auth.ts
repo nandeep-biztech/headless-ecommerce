@@ -2,7 +2,7 @@
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import client from "@/lib/apiClient";
 
-import { AuthAPI } from "headless-api-wrapper-types";
+import { AccountAPI, AuthAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
 import { getTokenExpirySettings } from "./settings";
 
@@ -35,10 +35,19 @@ export async function loginUser(
       const hours = expiryReesponse.customer;
       const expiryDate = new Date();
       expiryDate.setHours(expiryDate.getHours() + hours);
-      
-      if(cartId) {
-        const mergeCartResponse = await (await client()).request("mergeCart").headers({"CustomerToken": `Bearer ${response.data.customerToken}`}).body({cartId}).execute();
-        if (mergeCartResponse.status === "success" && mergeCartResponse.data?.cartId) {
+
+      if (cartId) {
+        const mergeCartResponse = await (
+          await client()
+        )
+          .request("mergeCart")
+          .headers({ CustomerToken: `Bearer ${response.data.customerToken}` })
+          .body({ cartId })
+          .execute();
+        if (
+          mergeCartResponse.status === "success" &&
+          mergeCartResponse.data?.cartId
+        ) {
           mergedCartId = mergeCartResponse.data.cartId;
         }
       }
@@ -107,6 +116,20 @@ export async function logoutUser(): Promise<{ status: string }> {
     };
   } catch (error) {
     console.error("Failed to fetch account info:", error);
+    throw error;
+  }
+}
+
+export async function checkCustomer(
+  data: Omit<AccountAPI.CheckExistingCustomerRequest, "storeId">
+): Promise<AccountAPI.CheckExistingCustomerResponse> {
+  try {
+    return await (await client())
+      .request("existingCustomer")
+      .query(data)
+      .execute();
+  } catch (error) {
+    console.error("Failed to check customer:", error);
     throw error;
   }
 }

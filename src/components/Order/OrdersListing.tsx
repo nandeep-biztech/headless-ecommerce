@@ -4,8 +4,8 @@ import { OrderAPI, ProductAPI } from "headless-api-wrapper-types";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import Image from "next/image";
 import { Table } from "headless-ui-components/Utilities/Table";
-import React, { useState, useEffect } from "react";
-import { getOrders } from "@/actions/order";
+import React, { useState, useEffect, useMemo } from "react";
+import { getOrders, reOrder } from "@/actions/order";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { DEFAULT_PAGINATION, STATUS_COLORS } from "@/constants";
 import { OrderListSkeletonLoader } from "./OrderListSkeletonLoader";
@@ -13,15 +13,27 @@ import Link from "next/link";
 import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { getStartEndDate } from "./helper";
+import { debounce } from "lodash";
+import { sanitizeInput } from "@/utils/trimSpaces";
+import { MIN_SEARCH_LENGTH } from "@/constants/customer";
+import { useRouter } from "next/navigation";
 
-const useColumns = () => {
+interface OrderListItem extends OrderAPI.Order {
+  isReordering?: boolean;
+}
+
+const useColumns = ({
+  reOrder,
+}: {
+  reOrder: (orderId: string) => Promise<void>;
+}) => {
   const { localization, storeURL } = useLocalization();
 
   return [
     {
       name: localization.orderDetails.order,
-      selector: (row: OrderAPI.Order) => row.orderId,
-      cell: (row: OrderAPI.Order) => (
+      selector: (row: OrderListItem) => row.orderId,
+      cell: (row: OrderListItem) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">{row.orderId}</span>
         </p>
@@ -30,8 +42,8 @@ const useColumns = () => {
     },
     {
       name: localization.customer.account.date,
-      selector: (row: OrderAPI.Order) => row.date,
-      cell: (row: OrderAPI.Order) => (
+      selector: (row: OrderListItem) => row.date,
+      cell: (row: OrderListItem) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">{row.date}</span>
         </p>
@@ -40,8 +52,8 @@ const useColumns = () => {
     },
     {
       name: localization.customer.account.shipTo,
-      selector: (row: OrderAPI.Order) => row.shipTo,
-      cell: (row: OrderAPI.Order) => (
+      selector: (row: OrderListItem) => row.shipTo,
+      cell: (row: OrderListItem) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">{row.shipTo}</span>
         </p>
@@ -50,18 +62,18 @@ const useColumns = () => {
     },
     {
       name: localization.cart.orderTotal,
-      selector: (row: OrderAPI.Order) => row.orderTotal,
-      cell: (row: OrderAPI.Order) => (
+      selector: (row: OrderListItem) => row.orderTotal,
+      cell: (row: OrderListItem) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">{row.orderTotal}</span>
         </p>
       ),
-      sortable: true,
+      sortable: false,
     },
     {
       name: localization.customer.account.status,
-      selector: (row: OrderAPI.Order) => row.status,
-      cell: (row: OrderAPI.Order) => (
+      selector: (row: OrderListItem) => row.status,
+      cell: (row: OrderListItem) => (
         <p
           className={`${
             STATUS_COLORS[
@@ -78,7 +90,7 @@ const useColumns = () => {
     },
     {
       name: localization.customer.account.actions,
-      cell: (row: OrderAPI.Order) => (
+      cell: (row: OrderListItem) => (
         <p className="flex items-center gap-x-2 *:text-base *:text-nowrap w-full lg:w-auto">
           <Link
             href={`${storeURL}/${generateRoute(ROUTES.MYACCOUNT_ORDER_DETAILS, {
@@ -90,9 +102,15 @@ const useColumns = () => {
               title={localization.customer.account.view}
             ></i>
           </Link>
+
           <i
-            className="fa-solid fa-arrows-rotate text-lightgray cursor-pointer hover:text-primary transition-all duration-300 ease-in"
-            title={localization.orderDetails.reorder}
+            className={`fa-solid fa-arrows-rotate text-lightgray cursor-pointer transition-all duration-300 ease-in 
+            ${
+              row.isReordering
+                ? "fa-spin text-gray-400 cursor-not-allowed"
+                : "hover:text-primary"
+            }`}
+            onClick={() => reOrder(row.orderId)}
           ></i>
         </p>
       ),
@@ -132,30 +150,65 @@ const OrdersListing = ({
   setDate,
   setActiveFilter,
 }: OrdersListingProps) => {
-  const [orders, setOrders] = useState<OrderAPI.Order[]>();
+  const [orders, setOrders] = useState<OrderListItem[]>();
   const [pagination, setPagination] = useState<ProductAPI.Pagination>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { localization } = useLocalization();
-  const columns = useColumns();
+
+  const router = useRouter();
+  const handleReOrder = async (orderId: string) => {
+    setOrders(
+      orders?.map((order) => {
+        if (order.orderId === orderId) {
+          return { ...order, isReordering: true };
+        }
+        return order;
+      })
+    );
+    const response = await reOrder(orderId);
+    if (response?.status === "failure") {
+      localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
+    }
+    setOrders(
+      orders?.map((order) => {
+        if (order.orderId === orderId) {
+          return { ...order, isReordering: false };
+        }
+        return order;
+      })
+    );
+    router.push(ROUTES.CART);
+  };
+
+  const columns = useColumns({ reOrder: handleReOrder });
+
+  const fetchOrders = async (
+    payload: Omit<OrderAPI.GetAccountOrderRequest, "storeId">,
+    searchQuery?: string
+  ) => {
+    setIsLoading(true);
+    const getOrderResponse = await getOrders({
+      ...(searchQuery && { search: searchQuery }),
+      ...payload,
+    });
+    setOrders(getOrderResponse.data?.orders ?? []);
+    setPagination(
+      getOrderResponse.data?.pagination ?? ({} as ProductAPI.Pagination)
+    );
+    setIsLoading(false);
+  };
 
   useEffect(() => {
-    const fetchOrders = async () => {
-      setIsLoading(true);
-      const getOrderResponse = await getOrders({
+    fetchOrders(
+      {
         pageNumber: currentPage,
         limit: rowsPerPage,
-        ...(searchTerm && { search: searchTerm }),
         ...(date && { filters: date }),
-      });
-      setOrders(getOrderResponse.data?.orders ?? []);
-      setPagination(
-        getOrderResponse.data?.pagination ?? ({} as ProductAPI.Pagination)
-      );
-      setIsLoading(false);
-    };
-
-    fetchOrders();
-  }, [currentPage, rowsPerPage, searchTerm, date]);
+      },
+      searchTerm
+    );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentPage, rowsPerPage, date, activeFilter]);
 
   const handlePageChange = (page: number) => {
     setCurrentPage(page);
@@ -168,12 +221,37 @@ const OrdersListing = ({
     }
   };
 
+  const debouncedFetchOrders = useMemo(
+    () =>
+      debounce((searchTerm: string) => {
+        const sanitizedQuery = sanitizeInput(searchTerm);
+
+        if (
+          sanitizedQuery.length < MIN_SEARCH_LENGTH &&
+          sanitizedQuery.length > 0
+        ) {
+          return;
+        }
+
+        fetchOrders({
+          pageNumber: 1,
+          limit: rowsPerPage,
+          ...(sanitizedQuery && { search: sanitizedQuery }),
+          ...(date && { filters: date }),
+        });
+        setCurrentPage(1);
+      }, 400),
+    [date, rowsPerPage, setCurrentPage]
+  );
+
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     const newSearchTerm = event.target.value;
-    if (newSearchTerm !== searchTerm) {
-      setSearchTerm(newSearchTerm);
-      setCurrentPage(1); // Reset to first page only if searchTerm changes
+    if (newSearchTerm.startsWith(" ")) {
+      return;
     }
+
+    setSearchTerm(newSearchTerm);
+    debouncedFetchOrders(newSearchTerm);
   };
 
   const handleFilterSelect = (selectedFilter: string) => {
@@ -194,6 +272,19 @@ const OrdersListing = ({
     LAST_1_YEAR: localization.customer.account.last1Year,
   };
 
+  const handleEnterPress = (e: React.KeyboardEvent) => {
+    const sanitizedQuery = sanitizeInput(searchTerm);
+    if (e.key === "Enter" && sanitizedQuery.length >= MIN_SEARCH_LENGTH) {
+      setSearchTerm(sanitizedQuery);
+      fetchOrders({
+        pageNumber: 1,
+        limit: rowsPerPage,
+        ...(searchTerm && { search: searchTerm }),
+        ...(date && { filters: date }),
+      });
+    }
+  };
+
   return (
     <div className="border rounded-lg p-4 lg:p-7 order-table">
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap max-[767px]:relative">
@@ -209,6 +300,8 @@ const OrdersListing = ({
                   className="w-full h-11 rounded-full border border-black focus:border-primary outline-none pe-4 pl-11 py-2"
                   value={searchTerm}
                   onChange={handleSearch}
+                  onKeyDown={handleEnterPress}
+                  autoComplete="off"
                 />
                 <i className="fas fa-search absolute top-4 left-5 text-primary"></i>
               </div>
@@ -277,7 +370,7 @@ const OrdersListing = ({
             isForListing={isForListing}
           />
         ) : (
-          <Table<OrderAPI.Order>
+          <Table<OrderListItem>
             columns={columns}
             data={orders ?? []}
             paginationData={pagination ?? ({} as ProductAPI.Pagination)}

@@ -24,10 +24,14 @@
         "continueShopping": "Continua a fare shopping",
         "summary": "Sommario",
         "add": "Aggiungi",
-        "subtract": "Sottrai"
+        "subtract": "Sottrai",
+        "chooseFile": "Scegli file",
+        "cancel": "Annulla",
+        "change": "Cambia"
     },
     "products": {
         "cart": "Aggiungi al Carrello",
+        "updateCart": "Aggiorna Carrello",
         "productList": "Lista Prodotti",
         "categoryList": "Lista Categorie",
         "quickView": "Anteprima Rapida",
@@ -193,6 +197,12 @@
         "shippingExclTaxPriceTitle": "Spedizione Escl. Tasse",
         "shippingInclTaxPriceTitle": "Spedizione Incl. Tasse"
     },
+    "checkout": {    
+        "checkout": "Checkout",
+        "emailNotice": "Ti invieremo la conferma dell'ordine qui.",
+        "accountAfterCheckout": "Puoi creare un account dopo il checkout.",
+        "emailExists": "Questa email è già registrata. Si prega di eseguire l'accesso per continuare."
+    },
     "errors": {
         "email": {
             "required": "L'email è richiesta.",
@@ -303,7 +313,8 @@
             "moveToWishlistSuccess": "L'articolo è stato spostato con successo nella tua lista dei desideri.",
             "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri.",
             "addToCartSuccess": "L'articolo è stato aggiunto con successo al tuo carrello.",
-            "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello."
+            "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello.",
+            "cartItemNotFound": "L'articolo del carrello non è stato trovato. Verificare l'articolo e riprovare."
         },
         "wishlist": {
             "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri.",

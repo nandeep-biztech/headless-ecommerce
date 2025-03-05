@@ -42,7 +42,11 @@ const PrintPage = async ({
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(response?.data.orderDetails).length > 0 && <PrintTrigger />}
       {/* This will trigger print on page load */}
-      <PrintAllItems response={response} tab={tab} taxSettings={taxSettings} />
+      <PrintAllItems
+        response={response}
+        tab={tab}
+        taxSettings={taxSettings}
+      />
     </div>
   );
 };

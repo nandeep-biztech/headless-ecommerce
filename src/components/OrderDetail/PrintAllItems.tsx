@@ -144,6 +144,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
           isPrintAllInvoiceVisible={false}
           isPrintInvoiceVisible={false}
           taxSettings={taxSettings}
+          showTaxSummaryForPrintPage={true}
         />
       )}
       {tab === ORDER_DETAIL_TABS.REFUNDS && (
@@ -153,11 +154,12 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
           isPrintAllRefundsVisible={false}
           isPrintRefundVisible={false}
           taxSettings={taxSettings}
+          showTaxSummaryForPrintPage={true}
         />
       )}
       {tab === ORDER_DETAIL_TABS.SHIPMENTS && (
         <ShipmentsTab
-          orderShipmentResponse={response as OrderAPI.OrderShipmentResponse}
+          response={response as OrderAPI.OrderShipmentResponse}
           localization={shipmentLocalization}
           isPrintAllShipmentsVisible={false}
           isPrintShipmentVisible={false}

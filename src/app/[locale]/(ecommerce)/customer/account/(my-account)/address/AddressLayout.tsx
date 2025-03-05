@@ -14,7 +14,7 @@ const AddressLayout = ({ isDefault } : Props) => {
   const {
     countries,
     states,
-    fetchStates,
+    fetchStatesBasedOnCountry: fetchStates,
     fetchCountries,
     handleCountrySelection,
     alert,
