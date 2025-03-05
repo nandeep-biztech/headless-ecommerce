@@ -1,8 +1,8 @@
 "use client";
-import { updateAccountInformation } from "@/actions/customer";
+import { updateAccountInformation, updateProfilePic } from "@/actions/customer";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
-import { AccountInformationFormData } from "headless-ui-components/Account";
+import { AccountInformationFormData, AddProfileFormData } from "headless-ui-components/Account";
 import { useCallback, useState } from "react";
 import omit from "lodash/omit";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -63,6 +63,24 @@ export const useCustomer = () => {
     }
   };
 
+  const handleProfileUpload = async (data: AddProfileFormData) => {
+    try {
+      const response = await updateProfilePic(data);
+      if (response?.status === "success") {
+        await updateCustomerInfo?.();
+        showAlert(
+          response.message || localization.messages.accountInformation.success,
+          "success"
+        );
+      } else {
+        showAlert(response?.message || localization.general.error, "error");
+      }
+    } catch (error) {
+      console.error("Error updating customer profile:", error);
+      showAlert(localization.general.error, "error");
+    }
+  }
+
   return {
     isLoading,
     isLoggedIn,
@@ -72,5 +90,6 @@ export const useCustomer = () => {
     handleCustomerInfoUpdate,
     alert,
     clearAlert,
+    handleProfileUpload
   };
 };

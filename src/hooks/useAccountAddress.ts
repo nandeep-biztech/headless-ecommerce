@@ -19,16 +19,16 @@ export const useAccountAddress = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
 
-  useEffect(() => {
-    fetchCustomerAddress(currentPage);
-  }, []);
+  // useEffect(() => {
+  //   fetchCustomerAddress(currentPage);
+  // }, []);
 
-  const fetchCustomerAddress = async (pageNumber: number = 1) => {
+  const fetchCustomerAddress = async (pageNumber: number = 1, isDefault: number = 0) => {
     setIsLoading(true);
     try {
       const response: AccountAPI.GetAllAddressResponse | null = await fetchClient
         .endpoint(API_ROUTES.GET_ACCOUNT_ADDRESS)
-        .get({ pageNumber: pageNumber });
+        .get({ pageNumber: pageNumber, isDefault });
       if (response?.status === "success" && response.data) {
         setCustomerAddress(response.data.addresses);
         setPagination(response.data.pagination);
