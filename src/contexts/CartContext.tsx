@@ -31,7 +31,7 @@ interface CartContextType {
   billingAddress: AccountAPI.Address;
   shippingMethod: ShippingMethod;
   defaultFormValues:
-    | (Partial<AccountAPI.Address> & Partial<ShippingMethod>)
+    | (AccountAPI.Address & ShippingMethod)
     | null;
   shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;

@@ -16,6 +16,7 @@ import GuestShippingAddressForm from "./GuestShippingAddressForm";
 import CustomerAddressList from "./CustomerAddressList";
 import { useAddress } from "@/hooks/useAddress";
 import { Alert } from "headless-ui-components/Utilities/Alert";
+import CheckoutShippingMethod from "./CheckoutShippingMethod";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -31,6 +32,9 @@ const CustomerCheckoutView = () => {
     setShippingAddressState,
     fetchShippingRates,
     hasCartError,
+    shippingRates,
+    fetchSavedCartDetails,
+    fetchShippingSettings,
   } = useCartDetails();
   const [isCheckoutPageValid, setIsCheckoutPageValid] = useState(false);
   const { isLoggedIn, isLoading: isCustomerInfoLoading } = useCustomerInfo();
@@ -58,7 +62,15 @@ const CustomerCheckoutView = () => {
     (async () => {
       await fetchStates();
     })();
-  }, [fetchStates, selectedCountry]);
+  }, [fetchStates, selectedCountry, shippingAddress.countryId]);
+
+  useEffect(() => {
+    if (
+      shippingAddress.countryId &&
+      selectedCountry !== shippingAddress.countryId
+    )
+      setSelectedCountry(shippingAddress.countryId);
+  }, [shippingAddress.countryId]);
 
   useEffect(() => {
     (async () => {
@@ -69,6 +81,13 @@ const CustomerCheckoutView = () => {
     shippingAddress.regionId,
     shippingAddress.postcode,
   ]);
+
+  useEffect(() => {
+    (async () => {
+      await fetchSavedCartDetails();
+      await fetchShippingSettings();
+    })();
+  }, [fetchSavedCartDetails, fetchShippingSettings]);
 
   const handleCountrySelection = async (
     value: string | number,
@@ -172,6 +191,13 @@ const CustomerCheckoutView = () => {
                 />
               )}
             </div>
+            <CheckoutShippingMethod
+              shippingRates={shippingRates}
+              localization={{
+                noQuotesAvailable: localization.messages.cart.noQuotesAvailable,
+                shippingMethod: localization.checkout.shippingMethod,
+              }}
+            />
           </div>
         </div>
       </section>

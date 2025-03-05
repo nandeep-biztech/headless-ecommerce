@@ -26,7 +26,7 @@ const GuestShippingAddressForm = ({
   handleCountrySelection,
 }: Props) => {
   const { localization } = useLocalization();
-  const { shippingAddress, setShippingAddressState } = useCartDetails();
+  const { defaultFormValues, setShippingAddressState } = useCartDetails();
 
   const debouncedPostcodeUpdate = useCallback(
     debounce((value) => {
@@ -53,21 +53,30 @@ const GuestShippingAddressForm = ({
       setShippingAddressState({ ...formData });
   };
 
+  const defaultShippingAddress = Object.fromEntries(
+    Object.entries(defaultFormValues || {}).filter(
+      ([key]) => key !== "shippingMethodCode" && key !== "shippingCarrierCode"
+    )
+  ) as AccountAPI.Address;
+
   return (
-    <AddNewAddressForm
-      className="py-4"
-      formFieldContainerClassName="grid grid-cols-1 gap-7"
-      displayDefaultBillingCheckbox={false}
-      displayDefaultShippingCheckbox={false}
-      addressDetails={shippingAddress}
-      countries={countries}
-      states={states}
-      localization={addNewAddressFormLocalization(localization)}
-      errorLocalization={addNewAddressErrorLocalization(localization)}
-      onCountrySelection={handleCountrySelection}
-      onStateSelection={debouncedRegionUpdate}
-      onFieldChange={handleFieldChange}
-    />
+    Object.keys(defaultShippingAddress).length != 0 &&
+    defaultShippingAddress.countryId !== "" && (
+      <AddNewAddressForm
+        className="py-4"
+        formFieldContainerClassName="grid grid-cols-1 gap-7"
+        displayDefaultBillingCheckbox={false}
+        displayDefaultShippingCheckbox={false}
+        addressDetails={defaultShippingAddress as AccountAPI.Address}
+        countries={countries}
+        states={states}
+        localization={addNewAddressFormLocalization(localization)}
+        errorLocalization={addNewAddressErrorLocalization(localization)}
+        onCountrySelection={handleCountrySelection}
+        onStateSelection={debouncedRegionUpdate}
+        onFieldChange={handleFieldChange}
+      />
+    )
   );
 };
 

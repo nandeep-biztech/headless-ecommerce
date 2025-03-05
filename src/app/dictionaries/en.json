@@ -192,7 +192,9 @@
         "checkout": "Checkout",
         "emailNotice": "We'll send your order confirmation here.",
         "accountAfterCheckout": "You can create an account after checkout.",
-        "emailExists": "This email is already registered. Please log in to continue."
+        "emailExists": "This email is already registered. Please log in to continue.",
+        "shippingMethod": "Shipping Method",
+        "paymentMethod": "Payment Method"
     },
     "placeholders": {
         "email": "Enter your Email",
@@ -317,7 +319,8 @@
             "moveToWishlistError": "An error occurred while moving the item to your wishlist.",
             "addToCartSuccess": "The item has been successfully added to your cart.",
             "addToCartError": "An error occurred while adding the item to your cart.",
-            "cartItemNotFound": "The cart item isn't found. Verify the item and try again."
+            "cartItemNotFound": "The cart item isn't found. Verify the item and try again.",
+            "noQuotesAvailable": "Sorry, no quotes are available for this order at this time."
         },
         "wishlist": {
             "notLoggedIn": "You must be logged in to add products to your wishlist.",

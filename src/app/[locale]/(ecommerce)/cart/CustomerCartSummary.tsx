@@ -213,6 +213,8 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                           localization.placeholders.regionTextField,
                         postalCodePlaceholder:
                           localization.placeholders.postalCode,
+                        noQuotesAvailable:
+                          localization.messages.cart.noQuotesAvailable,
                       }}
                     />
                   )}
