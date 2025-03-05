@@ -1,12 +1,13 @@
 "use client";
 
-import { getBlogs } from "@/actions/widget";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { formatDate } from "@/utils/helpers";
 import { BlogAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
+import { BlogCard } from "headless-ui-components/Blog";
+import { getBlogs } from "@/actions/blog";
 
 interface Props {
   containerClass?: string;
@@ -18,8 +19,10 @@ const Blog = ({ containerClass }: Props) => {
 
   useEffect(() => {
     const fetchBlogs = async () => {
-      const blogs = (await getBlogs()).slice(0, 4);
-      setBlogs(blogs);
+      const blogs = (await getBlogs({ pageSize: 4 })).data?.blogs;
+      if (blogs) {
+        setBlogs(blogs.map((blog) => ({ ...blog, date: formatDate(blog.date) })));
+      }
     };
 
     fetchBlogs();
@@ -34,43 +37,16 @@ const Blog = ({ containerClass }: Props) => {
           </h5>
           <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-8">
             {blogs.map((blog) => (
-              <div key={blog.id}>
-                <Link
-                  href={`/${blog.urlKey}`}
-                  className="block group"
-                  title={blog.name}
-                >
-                  <div className="h-[300px] 3xl:h-[330px] group overflow-hidden rounded-2xl mb-3">
-                    <Image
-                      className="object-cover rounded-xl w-full h-full transition duration-500 ease-in group-hover:scale-110"
-                      src={blog.image}
-                      title={blog.name}
-                      alt={blog.name}
-                      width={416}
-                      height={330}
-                    />
-                  </div>
-                  <p className="text-lightgray text-sm leading-6 truncate">
-                    {localization.general.categories}:{" "}
-                    {blog.categories.length > 0
-                      ? blog.categories[0].name
-                      : "N/A"}{" "}
-                    / {formatDate(blog.date)}
-                  </p>
-                  <p
-                    title={blog.name}
-                    className="line-clamp-1 lg:text-lg lg:leading-7 font-medium mb-2 mt-1 text-slate-900 decoration-transparent hover:underline hover:decoration-slate-900 transition duration-300 ease-in"
-                  >
-                    {blog.name}
-                  </p>
-                  <button
-                    title={localization.general.readMore}
-                    className="text-primary font-bold underline underline-offset-2 uppercase hover:decoration-transparent transition-all duration-300 ease-in"
-                  >
-                    {localization.general.readMore}
-                  </button>
-                </Link>
-              </div>
+              <BlogCard
+                key={blog.id}
+                blog={blog}
+                LinkComponent={Link}
+                ImageComponent={Image}
+                localization={{
+                  readMore: localization.general.readMore,
+                  categories: localization.general.categories,
+                }}
+              />
             ))}
           </div>
           <div className="flex justify-center mt-4 lg:mt-8">

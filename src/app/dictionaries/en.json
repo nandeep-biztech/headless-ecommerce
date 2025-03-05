@@ -27,7 +27,10 @@
         "subtract": "Subtract",
         "chooseFile": "Choose File",
         "cancel": "Cancel",
-        "change": "Change"
+        "change": "Change",
+        "recentPosts": "Recent Posts",
+        "archive": "Archive",
+        "tags": "Tags"
     },
     "products": {
         "cart": "Add to Cart",
