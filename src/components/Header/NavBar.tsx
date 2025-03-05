@@ -96,6 +96,7 @@ const NavBar = ({
 					<LanguageSelection
 						ImageComponent={Image}
 						LinkComponent={Link}
+						homeLink={`${storeURL}${ROUTES.HOME}`}
 						language={languageData}
 						type="mobile"
 						currentLocale={currentLocale}
