@@ -74,6 +74,8 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   );
 
   const fetchBlogLeftPanel = async () => {
+    console.log(filterKey);
+    
     try {
       setFilterState((prevState) => ({ ...prevState, isLoading: true }));
       const response = await getBlogLeftPanel();
