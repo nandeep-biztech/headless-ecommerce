@@ -68,7 +68,7 @@ const useColumns = ({
           <span className="text-lightgray">{row.orderTotal}</span>
         </p>
       ),
-      sortable: true,
+      sortable: false,
     },
     {
       name: localization.customer.account.status,
@@ -122,6 +122,8 @@ const useColumns = ({
 interface OrdersListingProps {
   currentPage: number;
   rowsPerPage: number;
+  title: string;
+  isForListing?: boolean;
   searchTerm: string;
   date: { startDate: string; endDate: string } | null;
   activeFilter: string | null;
@@ -137,6 +139,8 @@ interface OrdersListingProps {
 const OrdersListing = ({
   currentPage,
   rowsPerPage,
+  title,
+  isForListing = true,
   searchTerm,
   date,
   activeFilter,
@@ -284,77 +288,87 @@ const OrdersListing = ({
   return (
     <div className="border rounded-lg p-4 lg:p-7 order-table">
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap max-[767px]:relative">
-        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
-          {localization.customer.account.orders}
-        </h3>
+        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">{title}</h3>
         <div className="flex items-center justify-end w-full mt-2 md:mt-0 md:w-1/2">
-          <div className="relative flex-1 w-full">
-            <input
-              type="text"
-              name="search"
-              placeholder={localization.customer.account.search}
-              className="w-full h-11 rounded-full border border-black focus:border-primary outline-none pe-4 pl-11 py-2"
-              value={searchTerm}
-              onChange={handleSearch}
-              onKeyDown={handleEnterPress}
-              autoComplete="off"
-            />
-            <i className="fas fa-search absolute top-4 left-5 text-primary"></i>
-          </div>
-          <DropdownMenu.Root modal={false}>
-            <DropdownMenu.Trigger className="select-dropdown border-none pe-0 overflow-visible relative">
-              {!isLoading && activeFilter && (
-                <span
-                  id="filter-indicator"
-                  className="w-[15px] h-[15px] bg-[#775397] rounded-full absolute top-[-4px] end-[2px] shadow-lg border border-white z-[10]"
-                ></span>
-              )}
-              <button
-                title={localization.products.filter}
-                className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary 
-        hover:after:bg-primary/[0.08] flex items-center relative"
-              >
-                <Image
-                  className="me-2"
-                  src="/images/icons/hamburger-icon.svg"
-                  title={localization.products.filter}
-                  alt={localization.products.filter}
-                  width="18"
-                  height="14"
+          { isForListing ? (
+            <>
+              <div className="relative flex-1 w-full">
+                <input
+                  type="text"
+                  name="search"
+                  placeholder={localization.customer.account.search}
+                  className="w-full h-11 rounded-full border border-black focus:border-primary outline-none pe-4 pl-11 py-2"
+                  value={searchTerm}
+                  onChange={handleSearch}
+                  onKeyDown={handleEnterPress}
+                  autoComplete="off"
                 />
-                <span>{localization.products.filter}</span>
-              </button>
-            </DropdownMenu.Trigger>
+                <i className="fas fa-search absolute top-4 left-5 text-primary"></i>
+              </div>
+              <DropdownMenu.Root modal={false}>
+                <DropdownMenu.Trigger className="select-dropdown border-none pe-0 overflow-visible relative">
+                  {!isLoading && activeFilter && (
+                    <span
+                      id="filter-indicator"
+                      className="w-[15px] h-[15px] bg-[#775397] rounded-full absolute top-[-4px] end-[2px] shadow-lg border border-white z-[10]"
+                    ></span>
+                  )}
+                  <button
+                    title={localization.products.filter}
+                    className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] flex items-center relative"
+                  >
+                    <Image
+                      className="me-2"
+                      src="/images/icons/hamburger-icon.svg"
+                      title={localization.products.filter}
+                      alt={localization.products.filter}
+                      width="18"
+                      height="14"
+                    />
+                    <span>{localization.products.filter}</span>
+                  </button>
+                </DropdownMenu.Trigger>
 
-            <DropdownMenu.Content
-              className="select-dropdown-content z-[9999] relative w-full bg-white p-1 rounded-md"
-              align="center"
-              sideOffset={2}
-              style={{
-                minWidth: "var(--radix-popper-anchor-width)",
-              }}
-            >
-              {Object.entries(FILTER_OPTIONS).map(([key, label]) => (
-                <DropdownMenu.Item
-                  key={key}
-                  className="select-dropdown-item px-2 py-1 rounded-md transition-colors"
+                <DropdownMenu.Content
+                  className="select-dropdown-content z-[9999] relative w-full bg-white p-1 rounded-md"
+                  align="center"
+                  sideOffset={2}
                   style={{
-                    backgroundColor:
-                      activeFilter === key ? "rgb(107 114 128 / 1)" : "",
-                    color: activeFilter === key ? "white" : "", // Corrected color value
+                    minWidth: "var(--radix-popper-anchor-width)",
                   }}
-                  onClick={() => handleFilterSelect(key)}
                 >
-                  {label}
-                </DropdownMenu.Item>
-              ))}
-            </DropdownMenu.Content>
-          </DropdownMenu.Root>
+                  {Object.entries(FILTER_OPTIONS).map(([key, label]) => (
+                    <DropdownMenu.Item
+                      key={key}
+                      className="select-dropdown-item px-2 py-1 rounded-md transition-colors"
+                      style={{
+                        backgroundColor:
+                          activeFilter === key ? "rgb(107 114 128 / 1)" : "",
+                        color: activeFilter === key ? "white" : "", // Corrected color value
+                      }}
+                      onClick={() => handleFilterSelect(key)}
+                    >
+                      {label}
+                    </DropdownMenu.Item>
+                  ))}
+                </DropdownMenu.Content>
+              </DropdownMenu.Root>
+            </>
+          ) : (
+            <Link
+            className="text-sm md:text-base text-primary font-bold underline underline-offset-2 uppercase hover:decoration-transparent transition-all duration-300 ease-in focus:outline-0"
+              href={ROUTES.MYACCOUNT_ORDERS}
+            >
+              {localization.general.viewAll}
+            </Link>
+          )}
         </div>
       </div>
       <div>
         {isLoading ? (
-          <OrderListSkeletonLoader />
+          <OrderListSkeletonLoader
+            isForListing={isForListing}
+          />
         ) : (
           <Table<OrderListItem>
             columns={columns}
@@ -363,6 +377,7 @@ const OrdersListing = ({
             paginationRowsPerPageOptions={DEFAULT_PAGINATION}
             customPagination={false}
             currentPage={currentPage}
+            paginationServer={isForListing}
             localization={{
               prevLabel: localization.pagination.prevLabel,
               nextLabel: localization.pagination.nextLabel,

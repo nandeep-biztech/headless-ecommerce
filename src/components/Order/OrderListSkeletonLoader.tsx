@@ -1,6 +1,9 @@
 import { generateUUID } from "@/utils/helpers";
 
-export const OrderListSkeletonLoader = () => {
+interface Props {
+  isForListing: boolean;
+}
+export const OrderListSkeletonLoader = ({ isForListing }: Props) => {
   return (
     <div className="w-full overflow-x-auto">
       <table className="w-full table-auto">
@@ -24,7 +27,7 @@ export const OrderListSkeletonLoader = () => {
           </tr>
         </thead>
         <tbody>
-          {Array.from({ length: 10 }, () => generateUUID()).map((id) => (
+          {Array.from({ length: isForListing ? 10 : 5 }, () => generateUUID()).map((id) => (
             <tr key={id}>
               <td className="py-4 px-2 first:ps-0 last:pe-0 leading-7 border-b lg:w-60">
                 <div className="skeleton w-full h-7 rounded-lg"></div>

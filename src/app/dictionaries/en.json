@@ -105,6 +105,7 @@
             "accountInformation": "Account Information",
             "address": "Address Book",
             "orders": "My Orders",
+            "recentOrders": "Recent Orders",
             "wishlist": "My Wishlist",
             "subscription": "Subscription",
             "signout": "Signout",
@@ -133,7 +134,7 @@
             "yourRatingText": "Your Rating"
         },
         "addresses": {
-            "title": "Address",
+            "title": "Addresses",
             "addAddress": "ADD ADDRESS",
             "addNewAddress": "Add New Address",
             "editAddress": "Edit Address",
@@ -204,7 +205,9 @@
         "region": "Select Region",
         "regionTextField": "Enter Region",
         "postalCode": "Enter Zip/Postal Code",
-        "emptyDropdown": "No results found"
+        "emptyDropdown": "No results found",
+        "userProfile": "User Profile",
+        "uploadProfile": "Upload Profile"
     },
     "errors": {
         "email": {
