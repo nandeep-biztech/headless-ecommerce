@@ -494,10 +494,21 @@ export const useCart = () => {
       if (response.data?.shippingAddress) {
         setShippingAddress({
           ...response.data.shippingAddress,
-          addressId: response.data.shippingAddress.id.toString(),
-          regionId: response.data.shippingAddress.regionId.toString(),
+          addressId: response.data.shippingAddress.id.toString() || "",
+          regionId: response.data.shippingAddress.regionId?.toString() || "",
           company: response.data.shippingAddress.company || "",
           telephone: response.data.shippingAddress.telephone || "",
+          isDefaultBilling: false,
+          isDefaultShipping: false,
+        });
+      }
+      if (response.data?.billingAddress) {
+        setBillingAddress({
+          ...response.data.billingAddress,
+          addressId: response.data.billingAddress.id.toString() || "",
+          regionId: response.data.billingAddress.regionId?.toString() || "",
+          company: response.data.billingAddress.company || "",
+          telephone: response.data.billingAddress.telephone || "",
           isDefaultBilling: false,
           isDefaultShipping: false,
         });

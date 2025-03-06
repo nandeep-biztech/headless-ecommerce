@@ -3,41 +3,56 @@ import {
   addNewAddressFormLocalization,
 } from "@/app/[locale]/(ecommerce)/customer/account/(my-account)/address/addressLocalization";
 
-import {
-  AddAddressFormData,
-  AddNewAddressForm,
-} from "headless-ui-components/Account";
+import { AddAddressFormData, AddNewAddressForm } from "headless-ui-components/Account";
 
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import debounce from "lodash/debounce";
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { AccountAPI } from "headless-api-wrapper-types";
+import { emptyAddress } from "@/hooks/useCart";
 
 interface Props {
+  sameAsShipping: boolean;
+  formType: "shipping" | "billing";
   countries: [] | AccountAPI.Country[];
   states: [] | AccountAPI.Region[];
   handleCountrySelection: (value: string | number) => Promise<void>;
+  triggerValidationRef: React.RefObject<() => Promise<boolean>>;
 }
 
-const GuestShippingAddressForm = ({
+const GuestAddressForm = ({
+  sameAsShipping,
+  formType,
   countries,
   states,
   handleCountrySelection,
+  triggerValidationRef,
 }: Props) => {
   const { localization } = useLocalization();
-  const { defaultFormValues, setShippingAddressState } = useCartDetails();
+  const {
+    defaultFormValues,
+    billingAddress,
+    shippingAddress,
+    setShippingAddressState,
+    setBillingAddressState,
+  } = useCartDetails();
+
+  const setAddressState = (address: Partial<AccountAPI.Address>) => {
+    if (formType === "shipping") setShippingAddressState(address);
+    else setBillingAddressState(address);
+  };
 
   const debouncedPostcodeUpdate = useCallback(
     debounce((value) => {
-      setShippingAddressState({ postcode: value });
+      setAddressState({ postcode: value });
     }, 500),
     []
   );
 
   const debouncedRegionUpdate = useCallback(
     debounce((value: string | number) => {
-      setShippingAddressState({ region: String(value) });
+      setAddressState({ regionId: String(value) });
     }, 500),
     []
   );
@@ -50,7 +65,7 @@ const GuestShippingAddressForm = ({
       debouncedPostcodeUpdate(formData.postcode);
     }
     if (field !== "countryId" && field !== "region" && field !== "postcode")
-      setShippingAddressState({ ...formData });
+      setAddressState({ ...formData });
   };
 
   const defaultShippingAddress = Object.fromEntries(
@@ -59,15 +74,31 @@ const GuestShippingAddressForm = ({
     )
   ) as AccountAPI.Address;
 
+  const defaultAddress =
+    formType === "shipping"
+      ? (defaultShippingAddress as AccountAPI.Address)
+      : (billingAddress as AccountAPI.Address);
+
+  useEffect(() => {
+    if (!sameAsShipping && formType === "billing") {
+      setBillingAddressState(emptyAddress);
+      setTimeout(() => {
+        setBillingAddressState({ countryId: shippingAddress.countryId });
+      }, 0);
+    } else {
+      setBillingAddressState(shippingAddress);
+    }
+  }, [sameAsShipping]);
+
   return (
-    Object.keys(defaultShippingAddress).length != 0 &&
-    defaultShippingAddress.countryId !== "" && (
+    Object.keys(defaultAddress).length != 0 &&
+    defaultAddress.countryId !== "" && (
       <AddNewAddressForm
         className="py-4"
         formFieldContainerClassName="grid grid-cols-1 gap-7"
         displayDefaultBillingCheckbox={false}
         displayDefaultShippingCheckbox={false}
-        addressDetails={defaultShippingAddress as AccountAPI.Address}
+        addressDetails={defaultAddress}
         countries={countries}
         states={states}
         localization={addNewAddressFormLocalization(localization)}
@@ -75,9 +106,10 @@ const GuestShippingAddressForm = ({
         onCountrySelection={handleCountrySelection}
         onStateSelection={debouncedRegionUpdate}
         onFieldChange={handleFieldChange}
+        triggerValidationRef={triggerValidationRef}
       />
     )
   );
 };
 
-export default GuestShippingAddressForm;
+export default GuestAddressForm;

@@ -18,4 +18,5 @@ export const API_ROUTES = {
   GET_WISHLIST_COUNT: "/api/wishlist/count",
   GET_ORDERED_ITEMS: "/api/order/items-ordered",
   CHANGE_CURRENCY: "/api/change-currency",
+  GET_AVAILABLE_PAYMENT_METHODS: "/api/available-payment-methods",
 };
