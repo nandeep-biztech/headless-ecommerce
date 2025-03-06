@@ -10,8 +10,8 @@ const ProductListNotFound = () => {
       <Image
         className="w-[300px] h-[300px]"
         src="/images/empty-product.svg"
-        title="Rectangle Flags"
-        alt="Rectangle Flags"
+        title={localization.messages.search.searchNoResults}
+        alt={localization.messages.search.searchNoResults}
         width={300}
         height={300}
         priority={false}

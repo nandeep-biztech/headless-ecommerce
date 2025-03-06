@@ -19,7 +19,12 @@ export const ROUTES = {
   CART: "/cart",
   CATEGORY_PRODUCT_CMS_PAGE: "/{urlKey}",
   CHECKOUT: "/checkout",
-  CATEGORY_BLOGS: "/blog/category/{urlKey}",
+  ALL_BLOGS: "/{blogUrl}",
+  CATEGORY_BLOGS: "/{blogUrl}/category/{urlKey}",
+  MONTH_BLOGS: "/{blogUrl}/month/{urlKey}",
+  TAG_BLOGS: "/{blogUrl}/tag/{urlKey}",
+  SEARCH_BLOGS: "/{blogUrl}/search/{searchQuery}",
+  POST_BLOGS: "/{blogUrl}/{urlKey}",
 };
 
 export const PRINTING_ROUTES = {

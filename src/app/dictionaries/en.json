@@ -30,7 +30,9 @@
         "change": "Change",
         "recentPosts": "Recent Posts",
         "archive": "Archive",
-        "tags": "Tags"
+        "tags": "Tags",
+        "by": "By",
+        "enterToSearchBlogs": "Enter to search blogs..."
     },
     "products": {
         "cart": "Add to Cart",
@@ -191,7 +193,7 @@
         "shippingExclTaxPriceTitle": "Shipping Excl. Tax",
         "shippingInclTaxPriceTitle": "Shipping Incl. Tax"
     },
-    "checkout": {    
+    "checkout": {
         "checkout": "Checkout",
         "emailNotice": "We'll send your order confirmation here.",
         "accountAfterCheckout": "You can create an account after checkout.",
@@ -343,7 +345,8 @@
         "nextLabel": "Next",
         "showing": "Showing",
         "of": "of",
-        "results": "results"
+        "results": "results",
+        "for": "for"
     },
     "orderDetails": {
         "order": "Order",

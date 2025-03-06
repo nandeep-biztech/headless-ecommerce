@@ -1,6 +1,9 @@
 "use client";
 import { SettingsAPI } from "headless-api-wrapper-types";
-import { DisplayFullTaxSummary, TaxOptions } from "headless-ui-components/Utilities";
+import {
+  DisplayFullTaxSummary,
+  TaxOptions,
+} from "headless-ui-components/Utilities";
 
 export function validEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -45,4 +48,8 @@ export const orderTaxConfig: SettingsAPI.OrderTaxDisplaySettings = {
   shipping: TaxOptions.EXCLUDING_TAX,
   grandtotal: TaxOptions.EXCLUDING_TAX,
   fullSummary: DisplayFullTaxSummary.NO,
+};
+
+export const blogConfig: SettingsAPI.BlogSettings = {
+  blogUrl: "/blog",
 };

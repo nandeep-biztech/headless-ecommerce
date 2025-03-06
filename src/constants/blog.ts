@@ -4,4 +4,5 @@ export const BLOG_URL_PREFIX = {
   SEARCH: "search",
   POST: "post",
   MONTH: "month",
+  ALL: "blog",
 };

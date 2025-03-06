@@ -10,7 +10,10 @@ export async function getBlogs({
   category,
   archive,
   tag,
-}: Omit<BlogAPI.BlogListingRequest, "storeId">): Promise<BlogAPI.BlogListingResponse> {
+}: Omit<
+  BlogAPI.BlogListingRequest,
+  "storeId"
+>): Promise<BlogAPI.BlogListingResponse> {
   try {
     const response = await (
       await client()
@@ -41,5 +44,24 @@ export async function getBlogLeftPanel(): Promise<BlogAPI.BlogLeftLayerResponse>
   } catch (error) {
     console.error("Failed to fetch blog left panel:", error);
     return {} as BlogAPI.BlogLeftLayerResponse;
+  }
+}
+
+export async function getBlogDetails({
+  urlKey,
+}: Omit<
+  BlogAPI.BlogDetailRequest,
+  "storeId"
+>): Promise<BlogAPI.BlogDetailResponse> {
+  try {
+    const response = await (await client())
+      .request("blogDetail")
+      .query({ urlKey })
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch blog details:", error);
+    return {} as BlogAPI.BlogDetailResponse;
   }
 }

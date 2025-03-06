@@ -8,6 +8,7 @@ import {
   shareWishlistConfig,
   shippingOrigin,
   orderTaxConfig,
+  blogConfig,
 } from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
 
@@ -84,3 +85,10 @@ export const getOrderDetailTaxSettings =
 
     return orderTaxConfig;
   };
+
+export const getBlogSettings = async (): Promise<SettingsAPI.BlogSettings> => {
+  const settings = await fetchSettings();
+  if (settings.status === "success") return settings.data?.blog ?? blogConfig;
+
+  return blogConfig;
+};
