@@ -47,6 +47,8 @@ const BlogLayout = ({
   const pathname = usePathname();
 
   useEffect(() => {
+    console.log(blogSettings.blogUrl);
+    
     if (!pathname.includes(blogSettings.blogUrl)) {
       notFound();
     }
