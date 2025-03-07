@@ -14,14 +14,16 @@ interface Props {
 }
 
 const Blog = ({ containerClass }: Props) => {
-  const { localization } = useContext(LocalizationContext);
+  const { localization, storeURL } = useContext(LocalizationContext);
   const [blogs, setBlogs] = useState<BlogAPI.Blog[]>([]);
 
   useEffect(() => {
     const fetchBlogs = async () => {
       const blogs = (await getBlogs({ pageSize: 4 })).data?.blogs;
       if (blogs) {
-        setBlogs(blogs.map((blog) => ({ ...blog, date: formatDate(blog.date) })));
+        setBlogs(
+          blogs.map((blog) => ({ ...blog, date: formatDate(blog.date) }))
+        );
       }
     };
 
@@ -46,6 +48,7 @@ const Blog = ({ containerClass }: Props) => {
                   readMore: localization.general.readMore,
                   categories: localization.general.categories,
                 }}
+                storeURL={storeURL}
               />
             ))}
           </div>

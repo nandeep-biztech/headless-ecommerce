@@ -30,7 +30,7 @@ export interface Address {
   street: string[];
   postcode: string;
   city: string;
-  telephone?: string;
+  telephone: string;
 }
 
 export interface ShippingMethod {
@@ -74,6 +74,7 @@ export const useCart = () => {
     street: [],
     city: "",
     regionId: "",
+    telephone: "",
   });
 
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>({
@@ -342,8 +343,8 @@ export const useCart = () => {
               shippingAddress: {
                 ...shippingAddress,
                 regionId: shippingAddress.regionId
-                  ? Number(shippingAddress.regionId)
-                  : 0,
+                  ? shippingAddress.regionId
+                  : "",
               },
             }
           : {}),
@@ -484,7 +485,8 @@ export const useCart = () => {
       if (response.data?.shippingAddress) {
         setShippingAddress({
           ...response.data.shippingAddress,
-          regionId: response.data.shippingAddress.regionId.toString(),
+          regionId: response.data.shippingAddress?.regionId?.toString() ?? "",
+          regionCode: response.data.shippingAddress.regionCode ?? "",
         });
       }
       setShippingMethod({

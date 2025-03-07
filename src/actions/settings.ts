@@ -88,7 +88,8 @@ export const getOrderDetailTaxSettings =
 
 export const getBlogSettings = async (): Promise<SettingsAPI.BlogSettings> => {
   const settings = await fetchSettings();
-  if (settings.status === "success") return settings.data?.blog ?? blogConfig;
+  if (settings.status === "success")
+    return settings.data?.blogSettings ?? blogConfig;
 
   return blogConfig;
 };

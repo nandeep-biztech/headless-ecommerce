@@ -20,7 +20,7 @@ export const useReview = () => {
       if (response?.status === 'success') {
         reset();
         showAlert(
-          response.message,
+          response.message ?? "",
           "success"
         );
       } else {
