@@ -5,6 +5,8 @@ import { fetchClient } from "@/lib/fetchClient";
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { createClient } from "redis";
 import { ONE_DAY_SECONDS } from "@/constants";
+import { getBlogSettings } from "@/actions/settings";
+import BlogLayout from "@/components/Blog/BlogLayout";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList"),
@@ -61,6 +63,13 @@ const getModuleData = async (url_key: string): Promise<string> => {
 
 const Page = async ({ params }: { params: { url_key: string } }) => {
   const moduleName = await getModuleData(params.url_key);
+  const blogSettings = await getBlogSettings();
+
+  if (blogSettings.blogUrl === params.url_key) {
+    return (
+      <BlogLayout filterKey={params.url_key} blogSettings={blogSettings} />
+    );
+  }
 
   if (moduleName === "notFound") {
     return notFound();

@@ -1,0 +1,411 @@
+"use client";
+
+import { getBlogDetails, getBlogLeftPanel, getBlogs } from "@/actions/blog";
+import { BLOG_URL_PREFIX } from "@/constants";
+import { MIN_SEARCH_LENGTH } from "@/constants/customer";
+import { ROUTES } from "@/constants/route";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { usePagination } from "@/hooks/usePagination";
+import { BreadcrumbItem } from "@/types/productList.types";
+import { formatDate, generateRoute } from "@/utils/helpers";
+import { sanitizeInput } from "@/utils/trimSpaces";
+import { BlogAPI, ProductAPI, SettingsAPI } from "headless-api-wrapper-types";
+import {
+  BlogDetails,
+  BlogFilterPanel,
+  BlogListView,
+} from "headless-ui-components/Blog";
+import { FilterIcon } from "headless-ui-components/FilterPanel";
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import Image from "next/image";
+import Link from "next/link";
+import {
+  useRouter,
+  useSearchParams,
+  notFound,
+  usePathname,
+} from "next/navigation";
+import { useEffect, useMemo, useState, useCallback } from "react";
+
+interface BlogLayoutProps {
+  filterKey: string;
+  filterValue?: string;
+  blogSettings: SettingsAPI.BlogSettings;
+}
+
+const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
+  <Link {...props} />
+);
+
+const BlogLayout = ({
+  filterKey,
+  filterValue,
+  blogSettings,
+}: BlogLayoutProps) => {
+  const router = useRouter();
+  const { storeURL, localization } = useLocalization();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    console.log(blogSettings.blogUrl);
+    
+    if (!pathname.includes(blogSettings.blogUrl)) {
+      notFound();
+    }
+
+    if (
+      filterKey === blogSettings.blogUrl.split("/")[0] &&
+      [
+        BLOG_URL_PREFIX.CATEGORY,
+        BLOG_URL_PREFIX.TAG,
+        BLOG_URL_PREFIX.SEARCH,
+        BLOG_URL_PREFIX.POST,
+        BLOG_URL_PREFIX.MONTH,
+      ].includes(filterValue ?? "")
+    ) {
+      notFound();
+    }
+  }, [pathname, blogSettings.blogUrl, filterKey, filterValue]);
+
+  const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
+  const searchParams = useSearchParams();
+
+  const currentView = useMemo(
+    () => searchParams.get("view") ?? "grid",
+    [searchParams]
+  );
+
+  const currentPage = useMemo(
+    () => Number(searchParams.get("pageNumber")) || 1,
+    [searchParams]
+  );
+
+  const [blogs, setBlogs] = useState<BlogAPI.Blog[]>([]);
+  const [pagination, setPagination] = useState<ProductAPI.Pagination>(
+    {} as ProductAPI.Pagination
+  );
+  const [blogDetailResponse, setBlogDetailResponse] = useState<
+    BlogAPI.BlogDetailResponse["data"]
+  >({} as BlogAPI.BlogDetailResponse["data"]);
+  const [filters, setFilters] = useState<BlogAPI.BlogLeftLayerResponse["data"]>(
+    {} as BlogAPI.BlogLeftLayerResponse["data"]
+  );
+  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [isFilterLoading, setIsFilterLoading] = useState<boolean>(true);
+
+  const blogTitle = useMemo(() => {
+    if (filterKey === BLOG_URL_PREFIX.MONTH) {
+      return formatDate(decodeURI(filterValue ?? ""), "MMMM YYYY");
+    }
+
+    if (
+      [BLOG_URL_PREFIX.CATEGORY, BLOG_URL_PREFIX.TAG].includes(filterKey) &&
+      filterValue
+    ) {
+      return decodeURI(filterValue).replace(/-/g, " ");
+    }
+
+    return localization.general.blogs;
+  }, [filterKey, localization, filterValue]);
+
+  const breadcrumbItems = useMemo(() => {
+    const baseItems: BreadcrumbItem[] = [
+      { label: localization.general.home, href: `${storeURL}` },
+      {
+        label: localization.general.blogs,
+        href: `${storeURL}${generateRoute(ROUTES.ALL_BLOGS, {
+          blogUrl: blogSettings.blogUrl,
+        })}`,
+      },
+    ];
+
+    if (
+      [
+        BLOG_URL_PREFIX.CATEGORY,
+        BLOG_URL_PREFIX.TAG,
+        BLOG_URL_PREFIX.SEARCH,
+        BLOG_URL_PREFIX.POST,
+      ].includes(filterKey) &&
+      filterValue
+    ) {
+      baseItems.push({
+        label: decodeURI(filterValue).replace(/-/g, " "),
+      });
+    }
+
+    if (filterKey === BLOG_URL_PREFIX.MONTH) {
+      baseItems.push({
+        label: formatDate(decodeURI(filterValue ?? ""), "MMMM YYYY"),
+      });
+    }
+
+    return baseItems;
+  }, [localization, storeURL, filterValue, filterKey, blogSettings.blogUrl]);
+
+  // Fetch left panel filters only once
+  useEffect(() => {
+    const fetchBlogLeftPanel = async () => {
+      try {
+        setIsFilterLoading(true);
+        const response = await getBlogLeftPanel();
+        setFilters({
+          categories: response.data!.categories,
+          recentPosts: response.data!.recentPosts.map((post) => ({
+            ...post,
+            date: formatDate(post.date),
+          })),
+          archive: response.data!.archive,
+          tags: response.data!.tags,
+        });
+        setIsFilterLoading(false);
+      } catch (error) {
+        console.error("Failed to fetch blog left panel:", error);
+        setIsFilterLoading(false);
+      }
+    };
+
+    fetchBlogLeftPanel();
+  }, []);
+
+  // Fetch blogs or blog details based on filterKey
+  useEffect(() => {
+    const fetchBlogsOrDetails = async () => {
+      setIsLoading(true);
+
+      if (
+        filterKey === BLOG_URL_PREFIX.CATEGORY ||
+        filterKey === BLOG_URL_PREFIX.MONTH ||
+        filterKey === BLOG_URL_PREFIX.TAG ||
+        filterKey === BLOG_URL_PREFIX.SEARCH ||
+        filterKey === blogSettings.blogUrl
+      ) {
+        try {
+          const response = await getBlogs({
+            pageSize: 6,
+            pageNumber: currentPage,
+            ...(filterKey === BLOG_URL_PREFIX.CATEGORY &&
+              filterValue && { category: filterValue }),
+            ...(filterKey === BLOG_URL_PREFIX.MONTH &&
+              filterValue && { month: filterValue }),
+            ...(filterKey === BLOG_URL_PREFIX.TAG &&
+              filterValue && { tag: filterValue }),
+            ...(filterKey === BLOG_URL_PREFIX.SEARCH &&
+              filterValue && { searchText: filterValue }),
+          });
+          const blogs = response.data?.blogs.map((blog) => ({
+            ...blog,
+            date: formatDate(blog.date),
+          }));
+          setBlogs(blogs ?? []);
+          setPagination(
+            response.data?.pagination ?? ({} as ProductAPI.Pagination)
+          );
+        } catch (error) {
+          console.error("Failed to fetch blogs:", error);
+        }
+      } else if (filterKey === BLOG_URL_PREFIX.POST && filterValue) {
+        try {
+          const response = await getBlogDetails({ urlKey: filterValue });
+          if (response.data?.blogDetails && response.status === "success") {
+            setBlogDetailResponse({
+              ...response.data,
+              blogDetails: {
+                ...response.data.blogDetails,
+                date: formatDate(response.data.blogDetails.date),
+              },
+            });
+          }
+        } catch (error) {
+          console.error("Failed to fetch blog details:", error);
+        }
+      }
+
+      setIsLoading(false);
+    };
+
+    fetchBlogsOrDetails();
+  }, [filterKey, filterValue, currentPage, blogSettings.blogUrl]);
+
+  const handleViewChange = (view: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    params.set("view", view);
+    window.history.pushState(null, "", `?${params.toString()}`);
+  };
+
+  const { startItem, endItem, totalPages } = usePagination({
+    currentPage,
+    itemsPerPage: pagination.limit,
+    total: pagination.total,
+  });
+
+  const handlePageChange = useCallback(
+    (page: number) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("pageNumber", page.toString());
+      window.history.pushState(null, "", `?${params.toString()}`);
+    },
+    [searchParams]
+  );
+
+  const handleEnterPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const sanitizedQuery = sanitizeInput((e.target as HTMLInputElement).value);
+
+    if (e.key === "Enter") {
+      if (sanitizedQuery.length >= MIN_SEARCH_LENGTH) {
+        router.push(
+          `${storeURL}${generateRoute(ROUTES.SEARCH_BLOGS, {
+            blogUrl: blogSettings.blogUrl,
+            searchQuery: sanitizedQuery,
+          })}`
+        );
+      } else if (
+        sanitizedQuery.length === 0 &&
+        filterKey === BLOG_URL_PREFIX.SEARCH &&
+        filterValue
+      ) {
+        router.push(
+          `${storeURL}${generateRoute(ROUTES.ALL_BLOGS, {
+            blogUrl: blogSettings.blogUrl,
+          })}`
+        );
+      }
+    }
+  };
+
+  if (filterKey === BLOG_URL_PREFIX.POST && !blogDetailResponse?.blogDetails) {
+    notFound();
+  }
+
+  const renderContent = () => {
+    if (filterKey === BLOG_URL_PREFIX.POST) {
+      return (
+        <BlogDetails
+          blogDetailsResponse={blogDetailResponse}
+          ImageComponent={Image}
+          LinkComponent={Link}
+          localization={{
+            categories: localization.general.categories,
+            by: localization.general.by,
+          }}
+          isLoading={isLoading}
+          storeURL={storeURL}
+        />
+      );
+    }
+
+    if (!isLoading && blogs.length === 0) {
+      return (
+        <div className="flex flex-col items-center mt-6 pt-6 mb-6 xl:mb-10 2xl:mb-14 flex-1">
+          <Image
+            className="w-[300px] h-[300px]"
+            src="/images/empty-product.svg"
+            title={localization.general.noBlogsFound}
+            alt={localization.general.noBlogsFound}
+            width={300}
+            height={300}
+            priority={false}
+            loading="lazy"
+          />
+          <p className="pt-6 mt-6 text-xl font-semibold">
+            {localization.general.stayTuned}
+          </p>
+          <p className="text-lightgray mt-1">
+            {localization.general.noBlogsAvailable}
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <BlogListView
+        blogs={blogs}
+        pagination={pagination}
+        currentPage={currentPage}
+        totalPages={totalPages}
+        currentView={currentView}
+        startItem={startItem}
+        endItem={endItem}
+        localization={{
+          gridView: localization.general.gridView,
+          listView: localization.general.listView,
+          showing: localization.pagination.showing,
+          of: localization.pagination.of,
+          results: localization.general.results,
+          prevLabel: localization.pagination.prevLabel,
+          nextLabel: localization.pagination.nextLabel,
+          readMore: localization.general.readMore,
+          categories: localization.general.categories,
+          for: localization.pagination.for,
+        }}
+        handleViewChange={handleViewChange}
+        handlePageChange={handlePageChange}
+        LinkComponent={Link}
+        ImageComponent={Image}
+        isLoading={isLoading}
+        searchQuery={
+          filterKey === BLOG_URL_PREFIX.SEARCH
+            ? decodeURI(filterValue ?? "")
+            : ""
+        }
+        storeURL={storeURL}
+      />
+    );
+  };
+
+  return (
+    <>
+      <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+      <section>
+        <div className="container container-small">
+          <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 justify-center">
+            <FilterIcon
+              label={localization.products.filter}
+              isOpen={isFilterSidebarOpen}
+              onClick={() => setIsFilterSidebarOpen(true)}
+              ImageComponent={Image}
+              iconSrc="/images/icons/filter.svg"
+              title={localization.products.filter}
+            />
+            {filterKey !== BLOG_URL_PREFIX.POST &&
+              (isLoading ? (
+                <div className="w-48 md:w-64 lg:w-80 2xl:w-[300px] h-6 md:h-8 lg:h-10 2xl:h-[58px] bg-gray-300 rounded animate-pulse"></div>
+              ) : (
+                <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium capitalize">
+                  {blogTitle}
+                </h1>
+              ))}
+          </div>
+          <div className="flex flex-wrap">
+            <BlogFilterPanel
+              isFilterLoading={isFilterLoading}
+              isFilterSidebarOpen={isFilterSidebarOpen}
+              filters={filters}
+              localization={{
+                recentPosts: localization.general.recentPosts,
+                archive: localization.general.archive,
+                tags: localization.general.tags,
+                categories: localization.general.categories,
+                enterToSearchBlogs: localization.general.enterToSearchBlogs,
+              }}
+              LinkComponent={Link}
+              ImageComponent={Image}
+              storeURL={storeURL}
+              searchQuery={
+                filterKey === BLOG_URL_PREFIX.SEARCH
+                  ? decodeURI(filterValue ?? "")
+                  : ""
+              }
+              handleEnterPress={handleEnterPress}
+            />
+            {renderContent()}
+          </div>
+          {isFilterSidebarOpen && (
+            <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default BlogLayout;

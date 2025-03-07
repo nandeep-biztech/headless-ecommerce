@@ -16,7 +16,7 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 	const hasNoSubItems = (menuDetails: WidgetAPI.MegaMenuResult) => {
 		return (
 			menuDetails?.subCategory.length === 0 &&
-			menuDetails?.subProduct.length === 0
+			menuDetails?.subProduct?.length === 0
 		);
 	};
 	const handleType = (menuDetails: WidgetAPI.MegaMenuResult) => {

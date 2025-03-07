@@ -384,3 +384,8 @@ input::file-selector-button {
     }
   }
 }
+.editor {  
+  * {
+    all: revert;
+  }
+}
