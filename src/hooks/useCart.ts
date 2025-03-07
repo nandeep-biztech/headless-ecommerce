@@ -350,8 +350,8 @@ export const useCart = () => {
               shippingAddress: {
                 ...shippingAddress,
                 regionId: shippingAddress.regionId
-                  ? Number(shippingAddress.regionId)
-                  : 0,
+                  ? shippingAddress.regionId
+                  : "",
               },
             }
           : {}),
@@ -495,7 +495,8 @@ export const useCart = () => {
         setShippingAddress({
           ...response.data.shippingAddress,
           addressId: response.data.shippingAddress.id.toString(),
-          regionId: response.data.shippingAddress.regionId.toString(),
+          regionId: response.data.shippingAddress?.regionId?.toString() || "",
+          regionCode: response.data.shippingAddress.regionCode || "",
           company: response.data.shippingAddress.company || "",
           telephone: response.data.shippingAddress.telephone || "",
           isDefaultBilling: false,

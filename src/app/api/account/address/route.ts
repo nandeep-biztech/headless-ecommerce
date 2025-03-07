@@ -8,12 +8,13 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const pageNumber = searchParams.get("pageNumber");
+    const isDefault = searchParams.get("isDefault");
     const client = await createCustomerClientInstance();
 
     if (client) {
       const response = await client
         .request("getAllAddress")
-        .query({ pageNumber })
+        .query({ pageNumber, isDefault })
         .execute();
 
         return NextResponse.json(response);

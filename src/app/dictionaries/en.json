@@ -27,7 +27,15 @@
         "subtract": "Subtract",
         "chooseFile": "Choose File",
         "cancel": "Cancel",
-        "change": "Change"
+        "change": "Change",
+        "recentPosts": "Recent Posts",
+        "archive": "Archive",
+        "tags": "Tags",
+        "by": "By",
+        "enterToSearchBlogs": "Enter to search blogs...",
+        "stayTuned": "Stay Tuned!",
+        "noBlogsAvailable": "No blogs are available at the moment. Check back soon!",
+        "noBlogsFound": "No blogs found"
     },
     "products": {
         "cart": "Add to Cart",
@@ -102,6 +110,7 @@
             "accountInformation": "Account Information",
             "address": "Address Book",
             "orders": "My Orders",
+            "recentOrders": "Recent Orders",
             "wishlist": "My Wishlist",
             "subscription": "Subscription",
             "signout": "Signout",
@@ -130,7 +139,7 @@
             "yourRatingText": "Your Rating"
         },
         "addresses": {
-            "title": "Address",
+            "title": "Addresses",
             "addAddress": "ADD ADDRESS",
             "addNewAddress": "Add New Address",
             "editAddress": "Edit Address",
@@ -187,7 +196,7 @@
         "shippingExclTaxPriceTitle": "Shipping Excl. Tax",
         "shippingInclTaxPriceTitle": "Shipping Incl. Tax"
     },
-    "checkout": {    
+    "checkout": {
         "checkout": "Checkout",
         "emailNotice": "We'll send your order confirmation here.",
         "accountAfterCheckout": "You can create an account after checkout.",
@@ -202,7 +211,9 @@
         "region": "Select Region",
         "regionTextField": "Enter Region",
         "postalCode": "Enter Zip/Postal Code",
-        "emptyDropdown": "No results found"
+        "emptyDropdown": "No results found",
+        "userProfile": "User Profile",
+        "uploadProfile": "Upload Profile"
     },
     "errors": {
         "email": {
@@ -338,7 +349,8 @@
         "nextLabel": "Next",
         "showing": "Showing",
         "of": "of",
-        "results": "results"
+        "results": "results",
+        "for": "for"
     },
     "orderDetails": {
         "order": "Order",

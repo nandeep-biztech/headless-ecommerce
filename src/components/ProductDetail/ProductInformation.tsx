@@ -132,7 +132,7 @@ const ProductInformation = ({
   };
 
   const form = useCartWishlistForm(
-    product?.options,
+    product?.options ?? [],
     attribute,
     localization,
     handleCartSubmit,
@@ -191,7 +191,7 @@ const ProductInformation = ({
             configureStatus={stockConfigureClasses}
             statusName={stockStatusClass(product?.stock ?? true, "name")}
           />
-          {product?.reviewCount > 0 && (
+          {product?.reviewCount && product.reviewCount > 0 && (
             <div className="flex items-center justify-center space-x-1">
               <div className="flex">
                 <Rating {...ratingConfig} />
@@ -212,7 +212,7 @@ const ProductInformation = ({
       </div>
       <ProductPrice
         mainPrice={product?.price?.toString()}
-        finalPrice={product?.finalPrice?.toString()}
+        finalPrice={product?.finalPrice?.toString() ?? ""}
       />
       {product?.customAttributes?.shortDescription && (
         <p className="text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3">
@@ -221,10 +221,10 @@ const ProductInformation = ({
           />
         </p>
       )}
-      {product?.tierPrices && product?.finalPrice > 0 && (
+      {product?.tierPrices && product?.finalPrice && (
         <TierPrices
           tierPrices={product?.tierPrices}
-          mainPrice={product?.finalPrice}
+          mainPrice={parseInt(product?.finalPrice?.toString() ?? "")}
         />
       )}
       <FormProvider {...methods}>
@@ -241,7 +241,7 @@ const ProductInformation = ({
                 />
               )}
               <CustomOptions
-                options={product?.options}
+                options={product?.options ?? []}
                 defaultValues={customOptionsValues}
                 customOptionsLocalization={customOptionsLocalization}
               />

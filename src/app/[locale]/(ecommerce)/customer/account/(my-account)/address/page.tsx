@@ -15,7 +15,9 @@ const MyAccountAddress = async () => {
   return (
     <div className="border rounded-lg p-4 lg:p-7">
       <div>
-        <AddressLayout />
+        <AddressLayout
+          isDefault={0}
+        />
       </div>
     </div>
   );

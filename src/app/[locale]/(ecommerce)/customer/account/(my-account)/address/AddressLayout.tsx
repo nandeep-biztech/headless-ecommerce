@@ -1,12 +1,15 @@
 "use client";
-import React from 'react';
+import React, { useEffect } from 'react';
 import AddressTopBar from './AddressTopBar';
 import { useLocalization } from '@/contexts/LocalizationContext';
 import AddressCardListing from './AddressCardListing';
 import { Alert } from 'headless-ui-components/Utilities/Alert';
 import { useAccountAddress } from '@/hooks/useAccountAddress';
 
-const AddressLayout = () => {
+interface Props {
+  isDefault: number
+}
+const AddressLayout = ({ isDefault } : Props) => {
   const { localization } = useLocalization();
   const {
     countries,
@@ -22,8 +25,14 @@ const AddressLayout = () => {
     isLoading,
     customerAddress,
     handleDeleteAddress,
-    handlePageChange
+    handlePageChange,
+    fetchCustomerAddress
   } = useAccountAddress();
+
+  useEffect(() => {
+    fetchCustomerAddress(currentPage, isDefault);
+  }, []);
+
   return (
     <>
       <AddressTopBar
