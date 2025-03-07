@@ -32,7 +32,10 @@
         "archive": "Archive",
         "tags": "Tags",
         "by": "By",
-        "enterToSearchBlogs": "Enter to search blogs..."
+        "enterToSearchBlogs": "Enter to search blogs...",
+        "stayTuned": "Stay Tuned!",
+        "noBlogsAvailable": "No blogs are available at the moment. Check back soon!",
+        "noBlogsFound": "No blogs found"
     },
     "products": {
         "cart": "Add to Cart",
