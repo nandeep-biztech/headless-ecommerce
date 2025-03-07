@@ -8,6 +8,7 @@ import { addNewAddressErrorLocalization, addNewAddressFormLocalization, addressC
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from 'headless-ui-components/Utilities';
 interface Props {
+  className?: string;
   currentPage: number;
   pagination: ProductAPI.Pagination | object;
   isLoading: boolean;
@@ -23,6 +24,7 @@ interface Props {
   handleCountrySelection: (value: string | number) => Promise<void>;
 }
 const AddressCardListing = ({
+  className = "grid grid-cols-1 xl:grid-cols-2 gap-8",
   currentPage,
   pagination,
   isLoading,
@@ -71,10 +73,10 @@ const AddressCardListing = ({
   return (
     <>
       {isLoading ? (
-        <AddressListingSkeleton />
+        <AddressListingSkeleton className={className}/>
       ) : (
         <>
-          <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+          <div className={className}>
             {customerAddress.map((address) => (
               <AddressCard 
                 key={address.addressId}

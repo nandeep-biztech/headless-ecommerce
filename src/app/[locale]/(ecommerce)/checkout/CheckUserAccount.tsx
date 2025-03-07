@@ -4,6 +4,7 @@ import * as z from "zod";
 import { useEffect } from "react";
 
 import { InputField } from "headless-ui-components/Utilities/Input";
+import Link from "next/link";
 
 interface Props {
   handleEmailChange: (email: string) => void;
@@ -14,9 +15,10 @@ interface Props {
     accountAfterCheckout: string;
     createAccount: string;
   };
+  registerUrl: string;
 }
 
-const CheckUserAccount = ({ localization, handleEmailChange }: Props) => {
+const CheckUserAccount = ({ localization, handleEmailChange, registerUrl }: Props) => {
   const schema = z.object({
     email: z.string().email(localization.emailInvalid),
   });
@@ -66,13 +68,13 @@ const CheckUserAccount = ({ localization, handleEmailChange }: Props) => {
         <p className="text-lightgray my-2">
           {localization.accountAfterCheckout}
         </p>
-        <a
-          href="/home"
-          title="Forgot Your Password?"
+        <Link
+          href={registerUrl}
+          title={localization.createAccount}
           className="text-primary font-bold underline underline-offset-2 uppercase mb-4 block hover:decoration-transparent transition-all duration-300 ease-in"
         >
-          continue as guest
-        </a>
+          {localization.createAccount}
+        </Link>
       </div>
     </FormProvider>
   );
