@@ -7,7 +7,7 @@ import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { usePagination } from "@/hooks/usePagination";
 import { BreadcrumbItem } from "@/types/productList.types";
-import { formatDate, generateRoute } from "@/utils/helpers";
+import { formatDate, generateRoute, setSEODetails } from "@/utils/helpers";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { BlogAPI, ProductAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
@@ -47,8 +47,6 @@ const BlogLayout = ({
   const pathname = usePathname();
 
   useEffect(() => {
-    console.log(blogSettings.blogUrl);
-    
     if (!pathname.includes(blogSettings.blogUrl)) {
       notFound();
     }
@@ -141,6 +139,22 @@ const BlogLayout = ({
 
     return baseItems;
   }, [localization, storeURL, filterValue, filterKey, blogSettings.blogUrl]);
+
+  useEffect(() => {
+    // Set SEO details based on breadcrumbs
+    const lastBreadcrumb = breadcrumbItems[breadcrumbItems.length - 1];
+    setSEODetails({
+      metaTitle: lastBreadcrumb.label.replace(/\b\w/g, (char) =>
+        char.toUpperCase()
+      ),
+      metaDescription: lastBreadcrumb.label.replace(/\b\w/g, (char) =>
+        char.toUpperCase()
+      ),
+      metaKeywords: lastBreadcrumb.label.replace(/\b\w/g, (char) =>
+        char.toUpperCase()
+      ),
+    });
+  }, [breadcrumbItems]);
 
   // Fetch left panel filters only once
   useEffect(() => {
@@ -272,7 +286,11 @@ const BlogLayout = ({
     }
   };
 
-  if (filterKey === BLOG_URL_PREFIX.POST && !blogDetailResponse?.blogDetails) {
+  if (
+    filterKey === BLOG_URL_PREFIX.POST &&
+    !isLoading &&
+    !blogDetailResponse?.blogDetails
+  ) {
     notFound();
   }
 
