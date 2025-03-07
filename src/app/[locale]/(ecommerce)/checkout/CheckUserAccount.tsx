@@ -18,7 +18,11 @@ interface Props {
   registerUrl: string;
 }
 
-const CheckUserAccount = ({ localization, handleEmailChange, registerUrl }: Props) => {
+const CheckUserAccount = ({
+  localization,
+  handleEmailChange,
+  registerUrl,
+}: Props) => {
   const schema = z.object({
     email: z.string().email(localization.emailInvalid),
   });
@@ -42,13 +46,14 @@ const CheckUserAccount = ({ localization, handleEmailChange, registerUrl }: Prop
         <label className="md:text-lg mb-1.5 block" htmlFor="email">
           {localization.emailLabel}
         </label>
-        <div className="flex gap-x-2.5 items-center">
+        <div className="relative flex gap-x-2.5 items-center">
           <InputField
             name="email"
             type="email"
             className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+            errorTextClassName="absolute left-0 top-full text-error"
           />
-          <div className="group relative">
+          <div className="group">
             <i className="fa-regular fa-circle-question text-lightgray"></i>
             <div className="hidden group-hover:block">
               <div className="group absolute z-50 rounded-sm text-center text-sm bottom-8 -right-2 max-w-56 w-max">
@@ -64,7 +69,7 @@ const CheckUserAccount = ({ localization, handleEmailChange, registerUrl }: Prop
         </div>
       </div>
 
-      <div className="mb-4">
+      <div className="mb-4 mt-6">
         <p className="text-lightgray my-2">
           {localization.accountAfterCheckout}
         </p>

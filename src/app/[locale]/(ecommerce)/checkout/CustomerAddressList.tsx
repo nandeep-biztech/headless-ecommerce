@@ -60,7 +60,12 @@ const CustomerAddressList = ({
     handleAddAddressFormSubmit,
     alert,
     clearAlert,
+    fetchCustomerAddress,
   } = useAccountAddress();
+
+  useEffect(() => {
+    fetchCustomerAddress(currentPage, 0);
+  }, []);
 
   const saveAddressFormData = (
     formData: AddAddressFormData,
@@ -156,13 +161,13 @@ const CustomerAddressList = ({
           <div className="mb-4">
             <button
               title={localization.customer.addresses.addNewAddress}
-              className="btn btn-white uppercase transition-all duration-300 ease-in"
+              className="my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
               onClick={() => {
                 setSelectedAddress([]);
                 setIsDialogOpen(true);
               }}
             >
-              {localization.customer.addresses.addNewAddress}
+              <span>{localization.customer.addresses.addNewAddress}</span>
             </button>
           </div>
 
