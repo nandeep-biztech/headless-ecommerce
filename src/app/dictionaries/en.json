@@ -191,7 +191,8 @@
         "checkout": "Checkout",
         "emailNotice": "We'll send your order confirmation here.",
         "accountAfterCheckout": "You can create an account after checkout.",
-        "emailExists": "This email is already registered. Please log in to continue."
+        "emailExists": "This email is already registered. Please log in to continue.",
+        "shippingAddress": "Shipping Address"
     },
     "placeholders": {
         "email": "Enter your Email",

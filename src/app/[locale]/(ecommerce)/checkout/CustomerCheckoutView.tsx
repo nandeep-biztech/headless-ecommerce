@@ -138,7 +138,7 @@ const CustomerCheckoutView = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
             <div className="border rounded-lg p-3 lg:p-5 h-fit">
               <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
-                Shipping Address
+                {localization.checkout.shippingAddress}
               </h3>
 
               {!isLoggedIn && (
@@ -154,6 +154,7 @@ const CustomerCheckoutView = () => {
                           localization.checkout.accountAfterCheckout,
                         createAccount: localization.registration.createAccount,
                       }}
+                      registerUrl={`${storeURL}${ROUTES.REGISTER}`}
                     />
                   </form>
                   <GuestShippingAddressForm

@@ -155,14 +155,14 @@ const CustomerAddressList = ({
           </AddressDialog>
           <div className="mb-4">
             <button
-              title="Add new address"
+              title={localization.customer.addresses.addNewAddress}
               className="btn btn-white uppercase transition-all duration-300 ease-in"
               onClick={() => {
                 setSelectedAddress([]);
                 setIsDialogOpen(true);
               }}
             >
-              Add new address
+              {localization.customer.addresses.addNewAddress}
             </button>
           </div>
 
