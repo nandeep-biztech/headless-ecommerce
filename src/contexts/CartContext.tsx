@@ -2,7 +2,7 @@ import { getCartTaxSettings } from "@/actions/settings";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { useAddress } from "@/hooks/useAddress";
 import { useCart } from "@/hooks/useCart";
-import { CartAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { AccountAPI, CartAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   createContext,
   useCallback,
@@ -11,17 +11,6 @@ import {
   useMemo,
   useState,
 } from "react";
-
-export interface Address {
-  region: string;
-  regionId: string;
-  regionCode: string;
-  countryId: string;
-  street: string[];
-  postcode?: string;
-  city: string;
-  telephone?: string;
-}
 
 export interface ShippingMethod {
   shippingCarrierCode: string;
@@ -38,9 +27,12 @@ export interface CartDetailsType {
 
 interface CartContextType {
   cartDetails: CartDetailsType;
-  shippingAddress: Address;
+  shippingAddress: AccountAPI.Address;
+  billingAddress: AccountAPI.Address;
   shippingMethod: ShippingMethod;
-  defaultFormValues: Partial<Address> & Partial<ShippingMethod> | null;
+  defaultFormValues:
+    | (Partial<AccountAPI.Address> & Partial<ShippingMethod>)
+    | null;
   shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;
   isFetchingCartSummary: boolean;
@@ -50,9 +42,10 @@ interface CartContextType {
   refetchCartDetails: () => Promise<void>;
   generateCartId: () => Promise<void>;
   refetchCartTotal: () => Promise<void>;
-  setShippingAddressState: (address: Partial<Address>) => void;
+  setShippingAddressState: (address: Partial<AccountAPI.Address>) => void;
+  setBillingAddressState: (address: Partial<AccountAPI.Address>) => void;
   setShippingMethodState: (method: ShippingMethod) => void;
-  fetchShippingRates: () => void;
+  fetchShippingRates: () => Promise<void>;
   fetchCartTaxSettings: () => Promise<void>;
   fetchSavedCartDetails: () => Promise<void>;
   fetchShippingSettings: () => Promise<void>;
@@ -71,13 +64,34 @@ const cartContext: CartContextType = {
     orderSummary: null,
   },
   shippingAddress: {
+    addressId: "",
+    firstName: "",
+    lastName: "",
     postcode: "",
     countryId: "",
     region: "",
-    regionCode: "",
     street: [],
+    company: "",
     city: "",
+    telephone: "",
     regionId: "",
+    isDefaultBilling: false,
+    isDefaultShipping: false,
+  },
+  billingAddress: {
+    addressId: "",
+    firstName: "",
+    lastName: "",
+    postcode: "",
+    countryId: "",
+    region: "",
+    street: [],
+    company: "",
+    city: "",
+    telephone: "",
+    regionId: "",
+    isDefaultBilling: false,
+    isDefaultShipping: false,
   },
   shippingMethod: {
     shippingCarrierCode: "",
@@ -94,8 +108,9 @@ const cartContext: CartContextType = {
   generateCartId: () => Promise.resolve(void 0),
   refetchCartTotal: () => Promise.resolve(void 0),
   setShippingAddressState: () => void 0,
+  setBillingAddressState: () => void 0,
   setShippingMethodState: () => void 0,
-  fetchShippingRates: () => void 0,
+  fetchShippingRates: () => Promise.resolve(void 0),
   fetchCartTaxSettings: () => Promise.resolve(void 0),
   fetchSavedCartDetails: () => Promise.resolve(void 0),
   fetchShippingSettings: () => Promise.resolve(void 0),
@@ -116,8 +131,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     createCart,
     fetchCartTotal,
     shippingAddress,
+    billingAddress,
     shippingMethod,
     setShippingAddressState,
+    setBillingAddressState,
     setShippingMethodState,
     fetchShippingRates,
     shippingRates,
@@ -169,8 +186,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       generateCartId,
       refetchCartTotal,
       shippingAddress,
+      billingAddress,
       shippingMethod,
       setShippingAddressState,
+      setBillingAddressState,
       setShippingMethodState,
       fetchShippingRates: fetchShippingRates,
       shippingRates,
@@ -190,8 +209,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     refetchCartDetails,
     refetchCartTotal,
     shippingAddress,
+    billingAddress,
     shippingMethod,
     setShippingAddressState,
+    setBillingAddressState,
     setShippingMethodState,
     fetchShippingRates,
     shippingRates,

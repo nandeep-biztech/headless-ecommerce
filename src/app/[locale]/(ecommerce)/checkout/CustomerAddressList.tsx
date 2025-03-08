@@ -1,0 +1,212 @@
+import { useCartDetails } from "@/contexts/CartContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useAccountAddress } from "@/hooks/useAccountAddress";
+import { AccountAPI } from "headless-api-wrapper-types";
+import { useEffect, useState } from "react";
+
+import {
+  AddAddressFormData,
+  AddNewAddressForm,
+  AddressCard,
+  AddressDialog,
+} from "headless-ui-components/Account";
+
+import AddressListingSkeleton from "../customer/account/(my-account)/address/AddressListingSkeleton";
+import {
+  addNewAddressErrorLocalization,
+  addNewAddressFormLocalization,
+  addressCardLocalization,
+} from "../customer/account/(my-account)/address/addressLocalization";
+
+import { AlertType } from "headless-ui-components/Utilities/Alert";
+import { usePagination } from "@/hooks/usePagination";
+import { Pagination } from "headless-ui-components/Utilities";
+import { emptyAddress } from "@/hooks/useCart";
+
+interface Props {
+  countries: [] | AccountAPI.Country[];
+  states: [] | AccountAPI.Region[];
+  handleCountrySelection: (
+    value: string | number,
+    setShippingAddress?: boolean
+  ) => Promise<void>;
+  showAlert: (message: string, type: AlertType) => void;
+}
+
+const CustomerAddressList = ({
+  countries,
+  states,
+  handleCountrySelection,
+  showAlert,
+}: Props) => {
+  const [selectedAddress, setSelectedAddress] = useState<
+    AccountAPI.Address | []
+  >([]);
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const { localization } = useLocalization();
+  const {
+    shippingAddress,
+    billingAddress,
+    setShippingAddressState,
+    setBillingAddressState,
+  } = useCartDetails();
+  const {
+    pagination,
+    currentPage,
+    isLoading,
+    customerAddress,
+    handleDeleteAddress,
+    handlePageChange,
+    handleAddAddressFormSubmit,
+    alert,
+    clearAlert,
+    fetchCustomerAddress,
+  } = useAccountAddress();
+
+  useEffect(() => {
+    fetchCustomerAddress(currentPage, 0);
+  }, []);
+
+  const saveAddressFormData = (
+    formData: AddAddressFormData,
+    reset: () => void
+  ) => {
+    handleAddAddressFormSubmit(formData, reset).then((response) => {
+      if (response) {
+        setIsDialogOpen(false);
+        if (formData.id && formData.id === shippingAddress.addressId) {
+          setShippingAddressState(formData);
+        }
+        if (formData.id && formData.id === billingAddress.addressId) {
+          setBillingAddressState(formData);
+        }
+      }
+    });
+  };
+
+  const handleOnEdit = (currentAddress: AccountAPI.Address) => {
+    setSelectedAddress(currentAddress);
+    setIsDialogOpen(true);
+    handleCountrySelection(currentAddress.countryId, false);
+  };
+  const handleOnDelete = (addressId: number) => {
+    handleDeleteAddress(addressId);
+    if (addressId == parseInt(shippingAddress.addressId)) {
+      setShippingAddressState(emptyAddress);
+    }
+    if (addressId == parseInt(billingAddress.addressId)) {
+      setBillingAddressState(emptyAddress);
+    }
+  };
+
+  const onAddressSelect = (
+    type: "shipping" | "billing",
+    address: AccountAPI.Address
+  ) => {
+    if (type === "shipping") {
+      setShippingAddressState(address);
+    }
+    if (type === "billing") {
+      setBillingAddressState(address);
+    }
+  };
+
+  useEffect(() => {
+    if (alert) {
+      showAlert(alert.message, alert.type);
+    }
+  }, [alert, showAlert]);
+
+  const { totalPages } = usePagination({
+    currentPage,
+    itemsPerPage: "limit" in pagination ? pagination.limit : 10,
+    total: "total" in pagination ? pagination.total : 0,
+  });
+
+  return (
+    <>
+      {isLoading ? (
+        <AddressListingSkeleton className="grid grid-cols-1 gap-4" />
+      ) : (
+        <>
+          <AddressDialog
+            isDialogOpen={isDialogOpen}
+            buttonTitle=""
+            dialogTitle={
+              Array.isArray(selectedAddress) && selectedAddress.length === 0
+                ? localization.customer.addresses.addNewAddress
+                : localization.customer.addresses.editAddress
+            }
+            localization={{
+              close: localization.customer.label.close,
+            }}
+            setIsDialogOpen={setIsDialogOpen}
+          >
+            <AddNewAddressForm
+              addressDetails={selectedAddress}
+              countries={countries}
+              states={states}
+              localization={addNewAddressFormLocalization(localization)}
+              errorLocalization={addNewAddressErrorLocalization(localization)}
+              onCountrySelection={handleCountrySelection}
+              onFormSubmit={saveAddressFormData}
+              onClose={() => {
+                setIsDialogOpen(false);
+                clearAlert();
+              }}
+              displayDefaultShippingCheckbox={false}
+              displayDefaultBillingCheckbox={false}
+            />
+          </AddressDialog>
+          <div className="mb-4">
+            <button
+              title={localization.customer.addresses.addNewAddress}
+              className="my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+              onClick={() => {
+                setSelectedAddress([]);
+                setIsDialogOpen(true);
+              }}
+            >
+              <span>{localization.customer.addresses.addNewAddress}</span>
+            </button>
+          </div>
+
+          {customerAddress.map((address) => (
+            <AddressCard
+              className="p-5 border rounded-lg mb-4"
+              key={address.addressId}
+              address={address}
+              localization={addressCardLocalization(localization)}
+              isButtonDisplay={true}
+              onEdit={handleOnEdit}
+              onDelete={handleOnDelete}
+              selectedShippingAddress={
+                shippingAddress.addressId === address.addressId
+              }
+              selectedBillingAddress={
+                billingAddress.addressId === address.addressId
+              }
+              onAddressSelect={onAddressSelect}
+            />
+          ))}
+
+          {totalPages > 1 && (
+            <div className="pt-[40px]">
+              <Pagination
+                currentPage={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+                localization={{
+                  prevLabel: localization.pagination.prevLabel,
+                  nextLabel: localization.pagination.nextLabel,
+                }}
+              />
+            </div>
+          )}
+        </>
+      )}
+    </>
+  );
+};
+
+export default CustomerAddressList;

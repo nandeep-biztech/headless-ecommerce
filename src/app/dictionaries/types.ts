@@ -20,6 +20,7 @@ type Pagination = {
   showing: string;
   of: string;
   results: string;
+  for: string;
 };
 
 // type CartTypes = Record<string, string>;

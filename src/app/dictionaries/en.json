@@ -27,7 +27,15 @@
         "subtract": "Subtract",
         "chooseFile": "Choose File",
         "cancel": "Cancel",
-        "change": "Change"
+        "change": "Change",
+        "recentPosts": "Recent Posts",
+        "archive": "Archive",
+        "tags": "Tags",
+        "by": "By",
+        "enterToSearchBlogs": "Enter to search blogs...",
+        "stayTuned": "Stay Tuned!",
+        "noBlogsAvailable": "No blogs are available at the moment. Check back soon!",
+        "noBlogsFound": "No blogs found"
     },
     "products": {
         "cart": "Add to Cart",
@@ -188,11 +196,12 @@
         "shippingExclTaxPriceTitle": "Shipping Excl. Tax",
         "shippingInclTaxPriceTitle": "Shipping Incl. Tax"
     },
-    "checkout": {    
+    "checkout": {
         "checkout": "Checkout",
         "emailNotice": "We'll send your order confirmation here.",
         "accountAfterCheckout": "You can create an account after checkout.",
-        "emailExists": "This email is already registered. Please log in to continue."
+        "emailExists": "This email is already registered. Please log in to continue.",
+        "shippingAddress": "Shipping Address"
     },
     "placeholders": {
         "email": "Enter your Email",
@@ -340,7 +349,8 @@
         "nextLabel": "Next",
         "showing": "Showing",
         "of": "of",
-        "results": "results"
+        "results": "results",
+        "for": "for"
     },
     "orderDetails": {
         "order": "Order",

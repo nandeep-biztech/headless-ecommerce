@@ -24,8 +24,8 @@ export const formatDate = (
 
   return format
     .replace("DD", day)
-    .replace("MMM", month)
     .replace("MMMM", fullMonth)
+    .replace("MMM", month)
     .replace("YYYY", year.toString())
     .replace("hh", hours.toString().padStart(2, "0"))
     .replace("mm", minutes)

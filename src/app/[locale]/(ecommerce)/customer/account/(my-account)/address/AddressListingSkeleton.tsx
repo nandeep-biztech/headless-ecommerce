@@ -1,8 +1,8 @@
-import React from 'react'
+import React from "react";
 
-const AddressListingSkeleton = () => {
+const AddressListingSkeleton = ({ className = "grid grid-cols-1 xl:grid-cols-2 gap-8" }: { className?: string }) => {
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-2 gap-8">
+    <div className={className}>
       <div className="p-5 border rounded-lg">
         <div className="skeleton w-full h-8 rounded-lg mb-3"></div>
         <div className="skeleton w-11/12 h-6 rounded-lg mb-1.5"></div>
@@ -28,7 +28,7 @@ const AddressListingSkeleton = () => {
         <div className="skeleton w-9/12 h-6 rounded-lg mb-1.5"></div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default AddressListingSkeleton
+export default AddressListingSkeleton;

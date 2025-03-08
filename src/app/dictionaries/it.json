@@ -27,10 +27,18 @@
         "subtract": "Sottrai",
         "chooseFile": "Scegli file",
         "cancel": "Annulla",
-        "change": "Cambia"
+        "change": "Cambia",
+        "recentPosts": "Articoli recenti",
+        "archive": "Archivio",
+        "tags": "Tag",
+        "by": "Di",
+        "enterToSearchBlogs": "Premi Invio per cercare nei blog...",
+        "stayTuned": "Rimani sintonizzato!",
+        "noBlogsAvailable": "Nessun blog disponibile al momento. Torna presto!",
+        "noBlogsFound": "Nessun blog trovato"
     },
     "products": {
-        "cart": "Aggiungi al Carrello",
+        "cart": "Aggiungi al carrello",
         "updateCart": "Aggiorna Carrello",
         "productList": "Lista Prodotti",
         "categoryList": "Lista Categorie",
@@ -39,7 +47,7 @@
         "popularProducts": "Prodotti Popolari",
         "newArrivalProducts": "Nuovi Arrivi",
         "trendingProducts": "Prodotti di Tendenza",
-        "crossSellProducts": "Prodotti di cross selling che potresti gradire",
+        "crossSellProducts": "Prodotti in vendita incrociata che potrebbero piacerti",
         "shopNow": "Acquista Ora",
         "addToWishlist": "Aggiungi alla Lista Desideri",
         "addingToWishlist": "Aggiunta alla lista dei desideri...",
@@ -64,7 +72,9 @@
         "region": "Seleziona la Regione",
         "regionTextField": "Inserisci la Regione",
         "postalCode": "Inserisci il Codice Postale",
-        "emptyDropdown": "Nessun risultato trovato"
+        "emptyDropdown": "Nessun risultato trovato",
+        "userProfile": "Profilo utente",
+        "uploadProfile": "Carica immagine del profilo"
     },
     "registration": {
         "createAccount": "Crea un nuovo account",
@@ -128,7 +138,8 @@
             "last3Months": "Ultimi 3 Mesi",
             "last6Months": "Ultimi 6 Mesi",
             "last1Year": "Ultimo Anno",
-            "view": "Visualizza"
+            "view": "Visualizza",
+            "recentOrders": "Ordini recenti"
         },
         "reviews": {
             "title": "Recensioni",
@@ -197,11 +208,12 @@
         "shippingExclTaxPriceTitle": "Spedizione Escl. Tasse",
         "shippingInclTaxPriceTitle": "Spedizione Incl. Tasse"
     },
-    "checkout": {    
+    "checkout": {
         "checkout": "Checkout",
         "emailNotice": "Ti invieremo la conferma dell'ordine qui.",
         "accountAfterCheckout": "Puoi creare un account dopo il checkout.",
-        "emailExists": "Questa email è già registrata. Si prega di eseguire l'accesso per continuare."
+        "emailExists": "Questa email è già registrata. Si prega di eseguire l'accesso per continuare.",
+        "indirizzoDiSpedizione": "Indirizzo di Spedizione"
     },
     "errors": {
         "email": {
@@ -337,7 +349,8 @@
         "nextLabel": "Successivo",
         "showing": "Mostra",
         "of": "di",
-        "results": "risultati"
+        "results": "risultati",
+        "for": "per"
     },
     "orderDetails": {
         "order": "Ordine",

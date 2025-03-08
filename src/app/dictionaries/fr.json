@@ -27,7 +27,15 @@
         "subtract": "Soustraire",
         "chooseFile": "Choisir un fichier",
         "cancel": "Annuler",
-        "change": "Changer"
+        "change": "Changer",
+        "recentPosts": "Articles récents",
+        "archive": "Archives",
+        "tags": "Étiquettes",
+        "by": "Par",
+        "enterToSearchBlogs": "Entrer pour rechercher des blogs...",
+        "stayTuned": "Restez à l'écoute !",
+        "noBlogsAvailable": "Aucun blog disponible pour le moment. Revenez bientôt !",
+        "noBlogsFound": "Aucun blog trouvé"
     },
     "products": {
         "cart": "Ajouter au panier",
@@ -39,7 +47,7 @@
         "popularProducts": "Produits populaires",
         "newArrivalProducts": "Nouveautés",
         "trendingProducts": "Produits tendance",
-        "crossSellProducts": "Produits en vente croisée que vous aimerez peut-être",
+        "crossSellProducts": "Produits en vente croisée que vous pourriez aimer",
         "shopNow": "Acheter Maintenant",
         "addToWishlist": "Ajouter à la Liste de Souhaits",
         "addingToWishlist": "Ajout à la liste de souhaits...",
@@ -118,7 +126,8 @@
             "last3Months": "Derniers 3 mois",
             "last6Months": "Derniers 6 mois",
             "last1Year": "Dernière année",
-            "view": "Voir"
+            "view": "Voir",
+            "recentOrders": "Commandes récentes"
         },
         "reviews": {
             "title": "Avis",
@@ -187,11 +196,12 @@
         "shippingExclTaxPriceTitle": "Livraison hors taxe",
         "shippingInclTaxPriceTitle": "Livraison TTC"
     },
-    "checkout": {    
+    "checkout": {
         "checkout": "Paiement",
         "emailNotice": "Nous vous enverrons une confirmation de votre commande par e-mail.",
         "accountAfterCheckout": "Vous pouvez créer un compte après le paiement.",
-        "emailExists": "Cet e-mail est déjà enregistré. Veuillez vous connecter pour continuer."
+        "emailExists": "Cet e-mail est déjà enregistré. Veuillez vous connecter pour continuer.",
+        "shippingAddress": "Adresse de livraison"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
@@ -201,7 +211,9 @@
         "region": "Sélectionner un état/province",
         "regionTextField": "Entrez la région",
         "postalCode": "Entrez le code postal",
-        "emptyDropdown": "Aucun résultat trouvé"
+        "emptyDropdown": "Aucun résultat trouvé",
+        "userProfile": "Profil utilisateur",
+        "uploadProfile": "Télécharger une photo de profil"
     },
     "errors": {
         "email": {
@@ -337,7 +349,8 @@
         "nextLabel": "Suivant",
         "showing": "Affichage de",
         "of": "sur",
-        "results": "résultats"
+        "results": "résultats",
+        "for": "pour"
     },
     "orderDetails": {
         "order": "Commande",

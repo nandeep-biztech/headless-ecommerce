@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import Link from "next/link";
 import { ROUTES } from "@/constants/route";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
@@ -14,6 +14,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
+  const router = useRouter();
   const isPrintingPage = pathname.includes("/print");
   const [selectedTab, setSelectedTab] = useState("");
   const { handleLogout } = useAuthenticate();
@@ -113,6 +114,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                   key={tab.value}
                   value={tab.value}
                   className={tab.className}
+                  onClick={() => router.push(`${storeURL}${tab.href}`)}
                 >
                   {tab.href ? (
                     <Link href={`${storeURL}${tab.href}`}>{tab.label}</Link>
@@ -122,7 +124,9 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                 </Tabs.Trigger>
               ))}
             </Tabs.List>
-            <div className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7" id="accountTop">{children}</div>
+            <div className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7" id="accountTop">
+              {children}
+            </div>
           </Tabs.Root>
         </div>
       </section>
