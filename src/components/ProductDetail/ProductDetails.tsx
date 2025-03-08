@@ -32,6 +32,7 @@ import { useReview } from "@/hooks/useReview";
 import { useWishlist } from "@/hooks/useWishlist";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCart } from "@/hooks/useCart";
+import { useScrollTop } from "@/hooks/useScrollTop";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -86,6 +87,7 @@ const ProductDetails = ({ productSku }: Props) => {
     () => searchParams.get("category_id") ?? "",
     [searchParams]
   );
+  const { handleScrollToTop } = useScrollTop();
 
   const [configurableProductSku, setConfigurableProductSku] =
     useState<string>("");
@@ -201,9 +203,13 @@ const ProductDetails = ({ productSku }: Props) => {
   };
 
   const handleTabChangeEvent = (tabValue: string) => {
-    setSelectedTab(tabValue); // Update the selected tab
+    setSelectedTab(tabValue);
+    if (tabValue === "tab3") {
+      handleScrollToTop("tabSection");
+    }
   };
   const retrieveMoreReviews = (pageNumber: number) => {
+    handleScrollToTop("tabSection");
     setCurrentPageNumber(pageNumber);
     setGetReviews(true);
   };
@@ -271,6 +277,7 @@ const ProductDetails = ({ productSku }: Props) => {
     summaryRequired: localization.errors.summary.required,
     reviewDetailRequired: localization.errors.reviewDetail.required,
     ratingRequired: localization.errors.rating.required,
+    maxLengthMessage: localization.errors.general.maxLength,
   };
 
   const {
@@ -366,6 +373,7 @@ const ProductDetails = ({ productSku }: Props) => {
                       handleWishlistClick={handleWishlistClick}
                       handleCartClick={handleCartClick}
                       isAddToCartLoading={isAddToCartLoading}
+                      onReviewClick={() => handleTabChangeEvent("tab3")}
                     />
                   )}
                 </div>
@@ -373,10 +381,11 @@ const ProductDetails = ({ productSku }: Props) => {
             </div>
           </div>
           <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-            <div className="container container-small">
+            <div className="container container-small" id="tabSection">
               <Tabs.Root
                 className="w-full"
                 defaultValue="tab1"
+                value={selectedTab}
                 onValueChange={handleTabChangeEvent}
               >
                 <Tabs.List className="flex border-b mb-5 overflow-x-auto">

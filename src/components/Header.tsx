@@ -68,7 +68,6 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
-  console.log(storeURL, "storeURL GD")
   const { updateCount } = useWishlistContext();
   const { isLoggedIn } = useCustomerInfo();
   const { generateCartId, refetchCartDetails, fetchCartTaxSettings } = useCartDetails();

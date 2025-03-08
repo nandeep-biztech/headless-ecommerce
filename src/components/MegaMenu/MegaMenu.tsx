@@ -12,9 +12,10 @@ import { useWishlist } from "@/hooks/useWishlist";
 
 interface Props {
 	megaMenuData: WidgetAPI.MegaMenuResult[];
+	setNavbarOpen: () => void;
 }
 
-const MegaMenu = ({ megaMenuData }: Props) => {
+const MegaMenu = ({ megaMenuData, setNavbarOpen }: Props) => {
 	const { addItemToWishlist, removeItemFromWishlist } =
     useWishlist();
   const { storeURL, localization } = useContext(LocalizationContext);
@@ -38,7 +39,7 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 
 	const handleCardClick = useCallback(
     (product: ProductAPI.Product) => {
-			console.log('Clicked GD');
+			setNavbarOpen();
       router.push(
         getProductDetailUrl(storeURL, product.customAttributes.urlKey)
       );
@@ -48,6 +49,7 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 
   const handleShopNowClick = useCallback(
     (product: ProductAPI.Product) => {
+			setNavbarOpen();
       handleCardClick(product);
     },
     [handleCardClick]
@@ -91,6 +93,7 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 					handleWishlistClick={handleWishlistClick}
 					handleShopNowClick={handleShopNowClick}
 					productLocalization={productLocalization}
+					setNavbarOpen={setNavbarOpen}
 				/>
 			))}
 		</ul>

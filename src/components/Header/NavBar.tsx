@@ -83,7 +83,10 @@ const NavBar = ({
 					imageAlt={headerData?.data?.logo?.imageAlt || ""}
 				/>}
 				{/* Mega Menu STARTS */}
-				<MegaMenu megaMenuData={megaMenuData?.data ?? []} />
+				<MegaMenu
+					megaMenuData={megaMenuData?.data ?? []}
+					setNavbarOpen={() => setIsNavbarOpen(false)}
+				/>
 				{/* Mega Menu ENDS */}
 				{isMobile && <Help
 					ImageComponent={Image}

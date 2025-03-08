@@ -9,8 +9,13 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { useAddress } from "./useAddress";
 import { AddAddressFormData } from "headless-ui-components/Account";
+import { useScrollTop } from "./useScrollTop";
 
-export const useAccountAddress = () => {
+interface Props {
+  isDefault: number;
+}
+
+export const useAccountAddress = ({isDefault = 0} : Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [customerAddress, setCustomerAddress] = useState<AccountAPI.Address[] | []>([]);
   const [pagination, setPagination] = useState<ProductAPI.Pagination | object>({});
@@ -18,6 +23,7 @@ export const useAccountAddress = () => {
   const { countries, fetchCountries, states, fetchStatesBasedOnCountry } = useAddress();
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
+  const { handleScrollToTop } = useScrollTop();
 
   // useEffect(() => {
   //   fetchCustomerAddress(currentPage);
@@ -42,8 +48,9 @@ export const useAccountAddress = () => {
 
   const handlePageChange = useCallback(
     (page: number) => {
+      handleScrollToTop("accountTop");
       setCurrentPage(page);
-      fetchCustomerAddress(page);
+      fetchCustomerAddress(page, isDefault);
     },
     []
   );
@@ -64,7 +71,7 @@ export const useAccountAddress = () => {
           response.message || "",
           "success"
         );
-        fetchCustomerAddress(currentPage);
+        fetchCustomerAddress(currentPage, isDefault);
         return true;
       } else {
         showAlert(
@@ -90,7 +97,7 @@ export const useAccountAddress = () => {
           response.message || "",
           "success"
         );
-        fetchCustomerAddress(currentPage);
+        fetchCustomerAddress(currentPage, isDefault);
       } else {
         showAlert(
           response?.message || localization.general.error,
