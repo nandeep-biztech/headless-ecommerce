@@ -61,7 +61,7 @@ const CustomerAddressList = ({
     alert,
     clearAlert,
     fetchCustomerAddress,
-  } = useAccountAddress();
+  } = useAccountAddress({isDefault: 0});
 
   useEffect(() => {
     fetchCustomerAddress(currentPage, 0);
@@ -75,10 +75,16 @@ const CustomerAddressList = ({
       if (response) {
         setIsDialogOpen(false);
         if (formData.id && formData.id === shippingAddress.addressId) {
-          setShippingAddressState(formData);
+          setShippingAddressState({
+            ...formData,
+            street: formData.street.filter((s): s is string => s !== undefined),
+          });
         }
         if (formData.id && formData.id === billingAddress.addressId) {
-          setBillingAddressState(formData);
+          setBillingAddressState({
+            ...formData,
+            street: formData.street.filter((s): s is string => s !== undefined),
+          });
         }
       }
     });

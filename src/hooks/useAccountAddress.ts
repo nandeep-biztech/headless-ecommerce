@@ -63,6 +63,11 @@ export const useAccountAddress = ({isDefault = 0} : Props) => {
     if (data.id === '') {
       delete data.id;
     }
+    // Ensure street is an array of strings without undefined values
+    // data.street = data.street.filter((s): s is string => s !== undefined) as string[];
+    data.street = Array.isArray(data.street) && data.street.length >= 2 
+    ? [data.street[0] || "", data.street[1] || ""] 
+    : ["", ""];
     try {
       const response = await saveAddress(data);
       if (response?.status === 'success') {
