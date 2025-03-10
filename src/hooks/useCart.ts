@@ -248,17 +248,26 @@ export const useCart = () => {
     }
   };
 
+  const getFilteredAddress = (address: AccountAPI.Address) => {
+    const { region, regionId, countryId, street, postcode, city, telephone } = address;
+
+    return {
+      region,
+      regionId: regionId ? Number(regionId) : 0,
+      countryId,
+      street,
+      postcode,
+      city,
+      telephone,
+    };
+  };
+
   const fetchShippingRates = useCallback(async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId || !shippingAddress || !shippingAddress.countryId) return;
 
     const payload: Omit<CartAPI.ShippingMethodsRequest, "storeId"> = {
-      address: {
-        ...shippingAddress,
-        regionId: shippingAddress.regionId
-          ? Number(shippingAddress.regionId)
-          : 0,
-      },
+      address: getFilteredAddress(shippingAddress),
       cartId: cartId,
     };
 
@@ -266,7 +275,6 @@ export const useCart = () => {
       const response: CartAPI.ShippingMethodsResponse = await fetchClient
         .endpoint(API_ROUTES.GET_SHIPPING_METHODS)
         .post(payload);
-
       if (response?.status === "success") {
         setShippingRates(response.data?.shippingRates ?? []);
       }
@@ -348,10 +356,10 @@ export const useCart = () => {
         ...(shippingAddress.countryId
           ? {
               shippingAddress: {
-                ...shippingAddress,
+                ...getFilteredAddress(shippingAddress),
                 regionId: shippingAddress.regionId
-                  ? Number(shippingAddress.regionId)
-                  : 0,
+                  ? shippingAddress.regionId
+                  : "",
               },
             }
           : {}),
@@ -495,7 +503,8 @@ export const useCart = () => {
         setShippingAddress({
           ...response.data.shippingAddress,
           addressId: response.data.shippingAddress.id.toString() || "",
-          regionId: response.data.shippingAddress.regionId?.toString() || "",
+          regionId: response.data.shippingAddress?.regionId?.toString() || "",
+          regionCode: response.data.shippingAddress.regionCode || "",
           company: response.data.shippingAddress.company || "",
           telephone: response.data.shippingAddress.telephone || "",
           isDefaultBilling: false,

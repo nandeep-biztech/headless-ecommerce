@@ -3,7 +3,7 @@
 import client from "@/lib/apiClient";
 import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 import { validEmail } from "@/utils/validation";
-import { NewsletterAPI, BlogAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { NewsletterAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { unstable_cache } from "next/cache";
 
 export type StaticBlockType =
@@ -85,16 +85,5 @@ export async function subscribeToNewsletter(
   } catch (error) {
     console.error("Server-side subscription error:", error);
     throw error;
-  }
-}
-
-export async function getBlogs(): Promise<BlogAPI.Blog[]> {
-  try {
-    const response = await (await client()).request("getBlogs").execute();
-
-    return response.data.blogs || [];
-  } catch (error) {
-    console.error("Failed to fetch blogs:", error);
-    return [];
   }
 }

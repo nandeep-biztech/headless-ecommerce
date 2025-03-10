@@ -1,22 +1,29 @@
-import React, { useContext } from "react";
+import React, { useCallback, useContext } from "react";
 import { MegaMenuItem } from "headless-ui-components/Header/MegaMenu";
-import { WidgetAPI } from "headless-api-wrapper-types";
+import { ProductAPI, WidgetAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
 import Image from "next/image";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { useRouter } from "next/navigation";
+import { getProductDetailUrl } from "@/utils/category";
+import { useWishlist } from "@/hooks/useWishlist";
 
 interface Props {
 	megaMenuData: WidgetAPI.MegaMenuResult[];
+	setNavbarOpen: () => void;
 }
 
-const MegaMenu = ({ megaMenuData }: Props) => {
-  const { storeURL } = useContext(LocalizationContext);
+const MegaMenu = ({ megaMenuData, setNavbarOpen }: Props) => {
+	const { addItemToWishlist, removeItemFromWishlist } =
+    useWishlist();
+  const { storeURL, localization } = useContext(LocalizationContext);
+	const router = useRouter();
 	const hasNoSubItems = (menuDetails: WidgetAPI.MegaMenuResult) => {
 		return (
 			menuDetails?.subCategory.length === 0 &&
-			menuDetails?.subProduct.length === 0
+			menuDetails?.subProduct?.length === 0
 		);
 	};
 	const handleType = (menuDetails: WidgetAPI.MegaMenuResult) => {
@@ -28,6 +35,46 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 			}
 		}
 		return menuDetails.contentToDisplay;
+	};
+
+	const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+			setNavbarOpen();
+      router.push(
+        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
+      );
+    },
+    [router, storeURL]
+  );
+
+  const handleShopNowClick = useCallback(
+    (product: ProductAPI.Product) => {
+			setNavbarOpen();
+      handleCardClick(product);
+    },
+    [handleCardClick]
+  );
+
+  const handleWishlistClick = useCallback(
+    async (product: ProductAPI.Product) => {
+      const action = product.isWishlist
+        ? removeItemFromWishlist({ sku: product.sku })
+        : addItemToWishlist({ sku: product.sku, qty: 1 });
+
+      await action.then((response) => {
+        if (response) product.isWishlist = !product.isWishlist;
+				return true;
+      });
+			return false;
+    },
+    [addItemToWishlist, removeItemFromWishlist]
+  );
+
+	const productLocalization = {
+		isNew: localization.products.isNew,
+		isOnSale: localization.products.isOnSale,
+		addToWishlist: localization.products.addToWishlist,
+		removeFromWishlist: localization.products.removeFromWishlist,
 	};
 
 	return (
@@ -42,6 +89,11 @@ const MegaMenu = ({ megaMenuData }: Props) => {
 					type={handleType(menuData)}
 					storeCategoryURL={`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`}
 					storeProductURL={`${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`}
+					handleCardClick={handleCardClick}
+					handleWishlistClick={handleWishlistClick}
+					handleShopNowClick={handleShopNowClick}
+					productLocalization={productLocalization}
+					setNavbarOpen={setNavbarOpen}
 				/>
 			))}
 		</ul>

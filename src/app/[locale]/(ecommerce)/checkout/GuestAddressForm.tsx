@@ -64,8 +64,15 @@ const GuestAddressForm = ({
     if (field === "postcode") {
       debouncedPostcodeUpdate(formData.postcode);
     }
-    if (field !== "countryId" && field !== "region" && field !== "postcode")
-      setAddressState({ ...formData });
+    if (field !== "countryId" && field !== "region" && field !== "postcode") {
+      const updatedFormData = {
+        ...formData,
+        street: Array.isArray(formData.street) 
+          ? formData.street.filter((s): s is string => s !== undefined) 
+          : [formData.street]
+      };
+      setAddressState(updatedFormData);
+    }
   };
 
   const defaultShippingAddress = Object.fromEntries(

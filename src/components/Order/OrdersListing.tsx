@@ -169,14 +169,6 @@ const OrdersListing = ({
     if (response?.status === "failure") {
       localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
     }
-    setOrders(
-      orders?.map((order) => {
-        if (order.orderId === orderId) {
-          return { ...order, isReordering: false };
-        }
-        return order;
-      })
-    );
     router.push(ROUTES.CART);
   };
 

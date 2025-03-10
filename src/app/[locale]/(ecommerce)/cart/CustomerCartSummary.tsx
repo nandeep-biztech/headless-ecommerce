@@ -26,6 +26,8 @@ import {
   TaxOptions,
 } from "headless-ui-components/Utilities";
 import TaxSummary from "./TaxSummary";
+import { useRouter } from "next/navigation";
+import { ROUTES } from "@/constants/route";
 
 interface CustomerCartSummaryProps {
   handleCoupon: (
@@ -62,7 +64,8 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     fetchShippingRates,
   } = useCartDetails();
 
-  const { localization } = useLocalization();
+  const { storeURL, localization } = useLocalization();
+  const router = useRouter();
 
   const debouncedPostcodeUpdate = useCallback(
     debounce((updatedFormData) => {
@@ -77,6 +80,10 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     }, 500),
     []
   );
+
+  const handleProceedToCheckout = () => {
+    router.push(`${storeURL}${ROUTES.CHECKOUT}`);
+  };
 
   const handleFieldChange = async (
     field: CartShippingFormFieldType,
@@ -323,6 +330,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                     <button
                       title={localization.cart.checkout}
                       className="btn-common btn-primary w-full uppercase"
+                      onClick={handleProceedToCheckout}
                     >
                       <span>{localization.cart.checkout}</span>
                     </button>
