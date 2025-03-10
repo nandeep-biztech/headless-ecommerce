@@ -393,6 +393,9 @@
         "printAllRefunds": "Print All Refunds",
         "discountAmount": "Discount Amount",
         "rowTotal": "Row Total",
-        "aboutYourOrder": "About Your Order"
+        "aboutYourOrder": "About Your Order",
+        "allInvoices": "All Invoices",
+        "allShipments": "All Shipments",
+        "allRefunds": "All Refunds"
     }
 }

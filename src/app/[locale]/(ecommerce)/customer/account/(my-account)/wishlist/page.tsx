@@ -162,95 +162,85 @@ const MyAccountWishlist = () => {
         <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
           {localization.customer.account.wishlist}
         </h3>
-        {wishlistState.isLoading ? (
-          <div className="flex flex-wrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0 items-center md:w-1/2">
-            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-2/5"></div>
-            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-2/5"></div>
-            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-10"></div>
-            <div className="bg-gray-300 animate-pulse h-9 rounded-md w-10"></div>
-          </div>
-        ) : (
-          wishlistState?.items &&
-          wishlistState?.items.length > 0 && (
-            <div className="flex items-center justify-end">
-              <div className="flex flex-wrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0">
-                <Dialog.Root
-                  open={isShareWishlistOpen}
-                  onOpenChange={setIsShareWishlistOpen}
-                >
-                  <Dialog.Trigger
-                    className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08]"
-                    title={localization.customer.label.shareWishlist}
-                  >
-                    <i className="fa-solid fa-share-nodes me-2"></i>
-                    <span>{localization.customer.label.shareWishlist}</span>
-                  </Dialog.Trigger>
-
-                  <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 bg-black/50 z-[999]" />
-                    <Dialog.Content className="fixed z-[999] top-1/2 left-1/2 w-[90%] max-w-2xl -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg shadow-md focus:outline-none">
-                      <div className="flex justify-between items-center border-b px-5 py-4">
-                        <Dialog.Title className="text-lg xl:text-2xl font-semibold text-gray-800">
-                          {localization.customer.label.shareWishlist}
-                        </Dialog.Title>
-                        <Dialog.Close asChild>
-                          <button
-                            aria-label={localization.customer.label.close}
-                            className="lightgray focus:outline-none"
-                            onClick={clearAlert}
-                          >
-                            <i className="text-lightgray fa-solid fa-xmark"></i>
-                          </button>
-                        </Dialog.Close>
-                      </div>
-                      <ShareWishlistForm
-                        config={shareWishlistSettings}
-                        formLabelLocalization={{
-                          emailsLabel: localization.customer.label.emails,
-                          messageLabel: localization.customer.label.message,
-                          shareButtonLabel: localization.customer.label.share,
-                          closeButtonLabel: localization.customer.label.close,
-                        }}
-                        errorsLocalization={{
-                          emailRequired:
-                            localization.messages.wishlist.emailRequired,
-                          emailInvalid:
-                            localization.messages.wishlist.emailInvalid,
-                          emailLimitExceeded:
-                            localization.messages.wishlist.emailLimitExceeded,
-                          textLimitExceeded:
-                            localization.messages.wishlist.textLimitExceeded,
-                        }}
-                        onSubmit={handleShareWishlist}
-                        onClose={() => {
-                          setIsShareWishlistOpen(false);
-                          clearAlert();
-                        }}
-                        alert={alert}
-                        clearAlert={clearAlert}
-                      />
-                    </Dialog.Content>
-                  </Dialog.Portal>
-                </Dialog.Root>
-                <Button
-                  title={localization.customer.label.addAllToCart}
+        {wishlistState?.items && wishlistState?.items.length > 0 && (
+          <div className="flex items-center justify-end">
+            <div className="flex flex-wrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0">
+              <Dialog.Root
+                open={isShareWishlistOpen}
+                onOpenChange={setIsShareWishlistOpen}
+              >
+                <Dialog.Trigger
                   className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08]"
+                  title={localization.customer.label.shareWishlist}
                 >
-                  <i className="fa-solid fa-plus me-2"></i>
-                  <span>{localization.customer.label.addAllToCart}</span>
-                </Button>
-              </div>
-              <ProductListViewSelection
-                containerClassName="ms-3 ps-3 md:border-l max-[767px]:absolute max-[767px]:top-0 max-[767px]:right-0"
-                view={currentView}
-                onViewChange={handleViewChange}
-                localization={{
-                  gridView: localization.products.gridView,
-                  listView: localization.products.listView,
-                }}
-              />
+                  <i className="fa-solid fa-share-nodes me-2"></i>
+                  <span>{localization.customer.label.shareWishlist}</span>
+                </Dialog.Trigger>
+
+                <Dialog.Portal>
+                  <Dialog.Overlay className="fixed inset-0 bg-black/50 z-[999]" />
+                  <Dialog.Content className="fixed z-[999] top-1/2 left-1/2 w-[90%] max-w-2xl -translate-x-1/2 -translate-y-1/2 bg-white rounded-lg shadow-md focus:outline-none">
+                    <div className="flex justify-between items-center border-b px-5 py-4">
+                      <Dialog.Title className="text-lg xl:text-2xl font-semibold text-gray-800">
+                        {localization.customer.label.shareWishlist}
+                      </Dialog.Title>
+                      <Dialog.Close asChild>
+                        <button
+                          aria-label={localization.customer.label.close}
+                          className="lightgray focus:outline-none"
+                          onClick={clearAlert}
+                        >
+                          <i className="text-lightgray fa-solid fa-xmark"></i>
+                        </button>
+                      </Dialog.Close>
+                    </div>
+                    <ShareWishlistForm
+                      config={shareWishlistSettings}
+                      formLabelLocalization={{
+                        emailsLabel: localization.customer.label.emails,
+                        messageLabel: localization.customer.label.message,
+                        shareButtonLabel: localization.customer.label.share,
+                        closeButtonLabel: localization.customer.label.close,
+                      }}
+                      errorsLocalization={{
+                        emailRequired:
+                          localization.messages.wishlist.emailRequired,
+                        emailInvalid:
+                          localization.messages.wishlist.emailInvalid,
+                        emailLimitExceeded:
+                          localization.messages.wishlist.emailLimitExceeded,
+                        textLimitExceeded:
+                          localization.messages.wishlist.textLimitExceeded,
+                      }}
+                      onSubmit={handleShareWishlist}
+                      onClose={() => {
+                        setIsShareWishlistOpen(false);
+                        clearAlert();
+                      }}
+                      alert={alert}
+                      clearAlert={clearAlert}
+                    />
+                  </Dialog.Content>
+                </Dialog.Portal>
+              </Dialog.Root>
+              <Button
+                title={localization.customer.label.addAllToCart}
+                className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08]"
+              >
+                <i className="fa-solid fa-plus me-2"></i>
+                <span>{localization.customer.label.addAllToCart}</span>
+              </Button>
             </div>
-          )
+            <ProductListViewSelection
+              containerClassName="ms-3 ps-3 md:border-l max-[767px]:absolute max-[767px]:top-0 max-[767px]:right-0"
+              view={currentView}
+              onViewChange={handleViewChange}
+              localization={{
+                gridView: localization.products.gridView,
+                listView: localization.products.listView,
+              }}
+            />
+          </div>
         )}
       </div>
       {wishlistState.isLoading ? (
