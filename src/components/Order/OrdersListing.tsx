@@ -203,10 +203,12 @@ const OrdersListing = ({
   }, [currentPage, rowsPerPage, date, activeFilter]);
 
   const handlePageChange = (page: number) => {
+    console.log("handlePageChange GD", page)
     setCurrentPage(page);
   };
 
   const handleChangeRowsPerPage = (limit: number) => {
+    console.log("handleChangeRowsPerPage GD", rowsPerPage, limit)
     if (limit !== rowsPerPage) {
       setRowsPerPage(limit);
       setCurrentPage(1); // Reset to first page only if rowsPerPage changes

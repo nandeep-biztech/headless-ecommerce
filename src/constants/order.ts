@@ -5,7 +5,7 @@ export const ORDER_DETAIL_TABS = {
   REFUNDS: "refunds",
 };
 
-export const DEFAULT_PAGINATION = [2, 25, 50, 100];
+export const DEFAULT_PAGINATION = [2, 4, 50, 100];
 
 export const DEFAULT_ROWS_PER_PAGE = 2;
 
