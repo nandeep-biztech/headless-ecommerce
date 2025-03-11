@@ -11,6 +11,7 @@ type Store = {
 };
 
 export function middleware(request: NextRequest) {
+  console.log("Entry Point middleware");
   const { pathname } = request.nextUrl;
   const firstPathName = pathname.split("/")[1];
   const hostName = request.headers.get("host") ?? request.nextUrl.hostname;
@@ -27,10 +28,12 @@ export function middleware(request: NextRequest) {
         return [];
     }
   })();
+  console.log("storeDetails", storeDetails);
   let currentStore = {} as Store;
   const store = storeDetails.filter((store: Store) => {
     return store.url === hostName
   });
+  console.log("store", store);
   // Check if store is found
   if (store.length === 0) {
     console.error("No store found for host:", hostName);
