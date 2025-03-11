@@ -24,15 +24,20 @@ import CheckoutPaymentMethod from "./CheckoutPaymentMethod";
 import CheckoutShippingMethod from "./CheckoutShippingMethod";
 import CustomerAddressList from "./CustomerAddressList";
 import GuestAddressForm from "./GuestAddressForm";
+import { useCheckout } from "@/hooks/useCheckout";
+import { CartAPI } from "headless-api-wrapper-types";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
 );
 
 const CustomerCheckoutView = () => {
+  const userAccountTriggerValidationRef = useRef<() => Promise<boolean>>(null);
   const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
   const billingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
   const shippingMethodTriggerValidationRef =
+    useRef<() => Promise<boolean>>(null);
+  const paymentMethodTriggerValidationRef =
     useRef<() => Promise<boolean>>(null);
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
@@ -40,15 +45,25 @@ const CustomerCheckoutView = () => {
     shippingAddress,
     cartDetails,
     isLoading,
-    setShippingAddressState,
     fetchShippingRates,
     hasCartError,
     shippingRates,
     fetchSavedCartDetails,
     fetchShippingSettings,
+    defaultFormValues,
+    setShippingMethodState,
+    refetchCartTotal,
+    shippingMethod,
+    setPaymentMethodCode,
   } = useCartDetails();
 
-  const { handleCoupon } = useCart();
+  const { paymentMethods, fetchPaymentMethods } = useCheckout();
+
+  const {
+    handleCoupon,
+    alert: cartAlert,
+    clearAlert: clearCartAlert,
+  } = useCart();
   const [isCheckoutPageValid, setIsCheckoutPageValid] = useState(false);
   const [sameAsShipping, setSameAsShipping] = useState(true);
   const { isLoggedIn, isLoading: isCustomerInfoLoading } = useCustomerInfo();
@@ -60,31 +75,38 @@ const CustomerCheckoutView = () => {
     selectedCountry,
     countries,
     states,
-    fetchStates,
     fetchCountries,
-    alert,
+    alert: addressAlert,
     showAlert,
-    clearAlert,
+    clearAlert: clearAddressALert,
   } = useAddress();
 
   const handleExternalValidation = async () => {
     if (
+      !userAccountTriggerValidationRef.current ||
       !shippingTriggerValidationRef.current ||
       (!billingTriggerValidationRef.current && !sameAsShipping) ||
       !shippingMethodTriggerValidationRef.current ||
-      shippingRates.length === 0
+      shippingRates.length === 0 ||
+      !paymentMethodTriggerValidationRef.current
     ) {
       return;
     }
+    const isValidUserAccount =
+      await userAccountTriggerValidationRef.current?.();
     const isValidShippingAddress =
       await shippingTriggerValidationRef.current?.();
     const isValidBillingAddress = await billingTriggerValidationRef.current?.();
     const isValidShippingMethod =
       await shippingMethodTriggerValidationRef.current?.();
+    const isValidPaymentMethod =
+      await paymentMethodTriggerValidationRef.current?.();
     if (
+      isValidUserAccount &&
       isValidShippingAddress &&
       (isValidBillingAddress || sameAsShipping) &&
-      isValidShippingMethod
+      isValidShippingMethod &&
+      isValidPaymentMethod
     ) {
       console.log("form is valid");
     } else {
@@ -92,17 +114,21 @@ const CustomerCheckoutView = () => {
     }
   };
 
+  const handleShippingMethodChange = (
+    shippingMethod: CartAPI.ShippingMethod
+  ) => {
+    setShippingMethodState({ ...shippingMethod });
+  };
+
+  const handlePaymentMethodChange = (paymentMethodCode: string) => {
+    setPaymentMethodCode(paymentMethodCode);
+  };
+
   useEffect(() => {
     (async () => {
       await fetchCountries();
     })();
   }, [fetchCountries]);
-
-  useEffect(() => {
-    (async () => {
-      await fetchStates();
-    })();
-  }, [fetchStates, selectedCountry, shippingAddress.countryId]);
 
   useEffect(() => {
     if (
@@ -129,13 +155,18 @@ const CustomerCheckoutView = () => {
     })();
   }, [fetchSavedCartDetails, fetchShippingSettings]);
 
-  const handleCountrySelection = async (
-    value: string | number,
-    setShippingAddress = true
-  ) => {
+  useEffect(() => {
+    (async () => {
+      await refetchCartTotal();
+    })();
+  }, [shippingMethod, shippingAddress]);
+
+  useEffect(() => {
+    fetchPaymentMethods();
+  }, []);
+
+  const handleCountrySelection = async (value: string | number) => {
     setSelectedCountry(String(value));
-    if (setShippingAddress)
-      setShippingAddressState({ countryId: String(value) });
   };
 
   const debouncedCheckEmail = useCallback(
@@ -175,6 +206,9 @@ const CustomerCheckoutView = () => {
     }
   }, [email]);
 
+  const mergedAlert = cartAlert || addressAlert;
+  const mergedClearAlert = cartAlert ? clearCartAlert : clearAddressALert;
+
   if (!isCheckoutPageValid) {
     return null;
   }
@@ -187,11 +221,11 @@ const CustomerCheckoutView = () => {
           <h2 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
             {localization.checkout.checkout}
           </h2>
-          {alert && (
+          {mergedAlert && (
             <Alert
-              message={alert.message}
-              type={alert.type}
-              onClose={clearAlert}
+              message={mergedAlert.message}
+              type={mergedAlert.type}
+              onClose={mergedClearAlert}
             />
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
@@ -207,6 +241,7 @@ const CustomerCheckoutView = () => {
                       handleEmailChange={debouncedCheckEmail}
                       localization={{
                         emailLabel: localization.customer.label.email,
+                        emailRequired: localization.errors.email.required,
                         emailInvalid: localization.errors.email.invalid,
                         emailNotice: localization.checkout.emailNotice,
                         accountAfterCheckout:
@@ -214,14 +249,13 @@ const CustomerCheckoutView = () => {
                         createAccount: localization.registration.createAccount,
                       }}
                       registerUrl={`${storeURL}${ROUTES.REGISTER}`}
+                      triggerValidationRef={userAccountTriggerValidationRef}
                     />
                   </form>
                   <GuestAddressForm
                     sameAsShipping={sameAsShipping}
                     formType="shipping"
                     countries={countries}
-                    states={states}
-                    handleCountrySelection={handleCountrySelection}
                     triggerValidationRef={shippingTriggerValidationRef}
                   />
                 </>
@@ -242,23 +276,38 @@ const CustomerCheckoutView = () => {
                   noQuotesAvailable:
                     localization.messages.cart.noQuotesAvailable,
                   shippingMethod: localization.checkout.shippingMethod,
+                  shippingRequired: localization.checkout.shippingRequired,
                 }}
                 triggerValidationRef={shippingMethodTriggerValidationRef}
+                defaultFormValues={{
+                  shippingCarrierCode:
+                    defaultFormValues?.shippingCarrierCode || "",
+                  shippingMethodCode:
+                    defaultFormValues?.shippingMethodCode || "",
+                }}
+                onShippingMethodChange={handleShippingMethodChange}
               />
               <div className="border rounded-lg p-3 lg:p-5 h-fit last:mb-0">
                 <CheckoutPaymentMethod
                   localization={{
                     paymentMethod: localization.checkout.paymentMethod,
+                    paymentMethodRequired:
+                      localization.checkout.paymentMethodRequired,
                   }}
+                  paymentMethods={paymentMethods}
+                  triggerValidationRef={paymentMethodTriggerValidationRef}
+                  onPaymentMethodChange={handlePaymentMethodChange}
                 />
                 {!isLoggedIn && (
                   <>
-                    <div className="flex items-start mt-4 mb-4">
+                    <div className="flex items-start mt-4 mb-4 self-start">
                       <Checkbox.Root
                         className="flex size-5 min-w-5 appearance-none border items-center justify-center rounded bg-white outline-none hover:bg-violet3"
                         checked={sameAsShipping}
                         id="sameAsShipping"
-                        title="My billing and shipping address are the same"
+                        title={
+                          localization.checkout.billingAndShippingAddressSame
+                        }
                         onCheckedChange={() => {
                           setSameAsShipping(!sameAsShipping);
                         }}
@@ -271,7 +320,7 @@ const CustomerCheckoutView = () => {
                         className="pl-2 !leading-6 cursor-pointer lg:text-lg text-lightgray"
                         htmlFor="sameAsShipping"
                       >
-                        My billing and shipping address are the same
+                        {localization.checkout.billingAndShippingAddressSame}
                       </label>
                     </div>
                     {!sameAsShipping && (
@@ -279,8 +328,6 @@ const CustomerCheckoutView = () => {
                         sameAsShipping={sameAsShipping}
                         formType="billing"
                         countries={countries}
-                        states={states}
-                        handleCountrySelection={handleCountrySelection}
                         triggerValidationRef={billingTriggerValidationRef}
                       />
                     )}
@@ -302,7 +349,7 @@ const CustomerCheckoutView = () => {
                 />
               </div>
             </div>
-            <div className="w-full">
+            <div className="w-full hidden">
               <button
                 title="Proceed To checkout"
                 className="btn-common btn-primary w-full uppercase transition-all duration-300 ease-in"

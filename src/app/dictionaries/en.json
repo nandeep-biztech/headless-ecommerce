@@ -203,7 +203,10 @@
         "emailExists": "This email is already registered. Please log in to continue.",
         "shippingMethod": "Shipping Method",
         "paymentMethod": "Payment Method",
-        "shippingAddress": "Shipping Address"
+        "shippingAddress": "Shipping Address",
+        "shippingRequired": "Please select a shipping method.",
+        "paymentMethodRequired": "Please select a payment method.",
+        "billingAndShippingAddressSame": "My billing and shipping address are the same"
     },
     "placeholders": {
         "email": "Enter your Email",

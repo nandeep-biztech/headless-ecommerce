@@ -1,29 +1,55 @@
 import * as RadioGroup from "@radix-ui/react-radio-group";
 import { CartAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
-import { useImperativeHandle } from "react";
+import { useEffect, useImperativeHandle } from "react";
 import { useForm, Controller } from "react-hook-form";
 
 interface Props {
+  className?: string;
+  headingClassName?: string;
+  radioRootClassName?: string;
+  containerClassName?: string;
+  tableClassName?: string;
+  rowClassName?: string;
+  radioItemContainerClassName?: string;
+  radioItemClassName?: string;
+  radioItemDisabledClassName?: string;
+  radioContainerClassName?: string;
+  radioClassName?: string;
+  errorMessageClassName?: string;
   shippingRates: CartAPI.ShippingRate[];
   localization: {
     noQuotesAvailable: string;
-    shippingMethod: string;
+    shippingMethod?: string;
+    shippingRequired: string;
   };
   triggerValidationRef?: React.RefObject<() => void>;
+  defaultFormValues?: CartAPI.ShippingMethod;
+  onShippingMethodChange: (shippingMethod: CartAPI.ShippingMethod) => void;
 }
 
 const CheckoutShippingMethod = ({
+  className = "border rounded-lg p-3 lg:p-5 h-fit last:mb-0",
+  headingClassName = "text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5",
+  radioRootClassName = "flex flex-col gap-2",
+  containerClassName = "border rounded-lg",
+  tableClassName = "border-collapse border w-full table-auto rounded-lg overflow-hidden",
+  rowClassName = "cursor-pointer",
+  radioItemContainerClassName = "p-2.5 border rounded-tl-lg",
+  radioItemClassName = "inline-flex items-center cursor-pointer",
+  radioItemDisabledClassName = "disabled:cursor-not-allowed",
+  radioContainerClassName = "relative w-4 h-4 border-2 rounded-full flex justify-center items-center bg-white",
+  radioClassName = "absolute w-2 h-2 bg-primary rounded-full",
+  errorMessageClassName = "text-error",
   shippingRates,
   localization,
   triggerValidationRef,
+  defaultFormValues,
+  onShippingMethodChange,
 }: Props) => {
   const methods = useForm({
     mode: "onChange",
-    defaultValues: {
-      shippingMethodCode: "",
-      shippingCarrierCode: "",
-    },
+    defaultValues: defaultFormValues,
   });
 
   const {
@@ -31,17 +57,42 @@ const CheckoutShippingMethod = ({
     control,
     formState: { errors },
     trigger,
+    watch,
   } = methods;
+
+  const shippingMethodCode = watch("shippingMethodCode");
+  const shippingCarrierCode = watch("shippingCarrierCode");
+
+  useEffect(() => {
+    const selectedRate = shippingRates.find(
+      (rate) => rate.carrierCode === defaultFormValues?.shippingMethodCode
+    );
+    if (selectedRate?.available) {
+      if (defaultFormValues?.shippingCarrierCode) {
+        setValue("shippingCarrierCode", defaultFormValues.shippingCarrierCode);
+      }
+      if (defaultFormValues?.shippingMethodCode) {
+        setValue("shippingMethodCode", defaultFormValues.shippingMethodCode);
+      }
+    } else {
+      setValue("shippingCarrierCode", "");
+      setValue("shippingMethodCode", "");
+    }
+  }, [defaultFormValues, setValue]);
+
+  useEffect(() => {
+    onShippingMethodChange({ shippingMethodCode, shippingCarrierCode });
+  }, [shippingMethodCode]);
 
   useImperativeHandle(triggerValidationRef, () => async () => {
     const isValid = await trigger();
     return isValid;
   });
   return (
-    <div className="border rounded-lg p-3 lg:p-5 h-fit last:mb-0">
-      <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
-        {localization.shippingMethod}
-      </h3>
+    <div className={className}>
+      {localization.shippingMethod && (
+        <h3 className={headingClassName}>{localization.shippingMethod}</h3>
+      )}
       {shippingRates.length === 0 && (
         <Alert
           message={localization.noQuotesAvailable}
@@ -54,11 +105,11 @@ const CheckoutShippingMethod = ({
           name="shippingMethodCode"
           control={control}
           rules={{
-            required: "Please select a shipping method.",
+            required: localization.shippingRequired,
           }}
           render={({ field }) => (
             <RadioGroup.Root
-              className="flex flex-col gap-2"
+              className={radioRootClassName}
               value={field.value}
               onValueChange={(value) => {
                 const selectedRate = shippingRates.find(
@@ -72,27 +123,36 @@ const CheckoutShippingMethod = ({
                 }
               }}
             >
-              <div className="border rounded-lg">
-                <table
-                  aria-hidden="true"
-                  className="border-collapse border w-full table-auto rounded-lg overflow-hidden"
-                >
+              <div className={containerClassName}>
+                <table className={tableClassName}>
                   <tbody>
                     {shippingRates.map((rate) => (
-                      <tr key={rate.carrierCode}>
-                        <td className="p-2.5 border rounded-tl-lg">
+                      <tr
+                        key={rate.carrierCode}
+                        className={`${rowClassName} ${
+                          !rate.available ? radioItemDisabledClassName : ""
+                        }`}
+                        onClick={() => {
+                          if (rate.available) {
+                            setValue("shippingMethodCode", rate.methodCode);
+                            setValue("shippingCarrierCode", rate.carrierCode);
+                            field.onChange(rate.methodCode);
+                          }
+                        }}
+                      >
+                        <td className={radioItemContainerClassName}>
                           <RadioGroup.Item
                             key={`rate-${rate.carrierCode}`}
                             value={rate.carrierCode}
                             disabled={!rate.available}
-                            className={`inline-flex items-center cursor-pointer ${
-                              !rate.available
-                                ? "disabled:cursor-not-allowed"
-                                : ""
+                            className={`${radioItemClassName} ${
+                              !rate.available ? radioItemDisabledClassName : ""
                             }`}
                           >
-                            <div className="relative w-4 h-4 border-2 rounded-full flex justify-center items-center bg-white">
-                              <RadioGroup.Indicator className="absolute w-2 h-2 bg-primary rounded-full" />
+                            <div className={radioContainerClassName}>
+                              <RadioGroup.Indicator
+                                className={radioClassName}
+                              />
                             </div>
                           </RadioGroup.Item>
                         </td>
@@ -137,7 +197,7 @@ const CheckoutShippingMethod = ({
         />
       )}
       {errors.shippingMethodCode && (
-        <p className="text-error">
+        <p className={errorMessageClassName}>
           {errors.shippingMethodCode.message as string}
         </p>
       )}

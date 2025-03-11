@@ -22,11 +22,6 @@ import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
-export interface ShippingMethod {
-  shippingCarrierCode: string;
-  shippingMethodCode: string;
-}
-
 export const emptyAddress: AccountAPI.Address = {
   addressId: "",
   firstName: "",
@@ -77,7 +72,7 @@ export const useCart = () => {
   const [billingAddress, setBillingAddress] =
     useState<AccountAPI.Address>(emptyAddress);
 
-  const [shippingMethod, setShippingMethod] = useState<ShippingMethod>({
+  const [shippingMethod, setShippingMethod] = useState<CartAPI.ShippingMethod>({
     shippingCarrierCode: "",
     shippingMethodCode: "",
   });
@@ -249,9 +244,12 @@ export const useCart = () => {
   };
 
   const getFilteredAddress = (address: AccountAPI.Address) => {
-    const { region, regionId, countryId, street, postcode, city, telephone } = address;
+    const { region, regionId, countryId, street, postcode, city, telephone, firstName, lastName, addressId } = address;
 
     return {
+      addressId: addressId ? Number(addressId) : 0,
+      firstName,
+      lastName,
       region,
       regionId: regionId ? Number(regionId) : 0,
       countryId,
@@ -340,7 +338,7 @@ export const useCart = () => {
     }));
   };
 
-  const setShippingMethodState = (method: Partial<ShippingMethod>) => {
+  const setShippingMethodState = (method: Partial<CartAPI.ShippingMethod>) => {
     setShippingMethod((prev) => ({
       ...prev,
       ...method,
@@ -502,7 +500,7 @@ export const useCart = () => {
       if (response.data?.shippingAddress) {
         setShippingAddress({
           ...response.data.shippingAddress,
-          addressId: response.data.shippingAddress.id.toString() || "",
+          addressId: response.data.shippingAddress.addressId?.toString() || "",
           regionId: response.data.shippingAddress?.regionId?.toString() || "",
           regionCode: response.data.shippingAddress.regionCode || "",
           company: response.data.shippingAddress.company || "",
@@ -514,7 +512,7 @@ export const useCart = () => {
       if (response.data?.billingAddress) {
         setBillingAddress({
           ...response.data.billingAddress,
-          addressId: response.data.billingAddress.id.toString() || "",
+          addressId: response.data.billingAddress.addressId?.toString() || "",
           regionId: response.data.billingAddress.regionId?.toString() || "",
           company: response.data.billingAddress.company || "",
           telephone: response.data.billingAddress.telephone || "",

@@ -3,7 +3,10 @@ import {
   addNewAddressFormLocalization,
 } from "@/app/[locale]/(ecommerce)/customer/account/(my-account)/address/addressLocalization";
 
-import { AddAddressFormData, AddNewAddressForm } from "headless-ui-components/Account";
+import {
+  AddAddressFormData,
+  AddNewAddressForm,
+} from "headless-ui-components/Account";
 
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -11,13 +14,12 @@ import debounce from "lodash/debounce";
 import { useCallback, useEffect } from "react";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { emptyAddress } from "@/hooks/useCart";
+import { useAddress } from "@/hooks/useAddress";
 
 interface Props {
   sameAsShipping: boolean;
   formType: "shipping" | "billing";
   countries: [] | AccountAPI.Country[];
-  states: [] | AccountAPI.Region[];
-  handleCountrySelection: (value: string | number) => Promise<void>;
   triggerValidationRef: React.RefObject<() => Promise<boolean>>;
 }
 
@@ -25,8 +27,6 @@ const GuestAddressForm = ({
   sameAsShipping,
   formType,
   countries,
-  states,
-  handleCountrySelection,
   triggerValidationRef,
 }: Props) => {
   const { localization } = useLocalization();
@@ -37,6 +37,28 @@ const GuestAddressForm = ({
     setShippingAddressState,
     setBillingAddressState,
   } = useCartDetails();
+
+  const { setSelectedCountry, selectedCountry, states, fetchStates } =
+    useAddress();
+
+  useEffect(() => {
+    if (
+      shippingAddress.countryId &&
+      selectedCountry !== shippingAddress.countryId
+    )
+      setSelectedCountry(shippingAddress.countryId);
+  }, [shippingAddress.countryId]);
+
+  useEffect(() => {
+    (async () => {
+      await fetchStates();
+    })();
+  }, [fetchStates, selectedCountry, shippingAddress.countryId]);
+
+  const handleCountrySelection = async (value: string | number) => {
+    setSelectedCountry(String(value));
+    setAddressState({ countryId: String(value) });
+  };
 
   const setAddressState = (address: Partial<AccountAPI.Address>) => {
     if (formType === "shipping") setShippingAddressState(address);
@@ -67,9 +89,9 @@ const GuestAddressForm = ({
     if (field !== "countryId" && field !== "region" && field !== "postcode") {
       const updatedFormData = {
         ...formData,
-        street: Array.isArray(formData.street) 
-          ? formData.street.filter((s): s is string => s !== undefined) 
-          : [formData.street]
+        street: Array.isArray(formData.street)
+          ? formData.street.filter((s): s is string => s !== undefined)
+          : [formData.street],
       };
       setAddressState(updatedFormData);
     }
