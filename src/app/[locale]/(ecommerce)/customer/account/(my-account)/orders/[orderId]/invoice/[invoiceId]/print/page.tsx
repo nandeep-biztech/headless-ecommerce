@@ -4,6 +4,7 @@ import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import { ORDER_DETAIL_TABS } from "@/constants";
 import { ROUTES } from "@/constants/route";
+import { getLocaleDictionary } from "@/utils/dictionaries";
 import { OrderAPI } from "headless-api-wrapper-types";
 import { redirect } from "next/navigation";
 
@@ -15,13 +16,13 @@ const PrintInvoicePage = async ({
   const response: OrderAPI.InvoicePrintResponse = await getOrderInvoice({
     invoiceId,
   });
-
   const orderDetails = response.data?.orderDetails;
-
+  
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
   }
-
+  
+  const localization = await getLocaleDictionary();
   const invoiceResponse: OrderAPI.OrderInvoiceResponse = {
     ...response,
     data: {
@@ -47,6 +48,7 @@ const PrintInvoicePage = async ({
         response={invoiceResponse}
         tab={ORDER_DETAIL_TABS.INVOICES}
         taxSettings={taxSettings}
+        printPDFTitle={`${localization.orderDetails.invoice} #${response.data?.invoiceDetails.invoiceId}`}
       />
     </div>
   );
