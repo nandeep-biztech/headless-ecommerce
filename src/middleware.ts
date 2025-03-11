@@ -18,6 +18,8 @@ export function middleware(request: NextRequest) {
   const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
 
+  console.log("hostName", hostName);
+
   res.headers.set("x-current-path", request.nextUrl.pathname);  
 
   const storeDetails = (() => {
@@ -28,6 +30,7 @@ export function middleware(request: NextRequest) {
         return [];
     }
   })();
+  console.log("NEXT_PUBLIC_STORE_DETAILS", process.env.NEXT_PUBLIC_STORE_DETAILS);
   console.log("storeDetails", storeDetails);
   let currentStore = {} as Store;
   const store = storeDetails.filter((store: Store) => {
