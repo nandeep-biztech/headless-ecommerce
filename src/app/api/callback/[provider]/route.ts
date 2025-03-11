@@ -77,6 +77,13 @@ export async function GET(
         path: "/",
         expires: expiryDate,
       });
+      cookies().set({
+        name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
+        value: response.data.customerGroupId,
+        httpOnly: true,
+        secure: process.env.NODE_ENV == "production" ? true : false,
+        expires: expiryDate,
+      });
       return NextResponse.redirect(`${storeURL}${ROUTES.HOME}?socialLogin=true`);
     } else {
       return NextResponse.redirect(

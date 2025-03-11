@@ -4,6 +4,7 @@ import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useContext, useEffect } from "react";
 import { ProductType, useProductTypes } from "@/hooks/useProductTypes";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 interface Props {
   productType: ProductType;
@@ -11,8 +12,11 @@ interface Props {
 
 const PopularProducts = ({ productType }: Props) => {
   const { localization } = useContext(LocalizationContext);
+  const { customerInfo } = useCustomerInfo();
   const { products, loading, fetchProductByType } = useProductTypes();
 
+  console.log(customerInfo);
+  
   useEffect(() => {
     fetchProductByType(productType);
   }, [fetchProductByType, productType]);

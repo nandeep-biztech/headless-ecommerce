@@ -1,19 +1,17 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from "react";
+import { createContext, useContext, useMemo, useState } from "react";
 
 interface WishlistContext {
+  wishlistItems: string[];
+  setWishlistItems: (items: string[]) => void;
   wishlistCount: number | null;
-  updateCount: (count: number | null) => void;
+  setWishlistCount: (count: number | null) => void;
 }
 
 const contextData: WishlistContext = {
+  wishlistItems: [],
+  setWishlistItems: () => {},
   wishlistCount: null,
-  updateCount: () => {},
+  setWishlistCount: () => {},
 };
 
 const WishlistContext = createContext(contextData);
@@ -26,21 +24,17 @@ export const WishlistProvider = ({
 }: {
   children: React.ReactNode;
 }) => {
+  const [wishlistItems, setWishlistItems] = useState<string[]>([]);
   const [wishlistCount, setWishlistCount] = useState<number | null>(null);
-
-  const updateCount = useCallback(
-    (count: number | null) => {
-      setWishlistCount(count);
-    },
-    [setWishlistCount]
-  );
 
   const value = useMemo(() => {
     return {
       wishlistCount,
-      updateCount,
+      setWishlistCount,
+      wishlistItems,
+      setWishlistItems,
     };
-  }, [wishlistCount, updateCount]);
+  }, [wishlistCount, setWishlistCount, wishlistItems, setWishlistItems]);
 
   return (
     <WishlistContext.Provider value={value}>
