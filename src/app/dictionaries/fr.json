@@ -200,7 +200,8 @@
         "checkout": "Paiement",
         "emailNotice": "Nous vous enverrons une confirmation de votre commande par e-mail.",
         "accountAfterCheckout": "Vous pouvez créer un compte après le paiement.",
-        "emailExists": "Cet e-mail est déjà enregistré. Veuillez vous connecter pour continuer."
+        "emailExists": "Cet e-mail est déjà enregistré. Veuillez vous connecter pour continuer.",
+        "shippingAddress": "Adresse de livraison"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
@@ -392,6 +393,9 @@
         "printAllRefunds": "Imprimer Tous les Remboursements",
         "discountAmount": "Montant du Remise",
         "rowTotal": "Total de la Ligne",
-        "aboutYourOrder": "À propos de votre commande"
+        "aboutYourOrder": "À propos de votre commande",
+        "allInvoices": "Toutes les Factures",
+        "allShipments": "Toutes les Expéditions",
+        "allRefunds": "Tous les Remboursements"
     }
 }

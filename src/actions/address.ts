@@ -2,6 +2,7 @@
 
 import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { AccountAPI } from "headless-api-wrapper-types";
+import { AddAddressFormData } from "headless-ui-components/Account";
 
 export async function getCountires(): Promise<AccountAPI.CountryListResponse> {
   try {
@@ -27,7 +28,7 @@ export async function getStates(
 }
 
 export async function saveAddress(
-  formData: AccountAPI.AddCustomerAddressRequest
+  formData: AddAddressFormData
 ): Promise<AccountAPI.AddCustomerAddressResponse | null> {
   try {
     const client = await createCustomerClientInstance();

@@ -17,26 +17,31 @@ import { ROUTES } from "@/constants/route";
 import { CartDetailsType, useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
-import { CartAPI } from "headless-api-wrapper-types";
+import { AccountAPI, CartAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
-
-export interface Address {
-  region: string;
-  regionId: string;
-  regionCode: string;
-  countryId: string;
-  street: string[];
-  postcode: string;
-  city: string;
-  telephone: string;
-}
 
 export interface ShippingMethod {
   shippingCarrierCode: string;
   shippingMethodCode: string;
 }
+
+export const emptyAddress: AccountAPI.Address = {
+  addressId: "",
+  firstName: "",
+  lastName: "",
+  postcode: "",
+  countryId: "",
+  region: "",
+  street: [],
+  company: "",
+  city: "",
+  telephone: "",
+  regionId: "",
+  isDefaultBilling: false,
+  isDefaultShipping: false,
+};
 
 export const useCart = () => {
   const router = useRouter();
@@ -66,16 +71,11 @@ export const useCart = () => {
     CartAPI.ShippingRate[] | []
   >([]);
   const [itemsBeingUpdated, setItemsBeingUpdated] = useState<number[]>([]);
-  const [shippingAddress, setShippingAddress] = useState<Address>({
-    postcode: "",
-    countryId: "",
-    region: "",
-    regionCode: "",
-    street: [],
-    city: "",
-    regionId: "",
-    telephone: "",
-  });
+  const [shippingAddress, setShippingAddress] =
+    useState<AccountAPI.Address>(emptyAddress);
+
+  const [billingAddress, setBillingAddress] =
+    useState<AccountAPI.Address>(emptyAddress);
 
   const [shippingMethod, setShippingMethod] = useState<ShippingMethod>({
     shippingCarrierCode: "",
@@ -248,17 +248,26 @@ export const useCart = () => {
     }
   };
 
+  const getFilteredAddress = (address: AccountAPI.Address) => {
+    const { region, regionId, countryId, street, postcode, city, telephone } = address;
+
+    return {
+      region,
+      regionId: regionId ? Number(regionId) : 0,
+      countryId,
+      street,
+      postcode,
+      city,
+      telephone,
+    };
+  };
+
   const fetchShippingRates = useCallback(async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId || !shippingAddress || !shippingAddress.countryId) return;
 
     const payload: Omit<CartAPI.ShippingMethodsRequest, "storeId"> = {
-      address: {
-        ...shippingAddress,
-        regionId: shippingAddress.regionId
-          ? Number(shippingAddress.regionId)
-          : 0,
-      },
+      address: getFilteredAddress(shippingAddress),
       cartId: cartId,
     };
 
@@ -266,7 +275,6 @@ export const useCart = () => {
       const response: CartAPI.ShippingMethodsResponse = await fetchClient
         .endpoint(API_ROUTES.GET_SHIPPING_METHODS)
         .post(payload);
-
       if (response?.status === "success") {
         setShippingRates(response.data?.shippingRates ?? []);
       }
@@ -318,8 +326,15 @@ export const useCart = () => {
     }
   };
 
-  const setShippingAddressState = (address: Partial<Address>) => {
+  const setShippingAddressState = (address: Partial<AccountAPI.Address>) => {
     setShippingAddress((prev) => ({
+      ...prev,
+      ...address,
+    }));
+  };
+
+  const setBillingAddressState = (address: Partial<AccountAPI.Address>) => {
+    setBillingAddress((prev) => ({
       ...prev,
       ...address,
     }));
@@ -341,7 +356,7 @@ export const useCart = () => {
         ...(shippingAddress.countryId
           ? {
               shippingAddress: {
-                ...shippingAddress,
+                ...getFilteredAddress(shippingAddress),
                 regionId: shippingAddress.regionId
                   ? shippingAddress.regionId
                   : "",
@@ -480,13 +495,20 @@ export const useCart = () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId) return;
 
-    const response = await getSavedCart({ cartId: cartId });
+    const response: CartAPI.RefreshCheckoutPageResponse = await getSavedCart({
+      cartId: cartId,
+    });
     if (response?.status === "success") {
       if (response.data?.shippingAddress) {
         setShippingAddress({
           ...response.data.shippingAddress,
-          regionId: response.data.shippingAddress?.regionId?.toString() ?? "",
-          regionCode: response.data.shippingAddress.regionCode ?? "",
+          addressId: response.data.shippingAddress.id.toString(),
+          regionId: response.data.shippingAddress?.regionId?.toString() || "",
+          regionCode: response.data.shippingAddress.regionCode || "",
+          company: response.data.shippingAddress.company || "",
+          telephone: response.data.shippingAddress.telephone || "",
+          isDefaultBilling: false,
+          isDefaultShipping: false,
         });
       }
       setShippingMethod({
@@ -532,8 +554,10 @@ export const useCart = () => {
     isAddToCartLoading,
     isFetchingCartSummary,
     shippingAddress,
+    billingAddress,
     shippingMethod,
     setShippingAddressState,
+    setBillingAddressState,
     setShippingMethodState,
     fetchCartItem,
     isFetchingCartItem,

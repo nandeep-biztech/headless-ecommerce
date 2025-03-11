@@ -4,6 +4,7 @@ import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import { ORDER_DETAIL_TABS } from "@/constants";
 import { ROUTES } from "@/constants/route";
+import { getLocaleDictionary } from "@/utils/dictionaries";
 import { OrderAPI } from "headless-api-wrapper-types";
 import { redirect } from "next/navigation";
 
@@ -22,6 +23,7 @@ const PrintRefundPage = async ({
     redirect(ROUTES.MYACCOUNT_ORDERS);
   }
 
+  const localization = await getLocaleDictionary();
   const refundResponse: OrderAPI.OrderRefundsResponse = {
     ...response,
     data: {
@@ -47,6 +49,7 @@ const PrintRefundPage = async ({
         response={refundResponse}
         tab={ORDER_DETAIL_TABS.REFUNDS}
         taxSettings={taxSettings}
+        printPDFTitle={`${localization.orderDetails.refund} #${response.data?.refundDetails.refundId}`}
       />
     </div>
   );

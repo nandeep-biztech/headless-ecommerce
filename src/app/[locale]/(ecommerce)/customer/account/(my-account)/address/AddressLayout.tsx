@@ -7,7 +7,7 @@ import { Alert } from 'headless-ui-components/Utilities/Alert';
 import { useAccountAddress } from '@/hooks/useAccountAddress';
 
 interface Props {
-  isDefault: number
+  isDefault: number;
 }
 const AddressLayout = ({ isDefault } : Props) => {
   const { localization } = useLocalization();
@@ -27,7 +27,7 @@ const AddressLayout = ({ isDefault } : Props) => {
     handleDeleteAddress,
     handlePageChange,
     fetchCustomerAddress
-  } = useAccountAddress();
+  } = useAccountAddress({isDefault});
 
   useEffect(() => {
     fetchCustomerAddress(currentPage, isDefault);

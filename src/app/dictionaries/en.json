@@ -200,7 +200,8 @@
         "checkout": "Checkout",
         "emailNotice": "We'll send your order confirmation here.",
         "accountAfterCheckout": "You can create an account after checkout.",
-        "emailExists": "This email is already registered. Please log in to continue."
+        "emailExists": "This email is already registered. Please log in to continue.",
+        "shippingAddress": "Shipping Address"
     },
     "placeholders": {
         "email": "Enter your Email",
@@ -392,6 +393,9 @@
         "printAllRefunds": "Print All Refunds",
         "discountAmount": "Discount Amount",
         "rowTotal": "Row Total",
-        "aboutYourOrder": "About Your Order"
+        "aboutYourOrder": "About Your Order",
+        "allInvoices": "All Invoices",
+        "allShipments": "All Shipments",
+        "allRefunds": "All Refunds"
     }
 }

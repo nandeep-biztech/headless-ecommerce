@@ -124,7 +124,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                 </Tabs.Trigger>
               ))}
             </Tabs.List>
-            <div className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7">
+            <div className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7" id="accountTop">
               {children}
             </div>
           </Tabs.Root>

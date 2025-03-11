@@ -85,6 +85,7 @@ export const useAddress = () => {
     countries,
     states,
     alert,
+    showAlert,
     clearAlert,
     shippingOrigin,
     fetchShippingSettings,

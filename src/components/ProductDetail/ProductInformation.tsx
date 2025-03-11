@@ -53,6 +53,7 @@ interface Props {
     itemId: string
   ) => void;
   isAddToCartLoading: boolean;
+  onReviewClick: () => void;
 }
 const ProductInformation = ({
   product,
@@ -63,6 +64,7 @@ const ProductInformation = ({
   handleWishlistClick,
   handleCartClick,
   isAddToCartLoading,
+  onReviewClick,
 }: Props) => {
   const { localization : translation } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
@@ -191,12 +193,15 @@ const ProductInformation = ({
             configureStatus={stockConfigureClasses}
             statusName={stockStatusClass(product?.stock ?? true, "name")}
           />
-          {product?.reviewCount && product.reviewCount > 0 && (
-            <div className="flex items-center justify-center space-x-1">
+          {Boolean(product?.reviewCount && product.reviewCount > 0) && (
+            <div
+              className="flex items-center justify-center space-x-1 cursor-pointer"
+              onClick={() => onReviewClick()}
+            >
               <div className="flex">
                 <Rating {...ratingConfig} />
               </div>
-              {product?.reviewCount > 0 && (
+              {product?.reviewCount && product?.reviewCount > 0 && (
                 <p className="text-sm leading-4 text-lightgray">
                   ({product.reviewCount ?? 0})
                 </p>
@@ -224,7 +229,8 @@ const ProductInformation = ({
       {product?.tierPrices && product?.finalPrice && (
         <TierPrices
           tierPrices={product?.tierPrices}
-          mainPrice={parseInt(product?.finalPrice?.toString() ?? "")}
+          // mainPrice={parseInt(product?.finalPrice?.toString() ?? "")}
+          mainPrice={5}
         />
       )}
       <FormProvider {...methods}>

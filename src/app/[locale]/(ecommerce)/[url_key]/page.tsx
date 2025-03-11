@@ -18,6 +18,11 @@ const ProductDetailPage = dynamic(
   { ssr: false }
 );
 
+const CMSPage = dynamic(
+  () => import("@/components/CMSPage/CMSPage"),
+  { ssr: false }
+);
+
 const BlogSkeleton = dynamic(() => import("@/components/BlogSkeleton"), {
   ssr: false,
 });
@@ -64,6 +69,7 @@ const getModuleData = async (url_key: string): Promise<string> => {
 const Page = async ({ params }: { params: { url_key: string } }) => {
   const moduleName = await getModuleData(params.url_key);
   const blogSettings = await getBlogSettings();
+  console.log(moduleName, "moduleName GD");
 
   if (blogSettings.blogUrl === params.url_key) {
     return (
@@ -85,6 +91,8 @@ const Page = async ({ params }: { params: { url_key: string } }) => {
       );
     case "product":
       return <ProductDetailPage params={params} />;
+    case "page":
+      return <CMSPage urlKey={params.url_key} />;
     default:
       return notFound();
   }

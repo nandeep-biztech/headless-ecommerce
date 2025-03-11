@@ -4,6 +4,7 @@ import * as z from "zod";
 import { useEffect } from "react";
 
 import { InputField } from "headless-ui-components/Utilities/Input";
+import Link from "next/link";
 
 interface Props {
   handleEmailChange: (email: string) => void;
@@ -14,9 +15,14 @@ interface Props {
     accountAfterCheckout: string;
     createAccount: string;
   };
+  registerUrl: string;
 }
 
-const CheckUserAccount = ({ localization, handleEmailChange }: Props) => {
+const CheckUserAccount = ({
+  localization,
+  handleEmailChange,
+  registerUrl,
+}: Props) => {
   const schema = z.object({
     email: z.string().email(localization.emailInvalid),
   });
@@ -40,13 +46,14 @@ const CheckUserAccount = ({ localization, handleEmailChange }: Props) => {
         <label className="md:text-lg mb-1.5 block" htmlFor="email">
           {localization.emailLabel}
         </label>
-        <div className="flex gap-x-2.5 items-center">
+        <div className="relative flex gap-x-2.5 items-center">
           <InputField
             name="email"
             type="email"
             className="w-full h-11 md:h-[50px] rounded-full border focus:border-primary outline-none px-4 py-2"
+            errorTextClassName="absolute left-0 top-full text-error"
           />
-          <div className="group relative">
+          <div className="group">
             <i className="fa-regular fa-circle-question text-lightgray"></i>
             <div className="hidden group-hover:block">
               <div className="group absolute z-50 rounded-sm text-center text-sm bottom-8 -right-2 max-w-56 w-max">
@@ -62,17 +69,17 @@ const CheckUserAccount = ({ localization, handleEmailChange }: Props) => {
         </div>
       </div>
 
-      <div className="mb-4">
+      <div className="mb-4 mt-6">
         <p className="text-lightgray my-2">
           {localization.accountAfterCheckout}
         </p>
-        <a
-          href="/home"
-          title="Forgot Your Password?"
+        <Link
+          href={registerUrl}
+          title={localization.createAccount}
           className="text-primary font-bold underline underline-offset-2 uppercase mb-4 block hover:decoration-transparent transition-all duration-300 ease-in"
         >
-          continue as guest
-        </a>
+          {localization.createAccount}
+        </Link>
       </div>
     </FormProvider>
   );
