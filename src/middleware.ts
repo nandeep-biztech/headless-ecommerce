@@ -11,11 +11,14 @@ type Store = {
 };
 
 export function middleware(request: NextRequest) {
+  console.log("Entry Point middleware");
   const { pathname } = request.nextUrl;
   const firstPathName = pathname.split("/")[1];
   const hostName = request.headers.get("host") ?? request.nextUrl.hostname;
   const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
+
+  console.log("hostName", hostName);
 
   res.headers.set("x-current-path", request.nextUrl.pathname);  
 
@@ -27,10 +30,13 @@ export function middleware(request: NextRequest) {
         return [];
     }
   })();
+  console.log("NEXT_PUBLIC_STORE_DETAILS", process.env.NEXT_PUBLIC_STORE_DETAILS);
+  console.log("storeDetails", storeDetails);
   let currentStore = {} as Store;
   const store = storeDetails.filter((store: Store) => {
     return store.url === hostName
   });
+  console.log("store", store);
   // Check if store is found
   if (store.length === 0) {
     console.error("No store found for host:", hostName);
