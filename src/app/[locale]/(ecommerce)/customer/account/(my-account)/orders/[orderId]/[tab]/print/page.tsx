@@ -10,6 +10,7 @@ import { ORDER_DETAIL_TABS } from "@/constants";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 import { getOrderDetailTaxSettings } from "@/actions/settings";
+import { getLocaleDictionary } from "@/utils/dictionaries";
 
 const PrintPage = async ({
   params: { orderId, tab },
@@ -36,13 +37,32 @@ const PrintPage = async ({
     redirect(ROUTES.MYACCOUNT_ORDERS);
   }
 
+  const localization = await getLocaleDictionary();
   const taxSettings = await getOrderDetailTaxSettings();
+
+  const getPrintTitle = (tab: string) => {
+    switch (tab) {
+      case ORDER_DETAIL_TABS.INVOICES:
+        return localization.orderDetails.allInvoices;
+      case ORDER_DETAIL_TABS.SHIPMENTS:
+        return localization.orderDetails.allShipments;
+      case ORDER_DETAIL_TABS.REFUNDS:
+        return localization.orderDetails.allRefunds;
+      default:
+        return '';
+    }
+  };
 
   return (
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(response?.data.orderDetails).length > 0 && <PrintTrigger />}
       {/* This will trigger print on page load */}
-      <PrintAllItems response={response} tab={tab} taxSettings={taxSettings} />
+      <PrintAllItems
+        response={response}
+        tab={tab}
+        taxSettings={taxSettings}
+        printPDFTitle={`${localization.orderDetails.order} #${response.data?.orderDetails.orderId}-${getPrintTitle(tab)}`}
+      />
     </div>
   );
 };

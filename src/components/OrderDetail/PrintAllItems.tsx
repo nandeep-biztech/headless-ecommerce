@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { formatDate } from "@/utils/helpers";
+import { formatDate, setSEODetails } from "@/utils/helpers";
 import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   InvoicesTab,
@@ -23,12 +23,14 @@ interface PrintAllItemsProps {
     | OrderAPI.OrderRefundsResponse;
   tab: string;
   taxSettings: SettingsAPI.OrderTaxDisplaySettings;
+  printPDFTitle?: string;
 }
 
 const PrintAllItems: React.FC<PrintAllItemsProps> = ({
   response,
   tab,
   taxSettings,
+  printPDFTitle,
 }) => {
   const { logo } = useLogoContext();
   const { localization } = useLocalization();
@@ -37,6 +39,14 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
   }
+
+  useEffect(() => {
+    setSEODetails({
+      metaTitle: `${printPDFTitle}`,
+      metaDescription: `${printPDFTitle}`,
+      metaKeywords: `${printPDFTitle}`,
+    });
+  });
 
   const logoConfigurations = useMemo(
     () => ({
