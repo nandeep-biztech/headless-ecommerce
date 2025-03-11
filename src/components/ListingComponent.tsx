@@ -30,7 +30,7 @@ const ListingComponent = ({
   });
   const [isLoading, setIsLoading] = useState(true);
 
-  const fetchCustomerReviews = async (pageNumber: number = 1, limit: number = 5) => {
+  const fetchCustomerReviews = async (pageNumber: number, limit: number) => {
     setIsLoading(true);
     try {
       const response: ReviewAPI.GetReviewsResponse | null = await fetchClient
@@ -71,6 +71,19 @@ const ListingComponent = ({
       center: true
     },
   ];
+
+  const handlePageChange = (page: number) => {
+    console.log("handlePageChange GD", page)
+    setCurrentPage(page);
+  };
+
+  const handleChangeRowsPerPage = (rowsPerPage: number) => {
+    console.log("handleChangeRowsPerPage GD", rowsPerPage, limit)
+    if (limit !== rowsPerPage) {
+      setCurrentLimit(rowsPerPage);
+      setCurrentPage(1); // Reset to first page only if rowsPerPage changes
+    }
+  };
   
   return (
     <>
@@ -88,8 +101,9 @@ const ListingComponent = ({
           prevLabel: localization.pagination.prevLabel,
           nextLabel: localization.pagination.nextLabel,
         }}
-        handlePageChange={setCurrentPage}
-        handleChangeRowsPerPage={setCurrentLimit}
+        paginationPerPage={limit}
+        handlePageChange={handlePageChange}
+        handleChangeRowsPerPage={handleChangeRowsPerPage}
       />
     )}
     </>
