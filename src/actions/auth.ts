@@ -2,9 +2,8 @@
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import client from "@/lib/apiClient";
 
-import { AccountAPI, AuthAPI } from "headless-api-wrapper-types";
+import { AccountAPI, AuthAPI, SettingsAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
-import { getTokenExpirySettings } from "./settings";
 
 export async function registerUser(
   data: Omit<AuthAPI.CustomerRegistrationBody, "storeId">
@@ -22,6 +21,7 @@ export async function registerUser(
 
 export async function loginUser(
   data: Omit<AuthAPI.CustomerLoginBody, "storeId">,
+  tokenExpirySettings: SettingsAPI.TokenExpirySettings,
   cartId?: string
 ): Promise<AuthAPI.CustomerLoginResponse & { cartId?: string }> {
   try {
@@ -31,8 +31,7 @@ export async function loginUser(
       .execute();
     let mergedCartId = cartId;
     if (response.status === "success" && response.data?.customerToken) {
-      const expiryReesponse = await getTokenExpirySettings();
-      const hours = expiryReesponse.customer;
+      const hours = tokenExpirySettings.customer;
       const expiryDate = new Date();
       expiryDate.setHours(expiryDate.getHours() + hours);
 

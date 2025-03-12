@@ -7,7 +7,7 @@ import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import { WidgetAPI } from "headless-api-wrapper-types";
+import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 
 const FooterSkeleton = dynamic(
   () => import("@/components/Footer/FooterSkeleton"),
@@ -22,6 +22,10 @@ import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import ProviderLayout from "@/contexts/ProviderLayout";
 import { getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
+import { fetchSettings } from "@/actions/settings";
+import { getCacheConfig } from "@/utils/cache";
+import { CACHE_EXPIRATION_TIME } from "@/constants";
+import { unstable_cache } from "next/cache";
 
 const dmSans = localFont({
   src: [
@@ -66,14 +70,27 @@ export const metadata: Metadata = {
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
 
-const fetchHeaderData = async () => {
+const fetchHeaderData = async (): Promise<HeaderInfoResponse | null> => {
   try {
-    const client = await createApiClientInstance();
-    const headerResponse: HeaderInfoResponse = await client
-      .request("getHeaderInfo")
-      .query({ customerToken: "" })
-      .execute();
-    return headerResponse;
+    const { cacheKey, tags, storeId } = getCacheConfig({
+      cacheTitle: "header",
+      tagsTitle: "header",
+    });
+    if (storeId) {
+      const client = await createApiClientInstance();
+      const response = await unstable_cache(
+        async () => {
+          return client.request("getHeaderInfo").execute();
+        },
+        [cacheKey],
+        {
+          tags: tags,
+          revalidate: CACHE_EXPIRATION_TIME,
+        }
+      )();
+      return response;
+    }
+    return null;
   } catch (error) {
     console.error("Error fetching header data:", error);
     return null;
@@ -89,6 +106,8 @@ export default async function RootLayout({
   const localeToUse =
     getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
+  const settings =
+    (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
 
   const storeURL = getCurrentStoreURL();
   const isPrintingPage = isPrintingRoute();
@@ -101,6 +120,7 @@ export default async function RootLayout({
           locale={localeToUse}
           storeURL={storeURL}
           logo={headerData?.data?.logo ?? null}
+          settings={settings}
         >
           {!isPrintingPage && (
             <Header headerData={headerData} currentLocale={localeToUse} />

@@ -1,4 +1,3 @@
-import { getPasswordSettings } from "@/actions/settings";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
 import RegisterView from "./RegisterView";
@@ -13,9 +12,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const CustomerRegister = async () => {
-  const config = await getPasswordSettings();
-
-  return <RegisterView config={config} />;
+  return <RegisterView />;
 };
 
 export default CustomerRegister;

@@ -5,11 +5,12 @@ import { BLOG_URL_PREFIX } from "@/constants";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { useSettingContext } from "@/contexts/SettingContext";
 import { usePagination } from "@/hooks/usePagination";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { formatDate, generateRoute, setSEODetails } from "@/utils/helpers";
 import { sanitizeInput } from "@/utils/trimSpaces";
-import { BlogAPI, ProductAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { BlogAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
   BlogDetails,
   BlogFilterPanel,
@@ -30,7 +31,6 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 interface BlogLayoutProps {
   filterKey: string;
   filterValue?: string;
-  blogSettings: SettingsAPI.BlogSettings;
 }
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -40,11 +40,11 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const BlogLayout = ({
   filterKey,
   filterValue,
-  blogSettings,
 }: BlogLayoutProps) => {
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
   const pathname = usePathname();
+  const { blogSettings } = useSettingContext();
 
   useEffect(() => {
     if (!pathname.includes(blogSettings.blogUrl)) {

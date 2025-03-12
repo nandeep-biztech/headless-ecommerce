@@ -17,6 +17,7 @@ import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MinicartSkeleton";
 import { TaxOptions } from "headless-ui-components/Utilities";
 import TotalPrice from "./TotalPrice";
+import { useSettingContext } from "@/contexts/SettingContext";
 
 interface MiniCartProps {
   isOpen: boolean;
@@ -31,7 +32,6 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     isLoading,
     refetchCartTotal,
     hasCartError,
-    cartTaxSettings,
   } = useCartDetails();
   const {
     handleQuantityChange,
@@ -44,6 +44,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     isItemRemoving,
     itemsBeingUpdated,
   } = useCart();
+  const { cartTaxSettings } = useSettingContext();
 
   const handleViewCart = () => {
     refetchCartTotal();

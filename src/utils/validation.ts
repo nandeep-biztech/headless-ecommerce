@@ -20,7 +20,7 @@ export const socialConfig: SettingsAPI.SocialLogin = {
   facebook: false,
 };
 
-export const tokeyExpiryConfig: SettingsAPI.TokenExpirySettings = {
+export const tokenExpiryConfig: SettingsAPI.TokenExpirySettings = {
   customer: 8,
   admin: 8,
 };

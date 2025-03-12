@@ -2,7 +2,6 @@
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useCustomer } from "@/hooks/useCustomer";
-import { SettingsAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import {
   ResetPasswordFormData,
@@ -11,12 +10,10 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import NotFoundPage from "../../../../not-found";
+import { useSettingContext } from "@/contexts/SettingContext";
 
-const ResetPasswordView = ({
-  config,
-}: {
-  config: SettingsAPI.PasswordSettings;
-}) => {
+const ResetPasswordView = () => {
+  const { passwordSettings } = useSettingContext();
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization } = useLocalization();
@@ -70,7 +67,7 @@ const ResetPasswordView = ({
               />
             )}
             <ResetPasswordForm
-              config={config}
+              config={passwordSettings}
               formLabelLocalization={formLocalization}
               errorsLocalization={errorsLocalization}
               onSubmit={handleSubmit}

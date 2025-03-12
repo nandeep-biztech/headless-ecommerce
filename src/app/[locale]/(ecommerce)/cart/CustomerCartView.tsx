@@ -21,6 +21,7 @@ import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
+import { useSettingContext } from "@/contexts/SettingContext";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -34,7 +35,7 @@ const CustomerCartView = () => {
     clearAlert: clearWishlistAlert,
   } = useWishlist();
   const { storeURL, localization } = useLocalization();
-  const { cartDetails, isLoading, cartTaxSettings } = useCartDetails();
+  const { cartDetails, isLoading } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -51,6 +52,7 @@ const CustomerCartView = () => {
     reOrderErrors,
     setReOrderErrors,
   } = useCart();
+  const { cartTaxSettings } = useSettingContext();
 
   const {
     handleAlertFromQuery,

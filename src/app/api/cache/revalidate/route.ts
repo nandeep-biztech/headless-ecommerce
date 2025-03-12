@@ -41,6 +41,15 @@ export async function GET(request: Request): Promise<Response> {
           `static-blocks-${storeDetails.storeId}-${customerGroupId}`
         );
         revalidateTag(`mega-menu-${storeDetails.storeId}-${customerGroupId}`);
+        revalidateTag(`settings-${storeDetails.storeId}-${customerGroupId}`);
+        revalidateTag(
+          `category-details-${storeDetails.storeId}-${customerGroupId}`
+        );
+        revalidateTag(
+          `category-filter-panel-${storeDetails.storeId}-${customerGroupId}`
+        );
+        revalidateTag(`settings-${storeDetails.storeId}-${customerGroupId}`);
+        revalidateTag(`header-${storeDetails.storeId}-${customerGroupId}`);
       });
     }
 

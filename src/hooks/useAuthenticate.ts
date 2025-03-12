@@ -16,6 +16,7 @@ import {
 } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { useSettingContext } from "@/contexts/SettingContext";
 import { trimSpaces } from "@/utils/trimSpaces";
 import { AuthAPI } from "headless-api-wrapper-types";
 import {
@@ -35,6 +36,7 @@ export const useAuthenticate = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
+  const { tokenExpirySettings } = useSettingContext();
 
   const handleAlertFromQuery = useCallback(() => {
     const alertType = searchParams.get("alert_type");
@@ -85,7 +87,11 @@ export const useAuthenticate = () => {
     try {
       const dataToSubmit = data;
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID) || "";
-      const response = await loginUser(dataToSubmit, cartId);
+      const response = await loginUser(
+        dataToSubmit,
+        tokenExpirySettings,
+        cartId
+      );
       if (response.status === "success") {
         reset();
         showAlert(
