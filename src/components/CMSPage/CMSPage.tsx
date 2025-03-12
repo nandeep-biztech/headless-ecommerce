@@ -6,9 +6,12 @@ import { CmsPageAPI } from 'headless-api-wrapper-types';
 import React, { useContext, useEffect, useState } from 'react'
 import RenderHtml from '../RenderHtml';
 import { Breadcrumb, HeadingElement } from 'headless-ui-components/Utilities';
+import { ContactUsForm, ContactUsFormData } from 'headless-ui-components/CMSPage';
 import { LocalizationContext } from '@/contexts/LocalizationContext';
 import { BreadcrumbItem } from '@/types/productList.types';
 import Link from 'next/link';
+import { saveContactUsForm } from '@/actions/widget';
+import { Alert, useAlert } from 'headless-ui-components/Utilities/Alert';
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -19,6 +22,7 @@ const CMSPage = ({ urlKey }: { urlKey: string }) => {
   const [pageDetail, setPageDetail] = useState<string>();
   const [pageTitle, setPageTitle] = useState<string>();
   const [isCMSPageLoading, setIsCMSPageLoading] = useState<boolean>(true);
+  const { alert, showAlert, clearAlert } = useAlert();
   const getBreadcrumbItems = () => {
     const { home } = localization.general;
     const categoryItems: BreadcrumbItem[] = [{ label: pageTitle || urlKey }];
@@ -43,6 +47,49 @@ const CMSPage = ({ urlKey }: { urlKey: string }) => {
 
     fetchCMSPageData();
   }, [urlKey]);
+
+  let components = {};
+  if (urlKey === 'contact-us') {
+    const errorsLocalization = {
+      emailInvalid: localization.errors.email.invalid,
+      maxLengthMessage: localization.errors.general.maxLength,
+      messageRequired: localization.errors.message.required,
+      nameRequired: localization.errors.name.required,
+      phoneRequired: localization.errors.phoneNumber.required,
+    };
+
+    const handleContactUsFormSubmit = async (formData: ContactUsFormData) => {
+      const response = await saveContactUsForm(formData);
+      let message: string;
+      let messageType: 'success' | 'error';
+      if (response?.status === 'success') {
+        message = response?.message ?? localization.messages.contactUs.success;
+        messageType = 'success';
+      } else {
+        message = response?.message ?? localization.messages.general.unexpectedError;
+        messageType = 'error';
+      }
+      showAlert(message, messageType);
+    }
+
+    components = {
+      contactUsForm: 
+        <>
+          {alert && (
+            <Alert
+              message={alert.message}
+              type={alert.type}
+              onClose={clearAlert}
+            />
+          )}
+          <ContactUsForm
+            errorsLocalization={errorsLocalization}
+            onFormSubmit={handleContactUsFormSubmit}
+          />
+        </>
+    };
+  }
+
   return (
     <>
       {isCMSPageLoading ? ("Loading...") : (
@@ -56,7 +103,7 @@ const CMSPage = ({ urlKey }: { urlKey: string }) => {
               {pageTitle}
             </HeadingElement>
             <div className='editor'>
-              <RenderHtml htmlContent={pageDetail || ""} />
+              <RenderHtml htmlContent={pageDetail || ""} components={components}/>
             </div>
           </div>
         </>

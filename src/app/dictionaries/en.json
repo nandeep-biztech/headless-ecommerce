@@ -232,6 +232,12 @@
         "lastName": {
             "required": "Last name is required."
         },
+        "name": {
+            "required": "Name is required."
+        },
+        "message": {
+            "required": "Message is required."
+        },
         "street": {
             "required": "Street Address is required."
         },
@@ -290,6 +296,9 @@
         "newsletter": {
             "success": "You have successfully subscribed to the newsletter.",
             "error": "Subscription failed. Please try again later."
+        },
+        "contactUs": {
+            "success": "Thanks for contacting us with your comments and questions. We will respond to you very soon."
         },
         "search": {
             "searchResults": "Search Results",

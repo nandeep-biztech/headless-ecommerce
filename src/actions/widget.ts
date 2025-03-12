@@ -3,7 +3,7 @@
 import client from "@/lib/apiClient";
 import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 import { validEmail } from "@/utils/validation";
-import { NewsletterAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { CmsPageAPI, NewsletterAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { unstable_cache } from "next/cache";
 
 export type StaticBlockType =
@@ -84,6 +84,22 @@ export async function subscribeToNewsletter(
     throw new Error("Invalid email address provided.");
   } catch (error) {
     console.error("Server-side subscription error:", error);
+    throw error;
+  }
+}
+
+export async function saveContactUsForm(
+  formData: Omit<CmsPageAPI.ContactUsFormRequest, "storeId">
+): Promise<CmsPageAPI.ContactUsFormResponse | null> {
+  try{
+    const response = await (await client())
+      .request("submitContactUsForm")
+      .body(formData)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Server-side contact us error:", error);
     throw error;
   }
 }
