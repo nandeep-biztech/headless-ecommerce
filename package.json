@@ -24,7 +24,7 @@
     "@types/lodash": "^4.17.13",
     "dotenv-safe": "^9.1.0",
     "headless-api-wrapper": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper.git",
-    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git#REQ-14459-shipping-and-payment-method",
+    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git",
     "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",
     "next": "14.2.14",
