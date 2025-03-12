@@ -201,7 +201,12 @@
         "emailNotice": "Nous vous enverrons une confirmation de votre commande par e-mail.",
         "accountAfterCheckout": "Vous pouvez créer un compte après le paiement.",
         "emailExists": "Cet e-mail est déjà enregistré. Veuillez vous connecter pour continuer.",
-        "shippingAddress": "Adresse de livraison"
+        "shippingMethod": "Méthode de livraison",
+        "paymentMethod": "Méthode de paiement",
+        "shippingAddress": "Adresse de livraison",
+        "shippingRequired": "Veuillez sélectionner un mode de livraison.",
+        "paymentMethodRequired": "Veuillez sélectionner un mode de paiement.",
+        "billingAndShippingAddressSame": "Mes adresses de facturation et de livraison sont les mêmes"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
@@ -326,7 +331,8 @@
             "moveToWishlistError": "Une erreur s'est produite lors du déplacement de l'article dans votre liste de souhaits.",
             "addToCartSuccess": "L'article a été ajouté avec succès à votre panier.",
             "addToCartError": "Une erreur s'est produite lors de l'ajout de l'article à votre panier.",
-            "cartItemNotFound": "L'élément du panier n'a pas été trouvé. Veuillez vérifier l'élément et réessayer."
+            "cartItemNotFound": "L'élément du panier n'a pas été trouvé. Veuillez vérifier l'élément et réessayer.",
+            "noQuotesAvailable": "Désolé, aucune offre n'est disponible pour cette commande pour le moment."
         },
         "wishlist": {
             "notLoggedIn": "Vous devez être connecté pour ajouter des produits à votre liste de souhaits.",

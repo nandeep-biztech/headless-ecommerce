@@ -1,7 +1,7 @@
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
-import { useEffect } from "react";
+import { useEffect, useImperativeHandle } from "react";
 
 import { InputField } from "headless-ui-components/Utilities/Input";
 import Link from "next/link";
@@ -10,21 +10,24 @@ interface Props {
   handleEmailChange: (email: string) => void;
   localization: {
     emailLabel: string;
+    emailRequired: string;
     emailInvalid: string;
     emailNotice: string;
     accountAfterCheckout: string;
     createAccount: string;
   };
   registerUrl: string;
+  triggerValidationRef?: React.RefObject<() => void>;
 }
 
 const CheckUserAccount = ({
   localization,
   handleEmailChange,
   registerUrl,
+  triggerValidationRef,
 }: Props) => {
   const schema = z.object({
-    email: z.string().email(localization.emailInvalid),
+    email: z.string().min(1, localization.emailRequired).email(localization.emailInvalid),
   });
 
   type FormData = z.infer<typeof schema>;
@@ -32,7 +35,7 @@ const CheckUserAccount = ({
     resolver: zodResolver(schema),
     mode: "onChange",
   });
-  const { watch } = methods;
+  const { watch, trigger } = methods;
 
   const email = watch("email");
   useEffect(() => {
@@ -40,11 +43,18 @@ const CheckUserAccount = ({
       handleEmailChange(email);
     }
   }, [email]);
+
+  useImperativeHandle(triggerValidationRef, () => async () => {
+    const isValid = await trigger();
+    return isValid;
+  });
+
   return (
     <FormProvider {...methods}>
       <div className="mb-4">
         <label className="md:text-lg mb-1.5 block" htmlFor="email">
           {localization.emailLabel}
+          <sup className="text-error">*</sup>
         </label>
         <div className="relative flex gap-x-2.5 items-center">
           <InputField
