@@ -79,33 +79,6 @@ const fetchHeaderData = async () => {
     return null;
   }
 };
-// const fetchHeaderData = async () => {
-//   try {
-//     const storeDetails = fetchStoreDetailsFromCookies();
-//     if (storeDetails?.storeId) {
-//       const clientApi = await createApiClientInstance();
-//       const headerResponse = await unstable_cache(
-//         async () => {
-//           return clientApi
-//             .request("getHeaderInfo")
-//             .query({ customerToken: "" })
-//             .execute();
-//         },
-//         [`header-info-${storeDetails.storeId}`],
-//         {
-//           tags: [`header-info-${storeDetails.storeId}`],
-//           revalidate: 3600,
-//         }
-//       )();
-//       return headerResponse;
-//     } else {
-//       return null;
-//     }
-//   } catch (error) {
-//     console.error("Error fetching header data:", error);
-//     return null;
-//   }
-// };
 
 export default async function RootLayout({
   children,

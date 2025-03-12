@@ -4,7 +4,7 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { createClient } from "redis";
-import { ONE_DAY_SECONDS } from "@/constants";
+import { CACHE_EXPIRATION_TIME } from "@/constants";
 import { getBlogSettings } from "@/actions/settings";
 import BlogLayout from "@/components/Blog/BlogLayout";
 
@@ -55,7 +55,7 @@ const getModuleData = async (url_key: string): Promise<string> => {
     const moduleName = response.data?.moduleName ?? "notFound";
 
     if (moduleName !== "notFound") {
-      const expiry = Number(process.env.URL_KEYS_EXPIRY) || ONE_DAY_SECONDS; // Default to 1 day
+      const expiry = Number(process.env.URL_KEYS_EXPIRY) || CACHE_EXPIRATION_TIME; // Default to 1 day
       await redisClient.set(cacheKey, moduleName, { EX: expiry });
     }
 

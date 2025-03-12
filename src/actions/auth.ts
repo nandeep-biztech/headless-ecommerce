@@ -58,6 +58,13 @@ export async function loginUser(
         secure: process.env.NODE_ENV == "production" ? true : false,
         expires: expiryDate,
       });
+      cookies().set({
+        name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
+        value: response.data.customerGroupId,
+        httpOnly: true,
+        secure: process.env.NODE_ENV == "production" ? true : false,
+        expires: expiryDate,
+      });
     }
 
     return { ...response, cartId: mergedCartId };
@@ -111,6 +118,7 @@ export async function resetPasswordUser(
 export async function logoutUser(): Promise<{ status: string }> {
   try {
     cookies().delete(COOKIE_STORAGE_KEY.AUTH_TOKEN);
+    cookies().delete(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID);
     return {
       status: "success",
     };

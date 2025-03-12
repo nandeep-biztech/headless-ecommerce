@@ -1,3 +1,5 @@
+import { CUSTOMER_GROUPS } from "@/constants/customer";
+import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 import { revalidateTag } from "next/cache";
 
 export async function GET(request: Request): Promise<Response> {
@@ -28,7 +30,19 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   if (username === validUsername && password === validPassword) {
-    revalidateTag("product-slider");
+    const storeDetails = fetchStoreDetailsFromCookies();
+    if (storeDetails?.storeId) {
+      Object.values(CUSTOMER_GROUPS).forEach((customerGroupId) => {
+        revalidateTag(
+          `product-sliders-${storeDetails.storeId}-${customerGroupId}`
+        );
+        revalidateTag(`categories-${storeDetails.storeId}-${customerGroupId}`);
+        revalidateTag(
+          `static-blocks-${storeDetails.storeId}-${customerGroupId}`
+        );
+        revalidateTag(`mega-menu-${storeDetails.storeId}-${customerGroupId}`);
+      });
+    }
 
     const responseBody = {
       success: true,

@@ -86,6 +86,10 @@ function checkAuthentication(
 
   const isLoggedIn = !!request.cookies.get(COOKIE_STORAGE_KEY.AUTH_TOKEN);
 
+  if (!isLoggedIn) {
+    request.cookies.delete(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID);
+  }
+
   // Check if the current route is in the PROTECTED_ROUTES
   const isProtectedRoute = Object.values(PROTECTED_ROUTES).some((route) =>
     pathname.includes(route)

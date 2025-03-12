@@ -1,49 +1,29 @@
 "use server";
 
-import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { CACHE_EXPIRATION_TIME, DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
-import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
+import { getCacheConfig } from "@/utils/cache";
 import { CategoryAPI, FaqAPI } from "headless-api-wrapper-types";
 import { unstable_cache } from "next/cache";
-
-
-// export async function getFeaturedCategories(): Promise<
-//   CategoryAPI.ExploreCategories[]
-// > {
-//   try {
-//     const response = await (await client()).request("getCategories").execute();
-//     return (
-//       response.data?.exploreCategories?.map(
-//         (category: CategoryAPI.ExploreCategories) => ({
-//           ...category,
-//           customAttributes: {
-//             ...category.customAttributes,
-//             image: category.customAttributes?.image ?? DEFAULT_IMAGE_PATH,
-//           },
-//         })
-//       ) || []
-//     );
-//   } catch (error) {
-//     console.error("Failed to fetch featured categories:", error);
-//     return [];
-//   }
-// }
 
 export async function getFeaturedCategories(): Promise<
   CategoryAPI.ExploreCategories[]
 > {
   try {
-    const storeDetails = fetchStoreDetailsFromCookies();
-    if (storeDetails?.storeId) {
-      const clientApi = await await client();
+    const { cacheKey, tags, storeId } = getCacheConfig({
+      cacheTitle: "categories",
+      tagsTitle: "categories",
+    });
+    if (storeId) {
+      const clientApi = await client();
       const response = await unstable_cache(
         async () => {
           return clientApi.request("getCategories").execute();
         },
-        [`categories-${storeDetails.storeId}`],
+        [cacheKey],
         {
-          tags: [`categories-${storeDetails.storeId}`],
-          revalidate: 3600,
+          tags: tags,
+          revalidate: CACHE_EXPIRATION_TIME,
         }
       )();
 
