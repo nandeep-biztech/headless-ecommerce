@@ -248,8 +248,8 @@ export const useCart = () => {
 
     return {
       addressId: addressId ? Number(addressId) : 0,
-      firstName,
-      lastName,
+      firstName: firstName || "",
+      lastName: lastName || "",
       region,
       regionId: regionId ? Number(regionId) : 0,
       countryId,
