@@ -1,9 +1,9 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React, { useEffect, useMemo } from "react";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { formatDate } from "@/utils/helpers";
+import { formatDate, setSEODetails } from "@/utils/helpers";
 import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import {
   ItemsOrderedTab,
@@ -30,6 +30,16 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
   }
+
+  useEffect(() => {
+    if (orderDetails) {
+      setSEODetails({
+        metaTitle: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+        metaDescription: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+        metaKeywords: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+      });
+    }
+  }, [orderDetails, localization.orderDetails.order]);
 
   const logoConfigurations = useMemo(
     () => ({

@@ -399,6 +399,9 @@
         "printAllRefunds": "Stampa Tutti i Rimborsi",
         "discountAmount": "Importo Sconto",
         "rowTotal": "Totale Riga",
-        "aboutYourOrder": "Informazioni sul tuo ordine"
+        "aboutYourOrder": "Informazioni sul tuo ordine",
+        "allInvoices": "Tutte le Fatture",
+        "allShipments": "Tutte le Spedizioni",
+        "allRefunds": "Tutti i Rimborsi"
     }
 }

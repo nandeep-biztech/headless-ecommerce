@@ -200,7 +200,10 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                   </p>
                   {displayShippingForm && (
                     <CartShippingForm
-                      defaultFormValues={defaultFormValues}
+                      defaultFormValues={{
+                        ...defaultFormValues,
+                        regionId: defaultFormValues?.regionId?.toString()
+                      }}
                       countries={countries}
                       states={states}
                       shippingRates={shippingRates}

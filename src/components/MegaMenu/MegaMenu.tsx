@@ -9,6 +9,7 @@ import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useRouter } from "next/navigation";
 import { getProductDetailUrl } from "@/utils/category";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useWishlistContext } from "@/contexts/WishlistContext";
 
 interface Props {
 	megaMenuData: WidgetAPI.MegaMenuResult[];
@@ -20,6 +21,17 @@ const MegaMenu = ({ megaMenuData, setNavbarOpen }: Props) => {
     useWishlist();
   const { storeURL, localization } = useContext(LocalizationContext);
 	const router = useRouter();
+	const { wishlistItems } = useWishlistContext();
+
+  // Map products and check if they exist in wishlist
+  const megaMenuWithWishlist = megaMenuData.map((megaMenu) => ({
+    ...megaMenu,
+		subProduct: megaMenu?.subProduct?.map((product) => ({
+			...product,
+			isWishlist: wishlistItems?.includes(product?.sku ?? "") || false,
+		})),
+  }));
+
 	const hasNoSubItems = (menuDetails: WidgetAPI.MegaMenuResult) => {
 		return (
 			menuDetails?.subCategory.length === 0 &&
@@ -79,7 +91,7 @@ const MegaMenu = ({ megaMenuData, setNavbarOpen }: Props) => {
 
 	return (
 		<ul className="flex flex-wrap gap-x-12 border-t border-b *:xl:text-lg *:border-b relative flex-col xl:flex-row *:xl:border-b-0">
-			{megaMenuData.map((menuData: WidgetAPI.MegaMenuResult) => (
+			{megaMenuWithWishlist.map((menuData: WidgetAPI.MegaMenuResult) => (
 				<MegaMenuItem
 					key={menuData.categoryLink}
 					LinkComponent={Link}

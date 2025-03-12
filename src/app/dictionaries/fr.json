@@ -399,6 +399,9 @@
         "printAllRefunds": "Imprimer Tous les Remboursements",
         "discountAmount": "Montant du Remise",
         "rowTotal": "Total de la Ligne",
-        "aboutYourOrder": "À propos de votre commande"
+        "aboutYourOrder": "À propos de votre commande",
+        "allInvoices": "Toutes les Factures",
+        "allShipments": "Toutes les Expéditions",
+        "allRefunds": "Tous les Remboursements"
     }
 }

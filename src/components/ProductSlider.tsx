@@ -14,6 +14,7 @@ import { useCallback, useContext } from "react";
 import { getProductDetailUrl } from "@/utils/category";
 import { useRouter } from "next/navigation";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useWishlistContext } from "@/contexts/WishlistContext";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];
@@ -24,6 +25,13 @@ const ProductSlider = ({ products }: ProductSliderProps) => {
   const { storeURL, localization } = useContext(LocalizationContext);
   const { addItemToWishlist, removeItemFromWishlist, alert, clearAlert } =
     useWishlist();
+  const { wishlistItems } = useWishlistContext();
+
+  // Map products and check if they exist in wishlist
+  const productsWithWishlist = products.map((product) => ({
+    ...product,
+    isWishlist: wishlistItems?.includes(product.sku) || false,
+  }));
 
   const handleCardClick = useCallback(
     (product: ProductAPI.Product) => {
@@ -54,7 +62,7 @@ const ProductSlider = ({ products }: ProductSliderProps) => {
     [addItemToWishlist, removeItemFromWishlist]
   );
 
-  const slides = products.map((product) => ({
+  const slides = productsWithWishlist.map((product) => ({
     id: product.id,
     Component: ProductCard,
     props: {
