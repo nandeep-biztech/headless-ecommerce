@@ -200,10 +200,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                   </p>
                   {displayShippingForm && (
                     <CartShippingForm
-                      defaultFormValues={{
-                        ...defaultFormValues,
-                        regionId: defaultFormValues?.regionId?.toString()
-                      }}
+                      defaultFormValues={defaultFormValues}
                       countries={countries}
                       states={states}
                       shippingRates={shippingRates}
@@ -223,6 +220,8 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
                           localization.placeholders.regionTextField,
                         postalCodePlaceholder:
                           localization.placeholders.postalCode,
+                        noQuotesAvailable:
+                          localization.messages.cart.noQuotesAvailable,
                       }}
                     />
                   )}

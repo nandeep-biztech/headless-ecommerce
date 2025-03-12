@@ -26,10 +26,7 @@ import { emptyAddress } from "@/hooks/useCart";
 interface Props {
   countries: [] | AccountAPI.Country[];
   states: [] | AccountAPI.Region[];
-  handleCountrySelection: (
-    value: string | number,
-    setShippingAddress?: boolean
-  ) => Promise<void>;
+  handleCountrySelection: (value: string | number) => Promise<void>;
   showAlert: (message: string, type: AlertType) => void;
 }
 
@@ -61,7 +58,7 @@ const CustomerAddressList = ({
     alert,
     clearAlert,
     fetchCustomerAddress,
-  } = useAccountAddress({isDefault: 0});
+  } = useAccountAddress({ isDefault: 0 });
 
   useEffect(() => {
     fetchCustomerAddress(currentPage, 0);
@@ -93,7 +90,7 @@ const CustomerAddressList = ({
   const handleOnEdit = (currentAddress: AccountAPI.Address) => {
     setSelectedAddress(currentAddress);
     setIsDialogOpen(true);
-    handleCountrySelection(currentAddress.countryId, false);
+    handleCountrySelection(currentAddress.countryId);
   };
   const handleOnDelete = (addressId: number) => {
     handleDeleteAddress(addressId);

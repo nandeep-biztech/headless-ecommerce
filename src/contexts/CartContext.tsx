@@ -11,11 +11,6 @@ import {
 } from "react";
 import { useSettingContext } from "./SettingContext";
 
-export interface ShippingMethod {
-  shippingCarrierCode: string;
-  shippingMethodCode: string;
-}
-
 export interface CartDetailsType {
   cartCount: number;
   subtotal: string;
@@ -28,10 +23,9 @@ interface CartContextType {
   cartDetails: CartDetailsType;
   shippingAddress: AccountAPI.Address;
   billingAddress: AccountAPI.Address;
-  shippingMethod: ShippingMethod;
-  defaultFormValues:
-    | (Partial<AccountAPI.Address> & Partial<ShippingMethod>)
-    | null;
+  shippingMethod: CartAPI.ShippingMethod;
+  paymentMethodCode: string;
+  defaultFormValues: (AccountAPI.Address & CartAPI.ShippingMethod) | null;
   shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;
   isFetchingCartSummary: boolean;
@@ -42,7 +36,8 @@ interface CartContextType {
   refetchCartTotal: () => Promise<void>;
   setShippingAddressState: (address: Partial<AccountAPI.Address>) => void;
   setBillingAddressState: (address: Partial<AccountAPI.Address>) => void;
-  setShippingMethodState: (method: ShippingMethod) => void;
+  setShippingMethodState: (method: CartAPI.ShippingMethod) => void;
+  setPaymentMethodCode: (code: string) => void;
   fetchShippingRates: () => Promise<void>;
   fetchSavedCartDetails: () => Promise<void>;
 }
@@ -93,6 +88,7 @@ const cartContext: CartContextType = {
     shippingCarrierCode: "",
     shippingMethodCode: "",
   },
+  paymentMethodCode: "",
   defaultFormValues: null,
   shippingRates: [],
   isLoading: false,
@@ -105,6 +101,7 @@ const cartContext: CartContextType = {
   setShippingAddressState: () => void 0,
   setBillingAddressState: () => void 0,
   setShippingMethodState: () => void 0,
+  setPaymentMethodCode: () => void 0,
   fetchShippingRates: () => Promise.resolve(void 0),
   fetchSavedCartDetails: () => Promise.resolve(void 0),
 };
@@ -116,6 +113,7 @@ export const useCartDetails = () => useContext(CartContext);
 export const CartProvider = ({ children }: CartContextProviderProps) => {
   const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
   const [hasCartError, setHasCartError] = useState(false);
+  const [paymentMethodCode, setPaymentMethodCode] = useState("");
   const {
     isLoading,
     isFetchingCartSummary,
@@ -172,6 +170,8 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       shippingAddress,
       billingAddress,
       shippingMethod,
+      paymentMethodCode: "",
+      setPaymentMethodCode: setPaymentMethodCode,
       setShippingAddressState,
       setBillingAddressState,
       setShippingMethodState,
@@ -192,6 +192,8 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     shippingAddress,
     billingAddress,
     shippingMethod,
+    paymentMethodCode,
+    setPaymentMethodCode,
     setShippingAddressState,
     setBillingAddressState,
     setShippingMethodState,
