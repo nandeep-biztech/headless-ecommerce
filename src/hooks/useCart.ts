@@ -47,6 +47,7 @@ export const useCart = () => {
   const [isAddToCartLoading, setIsAddToCartLoading] = useState(false);
   const [isFetchingCartSummary, setIsFetchingCartSummary] = useState(false);
   const [isFetchingCartItem, setIsFetchingCartItem] = useState(true);
+  const [isFetchingShippingRates, setIsFetchingShippingRates] = useState(false);
   const { alert, showAlert, clearAlert } = useAlert();
   const { refetchCartDetails, refetchCartTotal } = useCartDetails();
   const { storeURL, localization } = useLocalization();
@@ -244,7 +245,18 @@ export const useCart = () => {
   };
 
   const getFilteredAddress = (address: AccountAPI.Address) => {
-    const { region, regionId, countryId, street, postcode, city, telephone, firstName, lastName, addressId } = address;
+    const {
+      region,
+      regionId,
+      countryId,
+      street,
+      postcode,
+      city,
+      telephone,
+      firstName,
+      lastName,
+      addressId,
+    } = address;
 
     return {
       addressId: addressId ? Number(addressId) : 0,
@@ -263,6 +275,7 @@ export const useCart = () => {
   const fetchShippingRates = useCallback(async () => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
     if (!cartId || !shippingAddress || !shippingAddress.countryId) return;
+    setIsFetchingShippingRates(true);
 
     const payload: Omit<CartAPI.ShippingMethodsRequest, "storeId"> = {
       address: getFilteredAddress(shippingAddress),
@@ -279,6 +292,8 @@ export const useCart = () => {
     } catch (error) {
       console.error("Failed to fetch shipping rates:", error);
       throw error;
+    } finally {
+      setIsFetchingShippingRates(false);
     }
   }, [shippingAddress]);
 
@@ -361,6 +376,16 @@ export const useCart = () => {
               },
             }
           : {}),
+        ...(billingAddress.countryId
+          ? {
+              billingAddress: {
+                ...getFilteredAddress(billingAddress),
+                regionId: billingAddress.regionId
+                  ? billingAddress.regionId
+                  : "",
+              },
+            }
+          : {}),
         ...(shippingMethod.shippingMethodCode !== "" &&
         shippingMethod.shippingCarrierCode !== ""
           ? {
@@ -383,7 +408,7 @@ export const useCart = () => {
     } finally {
       setIsFetchingCartSummary(false);
     }
-  }, [shippingAddress, shippingMethod]);
+  }, [shippingAddress, billingAddress, shippingMethod]);
 
   const addToCart = async (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
@@ -576,5 +601,6 @@ export const useCart = () => {
     reOrderErrors,
     setReOrderErrors,
     handleCartAlert,
+    isFetchingShippingRates,
   };
 };

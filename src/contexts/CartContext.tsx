@@ -30,6 +30,7 @@ interface CartContextType {
   shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;
   isFetchingCartSummary: boolean;
+  isFetchingShippingRates: boolean;
   cartId: string | null;
   cartTaxSettings: SettingsAPI.CartTaxSettings | null;
   hasCartError: boolean;
@@ -97,6 +98,7 @@ const cartContext: CartContextType = {
   shippingRates: [],
   isLoading: false,
   isFetchingCartSummary: false,
+  isFetchingShippingRates: false,
   cartId: null,
   cartTaxSettings: null,
   hasCartError: false,
@@ -137,6 +139,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     fetchShippingRates,
     shippingRates,
     getSavedCartDetails,
+    isFetchingShippingRates,
   } = useCart();
 
   const { fetchShippingSettings, shippingOrigin } = useAddress();
@@ -179,6 +182,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       cartDetails: cartDetails,
       isLoading,
       isFetchingCartSummary,
+      isFetchingShippingRates,
       cartId,
       refetchCartDetails,
       generateCartId,
@@ -204,6 +208,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     cartDetails,
     isLoading,
     isFetchingCartSummary,
+    isFetchingShippingRates,
     cartId,
     generateCartId,
     refetchCartDetails,

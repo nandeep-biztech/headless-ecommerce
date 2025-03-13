@@ -17,7 +17,7 @@ interface Props {
     createAccount: string;
   };
   registerUrl: string;
-  triggerValidationRef?: React.RefObject<() => void>;
+  triggerValidationRef?: React.RefObject<() => Promise<boolean>>;
 }
 
 const CheckUserAccount = ({

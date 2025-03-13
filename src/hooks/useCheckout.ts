@@ -5,6 +5,8 @@ import { AccountAPI } from "headless-api-wrapper-types";
 import { useState } from "react";
 
 export const useCheckout = () => {
+  const [isFetchingPaymentMethods, setIsFetchingPaymentMethods] =
+    useState(false);
   const [paymentMethods, setPaymentMethods] = useState<
     AccountAPI.PaymentMethod[]
   >([]);
@@ -12,6 +14,7 @@ export const useCheckout = () => {
     try {
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
       if (cartId === null) return;
+      setIsFetchingPaymentMethods(true);
       const response: AccountAPI.PaymentMethodsResponse = await fetchClient
         .endpoint(API_ROUTES.GET_AVAILABLE_PAYMENT_METHODS)
         .get({ cartId });
@@ -21,7 +24,9 @@ export const useCheckout = () => {
       }
     } catch (error) {
       console.error("Error fetching payment methods:", error);
+    } finally {
+      setIsFetchingPaymentMethods(false);
     }
   };
-  return { paymentMethods, fetchPaymentMethods };
+  return { isFetchingPaymentMethods, paymentMethods, fetchPaymentMethods };
 };

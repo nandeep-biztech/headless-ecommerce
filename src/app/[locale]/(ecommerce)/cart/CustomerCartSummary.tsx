@@ -19,15 +19,10 @@ import debounce from "lodash/debounce";
 import CartSummarySkeleton, {
   FullSummarySkeleton,
 } from "./CartSummarySkeleton";
-import TotalPrice from "./TotalPrice";
-import {
-  DisplayFullTaxSummary,
-  DisplayOrderTotalWithoutTax,
-  TaxOptions,
-} from "headless-ui-components/Utilities";
-import TaxSummary from "./TaxSummary";
+
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/constants/route";
+import CartTotals from "@/components/CartTotals";
 
 interface CustomerCartSummaryProps {
   handleCoupon: (
@@ -54,7 +49,6 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     setShippingMethodState,
     shippingRates,
     hasCartError,
-    cartTaxSettings,
     defaultFormValues,
     fetchShippingSettings,
     fetchSavedCartDetails,
@@ -155,14 +149,6 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     shippingAddress.postcode,
   ]);
 
-  const generateShippingMessage = (text: string, title: string): string => {
-    if (text) {
-      const match = text.match(/\((.*?)\)/);
-      return match ? `${title} (${match[1]})` : title;
-    }
-    return title;
-  };
-
   return (
     <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
       <div className="bg-lightbg p-5 rounded-lg">
@@ -243,88 +229,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
             {isFetchingCartSummary && <CartSummarySkeleton />}
             {!isFetchingCartSummary && (
               <>
-                {orderSummary && (
-                  <div className="bg-white rounded-md my-8 md:my-12">
-                    <TotalPrice
-                      className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
-                      titleClassName="flex-1 border-r"
-                      priceClassName="w-28 text-right break-all"
-                      price={orderSummary.subtotal}
-                      inclTaxPrice={orderSummary.subtotalInclTax}
-                      displayPrice={
-                        cartTaxSettings?.subtotal || TaxOptions.EXCLUDING_TAX
-                      }
-                      localization={{
-                        priceTitle: localization.cart.subtotal,
-                        exclTaxPriceTitle:
-                          localization.cart.subTotalExclTaxPriceTitle,
-                        inclTaxPriceTitle:
-                          localization.cart.subTotalInclTaxPriceTitle,
-                      }}
-                    />
-
-                    <TotalPrice
-                      className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
-                      titleClassName="flex-1 border-r"
-                      priceClassName="w-28 text-right break-all"
-                      price={orderSummary.shippingAmount}
-                      inclTaxPrice={orderSummary.shippingInclTax}
-                      displayPrice={
-                        cartTaxSettings?.shipping || TaxOptions.EXCLUDING_TAX
-                      }
-                      localization={{
-                        priceTitle: localization.cart.shipping,
-                        exclTaxPriceTitle: generateShippingMessage(
-                          orderSummary.shippingTitle,
-                          localization.cart.shippingExclTaxPriceTitle
-                        ),
-
-                        inclTaxPriceTitle: generateShippingMessage(
-                          orderSummary.shippingTitle,
-                          localization.cart.shippingInclTaxPriceTitle
-                        ),
-                      }}
-                    />
-                    <TaxSummary
-                      displayFullTaxSummary={
-                        cartTaxSettings?.fullSummary || DisplayFullTaxSummary.NO
-                      }
-                      taxDetails={orderSummary.taxDetails}
-                      taxTitle={localization.cart.tax}
-                    />
-
-                    {orderSummary?.discount !== 0 && (
-                      <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
-                        <p className="flex-1 border-r">
-                          {orderSummary.couponTitle ||
-                            localization.cart.discount}
-                        </p>
-                        <p className="w-28 text-right break-all">
-                          {orderSummary.discountAmount}
-                        </p>
-                      </div>
-                    )}
-                    <TotalPrice
-                      className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
-                      titleClassName="flex-1 border-r"
-                      priceClassName="w-28 text-right break-all"
-                      price={orderSummary.grandTotal}
-                      inclTaxPrice={orderSummary.grandTotalInclTax}
-                      displayPrice={
-                        cartTaxSettings?.grandtotal ||
-                        DisplayOrderTotalWithoutTax.NO
-                      }
-                      localization={{
-                        priceTitle: localization.cart.orderTotal,
-                        exclTaxPriceTitle:
-                          localization.cart.orderTotalExclTaxPriceTitle,
-                        inclTaxPriceTitle:
-                          localization.cart.orderTotalInclTaxPriceTitle,
-                      }}
-                      displayType="yes_no"
-                    />
-                  </div>
-                )}
+                <CartTotals />
                 {!hasCartError && (
                   <div className="w-full">
                     <button

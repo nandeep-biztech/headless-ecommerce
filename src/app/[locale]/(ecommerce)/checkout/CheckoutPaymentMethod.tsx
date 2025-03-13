@@ -25,7 +25,6 @@ const CheckoutPaymentMethod = ({
   localization,
   paymentMethods,
   className = "flex flex-col gap-2",
-  headingClassName = "text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5",
   itemClassName = "inline-flex items-center cursor-pointer mb-4 border-b pb-4",
   titleClassName = "md:text-lg ml-2",
   radioContainerClassName = "relative w-4 h-4 border-2 rounded-full flex justify-center items-center bg-white",
@@ -63,9 +62,6 @@ const CheckoutPaymentMethod = ({
 
   return (
     <>
-      {localization.paymentMethod && (
-        <h3 className={headingClassName}>{localization.paymentMethod}</h3>
-      )}
       <Controller
         name="paymentMethodCode"
         control={control}
@@ -82,7 +78,11 @@ const CheckoutPaymentMethod = ({
             }}
           >
             {paymentMethods.map((method) => (
-              <RadioGroup.Item value={method.code} className={itemClassName} key={method.code}>
+              <RadioGroup.Item
+                value={method.code}
+                className={itemClassName}
+                key={method.code}
+              >
                 <div className={radioContainerClassName}>
                   <RadioGroup.Indicator className={radioClassName} />
                 </div>

@@ -1,0 +1,110 @@
+"use client";
+import TaxSummary from "@/app/[locale]/(ecommerce)/cart/TaxSummary";
+import TotalPrice from "@/app/[locale]/(ecommerce)/cart/TotalPrice";
+import { useCartDetails } from "@/contexts/CartContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
+
+import {
+  DisplayFullTaxSummary,
+  DisplayOrderTotalWithoutTax,
+  TaxOptions,
+} from "headless-ui-components/Utilities";
+
+interface Props {
+  className?: string;
+}
+
+const CartTotals = ({
+  className = "bg-white rounded-md my-8 md:my-12",
+}: Props) => {
+  const { localization } = useLocalization();
+  const {
+    cartDetails: { orderSummary },
+
+    cartTaxSettings,
+  } = useCartDetails();
+
+  const generateShippingMessage = (text: string, title: string): string => {
+    if (text) {
+      const match = text.match(/\((.*?)\)/);
+      return match ? `${title} (${match[1]})` : title;
+    }
+    return title;
+  };
+  return (
+    orderSummary && (
+      <div className={className}>
+        <TotalPrice
+          className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
+          titleClassName="flex-1 border-r"
+          priceClassName="w-28 text-right break-all"
+          price={orderSummary.subtotal}
+          inclTaxPrice={orderSummary.subtotalInclTax}
+          displayPrice={cartTaxSettings?.subtotal || TaxOptions.EXCLUDING_TAX}
+          localization={{
+            priceTitle: localization.cart.subtotal,
+            exclTaxPriceTitle: localization.cart.subTotalExclTaxPriceTitle,
+            inclTaxPriceTitle: localization.cart.subTotalInclTaxPriceTitle,
+          }}
+        />
+
+        <TotalPrice
+          className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
+          titleClassName="flex-1 border-r"
+          priceClassName="w-28 text-right break-all"
+          price={orderSummary.shippingAmount}
+          inclTaxPrice={orderSummary.shippingInclTax}
+          displayPrice={cartTaxSettings?.shipping || TaxOptions.EXCLUDING_TAX}
+          localization={{
+            priceTitle: localization.cart.shipping,
+            exclTaxPriceTitle: generateShippingMessage(
+              orderSummary.shippingTitle,
+              localization.cart.shippingExclTaxPriceTitle
+            ),
+
+            inclTaxPriceTitle: generateShippingMessage(
+              orderSummary.shippingTitle,
+              localization.cart.shippingInclTaxPriceTitle
+            ),
+          }}
+        />
+        <TaxSummary
+          displayFullTaxSummary={
+            cartTaxSettings?.fullSummary || DisplayFullTaxSummary.NO
+          }
+          taxDetails={orderSummary.taxDetails}
+          taxTitle={localization.cart.tax}
+        />
+
+        {orderSummary?.discount !== 0 && (
+          <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
+            <p className="flex-1 border-r">
+              {orderSummary.couponTitle || localization.cart.discount}
+            </p>
+            <p className="w-28 text-right break-all">
+              {orderSummary.discountAmount}
+            </p>
+          </div>
+        )}
+        <TotalPrice
+          className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
+          titleClassName="flex-1 border-r"
+          priceClassName="w-28 text-right break-all"
+          price={orderSummary.grandTotal}
+          inclTaxPrice={orderSummary.grandTotalInclTax}
+          displayPrice={
+            cartTaxSettings?.grandtotal || DisplayOrderTotalWithoutTax.NO
+          }
+          localization={{
+            priceTitle: localization.cart.orderTotal,
+            exclTaxPriceTitle: localization.cart.orderTotalExclTaxPriceTitle,
+            inclTaxPriceTitle: localization.cart.orderTotalInclTaxPriceTitle,
+          }}
+          displayType="yes_no"
+        />
+      </div>
+    )
+  );
+};
+
+export default CartTotals;

@@ -5,8 +5,6 @@ import { useEffect, useImperativeHandle } from "react";
 import { useForm, Controller } from "react-hook-form";
 
 interface Props {
-  className?: string;
-  headingClassName?: string;
   radioRootClassName?: string;
   containerClassName?: string;
   tableClassName?: string;
@@ -20,7 +18,6 @@ interface Props {
   shippingRates: CartAPI.ShippingRate[];
   localization: {
     noQuotesAvailable: string;
-    shippingMethod?: string;
     shippingRequired: string;
   };
   triggerValidationRef?: React.RefObject<() => void>;
@@ -29,8 +26,6 @@ interface Props {
 }
 
 const CheckoutShippingMethod = ({
-  className = "border rounded-lg p-3 lg:p-5 h-fit last:mb-0",
-  headingClassName = "text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5",
   radioRootClassName = "flex flex-col gap-2",
   containerClassName = "border rounded-lg",
   tableClassName = "border-collapse border w-full table-auto rounded-lg overflow-hidden",
@@ -89,10 +84,7 @@ const CheckoutShippingMethod = ({
     return isValid;
   });
   return (
-    <div className={className}>
-      {localization.shippingMethod && (
-        <h3 className={headingClassName}>{localization.shippingMethod}</h3>
-      )}
+    <>
       {shippingRates.length === 0 && (
         <Alert
           message={localization.noQuotesAvailable}
@@ -201,7 +193,7 @@ const CheckoutShippingMethod = ({
           {errors.shippingMethodCode.message as string}
         </p>
       )}
-    </div>
+    </>
   );
 };
 
