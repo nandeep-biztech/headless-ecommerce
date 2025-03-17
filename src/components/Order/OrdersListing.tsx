@@ -38,7 +38,6 @@ const useColumns = ({
           <span className="text-lightgray">{row.orderId}</span>
         </p>
       ),
-      sortable: true,
     },
     {
       name: localization.customer.account.date,
@@ -48,7 +47,6 @@ const useColumns = ({
           <span className="text-lightgray">{row.date}</span>
         </p>
       ),
-      sortable: true,
     },
     {
       name: localization.customer.account.shipTo,
@@ -58,7 +56,6 @@ const useColumns = ({
           <span className="text-lightgray">{row.shipTo}</span>
         </p>
       ),
-      sortable: true,
     },
     {
       name: localization.cart.orderTotal,
@@ -68,7 +65,6 @@ const useColumns = ({
           <span className="text-lightgray">{row.orderTotal}</span>
         </p>
       ),
-      sortable: false,
     },
     {
       name: localization.customer.account.status,
@@ -86,7 +82,6 @@ const useColumns = ({
           {row.status}
         </p>
       ),
-      sortable: true,
     },
     {
       name: localization.customer.account.actions,

@@ -55,19 +55,16 @@ const ListingComponent = ({
     {
       name: 'Products',
       selector: (row: ReviewAPI.Review) => row.product.title,
-      sortable: true,
       cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='product' localization={localization} />
     },
     {
       name: 'Reviews',
       selector: (row: ReviewAPI.Review) => row.reviewId,
-      sortable: true,
       cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='reviews' localization={localization} />
     },
     {
       name: 'Status',
       cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='status' localization={localization} />,
-      sortable: true,
       center: true
     },
   ];
