@@ -4,7 +4,6 @@ import {
   addToWishlist,
   moveCartToWishlist,
   removeFromWishlist,
-  revalidateProductSlider,
   shareWishlist,
 } from "@/actions/wishlist";
 import { API_ROUTES } from "@/constants/apiRoutes";
@@ -21,7 +20,7 @@ import { useAlert } from "headless-ui-components/Utilities/Alert";
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
   const { showAlert, clearAlert, alert } = useAlert();
-  const { updateCount } = useWishlistContext();
+  const { setWishlistCount, setWishlistItems } = useWishlistContext();
   const { isLoggedIn } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
 
@@ -127,8 +126,8 @@ export const useWishlist = () => {
       const response: WishlistAPI.WishlistCountResponse = await fetchClient
         .endpoint(API_ROUTES.GET_WISHLIST_COUNT)
         .get();
-      updateCount(response.data?.count ?? null);
-      await revalidateProductSlider();
+      setWishlistCount(response.data?.count ?? null);
+      setWishlistItems(response.data?.sku ?? []);
     } catch (error) {
       console.error("Failed to fetch wishlist count:", error);
     }

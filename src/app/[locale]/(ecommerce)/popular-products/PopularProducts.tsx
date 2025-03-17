@@ -12,7 +12,7 @@ interface Props {
 const PopularProducts = ({ productType }: Props) => {
   const { localization } = useContext(LocalizationContext);
   const { products, loading, fetchProductByType } = useProductTypes();
-
+  
   useEffect(() => {
     fetchProductByType(productType);
   }, [fetchProductByType, productType]);

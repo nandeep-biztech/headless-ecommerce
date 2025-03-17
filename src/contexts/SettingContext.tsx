@@ -1,0 +1,109 @@
+import {
+  blogConfig,
+  cartTaxConfig,
+  orderTaxConfig,
+  passwordConfig,
+  shareWishlistConfig,
+  shippingOrigin,
+  socialConfig,
+  tokenExpiryConfig,
+} from "@/utils/validation";
+import { SettingsAPI } from "headless-api-wrapper-types";
+import { createContext, useContext, useMemo } from "react";
+
+interface SettingContextType {
+  settings: SettingsAPI.SettingsResponse;
+  passwordSettings: SettingsAPI.PasswordSettings;
+  socialSettings: SettingsAPI.SocialLogin;
+  tokenExpirySettings: SettingsAPI.TokenExpirySettings;
+  cartTaxSettings: SettingsAPI.CartTaxSettings;
+  shippingOriginSettings: SettingsAPI.ShippingOrigin;
+  orderDetailTaxSettings: SettingsAPI.OrderTaxDisplaySettings;
+  blogSettings: SettingsAPI.BlogSettings;
+  shareWishlistSettings: SettingsAPI.ShareWishlistSettings;
+}
+
+const SettingContext = createContext<SettingContextType>({
+  settings: {} as SettingsAPI.SettingsResponse,
+  passwordSettings: passwordConfig,
+  socialSettings: socialConfig,
+  tokenExpirySettings: tokenExpiryConfig,
+  cartTaxSettings: cartTaxConfig,
+  shippingOriginSettings: shippingOrigin,
+  orderDetailTaxSettings: orderTaxConfig,
+  blogSettings: blogConfig,
+  shareWishlistSettings: shareWishlistConfig,
+});
+
+export const useSetting = (): SettingContextType => useContext(SettingContext);
+
+export const SettingProvider = ({
+  children,
+  settings,
+}: {
+  children: React.ReactNode;
+  settings: SettingsAPI.SettingsResponse;
+}) => {
+  const passwordSettings = useMemo(() => {
+    return settings.data?.password ?? passwordConfig;
+  }, [settings]);
+
+  const socialSettings = useMemo(() => {
+    return settings.data?.socialLogin ?? socialConfig;
+  }, [settings]);
+
+  const tokenExpirySettings = useMemo(() => {
+    return settings.data?.tokenExpiryHrs ?? tokenExpiryConfig;
+  }, [settings]);
+
+  const cartTaxSettings = useMemo(() => {
+    return settings.data?.taxShippingCartDisplay ?? cartTaxConfig;
+  }, [settings]);
+
+  const shippingOriginSettings = useMemo(() => {
+    return settings.data?.shippingOrigin ?? shippingOrigin;
+  }, [settings]);
+
+  const orderDetailTaxSettings = useMemo(() => {
+    return settings.data?.orderDisplay ?? orderTaxConfig;
+  }, [settings]);
+
+  const blogSettings = useMemo(() => {
+    return settings.data?.blog ?? blogConfig;
+  }, [settings]);
+
+  const shareWishlistSettings = useMemo(() => {
+    return settings.data?.shareWishlist ?? shareWishlistConfig;
+  }, [settings]);
+
+  const contextValue = useMemo(
+    () => ({
+      settings,
+      passwordSettings,
+      socialSettings,
+      tokenExpirySettings,
+      cartTaxSettings,
+      shippingOriginSettings,
+      orderDetailTaxSettings,
+      blogSettings,
+      shareWishlistSettings,
+    }),
+    [
+      settings,
+      passwordSettings,
+      socialSettings,
+      tokenExpirySettings,
+      cartTaxSettings,
+      shippingOriginSettings,
+      orderDetailTaxSettings,
+      blogSettings,
+      shareWishlistSettings,
+    ]
+  );
+
+  return (
+    <SettingContext.Provider value={contextValue}>
+      {children}
+    </SettingContext.Provider>
+  );
+};

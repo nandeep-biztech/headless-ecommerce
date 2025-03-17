@@ -16,6 +16,7 @@ import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { getProductDetailUrl } from "@/utils/category";
 import { usePagination } from "@/hooks/usePagination";
 import { useWishlist } from "@/hooks/useWishlist";
+import { useWishlistContext } from "@/contexts/WishlistContext";
 
 const ProductListSection = ({
   products,
@@ -31,6 +32,13 @@ const ProductListSection = ({
   const { localization, storeURL } = useContext(LocalizationContext);
   const { addItemToWishlist, alert, clearAlert, removeItemFromWishlist } =
     useWishlist();
+  const { wishlistItems } = useWishlistContext();
+
+  // Map products and check if they exist in wishlist
+  const productsWithWishlist = products.map((product) => ({
+    ...product,
+    isWishlist: wishlistItems?.includes(product.sku) || false,
+  }));
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -167,7 +175,7 @@ const ProductListSection = ({
       <ProductListView
         categoryId={categoryId}
         view={currentView}
-        products={products}
+        products={productsWithWishlist}
         productCardConfig={{
           defaultImagePath: DEFAULT_IMAGE_PATH,
           ImageComponent: Image,

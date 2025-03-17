@@ -1,5 +1,4 @@
 import { getOrderShipment } from "@/actions/order";
-import { getOrderDetailTaxSettings } from "@/actions/settings";
 import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import { ORDER_DETAIL_TABS } from "@/constants";
@@ -40,15 +39,12 @@ const PrintShipmentPage = async ({
     },
   };
 
-  const taxSettings = await getOrderDetailTaxSettings();
-
   return (
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(orderDetails).length > 0 && <PrintTrigger />}
       <PrintAllItems
         response={shipmentResponse}
         tab={ORDER_DETAIL_TABS.SHIPMENTS}
-        taxSettings={taxSettings}
         printPDFTitle={`${localization.orderDetails.shipment} #${response.data?.shipmentDetails.shipmentId}`}
       />
     </div>

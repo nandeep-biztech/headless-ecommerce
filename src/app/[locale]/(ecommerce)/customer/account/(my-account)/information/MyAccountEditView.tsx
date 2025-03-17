@@ -3,19 +3,16 @@
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { SettingsAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCustomer } from "@/hooks/useCustomer";
 import { AccountInformationForm } from "headless-ui-components/Account";
+import { useSetting } from "@/contexts/SettingContext";
 
 
-const MyAccountEditView = ({
-  config,
-}: {
-  config: SettingsAPI.PasswordSettings;
-}) => {
+const MyAccountEditView = () => {
+  const { passwordSettings } = useSetting();
   const { localization } = useLocalization();
   const { customerInfo, isLoggedIn, isLoading } = useCustomerInfo();
   const { handleCustomerInfoUpdate, clearAlert, alert } = useCustomer();
@@ -60,7 +57,7 @@ const MyAccountEditView = ({
       {customerInfo && (
         <AccountInformationForm
           customerInfo={customerInfo}
-          config={config}
+          config={passwordSettings}
           formLabelLocalization={formLocalization}
           errorsLocalization={errorsLocalization}
           onSubmit={handleCustomerInfoUpdate}

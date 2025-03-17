@@ -5,12 +5,13 @@ import { RegisterForm } from "headless-ui-components/Auth/Register";
 
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { SettingsAPI } from "headless-api-wrapper-types";
 import { useCustomer } from "@/hooks/useCustomer";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
+import { useSetting } from "@/contexts/SettingContext";
 
-const RegisterView = ({ config }: { config: SettingsAPI.PasswordSettings }) => {
+const RegisterView = () => {
+  const { passwordSettings } = useSetting();
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { handleRegister, clearAlert, alert } = useAuthenticate();
@@ -62,7 +63,7 @@ const RegisterView = ({ config }: { config: SettingsAPI.PasswordSettings }) => {
               />
             )}
             <RegisterForm
-              config={config}
+              config={passwordSettings}
               formLabelLocalization={formLocalization}
               errorsLocalization={errorsLocalization}
               onSubmit={handleRegister}

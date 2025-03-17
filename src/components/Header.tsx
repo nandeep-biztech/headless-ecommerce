@@ -6,7 +6,7 @@ import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useEffect, useState, useTransition } from "react";
 import { Autoplay } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
 import AccountInfo from "./Header/AccountInfo";
@@ -22,7 +22,6 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
-import { useTransition } from "react";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
@@ -68,9 +67,9 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
-  const { updateCount } = useWishlistContext();
+  const { setWishlistCount, setWishlistItems } = useWishlistContext();
   const { isLoggedIn } = useCustomerInfo();
-  const { generateCartId, refetchCartDetails, fetchCartTaxSettings } = useCartDetails();
+  const { generateCartId, refetchCartDetails } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
   const [, startTransition] = useTransition();
@@ -97,14 +96,15 @@ const Header = ({ headerData, currentLocale }: Props) => {
         const response: WishlistAPI.WishlistCountResponse = await fetchClient
           .endpoint(API_ROUTES.GET_WISHLIST_COUNT)
           .get();
-        updateCount(response.data?.count ?? null);
+          setWishlistCount(response.data?.count ?? null);
+          setWishlistItems(response.data?.sku ?? []);
       } catch (error) {
         console.error("Failed to fetch wishlist count:", error);
       }
     };
 
     if (isLoggedIn) fetchWishlistCount();
-  }, [updateCount, isLoggedIn]);
+  }, [setWishlistCount, isLoggedIn, setWishlistItems]);
 
   const handleLanguageSelection = (languageCode: string) => {
     const currentPath = window.location.pathname;
@@ -213,9 +213,8 @@ const Header = ({ headerData, currentLocale }: Props) => {
       if (!cartId) {
         await generateCartId();
       }
-      await fetchCartTaxSettings();
     })();
-  }, [generateCartId, fetchCartTaxSettings]);
+  }, [generateCartId]);
 
   useEffect(() => {
     (async () => {

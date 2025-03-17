@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { formatDate, setSEODetails } from "@/utils/helpers";
-import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { OrderAPI } from "headless-api-wrapper-types";
 import {
   InvoicesTab,
   OrderDetailHeader,
@@ -15,6 +15,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { useLogoContext } from "@/contexts/LogoContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface PrintAllItemsProps {
   response:
@@ -22,18 +23,17 @@ interface PrintAllItemsProps {
     | OrderAPI.OrderShipmentResponse
     | OrderAPI.OrderRefundsResponse;
   tab: string;
-  taxSettings: SettingsAPI.OrderTaxDisplaySettings;
   printPDFTitle?: string;
 }
 
 const PrintAllItems: React.FC<PrintAllItemsProps> = ({
   response,
   tab,
-  taxSettings,
   printPDFTitle,
 }) => {
   const { logo } = useLogoContext();
   const { localization } = useLocalization();
+  const { orderDetailTaxSettings } = useSetting();
 
   const orderDetails = response.data?.orderDetails;
   if (!orderDetails) {
@@ -153,7 +153,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
           localization={invoiceLocalization}
           isPrintAllInvoiceVisible={false}
           isPrintInvoiceVisible={false}
-          taxSettings={taxSettings}
+          taxSettings={orderDetailTaxSettings}
           showTaxSummaryForPrintPage={true}
         />
       )}
@@ -163,7 +163,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
           localization={refundLocalization}
           isPrintAllRefundsVisible={false}
           isPrintRefundVisible={false}
-          taxSettings={taxSettings}
+          taxSettings={orderDetailTaxSettings}
           showTaxSummaryForPrintPage={true}
         />
       )}

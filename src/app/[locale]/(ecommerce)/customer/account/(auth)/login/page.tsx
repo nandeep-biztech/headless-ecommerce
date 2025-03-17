@@ -2,7 +2,6 @@ import { Metadata } from "next";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 
 import LoginView from "./LoginView";
-import { getSocialSettings } from "@/actions/settings";
 export const generateMetadata = async (): Promise<Metadata> => {
   const lDic = await getLocaleDictionary();
 
@@ -13,8 +12,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const CustomerLogin = async () => {
-  const config = await getSocialSettings();
-  return <LoginView config={config} />;
+  return <LoginView />;
 };
 
 export default CustomerLogin;

@@ -1,5 +1,6 @@
 export const COOKIE_STORAGE_KEY = {
   AUTH_TOKEN: "AUTH_TOKEN",
+  CUSTOMER_GROUP_ID: "CUSTOMER_GROUP_ID",
 };
 
 export const LOCAL_STORAGE_KEY = {
@@ -10,3 +11,5 @@ export const LOCAL_STORAGE_KEY = {
 export const AUTH_BROADHCAST_CHANNEL = "customer-auth-channel";
 
 export const MIN_SEARCH_LENGTH = 3;
+
+export const NOT_LOGGED_IN_CUSTOMER_GROUP_ID = 0;
