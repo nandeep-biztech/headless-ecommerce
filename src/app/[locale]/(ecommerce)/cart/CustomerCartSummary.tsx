@@ -28,6 +28,7 @@ import {
 import TaxSummary from "./TaxSummary";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/constants/route";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface CustomerCartSummaryProps {
   handleCoupon: (
@@ -54,15 +55,15 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     setShippingMethodState,
     shippingRates,
     hasCartError,
-    cartTaxSettings,
     defaultFormValues,
-    fetchShippingSettings,
     fetchSavedCartDetails,
     refetchCartTotal,
     shippingMethod,
     shippingAddress,
     fetchShippingRates,
   } = useCartDetails();
+
+  const { cartTaxSettings } = useSetting();
 
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
@@ -134,10 +135,9 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
   useEffect(() => {
     (async () => {
       await fetchSavedCartDetails();
-      await fetchShippingSettings();
       setDisplayShippingForm(true);
     })();
-  }, [fetchSavedCartDetails, fetchShippingSettings]);
+  }, [fetchSavedCartDetails]);
 
   useEffect(() => {
     (async () => {

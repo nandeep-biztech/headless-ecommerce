@@ -1,5 +1,4 @@
 import { getOrderInvoice } from "@/actions/order";
-import { getOrderDetailTaxSettings } from "@/actions/settings";
 import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import { ORDER_DETAIL_TABS } from "@/constants";
@@ -17,11 +16,11 @@ const PrintInvoicePage = async ({
     invoiceId,
   });
   const orderDetails = response.data?.orderDetails;
-  
+
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
   }
-  
+
   const localization = await getLocaleDictionary();
   const invoiceResponse: OrderAPI.OrderInvoiceResponse = {
     ...response,
@@ -39,15 +38,12 @@ const PrintInvoicePage = async ({
     },
   };
 
-  const taxSettings = await getOrderDetailTaxSettings();
-
   return (
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(orderDetails).length > 0 && <PrintTrigger />}
       <PrintAllItems
         response={invoiceResponse}
         tab={ORDER_DETAIL_TABS.INVOICES}
-        taxSettings={taxSettings}
         printPDFTitle={`${localization.orderDetails.invoice} #${response.data?.invoiceDetails.invoiceId}`}
       />
     </div>

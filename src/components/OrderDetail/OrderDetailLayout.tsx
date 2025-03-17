@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { OrderAPI } from "headless-api-wrapper-types";
 import {
   OrderDetailHeader,
   OrderDetailStatusHistory,
@@ -14,6 +14,7 @@ import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
 import { redirect, useRouter } from "next/navigation";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { reOrder } from "@/actions/order";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface OrderDetailLayoutProps {
   response:
@@ -22,7 +23,6 @@ interface OrderDetailLayoutProps {
     | OrderAPI.OrderShipmentResponse
     | OrderAPI.OrderRefundsResponse;
   tab: string;
-  taxSettings: SettingsAPI.OrderTaxDisplaySettings;
 }
 
 const LinkComponent = (props: LinkProps) => <Link {...props} />;
@@ -30,12 +30,12 @@ const LinkComponent = (props: LinkProps) => <Link {...props} />;
 const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   response,
   tab,
-  taxSettings,
 }) => {
   const router = useRouter();
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
   const [isReordering, setIsReordering] = useState(false);
+  const { orderDetailTaxSettings } = useSetting();  
 
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
@@ -61,7 +61,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
       localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
     }
     router.push(ROUTES.CART);
-  };  
+  };
 
   return (
     <>
@@ -108,7 +108,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
         response={response}
         activeTab={tab}
         orderId={orderDetails.entityId}
-        taxSettings={taxSettings}
+        taxSettings={orderDetailTaxSettings}
       />
     </>
   );

@@ -9,7 +9,6 @@ import { generateRoute } from "@/utils/helpers";
 import { ORDER_DETAIL_TABS } from "@/constants";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
-import { getOrderDetailTaxSettings } from "@/actions/settings";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 
 const PrintPage = async ({
@@ -38,7 +37,6 @@ const PrintPage = async ({
   }
 
   const localization = await getLocaleDictionary();
-  const taxSettings = await getOrderDetailTaxSettings();
 
   const getPrintTitle = (tab: string) => {
     switch (tab) {
@@ -60,7 +58,6 @@ const PrintPage = async ({
       <PrintAllItems
         response={response}
         tab={tab}
-        taxSettings={taxSettings}
         printPDFTitle={`${localization.orderDetails.order} #${response.data?.orderDetails.orderId}-${getPrintTitle(tab)}`}
       />
     </div>

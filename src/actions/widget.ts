@@ -1,9 +1,14 @@
 "use server";
 
+import { CACHE_EXPIRATION_TIME } from "@/constants";
 import client from "@/lib/apiClient";
-import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
+import { getCacheConfig } from "@/utils/cache";
 import { validEmail } from "@/utils/validation";
-import { CmsPageAPI, NewsletterAPI, WidgetAPI } from "headless-api-wrapper-types";
+import {
+  CmsPageAPI,
+  NewsletterAPI,
+  WidgetAPI,
+} from "headless-api-wrapper-types";
 import { unstable_cache } from "next/cache";
 
 export type StaticBlockType =
@@ -39,17 +44,20 @@ const ENDPOINTS: Record<StaticBlockType, string> = {
 
 export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
   try {
-    const storeDetails = fetchStoreDetailsFromCookies();
-    if (storeDetails?.storeId) {
-      const clientApi = await await client();
+    const { cacheKey, tags, storeId } = getCacheConfig({
+      cacheTitle: `static-blocks-${endpoint}`,
+      tagsTitle: "static-blocks",
+    });
+    if (storeId) {
+      const clientApi = await client();
       const response = await unstable_cache(
         async () => {
           return clientApi.request(endpoint).execute();
         },
-        [`static-blocks-${endpoint}-${storeDetails.storeId}`],
+        [cacheKey],
         {
-          tags: [`static-blocks-${endpoint}-${storeDetails.storeId}`],
-          revalidate: 3600,
+          tags: tags,
+          revalidate: CACHE_EXPIRATION_TIME,
         }
       )();
 
@@ -91,7 +99,7 @@ export async function subscribeToNewsletter(
 export async function saveContactUsForm(
   formData: Omit<CmsPageAPI.ContactUsFormRequest, "storeId">
 ): Promise<CmsPageAPI.ContactUsFormResponse | null> {
-  try{
+  try {
     const response = await (await client())
       .request("submitContactUsForm")
       .body(formData)

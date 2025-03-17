@@ -20,7 +20,7 @@ export const socialConfig: SettingsAPI.SocialLogin = {
   facebook: false,
 };
 
-export const tokeyExpiryConfig: SettingsAPI.TokenExpirySettings = {
+export const tokenExpiryConfig: SettingsAPI.TokenExpirySettings = {
   customer: 8,
   admin: 8,
 };
@@ -53,3 +53,22 @@ export const orderTaxConfig: SettingsAPI.OrderTaxDisplaySettings = {
 export const blogConfig: SettingsAPI.BlogSettings = {
   blogUrl: "/blog",
 };
+
+export const customerGroupsConfig: SettingsAPI.CustomerGroups[] = [
+  {
+    id: 0,
+    name: "NOT LOGGED IN",
+  },
+  {
+    id: 1,
+    name: "General",
+  },
+  {
+    id: 2,
+    name: "Wholesale",
+  },
+  {
+    id: 3,
+    name: "Retailer",
+  },
+];
