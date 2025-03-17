@@ -2,7 +2,8 @@ import { NextResponse } from "next/server";
 import { ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
 import { unstable_cache } from "next/cache";
-import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
+import { getCacheConfig } from "@/utils/cache";
+import { CACHE_EXPIRATION_TIME } from "@/constants";
 
 type ProductRequestConfig = {
   endpoint: string;
@@ -59,8 +60,11 @@ const fetchProducts = async <T>(
     > = {
       productType: config.payloadType,
     };
-    const storeDetails = fetchStoreDetailsFromCookies();
-    if (storeDetails?.storeId) {
+    const { cacheKey, tags, storeId } = getCacheConfig({
+      cacheTitle: `products-${config.payloadType}`,
+      tagsTitle: "product-sliders",
+    });
+    if (storeId) {
       const clientApi = await client();
       payload = {
         ...payload,
@@ -68,15 +72,14 @@ const fetchProducts = async <T>(
       };
       let response;
       if (config.payloadType !== "cross-sell") {
-        const cacheKey = `products-${config.payloadType}-${storeDetails.storeId}`;
         response = await unstable_cache(
           async () => {
             return clientApi.request(config.endpoint).query(payload).execute();
           },
           [cacheKey],
           {
-            tags: ["product-slider"],
-            revalidate: 3600,
+            tags: tags,
+            revalidate: CACHE_EXPIRATION_TIME,
           }
         )();
       } else {

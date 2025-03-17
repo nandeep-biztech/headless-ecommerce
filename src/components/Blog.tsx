@@ -2,15 +2,15 @@
 
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { formatDate, generateRoute } from "@/utils/helpers";
-import { BlogAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { BlogAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState } from "react";
 import { BlogCard } from "headless-ui-components/Blog";
 import { getBlogs } from "@/actions/blog";
 import { ROUTES } from "@/constants/route";
-import { getBlogSettings } from "../actions/settings";
-import { blogConfig } from "@/utils/validation";
+import { useSetting } from "@/contexts/SettingContext";
+import { BLOG_PAGE_SIZE_FOR_LISTING_AND_HOME_PAGE } from "@/constants";
 
 interface Props {
   containerClass?: string;
@@ -19,12 +19,13 @@ interface Props {
 const Blog = ({ containerClass }: Props) => {
   const { localization, storeURL } = useContext(LocalizationContext);
   const [blogs, setBlogs] = useState<BlogAPI.Blog[]>([]);
-  const [blogSettings, setBlogSettings] =
-    useState<SettingsAPI.BlogSettings>(blogConfig);
+  const { blogSettings } = useSetting();
 
   useEffect(() => {
     const fetchBlogs = async () => {
-      const blogs = (await getBlogs({ pageSize: 4 })).data?.blogs;
+      const blogs = (
+        await getBlogs({ pageSize: BLOG_PAGE_SIZE_FOR_LISTING_AND_HOME_PAGE })
+      ).data?.blogs;
       if (blogs) {
         setBlogs(
           blogs.map((blog) => ({ ...blog, date: formatDate(blog.date) }))
@@ -32,15 +33,7 @@ const Blog = ({ containerClass }: Props) => {
       }
     };
 
-    const fetchBlogSettings = async () => {
-      const blogSettings = await getBlogSettings();
-      if (blogSettings) {
-        setBlogSettings(blogSettings);
-      }
-    };
-
     fetchBlogs();
-    fetchBlogSettings();
   }, []);
 
   return (

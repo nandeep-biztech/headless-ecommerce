@@ -6,11 +6,7 @@ import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { View } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 import { getProductDetailUrl } from "@/utils/category";
-import {
-  ProductAPI,
-  SettingsAPI,
-  WishlistAPI,
-} from "headless-api-wrapper-types";
+import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import {
   ProductListView,
@@ -29,20 +25,18 @@ import {
   ShareWishlistForm,
   ShareWishlistFormData,
 } from "headless-ui-components/Account";
-import { getShareWishlistSettings } from "@/actions/settings";
-import { shareWishlistConfig } from "@/utils/validation";
 import Cookies from "js-cookie";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { Button } from "headless-ui-components/Utilities/Button";
+import { useSetting } from "@/contexts/SettingContext";
 
 const MyAccountWishlist = () => {
+  const { shareWishlistSettings } = useSetting();
   const router = useRouter();
   const { localization, storeURL } = useContext(LocalizationContext);
   const searchParams = useSearchParams();
   const { alert, clearAlert, removeItemFromWishlist, shareWishlistItems } =
     useWishlist();
-  const [shareWishlistSettings, setShareWishlistSettings] =
-    useState<SettingsAPI.ShareWishlistSettings>(shareWishlistConfig);
   const [isShareWishlistOpen, setIsShareWishlistOpen] = useState(false);
   const { customerInfo } = useCustomerInfo();
 
@@ -79,12 +73,6 @@ const MyAccountWishlist = () => {
   useEffect(() => {
     const fetchData = async () => {
       await fetchWishlist();
-      try {
-        const config = await getShareWishlistSettings();
-        setShareWishlistSettings(config);
-      } catch (error) {
-        console.error("Failed to fetch wishlist settings:", error);
-      }
     };
 
     fetchData();

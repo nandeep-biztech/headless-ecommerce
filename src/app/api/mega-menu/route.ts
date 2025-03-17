@@ -2,25 +2,29 @@ import { NextResponse } from "next/server";
 import client from "@/lib/apiClient";
 import { apiErrorResponse } from "@/utils/apiResponse";
 import { unstable_cache } from "next/cache";
-import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
+import { CACHE_EXPIRATION_TIME } from "@/constants";
+import { getCacheConfig } from "@/utils/cache";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
-    const storeDetails = fetchStoreDetailsFromCookies();
-    if (!storeDetails?.storeId) {
+    const { cacheKey, tags, storeId } = getCacheConfig({
+      cacheTitle: "mega-menu",
+      tagsTitle: "mega-menu",
+    });
+    if (!storeId) {
       return apiErrorResponse();
     } else {
-      const clientApi = await await client();
+      const clientApi = await client();
       const response = await unstable_cache(
         async () => {
           return clientApi.request("getMegaMenu").execute();
         },
-        [`mega-menu-${storeDetails.storeId}`],
+        [cacheKey],
         {
-          tags: [`mega-menu-${storeDetails.storeId}`],
-          revalidate: 3600,
+          tags: tags,
+          revalidate: CACHE_EXPIRATION_TIME,
         }
       )();
       return NextResponse.json(response);

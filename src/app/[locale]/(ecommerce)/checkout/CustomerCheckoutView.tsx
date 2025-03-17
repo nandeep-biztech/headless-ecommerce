@@ -37,6 +37,7 @@ import Image from "next/image";
 import MinicartSkeleton from "../cart/MinicartSkeleton";
 import CartTotals from "@/components/CartTotals";
 import CartSummarySkeleton from "../cart/CartSummarySkeleton";
+import { useSetting } from "@/contexts/SettingContext";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -58,6 +59,8 @@ const CustomerCheckoutView = () => {
   const [isCheckoutPageInitialized, setIsCheckoutPageInitialized] =
     useState(false);
 
+  const { cartTaxSettings } = useSetting();
+
   const { storeURL, localization } = useLocalization();
 
   const {
@@ -70,14 +73,12 @@ const CustomerCheckoutView = () => {
     hasCartError,
     shippingRates,
     fetchSavedCartDetails,
-    fetchShippingSettings,
     defaultFormValues,
     setShippingMethodState,
     refetchCartTotal,
     shippingMethod,
     setPaymentMethodCode,
     isFetchingShippingRates,
-    cartTaxSettings,
   } = useCartDetails();
 
   const { orderSummary } = cartDetails;
@@ -216,7 +217,6 @@ const CustomerCheckoutView = () => {
     await Promise.all([
       fetchCountries(),
       fetchSavedCartDetails(),
-      fetchShippingSettings(),
       fetchPaymentMethods(),
     ]).finally(() => {
       setIsCheckoutPageInitialized(true);

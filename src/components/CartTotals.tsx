@@ -3,6 +3,7 @@ import TaxSummary from "@/app/[locale]/(ecommerce)/cart/TaxSummary";
 import TotalPrice from "@/app/[locale]/(ecommerce)/cart/TotalPrice";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 import {
   DisplayFullTaxSummary,
@@ -20,9 +21,9 @@ const CartTotals = ({
   const { localization } = useLocalization();
   const {
     cartDetails: { orderSummary },
-
-    cartTaxSettings,
   } = useCartDetails();
+
+  const { cartTaxSettings } = useSetting();
 
   const generateShippingMessage = (text: string, title: string): string => {
     if (text) {

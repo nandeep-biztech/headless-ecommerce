@@ -1,8 +1,6 @@
-import { getCartTaxSettings } from "@/actions/settings";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
-import { useAddress } from "@/hooks/useAddress";
 import { useCart } from "@/hooks/useCart";
-import { AccountAPI, CartAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { AccountAPI, CartAPI } from "headless-api-wrapper-types";
 import {
   createContext,
   useCallback,
@@ -11,6 +9,7 @@ import {
   useMemo,
   useState,
 } from "react";
+import { useSetting } from "./SettingContext";
 
 export interface CartDetailsType {
   cartCount: number;
@@ -32,7 +31,6 @@ interface CartContextType {
   isFetchingCartSummary: boolean;
   isFetchingShippingRates: boolean;
   cartId: string | null;
-  cartTaxSettings: SettingsAPI.CartTaxSettings | null;
   hasCartError: boolean;
   refetchCartDetails: () => Promise<void>;
   generateCartId: () => Promise<void>;
@@ -42,9 +40,7 @@ interface CartContextType {
   setShippingMethodState: (method: CartAPI.ShippingMethod) => void;
   setPaymentMethodCode: (code: string) => void;
   fetchShippingRates: () => Promise<void>;
-  fetchCartTaxSettings: () => Promise<void>;
   fetchSavedCartDetails: () => Promise<void>;
-  fetchShippingSettings: () => Promise<void>;
 }
 
 interface CartContextProviderProps {
@@ -100,7 +96,6 @@ const cartContext: CartContextType = {
   isFetchingCartSummary: false,
   isFetchingShippingRates: false,
   cartId: null,
-  cartTaxSettings: null,
   hasCartError: false,
   refetchCartDetails: () => Promise.resolve(void 0),
   generateCartId: () => Promise.resolve(void 0),
@@ -110,9 +105,7 @@ const cartContext: CartContextType = {
   setShippingMethodState: () => void 0,
   setPaymentMethodCode: () => void 0,
   fetchShippingRates: () => Promise.resolve(void 0),
-  fetchCartTaxSettings: () => Promise.resolve(void 0),
   fetchSavedCartDetails: () => Promise.resolve(void 0),
-  fetchShippingSettings: () => Promise.resolve(void 0),
 };
 
 export const CartContext = createContext<CartContextType>(cartContext);
@@ -141,11 +134,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     getSavedCartDetails,
     isFetchingShippingRates,
   } = useCart();
-
-  const { fetchShippingSettings, shippingOrigin } = useAddress();
-
-  const [cartTaxSettings, setCartTaxSettings] =
-    useState<SettingsAPI.CartTaxSettings | null>(null);
+  const { shippingOriginSettings } = useSetting();
 
   const generateCartId = useCallback(async () => {
     await createCart();
@@ -159,11 +148,6 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     await fetchCartTotal();
   }, [fetchCartTotal]);
 
-  const fetchCartTaxSettings = useCallback(async () => {
-    const configSettings = await getCartTaxSettings();
-    setCartTaxSettings(configSettings);
-  }, []);
-
   const fetchSavedCartDetails = useCallback(async () => {
     await getSavedCartDetails();
   }, []);
@@ -171,11 +155,11 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
   const defaultFormValues = useMemo(() => {
     return {
       ...shippingAddress,
-      countryId: shippingAddress.countryId || shippingOrigin.country,
+      countryId: shippingAddress.countryId || shippingOriginSettings.country,
       shippingMethodCode: shippingMethod.shippingMethodCode,
       shippingCarrierCode: shippingMethod.shippingCarrierCode,
     };
-  }, [shippingAddress, shippingMethod, shippingOrigin.country]);
+  }, [shippingAddress, shippingMethod, shippingOriginSettings.country]);
 
   const value = useMemo(() => {
     return {
@@ -197,11 +181,8 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       setShippingMethodState,
       fetchShippingRates: fetchShippingRates,
       shippingRates,
-      fetchCartTaxSettings,
-      cartTaxSettings: cartTaxSettings,
       hasCartError: hasCartError,
       fetchSavedCartDetails,
-      fetchShippingSettings: fetchShippingSettings,
       defaultFormValues,
     };
   }, [
@@ -223,19 +204,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     setShippingMethodState,
     fetchShippingRates,
     shippingRates,
-    fetchCartTaxSettings,
-    cartTaxSettings,
     hasCartError,
     fetchSavedCartDetails,
-    fetchShippingSettings,
     defaultFormValues,
   ]);
-
-  useEffect(() => {
-    (async () => {
-      await fetchCartTaxSettings();
-    })();
-  }, [fetchCartTaxSettings]);
 
   useEffect(() => {
     (async () => {

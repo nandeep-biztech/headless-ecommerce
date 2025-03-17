@@ -4,7 +4,7 @@ import React, { useEffect, useMemo } from "react";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { formatDate, setSEODetails } from "@/utils/helpers";
-import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { OrderAPI } from "headless-api-wrapper-types";
 import {
   ItemsOrderedTab,
   OrderDetailHeader,
@@ -13,19 +13,17 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { STATUS_COLORS } from "@/constants";
 import { useLogoContext } from "@/contexts/LogoContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface PrintOrderDetailProps {
   response: OrderAPI.OrderedItemResponse;
-  taxSettings: SettingsAPI.OrderTaxDisplaySettings;
 }
 
-const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({
-  response,
-  taxSettings,
-}) => {
+const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
   const { logo } = useLogoContext();
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
+  const { orderDetailTaxSettings } = useSetting();
 
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
@@ -115,7 +113,7 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({
       <ItemsOrderedTab
         response={response}
         localization={itemsOrderedLocalization}
-        taxSettings={taxSettings}
+        taxSettings={orderDetailTaxSettings}
         showTaxSummaryForPrintPage={true}
       />
     </>

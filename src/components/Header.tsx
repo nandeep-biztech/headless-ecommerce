@@ -69,7 +69,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const { storeURL } = useContext(LocalizationContext);
   const { setWishlistCount, setWishlistItems } = useWishlistContext();
   const { isLoggedIn } = useCustomerInfo();
-  const { generateCartId, refetchCartDetails, fetchCartTaxSettings } = useCartDetails();
+  const { generateCartId, refetchCartDetails } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
   const [, startTransition] = useTransition();
@@ -213,9 +213,8 @@ const Header = ({ headerData, currentLocale }: Props) => {
       if (!cartId) {
         await generateCartId();
       }
-      await fetchCartTaxSettings();
     })();
-  }, [generateCartId, fetchCartTaxSettings]);
+  }, [generateCartId]);
 
   useEffect(() => {
     (async () => {

@@ -50,7 +50,6 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     shippingRates,
     hasCartError,
     defaultFormValues,
-    fetchShippingSettings,
     fetchSavedCartDetails,
     refetchCartTotal,
     shippingMethod,
@@ -128,10 +127,9 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
   useEffect(() => {
     (async () => {
       await fetchSavedCartDetails();
-      await fetchShippingSettings();
       setDisplayShippingForm(true);
     })();
-  }, [fetchSavedCartDetails, fetchShippingSettings]);
+  }, [fetchSavedCartDetails]);
 
   useEffect(() => {
     (async () => {

@@ -8,18 +8,18 @@ import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
-
-import { SettingsAPI } from "headless-api-wrapper-types";
 import SocialView from "./SocialView";
+import { useSetting } from "@/contexts/SettingContext";
 
-const LoginView = ({ config }: { config: SettingsAPI.SocialLogin }) => {
+const LoginView = () => {
+  const { socialSettings } = useSetting();
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization, storeURL } = useLocalization();
   const { handleLogin, clearAlert, alert, email, handleAlertFromQuery } =
     useAuthenticate();
-  const isGoogleLoginEnabled = !!config.google;
-  const isFacebookLoginEnabled = !!config.facebook;
+  const isGoogleLoginEnabled = !!socialSettings.google;
+  const isFacebookLoginEnabled = !!socialSettings.facebook;
 
   const formLocalization = {
     emailLabel: localization.customer.label.email,
