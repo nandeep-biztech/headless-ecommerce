@@ -161,7 +161,15 @@ const CustomerCheckoutView = () => {
     (async () => {
       await refetchCartTotal();
     })();
-  }, [shippingMethod, shippingAddress, billingAddress]);
+  }, [
+    shippingMethod,
+    shippingAddress.countryId,
+    shippingAddress.regionId,
+    shippingAddress.postcode,
+    billingAddress.countryId,
+    billingAddress.regionId,
+    billingAddress.postcode,
+  ]);
 
   const handleCountrySelection = async (value: string | number) => {
     setSelectedCountry(String(value));
@@ -176,36 +184,22 @@ const CustomerCheckoutView = () => {
   );
 
   const handleExternalValidation = async () => {
-    if (
-      !userAccountTriggerValidationRef.current ||
-      !shippingTriggerValidationRef.current ||
-      (!billingTriggerValidationRef.current && !sameAsShipping) ||
-      !shippingMethodTriggerValidationRef.current ||
-      shippingRates.length === 0 ||
-      !paymentMethodTriggerValidationRef.current
-    ) {
-      return;
-    }
-    const isValidUserAccount =
-      await userAccountTriggerValidationRef.current?.();
-    const isValidShippingAddress =
-      await shippingTriggerValidationRef.current?.();
-    const isValidBillingAddress = await billingTriggerValidationRef.current?.();
-    const isValidShippingMethod =
-      await shippingMethodTriggerValidationRef.current?.();
-    const isValidPaymentMethod =
-      await paymentMethodTriggerValidationRef.current?.();
-    if (
-      isValidUserAccount &&
-      isValidShippingAddress &&
-      (isValidBillingAddress || sameAsShipping) &&
-      isValidShippingMethod &&
-      isValidPaymentMethod
-    ) {
-      console.log("form is valid");
-    } else {
-      console.log("form is not valid");
-    }
+    const validationPromises = [
+      userAccountTriggerValidationRef.current?.(),
+      shippingTriggerValidationRef.current?.(),
+      sameAsShipping
+        ? Promise.resolve(true)
+        : billingTriggerValidationRef.current?.(),
+      shippingMethodTriggerValidationRef.current?.(),
+      paymentMethodTriggerValidationRef.current?.(),
+    ].filter(Boolean);
+
+    if (!validationPromises.length) return;
+
+    const results = await Promise.all(validationPromises);
+    const isValid = results.every((result) => result);
+    if (isValid) console.log("form is valid true");
+    else console.log("form is not valid false");
   };
 
   const handleShippingMethodChange = (
@@ -418,7 +412,7 @@ const CustomerCheckoutView = () => {
                       <Accordion.Header>
                         <Accordion.Trigger
                           title="2 Items in Cart"
-                          className="group flex justify-between w-full text-left text-lg lg:text-xl font-medium focus:outline-none border-b pb-5"
+                          className="group flex justify-between w-full text-left text-lg lg:text-xl font-medium focus:outline-none border-b pb-5 data-[state=closed]:border-none data-[state=closed]:pb-0"
                         >
                           <span>{cartDetails.cartCount} Items in Cart</span>
                           <ChevronDownIcon
