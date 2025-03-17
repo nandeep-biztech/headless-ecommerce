@@ -280,6 +280,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
                       type="desktop"
                       onCurrencySelect={handleCurrencySelection}
                       selectedCurrency={selectedCurrency}
+                      homeLink={`${storeURL}${ROUTES.HOME}`}
                     />
                   </div>
                   <AccountInfo setIsDrawerOpen={setIsDrawerOpen} />
