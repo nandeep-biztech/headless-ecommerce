@@ -13,7 +13,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { STATUS_COLORS } from "@/constants";
 import { useLogoContext } from "@/contexts/LogoContext";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface PrintOrderDetailProps {
   response: OrderAPI.OrderedItemResponse;
@@ -23,7 +23,7 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
   const { logo } = useLogoContext();
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
-  const { orderDetailTaxSettings } = useSettingContext();
+  const { orderDetailTaxSettings } = useSetting();
 
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);

@@ -8,10 +8,10 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCustomer } from "@/hooks/useCustomer";
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 const RegisterView = () => {
-  const { passwordSettings } = useSettingContext();
+  const { passwordSettings } = useSetting();
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { handleRegister, clearAlert, alert } = useAuthenticate();

@@ -1,4 +1,4 @@
-import { CUSTOMER_GROUPS } from "@/constants/customer";
+import { getCustomerGroups } from "@/actions/settings";
 import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 import { revalidateTag } from "next/cache";
 
@@ -20,8 +20,8 @@ export async function GET(request: Request): Promise<Response> {
   const [username, password] = credentials.split(":");
 
   // Get credentials from environment variables
-  const validUsername = process.env.CACHE_FLUSH_USERNAME;
-  const validPassword = process.env.CACHE_FLUSH_PASSWORD;
+  const validUsername = process.env.API_USERNAME;
+  const validPassword = process.env.API_PASSWORD;
 
   if (!validUsername || !validPassword) {
     return new Response("Server configuration error: Missing credentials", {
@@ -31,25 +31,26 @@ export async function GET(request: Request): Promise<Response> {
 
   if (username === validUsername && password === validPassword) {
     const storeDetails = fetchStoreDetailsFromCookies();
+    const customerGroups = await getCustomerGroups();
     if (storeDetails?.storeId) {
-      Object.values(CUSTOMER_GROUPS).forEach((customerGroupId) => {
+      customerGroups.forEach((customerGroup) => {
         revalidateTag(
-          `product-sliders-${storeDetails.storeId}-${customerGroupId}`
+          `product-sliders-${storeDetails.storeId}-${customerGroup.id}`
         );
-        revalidateTag(`categories-${storeDetails.storeId}-${customerGroupId}`);
+        revalidateTag(`categories-${storeDetails.storeId}-${customerGroup.id}`);
         revalidateTag(
-          `static-blocks-${storeDetails.storeId}-${customerGroupId}`
+          `static-blocks-${storeDetails.storeId}-${customerGroup.id}`
         );
-        revalidateTag(`mega-menu-${storeDetails.storeId}-${customerGroupId}`);
-        revalidateTag(`settings-${storeDetails.storeId}-${customerGroupId}`);
+        revalidateTag(`mega-menu-${storeDetails.storeId}-${customerGroup.id}`);
+        revalidateTag(`settings-${storeDetails.storeId}-${customerGroup.id}`);
         revalidateTag(
-          `category-details-${storeDetails.storeId}-${customerGroupId}`
+          `category-details-${storeDetails.storeId}-${customerGroup.id}`
         );
         revalidateTag(
-          `category-filter-panel-${storeDetails.storeId}-${customerGroupId}`
+          `category-filter-panel-${storeDetails.storeId}-${customerGroup.id}`
         );
-        revalidateTag(`settings-${storeDetails.storeId}-${customerGroupId}`);
-        revalidateTag(`header-${storeDetails.storeId}-${customerGroupId}`);
+        revalidateTag(`settings-${storeDetails.storeId}-${customerGroup.id}`);
+        revalidateTag(`header-${storeDetails.storeId}-${customerGroup.id}`);
       });
     }
 

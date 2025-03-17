@@ -8,7 +8,7 @@ export async function getBlogs({
   pageSize,
   searchText,
   category,
-  archive,
+  month,
   tag,
 }: Omit<
   BlogAPI.BlogListingRequest,
@@ -24,7 +24,7 @@ export async function getBlogs({
         ...(pageSize && { pageSize }),
         ...(searchText && { searchText }),
         ...(category && { category }),
-        ...(archive && { archive }),
+        ...(month && { month }),
         ...(tag && { tag }),
       })
       .execute();

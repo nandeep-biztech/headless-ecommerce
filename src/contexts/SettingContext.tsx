@@ -35,8 +35,7 @@ const SettingContext = createContext<SettingContextType>({
   shareWishlistSettings: shareWishlistConfig,
 });
 
-export const useSettingContext = (): SettingContextType =>
-  useContext(SettingContext);
+export const useSetting = (): SettingContextType => useContext(SettingContext);
 
 export const SettingProvider = ({
   children,

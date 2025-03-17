@@ -14,7 +14,7 @@ import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
 import { redirect, useRouter } from "next/navigation";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { reOrder } from "@/actions/order";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface OrderDetailLayoutProps {
   response:
@@ -35,7 +35,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
   const [isReordering, setIsReordering] = useState(false);
-  const { orderDetailTaxSettings } = useSettingContext();  
+  const { orderDetailTaxSettings } = useSetting();  
 
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);

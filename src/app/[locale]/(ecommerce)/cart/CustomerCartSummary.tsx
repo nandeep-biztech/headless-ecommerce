@@ -28,7 +28,7 @@ import {
 import TaxSummary from "./TaxSummary";
 import { useRouter } from "next/navigation";
 import { ROUTES } from "@/constants/route";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface CustomerCartSummaryProps {
   handleCoupon: (
@@ -63,7 +63,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     fetchShippingRates,
   } = useCartDetails();
 
-  const { cartTaxSettings } = useSettingContext();
+  const { cartTaxSettings } = useSetting();
 
   const { storeURL, localization } = useLocalization();
   const router = useRouter();

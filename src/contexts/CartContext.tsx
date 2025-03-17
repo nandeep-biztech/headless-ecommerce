@@ -9,7 +9,7 @@ import {
   useMemo,
   useState,
 } from "react";
-import { useSettingContext } from "./SettingContext";
+import { useSetting } from "./SettingContext";
 
 export interface CartDetailsType {
   cartCount: number;
@@ -131,7 +131,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     shippingRates,
     getSavedCartDetails,
   } = useCart();
-  const { shippingOriginSettings } = useSettingContext();
+  const { shippingOriginSettings } = useSetting();
 
   const generateCartId = useCallback(async () => {
     await createCart();

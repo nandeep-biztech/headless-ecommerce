@@ -1,4 +1,7 @@
-import { COOKIE_STORAGE_KEY, CUSTOMER_GROUPS } from "@/constants/customer";
+import {
+  COOKIE_STORAGE_KEY,
+  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
+} from "@/constants/customer";
 import { fetchStoreDetailsFromCookies } from "./cookies";
 import { cookies } from "next/headers";
 
@@ -11,7 +14,7 @@ export const getCacheConfig = ({ cacheTitle, tagsTitle }: CacheConfig = {}) => {
   const storeDetails = fetchStoreDetailsFromCookies() ?? { storeId: "default" };
   const customerGroupId =
     cookies().get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID)?.value ??
-    CUSTOMER_GROUPS.NOT_LOGGED_IN;
+    NOT_LOGGED_IN_CUSTOMER_GROUP_ID;
 
   const storeIdentifier = `${storeDetails.storeId}-${customerGroupId}`;
 

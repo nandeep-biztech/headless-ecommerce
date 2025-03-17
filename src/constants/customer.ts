@@ -12,9 +12,4 @@ export const AUTH_BROADHCAST_CHANNEL = "customer-auth-channel";
 
 export const MIN_SEARCH_LENGTH = 3;
 
-export const CUSTOMER_GROUPS = {
-  NOT_LOGGED_IN: 0,
-  GENERAL: 1,
-  WHOLESALE: 2,
-  RETAILER: 3
-};
+export const NOT_LOGGED_IN_CUSTOMER_GROUP_ID = 0;

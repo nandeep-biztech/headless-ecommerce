@@ -5,7 +5,7 @@ import { BLOG_URL_PREFIX } from "@/constants";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 import { usePagination } from "@/hooks/usePagination";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { formatDate, generateRoute, setSEODetails } from "@/utils/helpers";
@@ -37,14 +37,11 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
 );
 
-const BlogLayout = ({
-  filterKey,
-  filterValue,
-}: BlogLayoutProps) => {
+const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
   const pathname = usePathname();
-  const { blogSettings } = useSettingContext();
+  const { blogSettings } = useSetting();
 
   useEffect(() => {
     if (!pathname.includes(blogSettings.blogUrl)) {
@@ -198,13 +195,13 @@ const BlogLayout = ({
             pageSize: 6,
             pageNumber: currentPage,
             ...(filterKey === BLOG_URL_PREFIX.CATEGORY &&
-              filterValue && { category: filterValue }),
+              filterValue && { category: decodeURI(filterValue) }),
             ...(filterKey === BLOG_URL_PREFIX.MONTH &&
-              filterValue && { month: filterValue }),
+              filterValue && { month: decodeURI(filterValue) }),
             ...(filterKey === BLOG_URL_PREFIX.TAG &&
-              filterValue && { tag: filterValue }),
+              filterValue && { tag: decodeURI(filterValue) }),
             ...(filterKey === BLOG_URL_PREFIX.SEARCH &&
-              filterValue && { searchText: filterValue }),
+              filterValue && { searchText: decodeURI(filterValue) }),
           });
           const blogs = response.data?.blogs.map((blog) => ({
             ...blog,

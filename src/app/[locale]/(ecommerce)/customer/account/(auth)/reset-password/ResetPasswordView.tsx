@@ -10,10 +10,10 @@ import {
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import NotFoundPage from "../../../../not-found";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 const ResetPasswordView = () => {
-  const { passwordSettings } = useSettingContext();
+  const { passwordSettings } = useSetting();
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization } = useLocalization();

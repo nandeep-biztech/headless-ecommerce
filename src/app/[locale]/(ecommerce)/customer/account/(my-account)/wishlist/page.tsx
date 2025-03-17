@@ -28,10 +28,10 @@ import {
 import Cookies from "js-cookie";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { Button } from "headless-ui-components/Utilities/Button";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 const MyAccountWishlist = () => {
-  const { shareWishlistSettings } = useSettingContext();
+  const { shareWishlistSettings } = useSetting();
   const router = useRouter();
   const { localization, storeURL } = useContext(LocalizationContext);
   const searchParams = useSearchParams();

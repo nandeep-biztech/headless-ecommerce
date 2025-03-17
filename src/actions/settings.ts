@@ -3,7 +3,7 @@
 import { CACHE_EXPIRATION_TIME } from "@/constants";
 import client from "@/lib/apiClient";
 import { getCacheConfig } from "@/utils/cache";
-import { blogConfig, tokenExpiryConfig } from "@/utils/validation";
+import { blogConfig, tokenExpiryConfig, customerGroupsConfig } from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { unstable_cache } from "next/cache";
 
@@ -55,4 +55,11 @@ export const getBlogSettings = async (): Promise<SettingsAPI.BlogSettings> => {
   if (settings.status === "success") return settings.data?.blog ?? blogConfig;
 
   return blogConfig;
+};
+
+export const getCustomerGroups = async (): Promise<SettingsAPI.CustomerGroups[]> => {
+  const settings = await fetchSettings();
+  if (settings.status === "success") return settings.data?.customerGroups ?? customerGroupsConfig;
+
+  return customerGroupsConfig;
 };

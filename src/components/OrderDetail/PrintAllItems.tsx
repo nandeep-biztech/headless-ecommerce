@@ -15,7 +15,7 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { useLogoContext } from "@/contexts/LogoContext";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface PrintAllItemsProps {
   response:
@@ -33,7 +33,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
 }) => {
   const { logo } = useLogoContext();
   const { localization } = useLocalization();
-  const { orderDetailTaxSettings } = useSettingContext();
+  const { orderDetailTaxSettings } = useSetting();
 
   const orderDetails = response.data?.orderDetails;
   if (!orderDetails) {

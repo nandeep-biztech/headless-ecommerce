@@ -9,10 +9,10 @@ import { useRouter } from "next/navigation";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
 import SocialView from "./SocialView";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 const LoginView = () => {
-  const { socialSettings } = useSettingContext();
+  const { socialSettings } = useSetting();
   const { isLoggedIn } = useCustomer();
   const router = useRouter();
   const { localization, storeURL } = useLocalization();

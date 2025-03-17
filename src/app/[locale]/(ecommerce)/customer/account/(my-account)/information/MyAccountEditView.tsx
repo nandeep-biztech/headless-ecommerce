@@ -8,11 +8,11 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useCustomer } from "@/hooks/useCustomer";
 import { AccountInformationForm } from "headless-ui-components/Account";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
 
 
 const MyAccountEditView = () => {
-  const { passwordSettings } = useSettingContext();
+  const { passwordSettings } = useSetting();
   const { localization } = useLocalization();
   const { customerInfo, isLoggedIn, isLoading } = useCustomerInfo();
   const { handleCustomerInfoUpdate, clearAlert, alert } = useCustomer();

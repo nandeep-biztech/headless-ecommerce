@@ -9,7 +9,8 @@ import { useContext, useEffect, useState } from "react";
 import { BlogCard } from "headless-ui-components/Blog";
 import { getBlogs } from "@/actions/blog";
 import { ROUTES } from "@/constants/route";
-import { useSettingContext } from "@/contexts/SettingContext";
+import { useSetting } from "@/contexts/SettingContext";
+import { BLOG_PAGE_SIZE_FOR_LISTING_AND_HOME_PAGE } from "@/constants";
 
 interface Props {
   containerClass?: string;
@@ -18,11 +19,13 @@ interface Props {
 const Blog = ({ containerClass }: Props) => {
   const { localization, storeURL } = useContext(LocalizationContext);
   const [blogs, setBlogs] = useState<BlogAPI.Blog[]>([]);
-  const { blogSettings } = useSettingContext();
+  const { blogSettings } = useSetting();
 
   useEffect(() => {
     const fetchBlogs = async () => {
-      const blogs = (await getBlogs({ pageSize: 4 })).data?.blogs;
+      const blogs = (
+        await getBlogs({ pageSize: BLOG_PAGE_SIZE_FOR_LISTING_AND_HOME_PAGE })
+      ).data?.blogs;
       if (blogs) {
         setBlogs(
           blogs.map((blog) => ({ ...blog, date: formatDate(blog.date) }))

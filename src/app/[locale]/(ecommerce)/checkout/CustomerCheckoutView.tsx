@@ -49,7 +49,6 @@ const CustomerCheckoutView = () => {
     hasCartError,
     shippingRates,
     fetchSavedCartDetails,
-    fetchShippingSettings,
     defaultFormValues,
     setShippingMethodState,
     refetchCartTotal,
@@ -151,9 +150,8 @@ const CustomerCheckoutView = () => {
   useEffect(() => {
     (async () => {
       await fetchSavedCartDetails();
-      await fetchShippingSettings();
     })();
-  }, [fetchSavedCartDetails, fetchShippingSettings]);
+  }, [fetchSavedCartDetails]);
 
   useEffect(() => {
     (async () => {
