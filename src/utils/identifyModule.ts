@@ -109,6 +109,7 @@ export const identifyModule = async (url_key: string): Promise<string> => {
 
     return "notFound";
   } catch (error) {
+    console.log("error", error);
     console.error("Failed to identify module:", (error as Error).message);
     return "notFound";
   }
