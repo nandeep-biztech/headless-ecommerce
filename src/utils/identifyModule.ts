@@ -4,6 +4,7 @@ import { SettingsAPI } from "headless-api-wrapper-types";
 import { CACHE_EXPIRATION_TIME } from "@/constants";
 import { createClient } from "redis";
 import { getBlogSettings } from "@/actions/settings";
+import { getCurrentStoreURL } from "./store";
 
 // Constants
 const URL_KEYS_MAPPING = "url_keys_mapping";
@@ -54,6 +55,7 @@ export const identifyModule = async (url_key: string): Promise<string> => {
   try {
     await connectRedis();
 
+    console.log(getCurrentStoreURL(), "BASE_URL", process.env.BASE_URL);
     // Check Redis cache
     const existingMapping = await getCachedMapping(URL_KEYS_MAPPING);
     console.log("existingMapping", existingMapping);
@@ -63,7 +65,7 @@ export const identifyModule = async (url_key: string): Promise<string> => {
 
     // Fetch from API
     const response: SettingsAPI.IdentifyModuleResponse = await fetchClient
-      .endpoint(`${process.env.BASE_URL}${API_ROUTES.IDENTIFY_MODULE}`)
+      .endpoint(`${getCurrentStoreURL()}${API_ROUTES.IDENTIFY_MODULE}`)
       .get({ urlKey: url_key });
 
     console.log("response", response);
