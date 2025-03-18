@@ -45,9 +45,9 @@ export async function loginUser(
           .execute();
         if (
           mergeCartResponse.status === "success" &&
-          mergeCartResponse.data?.cartId
+          mergeCartResponse.cartId
         ) {
-          mergedCartId = mergeCartResponse.data.cartId;
+          mergedCartId = mergeCartResponse.cartId;
         }
       }
       cookies().set({

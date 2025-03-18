@@ -38,6 +38,7 @@ import MinicartSkeleton from "../cart/MinicartSkeleton";
 import CartTotals from "@/components/CartTotals";
 import CartSummarySkeleton from "../cart/CartSummarySkeleton";
 import { useSetting } from "@/contexts/SettingContext";
+import { Button } from "headless-ui-components/Utilities/Button";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -47,6 +48,8 @@ const CustomerCheckoutView = () => {
   const router = useRouter();
 
   const userAccountTriggerValidationRef = useRef<() => Promise<boolean>>(null);
+  const authUserAddressTriggerValidationRef =
+    useRef<() => Promise<boolean>>(null);
   const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
   const billingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
   const shippingMethodTriggerValidationRef =
@@ -58,6 +61,7 @@ const CustomerCheckoutView = () => {
   const [sameAsShipping, setSameAsShipping] = useState(true);
   const [isCheckoutPageInitialized, setIsCheckoutPageInitialized] =
     useState(false);
+  const [guestEmail, setGuestEmail] = useState("");
 
   const { cartTaxSettings } = useSetting();
 
@@ -79,12 +83,19 @@ const CustomerCheckoutView = () => {
     shippingMethod,
     setPaymentMethodCode,
     isFetchingShippingRates,
+    isProceedToCheckout,
   } = useCartDetails();
 
   const { orderSummary } = cartDetails;
 
-  const { isFetchingPaymentMethods, paymentMethods, fetchPaymentMethods } =
-    useCheckout();
+  const {
+    isFetchingPaymentMethods,
+    paymentMethods,
+    fetchPaymentMethods,
+    createOrder,
+    setOrderComment,
+    orderComment,
+  } = useCheckout();
 
   const {
     handleCoupon,
@@ -92,7 +103,11 @@ const CustomerCheckoutView = () => {
     clearAlert: clearCartAlert,
   } = useCart();
 
-  const { isLoggedIn, isLoading: isCustomerInfoLoading } = useCustomerInfo();
+  const {
+    isLoggedIn,
+    isLoading: isCustomerInfoLoading,
+    customerInfo,
+  } = useCustomerInfo();
   const { checkCustomerExists, email, setEmail } = useAuthenticate();
 
   const {
@@ -129,8 +144,10 @@ const CustomerCheckoutView = () => {
   }, [email]);
 
   useEffect(() => {
-    initializeCheckout();
-  }, []);
+    if (isCheckoutPageValid) {
+      initializeCheckout();
+    }
+  }, [isCheckoutPageValid]);
 
   useEffect(() => {
     if (
@@ -178,19 +195,22 @@ const CustomerCheckoutView = () => {
 
   const debouncedCheckEmail = useCallback(
     debounce(async (email: string) => {
+      setGuestEmail(email);
       const exists = await checkCustomerExists(email);
       if (exists) setEmail(email);
     }, 500),
     []
   );
 
-  const handleExternalValidation = async () => {
+  const isFormValid = async () => {
     const validationPromises = [
-      userAccountTriggerValidationRef.current?.(),
-      shippingTriggerValidationRef.current?.(),
-      sameAsShipping
+      !isLoggedIn && userAccountTriggerValidationRef.current?.(),
+      !isLoggedIn && shippingTriggerValidationRef.current?.(),
+      !isLoggedIn && sameAsShipping
         ? Promise.resolve(true)
         : billingTriggerValidationRef.current?.(),
+      isLoggedIn && shippingAddress.addressId && billingAddress.addressId,
+      isLoggedIn && authUserAddressTriggerValidationRef.current?.(),
       shippingMethodTriggerValidationRef.current?.(),
       paymentMethodTriggerValidationRef.current?.(),
     ].filter(Boolean);
@@ -198,9 +218,18 @@ const CustomerCheckoutView = () => {
     if (!validationPromises.length) return;
 
     const results = await Promise.all(validationPromises);
-    const isValid = results.every((result) => result);
-    if (isValid) console.log("form is valid true");
-    else console.log("form is not valid false");
+    return results.every((result) => result);
+  };
+
+  const handleProceedToCheckout = async () => {
+    const isValid = await isFormValid();
+    if (isValid) {
+      const customerEmail = isLoggedIn ? customerInfo?.email || "" : guestEmail;
+      const response = await createOrder(customerEmail, sameAsShipping);
+      if (response) {
+        window.location.href = `${storeURL}${ROUTES.ORDER_SUCCESS}?orderId=${response.orderId}&incrementId=${response.incrementId}`;
+      }
+    } else showAlert(localization.messages.checkout.formError, "error");
   };
 
   const handleShippingMethodChange = (
@@ -243,8 +272,10 @@ const CustomerCheckoutView = () => {
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
-      {!isCheckoutPageValid && <CheckoutPageSkeleton />}
-      {isCheckoutPageValid && (
+      {(!isCheckoutPageValid || !isCheckoutPageInitialized) && (
+        <CheckoutPageSkeleton />
+      )}
+      {isCheckoutPageValid && isCheckoutPageInitialized && (
         <section className="">
           <div className="container">
             <h2 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
@@ -257,7 +288,11 @@ const CustomerCheckoutView = () => {
                 onClose={mergedClearAlert}
               />
             )}
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8">
+            <div
+              className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 ${
+                isProceedToCheckout ? "pointer-events-none" : ""
+              }`}
+            >
               <div className="border rounded-lg p-3 lg:p-5 h-fit">
                 <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
                   {localization.checkout.shippingAddress}
@@ -296,6 +331,7 @@ const CustomerCheckoutView = () => {
                     states={states}
                     handleCountrySelection={handleCountrySelection}
                     showAlert={showAlert}
+                    triggerValidationRef={authUserAddressTriggerValidationRef}
                   />
                 )}
               </div>
@@ -458,28 +494,28 @@ const CustomerCheckoutView = () => {
                 <div className="my-8">
                   <label
                     className="md:text-lg mb-1.5 block"
-                    htmlFor="Order Comment"
+                    htmlFor="order-comment"
                   >
                     Order Comment
                   </label>
                   <textarea
-                    name="Order Comment"
+                    id="order-comment"
+                    name="order-comment"
                     className="w-full h-28 rounded-lg border focus:border-primary outline-none px-4 py-2 resize-none"
+                    value={orderComment}
+                    onChange={(e) => setOrderComment(e.target.value)}
                   />
                 </div>
                 <div className="w-full">
-                  <button
-                    title="Proceed To checkout"
-                    className={`btn-common btn-primary w-full uppercase transition-all duration-300 ease-in ${
-                      canPlaceOrder
-                        ? ""
-                        : "cursor-not-allowed opacity-50 pointer-events-none"
-                    }`}
+                  <Button
+                    className="btn-common btn-primary w-full uppercase transition-all duration-300 ease-in flex justify-center items-center gap-x-1"
+                    loading={isProceedToCheckout}
                     disabled={!canPlaceOrder}
-                    onClick={handleExternalValidation}
+                    title="Place Order"
+                    onClick={handleProceedToCheckout}
                   >
                     <span>Place Order</span>
-                  </button>
+                  </Button>
                 </div>
               </div>
             </div>

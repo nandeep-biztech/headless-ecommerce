@@ -286,6 +286,9 @@
             "allowedFiles": "Types de fichiers autorisés : {types}.",
             "invalidImageDimensions": "Dimensions d'image invalides. Requis : {requiredWidth}x{requiredHeight}, mais obtenu : {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Image invalide."
+        },
+        "address": {
+            "required": "Veuillez sélectionner une adresse."
         }
     },
     "messages": {
@@ -348,6 +351,9 @@
             "textLimitExceeded": "Le texte dépasse la limite de caractères autorisée.",
             "shareWishlistSuccess": "Votre liste de souhaits a été partagée avec succès par e-mail !",
             "shareWishlistFailure": "Une erreur s'est produite. Impossible d'envoyer l'e-mail. Veuillez réessayer plus tard."
+        },
+        "checkout": { 
+            "formError": "Veuillez remplir tous les champs obligatoires pour continuer."
         }
     },
     "pagination": {

@@ -1,3 +1,4 @@
+import { AccountAPI } from "headless-api-wrapper-types";
 import padStart from "lodash/padStart";
 
 export const delay = (ms: number) =>
@@ -87,4 +88,32 @@ export const setSEODetails = ({
 
     if (!metaTag.parentNode) document.head.appendChild(metaTag);
   });
+};
+
+export const getFilteredAddress = (address: AccountAPI.Address) => {
+  const {
+    region,
+    regionId,
+    countryId,
+    street,
+    postcode,
+    city,
+    telephone,
+    firstName,
+    lastName,
+    addressId,
+  } = address;
+
+  return {
+    addressId: addressId ? Number(addressId) : 0,
+    firstName: firstName || "",
+    lastName: lastName || "",
+    region,
+    regionId: regionId ? Number(regionId) : 0,
+    countryId,
+    street,
+    postcode,
+    city,
+    telephone,
+  };
 };

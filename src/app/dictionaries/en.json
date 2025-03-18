@@ -292,6 +292,9 @@
             "allowedFiles": "Allowed file types: {types}",
             "invalidImageDimensions": "Invalid image dimensions. Required: {requiredWidth}x{requiredHeight}, but got: {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Invalid image."
+        },
+        "address": {
+            "required": "Please select address."
         }
     },
     "messages": {
@@ -357,6 +360,9 @@
             "textLimitExceeded": "The text exceeds the allowed character limit.",
             "shareWishlistSuccess": "Your wishlist has been successfully shared via email!",
             "shareWishlistFailure": "Something went wrong. Unable to send the email. Please try again later."
+        },
+        "checkout": { 
+            "formError": "Please fill in all required fields to proceed."
         }
     },
     "pagination": {

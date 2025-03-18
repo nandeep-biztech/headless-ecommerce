@@ -286,6 +286,9 @@
             "allowedFiles": "Tipi di file consentiti: {types}",
             "invalidImageDimensions": "Dimensioni immagine non valide. Richiesto: {requiredWidth}x{requiredHeight}, ma ottenuto: {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Immagine non valida."
+        },
+        "address": {
+            "required": "Per favore seleziona l'indirizzo."
         }
     },
     "messages": {
@@ -348,6 +351,9 @@
             "textLimitExceeded": "Il testo supera il limite massimo di caratteri.",
             "shareWishlistSuccess": "La tua lista dei desideri è stata condivisa con successo via email!",
             "shareWishlistFailure": "Qualcosa è andato storto. Impossibile inviare l'email. Riprova più tardi."
+        },
+        "checkout": { 
+            "formError": "Per favore, compilare tutti i campi obbligatori per proseguire."
         }
     },
     "pagination": {

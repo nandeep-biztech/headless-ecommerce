@@ -32,6 +32,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     isLoading,
     refetchCartTotal,
     hasCartError,
+    isProceedToCheckout,
   } = useCartDetails();
   const {
     handleQuantityChange,
@@ -99,7 +100,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
         {isLoading && !hasItems && <MinicartSkeleton />}
         {hasItems && (
           <>
-            <div className="flex-grow h-full overflow-y-auto p-5 scrollbar">
+            <div className={`flex-grow h-full overflow-y-auto p-5 scrollbar ${isProceedToCheckout ? "pointer-events-none" : ""}`}>
               {alert && (
                 <Alert
                   message={alert.message}
@@ -131,7 +132,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                 }
               />
             </div>
-            <div className="p-5 border-t">
+            <div className={`p-5 border-t ${isProceedToCheckout ? "pointer-events-none" : ""}`}>
               <TotalPrice
                 price={cartDetails.subtotal}
                 inclTaxPrice={cartDetails.subtotalInclTax}

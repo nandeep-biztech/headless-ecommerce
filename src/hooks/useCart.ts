@@ -17,6 +17,7 @@ import { ROUTES } from "@/constants/route";
 import { CartDetailsType, useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
+import { getFilteredAddress } from "@/utils/helpers";
 import { AccountAPI, CartAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useRouter } from "next/navigation";
@@ -49,7 +50,8 @@ export const useCart = () => {
   const [isFetchingCartItem, setIsFetchingCartItem] = useState(true);
   const [isFetchingShippingRates, setIsFetchingShippingRates] = useState(false);
   const { alert, showAlert, clearAlert } = useAlert();
-  const { refetchCartDetails, refetchCartTotal } = useCartDetails();
+  const { refetchCartDetails, refetchCartTotal, isProceedToCheckout } =
+    useCartDetails();
   const { storeURL, localization } = useLocalization();
   const [reOrderErrors, setReOrderErrors] = useState([]);
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
@@ -120,7 +122,7 @@ export const useCart = () => {
 
   const handleQuantityChange = (item: CartAPI.Item, qty: number) => {
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId) return;
+    if (!cartId || isProceedToCheckout) return;
 
     setItemQuantities((prev) => {
       const newItem = {
@@ -154,6 +156,7 @@ export const useCart = () => {
 
   const updateQuantity = useCallback(async () => {
     clearAlert();
+    if (isProceedToCheckout) return;
     setIsQuantityUpdating(true);
     try {
       if (itemQuantities === null) return;
@@ -161,6 +164,7 @@ export const useCart = () => {
       const response = await updateCartQuantity(itemQuantities);
       if (response?.status === "success") {
         await refetchCartDetails();
+        refetchCartTotal();
         showAlert(
           response.message || localization.messages.cart.updateQuantitySuccess,
           "success"
@@ -184,7 +188,7 @@ export const useCart = () => {
   const clearCustomerCart = async () => {
     clearAlert();
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId) return;
+    if (!cartId || isProceedToCheckout) return;
     setIsClearCartLoading(true);
     try {
       const response = await clearCart({
@@ -213,9 +217,10 @@ export const useCart = () => {
 
   const removeItemFromCart = async (itemId: number) => {
     clearAlert();
-    setIsItemRemoving(true);
+
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId) return;
+    if (!cartId || isProceedToCheckout) return;
+    setIsItemRemoving(true);
     setItemsBeingUpdated((prev) => [...prev, itemId]);
     try {
       const response = await removeCartItem({
@@ -227,9 +232,11 @@ export const useCart = () => {
           response.message || localization.messages.cart.removeItemSuccess,
           "success"
         );
-        await refetchCartDetails();
+        refetchCartDetails();
+        refetchCartTotal();
       } else {
         await refetchCartDetails();
+
         showAlert(
           response?.message || localization.cart.removeItemError,
           "error"
@@ -242,34 +249,6 @@ export const useCart = () => {
       setIsItemRemoving(false);
       setItemsBeingUpdated([]);
     }
-  };
-
-  const getFilteredAddress = (address: AccountAPI.Address) => {
-    const {
-      region,
-      regionId,
-      countryId,
-      street,
-      postcode,
-      city,
-      telephone,
-      firstName,
-      lastName,
-      addressId,
-    } = address;
-
-    return {
-      addressId: addressId ? Number(addressId) : 0,
-      firstName: firstName || "",
-      lastName: lastName || "",
-      region,
-      regionId: regionId ? Number(regionId) : 0,
-      countryId,
-      street,
-      postcode,
-      city,
-      telephone,
-    };
   };
 
   const fetchShippingRates = useCallback(async () => {
@@ -304,7 +283,7 @@ export const useCart = () => {
   ) => {
     try {
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-      if (!cartId) return;
+      if (!cartId || isProceedToCheckout) return;
 
       const response = isCouponApplied
         ? await removeCoupon({ ...data, cartId })
@@ -389,8 +368,8 @@ export const useCart = () => {
         ...(shippingMethod.shippingMethodCode !== "" &&
         shippingMethod.shippingCarrierCode !== ""
           ? {
-              shippingCarrierCode: shippingMethod.shippingMethodCode,
-              shippingMethodCode: shippingMethod.shippingCarrierCode,
+              shippingCarrierCode: shippingMethod.shippingCarrierCode,
+              shippingMethodCode: shippingMethod.shippingMethodCode,
             }
           : {}),
         cartId: cartId,
@@ -415,13 +394,14 @@ export const useCart = () => {
     reset: () => void
   ) => {
     clearAlert();
-    setIsAddToCartLoading(true);
+    
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId) return;
+    if (!cartId || isProceedToCheckout) return;
     const payload = {
       ...data,
       cartId: cartId,
     };
+    setIsAddToCartLoading(true);
 
     try {
       const response = await addProductToCart(payload);
@@ -481,9 +461,10 @@ export const useCart = () => {
     reset: () => void
   ) => {
     clearAlert();
-    setIsAddToCartLoading(true);
+    
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId) return;
+    if (!cartId || isProceedToCheckout) return;
+    setIsAddToCartLoading(true);
     const payload = {
       ...data,
       cartId: cartId,

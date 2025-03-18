@@ -80,9 +80,9 @@ const CheckUserAccount = ({
       </div>
 
       <div className="mb-4 mt-6">
-        <p className="text-lightgray my-2">
+        {/* <p className="text-lightgray my-2">
           {localization.accountAfterCheckout}
-        </p>
+        </p> */}
         <Link
           href={registerUrl}
           title={localization.createAccount}
