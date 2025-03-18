@@ -68,8 +68,6 @@ export const identifyModule = async (url_key: string): Promise<string> => {
       .endpoint(`${getCurrentStoreURL()}${API_ROUTES.IDENTIFY_MODULE}`)
       .get({ urlKey: url_key });
 
-    console.log("response", response);
-
     const moduleName = response.data?.moduleName ?? "notFound";
 
     // Cache the result in Redis if valid
