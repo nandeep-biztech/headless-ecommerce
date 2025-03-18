@@ -24,7 +24,7 @@ FROM base AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-##COPY .env.example .env
+COPY .env.example .env
 RUN npm run build
 
 # 4. Production image, copy all the files and run the app
