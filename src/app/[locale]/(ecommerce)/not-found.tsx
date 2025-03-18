@@ -8,7 +8,7 @@ const NotFound = () => {
   const { localization, storeURL } = useLocalization();
   const homeUrl = `${storeURL}${ROUTES.HOME}`;
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-190px)]">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-190px)] !px-5">
       <h1 className="text-6xl font-bold text-gray-800">404</h1>
       <p className="mt-4 text-lg text-gray-600">
         {localization.general.pageNotFound}

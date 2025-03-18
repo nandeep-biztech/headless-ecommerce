@@ -4,7 +4,7 @@ import {
   AttributesSelector,
   ProductPrice,
   TierPrices,
-  CustomOptions
+  CustomOptions,
 } from "headless-ui-components/ProductDetails";
 import {
   HeadingElement,
@@ -66,7 +66,7 @@ const ProductInformation = ({
   isAddToCartLoading,
   onReviewClick,
 }: Props) => {
-  const { localization : translation } = useLocalization();
+  const { localization: translation } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
     [] as CartAPI.CartItemOptions[]
@@ -119,7 +119,7 @@ const ProductInformation = ({
   ) => {
     if (cartItemId && cartItemId !== "") {
       await handleCartClick(data, reset, cartItemId);
-    }else {
+    } else {
       await handleCartClick(data, reset, "");
     }
   };
@@ -268,7 +268,7 @@ const ProductInformation = ({
                   <div className="my-1.5 lg:my-0">
                     <Button
                       title={localization.addToCart}
-                      className="btn-common btn-primary transition-all duration-300 ease-in uppercase md:min-w-52 flex justify-center items-center gap-x-1"
+                      className="btn-common btn-primary transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
                       loading={isAddToCartLoading}
                       onClick={(event) =>
                         handleSubmit("cart")(
