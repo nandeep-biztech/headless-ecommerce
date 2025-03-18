@@ -95,16 +95,14 @@ const CMSPage = ({ urlKey }: { urlKey: string }) => {
       {isCMSPageLoading ? ("Loading...") : (
         <>
           <Breadcrumb LinkComponent={BreadcrumbLink} items={getBreadcrumbItems()} />
-          <div className='container !mx-auto mb-[40px] xl:mb-[54px] 2xl:mb-[70px]'>
+          <div className='container container-small !mx-auto'>
             <HeadingElement
               type='h1'
-              titleClass='text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium my-4 xl:my-8'
+              titleClass='text-center text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 md:mb-7'
             >
               {pageTitle}
             </HeadingElement>
-            <div className='editor'>
-              <RenderHtml htmlContent={pageDetail || ""} components={components}/>
-            </div>
+            <RenderHtml htmlContent={pageDetail || ""} components={components}/>
           </div>
         </>
       )}
