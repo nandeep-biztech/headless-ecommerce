@@ -319,7 +319,7 @@ button[role="checkbox"] {
 
 section:has(+ footer),
 div:has(+ footer) {
-  @apply !p-0 !m-0;
+  @apply !pb-0 !mb-0;
 }
 
 /* Skeleton CSS */
@@ -384,7 +384,7 @@ input::file-selector-button {
     }
   }
 }
-.editor {  
+.editor {
   * {
     all: revert;
   }
