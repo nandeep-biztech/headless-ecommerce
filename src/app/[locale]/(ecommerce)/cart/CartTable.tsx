@@ -144,7 +144,7 @@ const CartTable = ({ cartDetails }: Props) => {
                   <input
                     type="text"
                     placeholder="1"
-                    className="text-center text-slate-900 w-20 h-10 bg-transparent border-y border-black outline-none px-6"
+                    className="text-center text-slate-900 w-20 h-10 bg-transparent border-y border-black outline-none px-6 rounded-none"
                   />
                   <button
                     title="Plus Quantity"
