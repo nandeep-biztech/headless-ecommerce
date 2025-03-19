@@ -13,7 +13,6 @@ import {
 } from "headless-ui-components/Utilities";
 import RenderHtml from "@/components/RenderHtml";
 import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
-import { AttributeOptions, SelectedAttribute } from "./ProductDetails";
 import { CartItemCounter } from "headless-ui-components/Cart";
 import { FormProvider } from "react-hook-form";
 import { Button } from "headless-ui-components/Utilities/Button";
@@ -26,6 +25,7 @@ import { useSearchParams } from "next/navigation";
 import { useCart } from "@/hooks/useCart";
 import CartFormSkeleton from "./CartFormSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { AttributeOptions, SelectedAttribute } from "./ProductDetail.types";
 interface Props {
   product: ProductAPI.ProductDetailsResult;
   attribute: ProductAPI.ProductAttribute[];

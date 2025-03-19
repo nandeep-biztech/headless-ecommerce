@@ -209,7 +209,15 @@
         "billingAndShippingAddressSame": "Mes adresses de facturation et de livraison sont les mêmes",
         "itemsInCart": "{items} article(s) dans le panier",
         "orderCommentLabel": "Commentaire sur la commande",
-        "placeOrder": "Passer la commande"
+        "placeOrder": "Passer la commande",
+        "orderSuccess": "Succès de la commande",
+        "orderCancel": "Annulation de la commande",
+        "orderSuccessMessage": "Votre commande a été placée avec succès",
+        "orderCancelMessage": "Paiement annulé",
+        "orderCancelInfo": "Malheureusement, votre paiement n'a pas pu être complété et a été annulé.",
+        "viewOrder": "Voir la commande",
+        "orderNumberInfo": "Votre numéro de commande est",
+        "orderEmailTrackingInfo": "Nous vous enverrons un e-mail de confirmation de commande avec des détails et des informations de suivi."
     },
     "placeholders": {
         "email": "Entrez votre e-mail",

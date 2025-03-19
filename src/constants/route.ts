@@ -25,8 +25,8 @@ export const ROUTES = {
   TAG_BLOGS: "/{blogUrl}/tag/{urlKey}",
   SEARCH_BLOGS: "/{blogUrl}/search/{searchQuery}",
   POST_BLOGS: "/{blogUrl}/{urlKey}",
-  ORDER_SUCCESS: "/order/success",
-  ORDER_CANCEL: "/order/cancel",
+  ORDER_SUCCESS: "/checkout/success",
+  ORDER_CANCEL: "/checkout/cancel",
 };
 
 export const PRINTING_ROUTES = {

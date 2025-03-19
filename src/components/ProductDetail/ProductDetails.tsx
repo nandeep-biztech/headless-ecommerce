@@ -4,12 +4,11 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ImageGallery from "./ImageGallery";
 import ProductInformation from "./ProductInformation";
-import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
+import { ProductAPI } from "headless-api-wrapper-types";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   fetchProductBreadcrumbDetail,
   fetchProductDetail,
-  fetchProductReviews,
 } from "@/actions/productDetails";
 import { Breadcrumb, HeadingElement } from "headless-ui-components/Utilities";
 import {
@@ -33,26 +32,16 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCart } from "@/hooks/useCart";
 import { useScrollTop } from "@/hooks/useScrollTop";
+import { Props, SelectedAttribute } from "./ProductDetail.types";
+import { productDetailLocalization, reviewFormErrorLocalization, reviewFormLocalization } from "./DetailLocalization";
+import { useProductReviews } from "@/hooks/useProductReviews";
+import { addProductToCookie } from "@/utils/recentlyProducts";
+import RecentlyViewProduct from "./RecentlyViewProduct";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
   loading: () => <ProductSliderSkeleton length={6} />,
 });
-
-export interface AttributeOptions {
-  id: string;
-  label: string;
-  optionId: string;
-  optionValue: string;
-}
-
-export interface SelectedAttribute {
-  [key: string]: AttributeOptions | null;
-}
-
-interface Props {
-  productSku: string;
-}
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -71,16 +60,12 @@ const ProductDetails = ({ productSku }: Props) => {
   >([]);
   const [unavailableVariants, setUnavailableVariants] =
     useState<ProductAPI.UnavailableVariants | null>(null);
-  const [productReviews, setProductReviews] =
-    useState<ReviewAPI.ReviewData | null>(null);
   const [selectedTab, setSelectedTab] = useState<string>("tab1");
-  const [getReviews, setGetReviews] = useState<boolean>(false);
   const [currentPageNumber, setCurrentPageNumber] = useState<number>(1);
   const [displayBreadcrumbs, setDisplayBreadcrumbs] = useState<
     BreadcrumbItem[]
   >([]);
   const [isProductDetailLoading, setIsProductDetailLoading] = useState(true);
-  const [isReviewLoading, setIsReviewLoading] = useState(true);
   const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
   const currentCategoryId = useMemo(
@@ -89,9 +74,8 @@ const ProductDetails = ({ productSku }: Props) => {
   );
   const router = useRouter();
   const { handleScrollToTop } = useScrollTop();
-
-  const [configurableProductSku, setConfigurableProductSku] =
-    useState<string>("");
+  const { productReviews, isReviewLoading, setGetReviews } = useProductReviews(productDetails?.sku ?? "", selectedTab, currentPageNumber);
+  const [configurableProductSku, setConfigurableProductSku] = useState<string>("");
 
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null
@@ -214,33 +198,6 @@ const ProductDetails = ({ productSku }: Props) => {
     setCurrentPageNumber(pageNumber);
     setGetReviews(true);
   };
-  useEffect(() => {
-    const fetchReviews = async () => {
-      if (selectedTab === "tab3" && productDetails?.sku) {
-        try {
-          setIsReviewLoading(true);
-          const getReviewListing: ReviewAPI.ReviewData | null =
-            await fetchProductReviews({
-              sku: productDetails?.sku,
-              pageNumber: currentPageNumber,
-            });
-          if (getReviewListing && "reviews" in getReviewListing) {
-            setProductReviews({
-              reviews: getReviewListing.reviews,
-              reviewAttributes: getReviewListing.reviewAttributes, // Add this line
-              pagination: getReviewListing.pagination, // Add this line
-            });
-          }
-          setGetReviews(false);
-        } catch (error) {
-          console.error("Error fetching Product Reviews:", error);
-        } finally {
-          setIsReviewLoading(false);
-        }
-      }
-    };
-    fetchReviews();
-  }, [selectedTab, getReviews, productDetails?.sku, currentPageNumber]);
   const reviewTabTitle = () => {
     return productDetails && productDetails?.reviewCount && productDetails?.reviewCount > 0 
       ? `${localization.customer.reviews.title} (${productDetails.reviewCount})`
@@ -253,33 +210,6 @@ const ProductDetails = ({ productSku }: Props) => {
     fractions: 1,
   };
   const { alert, clearAlert, handleReviewFormSubmit } = useReview();
-
-  const productDetailLocalization = {
-    inStock: localization.products.inStock,
-    outOfStock: localization.products.outOfStock,
-    required: localization.errors.general.required,
-    maxLength: localization.errors.general.maxLength,
-    allowedFiles: localization.errors.general.allowedFiles,
-    invalidImageDimensions: localization.errors.general.invalidImageDimensions,
-    invalidImage: localization.errors.general.invalidImage,
-    addToCart: localization.products.cart,
-    updateCart: localization.products.updateCart,
-    addToWishlist: localization.products.addToWishlist,
-    addingToWishlist: localization.products.addingToWishlist,
-    add: localization.general.add,
-    subtract: localization.general.subtract,
-  };
-  const reviewFormLocalization = {
-    youAreReviewingText: localization.customer.reviews.youAreReviewingText,
-    yourRatingText: localization.customer.reviews.yourRatingText
-  };
-  const reviewFormErrorLocalization = {
-    firstNameRequired: localization.errors.firstName.required,
-    summaryRequired: localization.errors.summary.required,
-    reviewDetailRequired: localization.errors.reviewDetail.required,
-    ratingRequired: localization.errors.rating.required,
-    maxLengthMessage: localization.errors.general.maxLength,
-  };
 
   const {
     addItemToWishlist,
@@ -338,6 +268,11 @@ const ProductDetails = ({ productSku }: Props) => {
     router.replace("/not-found");
   }
 
+  if (!isProductDetailLoading && productDetails != undefined) {
+    // Add to cookie with validation
+    addProductToCookie(productDetails.id, productDetails.sku);
+  }
+
   return (
     <>
       {isProductDetailLoading ? (
@@ -372,7 +307,7 @@ const ProductDetails = ({ productSku }: Props) => {
                     <ProductInformation
                       product={productDetails}
                       attribute={attributesData}
-                      localization={productDetailLocalization}
+                      localization={productDetailLocalization(localization)}
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}
                       handleWishlistClick={handleWishlistClick}
@@ -465,9 +400,9 @@ const ProductDetails = ({ productSku }: Props) => {
                         sku={productDetails.sku}
                         title={productDetails.name}
                         ratingConfig={ratingConfig}
-                        localization={reviewFormLocalization}
+                        localization={reviewFormLocalization(localization)}
                         ratingDetail={productReviews.reviewAttributes}
-                        errorsLocalization={reviewFormErrorLocalization}
+                        errorsLocalization={reviewFormErrorLocalization(localization)}
                         onFormSubmit={handleReviewFormSubmit}
                       />
                     )}
@@ -477,6 +412,7 @@ const ProductDetails = ({ productSku }: Props) => {
             </div>
           </div>
           {productDetails && <RelatedProduct sku={productDetails.sku} />}
+          {productDetails && <RecentlyViewProduct productId={productDetails.id} />}
         </>
       )}
     </>

@@ -221,7 +221,15 @@
         "billingAndShippingAddressSame": "Il mio indirizzo di fatturazione e di spedizione sono gli stessi",
         "itemsInCart": "{items} Articoli nel Carrello",
         "orderCommentLabel": "Commento all'Ordine",
-        "placeOrder": "Effettua Ordine"
+        "placeOrder": "Effettua Ordine",
+        "orderSuccess": "Ordine Completato",
+        "orderCancel": "Ordine Annullato",
+        "orderSuccessMessage": "Il tuo ordine è stato effettuato con successo",
+        "orderCancelMessage": "Pagamento Annullato",
+        "orderCancelInfo": "Purtroppo, il tuo pagamento non è stato completato ed è stato annullato.",
+        "viewOrder": "Visualizza Ordine",
+        "orderNumberInfo": "Il tuo numero d'ordine è",
+        "orderEmailTrackingInfo": "Ti invieremo un'email di conferma dell'ordine con dettagli e informazioni di tracciamento."
     },
     "errors": {
         "email": {

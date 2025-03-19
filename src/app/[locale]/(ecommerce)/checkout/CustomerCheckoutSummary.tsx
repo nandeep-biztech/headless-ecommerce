@@ -46,7 +46,7 @@ const CustomerCheckoutSummary = ({
     !isFetchingShippingRates;
 
   const itemsInCartLocalization = localization.checkout.itemsInCart.replace(
-    "{strength}",
+    "{items}",
     cartDetails.cartCount.toString()
   );
 

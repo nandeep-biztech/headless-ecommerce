@@ -58,7 +58,7 @@ export const useCheckout = () => {
       cartId: localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID) || "",
       ...(isPaymentMethodAvailable(paymentMethodCode) &&
         isPaymentMethodRedirect(paymentMethodCode) && {
-          returnUrl: `${storeURL}${ROUTES.ORDER_SUCCESS}`,
+          redirectUrl: `${storeURL}${ROUTES.ORDER_SUCCESS}`,
           cancelUrl: `${storeURL}${ROUTES.ORDER_CANCEL}`,
         }),
       comment: orderComment,

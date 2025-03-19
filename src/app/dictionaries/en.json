@@ -62,6 +62,7 @@
         "isNew": "New",
         "isOnSale": "Sale",
         "relatedProducts": "Related Products",
+        "recentlyViewProducts": "Recently Viewed Products",
         "noReview": "No reviews available."
     },
     "registration": {
@@ -209,7 +210,15 @@
         "billingAndShippingAddressSame": "My billing and shipping address are the same",
         "itemsInCart": "{items} Item(s) in Cart",
         "orderCommentLabel": "Order Comment",
-        "placeOrder": "Place Order"
+        "placeOrder": "Place Order",
+        "orderSuccess": "Order Success",
+        "orderCancel": "Order Cancel",
+        "orderSuccessMessage": "Your order has been successfully placed",
+        "orderCancelMessage": "Payment Canceled",
+        "orderCancelInfo": "Unfortunately, your payment could not be completed and has been canceled.",
+        "viewOrder": "View Order",
+        "orderNumberInfo": "Your order number is",
+        "orderEmailTrackingInfo": "We'll email you an order confirmation with details and tracking info."
     },
     "placeholders": {
         "email": "Enter your Email",

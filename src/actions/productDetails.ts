@@ -92,3 +92,19 @@ export const fetchRelatedProducts = async (
     return null;
   }
 }
+
+export const fetchRecentlyViewProducts = async (
+  payload: Omit<ProductAPI.AddRecentlyViewProductsRequest, "storeId" | "currencyCode">
+): Promise<ProductAPI.Product[] | null> => {
+  try {
+    const response = await (await client())
+      .request("addRecentlyViewedProducts")
+      .body(payload)
+      .execute();
+
+    return response.data?.recentlyProducts;
+  } catch (error) {
+    console.error("Failed to fetch recently view product details:", error);
+    return null;
+  }
+}

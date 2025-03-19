@@ -60,16 +60,9 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
 
-  const debouncedPostcodeUpdate = useCallback(
+  const debouncedUpdate = useCallback(
     debounce((updatedFormData) => {
-      setShippingAddressState({ postcode: updatedFormData.postcode });
-    }, 500),
-    []
-  );
-
-  const debouncedRegionUpdate = useCallback(
-    debounce((updatedFormData) => {
-      setShippingAddressState({ region: updatedFormData.region });
+      setShippingAddressState({ ...updatedFormData });
     }, 500),
     []
   );
@@ -80,28 +73,38 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
 
   const handleFieldChange = async (
     field: CartShippingFormFieldType,
-    value: string,
     formData: CartShippingFormData
   ) => {
     const { shippingMethodCode, shippingCarrierCode, ...updatedFormData } =
       formData;
 
+    const newShippingAddressState = {
+      countryId: updatedFormData.countryId,
+      regionId: updatedFormData.regionId,
+      region: updatedFormData.region,
+      postcode: updatedFormData.postcode,
+    };
+    if (selectedCountry !== updatedFormData.countryId)
+      setSelectedCountry(updatedFormData.countryId);
+
     switch (field) {
       case "countryId":
-        setShippingAddressState({ countryId: value });
-        setSelectedCountry(value);
-        break;
       case "regionId":
-        setShippingAddressState({ regionId: value });
+        setShippingAddressState({
+          ...newShippingAddressState,
+        });
         break;
       case "region":
-        debouncedRegionUpdate(updatedFormData);
+        debouncedUpdate(newShippingAddressState);
         break;
       case "postcode":
-        debouncedPostcodeUpdate(updatedFormData);
+        debouncedUpdate(newShippingAddressState);
         break;
       case "shippingMethodCode":
       case "shippingCarrierCode":
+        setShippingAddressState({
+          ...newShippingAddressState,
+        });
         setShippingMethodState({
           shippingCarrierCode: shippingMethodCode,
           shippingMethodCode: shippingCarrierCode,

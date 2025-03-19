@@ -1,9 +1,9 @@
-import { fetchClient } from "@/lib/fetchClient";
-import { API_ROUTES } from "@/constants/apiRoutes";
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { CACHE_EXPIRATION_TIME } from "@/constants";
 import { createClient } from "redis";
 import { getBlogSettings } from "@/actions/settings";
+import client from "@/lib/apiClient";
+import { getCookie } from "./cookies";
 
 // Constants
 const URL_KEYS_MAPPING = "url_keys_mapping";
@@ -61,9 +61,12 @@ export const identifyModule = async (url_key: string): Promise<string> => {
     }
 
     // Fetch from API
-    const response: SettingsAPI.IdentifyModuleResponse = await fetchClient
-      .endpoint(`${API_ROUTES.IDENTIFY_MODULE}`)
-      .get({ urlKey: url_key });
+    const response: SettingsAPI.IdentifyModuleResponse = await (
+      await client()
+    )
+      .request("identifyModule")
+      .query({ urlKey: url_key, storeCode: getCookie("CURRENT_LOCALE") })
+      .execute();
 
     const moduleName = response.data?.moduleName ?? "notFound";
 
