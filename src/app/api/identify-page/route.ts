@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const payload: SettingsAPI.IdentifyModuleRequest = {
       storeCode: getCookie("CURRENT_LOCALE"),
       urlKey,
-    };
+    };    
 
     const response: SettingsAPI.IdentifyModuleResponse = await (await client())
       .request("identifyModule")

@@ -27,6 +27,7 @@ import {
   usePathname,
 } from "next/navigation";
 import { useEffect, useMemo, useState, useCallback } from "react";
+import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 
 interface BlogLayoutProps {
   filterKey: string;
@@ -88,24 +89,9 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isFilterLoading, setIsFilterLoading] = useState<boolean>(true);
 
-  const blogTitle = useMemo(() => {
-    if (filterKey === BLOG_URL_PREFIX.MONTH) {
-      return formatDate(decodeURI(filterValue ?? ""), "MMMM YYYY");
-    }
-
-    if (
-      [BLOG_URL_PREFIX.CATEGORY, BLOG_URL_PREFIX.TAG].includes(filterKey) &&
-      filterValue
-    ) {
-      return decodeURI(filterValue).replace(/-/g, " ");
-    }
-
-    return localization.general.blogs;
-  }, [filterKey, localization, filterValue]);
-
   const breadcrumbItems = useMemo(() => {
     const baseItems: BreadcrumbItem[] = [
-      { label: localization.general.home, href: `${storeURL}` },
+      { label: localization.general.home, href: storeURL },
       {
         label: localization.general.blogs,
         href: `${storeURL}${generateRoute(ROUTES.ALL_BLOGS, {
@@ -114,42 +100,91 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
       },
     ];
 
+    if (filterValue) {
+      const { blogUrl } = blogSettings;
+      const generateLabel = (value: string, fallback?: string) =>
+        fallback || decodeURI(value).replace(/-/g, " ");
+      const addBreadcrumb = (label: string) => baseItems.push({ label });
+
+      switch (filterKey) {
+        case BLOG_URL_PREFIX.CATEGORY:
+          addBreadcrumb(
+            generateLabel(
+              filterValue,
+              filters?.categories?.find(
+                (cat) =>
+                  `/${cat.urlKey}` ===
+                  generateRoute(ROUTES.CATEGORY_BLOGS, {
+                    blogUrl,
+                    urlKey: filterValue,
+                  })
+              )?.label
+            )
+          );
+          break;
+        case BLOG_URL_PREFIX.TAG:
+          addBreadcrumb(
+            generateLabel(
+              filterValue,
+              filters?.tags?.find(
+                (t) =>
+                  `/${t.urlKey}` ===
+                  generateRoute(ROUTES.TAG_BLOGS, {
+                    blogUrl,
+                    urlKey: filterValue,
+                  })
+              )?.label
+            )
+          );
+          break;
+        case BLOG_URL_PREFIX.SEARCH:
+          addBreadcrumb(decodeURI(filterValue));
+          break;
+        case BLOG_URL_PREFIX.POST:
+          addBreadcrumb(
+            blogDetailResponse?.blogDetails?.name ||
+              decodeURI(filterValue).replace(/-/g, " ")
+          );
+          break;
+        case BLOG_URL_PREFIX.MONTH:
+          addBreadcrumb(formatDate(decodeURI(filterValue), "MMMM YYYY"));
+          break;
+      }
+    }
+    return baseItems;
+  }, [
+    localization,
+    storeURL,
+    filterValue,
+    filterKey,
+    filters,
+    blogDetailResponse,
+    blogSettings,
+  ]);
+
+  const blogTitle = useMemo(() => {
+    if (filterKey === BLOG_URL_PREFIX.MONTH) {
+      return formatDate(decodeURI(filterValue ?? ""), "MMMM YYYY");
+    }
+
+    const lastBreadcrumb = breadcrumbItems[breadcrumbItems.length - 1];
     if (
-      [
-        BLOG_URL_PREFIX.CATEGORY,
-        BLOG_URL_PREFIX.TAG,
-        BLOG_URL_PREFIX.SEARCH,
-        BLOG_URL_PREFIX.POST,
-      ].includes(filterKey) &&
+      [BLOG_URL_PREFIX.CATEGORY, BLOG_URL_PREFIX.TAG].includes(filterKey) &&
       filterValue
     ) {
-      baseItems.push({
-        label: decodeURI(filterValue).replace(/-/g, " "),
-      });
+      return lastBreadcrumb.label;
     }
 
-    if (filterKey === BLOG_URL_PREFIX.MONTH) {
-      baseItems.push({
-        label: formatDate(decodeURI(filterValue ?? ""), "MMMM YYYY"),
-      });
-    }
-
-    return baseItems;
-  }, [localization, storeURL, filterValue, filterKey, blogSettings.blogUrl]);
+    return localization.general.blogs;
+  }, [filterKey, localization, filterValue, breadcrumbItems]);
 
   useEffect(() => {
     // Set SEO details based on breadcrumbs
     const lastBreadcrumb = breadcrumbItems[breadcrumbItems.length - 1];
     setSEODetails({
-      metaTitle: lastBreadcrumb.label.replace(/\b\w/g, (char) =>
-        char.toUpperCase()
-      ),
-      metaDescription: lastBreadcrumb.label.replace(/\b\w/g, (char) =>
-        char.toUpperCase()
-      ),
-      metaKeywords: lastBreadcrumb.label.replace(/\b\w/g, (char) =>
-        char.toUpperCase()
-      ),
+      metaTitle: lastBreadcrumb.label,
+      metaDescription: lastBreadcrumb.label,
+      metaKeywords: lastBreadcrumb.label,
     });
   }, [breadcrumbItems]);
 
@@ -369,7 +404,11 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
 
   return (
     <>
-      <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+      {(isFilterLoading || isLoading)? (
+        <ProductListBreadcrumbsSkeleton />
+      ) : (
+        <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+      )}
       <section>
         <div className="container container-small">
           <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 justify-center">
@@ -382,10 +421,11 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
               title={localization.products.filter}
             />
             {filterKey !== BLOG_URL_PREFIX.POST &&
+              filterKey !== BLOG_URL_PREFIX.SEARCH &&
               (isLoading ? (
                 <div className="w-48 md:w-64 lg:w-80 2xl:w-[300px] h-6 md:h-8 lg:h-10 2xl:h-[58px] bg-gray-300 rounded animate-pulse"></div>
               ) : (
-                <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium capitalize">
+                <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
                   {blogTitle}
                 </h1>
               ))}

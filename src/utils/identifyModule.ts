@@ -62,7 +62,7 @@ export const identifyModule = async (url_key: string): Promise<string> => {
 
     // Fetch from API
     const response: SettingsAPI.IdentifyModuleResponse = await fetchClient
-      .endpoint(`${process.env.BASE_URL}${API_ROUTES.IDENTIFY_MODULE}`)
+      .endpoint(`${API_ROUTES.IDENTIFY_MODULE}`)
       .get({ urlKey: url_key });
 
     const moduleName = response.data?.moduleName ?? "notFound";

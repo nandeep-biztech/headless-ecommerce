@@ -113,6 +113,7 @@ const NavBar = ({
 						type="mobile"
 						onCurrencySelect={onCurrencySelect}
 						isOpen={isCurrencyOpen}
+						homeLink={`${storeURL}${ROUTES.HOME}`}
 						toggleDropdown={() => setIsCurrencyOpen((prev) => !prev)}
 					/>
 				</div>}

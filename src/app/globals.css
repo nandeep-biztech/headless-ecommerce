@@ -389,3 +389,19 @@ input::file-selector-button {
     all: revert;
   }
 }
+
+.data-table-definition-list {
+  thead {
+    th {
+      @apply !text-xl !text-left !pb-3;
+    }
+  }
+  tbody {
+    tr {
+      th,
+      td {
+        @apply !text-left !py-1 !pe-2;
+      }
+    }
+  }
+}

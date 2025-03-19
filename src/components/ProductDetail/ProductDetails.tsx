@@ -19,7 +19,7 @@ import {
 } from "headless-ui-components/ProductDetails";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import RenderHtml from "@/components/RenderHtml";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { BreadcrumbItem } from "@/types/productList.types";
 import Link from "next/link";
 import ProductDetailsSkeleton from "./ProductDetailsSkeleton";
@@ -87,6 +87,7 @@ const ProductDetails = ({ productSku }: Props) => {
     () => searchParams.get("category_id") ?? "",
     [searchParams]
   );
+  const router = useRouter();
   const { handleScrollToTop } = useScrollTop();
 
   const [configurableProductSku, setConfigurableProductSku] =
@@ -332,6 +333,10 @@ const ProductDetails = ({ productSku }: Props) => {
 
   const mergedAlert = wishlistAlert || cartAlert;
   const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;
+
+  if (isProductDetailLoading && productDetails === undefined) {
+    router.replace("/not-found");
+  }
 
   return (
     <>
