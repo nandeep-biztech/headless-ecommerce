@@ -55,10 +55,8 @@ export const identifyModule = async (url_key: string): Promise<string> => {
   try {
     await connectRedis();
 
-    console.log(getCurrentStoreURL(), "BASE_URL", process.env.BASE_URL);
     // Check Redis cache
     const existingMapping = await getCachedMapping(URL_KEYS_MAPPING);
-    console.log("existingMapping", existingMapping);
     if (existingMapping[url_key]) {
       return existingMapping[url_key];
     }
@@ -109,7 +107,6 @@ export const identifyModule = async (url_key: string): Promise<string> => {
 
     return "notFound";
   } catch (error) {
-    console.log("error", error);
     console.error("Failed to identify module:", (error as Error).message);
     return "notFound";
   }
