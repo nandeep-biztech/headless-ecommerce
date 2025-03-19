@@ -218,7 +218,9 @@
         "orderCancelInfo": "Unfortunately, your payment could not be completed and has been canceled.",
         "viewOrder": "View Order",
         "orderNumberInfo": "Your order number is",
-        "orderEmailTrackingInfo": "We'll email you an order confirmation with details and tracking info."
+        "orderEmailTrackingInfo": "We'll email you an order confirmation with details and tracking info.",
+        "makeCheckPayable": "Make check payable to:",
+        "sendCheckTo": "Send Check to:"
     },
     "placeholders": {
         "email": "Enter your Email",

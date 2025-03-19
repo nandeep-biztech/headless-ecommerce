@@ -34,6 +34,10 @@ import CheckoutPageSkeleton, {
   ShippingMethodSkeleton,
 } from "./CheckoutPageSkeleton";
 import CustomerCheckoutSummary from "./CustomerCheckoutSummary";
+import {
+  generateRedirectUrl,
+  isPaymentMethodRedirect,
+} from "@/utils/paymentMethods";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -73,6 +77,7 @@ const CustomerCheckoutView = () => {
     setShippingMethodState,
     refetchCartTotal,
     shippingMethod,
+    paymentMethodCode,
     setPaymentMethodCode,
     isFetchingShippingRates,
     isProceedToCheckout,
@@ -217,7 +222,16 @@ const CustomerCheckoutView = () => {
       const customerEmail = isLoggedIn ? customerInfo?.email || "" : guestEmail;
       const response = await createOrder(customerEmail, sameAsShipping);
       if (response) {
-        window.location.href = `${storeURL}${ROUTES.ORDER_SUCCESS}?orderId=${response.orderId}&incrementId=${response.incrementId}`;
+        if (isPaymentMethodRedirect(paymentMethodCode)) {
+          const redirectUrl = generateRedirectUrl(paymentMethodCode, response);
+          if (redirectUrl !== "") {
+            window.location.href = redirectUrl;
+          } else {
+            showAlert(localization.general.error, "error");
+          }
+        } else {
+          window.location.href = `${storeURL}${ROUTES.ORDER_SUCCESS}?orderId=${response.orderId}&incrementId=${response.incrementId}`;
+        }
       }
     } else showAlert(localization.messages.checkout.formError, "error");
   };
@@ -361,6 +375,9 @@ const CustomerCheckoutView = () => {
                         paymentMethod: localization.checkout.paymentMethod,
                         paymentMethodRequired:
                           localization.checkout.paymentMethodRequired,
+                        makeCheckPayable:
+                          localization.checkout.makeCheckPayable,
+                        sendCheckTo: localization.checkout.sendCheckTo,
                       }}
                       paymentMethods={paymentMethods}
                       triggerValidationRef={paymentMethodTriggerValidationRef}

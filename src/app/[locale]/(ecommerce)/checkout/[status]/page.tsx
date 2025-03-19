@@ -1,9 +1,8 @@
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import Image from "next/image";
-import Link from "next/link";
 import ViewOrderButton from "./ViewOrderButton";
-import { getCurrentStoreURL } from "@/utils/store";
-import { ROUTES } from "@/constants/route";
+import ContinueShoppingButton from "./ContinueShoppingButton";
+import { Metadata } from "next";
 
 interface Props {
   params: {
@@ -15,9 +14,23 @@ interface Props {
   };
 }
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const lDic = await getLocaleDictionary();
+
+  return {
+    title:
+      params.status === "success"
+        ? lDic.checkout.orderSuccessMessage
+        : lDic.checkout.orderCancelMessage,
+    description:
+      params.status === "success"
+        ? lDic.checkout.orderSuccessMessage
+        : lDic.checkout.orderCancelMessage,
+  };
+}
+
 const OrderStatusPage = async ({ params, searchParams }: Props) => {
   const lDic = await getLocaleDictionary();
-  const storeURL = getCurrentStoreURL();
   const image =
     params.status === "success"
       ? "/images/order-success.svg"
@@ -61,20 +74,9 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
             </>
           )}
         {params.status === "cancel" && (
-          <p className="text-lightgray mt-2">
-            {lDic.checkout.orderCancelInfo}
-          </p>
+          <p className="text-lightgray mt-2">{lDic.checkout.orderCancelInfo}</p>
         )}
-        <div className="max-[767px]:w-full mt-5">
-          <Link
-            href={`${storeURL}${ROUTES.HOME}`}
-            title={lDic.general.continueShopping}
-            className="btn btn-primary block uppercase bg-transparent w-full !px-6 border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
-          >
-            <i className="fa fa-chevron-left mr-2 text-sm"></i>
-            <span>{lDic.general.continueShopping}</span>
-          </Link>
-        </div>
+        <ContinueShoppingButton isCancel={params.status === "cancel"} />
       </div>
     </section>
   );

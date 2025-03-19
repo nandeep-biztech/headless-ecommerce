@@ -229,7 +229,9 @@
         "orderCancelInfo": "Purtroppo, il tuo pagamento non è stato completato ed è stato annullato.",
         "viewOrder": "Visualizza Ordine",
         "orderNumberInfo": "Il tuo numero d'ordine è",
-        "orderEmailTrackingInfo": "Ti invieremo un'email di conferma dell'ordine con dettagli e informazioni di tracciamento."
+        "orderEmailTrackingInfo": "Ti invieremo un'email di conferma dell'ordine con dettagli e informazioni di tracciamento.",
+        "makeCheckPayable": "Fare il pagamento con assegno a:",
+        "sendCheckTo": "Inviare l'assegno a:"
     },
     "errors": {
         "email": {

@@ -1,3 +1,5 @@
+import { OrderAPI } from "headless-api-wrapper-types";
+
 export type PaymentMethod = {
   name: string;
   isOnline: boolean;
@@ -30,4 +32,15 @@ export const isPaymentMethodRedirect = (method: string): boolean => {
 
 export const isPaymentMethodAvailable = (method: string): boolean => {
   return paymentMethods[method] !== undefined;
+};
+
+export const generateRedirectUrl = (
+  method: string,
+  data: OrderAPI.SaveOrderResult
+) => {
+  if (method === "paypal_express" && data.paypalEdit && data.paypalStart) {
+    return data.paypalEdit;
+  }
+
+  return "";
 };

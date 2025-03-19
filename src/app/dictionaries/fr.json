@@ -217,7 +217,9 @@
         "orderCancelInfo": "Malheureusement, votre paiement n'a pas pu être complété et a été annulé.",
         "viewOrder": "Voir la commande",
         "orderNumberInfo": "Votre numéro de commande est",
-        "orderEmailTrackingInfo": "Nous vous enverrons un e-mail de confirmation de commande avec des détails et des informations de suivi."
+        "orderEmailTrackingInfo": "Nous vous enverrons un e-mail de confirmation de commande avec des détails et des informations de suivi.",
+        "makeCheckPayable": "Faire un chèque à l'ordre de:",
+        "sendCheckTo": "Envoyer le chèque à:"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
