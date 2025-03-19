@@ -64,7 +64,7 @@ const Blog = ({ containerClass }: Props) => {
                 blogUrl: blogSettings.blogUrl,
               })}`}
               title={localization.general.viewAllBlogs}
-              className="btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+              className="btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 flex items-center"
             >
               <span>{localization.general.viewAllBlogs}</span>
               <i className="fa-solid fa-chevron-right text-[12px] lg:text-sm ms-3 lg:ms-4"></i>
