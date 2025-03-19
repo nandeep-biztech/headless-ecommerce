@@ -4,7 +4,6 @@ import { SettingsAPI } from "headless-api-wrapper-types";
 import { CACHE_EXPIRATION_TIME } from "@/constants";
 import { createClient } from "redis";
 import { getBlogSettings } from "@/actions/settings";
-import { getCurrentStoreURL } from "./store";
 
 // Constants
 const URL_KEYS_MAPPING = "url_keys_mapping";
