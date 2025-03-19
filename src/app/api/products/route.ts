@@ -12,6 +12,15 @@ type ProductRequestConfig = {
   errorMessage: string;
 };
 
+type ProductRequestPayload = Omit<
+  | ProductAPI.PopularProductBody
+  | ProductAPI.NewArrivalsProductBody
+  | ProductAPI.TrendingProductBody
+  | ProductAPI.BrandedProductBody
+  | ProductAPI.CrossSellingProductRequest,
+  "storeId"
+> & { productType: string; cartId: string };
+
 const PRODUCT_CONFIGS: Record<string, ProductRequestConfig> = {
   popular: {
     endpoint: "getPopularProducts",
@@ -50,15 +59,9 @@ const fetchProducts = async <T>(
 ): Promise<T> => {
   const config = PRODUCT_CONFIGS[type];
   try {
-    let payload: Omit<
-      | ProductAPI.PopularProductBody
-      | ProductAPI.NewArrivalsProductBody
-      | ProductAPI.TrendingProductBody
-      | ProductAPI.BrandedProductBody
-      | ProductAPI.CrossSellingProductRequest,
-      "storeId"
-    > = {
+    const payload: ProductRequestPayload = {
       productType: config.payloadType,
+      cartId,
     };
     const { cacheKey, tags, storeId } = getCacheConfig({
       cacheTitle: `products-${config.payloadType}`,
@@ -66,10 +69,7 @@ const fetchProducts = async <T>(
     });
     if (storeId) {
       const clientApi = await client();
-      payload = {
-        ...payload,
-        cartId,
-      };
+
       let response;
       if (config.payloadType !== "cross-sell") {
         response = await unstable_cache(

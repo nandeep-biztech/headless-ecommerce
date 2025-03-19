@@ -218,7 +218,10 @@
         "indirizzoDiSpedizione": "Indirizzo di Spedizione",
         "shippingRequired": "Si prega di selezionare un metodo di spedizione.",
         "paymentMethodRequired": "Si prega di selezionare un metodo di pagamento.",
-        "billingAndShippingAddressSame": "Il mio indirizzo di fatturazione e di spedizione sono gli stessi"
+        "billingAndShippingAddressSame": "Il mio indirizzo di fatturazione e di spedizione sono gli stessi",
+        "itemsInCart": "{items} Articoli nel Carrello",
+        "orderCommentLabel": "Commento all'Ordine",
+        "placeOrder": "Effettua Ordine"
     },
     "errors": {
         "email": {

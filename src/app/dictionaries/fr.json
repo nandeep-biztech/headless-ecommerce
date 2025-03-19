@@ -206,7 +206,10 @@
         "shippingAddress": "Adresse de livraison",
         "shippingRequired": "Veuillez sélectionner un mode de livraison.",
         "paymentMethodRequired": "Veuillez sélectionner un mode de paiement.",
-        "billingAndShippingAddressSame": "Mes adresses de facturation et de livraison sont les mêmes"
+        "billingAndShippingAddressSame": "Mes adresses de facturation et de livraison sont les mêmes",
+        "itemsInCart": "{items} article(s) dans le panier",
+        "orderCommentLabel": "Commentaire sur la commande",
+        "placeOrder": "Passer la commande"
     },
     "placeholders": {
         "email": "Entrez votre e-mail",

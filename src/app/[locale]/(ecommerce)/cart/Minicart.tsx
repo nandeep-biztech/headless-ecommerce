@@ -6,7 +6,7 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
 import { CartAPI } from "headless-api-wrapper-types";
-import { MiniCartItems } from "headless-ui-components/Cart";
+import { CartSummaryPrice, MiniCartItems } from "headless-ui-components/Cart";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import debounce from "lodash/debounce";
 import Image from "next/image";
@@ -16,7 +16,6 @@ import { useCallback, useEffect } from "react";
 import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MinicartSkeleton";
 import { TaxOptions } from "headless-ui-components/Utilities";
-import TotalPrice from "./TotalPrice";
 import { useSetting } from "@/contexts/SettingContext";
 
 interface MiniCartProps {
@@ -133,7 +132,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
               />
             </div>
             <div className={`p-5 border-t ${isProceedToCheckout ? "pointer-events-none" : ""}`}>
-              <TotalPrice
+              <CartSummaryPrice
                 price={cartDetails.subtotal}
                 inclTaxPrice={cartDetails.subtotalInclTax}
                 displayPrice={

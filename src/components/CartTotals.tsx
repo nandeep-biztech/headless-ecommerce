@@ -1,9 +1,8 @@
 "use client";
-import TaxSummary from "@/app/[locale]/(ecommerce)/cart/TaxSummary";
-import TotalPrice from "@/app/[locale]/(ecommerce)/cart/TotalPrice";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
+import { CartSummaryPrice, TaxSummary } from "headless-ui-components/Cart";
 
 import {
   DisplayFullTaxSummary,
@@ -35,7 +34,7 @@ const CartTotals = ({
   return (
     orderSummary && (
       <div className={className}>
-        <TotalPrice
+        <CartSummaryPrice
           className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
           titleClassName="flex-1 border-r"
           priceClassName="w-28 text-right break-all"
@@ -49,7 +48,7 @@ const CartTotals = ({
           }}
         />
 
-        <TotalPrice
+        <CartSummaryPrice
           className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
           titleClassName="flex-1 border-r"
           priceClassName="w-28 text-right break-all"
@@ -87,7 +86,7 @@ const CartTotals = ({
             </p>
           </div>
         )}
-        <TotalPrice
+        <CartSummaryPrice
           className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
           titleClassName="flex-1 border-r"
           priceClassName="w-28 text-right break-all"

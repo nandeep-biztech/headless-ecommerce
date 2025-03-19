@@ -206,7 +206,10 @@
         "shippingAddress": "Shipping Address",
         "shippingRequired": "Please select a shipping method.",
         "paymentMethodRequired": "Please select a payment method.",
-        "billingAndShippingAddressSame": "My billing and shipping address are the same"
+        "billingAndShippingAddressSame": "My billing and shipping address are the same",
+        "itemsInCart": "{items} Item(s) in Cart",
+        "orderCommentLabel": "Order Comment",
+        "placeOrder": "Place Order"
     },
     "placeholders": {
         "email": "Enter your Email",
