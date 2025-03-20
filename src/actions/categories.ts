@@ -1,46 +1,36 @@
 "use server";
 
-import { CACHE_EXPIRATION_TIME, DEFAULT_IMAGE_PATH } from "@/constants";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
-import { getCacheConfig } from "@/utils/cache";
+import { fetchWithCache } from "@/utils/cache";
 import { CategoryAPI, FaqAPI } from "headless-api-wrapper-types";
-import { unstable_cache } from "next/cache";
 
 export async function getFeaturedCategories(): Promise<
   CategoryAPI.ExploreCategories[]
 > {
   try {
-    const { cacheKey, tags, storeId } = getCacheConfig({
-      cacheTitle: "categories",
-      tagsTitle: "categories",
-    });
-    if (storeId) {
-      const clientApi = await client();
-      const response = await unstable_cache(
-        async () => {
-          return clientApi.request("getCategories").execute();
-        },
-        [cacheKey],
-        {
-          tags: tags,
-          revalidate: CACHE_EXPIRATION_TIME,
-        }
-      )();
+    const clientApi = await client();
+    const response = await fetchWithCache(
+      async () => {
+        return clientApi.request("getCategories").execute();
+      },
+      {
+        cacheTitle: "featured-categories",
+        tagsTitle: "featured-categories",
+      }
+    );
 
-      return (
-        response.data?.exploreCategories?.map(
-          (category: CategoryAPI.ExploreCategories) => ({
-            ...category,
-            customAttributes: {
-              ...category.customAttributes,
-              image: category.customAttributes?.image ?? DEFAULT_IMAGE_PATH,
-            },
-          })
-        ) || []
-      );
-    }
-
-    return [];
+    return (
+      response.data?.exploreCategories?.map(
+        (category: CategoryAPI.ExploreCategories) => ({
+          ...category,
+          customAttributes: {
+            ...category.customAttributes,
+            image: category.customAttributes?.image ?? DEFAULT_IMAGE_PATH,
+          },
+        })
+      ) || []
+    );
   } catch (error) {
     console.error("Failed to fetch featured categories:", error);
     return [];

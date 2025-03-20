@@ -1,9 +1,7 @@
 import { NextRequest } from "next/server";
 import client from "@/lib/apiClient";
 import { CategoryAPI } from "headless-api-wrapper-types";
-import { getCacheConfig } from "@/utils/cache";
-import { unstable_cache } from "next/cache";
-import { CACHE_EXPIRATION_TIME } from "@/constants";
+import { fetchWithCache } from "@/utils/cache";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -13,31 +11,21 @@ export async function GET(request: NextRequest) {
     const payload: Omit<CategoryAPI.BreadcrumbCategoryBody, "storeId"> = {
       categoryUrl: urlKey,
     };
+    const clientApi = await client();
+    const response = await fetchWithCache(
+      async () => {
+        return clientApi
+          .request("getBreadcrumbCategories")
+          .query(payload)
+          .execute();
+      },
+      {
+        cacheTitle: `category-details-${urlKey}`,
+        tagsTitle: `category-details`,
+      }
+    );
 
-    const { cacheKey, tags, storeId } = getCacheConfig({
-      cacheTitle: `category-details-${urlKey}`,
-      tagsTitle: `category-details`,
-    });
-    if (storeId) {
-      const clientApi = await client();
-      const response = await unstable_cache(
-        async () => {
-          return clientApi
-            .request("getBreadcrumbCategories")
-            .query(payload)
-            .execute();
-        },
-        [cacheKey],
-        {
-          tags: tags,
-          revalidate: CACHE_EXPIRATION_TIME,
-        }
-      )();
-
-      return Response.json(response);
-    }
-
-    return Response.json({});
+    return Response.json(response);
   } catch (error) {
     console.error("Failed to fetch category details:", error);
     return Response.json(

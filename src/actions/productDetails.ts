@@ -1,6 +1,7 @@
 "use server";
 
 import client, { createCustomerClientInstance } from "@/lib/apiClient";
+import { fetchCurrentCustomerGroupIdFromCookies } from "@/utils/cookies";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 
 export const fetchProductDetail = async (
@@ -9,7 +10,7 @@ export const fetchProductDetail = async (
   try {
     const response = await (await client())
       .request("getProductDetails")
-      .query(payload)
+      .query({ ...payload, customerGroupId: fetchCurrentCustomerGroupIdFromCookies() })
       .execute();
 
     return response.data;
@@ -83,12 +84,28 @@ export const fetchRelatedProducts = async (
   try {
     const response = await (await client())
       .request("getRelatedProducts")
-      .query(payload)
+      .query({ ...payload, customerGroupId: fetchCurrentCustomerGroupIdFromCookies() })
       .execute();
 
     return response.data?.relatedProducts;
   } catch (error) {
     console.error("Failed to fetch product details:", error);
+    return null;
+  }
+}
+
+export const fetchRecentlyViewProducts = async (
+  payload: Omit<ProductAPI.AddRecentlyViewProductsRequest, "storeId" | "currencyCode">
+): Promise<ProductAPI.Product[] | null> => {
+  try {
+    const response = await (await client())
+      .request("addRecentlyViewedProducts")
+      .query({ ...payload, customerGroupId: fetchCurrentCustomerGroupIdFromCookies() })
+      .execute();
+
+    return response.data?.recentlyProducts;
+  } catch (error) {
+    console.error("Failed to fetch recently view product details:", error);
     return null;
   }
 }

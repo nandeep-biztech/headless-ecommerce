@@ -1,37 +1,28 @@
 "use server";
 
-import { CACHE_EXPIRATION_TIME } from "@/constants";
 import client from "@/lib/apiClient";
-import { getCacheConfig } from "@/utils/cache";
-import { blogConfig, tokenExpiryConfig, customerGroupsConfig } from "@/utils/validation";
+import { fetchWithCache } from "@/utils/cache";
+import {
+  blogConfig,
+  tokenExpiryConfig,
+  customerGroupsConfig,
+} from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
-import { unstable_cache } from "next/cache";
 
 export async function fetchSettings(): Promise<SettingsAPI.SettingsResponse> {
   try {
-    const { cacheKey, tags, storeId } = getCacheConfig({
-      cacheTitle: "settings",
-      tagsTitle: "settings",
-    });
-    if (storeId) {
-      const clientApi = await client();
-      const response = await unstable_cache(
-        async () => {
-          return clientApi.request("getSettings").execute();
-        },
-        [cacheKey],
-        {
-          tags: tags,
-          revalidate: CACHE_EXPIRATION_TIME,
-        }
-      )();
+    const clientApi = await client();
+    const response = await fetchWithCache(
+      async () => {
+        return clientApi.request("getSettings").execute();
+      },
+      {
+        cacheTitle: "settings",
+        tagsTitle: "settings",
+      }
+    );
 
-      return response;
-    }
-    return {
-      status: "error",
-      data: null,
-    };
+    return response;
   } catch (error) {
     console.error("Error fetching settings:", error);
     return {
@@ -57,9 +48,12 @@ export const getBlogSettings = async (): Promise<SettingsAPI.BlogSettings> => {
   return blogConfig;
 };
 
-export const getCustomerGroups = async (): Promise<SettingsAPI.CustomerGroups[]> => {
+export const getCustomerGroups = async (): Promise<
+  SettingsAPI.CustomerGroups[]
+> => {
   const settings = await fetchSettings();
-  if (settings.status === "success") return settings.data?.customerGroups ?? customerGroupsConfig;
+  if (settings.status === "success")
+    return settings.data?.customerGroups ?? customerGroupsConfig;
 
   return customerGroupsConfig;
 };

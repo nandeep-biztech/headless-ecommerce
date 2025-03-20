@@ -23,9 +23,7 @@ import Header from "@/components/Header";
 import ProviderLayout from "@/contexts/ProviderLayout";
 import { getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
 import { fetchSettings } from "@/actions/settings";
-import { getCacheConfig } from "@/utils/cache";
-import { CACHE_EXPIRATION_TIME } from "@/constants";
-import { unstable_cache } from "next/cache";
+import { fetchWithCache } from "@/utils/cache";
 
 const dmSans = localFont({
   src: [
@@ -72,25 +70,18 @@ type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
 
 const fetchHeaderData = async (): Promise<HeaderInfoResponse | null> => {
   try {
-    const { cacheKey, tags, storeId } = getCacheConfig({
-      cacheTitle: "header",
-      tagsTitle: "header",
-    });
-    if (storeId) {
-      const client = await createApiClientInstance();
-      const response = await unstable_cache(
-        async () => {
-          return client.request("getHeaderInfo").execute();
-        },
-        [cacheKey],
-        {
-          tags: tags,
-          revalidate: CACHE_EXPIRATION_TIME,
-        }
-      )();
-      return response;
-    }
-    return null;
+    const client = await createApiClientInstance();
+    const response = await fetchWithCache(
+      async () => {
+        return client.request("getHeaderInfo").execute();
+      },
+      {
+        cacheTitle: "header",
+        tagsTitle: "header",
+      }
+    );
+
+    return response;
   } catch (error) {
     console.error("Error fetching header data:", error);
     return null;
