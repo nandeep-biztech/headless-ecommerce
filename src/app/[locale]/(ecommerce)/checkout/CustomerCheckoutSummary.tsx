@@ -13,7 +13,6 @@ import CartSummarySkeleton from "../cart/CartSummarySkeleton";
 
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useSetting } from "@/contexts/SettingContext";
-import { useCheckout } from "@/hooks/useCheckout";
 import { useCartDetails } from "@/contexts/CartContext";
 import Link from "next/link";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -21,14 +20,19 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 interface Props {
   isCheckoutPageInitialized: boolean;
   handleProceedToCheckout: () => void;
+  orderComment: string;
+  setOrderComment: (comment: string) => void;
+  isFetchingPaymentMethods: boolean;
 }
 
 const CustomerCheckoutSummary = ({
   isCheckoutPageInitialized,
   handleProceedToCheckout,
+  orderComment,
+  setOrderComment,
+  isFetchingPaymentMethods,
 }: Props) => {
   const { cartTaxSettings } = useSetting();
-  const { setOrderComment, orderComment } = useCheckout();
   const { storeURL, localization } = useLocalization();
   const {
     cartDetails,
@@ -43,7 +47,8 @@ const CustomerCheckoutSummary = ({
     shippingRates.length > 0 &&
     !isLoading &&
     !isFetchingCartSummary &&
-    !isFetchingShippingRates;
+    !isFetchingShippingRates &&
+    !isFetchingPaymentMethods;
 
   const itemsInCartLocalization = localization.checkout.itemsInCart.replace(
     "{items}",

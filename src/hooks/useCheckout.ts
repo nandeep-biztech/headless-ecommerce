@@ -4,6 +4,7 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { getFilteredAddress } from "@/utils/helpers";
@@ -12,6 +13,7 @@ import {
   isPaymentMethodRedirect,
 } from "@/utils/paymentMethods";
 import { AccountAPI, OrderAPI } from "headless-api-wrapper-types";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useState } from "react";
 
 export const useCheckout = () => {
@@ -21,7 +23,9 @@ export const useCheckout = () => {
     AccountAPI.PaymentMethod[]
   >([]);
   const [orderComment, setOrderComment] = useState("");
-  const { storeURL } = useLocalization();
+  const { alert, showAlert } = useAlert();
+  const { isLoggedIn } = useCustomerInfo();
+  const { storeURL, localization } = useLocalization();
   const {
     shippingAddress,
     billingAddress,
@@ -53,7 +57,11 @@ export const useCheckout = () => {
       email: email,
       billingAddress: {
         ...getFilteredAddress(
-          sameAsShipping ? shippingAddress : billingAddress
+          isLoggedIn
+            ? billingAddress
+            : sameAsShipping
+            ? shippingAddress
+            : billingAddress
         ),
         email,
       },
@@ -78,7 +86,11 @@ export const useCheckout = () => {
       },
       billingAddress: {
         ...getFilteredAddress(
-          sameAsShipping ? shippingAddress : billingAddress
+          isLoggedIn
+            ? billingAddress
+            : sameAsShipping
+            ? shippingAddress
+            : billingAddress
         ),
         email,
       },
@@ -108,7 +120,14 @@ export const useCheckout = () => {
         if (saveOrderResponse?.status === "success") {
           localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
           return saveOrderResponse.data;
+        } else {
+          showAlert(
+            saveOrderResponse?.message || localization.general.error,
+            "error"
+          );
         }
+      } else {
+        showAlert(response?.message || localization.general.error, "error");
       }
       return null;
     } catch (error) {
@@ -126,5 +145,6 @@ export const useCheckout = () => {
     createOrder,
     setOrderComment,
     orderComment,
+    alert,
   };
 };

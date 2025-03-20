@@ -90,6 +90,9 @@ const CustomerCheckoutView = () => {
     paymentMethods,
     fetchPaymentMethods,
     createOrder,
+    orderComment,
+    setOrderComment,
+    alert: checkoutAlert,
   } = useCheckout();
 
   const {
@@ -184,8 +187,20 @@ const CustomerCheckoutView = () => {
     billingAddress.postcode,
   ]);
 
+  useEffect(() => {
+    (async () => {
+      await fetchPaymentMethods();
+    })();
+  }, [orderSummary?.grandTotal]);
+
+  useEffect(() => {
+    if (checkoutAlert) {
+      showAlert(checkoutAlert.message, checkoutAlert.type);
+    }
+  }, [checkoutAlert, showAlert]);
+
   const handleCountrySelection = async (value: string | number) => {
-    setSelectedCountry(String(value));
+    if (value) setSelectedCountry(String(value));
   };
 
   const debouncedCheckEmail = useCallback(
@@ -216,6 +231,17 @@ const CustomerCheckoutView = () => {
     return results.every((result) => result);
   };
 
+  const isValidBase64 = (str: string) => {
+    try {
+      const base64Regex =
+        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+      return base64Regex.test(str);
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  };
+
   const handleProceedToCheckout = async () => {
     const isValid = await isFormValid();
     if (isValid) {
@@ -230,7 +256,16 @@ const CustomerCheckoutView = () => {
             showAlert(localization.general.error, "error");
           }
         } else {
-          window.location.href = `${storeURL}${ROUTES.ORDER_SUCCESS}?orderId=${response.orderId}&incrementId=${response.incrementId}`;
+          if (
+            isValidBase64(response.orderId.toString()) &&
+            isValidBase64(response.incrementId.toString())
+          ) {
+            window.location.href = `${storeURL}${ROUTES.ORDER_SUCCESS}?orderId=${response.orderId}&incrementId=${response.incrementId}`;
+          } else {
+            const orderId = btoa(response.orderId.toString());
+            const incrementId = btoa(response.incrementId.toString());
+            window.location.href = `${storeURL}${ROUTES.ORDER_SUCCESS}?orderId=${orderId}&incrementId=${incrementId}`;
+          }
         }
       }
     } else showAlert(localization.messages.checkout.formError, "error");
@@ -438,6 +473,9 @@ const CustomerCheckoutView = () => {
               <CustomerCheckoutSummary
                 isCheckoutPageInitialized={isCheckoutPageInitialized}
                 handleProceedToCheckout={handleProceedToCheckout}
+                orderComment={orderComment}
+                setOrderComment={setOrderComment}
+                isFetchingPaymentMethods={isFetchingPaymentMethods}
               />
             </div>
           </div>
