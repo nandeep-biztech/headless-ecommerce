@@ -68,7 +68,7 @@ a {
     @apply btn-common bg-transparent;
   }
   .dropdown-submenu {
-    @apply max-h-[650px] min-w-[160px] bg-white opacity-0 absolute rounded top-[130%] right-0 z-[100] invisible group-hover:visible group-hover:opacity-100 group-hover:top-[100%] transition-all duration-300 ease-in;
+    @apply max-h-[650px] min-w-[160px] bg-white opacity-0 absolute rounded top-[130%] right-0 z-[100] invisible pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:top-[100%] group-hover:pointer-events-auto transition-all duration-300 ease-in;
     backdrop-filter: blur(20px);
     background-image: url(/images/cyan-blur.png), url(/images/red-blur.png);
     background-repeat: no-repeat, no-repeat;
