@@ -59,7 +59,7 @@ class ProductListService {
         if (!section) return [];
 
         return section.type === "range-slider"
-          ? this.getRangeSliderFilter(section, ids)
+          ? this.getRangeSliderFilter(section)
           : this.getStandardFilters(section, ids);
       });
   }
@@ -79,14 +79,11 @@ class ProductListService {
     }));
   }
 
-  private static getRangeSliderFilter(
-    section: CategoryAPI.FilterSection,
-    [min, max]: string[]
-  ) {
+  private static getRangeSliderFilter(section: CategoryAPI.FilterSection) {
     return [
       {
         label: section.label ?? "",
-        value: `$${min} - $${max}`,
+        value: `${section.minLabel} - ${section.maxLabel}`,
         id: section.code,
         key: section.code,
         type: "range-slider",

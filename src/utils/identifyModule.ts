@@ -60,6 +60,28 @@ export const identifyModule = async (url_key: string): Promise<string> => {
       return existingMapping[url_key];
     }
 
+    // Fetch blog settings
+    const blogSettings = await getBlogSettings();
+    if (!blogSettings.blogUrl) {
+      console.warn("Blog settings not found.");
+      return "notFound";
+    }
+
+    if (blogSettings.blogUrl === url_key) {
+      const remainingTTL = await getRemainingTTL(
+        URL_KEYS_MAPPING,
+        CACHE_EXPIRATION_TIME
+      );
+
+      const newMapping: CachedMapping = {
+        ...existingMapping,
+        [url_key]: "blog",
+      };
+      await updateCache(URL_KEYS_MAPPING, newMapping, remainingTTL);
+
+      return "blog";
+    }
+
     // Fetch from API
     const response: SettingsAPI.IdentifyModuleResponse = await (
       await client()
@@ -83,28 +105,6 @@ export const identifyModule = async (url_key: string): Promise<string> => {
       await updateCache(URL_KEYS_MAPPING, updatedMapping, remainingTTL);
 
       return moduleName;
-    }
-
-    // Fetch blog settings
-    const blogSettings = await getBlogSettings();
-    if (!blogSettings.blogUrl) {
-      console.warn("Blog settings not found.");
-      return "notFound";
-    }
-
-    if (blogSettings.blogUrl === url_key) {
-      const remainingTTL = await getRemainingTTL(
-        URL_KEYS_MAPPING,
-        CACHE_EXPIRATION_TIME
-      );
-
-      const newMapping: CachedMapping = {
-        ...existingMapping,
-        [url_key]: "blog",
-      };
-      await updateCache(URL_KEYS_MAPPING, newMapping, remainingTTL);
-
-      return "blog";
     }
 
     return "notFound";

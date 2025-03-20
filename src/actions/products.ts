@@ -137,7 +137,6 @@ export const fetchCategoryProducts = async ({
 export async function fetchProductFilterPanel({
   categoryId,
   searchText,
-  customerToken,
 }: Partial<
   Omit<CategoryAPI.ListingFilterSectionBody, "storeId">
 > = {}): Promise<CategoryAPI.ListingFilterSectionResponse> {
@@ -145,7 +144,6 @@ export async function fetchProductFilterPanel({
     const payload: Omit<CategoryAPI.ListingFilterSectionBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       ...(searchText && { searchText }),
-      ...(customerToken && { customerToken }),
     };
     const response: CategoryAPI.ListingFilterSectionResponse = await (
       await client()

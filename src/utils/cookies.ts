@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { COOKIE_STORAGE_KEY, NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
 
 interface CookieOptions {
 	path?: string;
@@ -83,4 +84,13 @@ export function fetchCurrentCurrencyFromCookies(): string | "USD" {
   const currentCurrencyCookie = getCookie("CURRENT_CURRENCY");
 
   return currentCurrencyCookie || "USD";
+}
+
+export function fetchCurrentCustomerGroupIdFromCookies(): number {
+  const currentCustomerGroupIdCookie = parseInt(
+    cookies().get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID)?.value ??
+      NOT_LOGGED_IN_CUSTOMER_GROUP_ID.toString()
+  );
+
+  return currentCustomerGroupIdCookie;
 }

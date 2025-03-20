@@ -1,9 +1,8 @@
 import { NextResponse } from "next/server";
 import { ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
-import { unstable_cache } from "next/cache";
-import { getCacheConfig } from "@/utils/cache";
-import { CACHE_EXPIRATION_TIME } from "@/constants";
+import { fetchWithCache } from "@/utils/cache";
+import { fetchCurrentCustomerGroupIdFromCookies } from "@/utils/cookies";
 
 type ProductRequestConfig = {
   endpoint: string;
@@ -19,7 +18,7 @@ type ProductRequestPayload = Omit<
   | ProductAPI.BrandedProductBody
   | ProductAPI.CrossSellingProductRequest,
   "storeId"
-> & { productType: string; cartId: string };
+> & { productType: string; customerGroupId: number; cartId?: string };
 
 const PRODUCT_CONFIGS: Record<string, ProductRequestConfig> = {
   popular: {
@@ -61,42 +60,34 @@ const fetchProducts = async <T>(
   try {
     const payload: ProductRequestPayload = {
       productType: config.payloadType,
-      cartId,
+      customerGroupId: fetchCurrentCustomerGroupIdFromCookies(),
+      ...(config.payloadType === "cross-sell" ? { cartId } : {}),
     };
-    const { cacheKey, tags, storeId } = getCacheConfig({
-      cacheTitle: `products-${config.payloadType}`,
-      tagsTitle: "product-sliders",
-    });
-    if (storeId) {
-      const clientApi = await client();
 
-      let response;
-      if (config.payloadType !== "cross-sell") {
-        response = await unstable_cache(
-          async () => {
-            return clientApi.request(config.endpoint).query(payload).execute();
-          },
-          [cacheKey],
-          {
-            tags: tags,
-            revalidate: CACHE_EXPIRATION_TIME,
-          }
-        )();
-      } else {
-        response = await clientApi
-          .request(config.endpoint)
-          .query(payload)
-          .execute();
-      }
-      if (config.responseKey) {
-        const data = response.data as Record<string, T>;
-        return data[config.responseKey] || ([] as T);
-      }
-
-      return response as T;
+    let response;
+    const clientApi = await client();
+    if (config.payloadType !== "cross-sell") {
+      response = await fetchWithCache(
+        async () => {
+          return clientApi.request(config.endpoint).query(payload).execute();
+        },
+        {
+          cacheTitle: `products-${config.payloadType}`,
+          tagsTitle: "product-sliders",
+        }
+      );
+    } else {
+      response = await clientApi
+        .request(config.endpoint)
+        .query(payload)
+        .execute();
+    }
+    if (config.responseKey) {
+      const data = response.data as Record<string, T>;
+      return data[config.responseKey] || ([] as T);
     }
 
-    return [] as T;
+    return response as T;
   } catch (error) {
     console.error(`Failed to fetch ${config.errorMessage} products:`, error);
     return [] as T;
@@ -115,12 +106,12 @@ export async function GET(req: Request) {
       case "trending":
       case "newArrivals":
       case "crossSell":
-        data = await fetchProducts<ProductAPI.Product[]>(type, cartId || "");
+        data = await fetchProducts<ProductAPI.Product[]>(type, cartId ?? "");
         break;
       case "branded":
         data = await fetchProducts<ProductAPI.BrandedProductResponse>(
           type,
-          cartId || ""
+          cartId ?? ""
         );
         break;
       default:

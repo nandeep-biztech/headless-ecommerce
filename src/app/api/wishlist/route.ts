@@ -1,13 +1,13 @@
 import { createCustomerClientInstance } from "@/lib/apiClient";
 import { WishlistAPI } from "headless-api-wrapper-types";
-import { getCookie } from "@/utils/cookies";
+import { fetchCurrentCurrencyFromCookies } from "@/utils/cookies";
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
     const payload = {
-      currencyCode: getCookie("CURRENT_CURRENCY"),
+      currencyCode: fetchCurrentCurrencyFromCookies(),
     };
 
     const client = await createCustomerClientInstance();
