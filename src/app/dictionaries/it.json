@@ -218,7 +218,21 @@
         "indirizzoDiSpedizione": "Indirizzo di Spedizione",
         "shippingRequired": "Si prega di selezionare un metodo di spedizione.",
         "paymentMethodRequired": "Si prega di selezionare un metodo di pagamento.",
-        "billingAndShippingAddressSame": "Il mio indirizzo di fatturazione e di spedizione sono gli stessi"
+        "billingAndShippingAddressSame": "Il mio indirizzo di fatturazione e di spedizione sono gli stessi",
+        "itemsInCart": "{items} Articoli nel Carrello",
+        "orderCommentLabel": "Commento all'Ordine",
+        "placeOrder": "Effettua Ordine",
+        "orderSuccess": "Ordine Completato",
+        "orderCancel": "Ordine Annullato",
+        "orderSuccessMessage": "Il tuo ordine è stato effettuato con successo",
+        "orderCancelMessage": "Pagamento Annullato",
+        "orderCancelInfo": "Purtroppo, il tuo pagamento non è stato completato ed è stato annullato.",
+        "viewOrder": "Visualizza Ordine",
+        "orderNumberInfo": "Il tuo numero d'ordine è",
+        "orderEmailTrackingInfo": "Ti invieremo un'email di conferma dell'ordine con dettagli e informazioni di tracciamento.",
+        "makeCheckPayable": "Fare il pagamento con assegno a:",
+        "sendCheckTo": "Inviare l'assegno a:",
+        "orderNotFoundMessage": "Ordine non trovato."
     },
     "errors": {
         "email": {
@@ -286,6 +300,9 @@
             "allowedFiles": "Tipi di file consentiti: {types}",
             "invalidImageDimensions": "Dimensioni immagine non valide. Richiesto: {requiredWidth}x{requiredHeight}, ma ottenuto: {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Immagine non valida."
+        },
+        "address": {
+            "required": "Per favore seleziona l'indirizzo."
         }
     },
     "messages": {
@@ -348,6 +365,9 @@
             "textLimitExceeded": "Il testo supera il limite massimo di caratteri.",
             "shareWishlistSuccess": "La tua lista dei desideri è stata condivisa con successo via email!",
             "shareWishlistFailure": "Qualcosa è andato storto. Impossibile inviare l'email. Riprova più tardi."
+        },
+        "checkout": { 
+            "formError": "Per favore, compilare tutti i campi obbligatori per proseguire."
         }
     },
     "pagination": {
