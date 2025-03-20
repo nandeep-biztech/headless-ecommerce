@@ -22,8 +22,13 @@ export const useCheckout = () => {
   >([]);
   const [orderComment, setOrderComment] = useState("");
   const { storeURL } = useLocalization();
-  const { shippingAddress, billingAddress, shippingMethod, paymentMethodCode,setIsProceedToCheckout  } =
-    useCartDetails();
+  const {
+    shippingAddress,
+    billingAddress,
+    shippingMethod,
+    paymentMethodCode,
+    setIsProceedToCheckout,
+  } = useCartDetails();
   const fetchPaymentMethods = async () => {
     try {
       const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);

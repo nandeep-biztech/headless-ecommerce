@@ -16,7 +16,7 @@ const MyAccountDropdown = () => {
       <Link
         href={
           isLoggedIn
-            ? `${storeURL}${ROUTES.HOME}`
+            ? `${storeURL}${ROUTES.MYACCOUNT_INFORMATION}`
             : `${storeURL}${ROUTES.LOGIN}`
         }
         className="flex items-center justify-end duration-300 ease-in hover:text-primary"

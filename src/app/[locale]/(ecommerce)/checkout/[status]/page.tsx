@@ -1,8 +1,12 @@
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import Image from "next/image";
-import ViewOrderButton from "./ViewOrderButton";
-import ContinueShoppingButton from "./ContinueShoppingButton";
 import { Metadata } from "next";
+import Link from "next/link";
+import { getCurrentStoreURL } from "@/utils/store";
+import { ROUTES } from "@/constants/route";
+import { cookies } from "next/headers";
+import { COOKIE_STORAGE_KEY } from "@/constants/customer";
+import { generateRoute } from "@/utils/helpers";
 
 interface Props {
   params: {
@@ -31,6 +35,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 const OrderStatusPage = async ({ params, searchParams }: Props) => {
   const lDic = await getLocaleDictionary();
+  const storeURL = getCurrentStoreURL();
+
   const image =
     params.status === "success"
       ? "/images/order-success.svg"
@@ -44,6 +50,31 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
     params.status === "success"
       ? lDic.checkout.orderSuccessMessage
       : lDic.checkout.orderCancelMessage;
+
+  const isLoggedIn = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
+
+  const decodeBase64 = (value: string) => {
+    try {
+      return atob(value || "");
+    } catch (error) {
+      console.error("Error decodeing base64 value:", error);
+      return null;
+    }
+  };
+
+  const orderId = decodeBase64(searchParams?.orderId || "");
+  const incrementId = decodeBase64(searchParams?.incrementId || "");
+
+  if ((params.status === "success" && !orderId) || !incrementId)
+    return (
+      <section>
+        <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-190px)] !px-5">
+          <h2 className="text-xl md:text-2xl lg:text-3xl font-bold">
+            {lDic.checkout.orderNotFoundMessage}
+          </h2>
+        </div>
+      </section>
+    );
 
   return (
     <section>
@@ -60,23 +91,48 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
         <h2 className="text-xl md:text-2xl lg:text-3xl font-bold">
           {orderMessage}
         </h2>
-        {params.status === "success" &&
-          searchParams?.orderId &&
-          searchParams?.incrementId && (
-            <>
-              <p className="text-lightgray mt-2">
-                {lDic.checkout.orderNumberInfo}: {searchParams.incrementId}.
-              </p>
-              <p className="text-lightgray mt-1">
-                {lDic.checkout.orderEmailTrackingInfo}
-              </p>
-              <ViewOrderButton orderId={searchParams.orderId} />
-            </>
-          )}
+        {params.status === "success" && orderId && incrementId && (
+          <>
+            <p className="text-lightgray mt-2">
+              {lDic.checkout.orderNumberInfo}: {incrementId}.
+            </p>
+            <p className="text-lightgray mt-1">
+              {lDic.checkout.orderEmailTrackingInfo}
+            </p>
+            {isLoggedIn && (
+              <div className="max-[767px]:w-full mt-5">
+                <Link
+                  href={`${storeURL}${generateRoute(
+                    ROUTES.MYACCOUNT_ORDER_DETAILS,
+                    {
+                      orderId: orderId,
+                    }
+                  )}`}
+                  title={lDic.checkout.viewOrder}
+                  className="btn btn-primary block uppercase bg-transparent w-full md:w-auto !px-6 border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+                >
+                  <span>{lDic.checkout.viewOrder}</span>
+                </Link>
+              </div>
+            )}
+          </>
+        )}
         {params.status === "cancel" && (
           <p className="text-lightgray mt-2">{lDic.checkout.orderCancelInfo}</p>
         )}
-        <ContinueShoppingButton isCancel={params.status === "cancel"} />
+
+        {(!isLoggedIn || params.status === "cancel") && (
+          <div className="max-[767px]:w-full mt-5">
+            <Link
+              href={`${storeURL}${ROUTES.HOME}`}
+              title={lDic.general.continueShopping}
+              className="btn btn-primary block uppercase bg-transparent w-full !px-6 border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+            >
+              <i className="fa fa-chevron-left mr-2 text-sm"></i>
+              <span>{lDic.general.continueShopping}</span>
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

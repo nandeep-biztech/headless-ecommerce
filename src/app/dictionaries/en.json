@@ -220,7 +220,8 @@
         "orderNumberInfo": "Your order number is",
         "orderEmailTrackingInfo": "We'll email you an order confirmation with details and tracking info.",
         "makeCheckPayable": "Make check payable to:",
-        "sendCheckTo": "Send Check to:"
+        "sendCheckTo": "Send Check to:",
+        "orderNotFoundMessage": "Order not found."
     },
     "placeholders": {
         "email": "Enter your Email",

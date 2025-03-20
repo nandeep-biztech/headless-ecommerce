@@ -219,7 +219,8 @@
         "orderNumberInfo": "Votre numéro de commande est",
         "orderEmailTrackingInfo": "Nous vous enverrons un e-mail de confirmation de commande avec des détails et des informations de suivi.",
         "makeCheckPayable": "Faire un chèque à l'ordre de:",
-        "sendCheckTo": "Envoyer le chèque à:"
+        "sendCheckTo": "Envoyer le chèque à:",
+        "orderNotFoundMessage": "Commande non trouvée."
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
