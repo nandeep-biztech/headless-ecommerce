@@ -7,6 +7,7 @@ import {
   shippingOrigin,
   socialConfig,
   tokenExpiryConfig,
+  customerAddressConfig,
 } from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -21,6 +22,7 @@ interface SettingContextType {
   orderDetailTaxSettings: SettingsAPI.OrderTaxDisplaySettings;
   blogSettings: SettingsAPI.BlogSettings;
   shareWishlistSettings: SettingsAPI.ShareWishlistSettings;
+  customerAddressSettings: SettingsAPI.CustomerAddress;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -33,6 +35,7 @@ const SettingContext = createContext<SettingContextType>({
   orderDetailTaxSettings: orderTaxConfig,
   blogSettings: blogConfig,
   shareWishlistSettings: shareWishlistConfig,
+  customerAddressSettings: customerAddressConfig
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -76,6 +79,10 @@ export const SettingProvider = ({
     return settings.data?.shareWishlist ?? shareWishlistConfig;
   }, [settings]);
 
+  const customerAddressSettings = useMemo(() => {
+    return settings.data?.customerAddress ?? customerAddressConfig;
+  }, [settings]);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -87,6 +94,7 @@ export const SettingProvider = ({
       orderDetailTaxSettings,
       blogSettings,
       shareWishlistSettings,
+      customerAddressSettings,
     }),
     [
       settings,
@@ -98,6 +106,7 @@ export const SettingProvider = ({
       orderDetailTaxSettings,
       blogSettings,
       shareWishlistSettings,
+      customerAddressSettings,
     ]
   );
 

@@ -32,25 +32,36 @@ export async function GET(request: Request): Promise<Response> {
   if (username === validUsername && password === validPassword) {
     const storeDetails = fetchStoreDetailsFromCookies();
     const customerGroups = await getCustomerGroups();
+    const currencyCodes = ["EUR", "INR", "JPY", "USD"];
+
     if (storeDetails?.storeId) {
       customerGroups.forEach((customerGroup) => {
-        revalidateTag(
-          `product-sliders-${storeDetails.storeId}-${customerGroup.id}`
-        );
-        revalidateTag(`categories-${storeDetails.storeId}-${customerGroup.id}`);
-        revalidateTag(
-          `static-blocks-${storeDetails.storeId}-${customerGroup.id}`
-        );
-        revalidateTag(`mega-menu-${storeDetails.storeId}-${customerGroup.id}`);
-        revalidateTag(`settings-${storeDetails.storeId}-${customerGroup.id}`);
-        revalidateTag(
-          `category-details-${storeDetails.storeId}-${customerGroup.id}`
-        );
-        revalidateTag(
-          `category-filter-panel-${storeDetails.storeId}-${customerGroup.id}`
-        );
-        revalidateTag(`settings-${storeDetails.storeId}-${customerGroup.id}`);
-        revalidateTag(`header-${storeDetails.storeId}-${customerGroup.id}`);
+        currencyCodes.forEach((currencyCode) => {
+          revalidateTag(
+            `product-sliders-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+          );
+          revalidateTag(
+            `featured-categories-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+          );
+          revalidateTag(
+            `static-blocks-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+          );
+          revalidateTag(
+            `mega-menu-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+          );
+          revalidateTag(
+            `settings-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+          );
+          revalidateTag(
+            `category-details-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+          );
+          revalidateTag(
+            `category-filter-panel-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+          );
+          revalidateTag(
+            `header-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+          );
+        });
       });
     }
 

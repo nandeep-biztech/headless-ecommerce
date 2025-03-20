@@ -103,7 +103,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
     if (filterValue) {
       const { blogUrl } = blogSettings;
       const generateLabel = (value: string, fallback?: string) =>
-        fallback || decodeURI(value).replace(/-/g, " ");
+        fallback ?? decodeURIComponent(value).replace(/-/g, " ");
       const addBreadcrumb = (label: string) => baseItems.push({ label });
 
       switch (filterKey) {
@@ -138,16 +138,18 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
           );
           break;
         case BLOG_URL_PREFIX.SEARCH:
-          addBreadcrumb(decodeURI(filterValue));
+          addBreadcrumb(decodeURIComponent(filterValue));
           break;
         case BLOG_URL_PREFIX.POST:
           addBreadcrumb(
             blogDetailResponse?.blogDetails?.name ||
-              decodeURI(filterValue).replace(/-/g, " ")
+              decodeURIComponent(filterValue).replace(/-/g, " ")
           );
           break;
         case BLOG_URL_PREFIX.MONTH:
-          addBreadcrumb(formatDate(decodeURI(filterValue), "MMMM YYYY"));
+          addBreadcrumb(
+            formatDate(decodeURIComponent(filterValue), "MMMM YYYY")
+          );
           break;
       }
     }
@@ -164,7 +166,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
 
   const blogTitle = useMemo(() => {
     if (filterKey === BLOG_URL_PREFIX.MONTH) {
-      return formatDate(decodeURI(filterValue ?? ""), "MMMM YYYY");
+      return formatDate(decodeURIComponent(filterValue ?? ""), "MMMM YYYY");
     }
 
     const lastBreadcrumb = breadcrumbItems[breadcrumbItems.length - 1];
@@ -230,13 +232,13 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
             pageSize: 6,
             pageNumber: currentPage,
             ...(filterKey === BLOG_URL_PREFIX.CATEGORY &&
-              filterValue && { category: decodeURI(filterValue) }),
+              filterValue && { category: decodeURIComponent(filterValue) }),
             ...(filterKey === BLOG_URL_PREFIX.MONTH &&
-              filterValue && { month: decodeURI(filterValue) }),
+              filterValue && { month: decodeURIComponent(filterValue) }),
             ...(filterKey === BLOG_URL_PREFIX.TAG &&
-              filterValue && { tag: decodeURI(filterValue) }),
+              filterValue && { tag: decodeURIComponent(filterValue) }),
             ...(filterKey === BLOG_URL_PREFIX.SEARCH &&
-              filterValue && { searchText: decodeURI(filterValue) }),
+              filterValue && { searchText: decodeURIComponent(filterValue) }),
           });
           const blogs = response.data?.blogs.map((blog) => ({
             ...blog,
@@ -394,7 +396,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
         isLoading={isLoading}
         searchQuery={
           filterKey === BLOG_URL_PREFIX.SEARCH
-            ? decodeURI(filterValue ?? "")
+            ? decodeURIComponent(filterValue ?? "")
             : ""
         }
         storeURL={storeURL}
@@ -404,7 +406,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
 
   return (
     <>
-      {(isFilterLoading || isLoading)? (
+      {isFilterLoading || isLoading ? (
         <ProductListBreadcrumbsSkeleton />
       ) : (
         <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
@@ -447,7 +449,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
               storeURL={storeURL}
               searchQuery={
                 filterKey === BLOG_URL_PREFIX.SEARCH
-                  ? decodeURI(filterValue ?? "")
+                  ? decodeURIComponent(filterValue ?? "")
                   : ""
               }
               handleEnterPress={handleEnterPress}
