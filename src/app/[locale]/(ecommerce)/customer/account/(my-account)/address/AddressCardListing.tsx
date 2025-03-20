@@ -22,6 +22,7 @@ interface Props {
   countries: [] | AccountAPI.Country[];
   states: [] | AccountAPI.Region[];
   handleCountrySelection: (value: string | number) => Promise<void>;
+  defaultCountry: string;
 }
 const AddressCardListing = ({
   className = "grid grid-cols-1 xl:grid-cols-2 gap-8",
@@ -37,7 +38,8 @@ const AddressCardListing = ({
   countries,
   states,
   fetchStates,
-  handleCountrySelection
+  handleCountrySelection,
+  defaultCountry,
 } : Props) => {
   const { localization } = useLocalization();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -101,6 +103,7 @@ const AddressCardListing = ({
                 addressDetails={selectedAddress}
                 countries={countries}
                 states={states}
+                defaultCountry={defaultCountry}
                 localization={addNewAddressFormLocalization(localization)}
                 errorLocalization={addNewAddressErrorLocalization(localization)}
                 onCountrySelection={handleCountrySelection}

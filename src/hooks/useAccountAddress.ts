@@ -20,7 +20,7 @@ export const useAccountAddress = ({isDefault = 0} : Props) => {
   const [customerAddress, setCustomerAddress] = useState<AccountAPI.Address[] | []>([]);
   const [pagination, setPagination] = useState<ProductAPI.Pagination | object>({});
   const [isLoading, setIsLoading] = useState(true);
-  const { countries, fetchCountries, states, fetchStatesBasedOnCountry } = useAddress();
+  const { defaultCountry, countries, fetchCountries, states, fetchStatesBasedOnCountry } = useAddress();
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
   const { handleScrollToTop } = useScrollTop();
@@ -140,6 +140,7 @@ export const useAccountAddress = ({isDefault = 0} : Props) => {
     handleDeleteAddress,
     alert,
     clearAlert,
-    handlePageChange
+    handlePageChange,
+    defaultCountry,
   };
 };

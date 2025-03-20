@@ -72,3 +72,7 @@ export const customerGroupsConfig: SettingsAPI.CustomerGroups[] = [
     name: "Retailer",
   },
 ];
+
+export const customerAddressConfig: SettingsAPI.CustomerAddress = {
+  country: "IN"
+};

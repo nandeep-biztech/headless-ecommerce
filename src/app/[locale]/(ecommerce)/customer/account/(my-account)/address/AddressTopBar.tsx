@@ -10,6 +10,7 @@ interface Props {
   handleAddAddressFormSubmit: (formData: AddAddressFormData, reset: () => void) => Promise<boolean>;
   countries: [] | AccountAPI.Country[];
   states: [] | AccountAPI.Region[];
+  defaultCountry: string;
   handleCountrySelection: (value: string | number) => Promise<void>;
 }
 
@@ -19,6 +20,7 @@ const AddressTopBar = ({
   handleAddAddressFormSubmit,
   countries,
   states,
+  defaultCountry,
   handleCountrySelection
 } : Props) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -49,6 +51,7 @@ const AddressTopBar = ({
             addressDetails={[]}
             countries={countries}
             states={states}
+            defaultCountry={defaultCountry}
             localization={addNewAddressFormLocalization(lDic)}
             errorLocalization={addNewAddressErrorLocalization(lDic)}
             onCountrySelection={handleCountrySelection}
