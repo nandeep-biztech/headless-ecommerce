@@ -1,6 +1,7 @@
 "use server";
 
 import client, { createCustomerClientInstance } from "@/lib/apiClient";
+import { fetchCurrentCustomerGroupIdFromCookies } from "@/utils/cookies";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 
 export const fetchProductDetail = async (
@@ -9,7 +10,7 @@ export const fetchProductDetail = async (
   try {
     const response = await (await client())
       .request("getProductDetails")
-      .query(payload)
+      .query({ ...payload, customerGroupId: fetchCurrentCustomerGroupIdFromCookies() })
       .execute();
 
     return response.data;
@@ -83,7 +84,7 @@ export const fetchRelatedProducts = async (
   try {
     const response = await (await client())
       .request("getRelatedProducts")
-      .query(payload)
+      .query({ ...payload, customerGroupId: fetchCurrentCustomerGroupIdFromCookies() })
       .execute();
 
     return response.data?.relatedProducts;
@@ -99,7 +100,7 @@ export const fetchRecentlyViewProducts = async (
   try {
     const response = await (await client())
       .request("addRecentlyViewedProducts")
-      .body(payload)
+      .query({ ...payload, customerGroupId: fetchCurrentCustomerGroupIdFromCookies() })
       .execute();
 
     return response.data?.recentlyProducts;

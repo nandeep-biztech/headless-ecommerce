@@ -1,15 +1,13 @@
 "use server";
 
-import { CACHE_EXPIRATION_TIME } from "@/constants";
 import client from "@/lib/apiClient";
-import { getCacheConfig } from "@/utils/cache";
+import { fetchWithCache } from "@/utils/cache";
 import { validEmail } from "@/utils/validation";
 import {
   CmsPageAPI,
   NewsletterAPI,
   WidgetAPI,
 } from "headless-api-wrapper-types";
-import { unstable_cache } from "next/cache";
 
 export type StaticBlockType =
   | "promotionalBlock"
@@ -44,27 +42,18 @@ const ENDPOINTS: Record<StaticBlockType, string> = {
 
 export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
   try {
-    const { cacheKey, tags, storeId } = getCacheConfig({
-      cacheTitle: `static-blocks-${endpoint}`,
-      tagsTitle: "static-blocks",
-    });
-    if (storeId) {
-      const clientApi = await client();
-      const response = await unstable_cache(
-        async () => {
-          return clientApi.request(endpoint).execute();
-        },
-        [cacheKey],
-        {
-          tags: tags,
-          revalidate: CACHE_EXPIRATION_TIME,
-        }
-      )();
+    const clientApi = await client();
+    const response = await fetchWithCache(
+      async () => {
+        return clientApi.request(endpoint).execute();
+      },
+      {
+        cacheTitle: `static-blocks-${endpoint}`,
+        tagsTitle: "static-blocks",
+      }
+    );
 
-      return response.data;
-    }
-
-    return null;
+    return response.data;
   } catch (error) {
     console.error("Failed to fetch block: " + endpoint, error);
     return null;
