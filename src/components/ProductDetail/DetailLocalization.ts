@@ -1,0 +1,30 @@
+import { Dictionary } from "@/app/dictionaries/types";
+
+export const productDetailLocalization = (localization: Dictionary) => ({
+  inStock: localization.products.inStock,
+  outOfStock: localization.products.outOfStock,
+  required: localization.errors.general.required,
+  maxLength: localization.errors.general.maxLength,
+  allowedFiles: localization.errors.general.allowedFiles,
+  invalidImageDimensions: localization.errors.general.invalidImageDimensions,
+  invalidImage: localization.errors.general.invalidImage,
+  addToCart: localization.products.cart,
+  updateCart: localization.products.updateCart,
+  addToWishlist: localization.products.addToWishlist,
+  addingToWishlist: localization.products.addingToWishlist,
+  add: localization.general.add,
+  subtract: localization.general.subtract,
+});
+
+export const reviewFormLocalization = (localization: Dictionary) => ({
+  youAreReviewingText: localization.customer.reviews.youAreReviewingText,
+  yourRatingText: localization.customer.reviews.yourRatingText
+});
+
+export const reviewFormErrorLocalization = (localization: Dictionary) => ({
+  firstNameRequired: localization.errors.firstName.required,
+  summaryRequired: localization.errors.summary.required,
+  reviewDetailRequired: localization.errors.reviewDetail.required,
+  ratingRequired: localization.errors.rating.required,
+  maxLengthMessage: localization.errors.general.maxLength,
+});

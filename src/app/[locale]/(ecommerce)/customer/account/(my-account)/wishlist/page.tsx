@@ -146,23 +146,25 @@ const MyAccountWishlist = () => {
 
   return (
     <div className="border rounded-lg p-4 lg:p-7">
-      <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex justify-between flex-wrap md:flex-nowrap max-[767px]:relative">
-        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium w-full md:w-2/5 md:truncate">
+      <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap md:flex-nowrap max-[767px]:relative">
+        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium w-full md:w-2/5 md:truncate md:pe-4">
           {localization.customer.account.wishlist}
         </h3>
         {wishlistState?.items && wishlistState?.items.length > 0 && (
-          <div className="flex items-center justify-end">
-            <div className="flex flex-wrap md:flex-nowrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0">
+          <div className="flex items-center justify-end md:w-3/5">
+            <div className="flex flex-wrap md:flex-nowrap gap-2 *:max-[767px]:w-full mt-2 md:mt-0 md:overflow-hidden">
               <Dialog.Root
                 open={isShareWishlistOpen}
                 onOpenChange={setIsShareWishlistOpen}
               >
                 <Dialog.Trigger
-                  className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] md:line-clamp-1"
+                  className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] md:overflow-hidden md:whitespace-nowrap md:text-ellipsis md:flex md:items-center"
                   title={localization.customer.label.shareWishlist}
                 >
                   <i className="fa-solid fa-share-nodes me-2"></i>
-                  <span>{localization.customer.label.shareWishlist}</span>
+                  <span className="md:overflow-hidden md:text-ellipsis">
+                    {localization.customer.label.shareWishlist}
+                  </span>
                 </Dialog.Trigger>
 
                 <Dialog.Portal>
@@ -213,10 +215,12 @@ const MyAccountWishlist = () => {
               </Dialog.Root>
               <Button
                 title={localization.customer.label.addAllToCart}
-                className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] md:line-clamp-1"
+                className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] md:overflow-hidden md:whitespace-nowrap md:text-ellipsis md:flex md:items-center"
               >
                 <i className="fa-solid fa-plus me-2"></i>
-                <span>{localization.customer.label.addAllToCart}</span>
+                <span className="md:overflow-hidden md:text-ellipsis">
+                  {localization.customer.label.addAllToCart}
+                </span>
               </Button>
             </div>
             <ProductListViewSelection
