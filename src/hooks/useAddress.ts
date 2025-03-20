@@ -1,12 +1,14 @@
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { useSetting } from "@/contexts/SettingContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 
 export const useAddress = () => {
-  const [selectedCountry, setSelectedCountry] = useState<string>("");
+  const { customerAddressSettings } = useSetting();
+  const [selectedCountry, setSelectedCountry] = useState<string>(customerAddressSettings.country);
   const [countries, setCountries] = useState<AccountAPI.Country[] | []>([]);
   const [states, setStates] = useState<AccountAPI.Region[] | []>([]);
   const { alert, showAlert, clearAlert } = useAlert();
@@ -46,7 +48,7 @@ export const useAddress = () => {
     } catch (error) {
       console.error("Error fetching states:", error);
     }
-  }, [selectedCountry]);
+  }, [selectedCountry, customerAddressSettings]);
 
   const fetchStatesBasedOnCountry = async (countryCode: string) => {
     try {
@@ -77,6 +79,7 @@ export const useAddress = () => {
     clearAlert,
     setSelectedCountry,
     selectedCountry,
-    fetchStatesBasedOnCountry
+    fetchStatesBasedOnCountry,
+    defaultCountry: customerAddressSettings.country
   };
 };

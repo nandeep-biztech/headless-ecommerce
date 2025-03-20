@@ -58,6 +58,7 @@ const CustomerAddressList = ({
     alert,
     clearAlert,
     fetchCustomerAddress,
+    defaultCountry,
   } = useAccountAddress({ isDefault: 0 });
 
   useEffect(() => {
@@ -149,6 +150,7 @@ const CustomerAddressList = ({
               addressDetails={selectedAddress}
               countries={countries}
               states={states}
+              defaultCountry={defaultCountry}
               localization={addNewAddressFormLocalization(localization)}
               errorLocalization={addNewAddressErrorLocalization(localization)}
               onCountrySelection={handleCountrySelection}

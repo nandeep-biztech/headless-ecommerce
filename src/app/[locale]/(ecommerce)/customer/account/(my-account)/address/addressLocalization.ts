@@ -2,6 +2,7 @@ import { Dictionary } from "@/app/dictionaries/types";
 
 export const addNewAddressFormLocalization = (lDic: Dictionary) => ({
   firstName: lDic.customer.label.firstName,
+  generalPlaceholder: lDic.placeholders.generalPlaceholder,
   lastName: lDic.customer.label.lastName,
   streetAddress1Label: lDic.customer.addNewAddress.streetAddress1Label,
   streetAddress2Label: lDic.customer.addNewAddress.streetAddress2Label,
@@ -9,7 +10,6 @@ export const addNewAddressFormLocalization = (lDic: Dictionary) => ({
   countryLabel: lDic.cart.countryLabel,
   regionLabel: lDic.cart.regionLabel,
   regionPlaceholder: lDic.placeholders.region,
-  regionTextFieldPlaceholder: lDic.placeholders.regionTextField,
   postalCodeLabel: lDic.cart.postalCodeLabel,
   companyLabel: lDic.customer.addNewAddress.companyLabel,
   phoneNumberLabel: lDic.customer.addNewAddress.phoneNumberLabel,
