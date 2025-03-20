@@ -105,6 +105,8 @@ const ProductListFilterPanel = ({
               onChange={(values) =>
                 handleFilterChange(section.code, values.map(String))
               }
+              minLabel={section.minLabel ?? ""}
+              maxLabel={section.maxLabel ?? ""}
             />
           </div>
         );
