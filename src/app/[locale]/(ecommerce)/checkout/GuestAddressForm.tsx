@@ -39,7 +39,7 @@ const GuestAddressForm = ({
     setBillingAddressState,
   } = useCartDetails();
 
-  const { setSelectedCountry, selectedCountry, states, fetchStates } =
+  const { setSelectedCountry, selectedCountry, states, fetchStates, defaultCountry } =
     useAddress();
 
   useEffect(() => {
@@ -132,6 +132,7 @@ const GuestAddressForm = ({
       addressDetails={defaultAddress}
       countries={countries}
       states={states}
+      defaultCountry={defaultCountry}
       localization={addNewAddressFormLocalization(localization)}
       errorLocalization={addNewAddressErrorLocalization(localization)}
       onCountrySelection={handleCountrySelection}

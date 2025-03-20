@@ -228,12 +228,13 @@
         "password": "Enter your Password",
         "productSearchPlaceHolder": "Search for products...",
         "country": "Select Country",
-        "region": "Select Region",
-        "regionTextField": "Enter Region",
+        "region": "Select State/Province",
+        "regionTextField": "Enter State/Province",
         "postalCode": "Enter Zip/Postal Code",
         "emptyDropdown": "No results found",
         "userProfile": "User Profile",
-        "uploadProfile": "Upload Profile"
+        "uploadProfile": "Upload Profile",
+        "generalPlaceholder": "Enter {fieldName}"
     },
     "errors": {
         "email": {

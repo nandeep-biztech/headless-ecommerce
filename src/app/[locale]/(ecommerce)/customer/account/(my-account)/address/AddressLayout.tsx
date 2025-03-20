@@ -26,7 +26,8 @@ const AddressLayout = ({ isDefault } : Props) => {
     customerAddress,
     handleDeleteAddress,
     handlePageChange,
-    fetchCustomerAddress
+    fetchCustomerAddress,
+    defaultCountry,
   } = useAccountAddress({isDefault});
 
   useEffect(() => {
@@ -41,6 +42,7 @@ const AddressLayout = ({ isDefault } : Props) => {
         handleAddAddressFormSubmit={handleAddAddressFormSubmit}
         countries={countries}
         states={states}
+        defaultCountry={defaultCountry}
         handleCountrySelection={handleCountrySelection}
       />
       {alert && (
@@ -63,6 +65,7 @@ const AddressLayout = ({ isDefault } : Props) => {
         fetchStates={fetchStates}
         countries={countries}
         states={states}
+        defaultCountry={defaultCountry}
         handleCountrySelection={handleCountrySelection}
       />
     </>
