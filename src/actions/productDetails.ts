@@ -100,7 +100,7 @@ export const fetchRecentlyViewProducts = async (
   try {
     const response = await (await client())
       .request("addRecentlyViewedProducts")
-      .body(payload)
+      .query({ ...payload, customerGroupId: fetchCurrentCustomerGroupIdFromCookies() })
       .execute();
 
     return response.data?.recentlyProducts;
