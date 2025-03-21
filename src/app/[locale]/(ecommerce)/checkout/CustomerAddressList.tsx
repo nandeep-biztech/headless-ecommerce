@@ -62,7 +62,7 @@ const CustomerAddressList = ({
     clearAlert,
     fetchCustomerAddress,
     defaultCountry,
-  } = useAccountAddress({ isDefault: 0 });
+  } = useAccountAddress({ isDefault: 0, limit: 5 });
 
   useEffect(() => {
     fetchCustomerAddress(currentPage, 0);
@@ -132,7 +132,7 @@ const CustomerAddressList = ({
 
   const { totalPages } = usePagination({
     currentPage,
-    itemsPerPage: "limit" in pagination ? pagination.limit : 10,
+    itemsPerPage: "limit" in pagination ? pagination.limit : 5,
     total: "total" in pagination ? pagination.total : 0,
   });
 

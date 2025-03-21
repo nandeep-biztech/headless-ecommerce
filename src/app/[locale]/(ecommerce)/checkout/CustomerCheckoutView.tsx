@@ -81,6 +81,7 @@ const CustomerCheckoutView = () => {
     setPaymentMethodCode,
     isFetchingShippingRates,
     isProceedToCheckout,
+    isFetchingCartSummary,
   } = useCartDetails();
 
   const { orderSummary } = cartDetails;
@@ -168,6 +169,7 @@ const CustomerCheckoutView = () => {
       })();
     }
   }, [
+    cartDetails.cartCount,
     shippingAddress.countryId,
     shippingAddress.regionId,
     shippingAddress.postcode,
@@ -328,7 +330,7 @@ const CustomerCheckoutView = () => {
             >
               <div className="border rounded-lg p-3 lg:p-5 h-fit">
                 <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
-                  {localization.checkout.shippingAddress}
+                  {!isLoggedIn ? localization.checkout.shippingAddress : localization.checkout.shippingAndBillingAddress}
                 </h3>
 
                 {!isLoggedIn && (
@@ -401,10 +403,10 @@ const CustomerCheckoutView = () => {
                   <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
                     {localization.checkout.paymentMethod}
                   </h3>
-                  {isFetchingPaymentMethods && (
+                  {(isFetchingPaymentMethods || isFetchingCartSummary) && (
                     <PaymentMethodSkeleton className="space-y-3 pb-5" />
                   )}
-                  {!isFetchingPaymentMethods && (
+                  {(!isFetchingPaymentMethods && !isFetchingCartSummary) && (
                     <CheckoutPaymentMethod
                       localization={{
                         paymentMethod: localization.checkout.paymentMethod,

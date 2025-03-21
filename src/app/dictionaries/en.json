@@ -205,6 +205,7 @@
         "shippingMethod": "Shipping Method",
         "paymentMethod": "Payment Method",
         "shippingAddress": "Shipping Address",
+        "shippingAndBillingAddress": "Shipping & Billing Address",
         "shippingRequired": "Please select a shipping method.",
         "paymentMethodRequired": "Please select a payment method.",
         "billingAndShippingAddressSame": "My billing and shipping address are the same",

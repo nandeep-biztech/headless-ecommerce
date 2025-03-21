@@ -204,6 +204,7 @@
         "shippingMethod": "Méthode de livraison",
         "paymentMethod": "Méthode de paiement",
         "shippingAddress": "Adresse de livraison",
+        "shippingAndBillingAddress": "Adresse de livraison et de facturation",
         "shippingRequired": "Veuillez sélectionner un mode de livraison.",
         "paymentMethodRequired": "Veuillez sélectionner un mode de paiement.",
         "billingAndShippingAddressSame": "Mes adresses de facturation et de livraison sont les mêmes",
