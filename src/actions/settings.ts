@@ -6,8 +6,9 @@ import {
   blogConfig,
   tokenExpiryConfig,
   customerGroupsConfig,
+  currencyConfig,
 } from "@/utils/validation";
-import { SettingsAPI } from "headless-api-wrapper-types";
+import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 
 export async function fetchSettings(): Promise<SettingsAPI.SettingsResponse> {
   try {
@@ -56,4 +57,12 @@ export const getCustomerGroups = async (): Promise<
     return settings.data?.customerGroups ?? customerGroupsConfig;
 
   return customerGroupsConfig;
+};
+
+export const getAvailableCurrency = async (): Promise<WidgetAPI.Currency> => {
+  const settings = await fetchSettings();
+  if (settings.status === "success")
+    return settings.data?.currency ?? currencyConfig;
+
+  return currencyConfig;
 };

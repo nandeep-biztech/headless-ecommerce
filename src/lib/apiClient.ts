@@ -1,4 +1,7 @@
-import { COOKIE_STORAGE_KEY } from "@/constants/customer";
+import {
+  COOKIE_STORAGE_KEY,
+  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
+} from "@/constants/customer";
 import {
   fetchCurrentCurrencyFromCookies,
   fetchStoreDetailsFromCookies,
@@ -28,6 +31,11 @@ async function createApiClientInstance() {
   }
   const currency = fetchCurrentCurrencyFromCookies();
   client.setGlobalData({ currencyCode: currency });
+
+  const customerGroupId =
+    cookies().get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID)?.value ??
+    NOT_LOGGED_IN_CUSTOMER_GROUP_ID;
+  client.setGlobalData({ customerGroupId });
 
   const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
   if (customerToken) {
@@ -60,6 +68,11 @@ export async function createCustomerClientInstance() {
   }
   const currency = fetchCurrentCurrencyFromCookies();
   client.setGlobalData({ currencyCode: currency });
+
+  const customerGroupId =
+    cookies().get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID)?.value ??
+    NOT_LOGGED_IN_CUSTOMER_GROUP_ID;
+  client.setGlobalData({ customerGroupId });
 
   return client;
 }

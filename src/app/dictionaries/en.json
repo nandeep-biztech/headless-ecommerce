@@ -63,7 +63,8 @@
         "isOnSale": "Sale",
         "relatedProducts": "Related Products",
         "recentlyViewProducts": "Recently Viewed Products",
-        "noReview": "No reviews available."
+        "noReview": "No reviews available.",
+        "wishlist": "Wishlist"
     },
     "registration": {
         "createAccount": "Create New Account",

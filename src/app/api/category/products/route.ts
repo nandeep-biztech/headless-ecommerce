@@ -1,7 +1,6 @@
 import { NextRequest } from "next/server";
 import client from "@/lib/apiClient";
 import { ProductAPI } from "headless-api-wrapper-types";
-import { fetchCurrentCustomerGroupIdFromCookies } from "@/utils/cookies";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -36,7 +35,6 @@ export async function GET(request: NextRequest) {
       ...(sortableAttribute && { sortableAttribute }),
       ...(sortOrder && { sortOrder }),
       ...(Object.keys(filterCriteria).length > 0 && { filterCriteria }), // Avoid sending empty object
-      customerGroupId: fetchCurrentCustomerGroupIdFromCookies(),
     };
 
     const response = await (await client())

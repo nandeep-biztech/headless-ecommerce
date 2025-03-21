@@ -1,7 +1,10 @@
-const ProductListBreadcrumbsSkeleton = () => {
-  // Pre-define categories to avoid array creation on each render
-  const CATEGORIES = ["category1", "category2"] as const;
+import { generateUUID } from "@/utils/helpers";
 
+const ProductListBreadcrumbsSkeleton = ({
+  length = 3,
+}: {
+  length?: number;
+}) => {
   return (
     <div className="border-t border-b bg-lightbg mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
       <div className="container">
@@ -13,15 +16,18 @@ const ProductListBreadcrumbsSkeleton = () => {
               <span className="mx-1.5 text-lightgray text-sm">/</span>
             </li>
             {/* Additional breadcrumb items */}
-            {CATEGORIES.map((item, index) => (
-              <li key={item} className="flex items-center">
+            {Array.from({ length: length - 1 }).map((_, index) => (
+              <li
+                key={`${generateUUID()}-${index}`}
+                className="flex items-center"
+              >
                 <div className="h-4 w-24 rounded skeleton" />
-                {index === 0 && (
+                {index < length - 2 && (
                   <span className="mx-1.5 text-lightgray text-sm">/</span>
                 )}
               </li>
             ))}
-          </ol>
+          </ol> 
         </nav>
       </div>
     </div>

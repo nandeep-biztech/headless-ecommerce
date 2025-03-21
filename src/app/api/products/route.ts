@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
 import { fetchWithCache } from "@/utils/cache";
-import { fetchCurrentCustomerGroupIdFromCookies } from "@/utils/cookies";
 
 type ProductRequestConfig = {
   endpoint: string;
@@ -51,7 +50,6 @@ const fetchProducts = async <T>(
   try {
     const payload = {
       productType: config.payloadType,
-      customerGroupId: fetchCurrentCustomerGroupIdFromCookies(),
       ...(config.payloadType === "cross-sell" ? { cartId } : {}),
     } as Omit<
       | ProductAPI.PopularProductBody
