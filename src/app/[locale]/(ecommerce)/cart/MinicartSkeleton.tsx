@@ -1,6 +1,10 @@
-const MinicartSkeleton = () => {
+interface Props {
+  className?: string;
+}
+
+const MinicartSkeleton = ({className = "flex-grow h-full overflow-y-auto p-5 scrollbar *:mb-6"}: Props) => {
   return (
-    <div className="flex-grow h-full overflow-y-auto p-5 scrollbar *:mb-6">
+    <div className={className}>
       <div className="flex items-center">
         <div className="w-[120px]">
           <div className="skeleton h-24 w-full rounded-lg"></div>

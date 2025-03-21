@@ -267,7 +267,6 @@ const Header = ({ headerData, currentLocale }: Props) => {
                     <LanguageSelection
                       ImageComponent={Image}
                       LinkComponent={Link}
-                      homeLink={`${storeURL}${ROUTES.HOME}`}
                       type="desktop"
                       language={languageData}
                       currentLocale={currentLocale}

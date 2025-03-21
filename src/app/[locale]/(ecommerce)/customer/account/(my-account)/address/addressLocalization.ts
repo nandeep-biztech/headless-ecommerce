@@ -38,7 +38,7 @@ export const addNewAddressErrorLocalization = (lDic: Dictionary) => ({
 export const addressCardLocalization = (lDic: Dictionary) => ({
   billing: lDic.cart.billing,
   shipping: lDic.cart.shipping,
-  address: lDic.customer.addresses.title,
+  address: lDic.orderDetails.address,
   phone: lDic.customer.label.phoneNumber,
   edit: lDic.cart.edit,
   delete: lDic.cart.delete,

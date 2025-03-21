@@ -25,10 +25,12 @@ interface CartContextType {
   billingAddress: AccountAPI.Address;
   shippingMethod: CartAPI.ShippingMethod;
   paymentMethodCode: string;
+  isProceedToCheckout: boolean;
   defaultFormValues: (AccountAPI.Address & CartAPI.ShippingMethod) | null;
   shippingRates: CartAPI.ShippingRate[];
   isLoading: boolean;
   isFetchingCartSummary: boolean;
+  isFetchingShippingRates: boolean;
   cartId: string | null;
   hasCartError: boolean;
   refetchCartDetails: () => Promise<void>;
@@ -38,6 +40,7 @@ interface CartContextType {
   setBillingAddressState: (address: Partial<AccountAPI.Address>) => void;
   setShippingMethodState: (method: CartAPI.ShippingMethod) => void;
   setPaymentMethodCode: (code: string) => void;
+  setIsProceedToCheckout: (value: boolean) => void;
   fetchShippingRates: () => Promise<void>;
   fetchSavedCartDetails: () => Promise<void>;
 }
@@ -89,10 +92,12 @@ const cartContext: CartContextType = {
     shippingMethodCode: "",
   },
   paymentMethodCode: "",
+  isProceedToCheckout: false,
   defaultFormValues: null,
   shippingRates: [],
   isLoading: false,
   isFetchingCartSummary: false,
+  isFetchingShippingRates: false,
   cartId: null,
   hasCartError: false,
   refetchCartDetails: () => Promise.resolve(void 0),
@@ -102,6 +107,7 @@ const cartContext: CartContextType = {
   setBillingAddressState: () => void 0,
   setShippingMethodState: () => void 0,
   setPaymentMethodCode: () => void 0,
+  setIsProceedToCheckout: () => void 0,
   fetchShippingRates: () => Promise.resolve(void 0),
   fetchSavedCartDetails: () => Promise.resolve(void 0),
 };
@@ -114,6 +120,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
   const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
   const [hasCartError, setHasCartError] = useState(false);
   const [paymentMethodCode, setPaymentMethodCode] = useState("");
+  const [isProceedToCheckout, setIsProceedToCheckout] = useState(false);
   const {
     isLoading,
     isFetchingCartSummary,
@@ -130,6 +137,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     fetchShippingRates,
     shippingRates,
     getSavedCartDetails,
+    isFetchingShippingRates,
   } = useCart();
   const { shippingOriginSettings } = useSetting();
 
@@ -163,6 +171,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       cartDetails: cartDetails,
       isLoading,
       isFetchingCartSummary,
+      isFetchingShippingRates,
       cartId,
       refetchCartDetails,
       generateCartId,
@@ -170,8 +179,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       shippingAddress,
       billingAddress,
       shippingMethod,
-      paymentMethodCode: "",
+      paymentMethodCode: paymentMethodCode,
       setPaymentMethodCode: setPaymentMethodCode,
+      isProceedToCheckout: isProceedToCheckout,
+      setIsProceedToCheckout: setIsProceedToCheckout,
       setShippingAddressState,
       setBillingAddressState,
       setShippingMethodState,
@@ -185,6 +196,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     cartDetails,
     isLoading,
     isFetchingCartSummary,
+    isFetchingShippingRates,
     cartId,
     generateCartId,
     refetchCartDetails,
@@ -194,6 +206,8 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     shippingMethod,
     paymentMethodCode,
     setPaymentMethodCode,
+    isProceedToCheckout,
+    setIsProceedToCheckout,
     setShippingAddressState,
     setBillingAddressState,
     setShippingMethodState,

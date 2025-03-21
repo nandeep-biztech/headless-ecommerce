@@ -78,7 +78,8 @@ const ProductDetails = ({ productSku }: Props) => {
   const [configurableProductSku, setConfigurableProductSku] = useState<string>("");
 
   const getBreadcrumbItems = (
-    breadcrumbs: ProductAPI.BreadcrumbItem[] | null
+    breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
+    productName: string
   ) => {
     const lastBreadcrumbIndex = breadcrumbs?.length
       ? breadcrumbs.length - 1
@@ -96,7 +97,7 @@ const ProductDetails = ({ productSku }: Props) => {
                   }
                 ),
         }))
-      : [{ label: productDetails?.name ?? productSku }];
+      : [{ label: productDetails?.name ?? productName }];
 
     setDisplayBreadcrumbs([
       { label: "Home", href: `${storeURL}` },
@@ -107,7 +108,7 @@ const ProductDetails = ({ productSku }: Props) => {
   useEffect(() => {
     const getterSetterProductData = async () => {
       try {
-        const productData = await fetchProductDetail({ sku: productSku });
+        const productData = await fetchProductDetail({ urlKey: productSku });
         setProductDetails(productData);
         if (!attributes) {
           setConfigurableProductSku(productData?.sku ?? "");
@@ -122,7 +123,7 @@ const ProductDetails = ({ productSku }: Props) => {
           categoryId: Number(currentCategoryId),
           sku: productSku,
         });
-        getBreadcrumbItems(productBreadcrumbData?.data ?? null);
+        getBreadcrumbItems(productBreadcrumbData?.data ?? null, productData?.name ?? productSku);
       } catch (error) {
         console.error("Error fetching Product Details:", error);
       } finally {

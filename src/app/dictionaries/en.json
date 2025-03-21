@@ -207,7 +207,21 @@
         "shippingAddress": "Shipping Address",
         "shippingRequired": "Please select a shipping method.",
         "paymentMethodRequired": "Please select a payment method.",
-        "billingAndShippingAddressSame": "My billing and shipping address are the same"
+        "billingAndShippingAddressSame": "My billing and shipping address are the same",
+        "itemsInCart": "{items} Item(s) in Cart",
+        "orderCommentLabel": "Order Comment",
+        "placeOrder": "Place Order",
+        "orderSuccess": "Order Success",
+        "orderCancel": "Order Cancel",
+        "orderSuccessMessage": "Your order has been successfully placed",
+        "orderCancelMessage": "Payment Canceled",
+        "orderCancelInfo": "Unfortunately, your payment could not be completed and has been canceled.",
+        "viewOrder": "View Order",
+        "orderNumberInfo": "Your order number is",
+        "orderEmailTrackingInfo": "We'll email you an order confirmation with details and tracking info.",
+        "makeCheckPayable": "Make check payable to:",
+        "sendCheckTo": "Send Check to:",
+        "orderNotFoundMessage": "Order not found."
     },
     "placeholders": {
         "email": "Enter your Email",
@@ -294,6 +308,9 @@
             "allowedFiles": "Allowed file types: {types}",
             "invalidImageDimensions": "Invalid image dimensions. Required: {requiredWidth}x{requiredHeight}, but got: {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Invalid image."
+        },
+        "address": {
+            "required": "Please select address."
         }
     },
     "messages": {
@@ -359,6 +376,9 @@
             "textLimitExceeded": "The text exceeds the allowed character limit.",
             "shareWishlistSuccess": "Your wishlist has been successfully shared via email!",
             "shareWishlistFailure": "Something went wrong. Unable to send the email. Please try again later."
+        },
+        "checkout": { 
+            "formError": "Please fill in all required fields to proceed."
         }
     },
     "pagination": {
