@@ -62,7 +62,8 @@
         "isNew": "Nuovo",
         "isOnSale": "Scontato",
         "relatedProducts": "Prodotti Correlati",
-        "noReview": "Nessuna recensione disponibile."
+        "noReview": "Nessuna recensione disponibile.",
+        "wishlist": "Lista dei Desideri"
     },
     "placeholders": {
         "email": "Inserisci la tua Email",

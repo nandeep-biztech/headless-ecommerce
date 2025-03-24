@@ -7,7 +7,7 @@ import { View } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 import { getProductDetailUrl } from "@/utils/category";
 import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
-import { Alert } from "headless-ui-components/Utilities/Alert";
+import { Alert, AlertContainer } from "headless-ui-components/Utilities/Alert";
 import {
   ProductListView,
   ProductListViewSelection,
@@ -35,11 +35,20 @@ const MyAccountWishlist = () => {
   const router = useRouter();
   const { localization, storeURL } = useContext(LocalizationContext);
   const searchParams = useSearchParams();
-  const { alert, clearAlert, removeItemFromWishlist, shareWishlistItems } =
-    useWishlist();
+  const {
+    alert,
+    clearAlert,
+    removeItemFromWishlist,
+    shareWishlistItems,
+    addAllItemsToCart,
+    addToCartErrors,
+    clearCartError,
+    clearAllCartErrors,
+    isAddingAllItemsToCart,
+  } = useWishlist();
   const [isShareWishlistOpen, setIsShareWishlistOpen] = useState(false);
   const { customerInfo } = useCustomerInfo();
-
+  const [wishlistId, setWishlistId] = useState<number>(0);
   const currentView = useMemo(
     () => searchParams.get("view") ?? "grid",
     [searchParams]
@@ -59,6 +68,8 @@ const MyAccountWishlist = () => {
       const response: WishlistAPI.GetWishlistResponse = await fetchClient
         .endpoint(API_ROUTES.GET_WISHLIST)
         .get();
+
+      setWishlistId(Number(response.data?.wishlistId) || 0);
 
       setWishlistState({
         items: response.data?.items,
@@ -144,6 +155,18 @@ const MyAccountWishlist = () => {
     });
   };
 
+  const handleAddAllToCart = () => {
+    const wishlistItemIds = wishlistState.items?.map(
+      (item) => item.wishlistItemId
+    );
+    if (wishlistItemIds) {
+      addAllItemsToCart({
+        wishlistId,
+        wishlistItemId: wishlistItemIds,
+      });
+    }
+  };
+
   return (
     <div className="border rounded-lg p-4 lg:p-7">
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap md:flex-nowrap max-[767px]:relative">
@@ -215,7 +238,11 @@ const MyAccountWishlist = () => {
               </Dialog.Root>
               <Button
                 title={localization.customer.label.addAllToCart}
-                className="btn btn-primary uppercase bg-transparent !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] md:overflow-hidden md:whitespace-nowrap md:text-ellipsis md:flex md:items-center"
+                className="btn btn-primary uppercase bg-transparent min-w-52 !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] md:overflow-hidden md:whitespace-nowrap md:text-ellipsis md:flex md:items-center"
+                onClick={handleAddAllToCart}
+                loading={isAddingAllItemsToCart}
+                disabled={isAddingAllItemsToCart}
+                spinnerTextColorClassName="*:!text-primary mx-auto"
               >
                 <i className="fa-solid fa-plus me-2"></i>
                 <span className="md:overflow-hidden md:text-ellipsis">
@@ -250,6 +277,11 @@ const MyAccountWishlist = () => {
               onClose={clearAlert}
             />
           )}
+          <AlertContainer
+            alerts={addToCartErrors}
+            clearAllAlerts={clearAllCartErrors}
+            onCloseAlert={clearCartError}
+          />
           {wishlistState?.items && wishlistState?.items.length > 0 ? (
             <ProductListView
               view={currentView}

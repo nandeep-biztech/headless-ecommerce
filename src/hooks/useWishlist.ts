@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  addAllWishlistItemsToCart,
   addToWishlist,
   moveCartToWishlist,
   removeFromWishlist,
@@ -15,14 +16,25 @@ import { useWishlistContext } from "@/contexts/WishlistContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { useCartDetails } from "@/contexts/CartContext";
-import { useAlert } from "headless-ui-components/Utilities/Alert";
+import {
+  useAlert,
+  useMultipleAlerts,
+} from "headless-ui-components/Utilities/Alert";
+import { useState } from "react";
 
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
   const { showAlert, clearAlert, alert } = useAlert();
+  const {
+    showAlerts: setCartErrors,
+    alerts: addToCartErrors,
+    clearAlert: clearCartError,
+    clearAllAlerts: clearAllCartErrors,
+  } = useMultipleAlerts();
   const { setWishlistCount, setWishlistItems } = useWishlistContext();
   const { isLoggedIn } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
+  const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
 
   const addItemToWishlist = async (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
@@ -171,6 +183,31 @@ export const useWishlist = () => {
     }
   };
 
+  const addAllItemsToCart = async (
+    payload: CartAPI.AddWishlistToCartRequest
+  ) => {
+    setIsAddingAllItemsToCart(true);
+    try {
+      const response = await addAllWishlistItemsToCart(payload);
+      if (response?.status === "success") {
+        showAlert(response?.message ?? "", "success");
+      }
+
+      if (response?.status === "failure" && response.data?.success?.length) {
+        showAlert(response.data?.success[0] ?? "", "success");
+      }
+
+      if (response?.status === "failure" && response.data?.errors?.length) {
+        setCartErrors(response.data.errors, "error");
+      }
+    } catch (error) {
+      console.error("Error adding all to cart:", error);
+      showAlert(localization.messages.general.unexpectedError, "error");
+    } finally {
+      setIsAddingAllItemsToCart(false);
+    }
+  };
+
   return {
     addItemToWishlist,
     removeItemFromWishlist,
@@ -179,5 +216,10 @@ export const useWishlist = () => {
     clearAlert,
     fetchWishlistCount,
     moveItemToWishlist,
+    addAllItemsToCart,
+    addToCartErrors,
+    isAddingAllItemsToCart,
+    clearCartError,
+    clearAllCartErrors,
   };
 };

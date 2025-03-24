@@ -62,7 +62,8 @@
         "isNew": "Nouveau",
         "isOnSale": "En solde",
         "relatedProducts": "Produits connexes",
-        "noReview": "Aucun avis disponible."
+        "noReview": "Aucun avis disponible.",
+        "wishlist": "Liste de souhaits"
     },
     "registration": {
         "createAccount": "Créer un nouveau compte",
