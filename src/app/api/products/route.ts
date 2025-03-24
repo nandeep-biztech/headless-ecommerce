@@ -17,7 +17,7 @@ type ProductRequestPayload = Omit<
   | ProductAPI.BrandedProductBody
   | ProductAPI.CrossSellingProductRequest,
   "storeId"
-> & { productType: string; customerGroupId: number; cartId?: string };
+> & { productType: string; cartId?: string };
 
 const PRODUCT_CONFIGS: Record<string, ProductRequestConfig> = {
   popular: {
