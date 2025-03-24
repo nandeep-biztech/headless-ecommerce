@@ -1,5 +1,4 @@
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "swiper/css/bundle";
 
@@ -61,10 +60,6 @@ const dmSans = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Headless VP | Home",
-  description: "Headless VP",
-};
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
 
