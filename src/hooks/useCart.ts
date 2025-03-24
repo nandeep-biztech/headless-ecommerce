@@ -42,6 +42,7 @@ export const emptyAddress: AccountAPI.Address = {
 export const useCart = () => {
   const pathname = usePathname();
   const isCheckoutPage = pathname.includes(ROUTES.CHECKOUT);
+  const isCartPage = pathname.includes(ROUTES.CART);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
@@ -183,8 +184,11 @@ export const useCart = () => {
       setItemsBeingUpdated(itemQuantities.cartItem.map((item) => item.itemId));
       const response = await updateCartQuantity(itemQuantities);
       if (response?.status === "success") {
-        await refetchCartDetails();
-        refetchCartTotal();
+        if (!isCartPage && !isCheckoutPage) {
+          await refetchCartDetails();
+        }
+        await refetchCartTotal();
+
         showAlert(
           response.message || localization.messages.cart.updateQuantitySuccess,
           "success"
@@ -206,7 +210,7 @@ export const useCart = () => {
       setIsQuantityUpdating(false);
       setItemsBeingUpdated([]);
     }
-  }, [itemQuantities]);
+  }, [itemQuantities, isCartPage, isCheckoutPage]);
 
   const clearCustomerCart = async () => {
     clearAlert();
@@ -256,8 +260,10 @@ export const useCart = () => {
           response.message || localization.messages.cart.removeItemSuccess,
           "success"
         );
-        refetchCartDetails();
-        refetchCartTotal();
+        if (!isCartPage && !isCheckoutPage) {
+          await refetchCartDetails();
+        }
+        await refetchCartTotal();
       } else {
         await refetchCartDetails();
         if (isCartExpired(response)) {

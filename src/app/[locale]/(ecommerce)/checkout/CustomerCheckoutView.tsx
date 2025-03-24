@@ -200,7 +200,7 @@ const CustomerCheckoutView = () => {
       (async () => {
         await refetchCartDetails();
       })();
-    }, [orderSummary?.taxDetails.value]);
+    }, [orderSummary?.subtotalInclTax]);
 
   useEffect(() => {
     if (checkoutAlert) {

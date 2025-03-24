@@ -108,7 +108,7 @@ const CustomerCartView = () => {
     (async () => {
       await refetchCartDetails();
     })();
-  }, [cartDetails.orderSummary?.taxDetails.value]);
+  }, [cartDetails.orderSummary?.subtotalInclTax]);
 
   return (
     <>
