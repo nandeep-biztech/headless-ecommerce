@@ -302,8 +302,14 @@
             "invalidImageDimensions": "Dimensions d'image invalides. Requis : {requiredWidth}x{requiredHeight}, mais obtenu : {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Image invalide."
         },
-        "address": {
-            "required": "Veuillez sélectionner une adresse."
+        "shippingAddress": {
+            "required": "Veuillez sélectionner une adresse de livraison."
+        },
+        "billingAddress": {
+            "required": "Veuillez sélectionner une adresse de facturation."
+        },
+        "billingAndShipping": {
+            "required": "Veuillez sélectionner les adresses de livraison et de facturation."
         }
     },
     "messages": {

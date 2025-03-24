@@ -17,10 +17,10 @@ import { ROUTES } from "@/constants/route";
 import { CartDetailsType, useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
-import { getFilteredAddress } from "@/utils/helpers";
+import { getAddressForCart, getFilteredAddress } from "@/utils/helpers";
 import { AccountAPI, ApiResponse, CartAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 export const emptyAddress: AccountAPI.Address = {
@@ -40,6 +40,8 @@ export const emptyAddress: AccountAPI.Address = {
 };
 
 export const useCart = () => {
+  const pathname = usePathname();
+  const isCheckoutPage = pathname.includes(ROUTES.CHECKOUT);
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
@@ -376,22 +378,16 @@ export const useCart = () => {
       const payload: Omit<CartAPI.CartTotalRequest, "storeId"> = {
         ...(shippingAddress.countryId
           ? {
-              shippingAddress: {
-                ...getFilteredAddress(shippingAddress),
-                regionId: shippingAddress.regionId
-                  ? shippingAddress.regionId
-                  : "",
-              },
+              shippingAddress: isCheckoutPage
+                ? getFilteredAddress(shippingAddress)
+                : getAddressForCart(shippingAddress),
             }
           : {}),
         ...(billingAddress.countryId
           ? {
-              billingAddress: {
-                ...getFilteredAddress(billingAddress),
-                regionId: billingAddress.regionId
-                  ? billingAddress.regionId
-                  : "",
-              },
+              billingAddress: isCheckoutPage
+                ? getFilteredAddress(billingAddress)
+                : getAddressForCart(billingAddress),
             }
           : {}),
         ...(shippingMethod.shippingMethodCode !== "" &&
