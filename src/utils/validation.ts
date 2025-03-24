@@ -83,3 +83,7 @@ export const currencyConfig: WidgetAPI.Currency = {
   ],
   default: "USD",
 };
+
+export const customerAddressConfig: SettingsAPI.CustomerAddress = {
+  country: "IN"
+};

@@ -205,9 +205,24 @@
         "shippingMethod": "Méthode de livraison",
         "paymentMethod": "Méthode de paiement",
         "shippingAddress": "Adresse de livraison",
+        "shippingAndBillingAddress": "Adresse de livraison et de facturation",
         "shippingRequired": "Veuillez sélectionner un mode de livraison.",
         "paymentMethodRequired": "Veuillez sélectionner un mode de paiement.",
-        "billingAndShippingAddressSame": "Mes adresses de facturation et de livraison sont les mêmes"
+        "billingAndShippingAddressSame": "Mes adresses de facturation et de livraison sont les mêmes",
+        "itemsInCart": "{items} article(s) dans le panier",
+        "orderCommentLabel": "Commentaire sur la commande",
+        "placeOrder": "Passer la commande",
+        "orderSuccess": "Succès de la commande",
+        "orderCancel": "Annulation de la commande",
+        "orderSuccessMessage": "Votre commande a été placée avec succès",
+        "orderCancelMessage": "Paiement annulé",
+        "orderCancelInfo": "Malheureusement, votre paiement n'a pas pu être complété et a été annulé.",
+        "viewOrder": "Voir la commande",
+        "orderNumberInfo": "Votre numéro de commande est",
+        "orderEmailTrackingInfo": "Nous vous enverrons un e-mail de confirmation de commande avec des détails et des informations de suivi.",
+        "makeCheckPayable": "Faire un chèque à l'ordre de:",
+        "sendCheckTo": "Envoyer le chèque à:",
+        "orderNotFoundMessage": "Commande non trouvée."
     },
     "placeholders": {
         "email": "Entrez votre e-mail",
@@ -287,6 +302,9 @@
             "allowedFiles": "Types de fichiers autorisés : {types}.",
             "invalidImageDimensions": "Dimensions d'image invalides. Requis : {requiredWidth}x{requiredHeight}, mais obtenu : {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Image invalide."
+        },
+        "address": {
+            "required": "Veuillez sélectionner une adresse."
         }
     },
     "messages": {
@@ -349,6 +367,9 @@
             "textLimitExceeded": "Le texte dépasse la limite de caractères autorisée.",
             "shareWishlistSuccess": "Votre liste de souhaits a été partagée avec succès par e-mail !",
             "shareWishlistFailure": "Une erreur s'est produite. Impossible d'envoyer l'e-mail. Veuillez réessayer plus tard."
+        },
+        "checkout": { 
+            "formError": "Veuillez remplir tous les champs obligatoires pour continuer."
         }
     },
     "pagination": {

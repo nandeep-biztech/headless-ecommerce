@@ -15,6 +15,7 @@ import { useCallback, useEffect } from "react";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { emptyAddress } from "@/hooks/useCart";
 import { useAddress } from "@/hooks/useAddress";
+import { ShippingAddressSkeleton } from "./CheckoutPageSkeleton";
 
 interface Props {
   sameAsShipping: boolean;
@@ -38,7 +39,7 @@ const GuestAddressForm = ({
     setBillingAddressState,
   } = useCartDetails();
 
-  const { setSelectedCountry, selectedCountry, states, fetchStates } =
+  const { setSelectedCountry, selectedCountry, states, fetchStates, defaultCountry } =
     useAddress();
 
   useEffect(() => {
@@ -119,25 +120,26 @@ const GuestAddressForm = ({
     }
   }, [sameAsShipping]);
 
-  return (
-    Object.keys(defaultAddress).length != 0 &&
-    defaultAddress.countryId !== "" && (
-      <AddNewAddressForm
-        className="py-4"
-        formFieldContainerClassName="grid grid-cols-1 gap-7"
-        displayDefaultBillingCheckbox={false}
-        displayDefaultShippingCheckbox={false}
-        addressDetails={defaultAddress}
-        countries={countries}
-        states={states}
-        localization={addNewAddressFormLocalization(localization)}
-        errorLocalization={addNewAddressErrorLocalization(localization)}
-        onCountrySelection={handleCountrySelection}
-        onStateSelection={debouncedRegionUpdate}
-        onFieldChange={handleFieldChange}
-        triggerValidationRef={triggerValidationRef}
-      />
-    )
+  return Object.keys(defaultAddress).length === 0 ||
+    !defaultAddress?.countryId ? (
+    <ShippingAddressSkeleton />
+  ) : (
+    <AddNewAddressForm
+      className="py-4"
+      formFieldContainerClassName="grid grid-cols-1 gap-7"
+      displayDefaultBillingCheckbox={false}
+      displayDefaultShippingCheckbox={false}
+      addressDetails={defaultAddress}
+      countries={countries}
+      states={states}
+      defaultCountry={defaultCountry}
+      localization={addNewAddressFormLocalization(localization)}
+      errorLocalization={addNewAddressErrorLocalization(localization)}
+      onCountrySelection={handleCountrySelection}
+      onStateSelection={debouncedRegionUpdate}
+      onFieldChange={handleFieldChange}
+      triggerValidationRef={triggerValidationRef}
+    />
   );
 };
 

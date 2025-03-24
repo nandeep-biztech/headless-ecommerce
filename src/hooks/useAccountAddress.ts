@@ -13,14 +13,15 @@ import { useScrollTop } from "./useScrollTop";
 
 interface Props {
   isDefault: number;
+  limit?: number
 }
 
-export const useAccountAddress = ({isDefault = 0} : Props) => {
+export const useAccountAddress = ({isDefault = 0, limit = 10} : Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [customerAddress, setCustomerAddress] = useState<AccountAPI.Address[] | []>([]);
   const [pagination, setPagination] = useState<ProductAPI.Pagination | object>({});
   const [isLoading, setIsLoading] = useState(true);
-  const { countries, fetchCountries, states, fetchStatesBasedOnCountry } = useAddress();
+  const { defaultCountry, countries, fetchCountries, states, fetchStatesBasedOnCountry } = useAddress();
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
   const { handleScrollToTop } = useScrollTop();
@@ -34,7 +35,7 @@ export const useAccountAddress = ({isDefault = 0} : Props) => {
     try {
       const response: AccountAPI.GetAllAddressResponse | null = await fetchClient
         .endpoint(API_ROUTES.GET_ACCOUNT_ADDRESS)
-        .get({ pageNumber: pageNumber, isDefault });
+        .get({ pageNumber: pageNumber, isDefault, limit});
       if (response?.status === "success" && response.data) {
         setCustomerAddress(response.data.addresses);
         setPagination(response.data.pagination);
@@ -140,6 +141,7 @@ export const useAccountAddress = ({isDefault = 0} : Props) => {
     handleDeleteAddress,
     alert,
     clearAlert,
-    handlePageChange
+    handlePageChange,
+    defaultCountry,
   };
 };

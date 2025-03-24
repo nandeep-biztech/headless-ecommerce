@@ -10,6 +10,15 @@ type ProductRequestConfig = {
   errorMessage: string;
 };
 
+type ProductRequestPayload = Omit<
+  | ProductAPI.PopularProductBody
+  | ProductAPI.NewArrivalsProductBody
+  | ProductAPI.TrendingProductBody
+  | ProductAPI.BrandedProductBody
+  | ProductAPI.CrossSellingProductRequest,
+  "storeId"
+> & { productType: string; customerGroupId: number; cartId?: string };
+
 const PRODUCT_CONFIGS: Record<string, ProductRequestConfig> = {
   popular: {
     endpoint: "getPopularProducts",
@@ -48,17 +57,10 @@ const fetchProducts = async <T>(
 ): Promise<T> => {
   const config = PRODUCT_CONFIGS[type];
   try {
-    const payload = {
+    const payload: ProductRequestPayload = {
       productType: config.payloadType,
       ...(config.payloadType === "cross-sell" ? { cartId } : {}),
-    } as Omit<
-      | ProductAPI.PopularProductBody
-      | ProductAPI.NewArrivalsProductBody
-      | ProductAPI.TrendingProductBody
-      | ProductAPI.BrandedProductBody
-      | ProductAPI.CrossSellingProductRequest,
-      "storeId"
-    >;
+    };
 
     let response;
     const clientApi = await client();

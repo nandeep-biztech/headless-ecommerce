@@ -2,7 +2,7 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAccountAddress } from "@/hooks/useAccountAddress";
 import { AccountAPI } from "headless-api-wrapper-types";
-import { useEffect, useState } from "react";
+import { useEffect, useImperativeHandle, useState } from "react";
 
 import {
   AddAddressFormData,
@@ -28,6 +28,7 @@ interface Props {
   states: [] | AccountAPI.Region[];
   handleCountrySelection: (value: string | number) => Promise<void>;
   showAlert: (message: string, type: AlertType) => void;
+  triggerValidationRef: React.RefObject<() => Promise<boolean>>;
 }
 
 const CustomerAddressList = ({
@@ -35,11 +36,13 @@ const CustomerAddressList = ({
   states,
   handleCountrySelection,
   showAlert,
+  triggerValidationRef,
 }: Props) => {
   const [selectedAddress, setSelectedAddress] = useState<
     AccountAPI.Address | []
   >([]);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [addressSelectionError, setAddressSelectionError] = useState("");
   const { localization } = useLocalization();
   const {
     shippingAddress,
@@ -58,7 +61,8 @@ const CustomerAddressList = ({
     alert,
     clearAlert,
     fetchCustomerAddress,
-  } = useAccountAddress({ isDefault: 0 });
+    defaultCountry,
+  } = useAccountAddress({ isDefault: 0, limit: 5 });
 
   useEffect(() => {
     fetchCustomerAddress(currentPage, 0);
@@ -120,10 +124,27 @@ const CustomerAddressList = ({
     }
   }, [alert, showAlert]);
 
+  useEffect(() => {
+    if (shippingAddress.addressId && billingAddress.addressId) {
+      setAddressSelectionError("");
+    }
+  }, [shippingAddress.addressId, billingAddress.addressId]);
+
   const { totalPages } = usePagination({
     currentPage,
-    itemsPerPage: "limit" in pagination ? pagination.limit : 10,
+    itemsPerPage: "limit" in pagination ? pagination.limit : 5,
     total: "total" in pagination ? pagination.total : 0,
+  });
+
+  useImperativeHandle(triggerValidationRef, () => async () => {
+    const hasShippingAddress = !!shippingAddress.addressId;
+    const hasBillingAddress = !!billingAddress.addressId;
+    if (!hasShippingAddress || !hasBillingAddress) {
+      setAddressSelectionError(localization.errors.address.required);
+      return false;
+    }
+    setAddressSelectionError("");
+    return true;
   });
 
   return (
@@ -149,6 +170,7 @@ const CustomerAddressList = ({
               addressDetails={selectedAddress}
               countries={countries}
               states={states}
+              defaultCountry={defaultCountry}
               localization={addNewAddressFormLocalization(localization)}
               errorLocalization={addNewAddressErrorLocalization(localization)}
               onCountrySelection={handleCountrySelection}
@@ -174,6 +196,9 @@ const CustomerAddressList = ({
             </button>
           </div>
 
+          {addressSelectionError && (
+            <p className="text-error">{addressSelectionError}</p>
+          )}
           {customerAddress.map((address) => (
             <AddressCard
               className="p-5 border rounded-lg mb-4"
