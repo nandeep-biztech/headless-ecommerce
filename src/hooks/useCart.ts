@@ -187,7 +187,7 @@ export const useCart = () => {
         if (!isCartPage && !isCheckoutPage) {
           await refetchCartDetails();
         }
-        await refetchCartTotal();
+        refetchCartTotal();
 
         showAlert(
           response.message || localization.messages.cart.updateQuantitySuccess,
@@ -413,6 +413,11 @@ export const useCart = () => {
         }));
       } else if (isCartExpired(response)) {
         removeCartId();
+      } else if (response?.status === "failure") {
+        setCartDetails((prevState) => ({
+          ...prevState,
+          orderSummary: null,
+        }));
       }
     } catch (error) {
       console.error("Failed to fetch cart total:", error);
