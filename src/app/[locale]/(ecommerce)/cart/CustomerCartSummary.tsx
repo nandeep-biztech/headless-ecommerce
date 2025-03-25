@@ -136,7 +136,11 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
 
   useEffect(() => {
     (async () => {
-      await refetchCartTotal();
+      if (
+        shippingMethod.shippingCarrierCode !== "" &&
+        shippingMethod.shippingMethodCode !== ""
+      )
+        await refetchCartTotal();
     })();
   }, [shippingMethod, shippingAddress]);
 

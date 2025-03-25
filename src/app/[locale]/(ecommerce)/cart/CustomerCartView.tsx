@@ -35,7 +35,7 @@ const CustomerCartView = () => {
     clearAlert: clearWishlistAlert,
   } = useWishlist();
   const { storeURL, localization } = useLocalization();
-  const { cartDetails, isLoading } = useCartDetails();
+  const { cartDetails, isLoading, refetchCartDetails } = useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -103,6 +103,12 @@ const CustomerCartView = () => {
   useEffect(() => {
     handleAlertFromQuery();
   }, [handleAlertFromQuery]);
+
+  useEffect(() => {
+    (async () => {
+      await refetchCartDetails();
+    })();
+  }, [cartDetails.orderSummary?.subtotalInclTax]);
 
   return (
     <>

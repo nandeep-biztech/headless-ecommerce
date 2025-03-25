@@ -82,6 +82,7 @@ const CustomerCheckoutView = () => {
     isFetchingShippingRates,
     isProceedToCheckout,
     isFetchingCartSummary,
+    refetchCartDetails,
   } = useCartDetails();
 
   const { orderSummary } = cartDetails;
@@ -196,6 +197,12 @@ const CustomerCheckoutView = () => {
   }, [orderSummary?.grandTotal]);
 
   useEffect(() => {
+      (async () => {
+        await refetchCartDetails();
+      })();
+    }, [orderSummary?.subtotalInclTax]);
+
+  useEffect(() => {
     if (checkoutAlert) {
       showAlert(checkoutAlert.message, checkoutAlert.type);
     }
@@ -221,7 +228,7 @@ const CustomerCheckoutView = () => {
       !isLoggedIn && sameAsShipping
         ? Promise.resolve(true)
         : billingTriggerValidationRef.current?.(),
-      isLoggedIn && shippingAddress.addressId && billingAddress.addressId,
+      isLoggedIn && shippingAddress.addressId && billingAddress.addressId && shippingAddress.addressId !== "0" && billingAddress.addressId !== "0",
       isLoggedIn && authUserAddressTriggerValidationRef.current?.(),
       shippingMethodTriggerValidationRef.current?.(),
       paymentMethodTriggerValidationRef.current?.(),

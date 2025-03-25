@@ -9,12 +9,13 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const pageNumber = searchParams.get("pageNumber");
     const isDefault = searchParams.get("isDefault");
+    const limit = searchParams.get("limit");
     const client = await createCustomerClientInstance();
 
     if (client) {
       const response = await client
         .request("getAllAddress")
-        .query({ pageNumber, isDefault })
+        .query({ pageNumber, isDefault, limit})
         .execute();
 
         return NextResponse.json(response);

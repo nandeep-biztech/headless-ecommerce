@@ -4,7 +4,6 @@ import { createCustomerClientInstance } from "@/lib/apiClient";
 import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { revalidateTag } from "next/cache";
 
-
 export async function addToWishlist({
   sku,
   qty,
@@ -137,5 +136,32 @@ export async function revalidateProductSlider() {
     revalidateTag("product-slider");
   } catch (error) {
     console.error("Failed to revalidate product-slider cache:", error);
+  }
+}
+
+export async function addAllWishlistItemsToCart({
+  wishlistId,
+  wishlistItemId,
+}: CartAPI.AddWishlistToCartRequest): Promise<CartAPI.AddWishlistToCartResponse> {
+  try {
+    const payload: CartAPI.AddWishlistToCartRequest = {
+      wishlistId,
+      wishlistItemId,
+    };
+
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response = await client
+        .request("addWishlistToCart")
+        .body(payload)
+        .execute();
+      
+      return response;
+    }
+
+    return {} as CartAPI.AddWishlistToCartResponse;
+  } catch (error) {
+    console.error("Error adding all to cart:", error);
+    return {} as CartAPI.AddWishlistToCartResponse;
   }
 }

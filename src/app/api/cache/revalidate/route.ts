@@ -1,5 +1,6 @@
-import { getCustomerGroups } from "@/actions/settings";
+import { fetchSettings } from "@/actions/settings";
 import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
+import { currencyConfig, customerGroupsConfig } from "@/utils/validation";
 import { revalidateTag } from "next/cache";
 
 export async function GET(request: Request): Promise<Response> {
@@ -31,35 +32,37 @@ export async function GET(request: Request): Promise<Response> {
 
   if (username === validUsername && password === validPassword) {
     const storeDetails = fetchStoreDetailsFromCookies();
-    const customerGroups = await getCustomerGroups();
-    const currencyCodes = ["EUR", "INR", "JPY", "USD"];
+    const settings = await fetchSettings();
+    const customerGroups =
+      settings.data?.customerGroups ?? customerGroupsConfig;
+    const currencyCodes = settings.data?.currency ?? currencyConfig;
 
     if (storeDetails?.storeId) {
       customerGroups.forEach((customerGroup) => {
-        currencyCodes.forEach((currencyCode) => {
+        currencyCodes.available.forEach((currency) => {
           revalidateTag(
-            `product-sliders-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+            `product-sliders-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
           revalidateTag(
-            `featured-categories-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+            `featured-categories-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
           );
           revalidateTag(
-            `static-blocks-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+            `static-blocks-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
           );
           revalidateTag(
-            `mega-menu-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+            `mega-menu-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
           );
           revalidateTag(
-            `settings-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+            `settings-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
           );
           revalidateTag(
-            `category-details-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+            `category-details-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
           );
           revalidateTag(
-            `category-filter-panel-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+            `category-filter-panel-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
           );
           revalidateTag(
-            `header-${storeDetails.storeId}-${customerGroup.id}-${currencyCode}`
+            `header-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
           );
         });
       });

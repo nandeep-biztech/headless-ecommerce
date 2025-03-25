@@ -125,7 +125,9 @@ const CustomerAddressList = ({
   }, [alert, showAlert]);
 
   useEffect(() => {
-    if (shippingAddress.addressId && billingAddress.addressId) {
+    const hasShippingAddress = Boolean(Number(shippingAddress.addressId));
+    const hasBillingAddress = Boolean(Number(billingAddress.addressId));
+    if (hasShippingAddress && hasBillingAddress) {
       setAddressSelectionError("");
     }
   }, [shippingAddress.addressId, billingAddress.addressId]);
@@ -137,12 +139,21 @@ const CustomerAddressList = ({
   });
 
   useImperativeHandle(triggerValidationRef, () => async () => {
-    const hasShippingAddress = !!shippingAddress.addressId;
-    const hasBillingAddress = !!billingAddress.addressId;
-    if (!hasShippingAddress || !hasBillingAddress) {
-      setAddressSelectionError(localization.errors.address.required);
+    const hasShippingAddress = Boolean(Number(shippingAddress.addressId));
+    const hasBillingAddress = Boolean(Number(billingAddress.addressId));
+    if (!hasShippingAddress && !hasBillingAddress) {
+      setAddressSelectionError(localization.errors.billingAndShipping.required);
       return false;
     }
+    if (!hasShippingAddress) {
+      setAddressSelectionError(localization.errors.shippingAddress.required);
+      return false;
+    }
+    if (!hasBillingAddress) {
+      setAddressSelectionError(localization.errors.billingAddress.required);
+      return false;
+    }
+
     setAddressSelectionError("");
     return true;
   });

@@ -316,7 +316,8 @@ const ProductListLayout = ({
             </div>
           )}
           <div className="flex flex-wrap">
-            {filterState.isLoading ? (
+            {filterState.isLoading ||
+            (isFetchingInitialData && productState.isLoading) ? (
               <ProductListFilterPanelSkeleton />
             ) : (
               <ProductListFilterPanel
@@ -326,7 +327,8 @@ const ProductListLayout = ({
                 parsedSearchParams={parsedSearchParams}
               />
             )}
-            {productState.isLoading ? (
+            {productState.isLoading ||
+            (isFetchingInitialData && filterState.isLoading) ? (
               <ProductListSectionSkeleton
                 view={searchParams.get("view") as View}
               />
