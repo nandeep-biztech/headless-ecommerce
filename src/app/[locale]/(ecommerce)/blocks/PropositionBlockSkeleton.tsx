@@ -16,14 +16,14 @@ const PropositionBlockSkeleton = () => {
 
             <ul className="mt-10 space-y-6">
               <li className="flex items-center gap-x-7">
-                <div className="skeleton relative w-10 h-10 rounded"></div>
+                <div className="skeleton relative w-10 h-10 rounded min-w-7"></div>
                 <div className="space-y-2 flex-1">
                   <div className="skeleton relative h-4 w-52 rounded"></div>
                   <div className="skeleton relative h-4 w-11/12 rounded"></div>
                 </div>
               </li>
               <li className="flex items-center gap-x-7">
-                <div className="skeleton relative w-10 h-10 rounded"></div>
+                <div className="skeleton relative w-10 h-10 rounded min-w-7"></div>
                 <div className="space-y-2 flex-1">
                   <div className="skeleton relative h-4 w-52 rounded"></div>
                   <div className="skeleton relative h-4 w-11/12 rounded"></div>
@@ -31,7 +31,7 @@ const PropositionBlockSkeleton = () => {
                 </div>
               </li>
               <li className="flex items-center gap-x-7">
-                <div className="skeleton relative w-10 h-10 rounded"></div>
+                <div className="skeleton relative w-10 h-10 rounded min-w-7"></div>
                 <div className="space-y-2 flex-1">
                   <div className="skeleton relative h-4 w-52 rounded"></div>
                   <div className="skeleton relative h-4 w-11/12 rounded"></div>
