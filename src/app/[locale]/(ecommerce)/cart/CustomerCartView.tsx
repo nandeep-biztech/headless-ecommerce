@@ -8,7 +8,7 @@ import { useCart } from "@/hooks/useCart";
 
 import { CustomerCart } from "headless-ui-components/Cart";
 import { Breadcrumb, TaxOptions } from "headless-ui-components/Utilities";
-import { Alert } from "headless-ui-components/Utilities/Alert";
+import { Alert, AlertContainer } from "headless-ui-components/Utilities/Alert";
 import { Button } from "headless-ui-components/Utilities/Button";
 
 import ProductBlock from "@/components/ProductBlock";
@@ -50,7 +50,8 @@ const CustomerCartView = () => {
     alert: cartAlert,
     clearAlert: clearCartAlert,
     reOrderErrors,
-    setReOrderErrors,
+    clearAllReOrderErrors,
+    clearReOrderError
   } = useCart();
   const { cartTaxSettings } = useSetting();
 
@@ -115,15 +116,11 @@ const CustomerCartView = () => {
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="mb-10">
         <div className="container">
-          {reOrderErrors.length > 0 && reOrderErrors.map((message: string, index: number) => (
-            <Alert
-              key={index}
-              message={message}
-              type="error"
-              autoDismissTime={10000}
-              onClose={() => setReOrderErrors(reOrderErrors.filter((_, messageIndex) => index !== messageIndex))}
-            />
-          ))}
+          <AlertContainer
+            alerts={reOrderErrors}
+            clearAllAlerts={clearAllReOrderErrors}
+            onCloseAlert={clearReOrderError}
+          />
           {mergedAlert && (
             <Alert
               message={mergedAlert.message}

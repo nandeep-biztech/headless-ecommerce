@@ -19,7 +19,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { getAddressForCart, getFilteredAddress } from "@/utils/helpers";
 import { AccountAPI, ApiResponse, CartAPI } from "headless-api-wrapper-types";
-import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { useAlert, useMultipleAlerts } from "headless-ui-components/Utilities/Alert";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -56,7 +56,12 @@ export const useCart = () => {
   const { refetchCartDetails, refetchCartTotal, isProceedToCheckout } =
     useCartDetails();
   const { storeURL, localization } = useLocalization();
-  const [reOrderErrors, setReOrderErrors] = useState([]);
+  const {
+    showAlerts: setReOrderErrors,
+    alerts: reOrderErrors,
+    clearAlert: clearReOrderError,
+    clearAllAlerts: clearAllReOrderErrors,
+  } = useMultipleAlerts();
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
     subtotal: "$0.00",
@@ -592,7 +597,7 @@ export const useCart = () => {
       const messages = reOrderMessage.map(
         (msg: { message: string }) => msg.message
       );
-      setReOrderErrors(messages);
+      setReOrderErrors(messages, "error");
       localStorage.removeItem("reOrderMessage");
     }
   };
@@ -635,5 +640,7 @@ export const useCart = () => {
     setReOrderErrors,
     handleCartAlert,
     isFetchingShippingRates,
+    clearAllReOrderErrors,
+    clearReOrderError,
   };
 };
