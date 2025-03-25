@@ -252,7 +252,7 @@ const ProductInformation = ({
                 customOptionsLocalization={customOptionsLocalization}
               />
               <div className="bg-lightbg border-t px-4 py-7">
-                <div className="flex justify-between mb-7">
+                <div className="flex justify-between mb-7 flex-wrap">
                   <CartItemCounter
                     quantity={quantity}
                     onQuantityChange={(newQuantity) =>
@@ -263,7 +263,7 @@ const ProductInformation = ({
                     decrementButtonTitle={localization.subtract}
                     decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                     incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-                    inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8"
+                    inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none"
                   />
                   <div className="my-1.5 lg:my-0">
                     <Button
