@@ -30,7 +30,7 @@ export const useAddress = () => {
   }, []);
 
   const fetchStates = useCallback(async () => {
-    if (!selectedCountry) return;
+    if (!selectedCountry || typeof selectedCountry === "undefined") return;
     setStates([]);
     try {
       const payload: Omit<AccountAPI.StateBasedOnCountryRequest, "storeId"> = {

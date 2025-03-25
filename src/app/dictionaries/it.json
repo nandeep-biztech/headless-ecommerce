@@ -62,7 +62,8 @@
         "isNew": "Nuovo",
         "isOnSale": "Scontato",
         "relatedProducts": "Prodotti Correlati",
-        "noReview": "Nessuna recensione disponibile."
+        "noReview": "Nessuna recensione disponibile.",
+        "wishlist": "Lista dei Desideri"
     },
     "placeholders": {
         "email": "Inserisci la tua Email",
@@ -215,7 +216,8 @@
         "emailExists": "Questa email è già registrata. Si prega di eseguire l'accesso per continuare.",
         "shippingMethod": "Metodo di Spedizione",
         "paymentMethod": "Metodo di Pagamento",
-        "indirizzoDiSpedizione": "Indirizzo di Spedizione",
+        "shippingAddress": "Indirizzo di Spedizione",
+        "shippingAndBillingAddress": "Indirizzo di Spedizione e Fatturazione",
         "shippingRequired": "Si prega di selezionare un metodo di spedizione.",
         "paymentMethodRequired": "Si prega di selezionare un metodo di pagamento.",
         "billingAndShippingAddressSame": "Il mio indirizzo di fatturazione e di spedizione sono gli stessi",
@@ -301,8 +303,14 @@
             "invalidImageDimensions": "Dimensioni immagine non valide. Richiesto: {requiredWidth}x{requiredHeight}, ma ottenuto: {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Immagine non valida."
         },
-        "address": {
-            "required": "Per favore seleziona l'indirizzo."
+        "shippingAddress": {
+            "required": "Per favore seleziona un indirizzo di spedizione."
+        },
+        "billingAddress": {
+            "required": "Per favore seleziona un indirizzo di fatturazione."
+        },
+        "billingAndShipping": {
+            "required": "Per favore seleziona gli indirizzi di spedizione e fatturazione."
         }
     },
     "messages": {

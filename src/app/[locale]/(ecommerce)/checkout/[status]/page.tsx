@@ -12,23 +12,32 @@ interface Props {
   params: {
     status: "success" | "cancel";
   };
-  searchParams?: {
-    orderId: string;
-    incrementId: string;
+  searchParams: {
+    orderId?: string;
+    incrementId?: string;
+    type?: "cancel" | "error";
+    cancelMsg?: string;
   };
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+  searchParams,
+}: Props): Promise<Metadata> {
   const lDic = await getLocaleDictionary();
 
   return {
     title:
       params.status === "success"
         ? lDic.checkout.orderSuccessMessage
+        : searchParams?.type === "error"
+        ? lDic.general.error
         : lDic.checkout.orderCancelMessage,
     description:
       params.status === "success"
         ? lDic.checkout.orderSuccessMessage
+        : searchParams?.type === "error"
+        ? lDic.general.error
         : lDic.checkout.orderCancelMessage,
   };
 }
@@ -49,6 +58,8 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
   const orderMessage =
     params.status === "success"
       ? lDic.checkout.orderSuccessMessage
+      : searchParams?.type === "error"
+      ? lDic.general.error
       : lDic.checkout.orderCancelMessage;
 
   const isLoggedIn = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
@@ -65,7 +76,7 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
   const orderId = decodeBase64(searchParams?.orderId || "");
   const incrementId = decodeBase64(searchParams?.incrementId || "");
 
-  if ((params.status === "success" && !orderId) || !incrementId)
+  if (params.status === "success" && (!orderId || !incrementId))
     return (
       <section>
         <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-190px)] !px-5">
@@ -118,7 +129,12 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
           </>
         )}
         {params.status === "cancel" && (
-          <p className="text-lightgray mt-2">{lDic.checkout.orderCancelInfo}</p>
+          <p className="text-lightgray mt-2">
+            {searchParams?.cancelMsg ||
+              (searchParams?.type === "error"
+                ? ""
+                : lDic.checkout.orderCancelInfo)}
+          </p>
         )}
 
         {(!isLoggedIn || params.status === "cancel") && (

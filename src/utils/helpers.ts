@@ -117,3 +117,29 @@ export const getFilteredAddress = (address: AccountAPI.Address) => {
     telephone,
   };
 };
+
+export const getAddressForCart = (address: AccountAPI.Address) => {
+  const {
+    region,
+    regionId,
+    countryId,
+    street,
+    postcode,
+    city,
+    telephone,
+    firstName,
+    lastName,
+  } = address;
+
+  return {
+    firstName: firstName || "",
+    lastName: lastName || "",
+    region,
+    regionId: regionId ? Number(regionId) : 0,
+    countryId,
+    street,
+    postcode,
+    city,
+    telephone,
+  };
+};

@@ -1,5 +1,5 @@
 "use client";
-import { SettingsAPI } from "headless-api-wrapper-types";
+import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import {
   DisplayFullTaxSummary,
   TaxOptions,
@@ -72,6 +72,17 @@ export const customerGroupsConfig: SettingsAPI.CustomerGroups[] = [
     name: "Retailer",
   },
 ];
+
+export const currencyConfig: WidgetAPI.Currency = {
+  available: [
+    {
+      currencyName: "USD",
+      currencySymbol: "$",
+      currencyRate: "1",
+    },
+  ],
+  default: "USD",
+};
 
 export const customerAddressConfig: SettingsAPI.CustomerAddress = {
   country: "IN"

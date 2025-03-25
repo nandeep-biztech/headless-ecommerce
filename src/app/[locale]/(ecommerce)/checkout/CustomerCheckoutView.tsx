@@ -81,6 +81,8 @@ const CustomerCheckoutView = () => {
     setPaymentMethodCode,
     isFetchingShippingRates,
     isProceedToCheckout,
+    isFetchingCartSummary,
+    refetchCartDetails,
   } = useCartDetails();
 
   const { orderSummary } = cartDetails;
@@ -168,6 +170,7 @@ const CustomerCheckoutView = () => {
       })();
     }
   }, [
+    cartDetails.cartCount,
     shippingAddress.countryId,
     shippingAddress.regionId,
     shippingAddress.postcode,
@@ -192,6 +195,12 @@ const CustomerCheckoutView = () => {
       await fetchPaymentMethods();
     })();
   }, [orderSummary?.grandTotal]);
+
+  useEffect(() => {
+      (async () => {
+        await refetchCartDetails();
+      })();
+    }, [orderSummary?.subtotalInclTax]);
 
   useEffect(() => {
     if (checkoutAlert) {
@@ -219,7 +228,7 @@ const CustomerCheckoutView = () => {
       !isLoggedIn && sameAsShipping
         ? Promise.resolve(true)
         : billingTriggerValidationRef.current?.(),
-      isLoggedIn && shippingAddress.addressId && billingAddress.addressId,
+      isLoggedIn && shippingAddress.addressId && billingAddress.addressId && shippingAddress.addressId !== "0" && billingAddress.addressId !== "0",
       isLoggedIn && authUserAddressTriggerValidationRef.current?.(),
       shippingMethodTriggerValidationRef.current?.(),
       paymentMethodTriggerValidationRef.current?.(),
@@ -328,7 +337,7 @@ const CustomerCheckoutView = () => {
             >
               <div className="border rounded-lg p-3 lg:p-5 h-fit">
                 <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
-                  {localization.checkout.shippingAddress}
+                  {!isLoggedIn ? localization.checkout.shippingAddress : localization.checkout.shippingAndBillingAddress}
                 </h3>
 
                 {!isLoggedIn && (
@@ -401,10 +410,10 @@ const CustomerCheckoutView = () => {
                   <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
                     {localization.checkout.paymentMethod}
                   </h3>
-                  {isFetchingPaymentMethods && (
+                  {(isFetchingPaymentMethods || isFetchingCartSummary) && (
                     <PaymentMethodSkeleton className="space-y-3 pb-5" />
                   )}
-                  {!isFetchingPaymentMethods && (
+                  {(!isFetchingPaymentMethods && !isFetchingCartSummary) && (
                     <CheckoutPaymentMethod
                       localization={{
                         paymentMethod: localization.checkout.paymentMethod,

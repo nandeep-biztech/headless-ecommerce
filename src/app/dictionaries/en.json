@@ -63,7 +63,8 @@
         "isOnSale": "Sale",
         "relatedProducts": "Related Products",
         "recentlyViewProducts": "Recently Viewed Products",
-        "noReview": "No reviews available."
+        "noReview": "No reviews available.",
+        "wishlist": "Wishlist"
     },
     "registration": {
         "createAccount": "Create New Account",
@@ -205,6 +206,7 @@
         "shippingMethod": "Shipping Method",
         "paymentMethod": "Payment Method",
         "shippingAddress": "Shipping Address",
+        "shippingAndBillingAddress": "Shipping & Billing Address",
         "shippingRequired": "Please select a shipping method.",
         "paymentMethodRequired": "Please select a payment method.",
         "billingAndShippingAddressSame": "My billing and shipping address are the same",
@@ -309,8 +311,14 @@
             "invalidImageDimensions": "Invalid image dimensions. Required: {requiredWidth}x{requiredHeight}, but got: {receivedWidth}x{receivedHeight}.",
             "invalidImage": "Invalid image."
         },
-        "address": {
-            "required": "Please select address."
+        "shippingAddress": {
+            "required": "Please select a shipping address."
+        },
+        "billingAddress": {
+            "required": "Please select a billing address."
+        },
+        "billingAndShipping": {
+            "required": "Please select shipping and billing addresses."
         }
     },
     "messages": {

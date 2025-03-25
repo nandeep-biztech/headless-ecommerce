@@ -13,9 +13,10 @@ import { useScrollTop } from "./useScrollTop";
 
 interface Props {
   isDefault: number;
+  limit?: number
 }
 
-export const useAccountAddress = ({isDefault = 0} : Props) => {
+export const useAccountAddress = ({isDefault = 0, limit = 10} : Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const [customerAddress, setCustomerAddress] = useState<AccountAPI.Address[] | []>([]);
   const [pagination, setPagination] = useState<ProductAPI.Pagination | object>({});
@@ -34,7 +35,7 @@ export const useAccountAddress = ({isDefault = 0} : Props) => {
     try {
       const response: AccountAPI.GetAllAddressResponse | null = await fetchClient
         .endpoint(API_ROUTES.GET_ACCOUNT_ADDRESS)
-        .get({ pageNumber: pageNumber, isDefault });
+        .get({ pageNumber: pageNumber, isDefault, limit});
       if (response?.status === "success" && response.data) {
         setCustomerAddress(response.data.addresses);
         setPagination(response.data.pagination);
