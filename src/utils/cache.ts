@@ -1,14 +1,10 @@
-import {
-  COOKIE_STORAGE_KEY,
-  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
-} from "@/constants/customer";
-import {
-  fetchCurrentCurrencyFromCookies,
-  fetchStoreDetailsFromCookies,
-} from "./cookies";
-import { cookies } from "next/headers";
 import { CACHE_EXPIRATION_TIME } from "@/constants";
 import { unstable_cache } from "next/cache";
+import {
+  fetchCurrentCurrencyFromCookies,
+  fetchCurrentCustomerGroupIdFromCookies,
+  fetchStoreDetailsFromCookies,
+} from "./cookies";
 
 interface CacheConfig {
   cacheTitle?: string;
@@ -17,9 +13,7 @@ interface CacheConfig {
 
 export const getCacheConfig = ({ cacheTitle, tagsTitle }: CacheConfig = {}) => {
   const storeDetails = fetchStoreDetailsFromCookies() ?? { storeId: "default" };
-  const customerGroupId =
-    cookies().get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID)?.value ??
-    NOT_LOGGED_IN_CUSTOMER_GROUP_ID;
+  const customerGroupId = fetchCurrentCustomerGroupIdFromCookies();
   const currencyCode = fetchCurrentCurrencyFromCookies();
 
   const storeIdentifier = `${storeDetails.storeId}-${customerGroupId}-${currencyCode}`;
@@ -41,6 +35,11 @@ export async function fetchWithCache<T>(
   fetchFunction: () => Promise<T>,
   cacheOptions: CacheOptions
 ): Promise<T> {
+  // If caching is disabled, directly execute the fetchFunction
+  if (process.env.NEXT_ENABLE_CACHE !== "true") {
+    return await fetchFunction();
+  }
+
   const { cacheTitle, tagsTitle, revalidate } = cacheOptions;
 
   // Generate cache configuration
@@ -58,16 +57,11 @@ export async function fetchWithCache<T>(
   const cacheTime = revalidate ?? CACHE_EXPIRATION_TIME;
 
   try {
-    if (process.env.NEXT_ENABLE_CACHE === "true") {
-      // Use cached response if caching is enabled
-      return await unstable_cache(async () => fetchFunction(), [cacheKey], {
-        tags,
-        revalidate: cacheTime,
-      })();
-    }
-
-    // If caching is disabled, directly execute the fetchFunction
-    return await fetchFunction();
+    // Use cached response if caching is enabled
+    return await unstable_cache(async () => fetchFunction(), [cacheKey], {
+      tags,
+      revalidate: cacheTime,
+    })();
   } catch (error) {
     // Improved error handling for unexpected scenarios
     console.error(

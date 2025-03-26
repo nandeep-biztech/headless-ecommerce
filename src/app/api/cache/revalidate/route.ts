@@ -44,25 +44,25 @@ export async function GET(request: Request): Promise<Response> {
             `product-sliders-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
           revalidateTag(
-            `featured-categories-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
+            `featured-categories-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
           revalidateTag(
-            `static-blocks-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
+            `static-blocks-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
           revalidateTag(
-            `mega-menu-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
+            `mega-menu-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
           revalidateTag(
-            `settings-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
+            `settings-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
           revalidateTag(
-            `category-details-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
+            `category-details-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
           revalidateTag(
-            `category-filter-panel-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
+            `category-filter-panel-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
           revalidateTag(
-            `header-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}}`
+            `header-${storeDetails.storeId}-${customerGroup.id}-${currency.currencyName}`
           );
         });
       });

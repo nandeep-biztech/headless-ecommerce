@@ -192,9 +192,6 @@ const Header = ({ headerData, currentLocale }: Props) => {
     available: [],
     default: "",
   };
-  if (!Cookies.get("CURRENT_CURRENCY")) {
-    handleCurrencySelection(currencyData.default, false, true);
-  }
 
   useEffect(() => {
     if (isDrawerOpen) {
