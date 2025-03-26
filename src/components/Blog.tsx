@@ -55,6 +55,7 @@ const Blog = ({ containerClass }: Props) => {
                   categories: localization.general.categories,
                 }}
                 storeURL={storeURL}
+                showAllCategories={false}
               />
             ))}
           </div>
