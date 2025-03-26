@@ -23,6 +23,7 @@ import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { currencyConfig } from "@/utils/validation";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -226,6 +227,16 @@ const Header = ({ headerData, currentLocale }: Props) => {
       }
     })();
   }, []);
+
+  useEffect(() => {
+    if (!Cookies.get("CURRENT_CURRENCY")) {
+      Cookies.set(
+        "CURRENT_CURRENCY",
+        currencyData.default ?? currencyConfig.default,
+        { path: "/", expires: 365 }
+      );
+    }
+  }, [currencyData.default]);
 
   return (
     <>

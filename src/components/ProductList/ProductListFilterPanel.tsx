@@ -18,7 +18,12 @@ import {
   SearchParams,
 } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
-import { LocalizationContext } from "@/contexts/LocalizationContext";
+import {
+  LocalizationContext,
+  useLocalization,
+} from "@/contexts/LocalizationContext";
+import { useSetting } from "@/contexts/SettingContext";
+import Cookies from "js-cookie";
 
 const ProductListFilterPanel = ({
   filterPanel,
@@ -32,21 +37,35 @@ const ProductListFilterPanel = ({
   parsedSearchParams: SearchParams;
 }) => {
   const { localization } = useContext(LocalizationContext);
+  const { currencySettings } = useSetting();
+  const { locale } = useLocalization();
   const pathname = usePathname();
   const isSearchPage = pathname.includes("search");
   const { filterSection, trendingCategories } = filterPanel?.data ?? {};
   const [selectedValues, setSelectedValues] = useState<Filters>(
     () => parsedSearchParams.filters ?? {}
   );
+  const defaultCurrency = Cookies.get("CURRENT_CURRENCY");
 
   const appliedFilters = useMemo(
     () =>
       ProductListService.getAppliedFilters(
+        currencySettings.available,
+        locale,
+        defaultCurrency ?? currencySettings.default,
         parsedSearchParams.filters,
         filterSection,
         trendingCategories
       ),
-    [parsedSearchParams.filters, filterSection, trendingCategories]
+    [
+      parsedSearchParams.filters,
+      filterSection,
+      trendingCategories,
+      currencySettings.available,
+      currencySettings.default,
+      locale,
+      defaultCurrency,
+    ]
   );
 
   const handleFilterChange = useCallback(
@@ -93,6 +112,12 @@ const ProductListFilterPanel = ({
           : [section.min ?? 0, section.max ?? 1000];
         const currentMin = Math.min(val1, val2);
         const currentMax = Math.max(val1, val2);
+        const formattedPrices = ProductListService.formatPricesForCurrencies(
+          currencySettings.available,
+          [currentMin, currentMax],
+          locale,
+          defaultCurrency ?? currencySettings.default
+        );
 
         return (
           <div key={`${section.label}-range`}>
@@ -105,8 +130,8 @@ const ProductListFilterPanel = ({
               onChange={(values) =>
                 handleFilterChange(section.code, values.map(String))
               }
-              minLabel={section.minLabel ?? ""}
-              maxLabel={section.maxLabel ?? ""}
+              minLabel={formattedPrices[0] ?? section.minLabel}
+              maxLabel={formattedPrices[1] ?? section.maxLabel}
             />
           </div>
         );
@@ -155,7 +180,14 @@ const ProductListFilterPanel = ({
           return null;
       }
     },
-    [selectedValues, handleFilterChange]
+    [
+      selectedValues,
+      handleFilterChange,
+      currencySettings.available,
+      currencySettings.default,
+      defaultCurrency,
+      locale,
+    ]
   );
 
   return (
