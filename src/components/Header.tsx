@@ -229,7 +229,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
     if (!Cookies.get("CURRENT_CURRENCY")) {
       Cookies.set(
         "CURRENT_CURRENCY",
-        currencyData.default ?? currencyConfig.default,
+        currencyData.default || currencyConfig.default,
         { path: "/", expires: 365 }
       );
     }

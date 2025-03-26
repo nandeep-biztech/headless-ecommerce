@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo } from "react";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { formatDate, setSEODetails } from "@/utils/helpers";
+import { formatDate } from "@/utils/helpers";
 import { OrderAPI } from "headless-api-wrapper-types";
 import {
   ItemsOrderedTab,
@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import { STATUS_COLORS } from "@/constants";
 import { useLogoContext } from "@/contexts/LogoContext";
 import { useSetting } from "@/contexts/SettingContext";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 interface PrintOrderDetailProps {
   response: OrderAPI.OrderedItemResponse;
@@ -22,6 +23,7 @@ interface PrintOrderDetailProps {
 const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
   const { logo } = useLogoContext();
   const { localization } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const orderDetails = response.data?.orderDetails;
   const { orderDetailTaxSettings } = useSetting();
 
@@ -37,7 +39,7 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
         metaKeywords: `${localization.orderDetails.order} #${orderDetails.orderId}`,
       });
     }
-  }, [orderDetails, localization.orderDetails.order]);
+  }, [orderDetails, localization.orderDetails.order, setSEODetails]);
 
   const logoConfigurations = useMemo(
     () => ({

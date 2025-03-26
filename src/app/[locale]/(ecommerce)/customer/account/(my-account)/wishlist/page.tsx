@@ -2,7 +2,7 @@
 
 import * as Dialog from "@radix-ui/react-dialog";
 import { DEFAULT_IMAGE_PATH } from "@/constants/imagePaths";
-import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import { View } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 import { getProductDetailUrl } from "@/utils/category";
@@ -15,7 +15,7 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useContext, useMemo, useEffect, useState } from "react";
+import { useCallback, useMemo, useEffect, useState } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import EmptyWishlist from "./EmptyWishlist";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -29,12 +29,13 @@ import Cookies from "js-cookie";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useSetting } from "@/contexts/SettingContext";
-import { setSEODetails } from "@/utils/helpers";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 const MyAccountWishlist = () => {
   const { shareWishlistSettings } = useSetting();
   const router = useRouter();
-  const { localization, storeURL } = useContext(LocalizationContext);
+  const { localization, storeURL } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const searchParams = useSearchParams();
   const {
     alert,

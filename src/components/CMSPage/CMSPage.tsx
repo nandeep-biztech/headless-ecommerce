@@ -3,23 +3,25 @@
 import { API_ROUTES } from '@/constants/apiRoutes';
 import { fetchClient } from '@/lib/fetchClient';
 import { CmsPageAPI } from 'headless-api-wrapper-types';
-import React, { useContext, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import RenderHtml from '../RenderHtml';
 import { Breadcrumb, HeadingElement } from 'headless-ui-components/Utilities';
 import { ContactUsForm, ContactUsFormData } from 'headless-ui-components/CMSPage';
-import { LocalizationContext } from '@/contexts/LocalizationContext';
+import { useLocalization } from '@/contexts/LocalizationContext';
 import { BreadcrumbItem } from '@/types/productList.types';
 import Link from 'next/link';
 import { saveContactUsForm } from '@/actions/widget';
 import { Alert, useAlert } from 'headless-ui-components/Utilities/Alert';
-import { setSEODetails } from '@/utils/helpers';
+import { useSEODetails } from '@/hooks/useSEODetails';
+
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
 );
 
 const CMSPage = ({ urlKey }: { urlKey: string }) => {
-  const { storeURL, localization } = useContext(LocalizationContext);
+  const { storeURL, localization } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const [pageDetail, setPageDetail] = useState<
     CmsPageAPI.CmsPageResponse["data"]
   >({} as CmsPageAPI.CmsPageResponse["data"]);
