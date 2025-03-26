@@ -29,6 +29,7 @@ import Cookies from "js-cookie";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useSetting } from "@/contexts/SettingContext";
+import { setSEODetails } from "@/utils/helpers";
 
 const MyAccountWishlist = () => {
   const { shareWishlistSettings } = useSetting();
@@ -60,6 +61,12 @@ const MyAccountWishlist = () => {
   }>({
     items: [],
     isLoading: true,
+  });
+
+  setSEODetails({
+    metaTitle: localization.customer.account.wishlist,
+    metaDescription: localization.customer.account.wishlist,
+    metaKeywords: localization.customer.account.wishlist,
   });
 
   const fetchWishlist = useCallback(async () => {

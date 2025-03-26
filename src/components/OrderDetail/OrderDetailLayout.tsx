@@ -7,7 +7,7 @@ import {
   OrderDetailStatusHistory,
 } from "headless-ui-components/OrderDetail";
 import OrderTabs from "./OrderTabs";
-import { formatDate, generateRoute } from "@/utils/helpers";
+import { formatDate, generateRoute, setSEODetails } from "@/utils/helpers";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import Link, { LinkProps } from "next/link";
 import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
@@ -35,7 +35,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   const { localization } = useLocalization();
   const orderDetails = response.data?.orderDetails;
   const [isReordering, setIsReordering] = useState(false);
-  const { orderDetailTaxSettings } = useSetting();  
+  const { orderDetailTaxSettings } = useSetting();
 
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
@@ -62,6 +62,12 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
     }
     router.push(ROUTES.CART);
   };
+
+  setSEODetails({
+    metaTitle: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+    metaDescription: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+    metaKeywords: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+  });
 
   return (
     <>

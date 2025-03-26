@@ -36,7 +36,7 @@ const AddressTopBar = ({
     <>
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap">
         <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
-          {lDic.customer.addresses.title}
+          {lDic.customer.account.address}
         </h3>
         <AddressDialog
           isDialogOpen={isDialogOpen}
