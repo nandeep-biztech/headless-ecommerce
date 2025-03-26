@@ -67,29 +67,6 @@ export const toCamelCase = (str: string) => {
     .replace(/\s+/g, "");
 };
 
-export const setSEODetails = ({
-  metaTitle,
-  metaDescription,
-  metaKeywords,
-}: {
-  metaTitle: string;
-  metaDescription: string;
-  metaKeywords: string;
-}) => {
-  document.title = metaTitle;
-
-  ["description", "keywords"].forEach((name, i) => {
-    const metaTag =
-      (document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement) ||
-      document.createElement("meta");
-
-    metaTag.name = name;
-    metaTag.content = i === 0 ? metaDescription : metaKeywords;
-
-    if (!metaTag.parentNode) document.head.appendChild(metaTag);
-  });
-};
-
 export const getFilteredAddress = (address: AccountAPI.Address) => {
   const {
     region,

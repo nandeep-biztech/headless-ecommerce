@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo } from "react";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { formatDate, setSEODetails } from "@/utils/helpers";
+import { formatDate } from "@/utils/helpers";
 import { OrderAPI } from "headless-api-wrapper-types";
 import {
   InvoicesTab,
@@ -16,6 +16,7 @@ import { redirect } from "next/navigation";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { useLogoContext } from "@/contexts/LogoContext";
 import { useSetting } from "@/contexts/SettingContext";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 interface PrintAllItemsProps {
   response:
@@ -33,6 +34,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
 }) => {
   const { logo } = useLogoContext();
   const { localization } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const { orderDetailTaxSettings } = useSetting();
 
   const orderDetails = response.data?.orderDetails;

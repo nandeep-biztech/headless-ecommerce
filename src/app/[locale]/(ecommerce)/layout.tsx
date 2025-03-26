@@ -8,7 +8,6 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 
 export const generateMetadata = async (): Promise<Metadata> => {
-  const lDic = await getLocaleDictionary();
   const headersList = headers();
   const pathname = headersList.get("x-current-path") ?? "";
   const storeUrl = getCurrentStoreURL();
@@ -17,8 +16,6 @@ export const generateMetadata = async (): Promise<Metadata> => {
   const canonicalUrl = cleanPath ? storeUrl + "/" + cleanPath : storeUrl;
 
   return {
-    title: lDic.general.loading,
-    description: lDic.general.loading,
     alternates: {
       canonical: canonicalUrl,
     },

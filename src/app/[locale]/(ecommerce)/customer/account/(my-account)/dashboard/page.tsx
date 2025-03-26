@@ -12,7 +12,7 @@ import AddressLayout from "../address/AddressLayout";
 import OrdersListing from "@/components/Order/OrdersListing";
 import { getStartEndDate } from "@/components/Order/helper";
 import ProfileSkeleton from "./ProfileSkeleton";
-import { setSEODetails } from "@/utils/helpers";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 const MyAccountDashboard = () => {
   const { localization } = useLocalization();
@@ -29,6 +29,7 @@ const MyAccountDashboard = () => {
     startDate: string;
     endDate: string;
   } | null>(activeFilter ? getStartEndDate(activeFilter) : null);
+  const { setSEODetails } = useSEODetails();
 
   setSEODetails({
     metaTitle: localization.customer.account.dashboard,

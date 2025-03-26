@@ -1,13 +1,13 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { OrderAPI } from "headless-api-wrapper-types";
 import {
   OrderDetailHeader,
   OrderDetailStatusHistory,
 } from "headless-ui-components/OrderDetail";
 import OrderTabs from "./OrderTabs";
-import { formatDate, generateRoute, setSEODetails } from "@/utils/helpers";
+import { formatDate, generateRoute } from "@/utils/helpers";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import Link, { LinkProps } from "next/link";
 import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
@@ -15,6 +15,7 @@ import { redirect, useRouter } from "next/navigation";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { reOrder } from "@/actions/order";
 import { useSetting } from "@/contexts/SettingContext";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 interface OrderDetailLayoutProps {
   response:
@@ -33,6 +34,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
 }) => {
   const router = useRouter();
   const { localization } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const orderDetails = response.data?.orderDetails;
   const [isReordering, setIsReordering] = useState(false);
   const { orderDetailTaxSettings } = useSetting();
@@ -63,11 +65,15 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
     router.push(ROUTES.CART);
   };
 
-  setSEODetails({
-    metaTitle: `${localization.orderDetails.order} #${orderDetails.orderId}`,
-    metaDescription: `${localization.orderDetails.order} #${orderDetails.orderId}`,
-    metaKeywords: `${localization.orderDetails.order} #${orderDetails.orderId}`,
-  });
+  useEffect(() => {
+    if (orderDetails) {
+      setSEODetails({
+        metaTitle: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+        metaDescription: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+        metaKeywords: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+      });
+    }
+  }, [orderDetails, localization.orderDetails.order, setSEODetails]);
 
   return (
     <>

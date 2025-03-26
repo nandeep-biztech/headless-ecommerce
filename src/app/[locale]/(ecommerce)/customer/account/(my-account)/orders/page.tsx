@@ -5,7 +5,8 @@ import OrdersListing from "@/components/Order/OrdersListing";
 import { getStartEndDate } from "@/components/Order/helper";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { DEFAULT_ROWS_PER_PAGE } from "@/constants";
-import { setSEODetails } from "@/utils/helpers";
+import { useSEODetails } from "@/hooks/useSEODetails";
+
 const MyAccountOrders = () => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [rowsPerPage, setRowsPerPage] = useState<number>(DEFAULT_ROWS_PER_PAGE);
@@ -18,7 +19,7 @@ const MyAccountOrders = () => {
     endDate: string;
   } | null>(activeFilter ? getStartEndDate(activeFilter) : null);
   const { localization } = useLocalization();
-
+  const { setSEODetails } = useSEODetails();
   setSEODetails({
     metaTitle: localization.customer.account.orders,
     metaDescription: localization.customer.account.orders,
