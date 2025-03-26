@@ -4,7 +4,7 @@ import {
   SearchParams,
 } from "@/types/productList.types";
 import { findCategoryById } from "@/utils/category";
-import { CategoryAPI } from "headless-api-wrapper-types";
+import { CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { ReadonlyURLSearchParams } from "next/navigation";
 
 class ProductListService {
@@ -39,6 +39,9 @@ class ProductListService {
   }
 
   public static getAppliedFilters(
+    currencyData: WidgetAPI.Currency["available"],
+    locale: string,
+    defaultCurrency: string,
     filters: Filters = {},
     filterSection?: CategoryAPI.FilterSection[],
     trendingCategories?: CategoryAPI.TrendingCategory[]
@@ -59,7 +62,13 @@ class ProductListService {
         if (!section) return [];
 
         return section.type === "range-slider"
-          ? this.getRangeSliderFilter(section)
+          ? this.getRangeSliderFilter(
+              section,
+              ids.map(Number),
+              currencyData,
+              locale,
+              defaultCurrency
+            )
           : this.getStandardFilters(section, ids);
       });
   }
@@ -79,11 +88,46 @@ class ProductListService {
     }));
   }
 
-  private static getRangeSliderFilter(section: CategoryAPI.FilterSection) {
+  // Format prices dynamically for each currency with the provided locale
+  public static formatPricesForCurrencies(
+    currencyData: WidgetAPI.Currency["available"],
+    prices: number[],
+    locale: string,
+    defaultCurrency: string
+  ) {
+    const defaultCurrencyData = currencyData.find(
+      (currency) => currency.currencyName === defaultCurrency
+    );
+
+    if (!defaultCurrencyData) return [];
+
+    return prices.map((price) => {
+      return new Intl.NumberFormat(locale, {
+        style: "currency",
+        currency: defaultCurrencyData.currencyName,
+        minimumFractionDigits: 2,
+      }).format(price);
+    });
+  }
+
+  private static getRangeSliderFilter(
+    section: CategoryAPI.FilterSection,
+    prices: number[],
+    currencyData: WidgetAPI.Currency["available"],
+    locale: string,
+    defaultCurrency: string
+  ) {
+    const formattedPrices = this.formatPricesForCurrencies(
+      currencyData,
+      prices,
+      locale,
+      defaultCurrency
+    );
+
     return [
       {
         label: section.label ?? "",
-        value: `${section.minLabel} - ${section.maxLabel}`,
+        value: `${formattedPrices[0]} - ${formattedPrices[1]}`,
         id: section.code,
         key: section.code,
         type: "range-slider",
