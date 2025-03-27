@@ -8,8 +8,9 @@ import {
   socialConfig,
   tokenExpiryConfig,
   customerAddressConfig,
+  currencyConfig,
 } from "@/utils/validation";
-import { SettingsAPI } from "headless-api-wrapper-types";
+import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
 
 interface SettingContextType {
@@ -23,6 +24,7 @@ interface SettingContextType {
   blogSettings: SettingsAPI.BlogSettings;
   shareWishlistSettings: SettingsAPI.ShareWishlistSettings;
   customerAddressSettings: SettingsAPI.CustomerAddress;
+  currencySettings: WidgetAPI.Currency;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -35,7 +37,8 @@ const SettingContext = createContext<SettingContextType>({
   orderDetailTaxSettings: orderTaxConfig,
   blogSettings: blogConfig,
   shareWishlistSettings: shareWishlistConfig,
-  customerAddressSettings: customerAddressConfig
+  customerAddressSettings: customerAddressConfig,
+  currencySettings: currencyConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -83,6 +86,10 @@ export const SettingProvider = ({
     return settings.data?.customerAddress ?? customerAddressConfig;
   }, [settings]);
 
+  const currencySettings = useMemo(() => {
+    return settings.data?.currency ?? currencyConfig;
+  }, [settings]);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -95,6 +102,7 @@ export const SettingProvider = ({
       blogSettings,
       shareWishlistSettings,
       customerAddressSettings,
+      currencySettings,
     }),
     [
       settings,
@@ -107,6 +115,7 @@ export const SettingProvider = ({
       blogSettings,
       shareWishlistSettings,
       customerAddressSettings,
+      currencySettings,
     ]
   );
 

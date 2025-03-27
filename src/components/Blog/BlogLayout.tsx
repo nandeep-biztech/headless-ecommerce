@@ -8,7 +8,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
 import { usePagination } from "@/hooks/usePagination";
 import { BreadcrumbItem } from "@/types/productList.types";
-import { formatDate, generateRoute, setSEODetails } from "@/utils/helpers";
+import { formatDate, generateRoute } from "@/utils/helpers";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { BlogAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
@@ -28,6 +28,7 @@ import {
 } from "next/navigation";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 interface BlogLayoutProps {
   filterKey: string;
@@ -43,6 +44,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const { storeURL, localization } = useLocalization();
   const pathname = usePathname();
   const { blogSettings } = useSetting();
+  const { setSEODetails } = useSEODetails();
 
   useEffect(() => {
     if (!pathname.includes(blogSettings.blogUrl)) {

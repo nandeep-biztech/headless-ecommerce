@@ -2,7 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import {
   AttributesSelector,
-  ProductPrice,
+  // ProductPrice,
   TierPrices,
   CustomOptions,
 } from "headless-ui-components/ProductDetails";
@@ -26,6 +26,7 @@ import { useCart } from "@/hooks/useCart";
 import CartFormSkeleton from "./CartFormSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { AttributeOptions, SelectedAttribute } from "./ProductDetail.types";
+import ProductPrice from "./ProductPrice";
 interface Props {
   product: ProductAPI.ProductDetailsResult;
   attribute: ProductAPI.ProductAttribute[];

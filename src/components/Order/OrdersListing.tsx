@@ -105,6 +105,7 @@ const useColumns = ({
                 ? "fa-spin text-gray-400 cursor-not-allowed"
                 : "hover:text-primary"
             }`}
+            title={localization.orderDetails.reorder}
             onClick={() => reOrder(row.orderId)}
           ></i>
         </p>

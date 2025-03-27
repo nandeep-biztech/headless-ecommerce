@@ -35,7 +35,12 @@
         "enterToSearchBlogs": "Enter to search blogs...",
         "stayTuned": "Stay Tuned!",
         "noBlogsAvailable": "No blogs are available at the moment. Check back soon!",
-        "noBlogsFound": "No blogs found"
+        "noBlogsFound": "No blogs found",
+        "contactUs": "Contact Us",
+        "callAnytime": "Call Anytime",
+        "sendEmail": "Send Email",
+        "getInTouchWithUs": "Get In Touch with Us",
+        "sendMessage": "Send Message"
     },
     "products": {
         "cart": "Add to Cart",
@@ -85,6 +90,7 @@
         "label": {
             "firstName": "First Name",
             "lastName": "Last Name",
+            "name": "Name",
             "email": "Email",
             "password": "Password",
             "newPassword": "New Password",
@@ -309,7 +315,8 @@
             "maxLength": "Maximum length is {max} characters.",
             "allowedFiles": "Allowed file types: {types}",
             "invalidImageDimensions": "Invalid image dimensions. Required: {requiredWidth}x{requiredHeight}, but got: {receivedWidth}x{receivedHeight}.",
-            "invalidImage": "Invalid image."
+            "invalidImage": "Invalid image.",
+            "fieldRequired": "{field} is required."
         },
         "shippingAddress": {
             "required": "Please select a shipping address."

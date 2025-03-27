@@ -20,5 +20,6 @@ export const API_ROUTES = {
   CHANGE_CURRENCY: "/api/change-currency",
   GET_AVAILABLE_PAYMENT_METHODS: "/api/available-payment-methods",
   GET_CMS_PAGE_DETAILS: "/api/cms-page",
+  GET_CONTACT_US_PAGE_DETAILS: "/api/contact-us",
   GET_SHARED_WISHLIST_ITEMS: "/api/wishlist/shared-items",
 };

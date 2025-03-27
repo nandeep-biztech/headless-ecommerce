@@ -13,6 +13,7 @@ import { Suspense } from "react";
 
 import PropositionBlock from "./blocks/StaticBlock";
 import PromotionalBlock from "./blocks/StaticBlock";
+import type { Metadata } from "next";
 
 const FeaturedCategories = dynamic(
   () => import("./categories/FeaturedCategories"),
@@ -45,6 +46,11 @@ const Blog = dynamic(() => import("@/components/Blog"), {
   ssr: false,
   loading: () => <BlogSkeleton />,
 });
+
+export const metadata: Metadata = {
+  title: "Home",
+  description: "Home",
+};
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();

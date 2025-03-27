@@ -22,6 +22,7 @@ type ImageConfig = {
 
 const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGalleryEntry[] }) => {
 	const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
+	const firstImageIndex = productImages.findIndex(image => image.types.includes("image"));
 	const mainGallerySlides = useMemo(
 		() =>
 			productImages.map((image, index) => ({
@@ -88,6 +89,7 @@ const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGaller
 				config={{
 					thumbs: { swiper: thumbsSwiper! },
 					...productDetailMainGalleryConfig,
+					initialSlide: firstImageIndex >= 0 ? firstImageIndex : 0
 				}}
 				className="mySwiper2 w-full md:w-[calc(100%-100px)] h-full md:h-[650px] md:ms-3"
 			/>

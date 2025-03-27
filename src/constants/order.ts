@@ -23,3 +23,19 @@ export const STATUS_COLORS = {
   paypal_reversed: "bg-yellow-200 text-yellow-700",
   pending_paypal: "bg-blue-200 text-blue-600",
 };
+
+export const TaxOptions = {
+  EXCLUDING_TAX: 1,
+  INCLUDING_TAX: 2,
+  BOTH: 3,
+};
+
+export const DisplayOrderTotalWithoutTax = {
+  YES: 1,
+  NO: 0,
+};
+
+export const DisplayFullTaxSummary = {
+  YES: 1,
+  NO: 0,
+};

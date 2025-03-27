@@ -1,13 +1,26 @@
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "swiper/css/bundle";
-
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+
+export const generateMetadata = async (): Promise<Metadata> => {
+  const headersList = headers();
+  const pathname = headersList.get("x-current-path") ?? "";
+  const storeUrl = getCurrentStoreURL();
+
+  const cleanPath = pathname.split("/").slice(2).join("/");
+  const canonicalUrl = cleanPath ? storeUrl + "/" + cleanPath : storeUrl;
+
+  return {
+    alternates: {
+      canonical: canonicalUrl,
+    },
+  };
+};
 
 const FooterSkeleton = dynamic(
   () => import("@/components/Footer/FooterSkeleton"),
@@ -24,6 +37,8 @@ import ProviderLayout from "@/contexts/ProviderLayout";
 import { getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
 import { fetchSettings } from "@/actions/settings";
 import { fetchWithCache } from "@/utils/cache";
+import { Metadata } from "next";
+import { headers } from "next/headers";
 
 const dmSans = localFont({
   src: [
@@ -60,11 +75,6 @@ const dmSans = localFont({
   ],
   display: "swap",
 });
-
-export const metadata: Metadata = {
-  title: "Headless VP | Home",
-  description: "Headless VP",
-};
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
 

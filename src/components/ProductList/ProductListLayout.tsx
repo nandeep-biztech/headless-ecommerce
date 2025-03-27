@@ -5,14 +5,7 @@ import { Breadcrumb } from "headless-ui-components/Utilities";
 import { FilterIcon } from "headless-ui-components/FilterPanel";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  useEffect,
-  useRef,
-  useState,
-  useCallback,
-  useMemo,
-  useContext,
-} from "react";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import ProductListFilterPanel from "./ProductListFilterPanel";
 import ProductListSection from "./ProductListSection";
 import { useSearchParams } from "next/navigation";
@@ -27,7 +20,7 @@ import ProductListFilterPanelSkeleton from "./Skeleton/ProductListFilterPanelSke
 import ProductListSectionSkeleton from "./Skeleton/ProductListSectionSkeleton";
 import ProductListNotFound from "./ProductListNotFound";
 import ProductListService from "@/services/ProductListService";
-import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 
@@ -50,7 +43,7 @@ const ProductListLayout = ({
   isCategoryDetailLoading = false,
   isSearchPage = false,
 }: ProductListLayoutProps) => {
-  const { localization } = useContext(LocalizationContext);
+  const { localization } = useLocalization();
 
   // URL and Search Parameters
   const searchParams = useSearchParams();
