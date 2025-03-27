@@ -226,11 +226,9 @@ const ProductInformation = ({
           />
         </p>
       )}
-      {product?.tierPrices && product?.finalPrice && (
+      {product?.tierPrices && (
         <TierPrices
           tierPrices={product?.tierPrices}
-          // mainPrice={parseInt(product?.finalPrice?.toString() ?? "")}
-          mainPrice={5}
         />
       )}
       <FormProvider {...methods}>
