@@ -2,12 +2,13 @@
 
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { setSEODetails } from "@/utils/helpers";
+import { useSEODetails } from "@/hooks/useSEODetails";
 import Link from "next/link";
 
 const NotFound = () => {
   const { localization, storeURL } = useLocalization();
   const homeUrl = `${storeURL}${ROUTES.HOME}`;
+  const { setSEODetails } = useSEODetails();
 
   setSEODetails({
     metaTitle: `404 ${localization.general.pageNotFound}`,

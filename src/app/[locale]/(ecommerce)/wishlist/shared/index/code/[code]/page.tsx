@@ -18,9 +18,9 @@ import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/Pr
 import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useWishlistContext } from "@/contexts/WishlistContext";
-import { setSEODetails } from "@/utils/helpers";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ROUTES } from "@/constants/route";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 const SharedWishlistPage = ({
   params: { code },
@@ -33,7 +33,7 @@ const SharedWishlistPage = ({
     useWishlist();
   const { wishlistItems } = useWishlistContext();
   const { customerInfo } = useCustomerInfo();
-
+  const { setSEODetails } = useSEODetails();
   const currentView = "list";
 
   const [wishlistState, setWishlistState] = useState<{
@@ -92,7 +92,7 @@ const SharedWishlistPage = ({
         metaKeywords: `${wishlistState.customerName} ${localization.products.wishlist}`,
       });
     }
-  }, [wishlistState.customerName, localization.products.wishlist]);
+  }, [wishlistState.customerName, localization.products.wishlist, setSEODetails]);
 
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },

@@ -12,7 +12,8 @@ import { BreadcrumbItem } from '@/types/productList.types';
 import Link from 'next/link';
 import { saveContactUsForm } from '@/actions/widget';
 import { Alert, useAlert } from 'headless-ui-components/Utilities/Alert';
-import { setSEODetails } from '@/utils/helpers';
+import { useSEODetails } from '@/hooks/useSEODetails';
+
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -20,6 +21,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const CMSPage = ({ urlKey }: { urlKey: string }) => {
   const { storeURL, localization } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const [pageDetail, setPageDetail] = useState<
     CmsPageAPI.CmsPageResponse["data"]
   >({} as CmsPageAPI.CmsPageResponse["data"]);

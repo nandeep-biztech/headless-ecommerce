@@ -1,16 +1,17 @@
 "use client";
 
 import { CategoryAPI } from "headless-api-wrapper-types";
-import { useState, useEffect, useContext, Suspense } from "react";
+import { useState, useEffect, Suspense } from "react";
 import ProductListLayout from "@/components/ProductList/ProductListLayout";
-import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import { BreadcrumbItem } from "@/types/productList.types";
 import FrequentlyAskedQuestionsSkeleton from "@/components/FrequentlyAskedQuestionsSkeleton";
 import dynamic from "next/dynamic";
 import { ROUTES } from "@/constants/route";
-import { generateRoute, setSEODetails } from "@/utils/helpers";
+import { generateRoute } from "@/utils/helpers";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 const CategoryFAQ = dynamic(
   () => import("@/components/ProductList/CategoryFAQ"),
@@ -21,7 +22,8 @@ const CategoryFAQ = dynamic(
 );
 
 const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
-  const { storeURL, localization } = useContext(LocalizationContext);
+  const { storeURL, localization } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const [categoryDetail, setCategoryDetail] =
     useState<CategoryAPI.CategoryDetail>({} as CategoryAPI.CategoryDetail);
   const [breadcrumbs, setBreadcrumbs] = useState<CategoryAPI.Breadcrumb[]>(

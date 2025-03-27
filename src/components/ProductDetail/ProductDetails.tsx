@@ -33,10 +33,15 @@ import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCart } from "@/hooks/useCart";
 import { useScrollTop } from "@/hooks/useScrollTop";
 import { Props, SelectedAttribute } from "./ProductDetail.types";
-import { productDetailLocalization, reviewFormErrorLocalization, reviewFormLocalization } from "./DetailLocalization";
+import {
+  productDetailLocalization,
+  reviewFormErrorLocalization,
+  reviewFormLocalization,
+} from "./DetailLocalization";
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import RecentlyViewProduct from "./RecentlyViewProduct";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -74,9 +79,14 @@ const ProductDetails = ({ productSku }: Props) => {
   );
   const router = useRouter();
   const { handleScrollToTop } = useScrollTop();
-  const { productReviews, isReviewLoading, setGetReviews } = useProductReviews(productDetails?.sku ?? "", selectedTab, currentPageNumber);
-  const [configurableProductSku, setConfigurableProductSku] = useState<string>("");
-
+  const { productReviews, isReviewLoading, setGetReviews } = useProductReviews(
+    productDetails?.sku ?? "",
+    selectedTab,
+    currentPageNumber
+  );
+  const [configurableProductSku, setConfigurableProductSku] =
+    useState<string>("");
+  const { setSEODetails } = useSEODetails();
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
     productName: string
@@ -123,7 +133,22 @@ const ProductDetails = ({ productSku }: Props) => {
           categoryId: Number(currentCategoryId),
           sku: productSku,
         });
-        getBreadcrumbItems(productBreadcrumbData?.data ?? null, productData?.name ?? productSku);
+        getBreadcrumbItems(
+          productBreadcrumbData?.data ?? null,
+          productData?.name ?? productSku
+        );
+        setSEODetails({
+          metaTitle:
+            productData?.customAttributes?.metaTitle ?? productData?.name ?? "",
+          metaDescription:
+            productData?.customAttributes?.metaDescription ??
+            productData?.name ??
+            "",
+          metaKeywords:
+            productData?.customAttributes?.metaKeyword ??
+            productData?.name ??
+            "",
+        });
       } catch (error) {
         console.error("Error fetching Product Details:", error);
       } finally {
@@ -200,7 +225,9 @@ const ProductDetails = ({ productSku }: Props) => {
     setGetReviews(true);
   };
   const reviewTabTitle = () => {
-    return productDetails && productDetails?.reviewCount && productDetails?.reviewCount > 0 
+    return productDetails &&
+      productDetails?.reviewCount &&
+      productDetails?.reviewCount > 0
       ? `${localization.customer.reviews.title} (${productDetails.reviewCount})`
       : `${localization.customer.reviews.title}`;
   };
@@ -217,19 +244,19 @@ const ProductDetails = ({ productSku }: Props) => {
     alert: wishlistAlert,
     clearAlert: clearWishlistAlert,
   } = useWishlist();
-  const handleWishlistClick = useCallback(async (data: CartWishListFormData, reset: () => void) => {
-    await addItemToWishlist(
-      {
-        sku: configurableProductSku,
-        ...data,
-      },
-      true,
-      reset
-    );
-  }, [
-    addItemToWishlist,
-    configurableProductSku,
-  ]);
+  const handleWishlistClick = useCallback(
+    async (data: CartWishListFormData, reset: () => void) => {
+      await addItemToWishlist(
+        {
+          sku: configurableProductSku,
+          ...data,
+        },
+        true,
+        reset
+      );
+    },
+    [addItemToWishlist, configurableProductSku]
+  );
 
   const {
     addToCart,
@@ -331,14 +358,14 @@ const ProductDetails = ({ productSku }: Props) => {
               >
                 <Tabs.List className="flex border-b mb-5 overflow-x-auto">
                   <Tabs.Trigger
-                    className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black !ml-0 py-2 mx-5 md:mx-12"
+                    className="uppercase text-nowrap font-bold md:border-b-2 transition-all duration-300 ease-in md:border-transparent md:data-[state=active]:border-black max-[767px]:*:data-[state=active]:text-primary !ml-0 py-2 mx-5 md:mx-12"
                     value="tab1"
                     title="Description"
                   >
                     <HeadingElement type="h2">Description</HeadingElement>
                   </Tabs.Trigger>
                   <Tabs.Trigger
-                    className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black py-2 mx-5 md:mx-12 text-center"
+                    className="uppercase text-nowrap font-bold md:border-b-2 transition-all duration-300 ease-in md:border-transparent md:data-[state=active]:border-black max-[767px]:*:data-[state=active]:text-primary py-2 mx-5 md:mx-12 text-center"
                     value="tab2"
                     title="Additional information"
                   >
@@ -347,7 +374,7 @@ const ProductDetails = ({ productSku }: Props) => {
                     </HeadingElement>
                   </Tabs.Trigger>
                   <Tabs.Trigger
-                    className="uppercase text-nowrap font-bold border-b-2 transition-all duration-300 ease-in border-transparent data-[state=active]:border-black py-2 mx-5 md:mx-12 text-center"
+                    className="uppercase text-nowrap font-bold md:border-b-2 transition-all duration-300 ease-in md:border-transparent md:data-[state=active]:border-black max-[767px]:*:data-[state=active]:text-primary py-2 mx-5 md:mx-12 text-center"
                     value="tab3"
                     title="Reviews"
                   >
@@ -403,7 +430,9 @@ const ProductDetails = ({ productSku }: Props) => {
                         ratingConfig={ratingConfig}
                         localization={reviewFormLocalization(localization)}
                         ratingDetail={productReviews.reviewAttributes}
-                        errorsLocalization={reviewFormErrorLocalization(localization)}
+                        errorsLocalization={reviewFormErrorLocalization(
+                          localization
+                        )}
                         onFormSubmit={handleReviewFormSubmit}
                       />
                     )}
@@ -413,7 +442,9 @@ const ProductDetails = ({ productSku }: Props) => {
             </div>
           </div>
           {productDetails && <RelatedProduct sku={productDetails.sku} />}
-          {productDetails?.id && <RecentlyViewProduct productId={productDetails.id} />}
+          {productDetails && (
+            <RecentlyViewProduct productId={productDetails.id} />
+          )}
         </>
       )}
     </>
