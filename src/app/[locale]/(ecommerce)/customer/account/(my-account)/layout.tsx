@@ -7,6 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
+import { BreadcrumbItem } from "@/types/productList.types";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -75,19 +76,20 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
     [localization, commonTabClassName]
   );
 
+  const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
+
   useEffect(() => {
     const urlParts = `/${pathname.split("/").slice(2).join("/")}`;
     const tab =
       tabList.find((tab) => tab.href && urlParts.startsWith(tab.href)) || null;
     setSelectedTab(tab?.value ?? "dashboard");
-  }, [pathname, tabList]);
-
-  const currentTab = tabList.find((tab) => tab.value === selectedTab);
-
-  const breadcrumbItems = [
-    { label: localization.general.home, href: `${storeURL}` },
-    ...(currentTab?.label ? [{ label: currentTab.label }] : []),
-  ];
+    const currentTab = tabList.find((tabItem) => tabItem.value === tab?.value);
+    const updatedBreadcrumbItems = [
+      { label: localization.general.home, href: `${storeURL}` },
+      ...(currentTab?.label ? [{ label: currentTab.label }] : []),
+    ];
+    setBreadcrumbItems(updatedBreadcrumbItems);
+  }, [pathname, storeURL, localization.general.home, tabList]);
 
   if (isPrintingPage) return <>{children}</>;
 
@@ -124,7 +126,10 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                 </Tabs.Trigger>
               ))}
             </Tabs.List>
-            <div className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7" id="accountTop">
+            <div
+              className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7"
+              id="accountTop"
+            >
               {children}
             </div>
           </Tabs.Root>

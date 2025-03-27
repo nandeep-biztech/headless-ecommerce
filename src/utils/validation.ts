@@ -1,9 +1,5 @@
-"use client";
+import { DisplayFullTaxSummary, TaxOptions } from "@/constants";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
-import {
-  DisplayFullTaxSummary,
-  TaxOptions,
-} from "headless-ui-components/Utilities";
 
 export function validEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

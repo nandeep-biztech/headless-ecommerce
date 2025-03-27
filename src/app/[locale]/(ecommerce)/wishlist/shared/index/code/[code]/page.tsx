@@ -18,7 +18,9 @@ import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/Pr
 import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useWishlistContext } from "@/contexts/WishlistContext";
-import { setSEODetails } from "@/utils/helpers";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { ROUTES } from "@/constants/route";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 const SharedWishlistPage = ({
   params: { code },
@@ -30,16 +32,19 @@ const SharedWishlistPage = ({
   const { addItemToWishlist, removeItemFromWishlist, alert, clearAlert } =
     useWishlist();
   const { wishlistItems } = useWishlistContext();
-
+  const { customerInfo } = useCustomerInfo();
+  const { setSEODetails } = useSEODetails();
   const currentView = "list";
 
   const [wishlistState, setWishlistState] = useState<{
     items: WishlistAPI.WishlistItem[] | undefined;
     customerName: string;
+    customerId: string;
     isLoading: boolean;
   }>({
     items: [],
     customerName: "",
+    customerId: "",
     isLoading: true,
   });
 
@@ -53,6 +58,7 @@ const SharedWishlistPage = ({
       setWishlistState({
         items: response.data?.items,
         customerName: response.data?.customerName ?? "",
+        customerId: response.data?.customerId ?? "",
         isLoading: false,
       });
     } catch (error) {
@@ -70,6 +76,15 @@ const SharedWishlistPage = ({
   }, [fetchWishlist]);
 
   useEffect(() => {
+    if (wishlistState.customerId && customerInfo?.id) {
+      if (wishlistState.customerId === customerInfo.id.toString()) {
+        router.push(ROUTES.MYACCOUNT_WISHLIST);
+        return;
+      }
+    }
+  }, [wishlistState.customerId, customerInfo?.id, router]);
+
+  useEffect(() => {
     if (wishlistState.customerName) {
       setSEODetails({
         metaTitle: `${wishlistState.customerName} ${localization.products.wishlist}`,
@@ -77,7 +92,7 @@ const SharedWishlistPage = ({
         metaKeywords: `${wishlistState.customerName} ${localization.products.wishlist}`,
       });
     }
-  }, [wishlistState.customerName, localization.products.wishlist]);
+  }, [wishlistState.customerName, localization.products.wishlist, setSEODetails]);
 
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },

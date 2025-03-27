@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { OrderAPI } from "headless-api-wrapper-types";
 import {
   OrderDetailHeader,
@@ -15,6 +15,7 @@ import { redirect, useRouter } from "next/navigation";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { reOrder } from "@/actions/order";
 import { useSetting } from "@/contexts/SettingContext";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 interface OrderDetailLayoutProps {
   response:
@@ -33,9 +34,10 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
 }) => {
   const router = useRouter();
   const { localization } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const orderDetails = response.data?.orderDetails;
   const [isReordering, setIsReordering] = useState(false);
-  const { orderDetailTaxSettings } = useSetting();  
+  const { orderDetailTaxSettings } = useSetting();
 
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
@@ -62,6 +64,16 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
     }
     router.push(ROUTES.CART);
   };
+
+  useEffect(() => {
+    if (orderDetails) {
+      setSEODetails({
+        metaTitle: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+        metaDescription: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+        metaKeywords: `${localization.orderDetails.order} #${orderDetails.orderId}`,
+      });
+    }
+  }, [orderDetails, localization.orderDetails.order, setSEODetails]);
 
   return (
     <>

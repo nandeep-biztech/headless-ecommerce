@@ -15,6 +15,7 @@ export const useCustomer = () => {
   const [customerInfo, setCustomerInfo] =
     useState<AccountAPI.CustomerInfoResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [isProfileImageUploading, setIsProfileImageUploading] = useState(false);
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
   const { updateCustomerInfo } = useCustomerInfo();
@@ -64,6 +65,7 @@ export const useCustomer = () => {
   };
 
   const handleProfileUpload = async (data: AddProfileFormData) => {
+    setIsProfileImageUploading(true);
     try {
       const response = await updateProfilePic(data);
       if (response?.status === "success") {
@@ -72,17 +74,20 @@ export const useCustomer = () => {
           response.message || localization.messages.accountInformation.success,
           "success"
         );
+        setIsProfileImageUploading(false);
       } else {
         showAlert(response?.message || localization.general.error, "error");
       }
     } catch (error) {
       console.error("Error updating customer profile:", error);
       showAlert(localization.general.error, "error");
+      setIsProfileImageUploading(false);
     }
   }
 
   return {
     isLoading,
+    isProfileImageUploading,
     isLoggedIn,
     customerInfo,
     setCustomerInfo,

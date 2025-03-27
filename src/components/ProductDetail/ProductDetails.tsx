@@ -41,6 +41,7 @@ import {
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import RecentlyViewProduct from "./RecentlyViewProduct";
+import { useSEODetails } from "@/hooks/useSEODetails";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -85,7 +86,7 @@ const ProductDetails = ({ productSku }: Props) => {
   );
   const [configurableProductSku, setConfigurableProductSku] =
     useState<string>("");
-
+  const { setSEODetails } = useSEODetails();
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
     productName: string
@@ -136,6 +137,18 @@ const ProductDetails = ({ productSku }: Props) => {
           productBreadcrumbData?.data ?? null,
           productData?.name ?? productSku
         );
+        setSEODetails({
+          metaTitle:
+            productData?.customAttributes?.metaTitle ?? productData?.name ?? "",
+          metaDescription:
+            productData?.customAttributes?.metaDescription ??
+            productData?.name ??
+            "",
+          metaKeywords:
+            productData?.customAttributes?.metaKeyword ??
+            productData?.name ??
+            "",
+        });
       } catch (error) {
         console.error("Error fetching Product Details:", error);
       } finally {
