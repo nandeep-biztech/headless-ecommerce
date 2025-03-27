@@ -413,7 +413,7 @@ const ProductDetails = ({ productSku }: Props) => {
             </div>
           </div>
           {productDetails && <RelatedProduct sku={productDetails.sku} />}
-          {productDetails && <RecentlyViewProduct productId={productDetails.id} />}
+          {productDetails?.id && <RecentlyViewProduct productId={productDetails.id} />}
         </>
       )}
     </>

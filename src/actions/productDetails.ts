@@ -99,7 +99,7 @@ export const fetchRecentlyViewProducts = async (
   try {
     const response = await (await client())
       .request("addRecentlyViewedProducts")
-      .query(payload)
+      .body(payload)
       .execute();
 
     return response.data?.recentlyProducts;

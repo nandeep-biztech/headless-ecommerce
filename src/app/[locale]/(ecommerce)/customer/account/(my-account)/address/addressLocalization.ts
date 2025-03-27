@@ -32,6 +32,7 @@ export const addNewAddressErrorLocalization = (lDic: Dictionary) => ({
   phoneNumberInvalid: lDic.errors.phoneNumber.invalid,
   countryRequired: lDic.errors.country.required,
   regionRequired: lDic.errors.region.required,
+  fieldRequired: lDic.errors.general.fieldRequired,
   maxLengthMessage: lDic.errors.general.maxLength,
 });
 
