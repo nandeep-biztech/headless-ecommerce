@@ -29,6 +29,7 @@ import {
 import { useEffect, useMemo, useState, useCallback } from "react";
 import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { useSEODetails } from "@/hooks/useSEODetails";
+import { useScrollTop } from "@/hooks/useScrollTop";
 
 interface BlogLayoutProps {
   filterKey: string;
@@ -45,6 +46,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const pathname = usePathname();
   const { blogSettings } = useSetting();
   const { setSEODetails } = useSEODetails();
+  const { handleScrollToTop } = useScrollTop();
 
   useEffect(() => {
     if (!pathname.includes(blogSettings.blogUrl)) {
@@ -63,7 +65,9 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
     ) {
       notFound();
     }
-  }, [pathname, blogSettings.blogUrl, filterKey, filterValue]);
+
+    handleScrollToTop("headerTop", 0);
+  }, [pathname, blogSettings.blogUrl, filterKey, filterValue, handleScrollToTop]);
 
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
   const searchParams = useSearchParams();
@@ -190,7 +194,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
       metaDescription: lastBreadcrumb.label,
       metaKeywords: lastBreadcrumb.label,
     });
-  }, [breadcrumbItems]);
+  }, [breadcrumbItems, setSEODetails]);
 
   // Fetch left panel filters only once
   useEffect(() => {

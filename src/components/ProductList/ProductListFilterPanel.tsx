@@ -4,8 +4,8 @@ import {
   AppliedFilterSection,
   CheckboxFilterSection,
   FilterSectionHeader,
-  RangeSlider,
   SwatchFilterSection,
+  RangeSlider
 } from "headless-ui-components/FilterPanel";
 import { NestedCategoryList } from "headless-ui-components/Category";
 import { CategoryAPI } from "headless-api-wrapper-types";

@@ -237,7 +237,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
 
   return (
     <>
-      <header>
+      <header id="headerTop">
         <SwiperContentSlider
           slides={headerSlides}
           config={swiperConfig}

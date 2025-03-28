@@ -4,17 +4,20 @@ import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import Link from "next/link";
+import { useEffect } from "react";
 
 const NotFound = () => {
   const { localization, storeURL } = useLocalization();
   const homeUrl = `${storeURL}${ROUTES.HOME}`;
   const { setSEODetails } = useSEODetails();
 
-  setSEODetails({
-    metaTitle: `404 ${localization.general.pageNotFound}`,
-    metaDescription: `404 ${localization.general.pageNotFound}`,
-    metaKeywords: `404 ${localization.general.pageNotFound}`,
-  });
+  useEffect(() => {
+    setSEODetails({
+      metaTitle: `404 ${localization.general.pageNotFound}`,
+      metaDescription: `404 ${localization.general.pageNotFound}`,
+      metaKeywords: `404 ${localization.general.pageNotFound}`,
+    });
+  }, [localization.general.pageNotFound, setSEODetails]);
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[calc(100dvh-190px)] !px-5">
