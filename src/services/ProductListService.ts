@@ -101,8 +101,16 @@ class ProductListService {
 
     if (!defaultCurrencyData) return [];
 
+    let validLocale = locale;
+    try {
+      validLocale = Intl.NumberFormat.supportedLocalesOf(locale).length > 0 ? locale : "en";
+    } catch (error) {
+      validLocale = "en";
+      console.log(error, "locale checking error")
+    }
+    
     return prices.map((price) => {
-      return new Intl.NumberFormat(locale, {
+      return new Intl.NumberFormat(validLocale, {
         style: "currency",
         currency: defaultCurrencyData.currencyName,
         minimumFractionDigits: 2,
