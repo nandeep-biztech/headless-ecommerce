@@ -1,5 +1,5 @@
-import ProductListBreadcrumbsSkeleton from '@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton'
-import React from 'react'
+import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
+import React from "react";
 
 const ProductDetailsSkeleton = () => {
   return (
@@ -20,7 +20,7 @@ const ProductDetailsSkeleton = () => {
               <div className="skeleton rounded-lg w-full h-96 md:h-[650px]"></div>
             </div>
           </div>
-          <div className="flex-1 mt-10 xl:mt-0 xl:ps-16">
+          <div className="w-full xl:flex-1 mt-10 xl:mt-0 xl:ps-16">
             <div className="mb-4">
               <div className="skeleton rounded-lg h-12 w-3/4"></div>
             </div>
@@ -74,7 +74,7 @@ const ProductDetailsSkeleton = () => {
         </div>
       </div>
     </div>
-  )
-}
+  );
+};
 
-export default ProductDetailsSkeleton
+export default ProductDetailsSkeleton;

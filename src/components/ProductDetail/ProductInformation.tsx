@@ -187,7 +187,7 @@ const ProductInformation = ({
       >
         {product?.name}
       </HeadingElement>
-      <div className="flex flex-wrap items-center justify-between gap-y-2 md:gap-y-0">
+      <div className="flex flex-wrap items-center justify-between gap-y-2">
         <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
           <StockStatus
             configureStatus={stockConfigureClasses}
@@ -226,13 +226,7 @@ const ProductInformation = ({
           />
         </p>
       )}
-      {product?.tierPrices && product?.finalPrice && (
-        <TierPrices
-          tierPrices={product?.tierPrices}
-          // mainPrice={parseInt(product?.finalPrice?.toString() ?? "")}
-          mainPrice={5}
-        />
-      )}
+      {product?.tierPrices && <TierPrices tierPrices={product?.tierPrices} />}
       <FormProvider {...methods}>
         <form>
           {isFetchingCartItem && <CartFormSkeleton />}

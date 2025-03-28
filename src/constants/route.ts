@@ -27,6 +27,7 @@ export const ROUTES = {
   POST_BLOGS: "/{blogUrl}/{urlKey}",
   ORDER_SUCCESS: "/checkout/success",
   ORDER_CANCEL: "/checkout/cancel",
+  CONTACT_US: "contact",
 };
 
 export const PRINTING_ROUTES = {

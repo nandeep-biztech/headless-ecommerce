@@ -25,7 +25,6 @@ const AddressTopBar = ({
 } : Props) => {
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const saveAddressFormData = (formData: AddAddressFormData, reset: () => void) => {
-    console.log(formData, "formData GD");
     handleAddAddressFormSubmit(formData, reset)
       .then((response) => {
         if (response) setIsDialogOpen(false);

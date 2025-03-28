@@ -2,6 +2,8 @@ import dynamic from "next/dynamic";
 import { notFound } from "next/navigation";
 import BlogLayout from "@/components/Blog/BlogLayout";
 import { identifyModule } from "@/utils/identifyModule";
+import { ROUTES } from "@/constants/route";
+import ContactUsPage from "@/components/CMSPage/ContactUsPage";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList"),
@@ -27,10 +29,15 @@ const Blog = dynamic(() => import("@/components/Blog"), {
 });
 
 const Page = async ({ params }: { params: { url_key: string } }) => {
-  const moduleName = await identifyModule(params.url_key);
-
-  if (moduleName === "notFound") {
-    return notFound();
+  let moduleName = "";
+  if (params.url_key == ROUTES.CONTACT_US) {
+    moduleName = ROUTES.CONTACT_US;
+  } else {
+    moduleName = await identifyModule(params.url_key);
+  
+    if (moduleName === "notFound") {
+      return notFound();
+    }
   }
 
   switch (moduleName) {
@@ -47,6 +54,8 @@ const Page = async ({ params }: { params: { url_key: string } }) => {
       return <ProductDetailPage params={params} />;
     case "page":
       return <CMSPage urlKey={params.url_key} />;
+    case ROUTES.CONTACT_US:
+      return <ContactUsPage />;
     default:
       return notFound();
   }
