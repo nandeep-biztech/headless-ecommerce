@@ -80,11 +80,12 @@ const ContactUsPage = () => {
     sendMessageLabel: localization.general.sendMessage,
   };
 
-  const handleContactUsFormSubmit = async (formData: ContactUsFormData) => {
+  const handleContactUsFormSubmit = async (formData: ContactUsFormData, reset: () => void) => {
     const response = await saveContactUsForm(formData);
     let message: string;
     let messageType: 'success' | 'error';
     if (response?.status === 'success') {
+      reset();
       message = response?.message ?? localization.messages.contactUs.success;
       messageType = 'success';
     } else {
