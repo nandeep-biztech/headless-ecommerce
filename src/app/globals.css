@@ -369,6 +369,12 @@ input::file-selector-button {
           &:last-child {
             @apply justify-start;
           }
+          &:nth-child(5) {
+            @apply min-w-[150px];
+          }
+          &:first-child {
+            @apply min-w-[130px];
+          }
         }
       }
     }
@@ -378,6 +384,12 @@ input::file-selector-button {
           @apply min-w-[100px];
           &:last-child {
             @apply justify-start;
+          }
+          &:nth-child(5) {
+            @apply min-w-[150px];
+          }
+          &:first-child {
+            @apply min-w-[130px];
           }
         }
       }
