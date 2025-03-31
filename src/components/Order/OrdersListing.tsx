@@ -17,6 +17,7 @@ import { debounce } from "lodash";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { useRouter } from "next/navigation";
+import { useScrollTop } from "@/hooks/useScrollTop";
 
 interface OrderListItem extends OrderAPI.Order {
   isReordering?: boolean;
@@ -150,6 +151,7 @@ const OrdersListing = ({
   const [pagination, setPagination] = useState<ProductAPI.Pagination>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { localization } = useLocalization();
+  const { handleScrollToTop } = useScrollTop();
 
   const router = useRouter();
   const handleReOrder = async (orderId: string) => {
@@ -187,25 +189,33 @@ const OrdersListing = ({
   };
 
   useEffect(() => {
-    fetchOrders(
-      {
-        pageNumber: currentPage,
-        limit: rowsPerPage,
-        ...(date && { filters: date }),
-      },
-      searchTerm
-    );
+    // Only fetch orders if currentPage is valid and not the initial mount
+    if (currentPage > 0) {
+      fetchOrders(
+        {
+          pageNumber: currentPage,
+          limit: rowsPerPage,
+          ...(date && { filters: date }),
+        },
+        searchTerm
+      );
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, rowsPerPage, date, activeFilter]);
 
   const handlePageChange = (page: number) => {
+    if (page === currentPage) return; // Prevent unnecessary updates if page hasn't changed
     setCurrentPage(page);
+    handleScrollToTop("accountTop");
   };
 
   const handleChangeRowsPerPage = (limit: number) => {
+    console.log("handleChangeRowsPerPage");
+
     if (limit !== rowsPerPage) {
       setRowsPerPage(limit);
       setCurrentPage(1); // Reset to first page only if rowsPerPage changes
+      handleScrollToTop("accountTop");
     }
   };
 
@@ -226,10 +236,10 @@ const OrdersListing = ({
           limit: rowsPerPage,
           ...(sanitizedQuery && { search: sanitizedQuery }),
           ...(date && { filters: date }),
-        });
+        }).then(() => handleScrollToTop("accountTop"));
         setCurrentPage(1);
       }, 400),
-    [date, rowsPerPage, setCurrentPage]
+    [date, rowsPerPage, setCurrentPage, handleScrollToTop]
   );
 
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -269,16 +279,18 @@ const OrdersListing = ({
         limit: rowsPerPage,
         ...(searchTerm && { search: searchTerm }),
         ...(date && { filters: date }),
-      });
+      }).then(() => handleScrollToTop("accountTop"));
     }
   };
 
   return (
     <div className="border rounded-lg p-4 lg:p-7 order-table">
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap max-[767px]:relative">
-        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">{title}</h3>
+        <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
+          {title}
+        </h3>
         <div className="flex items-center justify-end w-full mt-2 md:mt-0 md:w-1/2">
-          { isForListing ? (
+          {isForListing ? (
             <>
               <div className="relative flex-1 w-full">
                 <input
@@ -344,7 +356,7 @@ const OrdersListing = ({
             </>
           ) : (
             <Link
-            className="text-sm md:text-base text-primary font-bold underline underline-offset-2 uppercase hover:decoration-transparent transition-all duration-300 ease-in focus:outline-0"
+              className="text-sm md:text-base text-primary font-bold underline underline-offset-2 uppercase hover:decoration-transparent transition-all duration-300 ease-in focus:outline-0"
               href={ROUTES.MYACCOUNT_ORDERS}
             >
               {localization.general.viewAll}
@@ -354,9 +366,7 @@ const OrdersListing = ({
       </div>
       <div>
         {isLoading ? (
-          <OrderListSkeletonLoader
-            isForListing={isForListing}
-          />
+          <OrderListSkeletonLoader isForListing={isForListing} />
         ) : (
           <Table<OrderListItem>
             columns={columns}

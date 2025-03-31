@@ -2,6 +2,7 @@ import ReviewCellData from '@/app/[locale]/(ecommerce)/customer/account/(my-acco
 import ReviewListingSkeleton from '@/app/[locale]/(ecommerce)/customer/account/(my-account)/reviews/ReviewListingSkeleton';
 import { API_ROUTES } from '@/constants/apiRoutes';
 import { useLocalization } from '@/contexts/LocalizationContext';
+import { useScrollTop } from '@/hooks/useScrollTop';
 import { fetchClient } from '@/lib/fetchClient';
 import { ReviewAPI } from 'headless-api-wrapper-types'
 import { Table } from 'headless-ui-components/Utilities/Table';
@@ -21,6 +22,7 @@ const ListingComponent = ({
   setCurrentPage
 } : Props) => {
   const { localization } = useLocalization();
+  const { handleScrollToTop } = useScrollTop();
   const [customerReviews, setCustomerReviews] = useState<ReviewAPI.Review[] | []>([]);
   const [customerReviewsPagination, setCustomerReviewsPagination] = useState<ReviewAPI.Pagination>({
     currentPage: currentPage,
@@ -70,11 +72,14 @@ const ListingComponent = ({
   ];
 
   const handlePageChange = (page: number) => {
+    if (page === currentPage) return;    
+    handleScrollToTop("accountTop");
     setCurrentPage(page);
   };
 
   const handleChangeRowsPerPage = (rowsPerPage: number) => {
     if (limit !== rowsPerPage) {
+      handleScrollToTop("accountTop");
       setCurrentLimit(rowsPerPage);
       setCurrentPage(1); // Reset to first page only if rowsPerPage changes
     }
