@@ -99,19 +99,19 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
           loading="lazy"
           className="mx-auto mb-5"
         />
-        <h2 className="text-xl md:text-2xl lg:text-3xl font-bold">
+        <h2 className="text-xl md:text-2xl lg:text-3xl font-bold text-center">
           {orderMessage}
         </h2>
         {params.status === "success" && orderId && incrementId && (
           <>
-            <p className="text-lightgray mt-2">
+            <p className="text-lightgray mt-2 text-center">
               {lDic.checkout.orderNumberInfo}: {incrementId}.
             </p>
-            <p className="text-lightgray mt-1">
+            <p className="text-lightgray mt-1 text-center">
               {lDic.checkout.orderEmailTrackingInfo}
             </p>
             {isLoggedIn && (
-              <div className="max-[767px]:w-full mt-5">
+              <div className="mt-5">
                 <Link
                   href={`${storeURL}${generateRoute(
                     ROUTES.MYACCOUNT_ORDER_DETAILS,
@@ -129,7 +129,7 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
           </>
         )}
         {params.status === "cancel" && (
-          <p className="text-lightgray mt-2">
+          <p className="text-lightgray mt-2 text-center">
             {searchParams?.cancelMsg ||
               (searchParams?.type === "error"
                 ? ""
@@ -138,7 +138,7 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
         )}
 
         {(!isLoggedIn || params.status === "cancel") && (
-          <div className="max-[767px]:w-full mt-5">
+          <div className="mt-5">
             <Link
               href={`${storeURL}${ROUTES.HOME}`}
               title={lDic.general.continueShopping}
