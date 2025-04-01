@@ -11,6 +11,7 @@ import { Breadcrumb, DynamicHTMLRenderer } from 'headless-ui-components/Utilitie
 import { Alert, useAlert } from 'headless-ui-components/Utilities/Alert';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react'
+import CMSPageSkeleton from './CMSPageSkeleton';
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -97,7 +98,7 @@ const ContactUsPage = () => {
 
   return (
     <>
-      {isContactUsLoading ? ("Loading...") : (
+      {isContactUsLoading ? (<CMSPageSkeleton />) : (
         <>
         <Breadcrumb LinkComponent={BreadcrumbLink} items={getBreadcrumbItems()} />
         <div>

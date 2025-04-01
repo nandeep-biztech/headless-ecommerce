@@ -10,6 +10,7 @@ import { useLocalization } from '@/contexts/LocalizationContext';
 import { BreadcrumbItem } from '@/types/productList.types';
 import Link from 'next/link';
 import { useSEODetails } from '@/hooks/useSEODetails';
+import CMSPageSkeleton from './CMSPageSkeleton';
 
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -63,18 +64,16 @@ const CMSPage = ({ urlKey }: { urlKey: string }) => {
 
   return (
     <>
-      {isCMSPageLoading ? ("Loading...") : (
+      {isCMSPageLoading ? (<CMSPageSkeleton />) : (
         <>
           <Breadcrumb LinkComponent={BreadcrumbLink} items={getBreadcrumbItems()} />
-          <div className='container container-small !mx-auto'>
-            <HeadingElement
-              type='h1'
-              titleClass='text-center text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 md:mb-7'
-            >
-              {pageTitle}
-            </HeadingElement>
-            <RenderHtml htmlContent={pageDetail?.content ?? ""} />
-          </div>
+          <HeadingElement
+            type='h1'
+            titleClass='text-center text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 md:mb-7'
+          >
+            {pageTitle}
+          </HeadingElement>
+          <RenderHtml htmlContent={pageDetail?.content ?? ""} />
         </>
       )}
     </>
