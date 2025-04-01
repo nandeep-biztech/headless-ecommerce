@@ -11,13 +11,14 @@ type Store = {
 };
 
 export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
+  console.log(pathname + search, "pathname GD")
   const firstPathName = pathname.split("/")[1];
   const hostName = request.headers.get("host") ?? request.nextUrl.hostname;
   const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
 
-  res.headers.set("x-current-path", request.nextUrl.pathname);  
+  res.headers.set("x-current-path", request.nextUrl.pathname + request.nextUrl.search);
 
   const storeDetails = (() => {
     try {
@@ -38,20 +39,20 @@ export function middleware(request: NextRequest) {
   }
   currentStore = store[0];
   if (store.length === 1) {
-    res = handleStoreRedirect(res, store[0], pathname, protocol, hostName, request, firstPathName);
+    res = handleStoreRedirect(res, store[0], pathname + search, protocol, hostName, request, firstPathName);
   } else {
     const correctStore = store.find((store: Store) => {
       return store.localeCode === firstPathName;
     });
     if (correctStore) {
       currentStore = correctStore;
-      res = handleStoreRedirect(res, correctStore, pathname, protocol, hostName, request, firstPathName);
+      res = handleStoreRedirect(res, correctStore, pathname + search, protocol, hostName, request, firstPathName);
     } else {
-      res = handleStoreRedirect(res, store[0], pathname, protocol, hostName, request, firstPathName);
+      res = handleStoreRedirect(res, store[0], pathname + search, protocol, hostName, request, firstPathName);
     }
   }
 
-  res = checkAuthentication(res, currentStore, pathname, protocol, hostName, request);
+  res = checkAuthentication(res, currentStore, pathname + search, protocol, hostName, request);
 
   return res;
 }
