@@ -210,8 +210,6 @@ const OrdersListing = ({
   };
 
   const handleChangeRowsPerPage = (limit: number) => {
-    console.log("handleChangeRowsPerPage");
-
     if (limit !== rowsPerPage) {
       setRowsPerPage(limit);
       setCurrentPage(1); // Reset to first page only if rowsPerPage changes

@@ -431,7 +431,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
             {filterKey !== BLOG_URL_PREFIX.POST &&
               filterKey !== BLOG_URL_PREFIX.SEARCH &&
               (isLoading ? (
-                <div className="w-48 md:w-64 lg:w-80 2xl:w-[300px] h-6 md:h-8 lg:h-10 2xl:h-[58px] bg-gray-300 rounded animate-pulse"></div>
+                <div className="skeleton rounded-lg h-11 w-48 md:w-64 lg:w-80 2xl:w-[300px]"></div>
               ) : (
                 <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
                   {blogTitle}
@@ -449,6 +449,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
                 tags: localization.general.tags,
                 categories: localization.general.categories,
                 enterToSearchBlogs: localization.general.enterToSearchBlogs,
+                filter: localization.products.filter,
               }}
               LinkComponent={Link}
               ImageComponent={Image}
@@ -459,6 +460,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
                   : ""
               }
               handleEnterPress={handleEnterPress}
+              setIsFilterSidebarOpen={setIsFilterSidebarOpen}
             />
             {renderContent()}
           </div>
