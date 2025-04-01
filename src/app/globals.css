@@ -317,11 +317,6 @@ button[role="checkbox"] {
   }
 }
 
-section:has(+ footer),
-div:has(+ footer) {
-  @apply !pb-0 !mb-0;
-}
-
 /* Skeleton CSS */
 .skeleton {
   @apply bg-slate-950/[.12] overflow-hidden relative after:content-[''] after:absolute after:top-0 after:left-0 after:w-full after:h-full after:animate-[loading_1.5s_infinite] after:bg-[linear-gradient(90deg,_rgba(255,_255,_255,_0),_rgba(255,_255,_255,.3),_rgba(255,_255,_255,_0))] after:transform after:translate-x-[-100%] after:z-[1];
@@ -369,6 +364,12 @@ input::file-selector-button {
           &:last-child {
             @apply justify-start;
           }
+          &:nth-child(5) {
+            @apply min-w-[150px];
+          }
+          &:first-child {
+            @apply min-w-[130px];
+          }
         }
       }
     }
@@ -378,6 +379,12 @@ input::file-selector-button {
           @apply min-w-[100px];
           &:last-child {
             @apply justify-start;
+          }
+          &:nth-child(5) {
+            @apply min-w-[150px];
+          }
+          &:first-child {
+            @apply min-w-[130px];
           }
         }
       }

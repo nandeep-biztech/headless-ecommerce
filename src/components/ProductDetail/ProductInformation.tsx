@@ -218,6 +218,7 @@ const ProductInformation = ({
       <ProductPrice
         mainPrice={product?.price?.toString()}
         finalPrice={product?.finalPrice?.toString() ?? ""}
+        typeId={product?.typeId}
       />
       {product?.customAttributes?.shortDescription && (
         <p className="text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3">

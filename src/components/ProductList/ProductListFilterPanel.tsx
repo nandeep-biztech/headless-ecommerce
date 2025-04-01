@@ -5,6 +5,7 @@ import {
   CheckboxFilterSection,
   FilterSectionHeader,
   SwatchFilterSection,
+  RangeSlider
 } from "headless-ui-components/FilterPanel";
 import { NestedCategoryList } from "headless-ui-components/Category";
 import { CategoryAPI } from "headless-api-wrapper-types";
@@ -20,7 +21,6 @@ import ProductListService from "@/services/ProductListService";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
 import Cookies from "js-cookie";
-import RangeSlider from "./RangeSlider";
 
 const ProductListFilterPanel = ({
   filterPanel,

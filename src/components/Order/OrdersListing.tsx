@@ -71,23 +71,25 @@ const useColumns = ({
       name: localization.customer.account.status,
       selector: (row: OrderListItem) => row.status,
       cell: (row: OrderListItem) => (
-        <p
-          className={`${
-            STATUS_COLORS[
-              (
-                row.statusCode ?? row.status
-              ).toLowerCase() as keyof typeof STATUS_COLORS
-            ]
-          } text-sm font-semibold rounded-full w-fit px-3 py-1 capitalize`}
-        >
-          {row.status}
+        <p>
+          <span
+            className={`${
+              STATUS_COLORS[
+                (
+                  row.statusCode ?? row.status
+                ).toLowerCase() as keyof typeof STATUS_COLORS
+              ]
+            } text-sm font-semibold rounded-full w-fit px-3 py-1 capitalize text-nowrap`}
+          >
+            {row.status}
+          </span>
         </p>
       ),
     },
     {
       name: localization.customer.account.actions,
       cell: (row: OrderListItem) => (
-        <p className="flex items-center gap-x-2 *:text-base *:text-nowrap w-full lg:w-auto">
+        <p className="flex items-center gap-x-3 *:text-base *:text-nowrap w-full lg:w-auto">
           <Link
             href={`${storeURL}/${generateRoute(ROUTES.MYACCOUNT_ORDER_DETAILS, {
               orderId: row.entityId,

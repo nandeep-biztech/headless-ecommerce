@@ -11,6 +11,7 @@ import { Breadcrumb, DynamicHTMLRenderer } from 'headless-ui-components/Utilitie
 import { Alert, useAlert } from 'headless-ui-components/Utilities/Alert';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react'
+import CMSPageSkeleton from './CMSPageSkeleton';
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -80,11 +81,12 @@ const ContactUsPage = () => {
     sendMessageLabel: localization.general.sendMessage,
   };
 
-  const handleContactUsFormSubmit = async (formData: ContactUsFormData) => {
+  const handleContactUsFormSubmit = async (formData: ContactUsFormData, reset: () => void) => {
     const response = await saveContactUsForm(formData);
     let message: string;
     let messageType: 'success' | 'error';
     if (response?.status === 'success') {
+      reset();
       message = response?.message ?? localization.messages.contactUs.success;
       messageType = 'success';
     } else {
@@ -96,7 +98,7 @@ const ContactUsPage = () => {
 
   return (
     <>
-      {isContactUsLoading ? ("Loading...") : (
+      {isContactUsLoading ? (<CMSPageSkeleton />) : (
         <>
         <Breadcrumb LinkComponent={BreadcrumbLink} items={getBreadcrumbItems()} />
         <div>
