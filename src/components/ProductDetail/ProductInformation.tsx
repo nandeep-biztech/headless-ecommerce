@@ -258,11 +258,15 @@ const ProductInformation = ({
                     decrementButtonTitle={localization.subtract}
                     decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                     incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-                    inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none"
+                    inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
                   />
                   <div className="my-1.5 lg:my-0">
                     <Button
-                      title={localization.addToCart}
+                      title={
+                        cartItemId
+                          ? localization.updateCart
+                          : localization.addToCart
+                      }
                       className="btn-common btn-primary transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
                       loading={isAddToCartLoading}
                       onClick={(event) =>
