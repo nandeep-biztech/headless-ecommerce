@@ -23,6 +23,7 @@ import ProductListService from "@/services/ProductListService";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -282,6 +283,7 @@ const ProductListLayout = ({
 
   return (
     <>
+      {!isSearchPage && <BreadCrumbSchema breadcrumbs={breadcrumbItems} />}
       {isCategoryDetailLoading ? (
         <ProductListBreadcrumbsSkeleton />
       ) : (

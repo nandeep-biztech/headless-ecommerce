@@ -11,9 +11,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = headers();
   const pathname = headersList.get("x-current-path") ?? "";
   const storeUrl = getCurrentStoreURL();
-
-  const cleanPath = pathname.split("/").slice(2).join("/");
-  const canonicalUrl = cleanPath ? storeUrl + "/" + cleanPath : storeUrl;
+  const canonicalUrl = `${storeUrl}${pathname}`;
 
   return {
     alternates: {
