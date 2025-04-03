@@ -12,13 +12,10 @@ type Store = {
 
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
-  console.log(pathname + search, "pathname GD")
   const firstPathName = pathname.split("/")[1];
   const hostName = request.headers.get("host") ?? request.nextUrl.hostname;
   const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
-
-  res.headers.set("x-current-path", request.nextUrl.pathname + request.nextUrl.search);
 
   const storeDetails = (() => {
     try {
@@ -38,6 +35,14 @@ export function middleware(request: NextRequest) {
     return res; // Return early if no store is found
   }
   currentStore = store[0];
+  
+  // Remove locale code from pathname if it matches the store's locale
+  let currentPath = request.nextUrl.pathname;
+  if (currentStore.localeCode === firstPathName) {
+    currentPath = '/' + currentPath.split('/').slice(2).join('/');
+  }
+  res.headers.set("x-current-path", currentPath);
+
   if (store.length === 1) {
     res = handleStoreRedirect(res, store[0], pathname + search, protocol, hostName, request, firstPathName);
   } else {

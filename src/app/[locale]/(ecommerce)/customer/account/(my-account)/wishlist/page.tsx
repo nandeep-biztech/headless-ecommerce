@@ -30,6 +30,7 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
+import { isMobile } from "@/utils/helpers";
 
 const MyAccountWishlist = () => {
   const { shareWishlistSettings } = useSetting();
@@ -52,7 +53,7 @@ const MyAccountWishlist = () => {
   const { customerInfo } = useCustomerInfo();
   const [wishlistId, setWishlistId] = useState<number>(0);
   const currentView = useMemo(
-    () => searchParams.get("view") ?? "grid",
+    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
     [searchParams]
   );
 
@@ -258,15 +259,17 @@ const MyAccountWishlist = () => {
                 </span>
               </Button>
             </div>
-            <ProductListViewSelection
-              containerClassName="ms-3 ps-3 md:border-l max-[767px]:absolute max-[767px]:top-0 max-[767px]:right-0"
-              view={currentView}
-              onViewChange={handleViewChange}
-              localization={{
-                gridView: localization.products.gridView,
-                listView: localization.products.listView,
-              }}
-            />
+            {!isMobile() && (
+              <ProductListViewSelection
+                containerClassName="ms-3 ps-3 md:border-l max-[767px]:absolute max-[767px]:top-0 max-[767px]:right-0"
+                view={currentView}
+                onViewChange={handleViewChange}
+                localization={{
+                  gridView: localization.products.gridView,
+                  listView: localization.products.listView,
+                }}
+              />
+            )}
           </div>
         )}
       </div>

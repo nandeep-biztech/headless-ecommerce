@@ -3,10 +3,11 @@ import { Logo } from "headless-ui-components/Header";
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
-import { useContext, useEffect, useState } from "react";
+import { useContext, useState } from "react";
 import MegaMenuSkeleton from "../MegaMenu/MegaMenuSkeleton";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
+import { isMobile } from "@/utils/helpers";
 const MegaMenu = dynamic(() => import("../MegaMenu/MegaMenu"), {
 	ssr: false,
   loading: () => <MegaMenuSkeleton />,
@@ -51,7 +52,6 @@ const NavBar = ({
 }: Props) => {
 	const [isLanguageOpen, setIsLanguageOpen] = useState(false);
 	const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
-	const [isMobile, setIsMobile] = useState(false);
     const { storeURL } = useContext(LocalizationContext);
 	const languageData = headerData?.data?.language ?? {
 		available: [],
@@ -61,9 +61,6 @@ const NavBar = ({
 		available: [],
 		default: "",
 	};
-	useEffect(() => {
-    setIsMobile(window.innerWidth < 768);
-  }, [isMobile, isNavbarOpen]);
 	return (
 		
 		<div
@@ -71,9 +68,9 @@ const NavBar = ({
 				isNavbarOpen ? "translate-x-0" : "-translate-x-full"
 			} w-80 top-0 bottom-0 bg-white z-[999] xl:z-[99] transition-all duration-300 ease-in overflow-y-auto xl:overflow-y-visible xl:relative xl:top-auto xl:bottom-auto xl:transform-none xl:w-full`}
 		>
-			{((isMobile && isNavbarOpen) || (!isMobile)) && (
+			{((isMobile() && isNavbarOpen) || (!isMobile())) && (
 			<div className="container">
-				{isMobile && <Logo
+				{isMobile() && <Logo
 					ImageComponent={Image}
 					type="mobile"
 					LinkComponent={Link}
@@ -88,14 +85,14 @@ const NavBar = ({
 					setNavbarOpen={() => setIsNavbarOpen(false)}
 				/>
 				{/* Mega Menu ENDS */}
-				{isMobile && <Help
+				{isMobile() && <Help
 					ImageComponent={Image}
 					type="mobile"
 					contactInfo={
 						headerData?.data?.contactInfo ?? { number: "", email: "" }
 					}
 				/> }
-				{isMobile && <div className="xl:hidden *:py-4 *:border-b">
+				{isMobile() && <div className="xl:hidden *:py-4 *:border-b">
 					<LanguageSelection
 						ImageComponent={Image}
 						LinkComponent={Link}
