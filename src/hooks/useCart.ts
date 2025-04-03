@@ -107,9 +107,9 @@ export const useCart = () => {
     }
   }, []);
 
-  const removeCartId = () => {
+  const removeCartId = (reload: boolean = true) => {
     localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
-    window.location.reload();
+    if (reload) window.location.reload();
   };
 
   const isCartExpired = <T>(response: ApiResponse<T>): boolean => {
@@ -201,10 +201,10 @@ export const useCart = () => {
           response.message || localization.messages.cart.updateQuantitySuccess,
           "success"
         );
+      } else if (isCartExpired(response)) {
+        showAlert(localization.messages.cart.updateQuantityError, "error");
+        removeCartId();
       } else {
-        if (isCartExpired(response)) {
-          removeCartId();
-        }
         await refetchCartDetails();
         showAlert(
           response?.message || localization.cart.updateQuantityError,
@@ -272,13 +272,13 @@ export const useCart = () => {
           await refetchCartDetails();
         }
         await refetchCartTotal();
+      } else if (isCartExpired(response)) {
+        showAlert(localization.messages.cart.removeItemError, "error");
+        removeCartId();
       } else {
         await refetchCartDetails();
-        if (isCartExpired(response)) {
-          removeCartId();
-        }
         showAlert(
-          response?.message || localization.cart.removeItemError,
+          response?.message || localization.messages.cart.removeItemError,
           "error"
         );
       }
@@ -341,10 +341,10 @@ export const useCart = () => {
           "success"
         );
         await refetchCartTotal();
+      } else if (isCartExpired(response)) {
+        showAlert(localization.general.error, "error");
+        removeCartId();
       } else {
-        if (isCartExpired(response)) {
-          removeCartId();
-        }
         reset();
         showAlert(
           response?.message ||
@@ -537,11 +537,10 @@ export const useCart = () => {
         );
         reset();
         await refetchCartDetails();
+      } else if (isCartExpired(response)) {
+        localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
+        window.location.href = `${storeURL}${ROUTES.CART}`;
       } else {
-        if (isCartExpired(response)) {
-          localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
-          window.location.href = `${storeURL}${ROUTES.CART}`;
-        }
         showAlert(
           response?.message || localization.cart.updateCartItemError,
           "error"
