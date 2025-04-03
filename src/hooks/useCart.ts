@@ -19,7 +19,10 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { getAddressForCart, getFilteredAddress } from "@/utils/helpers";
 import { AccountAPI, ApiResponse, CartAPI } from "headless-api-wrapper-types";
-import { useAlert, useMultipleAlerts } from "headless-ui-components/Utilities/Alert";
+import {
+  useAlert,
+  useMultipleAlerts,
+} from "headless-ui-components/Utilities/Alert";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -558,12 +561,16 @@ export const useCart = () => {
     const response: CartAPI.RefreshCheckoutPageResponse = await getSavedCart({
       cartId: cartId,
     });
+
     if (response?.status === "success") {
       if (response.data?.shippingAddress) {
+        const shippingRegionId =
+          response.data.shippingAddress.regionId?.toString() || "0";
+
         setShippingAddress({
           ...response.data.shippingAddress,
           addressId: response.data.shippingAddress.addressId?.toString() || "",
-          regionId: response.data.shippingAddress?.regionId?.toString() || "",
+          regionId: shippingRegionId === "0" ? "" : shippingRegionId,
           regionCode: response.data.shippingAddress.regionCode || "",
           company: response.data.shippingAddress.company || "",
           telephone: response.data.shippingAddress.telephone || "",
@@ -572,10 +579,12 @@ export const useCart = () => {
         });
       }
       if (response.data?.billingAddress) {
+        const billingRegionId =
+          response.data.billingAddress.regionId?.toString();
         setBillingAddress({
           ...response.data.billingAddress,
           addressId: response.data.billingAddress.addressId?.toString() || "",
-          regionId: response.data.billingAddress.regionId?.toString() || "",
+          regionId: billingRegionId === "0" ? "" : billingRegionId,
           company: response.data.billingAddress.company || "",
           telephone: response.data.billingAddress.telephone || "",
           isDefaultBilling: false,

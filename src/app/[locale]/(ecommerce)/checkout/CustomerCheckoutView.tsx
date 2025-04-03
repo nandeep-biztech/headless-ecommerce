@@ -181,7 +181,8 @@ const CustomerCheckoutView = () => {
       await refetchCartTotal();
     })();
   }, [
-    shippingMethod,
+    shippingMethod.shippingCarrierCode,
+    shippingMethod.shippingMethodCode,
     shippingAddress.countryId,
     shippingAddress.regionId,
     shippingAddress.postcode,
@@ -194,7 +195,7 @@ const CustomerCheckoutView = () => {
     (async () => {
       await fetchPaymentMethods();
     })();
-  }, [orderSummary?.grandTotal]);
+  }, [orderSummary?.grandTotal, shippingAddress.countryId, billingAddress.countryId]);
 
   useEffect(() => {
       (async () => {
