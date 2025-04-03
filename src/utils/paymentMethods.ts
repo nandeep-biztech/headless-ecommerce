@@ -6,6 +6,8 @@ export type PaymentMethod = {
   isRedirect: boolean;
 };
 
+export const PURCHASEORDER = "purchaseorder" as const;
+
 export const paymentMethods: Record<string, PaymentMethod> = {
   checkmo: { name: "Check / Money Order", isOnline: false, isRedirect: false },
   banktransfer: {

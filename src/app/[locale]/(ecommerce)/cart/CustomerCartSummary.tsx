@@ -84,7 +84,8 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
       region: updatedFormData.region,
       postcode: updatedFormData.postcode,
     };
-    console.log("handleFieldChange", newShippingAddressState);
+    if (updatedFormData.countryId === "") return;
+    console.log("handleFieldChange", field, newShippingAddressState);
     if (selectedCountry !== updatedFormData.countryId)
       setSelectedCountry(updatedFormData.countryId);
 
@@ -143,7 +144,13 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
       )
         await refetchCartTotal();
     })();
-  }, [shippingMethod, shippingAddress]);
+  }, [
+    shippingMethod.shippingCarrierCode,
+    shippingMethod.shippingMethodCode,
+    shippingAddress.countryId,
+    shippingAddress.regionId,
+    shippingAddress.postcode,
+  ]);
 
   useEffect(() => {
     (async () => {

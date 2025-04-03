@@ -120,3 +120,15 @@ export const getAddressForCart = (address: AccountAPI.Address) => {
     telephone,
   };
 };
+
+export const isMobile = () => {
+  return typeof window !== "undefined" && window.innerWidth < 768;
+};
+
+export const isTablet = () => {
+  return typeof window !== "undefined" && window.innerWidth < 1024;
+};
+
+export const isDesktop = () => {
+  return typeof window !== "undefined" && window.innerWidth >= 1024;
+};
