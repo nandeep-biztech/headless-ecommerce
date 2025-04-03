@@ -5,6 +5,7 @@ import { FrequentlyAskedQuestions } from "headless-ui-components/Utilities";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import FAQSchema from "@/Schema/FAQSchema";
 
 const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
   const { localization } = useContext(LocalizationContext);
@@ -43,14 +44,17 @@ const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
   if (!faqs.length) return null;
 
   return (
-    <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-      <div className="container container-small">
-        <h2 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-5 md:pb-8 xl:pb-[50px]">
-          {localization.general.frequentlyAskedQuestions}
-        </h2>
-        <FrequentlyAskedQuestions faqs={faqs} />
+    <>
+      <FAQSchema faqs={faqs} />
+      <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+        <div className="container container-small">
+          <h2 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-5 md:pb-8 xl:pb-[50px]">
+            {localization.general.frequentlyAskedQuestions}
+          </h2>
+          <FrequentlyAskedQuestions faqs={faqs} />
+        </div>
       </div>
-    </div>
+    </>
   );
 };
 

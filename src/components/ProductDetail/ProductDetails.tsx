@@ -42,6 +42,8 @@ import { useProductReviews } from "@/hooks/useProductReviews";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import RecentlyViewProduct from "./RecentlyViewProduct";
 import { useSEODetails } from "@/hooks/useSEODetails";
+import ProductSchema from "@/Schema/ProductSchema";
+import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -108,6 +110,10 @@ const ProductDetails = ({ productSku }: Props) => {
                 ),
         }))
       : [{ label: productDetails?.name ?? productName }];
+        console.log([
+      { label: "Home", href: `${storeURL}` },
+      ...productBreadcrumbItems,
+    ]);
 
     setDisplayBreadcrumbs([
       { label: "Home", href: `${storeURL}` },
@@ -303,6 +309,8 @@ const ProductDetails = ({ productSku }: Props) => {
 
   return (
     <>
+      <BreadCrumbSchema breadcrumbs={displayBreadcrumbs} />
+      <ProductSchema productDetails={productDetails} />
       {isProductDetailLoading ? (
         <ProductDetailsSkeleton />
       ) : (
