@@ -10,7 +10,7 @@ import {
 import { NestedCategoryList } from "headless-ui-components/Category";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
-import { useState, useMemo, useCallback, memo, useContext } from "react";
+import { useState, useMemo, useCallback, memo } from "react";
 import { usePathname } from "next/navigation";
 import {
   AppliedFilterItem,
@@ -18,10 +18,7 @@ import {
   SearchParams,
 } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
-import {
-  LocalizationContext,
-  useLocalization,
-} from "@/contexts/LocalizationContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
 import Cookies from "js-cookie";
 
@@ -36,9 +33,8 @@ const ProductListFilterPanel = ({
   setIsFilterSidebarOpen: (isFilterSidebarOpen: boolean) => void;
   parsedSearchParams: SearchParams;
 }) => {
-  const { localization } = useContext(LocalizationContext);
   const { currencySettings } = useSetting();
-  const { locale } = useLocalization();
+  const { locale, localization } = useLocalization();
   const pathname = usePathname();
   const isSearchPage = pathname.includes("search");
   const { filterSection, trendingCategories } = filterPanel?.data ?? {};
@@ -199,7 +195,7 @@ const ProductListFilterPanel = ({
       }`}
     >
       <div className="flex justify-between items-center md:hidden !py-3">
-        <p className="text-lg font-semibold">{localization.general.filter}</p>
+        <p className="text-lg font-semibold">{localization.products.filter}</p>
         <button onClick={() => setIsFilterSidebarOpen(false)}>
           <i className="fa-solid fa-xmark"></i>
         </button>

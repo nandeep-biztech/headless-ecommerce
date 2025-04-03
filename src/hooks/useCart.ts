@@ -19,7 +19,10 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { getAddressForCart, getFilteredAddress } from "@/utils/helpers";
 import { AccountAPI, ApiResponse, CartAPI } from "headless-api-wrapper-types";
-import { useAlert, useMultipleAlerts } from "headless-ui-components/Utilities/Alert";
+import {
+  useAlert,
+  useMultipleAlerts,
+} from "headless-ui-components/Utilities/Alert";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
@@ -104,9 +107,9 @@ export const useCart = () => {
     }
   }, []);
 
-  const removeCartId = () => {
+  const removeCartId = (reload: boolean = true) => {
     localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
-    window.location.reload();
+    if (reload) window.location.reload();
   };
 
   const isCartExpired = <T>(response: ApiResponse<T>): boolean => {
@@ -198,10 +201,10 @@ export const useCart = () => {
           response.message || localization.messages.cart.updateQuantitySuccess,
           "success"
         );
+      } else if (isCartExpired(response)) {
+        showAlert(localization.messages.cart.updateQuantityError, "error");
+        removeCartId();
       } else {
-        if (isCartExpired(response)) {
-          removeCartId();
-        }
         await refetchCartDetails();
         showAlert(
           response?.message || localization.cart.updateQuantityError,
@@ -269,13 +272,13 @@ export const useCart = () => {
           await refetchCartDetails();
         }
         await refetchCartTotal();
+      } else if (isCartExpired(response)) {
+        showAlert(localization.messages.cart.removeItemError, "error");
+        removeCartId();
       } else {
         await refetchCartDetails();
-        if (isCartExpired(response)) {
-          removeCartId();
-        }
         showAlert(
-          response?.message || localization.cart.removeItemError,
+          response?.message || localization.messages.cart.removeItemError,
           "error"
         );
       }
@@ -338,10 +341,10 @@ export const useCart = () => {
           "success"
         );
         await refetchCartTotal();
+      } else if (isCartExpired(response)) {
+        showAlert(localization.general.error, "error");
+        removeCartId();
       } else {
-        if (isCartExpired(response)) {
-          removeCartId();
-        }
         reset();
         showAlert(
           response?.message ||
@@ -411,6 +414,7 @@ export const useCart = () => {
         cartId: cartId,
       };
       const response = await getCartTotal(payload);
+      console.log("fetchCartTotal", payload, response);
       if (response?.status === "success") {
         setCartDetails((prevState) => ({
           ...prevState,
@@ -533,11 +537,10 @@ export const useCart = () => {
         );
         reset();
         await refetchCartDetails();
+      } else if (isCartExpired(response)) {
+        localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
+        window.location.href = `${storeURL}${ROUTES.CART}`;
       } else {
-        if (isCartExpired(response)) {
-          localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
-          window.location.href = `${storeURL}${ROUTES.CART}`;
-        }
         showAlert(
           response?.message || localization.cart.updateCartItemError,
           "error"
@@ -557,12 +560,16 @@ export const useCart = () => {
     const response: CartAPI.RefreshCheckoutPageResponse = await getSavedCart({
       cartId: cartId,
     });
+
     if (response?.status === "success") {
       if (response.data?.shippingAddress) {
+        const shippingRegionId =
+          response.data.shippingAddress.regionId?.toString() || "0";
+
         setShippingAddress({
           ...response.data.shippingAddress,
           addressId: response.data.shippingAddress.addressId?.toString() || "",
-          regionId: response.data.shippingAddress?.regionId?.toString() || "",
+          regionId: shippingRegionId === "0" ? "" : shippingRegionId,
           regionCode: response.data.shippingAddress.regionCode || "",
           company: response.data.shippingAddress.company || "",
           telephone: response.data.shippingAddress.telephone || "",
@@ -571,10 +578,12 @@ export const useCart = () => {
         });
       }
       if (response.data?.billingAddress) {
+        const billingRegionId =
+          response.data.billingAddress.regionId?.toString();
         setBillingAddress({
           ...response.data.billingAddress,
           addressId: response.data.billingAddress.addressId?.toString() || "",
-          regionId: response.data.billingAddress.regionId?.toString() || "",
+          regionId: billingRegionId === "0" ? "" : billingRegionId,
           company: response.data.billingAddress.company || "",
           telephone: response.data.billingAddress.telephone || "",
           isDefaultBilling: false,

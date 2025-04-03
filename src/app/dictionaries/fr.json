@@ -222,7 +222,8 @@
     "orderEmailTrackingInfo": "Nous vous enverrons un e-mail de confirmation de commande avec des détails et des informations de suivi.",
     "makeCheckPayable": "Faire un chèque à l'ordre de:",
     "sendCheckTo": "Envoyer le chèque à:",
-    "orderNotFoundMessage": "Commande non trouvée."
+    "orderNotFoundMessage": "Commande non trouvée.",
+    "poNumberLabel": "Numéro de bon de commande"
   },
   "placeholders": {
     "email": "Entrez votre e-mail",
@@ -311,6 +312,9 @@
     },
     "billingAndShipping": {
       "required": "Veuillez sélectionner les adresses de livraison et de facturation."
+    },
+    "poNumber": {
+      "required": "Le numéro de bon de commande est requis."
     }
   },
   "messages": {

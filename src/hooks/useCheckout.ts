@@ -31,6 +31,7 @@ export const useCheckout = () => {
     billingAddress,
     shippingMethod,
     paymentMethodCode,
+    poNumber,
     setIsProceedToCheckout,
   } = useCartDetails();
   const fetchPaymentMethods = async () => {
@@ -67,6 +68,7 @@ export const useCheckout = () => {
       },
       paymentMethod: {
         method: paymentMethodCode,
+        poNumber: paymentMethodCode === "purchaseorder" ? poNumber : "",
       },
       cartId: localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID) || "",
       ...(isPaymentMethodAvailable(paymentMethodCode) &&

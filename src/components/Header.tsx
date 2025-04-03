@@ -108,7 +108,6 @@ const Header = ({ headerData, currentLocale }: Props) => {
   }, [setWishlistCount, isLoggedIn, setWishlistItems]);
 
   const handleLanguageSelection = (languageCode: string) => {
-    console.log(languageCode, 'languageCode GD');
     const currentPath = window.location.pathname + window.location.search;
     const newPath = updatePathWithLanguage(currentPath, languageCode);
     router.push(newPath);

@@ -8,7 +8,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
 import { usePagination } from "@/hooks/usePagination";
 import { BreadcrumbItem } from "@/types/productList.types";
-import { formatDate, generateRoute } from "@/utils/helpers";
+import { formatDate, generateRoute, isMobile } from "@/utils/helpers";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { BlogAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
@@ -30,6 +30,7 @@ import { useEffect, useMemo, useState, useCallback } from "react";
 import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import { useScrollTop } from "@/hooks/useScrollTop";
+import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 
 interface BlogLayoutProps {
   filterKey: string;
@@ -67,13 +68,19 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
     }
 
     handleScrollToTop("headerTop", 0);
-  }, [pathname, blogSettings.blogUrl, filterKey, filterValue, handleScrollToTop]);
+  }, [
+    pathname,
+    blogSettings.blogUrl,
+    filterKey,
+    filterValue,
+    handleScrollToTop,
+  ]);
 
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
   const searchParams = useSearchParams();
 
   const currentView = useMemo(
-    () => searchParams.get("view") ?? "grid",
+    () => isMobile() ? "list" : (searchParams.get("view") ?? "grid"),
     [searchParams]
   );
 
@@ -95,6 +102,48 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isFilterLoading, setIsFilterLoading] = useState<boolean>(true);
 
+  useEffect(() => {
+    const handleScroll = (event: Event) => {
+      event.preventDefault();
+    };
+
+    if (isFilterSidebarOpen) {
+      document.body.classList.add("overflow-hidden");
+      window.addEventListener("scroll", handleScroll, { passive: false });
+    } else {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("scroll", handleScroll);
+    }
+
+    // Cleanup function to remove the class and event listener when the component unmounts
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [isFilterSidebarOpen]);
+
+  const findCategoryLabel = useCallback(
+    (categories: BlogAPI.Category[], urlKey: string): string | undefined => {
+      const findInCategories = (
+        cats: BlogAPI.Category[]
+      ): string | undefined => {
+        for (const cat of cats) {
+          if (`/${cat.urlKey}` === urlKey) {
+            return cat.label;
+          }
+          if (cat.children?.length) {
+            const found = findInCategories(cat.children);
+            if (found) return found;
+          }
+        }
+        return undefined;
+      };
+
+      return findInCategories(categories);
+    },
+    []
+  );
+
   const breadcrumbItems = useMemo(() => {
     const baseItems: BreadcrumbItem[] = [
       { label: localization.general.home, href: storeURL },
@@ -111,20 +160,19 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
       const generateLabel = (value: string, fallback?: string) =>
         fallback ?? decodeURIComponent(value).replace(/-/g, " ");
       const addBreadcrumb = (label: string) => baseItems.push({ label });
+      const categoryUrl = generateRoute(ROUTES.CATEGORY_BLOGS, {
+        blogUrl,
+        urlKey: filterValue,
+      });
 
       switch (filterKey) {
         case BLOG_URL_PREFIX.CATEGORY:
           addBreadcrumb(
             generateLabel(
               filterValue,
-              filters?.categories?.find(
-                (cat) =>
-                  `/${cat.urlKey}` ===
-                  generateRoute(ROUTES.CATEGORY_BLOGS, {
-                    blogUrl,
-                    urlKey: filterValue,
-                  })
-              )?.label
+              filters?.categories
+                ? findCategoryLabel(filters.categories, categoryUrl)
+                : undefined
             )
           );
           break;
@@ -148,7 +196,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
           break;
         case BLOG_URL_PREFIX.POST:
           addBreadcrumb(
-            blogDetailResponse?.blogDetails?.name ||
+            blogDetailResponse?.blogDetails?.name ??
               decodeURIComponent(filterValue).replace(/-/g, " ")
           );
           break;
@@ -168,6 +216,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
     filters,
     blogDetailResponse,
     blogSettings,
+    findCategoryLabel,
   ]);
 
   const blogTitle = useMemo(() => {
@@ -406,12 +455,16 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
             : ""
         }
         storeURL={storeURL}
+        isMobile={isMobile()}
       />
     );
   };
 
   return (
     <>
+      {filterKey !== BLOG_URL_PREFIX.SEARCH && (
+        <BreadCrumbSchema breadcrumbs={breadcrumbItems} />
+      )}
       {isFilterLoading || isLoading ? (
         <ProductListBreadcrumbsSkeleton />
       ) : (
@@ -431,7 +484,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
             {filterKey !== BLOG_URL_PREFIX.POST &&
               filterKey !== BLOG_URL_PREFIX.SEARCH &&
               (isLoading ? (
-                <div className="w-48 md:w-64 lg:w-80 2xl:w-[300px] h-6 md:h-8 lg:h-10 2xl:h-[58px] bg-gray-300 rounded animate-pulse"></div>
+                <div className="skeleton rounded-lg h-7 w-48 md:w-64 lg:w-80 2xl:w-[300px]"></div>
               ) : (
                 <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
                   {blogTitle}
@@ -449,6 +502,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
                 tags: localization.general.tags,
                 categories: localization.general.categories,
                 enterToSearchBlogs: localization.general.enterToSearchBlogs,
+                filter: localization.products.filter,
               }}
               LinkComponent={Link}
               ImageComponent={Image}
@@ -459,6 +513,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
                   : ""
               }
               handleEnterPress={handleEnterPress}
+              setIsFilterSidebarOpen={setIsFilterSidebarOpen}
             />
             {renderContent()}
           </div>

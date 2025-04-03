@@ -17,6 +17,7 @@ import { getProductDetailUrl } from "@/utils/category";
 import { usePagination } from "@/hooks/usePagination";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useWishlistContext } from "@/contexts/WishlistContext";
+import { isMobile } from "@/utils/helpers";
 
 const ProductListSection = ({
   products,
@@ -45,7 +46,7 @@ const ProductListSection = ({
 
   // Group related state/calculations
   const currentView = useMemo(
-    () => searchParams.get("view") ?? "grid",
+    () => isMobile() ? "list" : (searchParams.get("view") ?? "grid"),
     [searchParams]
   );
   const currentPage = useMemo(
@@ -118,14 +119,16 @@ const ProductListSection = ({
     () => (
       <div className="flex flex-wrap items-center justify-between mb-7">
         <div className="flex items-center md:w-1/2">
-          <ProductListViewSelection
-            view={currentView}
-            onViewChange={handleViewChange}
-            localization={{
-              gridView: localization.products.gridView,
-              listView: localization.products.listView,
-            }}
-          />
+          {!isMobile() && (
+            <ProductListViewSelection
+              view={currentView}
+              onViewChange={handleViewChange}
+              localization={{
+                gridView: localization.products.gridView,
+                listView: localization.products.listView,
+              }}
+            />
+          )}
           <p className="text-lightgray leading-6 border-l ps-3 ms-3 hidden lg:block">
             {localization.pagination.showing} {startItem}–{endItem}{" "}
             {localization.pagination.of} {pagination.total}{" "}

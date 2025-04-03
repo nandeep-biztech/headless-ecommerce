@@ -30,7 +30,7 @@ const Blog = dynamic(() => import("@/components/Blog"), {
 
 const Page = async ({ params }: { params: { url_key: string } }) => {
   let moduleName = "";
-  if (params.url_key == ROUTES.CONTACT_US) {
+  if (`/${params.url_key}` == ROUTES.CONTACT_US) {
     moduleName = ROUTES.CONTACT_US;
   } else {
     moduleName = await identifyModule(params.url_key);

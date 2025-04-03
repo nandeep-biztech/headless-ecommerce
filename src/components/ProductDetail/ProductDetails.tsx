@@ -42,6 +42,8 @@ import { useProductReviews } from "@/hooks/useProductReviews";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import RecentlyViewProduct from "./RecentlyViewProduct";
 import { useSEODetails } from "@/hooks/useSEODetails";
+import ProductSchema from "@/Schema/ProductSchema";
+import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -59,6 +61,9 @@ const ProductDetails = ({ productSku }: Props) => {
   const [attributes, setAttributes] = useState<boolean>(false);
   const [attributesData, setAttributesData] = useState<
     ProductAPI.ProductAttribute[]
+  >([]);
+  const [customOptions, setCustomOptions] = useState<
+    ProductAPI.ProductOption[]
   >([]);
   const [configurableProductLinks, setConfigurableProductLinks] = useState<
     ProductAPI.ConfigurableProductLinks[]
@@ -108,6 +113,10 @@ const ProductDetails = ({ productSku }: Props) => {
                 ),
         }))
       : [{ label: productDetails?.name ?? productName }];
+        console.log([
+      { label: "Home", href: `${storeURL}` },
+      ...productBreadcrumbItems,
+    ]);
 
     setDisplayBreadcrumbs([
       { label: "Home", href: `${storeURL}` },
@@ -123,6 +132,7 @@ const ProductDetails = ({ productSku }: Props) => {
         if (!attributes) {
           setConfigurableProductSku(productData?.sku ?? "");
           setAttributesData(productData?.attributes ?? []);
+          setCustomOptions(productData?.options ?? []);
           setConfigurableProductLinks(
             productData?.configurableProductLinks ?? []
           );
@@ -303,6 +313,8 @@ const ProductDetails = ({ productSku }: Props) => {
 
   return (
     <>
+      <BreadCrumbSchema breadcrumbs={displayBreadcrumbs} />
+      <ProductSchema productDetails={productDetails} />
       {isProductDetailLoading ? (
         <ProductDetailsSkeleton />
       ) : (
@@ -335,6 +347,7 @@ const ProductDetails = ({ productSku }: Props) => {
                     <ProductInformation
                       product={productDetails}
                       attribute={attributesData}
+                      customOptions={customOptions}
                       localization={productDetailLocalization(localization)}
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}

@@ -229,7 +229,8 @@
     "orderEmailTrackingInfo": "We'll email you an order confirmation with details and tracking info.",
     "makeCheckPayable": "Make check payable to:",
     "sendCheckTo": "Send Check to:",
-    "orderNotFoundMessage": "Order not found."
+    "orderNotFoundMessage": "Order not found.",
+    "poNumberLabel": "Purchase Order Number"
   },
   "placeholders": {
     "email": "Enter your Email",
@@ -326,6 +327,9 @@
     },
     "billingAndShipping": {
       "required": "Please select shipping and billing addresses."
+    },
+    "poNumber": {
+      "required": "Purchase order number is required."
     }
   },
   "messages": {
