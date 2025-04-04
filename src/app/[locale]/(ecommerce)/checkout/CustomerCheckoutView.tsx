@@ -86,6 +86,7 @@ const CustomerCheckoutView = () => {
     isProceedToCheckout,
     isFetchingCartSummary,
     refetchCartDetails,
+    setBillingAddressState,
   } = useCartDetails();
 
   const { orderSummary } = cartDetails;
@@ -182,6 +183,7 @@ const CustomerCheckoutView = () => {
   useEffect(() => {
     (async () => {
       await refetchCartTotal();
+      await fetchPaymentMethods();
     })();
   }, [
     shippingMethod.shippingCarrierCode,
@@ -198,7 +200,7 @@ const CustomerCheckoutView = () => {
     (async () => {
       await fetchPaymentMethods();
     })();
-  }, [orderSummary?.grandTotal, shippingAddress.countryId, billingAddress.countryId]);
+  }, [orderSummary?.grandTotal]);
 
   useEffect(() => {
       (async () => {
@@ -224,6 +226,12 @@ const CustomerCheckoutView = () => {
     }, 500),
     []
   );
+
+  useEffect(() => {
+    if(sameAsShipping) {
+      setBillingAddressState(shippingAddress);
+    }
+  }, []);
 
   const isFormValid = async () => {
     const validationPromises = [

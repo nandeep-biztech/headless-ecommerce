@@ -85,7 +85,6 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
       postcode: updatedFormData.postcode,
     };
     if (updatedFormData.countryId === "") return;
-    console.log("handleFieldChange", field, newShippingAddressState);
     if (selectedCountry !== updatedFormData.countryId)
       setSelectedCountry(updatedFormData.countryId);
 

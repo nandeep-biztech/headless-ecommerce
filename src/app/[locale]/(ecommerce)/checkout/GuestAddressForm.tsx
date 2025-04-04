@@ -62,6 +62,7 @@ const GuestAddressForm = ({
   };
 
   const setAddressState = (address: Partial<AccountAPI.Address>) => {
+    if(sameAsShipping && formType === "shipping") setBillingAddressState(address);
     if (formType === "shipping") setShippingAddressState(address);
     else setBillingAddressState(address);
   };

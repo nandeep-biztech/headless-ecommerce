@@ -414,7 +414,6 @@ export const useCart = () => {
         cartId: cartId,
       };
       const response = await getCartTotal(payload);
-      console.log("fetchCartTotal", payload, response);
       if (response?.status === "success") {
         setCartDetails((prevState) => ({
           ...prevState,
