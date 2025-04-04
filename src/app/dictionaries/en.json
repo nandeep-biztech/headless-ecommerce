@@ -402,7 +402,8 @@
     "showing": "Showing",
     "of": "of",
     "results": "results",
-    "for": "for"
+    "for": "for",
+    "resultsPerPage": "Results per page"
   },
   "orderDetails": {
     "order": "Order",

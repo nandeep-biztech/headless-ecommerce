@@ -1,7 +1,13 @@
-import { DEFAULT_IMAGE_PATH } from "@/constants";
+import {
+  DEFAULT_IMAGE_PATH,
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
+} from "@/constants";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
-import { Pagination } from "headless-ui-components/Utilities";
+import { Pagination, PerPageOptions } from "headless-ui-components/Utilities";
 import {
   ProductListSortingOptions,
   ProductListView,
@@ -46,17 +52,25 @@ const ProductListSection = ({
 
   // Group related state/calculations
   const currentView = useMemo(
-    () => isMobile() ? "list" : (searchParams.get("view") ?? "grid"),
+    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
     [searchParams]
   );
   const currentPage = useMemo(
     () => Number(searchParams.get("pageNumber")) || 1,
     [searchParams]
   );
-  const { startItem, endItem, totalPages } = usePagination({
+
+  const { startItem, endItem, totalPages, currentRowsPerPage } = usePagination({
     currentPage,
-    itemsPerPage: pagination.limit,
     total: pagination.total,
+    options:
+      currentView === "list"
+        ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
+        : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
+    defaultValue:
+      currentView === "list"
+        ? DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST
+        : DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
   });
 
   // Memoized event handlers
@@ -114,6 +128,15 @@ const ProductListSection = ({
     [addItemToWishlist, removeItemFromWishlist]
   );
 
+  const handleChangeRowsPerPage = useCallback(
+    (limit: number) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("pageSize", limit.toString());
+      params.set("pageNumber", "1");
+      router.push(`?${decodeURI(params.toString())}`);
+    },
+    [router, searchParams]
+  );
   // Memoized header component
   const header = useMemo(
     () => (
@@ -135,17 +158,29 @@ const ProductListSection = ({
             {localization.pagination.results}
           </p>
         </div>
-        {sortingMethods.length > 0 && (
-          <ProductListSortingOptions
-            options={[ProductListService.defaultSort, ...sortingMethods]}
-            selectedOption={ProductListService.getSelectedSortingOption(
-              sortingMethods,
-              searchParams.get("sortableAttribute") ?? "",
-              searchParams.get("sortOrder") ?? ""
-            )}
-            onChange={handleSortingChange}
+        <div className="flex items-center gap-2">
+          <PerPageOptions
+            options={
+              currentView === "list"
+                ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
+                : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID
+            }
+            selectedOption={currentRowsPerPage}
+            onChange={handleChangeRowsPerPage}
+            label={localization.pagination.resultsPerPage}
           />
-        )}
+          {sortingMethods.length > 0 && (
+            <ProductListSortingOptions
+              options={[ProductListService.defaultSort, ...sortingMethods]}
+              selectedOption={ProductListService.getSelectedSortingOption(
+                sortingMethods,
+                searchParams.get("sortableAttribute") ?? "",
+                searchParams.get("sortOrder") ?? ""
+              )}
+              onChange={handleSortingChange}
+            />
+          )}
+        </div>
       </div>
     ),
     [
@@ -158,6 +193,8 @@ const ProductListSection = ({
       sortingMethods,
       startItem,
       endItem,
+      handleChangeRowsPerPage,
+      currentRowsPerPage,
     ]
   );
 

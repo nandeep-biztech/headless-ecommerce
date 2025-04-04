@@ -384,7 +384,8 @@
     "showing": "Mostra",
     "of": "di",
     "results": "risultati",
-    "for": "per"
+    "for": "per",
+    "resultsPerPage": "Risultati per pagina"
   },
   "orderDetails": {
     "order": "Ordine",

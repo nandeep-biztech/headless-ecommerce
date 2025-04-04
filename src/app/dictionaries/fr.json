@@ -384,7 +384,8 @@
     "showing": "Affichage de",
     "of": "sur",
     "results": "résultats",
-    "for": "pour"
+    "for": "pour",
+    "resultsPerPage": "Résultats par page"
   },
   "orderDetails": {
     "order": "Commande",

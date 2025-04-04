@@ -14,6 +14,10 @@ export const generateMetadata = async (): Promise<Metadata> => {
   const canonicalUrl = `${storeUrl}${pathname}`;
 
   return {
+    robots: {
+      index: true,
+      follow: true,
+    },
     alternates: {
       canonical: canonicalUrl,
     },

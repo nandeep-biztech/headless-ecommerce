@@ -21,6 +21,7 @@ type Pagination = {
   of: string;
   results: string;
   for: string;
+  resultsPerPage: string;
 };
 
 // type CartTypes = Record<string, string>;

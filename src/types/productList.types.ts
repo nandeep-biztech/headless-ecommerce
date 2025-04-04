@@ -11,6 +11,7 @@ export interface SearchParams {
   sortableAttribute?: string;
   sortOrder?: string;
   filters?: Filters;
+  pageSize?: number;
 }
 
 export type AppliedFilterItem = {
