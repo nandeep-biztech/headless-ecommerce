@@ -62,6 +62,9 @@ const ProductDetails = ({ productSku }: Props) => {
   const [attributesData, setAttributesData] = useState<
     ProductAPI.ProductAttribute[]
   >([]);
+  const [customOptions, setCustomOptions] = useState<
+    ProductAPI.ProductOption[]
+  >([]);
   const [configurableProductLinks, setConfigurableProductLinks] = useState<
     ProductAPI.ConfigurableProductLinks[]
   >([]);
@@ -129,6 +132,7 @@ const ProductDetails = ({ productSku }: Props) => {
         if (!attributes) {
           setConfigurableProductSku(productData?.sku ?? "");
           setAttributesData(productData?.attributes ?? []);
+          setCustomOptions(productData?.options ?? []);
           setConfigurableProductLinks(
             productData?.configurableProductLinks ?? []
           );
@@ -343,6 +347,7 @@ const ProductDetails = ({ productSku }: Props) => {
                     <ProductInformation
                       product={productDetails}
                       attribute={attributesData}
+                      customOptions={customOptions}
                       localization={productDetailLocalization(localization)}
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}

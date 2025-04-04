@@ -29,6 +29,7 @@ import { AttributeOptions, SelectedAttribute } from "./ProductDetail.types";
 interface Props {
   product: ProductAPI.ProductDetailsResult;
   attribute: ProductAPI.ProductAttribute[];
+  customOptions: ProductAPI.ProductOption[];
   localization: {
     inStock: string;
     outOfStock: string;
@@ -58,6 +59,7 @@ interface Props {
 const ProductInformation = ({
   product,
   attribute,
+  customOptions,
   localization,
   unavailableVariants,
   attributeSelection,
@@ -242,7 +244,7 @@ const ProductInformation = ({
                 />
               )}
               <CustomOptions
-                options={product?.options ?? []}
+                options={customOptions}
                 defaultValues={customOptionsValues}
                 customOptionsLocalization={customOptionsLocalization}
               />
