@@ -1,5 +1,4 @@
 import {
-  DEFAULT_IMAGE_PATH,
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
@@ -16,14 +15,12 @@ import {
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useCallback, useContext, useMemo } from "react";
+import { useCallback, useContext, useEffect, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { getProductDetailUrl } from "@/utils/category";
 import { usePagination } from "@/hooks/usePagination";
-import { useWishlist } from "@/hooks/useWishlist";
-import { useWishlistContext } from "@/contexts/WishlistContext";
 import { isMobile } from "@/utils/helpers";
+import { useProductCard } from "@/hooks/useProductCard";
 
 const ProductListSection = ({
   products,
@@ -36,16 +33,20 @@ const ProductListSection = ({
   sortingMethods: CategoryAPI.SortingMethod[];
   categoryId?: number;
 }) => {
-  const { localization, storeURL } = useContext(LocalizationContext);
-  const { addItemToWishlist, alert, clearAlert, removeItemFromWishlist } =
-    useWishlist();
-  const { wishlistItems } = useWishlistContext();
+  const { localization } = useContext(LocalizationContext);
+  const {
+    cartAlert,
+    clearCartAlert,
+    setCategoryId,
+    wishlistAlert,
+    clearWishlistAlert,
+    checkProductInWishlist,
+    getDefaultConfig,
+  } = useProductCard("product-list");
 
-  // Map products and check if they exist in wishlist
-  const productsWithWishlist = products.map((product) => ({
-    ...product,
-    isWishlist: wishlistItems?.includes(product.sku) || false,
-  }));
+  useEffect(() => {
+    setCategoryId(categoryId ?? null);
+  }, [categoryId, setCategoryId]);
 
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -93,39 +94,6 @@ const ProductListSection = ({
       router.push(`?${decodeURI(params.toString())}`);
     },
     [router, searchParams]
-  );
-  const handleCardClick = useCallback(
-    (product: ProductAPI.Product) => {
-      router.push(
-        getProductDetailUrl(
-          storeURL,
-          product.customAttributes.urlKey,
-          categoryId
-        )
-      );
-    },
-    [router, storeURL, categoryId]
-  );
-
-  const handleShopNowClick = useCallback(
-    (product: ProductAPI.Product) => {
-      handleCardClick(product);
-    },
-    [handleCardClick]
-  );
-
-  const handleWishlistClick = useCallback(
-    async (product: ProductAPI.Product): Promise<boolean> => {
-      const action = product.isWishlist
-        ? removeItemFromWishlist({ sku: product.sku })
-        : addItemToWishlist({ sku: product.sku, qty: 1 });
-
-      return await action.then((response) => {
-        if (response) product.isWishlist = !product.isWishlist;
-        return response;
-      });
-    },
-    [addItemToWishlist, removeItemFromWishlist]
   );
 
   const handleChangeRowsPerPage = useCallback(
@@ -200,48 +168,33 @@ const ProductListSection = ({
 
   return (
     <div className="flex-1">
-      {alert && (
+      {wishlistAlert && (
         <Alert
-          message={alert.message}
-          type={alert.type}
-          onClose={clearAlert}
+          message={wishlistAlert.message}
+          type={wishlistAlert.type}
+          onClose={clearWishlistAlert}
           LinkComponent={Link}
-          link={alert.link}
-          linkText={alert.linkText}
-          afterLinkMessage={alert.afterLinkMessage}
+          link={wishlistAlert.link}
+          linkText={wishlistAlert.linkText}
+          afterLinkMessage={wishlistAlert.afterLinkMessage}
+        />
+      )}
+      {cartAlert && (
+        <Alert
+          message={cartAlert.message}
+          type={cartAlert.type}
+          onClose={clearCartAlert}
         />
       )}
       {header}
       <ProductListView
         categoryId={categoryId}
         view={currentView}
-        products={productsWithWishlist}
+        products={checkProductInWishlist(products)}
         productCardConfig={{
-          defaultImagePath: DEFAULT_IMAGE_PATH,
           ImageComponent: Image,
           LinkComponent: Link,
-          imageWidth: 200,
-          imageHeight: 200,
-          localization: {
-            isNew: localization.products.isNew,
-            isOnSale: localization.products.isOnSale,
-            addToWishlist: localization.products.addToWishlist,
-            removeFromWishlist: localization.products.removeFromWishlist,
-          },
-          ratingConfig: {
-            emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-            fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-            fractions: 0.1,
-            readonly: true,
-          },
-          productDetailURL: getProductDetailUrl(storeURL),
-          shopNowButtonConfig: {
-            title: localization.products.shopNow,
-          },
-          product: {} as ProductAPI.Product,
-          onCardClick: handleCardClick,
-          onShopNowClick: handleShopNowClick,
-          onWishlistClick: handleWishlistClick,
+          ...getDefaultConfig({} as ProductAPI.Product),
         }}
       />
       {totalPages > 1 && (

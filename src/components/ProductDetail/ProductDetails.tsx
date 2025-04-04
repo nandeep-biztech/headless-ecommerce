@@ -44,6 +44,7 @@ import RecentlyViewProduct from "./RecentlyViewProduct";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import ProductSchema from "@/Schema/ProductSchema";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
+import { useProductDetail } from "@/hooks/useProductDetail";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -55,6 +56,8 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 );
 
 const ProductDetails = ({ productSku }: Props) => {
+  const { alert: alertFromQuery, clearAlert: clearAlertFromQuery } =
+    useProductDetail();
   const [currentSKU, setCurrentSKU] = useState<string>("");
   const [productDetails, setProductDetails] =
     useState<ProductAPI.ProductDetailsResult | null>(null);
@@ -110,10 +113,6 @@ const ProductDetails = ({ productSku }: Props) => {
                 ),
         }))
       : [{ label: productDetails?.name ?? productName }];
-        console.log([
-      { label: "Home", href: `${storeURL}` },
-      ...productBreadcrumbItems,
-    ]);
 
     setDisplayBreadcrumbs([
       { label: "Home", href: `${storeURL}` },
@@ -195,20 +194,10 @@ const ProductDetails = ({ productSku }: Props) => {
 
   const handleAttributeSelection = (selectedAttributes: SelectedAttribute) => {
     const modifiedSelectedAttributes: { [key: string]: string } = {};
-    const configurations = [];
     for (const key in selectedAttributes) {
       if (selectedAttributes[key]) {
         modifiedSelectedAttributes[toCamelCase(key)] =
           selectedAttributes[key].id;
-        const attribute = attributesData.find(
-          (attribute) => attribute.label === key
-        );
-        if (attribute) {
-          configurations.push({
-            optionId: attribute.id,
-            optionValue: modifiedSelectedAttributes[toCamelCase(key)],
-          });
-        }
       }
     }
 
@@ -330,6 +319,13 @@ const ProductDetails = ({ productSku }: Props) => {
                   link={mergedAlert.link}
                   linkText={mergedAlert.linkText}
                   afterLinkMessage={mergedAlert.afterLinkMessage}
+                />
+              )}
+              {alertFromQuery && (
+                <Alert
+                  message={alertFromQuery.message}
+                  type={alertFromQuery.type}
+                  onClose={clearAlertFromQuery}
                 />
               )}
               <div className="flex flex-wrap">

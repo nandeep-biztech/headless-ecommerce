@@ -17,7 +17,7 @@ import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
 import HelpSkeleton from "./Header/HelpSkeleton";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { useWishlistContext } from "@/contexts/WishlistContext";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 import { useCartDetails } from "@/contexts/CartContext";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
@@ -68,7 +68,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
-  const { setWishlistCount, setWishlistItems } = useWishlistContext();
+  const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn } = useCustomerInfo();
   const { generateCartId, refetchCartDetails } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =

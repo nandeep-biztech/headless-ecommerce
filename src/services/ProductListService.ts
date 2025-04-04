@@ -111,7 +111,7 @@ class ProductListService {
         Intl.NumberFormat.supportedLocalesOf(locale).length > 0 ? locale : "en";
     } catch (error) {
       validLocale = "en";
-      console.log(error, "locale checking error");
+      console.error(error, "locale checking error");
     }
 
     return prices.map((price) => {
@@ -260,6 +260,7 @@ class ProductListService {
         : DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID;
     params.set("view", view);
     params.set("pageSize", currentRowsPerPage.toString());
+    params.set("pageNumber", "1");
     window.history.pushState(null, "", `?${decodeURI(params.toString())}`);
   }
 
