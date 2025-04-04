@@ -117,7 +117,12 @@ const GuestAddressForm = ({
         setBillingAddressState({ countryId: shippingAddress.countryId });
       }, 0);
     } else {
-      setBillingAddressState(shippingAddress);
+      if(shippingAddress.countryId === ""){
+        setBillingAddressState(defaultShippingAddress);
+      }else {
+        setBillingAddressState(shippingAddress);
+      }
+      
     }
   }, [sameAsShipping]);
 

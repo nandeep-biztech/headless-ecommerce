@@ -86,7 +86,6 @@ const CustomerCheckoutView = () => {
     isProceedToCheckout,
     isFetchingCartSummary,
     refetchCartDetails,
-    setBillingAddressState,
   } = useCartDetails();
 
   const { orderSummary } = cartDetails;
@@ -226,12 +225,6 @@ const CustomerCheckoutView = () => {
     }, 500),
     []
   );
-
-  useEffect(() => {
-    if(sameAsShipping) {
-      setBillingAddressState(shippingAddress);
-    }
-  }, []);
 
   const isFormValid = async () => {
     const validationPromises = [
