@@ -91,7 +91,7 @@ const ProductDetails = ({ productSku }: Props) => {
   );
   const [configurableProductSku, setConfigurableProductSku] =
     useState<string>("");
-  const { setSEODetails } = useSEODetails();
+  const { setSEODetails, setOpenGraphMeta } = useSEODetails();
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
     productName: string
@@ -153,6 +153,15 @@ const ProductDetails = ({ productSku }: Props) => {
             productData?.customAttributes?.metaKeyword ??
             productData?.name ??
             "",
+        });
+        setOpenGraphMeta({
+          title: productData?.name ?? "",
+          description: productData?.customAttributes?.shortDescription ?? "",
+          image: productData?.mediaGalleryEntries?.[0]?.url ?? "",
+          url: `${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+            urlKey: productSku,
+          })}`,
+          type: "product",
         });
       } catch (error) {
         console.error("Error fetching Product Details:", error);

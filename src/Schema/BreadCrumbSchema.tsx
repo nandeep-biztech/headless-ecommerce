@@ -1,5 +1,5 @@
 import { BreadcrumbList, ListItem, WithContext } from "schema-dts";
-import Script from "next/script";
+import React, { useEffect, useMemo } from "react";
 
 interface BreadcrumbItem {
   label: string;
@@ -11,9 +11,7 @@ interface BreadCrumbSchemaProps {
 }
 
 const BreadCrumbSchema: React.FC<BreadCrumbSchemaProps> = ({ breadcrumbs }) => {
-  if (!breadcrumbs.length) return null;
-
-  const jsonLd: WithContext<BreadcrumbList> = {
+  const jsonLd = useMemo((): WithContext<BreadcrumbList> => ({
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
     itemListElement: breadcrumbs.map((breadcrumb, index) => ({
@@ -22,16 +20,31 @@ const BreadCrumbSchema: React.FC<BreadCrumbSchemaProps> = ({ breadcrumbs }) => {
       name: breadcrumb.label,
       ...(breadcrumb.href && { item: breadcrumb.href }),
     })) as ListItem[],
-  };
+  }), [breadcrumbs]);
 
-  return (
-    <Script
-      id="breadcrumb-schema"
-      type="application/ld+json"
-      strategy="afterInteractive"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
-  );
+  useEffect(() => {
+    if (!breadcrumbs.length) return;
+    
+    const scriptId = 'breadcrumb-schema';
+    let script = document.getElementById(scriptId) as HTMLScriptElement;
+    
+    if (!script) {
+      script = document.createElement('script');
+      script.id = scriptId;
+      script.type = 'application/ld+json';
+      document.head.appendChild(script);
+    }
+    
+    script.textContent = JSON.stringify(jsonLd);
+
+    return () => {
+      if (script.parentNode) {
+        script.parentNode.removeChild(script);
+      }
+    };
+  }, [jsonLd, breadcrumbs]);
+
+  return null;
 };
 
 export default BreadCrumbSchema;
