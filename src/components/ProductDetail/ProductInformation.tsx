@@ -1,5 +1,5 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AttributesSelector,
   ProductPrice,
@@ -76,6 +76,7 @@ const ProductInformation = ({
   const [attributeValues, setAttributeValues] = useState(
     {} as { [key: string]: AttributeOptions }
   );
+  const attributesSelectorRef = useRef<{ resetSelectedValues: () => void } | null>(null);
   const searchParams = useSearchParams();
 
   const cartItemId = useMemo(
@@ -124,6 +125,7 @@ const ProductInformation = ({
     } else {
       await handleCartClick(data, reset, "");
     }
+    attributesSelectorRef.current?.resetSelectedValues();
   };
 
   const handleWishListSubmit = async (
@@ -133,6 +135,7 @@ const ProductInformation = ({
     setIsWishlistSubmitting(true);
     await handleWishlistClick(data, reset);
     setIsWishlistSubmitting(false);
+    attributesSelectorRef.current?.resetSelectedValues();
   };
 
   const form = useCartWishlistForm(
@@ -237,6 +240,7 @@ const ProductInformation = ({
             <>
               {attribute && (
                 <AttributesSelector
+                  ref={attributesSelectorRef}
                   attributes={attribute}
                   unavailableVariants={unavailableVariants}
                   allAttributesSelected={attributeSelection}
