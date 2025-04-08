@@ -167,7 +167,7 @@ const ProductInformation = ({
             acc[label] = {
               id: attr.optionValue.toString(),
               label: attr.label,
-              optionId: attr.optionId,
+              optionId: attr.optionId.toString(),
               optionValue: attr.optionValue.toString(),
             };
             return acc;
