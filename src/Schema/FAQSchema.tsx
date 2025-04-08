@@ -1,5 +1,6 @@
 import { FAQPage, Question, WithContext } from "schema-dts";
 import { useEffect, useMemo } from "react";
+import { createJsonLdScript } from "./helper";
 
 interface FAQItem {
   question: string;
@@ -30,23 +31,7 @@ const FAQSchema: React.FC<FAQSchemaProps> = ({ faqs }) => {
   useEffect(() => {
     if (!faqs.length) return;
 
-    const scriptId = "faq-schema";
-    let script = document.getElementById(scriptId) as HTMLScriptElement;
-
-    if (!script) {
-      script = document.createElement("script");
-      script.id = scriptId;
-      script.type = "application/ld+json";
-      document.head.appendChild(script);
-    }
-
-    script.textContent = JSON.stringify(jsonLd);
-
-    return () => {
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-    };
+    return createJsonLdScript("faq-schema", jsonLd);
   }, [jsonLd, faqs]);
 
   return null;

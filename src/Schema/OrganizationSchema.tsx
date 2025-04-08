@@ -4,6 +4,7 @@ import { Organization, PostalAddress, WithContext } from "schema-dts";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useEffect, useMemo } from "react";
+import { createJsonLdScript } from "./helper";
 
 interface OrganizationSchemaProps {
   storeDetail: WidgetAPI.StoreDetail;
@@ -41,23 +42,7 @@ const OrganizationSchema: React.FC<OrganizationSchemaProps> = ({
   useEffect(() => {
     if (!storeDetail) return;
 
-    const scriptId = "organization-schema";
-    let script = document.getElementById(scriptId) as HTMLScriptElement;
-
-    if (!script) {
-      script = document.createElement("script");
-      script.id = scriptId;
-      script.type = "application/ld+json";
-      document.head.appendChild(script);
-    }
-
-    script.textContent = JSON.stringify(jsonLd);
-
-    return () => {
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-    };
+    return createJsonLdScript("organization-schema", jsonLd);
   }, [jsonLd, storeDetail]);
 
   return null;

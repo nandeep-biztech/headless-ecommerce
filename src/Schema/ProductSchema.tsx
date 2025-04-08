@@ -4,6 +4,7 @@ import Cookies from "js-cookie";
 import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { useEffect, useMemo } from "react";
+import { createJsonLdScript } from "./helper";
 
 interface ProductSchemaProps {
   productDetails: ProductAPI.ProductDetailsResult | null;
@@ -46,23 +47,7 @@ const ProductSchema: React.FC<ProductSchemaProps> = ({ productDetails }) => {
   useEffect(() => {
     if (!productDetails) return;
 
-    const scriptId = "product-schema";
-    let script = document.getElementById(scriptId) as HTMLScriptElement;
-
-    if (!script) {
-      script = document.createElement("script");
-      script.id = scriptId;
-      script.type = "application/ld+json";
-      document.head.appendChild(script);
-    }
-
-    script.textContent = JSON.stringify(jsonLd);
-
-    return () => {
-      if (script.parentNode) {
-        script.parentNode.removeChild(script);
-      }
-    };
+    return createJsonLdScript("product-schema", jsonLd);
   }, [jsonLd, productDetails]);
 
   return null;
