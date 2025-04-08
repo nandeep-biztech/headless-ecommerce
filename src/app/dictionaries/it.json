@@ -35,7 +35,8 @@
     "enterToSearchBlogs": "Premi Invio per cercare nei blog...",
     "stayTuned": "Rimani sintonizzato!",
     "noBlogsAvailable": "Nessun blog disponibile al momento. Torna presto!",
-    "noBlogsFound": "Nessun blog trovato"
+    "noBlogsFound": "Nessun blog trovato",
+    "more": "Più"
   },
   "products": {
     "cart": "Aggiungi al carrello",

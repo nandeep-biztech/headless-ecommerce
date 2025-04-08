@@ -35,7 +35,8 @@
     "enterToSearchBlogs": "Entrer pour rechercher des blogs...",
     "stayTuned": "Restez à l'écoute !",
     "noBlogsAvailable": "Aucun blog disponible pour le moment. Revenez bientôt !",
-    "noBlogsFound": "Aucun blog trouvé"
+    "noBlogsFound": "Aucun blog trouvé",
+    "more": "Plus"
   },
   "products": {
     "cart": "Ajouter au panier",
