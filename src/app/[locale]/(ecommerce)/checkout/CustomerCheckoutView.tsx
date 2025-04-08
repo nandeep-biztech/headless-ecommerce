@@ -37,6 +37,7 @@ import CustomerCheckoutSummary from "./CustomerCheckoutSummary";
 import {
   generateRedirectUrl,
   isPaymentMethodRedirect,
+  PURCHASEORDER,
 } from "@/utils/paymentMethods";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -79,6 +80,8 @@ const CustomerCheckoutView = () => {
     shippingMethod,
     paymentMethodCode,
     setPaymentMethodCode,
+    poNumber,
+    setPoNumber,
     isFetchingShippingRates,
     isProceedToCheckout,
     isFetchingCartSummary,
@@ -179,9 +182,11 @@ const CustomerCheckoutView = () => {
   useEffect(() => {
     (async () => {
       await refetchCartTotal();
+      await fetchPaymentMethods();
     })();
   }, [
-    shippingMethod,
+    shippingMethod.shippingCarrierCode,
+    shippingMethod.shippingMethodCode,
     shippingAddress.countryId,
     shippingAddress.regionId,
     shippingAddress.postcode,
@@ -286,8 +291,9 @@ const CustomerCheckoutView = () => {
     setShippingMethodState({ ...shippingMethod });
   };
 
-  const handlePaymentMethodChange = (paymentMethodCode: string) => {
+  const handlePaymentMethodChange = (paymentMethodCode: string, poNumber?: string) => {
     setPaymentMethodCode(paymentMethodCode);
+    setPoNumber(poNumber || "");
   };
 
   const initializeCheckout = async () => {
@@ -422,10 +428,15 @@ const CustomerCheckoutView = () => {
                         makeCheckPayable:
                           localization.checkout.makeCheckPayable,
                         sendCheckTo: localization.checkout.sendCheckTo,
+                        poNumberRequired: localization.errors.poNumber.required,
+                        poNumberLabel: localization.checkout.poNumberLabel,
                       }}
                       paymentMethods={paymentMethods}
+                      paymentMethodCode={paymentMethodCode}
+                      poNumber={poNumber}
                       triggerValidationRef={paymentMethodTriggerValidationRef}
                       onPaymentMethodChange={handlePaymentMethodChange}
+                      isPurchaseOrder={PURCHASEORDER === paymentMethodCode}
                     />
                   )}
                   {!isLoggedIn && (

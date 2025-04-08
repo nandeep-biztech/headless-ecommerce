@@ -106,7 +106,6 @@ const CustomerCartView = () => {
   }, [handleAlertFromQuery]);
 
   useEffect(() => {
-    console.log('Customer Cart View : refetching Cart Details', cartDetails.orderSummary?.subtotalInclTax);
     (async () => {
       await refetchCartDetails();
     })();

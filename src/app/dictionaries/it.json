@@ -235,7 +235,8 @@
     "orderEmailTrackingInfo": "Ti invieremo un'email di conferma dell'ordine con dettagli e informazioni di tracciamento.",
     "makeCheckPayable": "Fare il pagamento con assegno a:",
     "sendCheckTo": "Inviare l'assegno a:",
-    "orderNotFoundMessage": "Ordine non trovato."
+    "orderNotFoundMessage": "Ordine non trovato.",
+    "poNumberLabel": "Numero Ordine d'Acquisto"
   },
   "errors": {
     "email": {
@@ -312,6 +313,9 @@
     },
     "billingAndShipping": {
       "required": "Per favore seleziona gli indirizzi di spedizione e fatturazione."
+    },
+    "poNumber": {
+      "required": "Il numero di ordine di acquisto è richiesto."
     }
   },
   "messages": {
