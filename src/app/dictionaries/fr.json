@@ -225,6 +225,11 @@
     "orderNotFoundMessage": "Commande non trouvée.",
     "poNumberLabel": "Numéro de bon de commande"
   },
+  "quote": {
+    "quote": "Devis",
+    "quoteCart": "Panier de devis",
+    "emptyQuote": "Vous n'avez aucun article dans votre panier de devis."
+  },
   "placeholders": {
     "email": "Entrez votre e-mail",
     "password": "Entrez votre mot de passe",

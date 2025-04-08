@@ -237,6 +237,11 @@
     "orderNotFoundMessage": "Ordine non trovato.",
     "poNumberLabel": "Numero Ordine d'Acquisto"
   },
+  "quote": {
+    "quote": "Preventivo",
+    "quoteCart": "Carrello Preventivi",
+    "emptyQuote": "Non hai articoli nel tuo preventivo."
+  },
   "errors": {
     "email": {
       "required": "L'email è richiesta.",

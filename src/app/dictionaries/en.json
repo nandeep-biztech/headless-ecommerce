@@ -232,6 +232,11 @@
     "orderNotFoundMessage": "Order not found.",
     "poNumberLabel": "Purchase Order Number"
   },
+  "quote": {
+    "quote": "Quote",
+    "quoteCart": "Quote Cart",
+    "emptyQuote": "You have no items in your quote."
+  },
   "placeholders": {
     "email": "Enter your Email",
     "password": "Enter your Password",

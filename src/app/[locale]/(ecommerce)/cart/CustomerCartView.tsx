@@ -137,7 +137,7 @@ const CustomerCartView = () => {
           </h1>
           {isLoading && <CartPageSkeleton />}
           {!isLoading && !hasItems && (
-            <EmptyCart handleContinueShopping={handleContinueShopping} />
+            <EmptyCart handleContinueShopping={handleContinueShopping} emptyMessage={localization.cart.emptyCart}/>
           )}
           {!isLoading && hasItems && (
             <div className="flex flex-wrap">
