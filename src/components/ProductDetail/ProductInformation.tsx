@@ -5,6 +5,7 @@ import {
   ProductPrice,
   TierPrices,
   CustomOptions,
+  SocialMediaSharable
 } from "headless-ui-components/ProductDetails";
 import {
   HeadingElement,
@@ -26,6 +27,10 @@ import { useCart } from "@/hooks/useCart";
 import CartFormSkeleton from "./CartFormSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { AttributeOptions, SelectedAttribute } from "./ProductDetail.types";
+import { generateRoute } from "@/utils/helpers";
+import { ROUTES } from "@/constants/route";
+import Link from "next/link";
+
 interface Props {
   product: ProductAPI.ProductDetailsResult;
   attribute: ProductAPI.ProductAttribute[];
@@ -68,7 +73,7 @@ const ProductInformation = ({
   isAddToCartLoading,
   onReviewClick,
 }: Props) => {
-  const { localization: translation } = useLocalization();
+  const { localization: translation, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
     [] as CartAPI.CartItemOptions[]
@@ -162,7 +167,7 @@ const ProductInformation = ({
             acc[label] = {
               id: attr.optionValue.toString(),
               label: attr.label,
-              optionId: attr.optionId,
+              optionId: attr.optionId.toString(),
               optionValue: attr.optionValue.toString(),
             };
             return acc;
@@ -310,6 +315,13 @@ const ProductInformation = ({
               </div>
             </>
           )}
+          <SocialMediaSharable
+            LinkComponent={Link}
+            url={`${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+              urlKey: product?.sku,
+            })}`}
+            title={product?.name}
+          />
         </form>
       </FormProvider>
     </>

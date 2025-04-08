@@ -1,9 +1,7 @@
 "use client";
 
-import { DEFAULT_IMAGE_PATH } from "@/constants/imagePaths";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { View } from "@/types/productList.types";
-import { getProductDetailUrl } from "@/utils/category";
 import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { ProductListView } from "headless-ui-components/ProductList";
 import Image from "next/image";
@@ -15,12 +13,11 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
-import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
-import { useWishlistContext } from "@/contexts/WishlistContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ROUTES } from "@/constants/route";
 import { useSEODetails } from "@/hooks/useSEODetails";
+import { useProductCard } from "@/hooks/useProductCard";
 
 const SharedWishlistPage = ({
   params: { code },
@@ -29,12 +26,18 @@ const SharedWishlistPage = ({
 }) => {
   const router = useRouter();
   const { localization, storeURL } = useContext(LocalizationContext);
-  const { addItemToWishlist, removeItemFromWishlist, alert, clearAlert } =
-    useWishlist();
-  const { wishlistItems } = useWishlistContext();
   const { customerInfo } = useCustomerInfo();
   const { setSEODetails } = useSEODetails();
   const currentView = "list";
+
+  const {
+    cartAlert,
+    clearCartAlert,
+    wishlistAlert,
+    clearWishlistAlert,
+    checkProductInWishlist,
+    getDefaultConfig,
+  } = useProductCard("shared-wishlist");
 
   const [wishlistState, setWishlistState] = useState<{
     items: WishlistAPI.WishlistItem[] | undefined;
@@ -92,7 +95,11 @@ const SharedWishlistPage = ({
         metaKeywords: `${wishlistState.customerName} ${localization.products.wishlist}`,
       });
     }
-  }, [wishlistState.customerName, localization.products.wishlist, setSEODetails]);
+  }, [
+    wishlistState.customerName,
+    localization.products.wishlist,
+    setSEODetails,
+  ]);
 
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
@@ -101,44 +108,10 @@ const SharedWishlistPage = ({
     },
   ];
 
-  const handleCardClick = useCallback(
-    (product: ProductAPI.Product) => {
-      router.push(
-        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
-      );
-    },
-    [router, storeURL]
-  );
-
-  const handleShopNowClick = useCallback(
-    (product: ProductAPI.Product) => {
-      handleCardClick(product);
-    },
-    [handleCardClick]
-  );
-
-  const handleWishlistClick = useCallback(
-    async (product: ProductAPI.Product) => {
-      const action = product.isWishlist
-        ? removeItemFromWishlist({ sku: product.sku })
-        : addItemToWishlist({ sku: product.sku, qty: 1 });
-
-      const response = await action;
-      if (response) product.isWishlist = !product.isWishlist;
-      return !!response;
-    },
-    [addItemToWishlist, removeItemFromWishlist]
-  );
-
   if (!wishlistState.isLoading && (wishlistState.items ?? []).length === 0) {
     router.push("/not-found");
     return null;
   }
-
-  const productsWithWishlist = wishlistState.items?.map((item) => ({
-    ...item,
-    isWishlist: wishlistItems?.includes(item.sku) || false,
-  }));
 
   return (
     <>
@@ -158,15 +131,22 @@ const SharedWishlistPage = ({
                 </h3>
               </div>
             )}
-          {alert && (
+          {wishlistAlert && (
             <Alert
-              message={alert.message}
-              type={alert.type}
-              onClose={clearAlert}
+              message={wishlistAlert.message}
+              type={wishlistAlert.type}
+              onClose={clearWishlistAlert}
               LinkComponent={Link}
-              link={alert.link}
-              linkText={alert.linkText}
-              afterLinkMessage={alert.afterLinkMessage}
+              link={wishlistAlert.link}
+              linkText={wishlistAlert.linkText}
+              afterLinkMessage={wishlistAlert.afterLinkMessage}
+            />
+          )}
+          {cartAlert && (
+            <Alert
+              message={cartAlert.message}
+              type={cartAlert.type}
+              onClose={clearCartAlert}
             />
           )}
           {wishlistState.isLoading ? (
@@ -178,34 +158,12 @@ const SharedWishlistPage = ({
           ) : (
             <ProductListView
               view={currentView}
-              products={productsWithWishlist ?? []}
+              products={checkProductInWishlist(wishlistState.items ?? [])}
               productCardConfig={{
-                defaultImagePath: DEFAULT_IMAGE_PATH,
                 ImageComponent: Image,
                 LinkComponent: Link,
-                imageWidth: 200,
-                imageHeight: 200,
-                localization: {
-                  isNew: localization.products.isNew,
-                  isOnSale: localization.products.isOnSale,
-                  addToWishlist: localization.products.addToWishlist,
-                  removeFromWishlist: localization.products.removeFromWishlist,
-                },
-                ratingConfig: {
-                  emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-                  fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-                  fractions: 0.1,
-                  readonly: true,
-                },
-                productDetailURL: getProductDetailUrl(storeURL),
-                shopNowButtonConfig: {
-                  title: localization.products.shopNow,
-                },
-                product: {} as ProductAPI.Product,
-                onCardClick: handleCardClick,
-                onShopNowClick: handleShopNowClick,
-                onWishlistClick: handleWishlistClick,
                 cardTheme: "wishlist",
+                ...getDefaultConfig({} as ProductAPI.Product),
               }}
             />
           )}

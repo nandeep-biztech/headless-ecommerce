@@ -6,6 +6,15 @@ import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+import dynamic from "next/dynamic";
+import Header from "@/components/Header";
+import ProviderLayout from "@/contexts/ProviderLayout";
+import { getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
+import { fetchSettings } from "@/actions/settings";
+import { fetchWithCache } from "@/utils/cache";
+import { Metadata } from "next";
+import { headers } from "next/headers";
+import NextTopLoader from "nextjs-toploader";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = headers();
@@ -14,6 +23,10 @@ export const generateMetadata = async (): Promise<Metadata> => {
   const canonicalUrl = `${storeUrl}${pathname}`;
 
   return {
+    robots: {
+      index: true,
+      follow: true,
+    },
     alternates: {
       canonical: canonicalUrl,
     },
@@ -28,15 +41,6 @@ const Footer = dynamic(() => import("@/components/Footer/Footer"), {
   ssr: false,
   loading: () => <FooterSkeleton />,
 });
-
-import dynamic from "next/dynamic";
-import Header from "@/components/Header";
-import ProviderLayout from "@/contexts/ProviderLayout";
-import { getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
-import { fetchSettings } from "@/actions/settings";
-import { fetchWithCache } from "@/utils/cache";
-import { Metadata } from "next";
-import { headers } from "next/headers";
 
 const dmSans = localFont({
   src: [
@@ -114,6 +118,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
+        <NextTopLoader showSpinner={false} color="#775397" height={5} />
         <ProviderLayout
           localization={lDic}
           locale={localeToUse}

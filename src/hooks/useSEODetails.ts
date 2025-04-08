@@ -36,5 +36,38 @@ export const useSEODetails = () => {
     });
   };
 
-  return { setSEODetails };
+  const setOpenGraphMeta = ({
+    title,
+    description,
+    image,
+    url,
+    type = 'website'
+  }: {
+    title: string;
+    description: string;
+    image: string;
+    url: string;
+    type?: string;
+  }) => {
+    const ogTags = [
+      { property: 'og:title', content: title },
+      { property: 'og:description', content: description },
+      { property: 'og:image', content: image },
+      { property: 'og:url', content: url },
+      { property: 'og:type', content: type },
+    ];
+
+    ogTags.forEach(({ property, content }) => {
+      const metaTag = 
+        (document.querySelector(`meta[property="${property}"]`) as HTMLMetaElement) ||
+        document.createElement("meta");
+
+      metaTag.setAttribute('property', property);
+      metaTag.content = content;
+
+      if (!metaTag.parentNode) document.head.appendChild(metaTag);
+    });
+  };
+
+  return { setSEODetails, setOpenGraphMeta };
 };

@@ -12,7 +12,7 @@ import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { useWishlistContext } from "@/contexts/WishlistContext";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { useCartDetails } from "@/contexts/CartContext";
@@ -31,7 +31,7 @@ export const useWishlist = () => {
     clearAlert: clearCartError,
     clearAllAlerts: clearAllCartErrors,
   } = useMultipleAlerts();
-  const { setWishlistCount, setWishlistItems } = useWishlistContext();
+  const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
   const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
