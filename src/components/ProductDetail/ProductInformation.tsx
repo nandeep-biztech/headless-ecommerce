@@ -5,7 +5,7 @@ import {
   ProductPrice,
   TierPrices,
   CustomOptions,
-  SocialMediaSharable
+  SocialMediaSharable,
 } from "headless-ui-components/ProductDetails";
 import {
   HeadingElement,
@@ -27,9 +27,10 @@ import { useCart } from "@/hooks/useCart";
 import CartFormSkeleton from "./CartFormSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { AttributeOptions, SelectedAttribute } from "./ProductDetail.types";
-import { generateRoute } from "@/utils/helpers";
+import { generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
+import { SocialMediaShareType } from "@/app/dictionaries/types";
 
 interface Props {
   product: ProductAPI.ProductDetailsResult;
@@ -49,6 +50,7 @@ interface Props {
     addingToWishlist: string;
     add: string;
     subtract: string;
+    socialMediaShare: SocialMediaShareType;
   };
   unavailableVariants: ProductAPI.UnavailableVariants;
   attributeSelection: (updatedValues: SelectedAttribute) => void;
@@ -321,6 +323,8 @@ const ProductInformation = ({
               urlKey: product?.sku,
             })}`}
             title={product?.name}
+            localization={localization.socialMediaShare}
+            isMobile={!isDesktop()}
           />
         </form>
       </FormProvider>
