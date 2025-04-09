@@ -11,7 +11,7 @@ import { Alert } from "headless-ui-components/Utilities/Alert";
 import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useEffect } from "react";
 import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MinicartSkeleton";

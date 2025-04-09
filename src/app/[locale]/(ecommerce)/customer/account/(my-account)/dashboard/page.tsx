@@ -5,7 +5,7 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import Image from "next/image";
 import { useCustomer } from "@/hooks/useCustomer";
 import { Alert } from "headless-ui-components/Utilities/Alert";
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from "nextjs-toploader/app";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import AddressLayout from "../address/AddressLayout";
