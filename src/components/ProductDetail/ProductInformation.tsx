@@ -26,6 +26,7 @@ import { useCart } from "@/hooks/useCart";
 import CartFormSkeleton from "./CartFormSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { AttributeOptions, SelectedAttribute } from "./ProductDetail.types";
+import { DesignItButton } from "../DesignerTool/DesignItButton";
 interface Props {
   product: ProductAPI.ProductDetailsResult;
   attribute: ProductAPI.ProductAttribute[];
@@ -249,7 +250,7 @@ const ProductInformation = ({
                 customOptionsLocalization={customOptionsLocalization}
               />
               <div className="bg-lightbg border-t px-4 py-7">
-                <div className="flex justify-between mb-7 flex-wrap">
+                <div className="flex justify-between mb-7 flex-wrap gap-x-2 gap-y-4">
                   <CartItemCounter
                     quantity={quantity}
                     onQuantityChange={(newQuantity) =>
@@ -262,7 +263,42 @@ const ProductInformation = ({
                     incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                     inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
                   />
-                  <div className="my-1.5 lg:my-0">
+                  <div className="flex flex-wrap gap-2.5">
+                    {/* <button
+                      title="Design IT"
+                      className="btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 flex items-center"
+                    >
+                      <i className="fa-solid fa-paintbrush me-2 text-sm"></i>{" "}
+                      <span>Design IT</span>
+                    </button> */}
+                    <DesignItButton
+                      hiddenFieldValues={{
+                        ID: product.id.toString(),
+                        product: product.id.toString(),
+                        selected_configurable_option: '',
+                        related_product: '',
+                        item: product.id.toString(),
+                        form_key: '2NuJhVYhgHFPvJZY',
+                        qty: '1',
+                        store_id: "NQ==",
+                        currency_code: "VVNE",
+                        mage_base_url: "aHR0cHM6Ly9kZXYtaGVhZGxlc3MtbWFnZW50by5wcmludHhwYW5kLm5ldC8=",
+                        isPdEnable: "1",
+                        isEnable: "1",
+                        designAreaExist: "1",
+                        referral_url: "http://tenant1.com:3000/en/check-multi-store-product",
+                        rest_api_url: "aHR0cHM6Ly9kZXYtaGVhZGxlc3MtbWFnZW50by5wcmludHhwYW5kLm5ldC9yZXN0L1YxLw==",
+                        OAUTH_CONSUMER_KEY: "s2n4n17ghmgirjd2gluysf0ib4wnxyjs",
+                        OAUTH_CONSUMER_SECRET: "6g3cvx8l5d2qv04g48rayuxlndo0vfmo",
+                        OAUTH_TOKEN: "wuda3iwmtnclnp85w3c5lu31ipn1x2b5",
+                        OAUTH_TOKEN_SECRET: "z9kpsbnriqr7lgnu0emg5ueusc4os8zb",
+                        cssDir: "Brushyourideas_Productdesigner/dist/styles.css"
+                      }}
+                      localization={{
+                        buttonTitle: "Design It"
+                      }}
+                      cardTheme='default'
+                    />
                     <Button
                       title={
                         cartItemId

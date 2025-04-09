@@ -1,0 +1,12 @@
+export interface DesignItProps {
+  hiddenFieldValues: hiddenFieldValues,
+  localization: {
+    buttonTitle: string;
+  },
+  cardTheme: Theme;
+}
+
+export type Theme = "default" | "icon";
+export interface hiddenFieldValues {
+  [key: string]: string;
+}
