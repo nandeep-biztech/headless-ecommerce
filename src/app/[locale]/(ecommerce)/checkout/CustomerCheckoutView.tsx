@@ -3,7 +3,7 @@ import { CheckIcon } from "@radix-ui/react-icons";
 import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";

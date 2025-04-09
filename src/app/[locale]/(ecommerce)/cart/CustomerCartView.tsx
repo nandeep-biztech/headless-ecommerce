@@ -8,14 +8,18 @@ import { useCart } from "@/hooks/useCart";
 
 import { CustomerCart } from "headless-ui-components/Cart";
 import { Breadcrumb, TaxOptions } from "headless-ui-components/Utilities";
-import { Alert, AlertContainer } from "headless-ui-components/Utilities/Alert";
+import {
+  Alert,
+  AlertContainer,
+  useMultipleAlerts,
+} from "headless-ui-components/Utilities/Alert";
 import { Button } from "headless-ui-components/Utilities/Button";
 
 import ProductBlock from "@/components/ProductBlock";
 import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import React, { useEffect } from "react";
 import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
@@ -34,6 +38,12 @@ const CustomerCartView = () => {
     alert: wishlistAlert,
     clearAlert: clearWishlistAlert,
   } = useWishlist();
+  const {
+    showAlerts: setReOrderErrors,
+    alerts: reOrderErrors,
+    clearAlert: clearReOrderError,
+    clearAllAlerts: clearAllReOrderErrors,
+  } = useMultipleAlerts();
   const { storeURL, localization } = useLocalization();
   const { cartDetails, isLoading, refetchCartDetails } = useCartDetails();
   const {
@@ -49,9 +59,6 @@ const CustomerCartView = () => {
     itemsBeingUpdated,
     alert: cartAlert,
     clearAlert: clearCartAlert,
-    reOrderErrors,
-    clearAllReOrderErrors,
-    clearReOrderError
   } = useCart();
   const { cartTaxSettings } = useSetting();
 
@@ -71,6 +78,23 @@ const CustomerCartView = () => {
   const handleContinueShopping = () => {
     router.push(`${storeURL}${ROUTES.HOME}`);
   };
+
+  const handleCartAlert = async () => {
+    const alertMessages = localStorage.getItem("reOrderMessage");
+    await refetchCartDetails();
+    if (alertMessages != null) {
+      const reOrderMessage = JSON.parse(alertMessages);
+      const messages = reOrderMessage.map(
+        (msg: { message: string }) => msg.message
+      );
+      setReOrderErrors(messages, "error");
+      localStorage.removeItem("reOrderMessage");
+    }
+  };
+
+  useEffect(() => {
+    handleCartAlert();
+  }, []);
 
   const handleCartItemAction = async (
     item: CartAPI.Item,

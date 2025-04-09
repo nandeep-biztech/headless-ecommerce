@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
-import { useWishlistContext } from "@/contexts/WishlistContext";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useQuoteDetails } from "@/contexts/QuoteContext";
 
@@ -15,7 +15,7 @@ interface Props {
 const AccountInfo = ({ setIsDrawerOpen }: Props) => {
   const { isLoggedIn } = useCustomerInfo();
   const { storeURL, localization } = useLocalization();
-  const { wishlistCount } = useWishlistContext();
+  const { wishlistCount } = useWishlistItems();
 
   const wishlistRedirectionURL = () => {
     return isLoggedIn

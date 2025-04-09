@@ -17,14 +17,16 @@ import { ROUTES } from "@/constants/route";
 import { CartDetailsType, useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
-import { getAddressForCart, getFilteredAddress } from "@/utils/helpers";
-import { AccountAPI, ApiResponse, CartAPI } from "headless-api-wrapper-types";
 import {
-  useAlert,
-  useMultipleAlerts,
-} from "headless-ui-components/Utilities/Alert";
-import { usePathname, useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+  generateRoute,
+  getAddressForCart,
+  getFilteredAddress,
+} from "@/utils/helpers";
+import { AccountAPI, ApiResponse, CartAPI } from "headless-api-wrapper-types";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { usePathname } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
+import { useCallback, useState } from "react";
 
 export const emptyAddress: AccountAPI.Address = {
   addressId: "",
@@ -59,12 +61,7 @@ export const useCart = () => {
   const { refetchCartDetails, refetchCartTotal, isProceedToCheckout } =
     useCartDetails();
   const { storeURL, localization } = useLocalization();
-  const {
-    showAlerts: setReOrderErrors,
-    alerts: reOrderErrors,
-    clearAlert: clearReOrderError,
-    clearAllAlerts: clearAllReOrderErrors,
-  } = useMultipleAlerts();
+
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
     subtotal: "$0.00",
@@ -90,10 +87,6 @@ export const useCart = () => {
     shippingCarrierCode: "",
     shippingMethodCode: "",
   });
-
-  useEffect(() => {
-    handleCartAlert();
-  }, []);
 
   const createCart = useCallback(async () => {
     try {
@@ -435,45 +428,79 @@ export const useCart = () => {
     }
   }, [shippingAddress, billingAddress, shippingMethod]);
 
-  const addToCart = async (
+  const addToCart = (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
     reset: () => void
   ) => {
+    return handleAddToCart(data, reset);
+  };
+
+  const handleAddToCart = async (
+    data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
+    reset?: () => void,
+    productUrlKey?: string
+  ): Promise<boolean> => {
     clearAlert();
 
     const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId || isProceedToCheckout) return;
-    const payload = {
-      ...data,
-      cartId: cartId,
-    };
+    if (!cartId || isProceedToCheckout) return false;
+
     setIsAddToCartLoading(true);
 
     try {
-      const response = await addProductToCart(payload);
+      const response = await addProductToCart({ ...data, cartId });
+
       if (response?.status === "success") {
         await refetchCartDetails();
         showAlert(
           response.message || localization.messages.cart.addToCartSuccess,
           "success"
         );
-        reset();
+
+        if (reset) reset();
+        return true;
+      }
+
+      if (isCartExpired(response)) {
+        await createCart();
+        return await handleAddToCart(data, reset, productUrlKey);
+      }
+
+      if (productUrlKey) {
+        const url = `${storeURL}${generateRoute(
+          ROUTES.CATEGORY_PRODUCT_CMS_PAGE,
+          { urlKey: productUrlKey }
+        )}`;
+        const separator = url.includes("?") ? "&" : "?";
+        const message = encodeURIComponent(
+          response?.message || localization.cart.addToCartError
+        );
+
+        router.push(
+          `${url}${separator}alert_type=error&alert_message=${message}`
+        );
+        return false;
       } else {
-        if (isCartExpired(response)) {
-          await createCart();
-          await addToCart(data, reset);
-        } else {
-          showAlert(
-            response?.message || localization.cart.addToCartError,
-            "error"
-          );
-        }
+        showAlert(
+          response?.message || localization.cart.addToCartError,
+          "error"
+        );
       }
     } catch (error) {
       console.error("Error adding product to cart:", error);
+      showAlert(localization.cart.addToCartError, "error");
     } finally {
       setIsAddToCartLoading(false);
     }
+
+    return false;
+  };
+
+  const addToCartFromCard = (
+    data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
+    productUrlKey: string
+  ): Promise<boolean> => {
+    return handleAddToCart(data, () => {}, productUrlKey);
   };
 
   const fetchCartItem = async (itemId: string) => {
@@ -597,18 +624,6 @@ export const useCart = () => {
       removeCartId();
     }
   };
-  const handleCartAlert = async () => {
-    const alertMessages = localStorage.getItem("reOrderMessage");
-    await refetchCartDetails();
-    if (alertMessages != null) {
-      const reOrderMessage = JSON.parse(alertMessages);
-      const messages = reOrderMessage.map(
-        (msg: { message: string }) => msg.message
-      );
-      setReOrderErrors(messages, "error");
-      localStorage.removeItem("reOrderMessage");
-    }
-  };
 
   return {
     createCart,
@@ -644,11 +659,7 @@ export const useCart = () => {
     setIsFetchingCartItem,
     updateCartItem,
     getSavedCartDetails,
-    reOrderErrors,
-    setReOrderErrors,
-    handleCartAlert,
     isFetchingShippingRates,
-    clearAllReOrderErrors,
-    clearReOrderError,
+    addToCartFromCard,
   };
 };

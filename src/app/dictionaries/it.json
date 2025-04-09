@@ -35,7 +35,8 @@
     "enterToSearchBlogs": "Premi Invio per cercare nei blog...",
     "stayTuned": "Rimani sintonizzato!",
     "noBlogsAvailable": "Nessun blog disponibile al momento. Torna presto!",
-    "noBlogsFound": "Nessun blog trovato"
+    "noBlogsFound": "Nessun blog trovato",
+    "more": "Più"
   },
   "products": {
     "cart": "Aggiungi al carrello",
@@ -396,7 +397,8 @@
     "showing": "Mostra",
     "of": "di",
     "results": "risultati",
-    "for": "per"
+    "for": "per",
+    "resultsPerPage": "Risultati per pagina"
   },
   "orderDetails": {
     "order": "Ordine",
@@ -443,5 +445,23 @@
     "allInvoices": "Tutte le Fatture",
     "allShipments": "Tutte le Spedizioni",
     "allRefunds": "Tutti i Rimborsi"
+  },
+  "socialMediaShare": {
+    "facebook": {
+      "title": "Condividi su Facebook"
+    },
+    "twitter": {
+      "title": "Condividi su Twitter"
+    },
+    "linkedin": {
+      "title": "Condividi su LinkedIn"
+    },
+    "whatsapp": {
+      "title": "Condividi su WhatsApp",
+      "message": "Dai un'occhiata a questo prodotto:"
+    },
+    "email": {
+      "title": "Condividi via Email"
+    }
   }
 }

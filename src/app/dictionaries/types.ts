@@ -21,6 +21,7 @@ type Pagination = {
   of: string;
   results: string;
   for: string;
+  resultsPerPage: string;
 };
 
 // type CartTypes = Record<string, string>;
@@ -31,6 +32,14 @@ type Pagination = {
 //     region: string;
 //   }
 // };
+
+export type SocialMediaShareType = {
+  facebook: { title: string };
+  twitter: { title: string };
+  linkedin: { title: string };
+  whatsapp: { title: string; message: string };
+  email: { title: string };
+};
 
 export type Dictionary = {
   general: Record<string, string>;
@@ -65,6 +74,7 @@ export type Dictionary = {
   checkout: Record<string, string>;
   quote: Record<string, string>;
   orderDetails: Record<string, string>;
+  socialMediaShare: SocialMediaShareType;
 };
 
 export type Dictionaries = {

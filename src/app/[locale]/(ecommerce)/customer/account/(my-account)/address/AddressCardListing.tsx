@@ -68,7 +68,7 @@ const AddressCardListing = ({
 
   const { totalPages } = usePagination({
     currentPage,
-    itemsPerPage: 'limit' in pagination ? pagination.limit : 10,
+    defaultValue: 'limit' in pagination ? pagination.limit : 10,
     total: 'total' in pagination ? pagination.total : 0,
   });
 

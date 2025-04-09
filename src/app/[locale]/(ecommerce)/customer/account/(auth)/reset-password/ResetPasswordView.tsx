@@ -7,7 +7,8 @@ import {
   ResetPasswordFormData,
   ResetPasswordForm,
 } from "headless-ui-components/Auth/ResetPassword";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useEffect } from "react";
 import NotFoundPage from "../../../../not-found";
 import { useSetting } from "@/contexts/SettingContext";

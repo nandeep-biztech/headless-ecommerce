@@ -1,7 +1,11 @@
 "use client";
 
 import { getBlogDetails, getBlogLeftPanel, getBlogs } from "@/actions/blog";
-import { BLOG_URL_PREFIX } from "@/constants";
+import {
+  BLOG_URL_PREFIX,
+  DEFAULT_ROWS_PER_PAGE_FOR_BLOG,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_BLOG,
+} from "@/constants";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -20,12 +24,8 @@ import { FilterIcon } from "headless-ui-components/FilterPanel";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  useRouter,
-  useSearchParams,
-  notFound,
-  usePathname,
-} from "next/navigation";
+import { useSearchParams, notFound, usePathname } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { useSEODetails } from "@/hooks/useSEODetails";
@@ -80,7 +80,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const searchParams = useSearchParams();
 
   const currentView = useMemo(
-    () => isMobile() ? "list" : (searchParams.get("view") ?? "grid"),
+    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
     [searchParams]
   );
 
@@ -270,6 +270,13 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
     fetchBlogLeftPanel();
   }, []);
 
+  const { startItem, endItem, totalPages, currentRowsPerPage } = usePagination({
+    currentPage,
+    defaultValue: DEFAULT_ROWS_PER_PAGE_FOR_BLOG,
+    total: pagination.total,
+    options: DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_BLOG,
+  });
+
   // Fetch blogs or blog details based on filterKey
   useEffect(() => {
     const fetchBlogsOrDetails = async () => {
@@ -284,7 +291,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
       ) {
         try {
           const response = await getBlogs({
-            pageSize: 6,
+            pageSize: currentRowsPerPage,
             pageNumber: currentPage,
             ...(filterKey === BLOG_URL_PREFIX.CATEGORY &&
               filterValue && { category: decodeURIComponent(filterValue) }),
@@ -327,19 +334,19 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
     };
 
     fetchBlogsOrDetails();
-  }, [filterKey, filterValue, currentPage, blogSettings.blogUrl]);
+  }, [
+    filterKey,
+    filterValue,
+    currentPage,
+    blogSettings.blogUrl,
+    currentRowsPerPage,
+  ]);
 
   const handleViewChange = (view: string) => {
     const params = new URLSearchParams(searchParams.toString());
     params.set("view", view);
     window.history.pushState(null, "", `?${params.toString()}`);
   };
-
-  const { startItem, endItem, totalPages } = usePagination({
-    currentPage,
-    itemsPerPage: pagination.limit,
-    total: pagination.total,
-  });
 
   const handlePageChange = useCallback(
     (page: number) => {
@@ -348,6 +355,16 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
       window.history.pushState(null, "", `?${params.toString()}`);
     },
     [searchParams]
+  );
+
+  const handleChangeRowsPerPage = useCallback(
+    (limit: number) => {
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("pageSize", limit.toString());
+      params.set("pageNumber", "1");
+      router.push(`?${decodeURI(params.toString())}`);
+    },
+    [router, searchParams]
   );
 
   const handleEnterPress = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -437,12 +454,13 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
           listView: localization.general.listView,
           showing: localization.pagination.showing,
           of: localization.pagination.of,
-          results: localization.general.results,
+          results: localization.pagination.results,
           prevLabel: localization.pagination.prevLabel,
           nextLabel: localization.pagination.nextLabel,
           readMore: localization.general.readMore,
           categories: localization.general.categories,
           for: localization.pagination.for,
+          resultsPerPage: localization.pagination.resultsPerPage,
         }}
         handleViewChange={handleViewChange}
         handlePageChange={handlePageChange}
@@ -456,6 +474,9 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
         }
         storeURL={storeURL}
         isMobile={isMobile()}
+        handleChangeRowsPerPage={handleChangeRowsPerPage}
+        currentRowsPerPage={currentRowsPerPage}
+        perPageOptions={DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_BLOG}
       />
     );
   };
@@ -484,7 +505,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
             {filterKey !== BLOG_URL_PREFIX.POST &&
               filterKey !== BLOG_URL_PREFIX.SEARCH &&
               (isLoading ? (
-                <div className="skeleton rounded-lg h-7 w-48 md:w-64 lg:w-80 2xl:w-[300px]"></div>
+                <div className="skeleton rounded-lg h-7 md:h-12 w-48 md:w-64 lg:w-80 2xl:w-[300px]"></div>
               ) : (
                 <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
                   {blogTitle}

@@ -1,115 +1,59 @@
 "use client";
-import { DEFAULT_IMAGE_PATH } from "@/constants";
+
 import { ProductAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import { ProductCard } from "headless-ui-components/Product";
 import Image from "next/image";
 import Link from "next/link";
-import { Autoplay } from "swiper/modules";
 import { brandedProductSwiperConfig } from "@/config/swiperConfig";
-import { getProductDetailUrl } from "@/utils/category";
-import { useContext, useCallback } from "react";
-import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { useRouter } from "next/navigation";
-import { useWishlist } from "@/hooks/useWishlist";
-import { useWishlistContext } from "@/contexts/WishlistContext";
+import { useProductCard } from "@/hooks/useProductCard";
 
 interface Props {
   products: ProductAPI.Product[];
 }
 
 const BrandedProductSlider = ({ products }: Props) => {
-  const router = useRouter();
-  const { storeURL, localization } = useContext(LocalizationContext);
-  const { addItemToWishlist, removeItemFromWishlist, alert, clearAlert } =
-    useWishlist();
-  const { wishlistItems } = useWishlistContext();
+  const {
+    cartAlert,
+    clearCartAlert,
+    wishlistAlert,
+    clearWishlistAlert,
+    checkProductInWishlist,
+    getDefaultConfig,
+  } = useProductCard("product-sliders");
 
-  // Map products and check if they exist in wishlist
-  const productsWithWishlist = products.map((product) => ({
-    ...product,
-    isWishlist: wishlistItems?.includes(product.sku) || false,
-  }));
-
-  const handleCardClick = useCallback(
-    (product: ProductAPI.Product) => {
-      router.push(
-        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
-      );
-    },
-    [router, storeURL]
-  );
-
-  const handleShopNowClick = useCallback(
-    (product: ProductAPI.Product) => {
-      handleCardClick(product);
-    },
-    [handleCardClick]
-  );
-
-  const handleWishlistClick = useCallback(
-    async (product: ProductAPI.Product) => {
-      const action = product.isWishlist
-        ? removeItemFromWishlist({ sku: product.sku })
-        : addItemToWishlist({ sku: product.sku, qty: 1 });
-
-      await action.then((response) => {
-        if (response) product.isWishlist = !product.isWishlist;
-      });
-    },
-    [addItemToWishlist, removeItemFromWishlist]
-  );
-
+  const productsWithWishlist = checkProductInWishlist(products);
   const slides = productsWithWishlist.map((product) => ({
     id: product.id,
     Component: ProductCard,
     props: {
       ImageComponent: Image,
       LinkComponent: Link,
-      product: product,
-      localization: {
-        isNew: localization.products.isNew,
-        isOnSale: localization.products.isOnSale,
-        addToWishlist: localization.products.addToWishlist,
-        removeFromWishlist: localization.products.removeFromWishlist,
-      },
-      productDetailURL: getProductDetailUrl(
-        storeURL,
-        product.customAttributes.urlKey
-      ),
-      imageSliderConfig: {
-        loop: true,
-        modules: [Autoplay],
-        speed: 2800,
-        autoplay: {
-          delay: 3000,
-          disableOnInteraction: false,
-        },
-      },
-      defaultImagePath: DEFAULT_IMAGE_PATH,
-      showRatings: false,
       cardTheme: "modern",
-      shopNowButtonConfig: {
-        title: localization.products.shopNow,
-      },
-      onCardClick: handleCardClick,
-      onShopNowClick: handleShopNowClick,
-      onWishlistClick: handleWishlistClick,
+      showRatings: false,
+      ...getDefaultConfig(product),
     },
   }));
 
   return (
     <>
-      {alert && (
+      {wishlistAlert && (
         <Alert
-          message={alert.message}
-          type={alert.type}
-          onClose={clearAlert}
+          message={wishlistAlert.message}
+          type={wishlistAlert.type}
+          onClose={clearWishlistAlert}
           LinkComponent={Link}
-          link={alert.link}
-          linkText={alert.linkText}
-          afterLinkMessage={alert.afterLinkMessage}
+          link={wishlistAlert.link}
+          linkText={wishlistAlert.linkText}
+          afterLinkMessage={wishlistAlert.afterLinkMessage}
+        />
+      )}
+      {cartAlert && (
+        <Alert
+          message={cartAlert.message}
+          type={cartAlert.type}
+          onClose={clearCartAlert}
         />
       )}
       <SwiperContentSlider

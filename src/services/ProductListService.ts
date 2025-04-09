@@ -1,4 +1,8 @@
 import {
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
+} from "@/constants";
+import {
   AppliedFilterItem,
   Filters,
   SearchParams,
@@ -103,12 +107,13 @@ class ProductListService {
 
     let validLocale = locale;
     try {
-      validLocale = Intl.NumberFormat.supportedLocalesOf(locale).length > 0 ? locale : "en";
+      validLocale =
+        Intl.NumberFormat.supportedLocalesOf(locale).length > 0 ? locale : "en";
     } catch (error) {
       validLocale = "en";
-      console.log(error, "locale checking error")
+      console.error(error, "locale checking error");
     }
-    
+
     return prices.map((price) => {
       return new Intl.NumberFormat(validLocale, {
         style: "currency",
@@ -249,7 +254,13 @@ class ProductListService {
     view: string
   ) {
     const params = new URLSearchParams(searchParams.toString());
+    const currentRowsPerPage =
+      view === "list"
+        ? DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST
+        : DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID;
     params.set("view", view);
+    params.set("pageSize", currentRowsPerPage.toString());
+    params.set("pageNumber", "1");
     window.history.pushState(null, "", `?${decodeURI(params.toString())}`);
   }
 

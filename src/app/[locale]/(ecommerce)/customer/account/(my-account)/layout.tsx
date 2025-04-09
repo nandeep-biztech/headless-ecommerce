@@ -3,7 +3,8 @@ import React, { useEffect, useMemo, useState } from "react";
 import * as Tabs from "@radix-ui/react-tabs";
 import Link from "next/link";
 import { ROUTES } from "@/constants/route";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
@@ -81,19 +82,22 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const storeURLSegments = storeURL.split("/").filter(Boolean); // Remove empty strings
     const pathSegments = pathname.split("/").filter(Boolean);
-    
+
     // Check if the last segment of storeURL matches the first segment of pathname
-    const isLocaleFromURL = storeURLSegments[storeURLSegments.length - 1] === pathSegments[0];
-    
+    const isLocaleFromURL =
+      storeURLSegments[storeURLSegments.length - 1] === pathSegments[0];
+
     // Also check the locale format as a backup
     const isLocaleFormat = /^[a-z]{2}(-[A-Z]{2})?$/.test(pathSegments[0]);
-    
+
     const isLocale = isLocaleFromURL || isLocaleFormat;
-    const filteredPath = `/${pathSegments.slice(isLocale ? 1 : 0).join("/")}`;    
-    
-    const tab = tabList.find((tab) => tab.href && filteredPath.startsWith(tab.href)) || null;
+    const filteredPath = `/${pathSegments.slice(isLocale ? 1 : 0).join("/")}`;
+
+    const tab =
+      tabList.find((tab) => tab.href && filteredPath.startsWith(tab.href)) ||
+      null;
     setSelectedTab(tab?.value ?? "dashboard");
-  
+
     const currentTab = tabList.find((tabItem) => tabItem.value === tab?.value);
     const updatedBreadcrumbItems = [
       { label: localization.general.home, href: `${storeURL}` },

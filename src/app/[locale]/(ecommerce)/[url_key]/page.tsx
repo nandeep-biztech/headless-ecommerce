@@ -4,6 +4,10 @@ import BlogLayout from "@/components/Blog/BlogLayout";
 import { identifyModule } from "@/utils/identifyModule";
 import { ROUTES } from "@/constants/route";
 import ContactUsPage from "@/components/CMSPage/ContactUsPage";
+import { fetchProductDetail } from "@/actions/productDetails";
+import { headers } from "next/headers";
+import { getCurrentStoreURL } from "@/utils/store";
+import { stripHtml } from "@/utils/helpers";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList"),
@@ -28,13 +32,55 @@ const Blog = dynamic(() => import("@/components/Blog"), {
   loading: () => <BlogSkeleton containerClass="container-small" />,
 });
 
+export async function generateMetadata({
+  params,
+}: {
+  params: { url_key: string };
+}) {
+  let moduleName = "";
+  if (`/${params.url_key}` == ROUTES.CONTACT_US) {
+    moduleName = ROUTES.CONTACT_US;
+  } else {
+    moduleName = await identifyModule(params.url_key);
+  }
+
+  if (moduleName === "product") {
+    const productData = await fetchProductDetail({ urlKey: params.url_key });
+    const pathname = headers().get("x-current-path") ?? "";
+    const storeUrl = getCurrentStoreURL();
+
+    return {
+      title:
+        productData?.customAttributes?.metaTitle ?? productData?.name ?? "",
+      description:
+        productData?.customAttributes?.metaDescription ??
+        productData?.name ??
+        "",
+      keywords:
+        productData?.customAttributes?.metaKeyword ?? productData?.name ?? "",
+      openGraph: {
+        title: productData?.name ?? "",
+        description:
+          stripHtml(productData?.customAttributes?.shortDescription) ??
+          productData?.name ??
+          "",
+        images: productData?.mediaGalleryEntries.find((media) =>
+          media.types?.includes("image")
+        )?.url,
+        url: `${storeUrl}${pathname}`,
+        type: "website",
+      },
+    };
+  }
+}
+
 const Page = async ({ params }: { params: { url_key: string } }) => {
   let moduleName = "";
   if (`/${params.url_key}` == ROUTES.CONTACT_US) {
     moduleName = ROUTES.CONTACT_US;
   } else {
     moduleName = await identifyModule(params.url_key);
-  
+
     if (moduleName === "notFound") {
       return notFound();
     }
