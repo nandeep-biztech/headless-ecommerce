@@ -84,7 +84,10 @@ const MyAccountWishlist = () => {
       setWishlistId(Number(response.data?.wishlistId) || 0);
 
       setWishlistState({
-        items: response.data?.items,
+        items: response.data?.items?.map(item => ({
+          ...item,
+          isWishlist: true
+        })),
         isLoading: false,
       });
     } catch (error) {
