@@ -7,6 +7,7 @@ import ContactUsPage from "@/components/CMSPage/ContactUsPage";
 import { fetchProductDetail } from "@/actions/productDetails";
 import { headers } from "next/headers";
 import { getCurrentStoreURL } from "@/utils/store";
+import { stripHtml } from "@/utils/helpers";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList"),
@@ -60,7 +61,7 @@ export async function generateMetadata({
       openGraph: {
         title: productData?.name ?? "",
         description:
-          productData?.customAttributes?.shortDescription ??
+          stripHtml(productData?.customAttributes?.shortDescription) ??
           productData?.name ??
           "",
         images: productData?.mediaGalleryEntries.find((media) =>
