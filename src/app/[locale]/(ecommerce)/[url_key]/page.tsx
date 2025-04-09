@@ -58,14 +58,14 @@ export async function generateMetadata({
       keywords:
         productData?.customAttributes?.metaKeyword ?? productData?.name ?? "",
       openGraph: {
-        title:
-          productData?.customAttributes?.metaTitle ?? productData?.name ?? "",
+        title: productData?.name ?? "",
         description:
-          productData?.customAttributes?.metaDescription ??
+          productData?.customAttributes?.shortDescription ??
           productData?.name ??
           "",
-        images:
-          productData?.mediaGalleryEntries?.map((entry) => entry.url) ?? [],
+        images: productData?.mediaGalleryEntries.find((media) =>
+          media.types?.includes("image")
+        )?.url,
         url: `${storeUrl}${pathname}`,
         type: "website",
       },
