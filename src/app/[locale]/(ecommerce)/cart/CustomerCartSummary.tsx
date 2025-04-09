@@ -20,7 +20,7 @@ import CartSummarySkeleton, {
   FullSummarySkeleton,
 } from "./CartSummarySkeleton";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { ROUTES } from "@/constants/route";
 import CartTotals from "@/components/CartTotals";
 

@@ -7,7 +7,10 @@ import { Table } from "headless-ui-components/Utilities/Table";
 import React, { useState, useEffect, useMemo } from "react";
 import { getOrders, reOrder } from "@/actions/order";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { DEFAULT_PAGINATION, STATUS_COLORS } from "@/constants";
+import {
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE,
+  STATUS_COLORS,
+} from "@/constants";
 import { OrderListSkeletonLoader } from "./OrderListSkeletonLoader";
 import Link from "next/link";
 import { generateRoute } from "@/utils/helpers";
@@ -16,7 +19,7 @@ import { getStartEndDate } from "./helper";
 import { debounce } from "lodash";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useScrollTop } from "@/hooks/useScrollTop";
 
 interface OrderListItem extends OrderAPI.Order {
@@ -372,7 +375,9 @@ const OrdersListing = ({
             columns={columns}
             data={orders ?? []}
             paginationData={pagination ?? ({} as ProductAPI.Pagination)}
-            paginationRowsPerPageOptions={DEFAULT_PAGINATION}
+            paginationRowsPerPageOptions={
+              DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE
+            }
             customPagination={false}
             currentPage={currentPage}
             paginationServer={isForListing}

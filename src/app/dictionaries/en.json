@@ -40,7 +40,8 @@
     "callAnytime": "Call Anytime",
     "sendEmail": "Send Email",
     "getInTouchWithUs": "Get In Touch with Us",
-    "sendMessage": "Send Message"
+    "sendMessage": "Send Message",
+    "more": "More"
   },
   "products": {
     "cart": "Add to Cart",
@@ -406,7 +407,8 @@
     "showing": "Showing",
     "of": "of",
     "results": "results",
-    "for": "for"
+    "for": "for",
+    "resultsPerPage": "Results per page"
   },
   "orderDetails": {
     "order": "Order",
@@ -453,5 +455,23 @@
     "allInvoices": "All Invoices",
     "allShipments": "All Shipments",
     "allRefunds": "All Refunds"
+  },
+  "socialMediaShare": {
+    "facebook": {
+      "title": "Share on Facebook"
+    },
+    "twitter": {
+      "title": "Share on Twitter"
+    },
+    "linkedin": {
+      "title": "Share on LinkedIn"
+    },
+    "whatsapp": {
+      "title": "Share on WhatsApp",
+      "message": "Check out this product:"
+    },
+    "email": {
+      "title": "Share via Email"
+    }
   }
 }

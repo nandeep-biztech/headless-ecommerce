@@ -7,7 +7,7 @@ import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCustomer } from "@/hooks/useCustomer";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useSetting } from "@/contexts/SettingContext";
 
 const RegisterView = () => {

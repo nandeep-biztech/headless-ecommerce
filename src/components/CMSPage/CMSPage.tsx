@@ -55,12 +55,12 @@ const CMSPage = ({ urlKey }: { urlKey: string }) => {
   useEffect(() => {
     if (!isCMSPageLoading && pageDetail && Object.keys(pageDetail).length > 0) {
       setSEODetails({
-        metaTitle: pageDetail?.metaTitle || pageTitle || "",
-        metaDescription: pageDetail?.metaDescription || pageTitle || "",
-        metaKeywords: pageDetail?.metaKeywords || pageTitle || "",
+        metaTitle: pageDetail?.metaTitle ?? pageTitle ?? "",
+        metaDescription: pageDetail?.metaDescription ?? pageTitle ?? "",
+        metaKeywords: pageDetail?.metaKeywords ?? pageTitle ?? "",
       });
     }
-  }, [isCMSPageLoading, pageDetail, pageTitle]);
+  }, [isCMSPageLoading, pageDetail, pageTitle, setSEODetails]);
 
   return (
     <>

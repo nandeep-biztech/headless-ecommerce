@@ -10,7 +10,7 @@ import { useCallback, useContext } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 
 interface Props {
   categories: CategoryAPI.ExploreCategories[];
