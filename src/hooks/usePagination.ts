@@ -1,17 +1,31 @@
+import { useSearchParams } from "next/navigation";
+import { useMemo } from "react";
+
 interface PaginationProps {
   currentPage: number;
-  itemsPerPage: number;
   total: number;
+  options?: number[];
+  defaultValue: number;
 }
 
 export const usePagination = ({
   currentPage,
-  itemsPerPage,
   total,
+  options,
+  defaultValue,
 }: PaginationProps) => {
-  const startItem = (currentPage - 1) * itemsPerPage + 1;
-  const endItem = Math.min(startItem + itemsPerPage - 1, total);
-  const totalPages = Math.ceil(total / itemsPerPage);
+  const searchParams = useSearchParams();
 
-  return { startItem, endItem, totalPages };
+  const currentRowsPerPage = useMemo(() => {
+    const pageSize = Number(searchParams.get("pageSize")) || defaultValue;
+
+    // Return defaultValue if pageSize is not in allowed options
+    return options?.includes(pageSize) ? pageSize : defaultValue;
+  }, [options, defaultValue, searchParams]);
+
+  const startItem = (currentPage - 1) * currentRowsPerPage + 1;
+  const endItem = Math.min(startItem + currentRowsPerPage - 1, total);
+  const totalPages = Math.ceil(total / currentRowsPerPage);
+
+  return { startItem, endItem, totalPages, currentRowsPerPage };
 };

@@ -4,7 +4,7 @@ import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useCustomer } from "@/hooks/useCustomer";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { ForgotPasswordForm } from "headless-ui-components/Auth/ForgotPassword";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useEffect } from "react";
 
 const ForgotPasswordView = () => {

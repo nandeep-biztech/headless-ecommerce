@@ -1,5 +1,6 @@
 import { FAQPage, Question, WithContext } from "schema-dts";
-import Script from "next/script";
+import { useEffect, useMemo } from "react";
+import { createJsonLdScript } from "./helper";
 
 interface FAQItem {
   question: string;
@@ -11,29 +12,29 @@ interface FAQSchemaProps {
 }
 
 const FAQSchema: React.FC<FAQSchemaProps> = ({ faqs }) => {
-  if (!faqs.length) return null;
-
-  const jsonLd: WithContext<FAQPage> = {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.question,
-      acceptedAnswer: {
-        "@type": "Answer",
-        text: faq.answer,
-      },
-    })) as Question[],
-  };
-
-  return (
-    <Script
-      id="faq-schema"
-      type="application/ld+json"
-      strategy="afterInteractive"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
+  const jsonLd = useMemo(
+    (): WithContext<FAQPage> => ({
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      mainEntity: faqs.map((faq) => ({
+        "@type": "Question",
+        name: faq.question,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: faq.answer,
+        },
+      })) as Question[],
+    }),
+    [faqs]
   );
+
+  useEffect(() => {
+    if (!faqs.length) return;
+
+    return createJsonLdScript("faq-schema", jsonLd);
+  }, [jsonLd, faqs]);
+
+  return null;
 };
 
 export default FAQSchema;

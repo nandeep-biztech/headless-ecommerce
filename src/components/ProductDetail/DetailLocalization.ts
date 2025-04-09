@@ -14,6 +14,7 @@ export const productDetailLocalization = (localization: Dictionary) => ({
   addingToWishlist: localization.products.addingToWishlist,
   add: localization.general.add,
   subtract: localization.general.subtract,
+  socialMediaShare: localization.socialMediaShare,
 });
 
 export const reviewFormLocalization = (localization: Dictionary) => ({

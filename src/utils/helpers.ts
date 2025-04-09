@@ -132,3 +132,8 @@ export const isTablet = () => {
 export const isDesktop = () => {
   return typeof window !== "undefined" && window.innerWidth >= 1024;
 };
+
+export const stripHtml = (html: string | undefined | null): string => {
+  if (!html) return '';
+  return html.replace(/<[^>]*>/g, '');
+};

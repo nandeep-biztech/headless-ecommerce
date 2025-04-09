@@ -20,7 +20,7 @@ import CartSummarySkeleton, {
   FullSummarySkeleton,
 } from "./CartSummarySkeleton";
 
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { ROUTES } from "@/constants/route";
 import CartTotals from "@/components/CartTotals";
 
@@ -85,7 +85,6 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
       postcode: updatedFormData.postcode,
     };
     if (updatedFormData.countryId === "") return;
-    console.log("handleFieldChange", field, newShippingAddressState);
     if (selectedCountry !== updatedFormData.countryId)
       setSelectedCountry(updatedFormData.countryId);
 

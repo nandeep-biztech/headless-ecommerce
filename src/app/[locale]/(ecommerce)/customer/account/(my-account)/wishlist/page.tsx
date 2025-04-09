@@ -1,11 +1,9 @@
 "use client";
 
 import * as Dialog from "@radix-ui/react-dialog";
-import { DEFAULT_IMAGE_PATH } from "@/constants/imagePaths";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { View } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
-import { getProductDetailUrl } from "@/utils/category";
 import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { Alert, AlertContainer } from "headless-ui-components/Utilities/Alert";
 import {
@@ -14,7 +12,7 @@ import {
 } from "headless-ui-components/ProductList";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useEffect, useState } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import EmptyWishlist from "./EmptyWishlist";
@@ -31,10 +29,10 @@ import { Button } from "headless-ui-components/Utilities/Button";
 import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import { isMobile } from "@/utils/helpers";
+import { useProductCard } from "@/hooks/useProductCard";
 
 const MyAccountWishlist = () => {
   const { shareWishlistSettings } = useSetting();
-  const router = useRouter();
   const { localization, storeURL } = useLocalization();
   const { setSEODetails } = useSEODetails();
   const searchParams = useSearchParams();
@@ -56,6 +54,11 @@ const MyAccountWishlist = () => {
     () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
     [searchParams]
   );
+  const {
+    cartAlert: addToCartAlert,
+    clearCartAlert: clearAddToCartAlert,
+    getDefaultConfig,
+  } = useProductCard("wishlist");
 
   const [wishlistState, setWishlistState] = useState<{
     items: WishlistAPI.WishlistItem[] | undefined;
@@ -81,7 +84,10 @@ const MyAccountWishlist = () => {
       setWishlistId(Number(response.data?.wishlistId) || 0);
 
       setWishlistState({
-        items: response.data?.items,
+        items: response.data?.items?.map(item => ({
+          ...item,
+          isWishlist: true
+        })),
         isLoading: false,
       });
     } catch (error) {
@@ -102,22 +108,6 @@ const MyAccountWishlist = () => {
     (view: string) =>
       ProductListService.handleProductViewSelection(searchParams, view),
     [searchParams]
-  );
-
-  const handleCardClick = useCallback(
-    (product: ProductAPI.Product) => {
-      router.push(
-        getProductDetailUrl(storeURL, product.customAttributes.urlKey)
-      );
-    },
-    [router, storeURL]
-  );
-
-  const handleShopNowClick = useCallback(
-    (product: ProductAPI.Product) => {
-      handleCardClick(product);
-    },
-    [handleCardClick]
   );
 
   const updateWishlistState = (wishlistItemId: number) => {
@@ -293,35 +283,21 @@ const MyAccountWishlist = () => {
             clearAllAlerts={clearAllCartErrors}
             onCloseAlert={clearCartError}
           />
+          {addToCartAlert && (
+            <Alert
+              message={addToCartAlert.message}
+              type={addToCartAlert.type}
+              onClose={clearAddToCartAlert}
+            />
+          )}
           {wishlistState?.items && wishlistState?.items.length > 0 ? (
             <ProductListView
               view={currentView}
               products={wishlistState?.items ?? []}
               productCardConfig={{
-                defaultImagePath: DEFAULT_IMAGE_PATH,
                 ImageComponent: Image,
                 LinkComponent: Link,
-                imageWidth: 200,
-                imageHeight: 200,
-                localization: {
-                  isNew: localization.products.isNew,
-                  isOnSale: localization.products.isOnSale,
-                  addToWishlist: localization.products.addToWishlist,
-                  removeFromWishlist: localization.products.removeFromWishlist,
-                },
-                ratingConfig: {
-                  emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-                  fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-                  fractions: 0.1,
-                  readonly: true,
-                },
-                productDetailURL: getProductDetailUrl(storeURL),
-                shopNowButtonConfig: {
-                  title: localization.products.shopNow,
-                },
-                product: {} as ProductAPI.Product,
-                onCardClick: handleCardClick,
-                onShopNowClick: handleShopNowClick,
+                ...getDefaultConfig({} as ProductAPI.Product),
                 onWishlistClick: handleWishlistClick,
                 cardTheme: "wishlist",
               }}

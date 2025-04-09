@@ -4,12 +4,14 @@ import React, { useState } from "react";
 import OrdersListing from "@/components/Order/OrdersListing";
 import { getStartEndDate } from "@/components/Order/helper";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { DEFAULT_ROWS_PER_PAGE } from "@/constants";
+import { DEFAULT_ROWS_PER_PAGE_FOR_TABLE } from "@/constants";
 import { useSEODetails } from "@/hooks/useSEODetails";
 
 const MyAccountOrders = () => {
   const [currentPage, setCurrentPage] = useState<number>(1);
-  const [rowsPerPage, setRowsPerPage] = useState<number>(DEFAULT_ROWS_PER_PAGE);
+  const [rowsPerPage, setRowsPerPage] = useState<number>(
+    DEFAULT_ROWS_PER_PAGE_FOR_TABLE
+  );
   const [searchTerm, setSearchTerm] = useState<string>("");
   const [activeFilter, setActiveFilter] = useState<string | null>(
     "LAST_30_DAYS"

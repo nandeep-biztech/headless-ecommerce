@@ -1,10 +1,11 @@
 "use client";
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   AttributesSelector,
   ProductPrice,
   TierPrices,
   CustomOptions,
+  SocialMediaSharable,
 } from "headless-ui-components/ProductDetails";
 import {
   HeadingElement,
@@ -27,6 +28,11 @@ import CartFormSkeleton from "./CartFormSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { AttributeOptions, SelectedAttribute } from "./ProductDetail.types";
 import { DesignItButton } from "../DesignerTool/DesignItButton";
+import { generateRoute, isDesktop } from "@/utils/helpers";
+import { ROUTES } from "@/constants/route";
+import Link from "next/link";
+import { SocialMediaShareType } from "@/app/dictionaries/types";
+
 interface Props {
   product: ProductAPI.ProductDetailsResult;
   attribute: ProductAPI.ProductAttribute[];
@@ -45,6 +51,7 @@ interface Props {
     addingToWishlist: string;
     add: string;
     subtract: string;
+    socialMediaShare: SocialMediaShareType;
   };
   unavailableVariants: ProductAPI.UnavailableVariants;
   attributeSelection: (updatedValues: SelectedAttribute) => void;
@@ -69,7 +76,7 @@ const ProductInformation = ({
   isAddToCartLoading,
   onReviewClick,
 }: Props) => {
-  const { localization: translation } = useLocalization();
+  const { localization: translation, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
     [] as CartAPI.CartItemOptions[]
@@ -77,6 +84,7 @@ const ProductInformation = ({
   const [attributeValues, setAttributeValues] = useState(
     {} as { [key: string]: AttributeOptions }
   );
+  const attributesSelectorRef = useRef<{ resetSelectedValues: () => void } | null>(null);
   const searchParams = useSearchParams();
 
   const cartItemId = useMemo(
@@ -125,6 +133,7 @@ const ProductInformation = ({
     } else {
       await handleCartClick(data, reset, "");
     }
+    attributesSelectorRef.current?.resetSelectedValues();
   };
 
   const handleWishListSubmit = async (
@@ -134,6 +143,7 @@ const ProductInformation = ({
     setIsWishlistSubmitting(true);
     await handleWishlistClick(data, reset);
     setIsWishlistSubmitting(false);
+    attributesSelectorRef.current?.resetSelectedValues();
   };
 
   const form = useCartWishlistForm(
@@ -163,7 +173,7 @@ const ProductInformation = ({
             acc[label] = {
               id: attr.optionValue.toString(),
               label: attr.label,
-              optionId: attr.optionId,
+              optionId: attr.optionId.toString(),
               optionValue: attr.optionValue.toString(),
             };
             return acc;
@@ -238,6 +248,7 @@ const ProductInformation = ({
             <>
               {attribute && (
                 <AttributesSelector
+                  ref={attributesSelectorRef}
                   attributes={attribute}
                   unavailableVariants={unavailableVariants}
                   allAttributesSelected={attributeSelection}
@@ -346,6 +357,15 @@ const ProductInformation = ({
               </div>
             </>
           )}
+          <SocialMediaSharable
+            LinkComponent={Link}
+            url={`${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+              urlKey: product?.sku,
+            })}`}
+            title={product?.name}
+            localization={localization.socialMediaShare}
+            isMobile={!isDesktop()}
+          />
         </form>
       </FormProvider>
     </>

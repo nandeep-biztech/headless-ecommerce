@@ -134,7 +134,7 @@ const CustomerAddressList = ({
 
   const { totalPages } = usePagination({
     currentPage,
-    itemsPerPage: "limit" in pagination ? pagination.limit : 5,
+    defaultValue: "limit" in pagination ? pagination.limit : 5,
     total: "total" in pagination ? pagination.total : 0,
   });
 
