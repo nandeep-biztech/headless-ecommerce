@@ -15,7 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from "nextjs-toploader/app";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { sanitizeInput } from "@/utils/trimSpaces";

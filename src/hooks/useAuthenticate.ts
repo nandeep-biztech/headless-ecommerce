@@ -29,7 +29,7 @@ import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 
 import omit from "lodash/omit";
 import { useSearchParams, useRouter as useNavigationRouter } from "next/navigation";
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
 export const useAuthenticate = () => {
   const { alert, showAlert, clearAlert } = useAlert();

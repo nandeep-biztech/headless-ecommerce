@@ -12,7 +12,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import Link, { LinkProps } from "next/link";
 import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
 import { redirect } from "next/navigation";
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from "nextjs-toploader/app";
 import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
 import { reOrder } from "@/actions/order";
 import { useSetting } from "@/contexts/SettingContext";

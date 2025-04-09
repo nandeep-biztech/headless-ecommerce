@@ -28,7 +28,7 @@ import {
   useMultipleAlerts,
 } from "headless-ui-components/Utilities/Alert";
 import { usePathname } from "next/navigation";
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useEffect, useState } from "react";
 
 export const emptyAddress: AccountAPI.Address = {

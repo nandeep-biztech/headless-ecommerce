@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from "nextjs-toploader/app";
 import { OrderAPI, SettingsAPI } from "headless-api-wrapper-types";
 import { generateRoute } from "@/utils/helpers";
 import { PROTECTED_ROUTES, ROUTES } from "@/constants/route";

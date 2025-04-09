@@ -6,7 +6,7 @@ import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { ProductListView } from "headless-ui-components/ProductList";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useContext, useEffect, useState } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import { API_ROUTES } from "@/constants/apiRoutes";
