@@ -455,5 +455,23 @@
     "allInvoices": "All Invoices",
     "allShipments": "All Shipments",
     "allRefunds": "All Refunds"
+  },
+  "socialMediaShare": {
+    "facebook": {
+      "title": "Share on Facebook"
+    },
+    "twitter": {
+      "title": "Share on Twitter"
+    },
+    "linkedin": {
+      "title": "Share on LinkedIn"
+    },
+    "whatsapp": {
+      "title": "Share on WhatsApp",
+      "message": "Check out this product:"
+    },
+    "email": {
+      "title": "Share via Email"
+    }
   }
 }

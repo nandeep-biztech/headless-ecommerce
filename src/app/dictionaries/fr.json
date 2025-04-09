@@ -437,5 +437,23 @@
     "allInvoices": "Toutes les Factures",
     "allShipments": "Toutes les Expéditions",
     "allRefunds": "Tous les Remboursements"
+  },
+  "socialMediaShare": {
+    "facebook": {
+      "title": "Partager sur Facebook"
+    },
+    "twitter": {
+      "title": "Partager sur Twitter"
+    },
+    "linkedin": {
+      "title": "Partager sur LinkedIn"
+    },
+    "whatsapp": {
+      "title": "Partager sur WhatsApp",
+      "message": "Découvrez ce produit :"
+    },
+    "email": {
+      "title": "Partager par Email"
+    }
   }
 }

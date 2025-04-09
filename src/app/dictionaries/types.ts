@@ -33,6 +33,14 @@ type Pagination = {
 //   }
 // };
 
+export type SocialMediaShareType = {
+  facebook: { title: string };
+  twitter: { title: string };
+  linkedin: { title: string };
+  whatsapp: { title: string; message: string };
+  email: { title: string };
+};
+
 export type Dictionary = {
   general: Record<string, string>;
   products: Record<string, string>;
@@ -65,6 +73,7 @@ export type Dictionary = {
   cart: Record<string, string>;
   checkout: Record<string, string>;
   orderDetails: Record<string, string>;
+  socialMediaShare: SocialMediaShareType;
 };
 
 export type Dictionaries = {
