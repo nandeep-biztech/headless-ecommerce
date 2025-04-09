@@ -5,7 +5,7 @@ import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter } from 'nextjs-toploader/app';
 import { useContext, useEffect, useState, useTransition } from "react";
 import { Autoplay } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";

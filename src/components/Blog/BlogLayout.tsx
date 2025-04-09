@@ -24,12 +24,8 @@ import { FilterIcon } from "headless-ui-components/FilterPanel";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  useRouter,
-  useSearchParams,
-  notFound,
-  usePathname,
-} from "next/navigation";
+import { useSearchParams, notFound, usePathname } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { useSEODetails } from "@/hooks/useSEODetails";

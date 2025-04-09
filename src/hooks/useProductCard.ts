@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useCart } from "./useCart";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { getProductDetailUrl } from "@/utils/category";
-import { useRouter } from "next/navigation";
+import { useRouter } from 'nextjs-toploader/app';
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useWishlist } from "./useWishlist";
 import { useWishlistItems } from "@/contexts/WishlistContext";
