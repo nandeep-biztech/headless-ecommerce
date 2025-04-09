@@ -1,5 +1,6 @@
 import { BreadcrumbList, ListItem, WithContext } from "schema-dts";
-import Script from "next/script";
+import React, { useEffect, useMemo } from "react";
+import { createJsonLdScript } from "./helper";
 
 interface BreadcrumbItem {
   label: string;
@@ -11,27 +12,27 @@ interface BreadCrumbSchemaProps {
 }
 
 const BreadCrumbSchema: React.FC<BreadCrumbSchemaProps> = ({ breadcrumbs }) => {
-  if (!breadcrumbs.length) return null;
-
-  const jsonLd: WithContext<BreadcrumbList> = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: breadcrumbs.map((breadcrumb, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      name: breadcrumb.label,
-      ...(breadcrumb.href && { item: breadcrumb.href }),
-    })) as ListItem[],
-  };
-
-  return (
-    <Script
-      id="breadcrumb-schema"
-      type="application/ld+json"
-      strategy="afterInteractive"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-    />
+  const jsonLd = useMemo(
+    (): WithContext<BreadcrumbList> => ({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: breadcrumbs.map((breadcrumb, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        name: breadcrumb.label,
+        ...(breadcrumb.href && { item: breadcrumb.href }),
+      })) as ListItem[],
+    }),
+    [breadcrumbs]
   );
+
+  useEffect(() => {
+    if (!breadcrumbs.length) return;
+
+    return createJsonLdScript("breadcrumb-schema", jsonLd);
+  }, [jsonLd, breadcrumbs]);
+
+  return null;
 };
 
 export default BreadCrumbSchema;

@@ -16,7 +16,7 @@ const contextData: WishlistContext = {
 
 const WishlistContext = createContext(contextData);
 
-export const useWishlistContext = (): WishlistContext =>
+export const useWishlistItems = (): WishlistContext =>
   useContext(WishlistContext);
 
 export const WishlistProvider = ({

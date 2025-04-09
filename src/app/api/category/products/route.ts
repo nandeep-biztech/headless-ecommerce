@@ -9,6 +9,7 @@ export async function GET(request: NextRequest) {
   const pageNumber = parseInt(searchParams.get("pageNumber") ?? "1");
   const sortableAttribute = searchParams.get("sortableAttribute");
   const sortOrder = searchParams.get("sortOrder");
+  const pageSize = parseInt(searchParams.get("pageSize") ?? "");
 
   // Parse filterCriteria if it exists
   const queryParams = Object.fromEntries(
@@ -31,6 +32,7 @@ export async function GET(request: NextRequest) {
     const payload: Omit<ProductAPI.ProductListBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       pageNumber,
+      pageSize,
       ...(searchText && { searchText }),
       ...(sortableAttribute && { sortableAttribute }),
       ...(sortOrder && { sortOrder }),

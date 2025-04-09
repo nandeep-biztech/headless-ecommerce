@@ -5,7 +5,7 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useCustomer } from "@/hooks/useCustomer";
 import { AccountInformationForm } from "headless-ui-components/Account";
 import { useSetting } from "@/contexts/SettingContext";

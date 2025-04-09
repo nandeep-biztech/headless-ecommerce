@@ -5,10 +5,6 @@ export const ORDER_DETAIL_TABS = {
   REFUNDS: "refunds",
 };
 
-export const DEFAULT_PAGINATION = [10, 25, 50, 100];
-
-export const DEFAULT_ROWS_PER_PAGE = 10;
-
 export const STATUS_COLORS = {
   pending: "bg-yellow-200 text-yellow-600",
   processing: "bg-blue-300 text-blue-800",

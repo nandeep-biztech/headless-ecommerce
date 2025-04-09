@@ -1,5 +1,6 @@
 import ReviewCellData from '@/app/[locale]/(ecommerce)/customer/account/(my-account)/reviews/ReviewCellData';
 import ReviewListingSkeleton from '@/app/[locale]/(ecommerce)/customer/account/(my-account)/reviews/ReviewListingSkeleton';
+import { DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE } from '@/constants';
 import { API_ROUTES } from '@/constants/apiRoutes';
 import { useLocalization } from '@/contexts/LocalizationContext';
 import { useScrollTop } from '@/hooks/useScrollTop';
@@ -96,7 +97,7 @@ const ListingComponent = ({
         paginationData={customerReviewsPagination}
         customPagination={false}
         currentPage={currentPage}
-        paginationRowsPerPageOptions={[5,10,15,20]}
+        paginationRowsPerPageOptions={DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE}
         localization={{
           prevLabel: localization.pagination.prevLabel,
           nextLabel: localization.pagination.nextLabel,

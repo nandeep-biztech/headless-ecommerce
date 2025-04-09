@@ -282,6 +282,15 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
     }
   }
 }
+.more-menu{
+  ul{
+    li{
+      a{
+        padding: 0
+      }
+    }
+  }
+}
 /* Radio Group */
 div[role="radiogroup"] {
   button[data-state="checked"] {

@@ -28,12 +28,14 @@ import {
 import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 
 import omit from "lodash/omit";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter as useNavigationRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
 export const useAuthenticate = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization, storeURL } = useLocalization();
   const router = useRouter();
+  const navigationRouter = useNavigationRouter();
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const { tokenExpirySettings } = useSetting();
@@ -56,8 +58,8 @@ export const useAuthenticate = () => {
       newSearchParams.delete("email");
     }
 
-    router.replace(`?${newSearchParams.toString()}`);
-  }, [router, searchParams, showAlert]);
+    navigationRouter.replace(`?${newSearchParams.toString()}`);
+  }, [navigationRouter, searchParams, showAlert]);
 
   const handleRegister = async (data: RegisterFormData, reset: () => void) => {
     clearAlert();

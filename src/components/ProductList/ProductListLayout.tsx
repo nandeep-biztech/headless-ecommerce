@@ -24,6 +24,13 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
+import {
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
+} from "@/constants";
+import { isMobile } from "@/utils/helpers";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -80,12 +87,34 @@ const ProductListLayout = ({
     if (isSearchPage) return searchPageTitle;
   }, [isCategoryPage, isSearchPage, categoryDetail?.name, searchPageTitle]);
 
+  const currentView = useMemo(
+    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
+    [searchParams]
+  );
+  
+  const currentRowsPerPage = useMemo(() => {
+    const defaultValue =
+      currentView === "list"
+        ? DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST
+        : DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID;
+    
+    const allowedOptions = currentView === "list"
+      ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
+      : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID;
+
+    const pageSize = Number(searchParams.get("pageSize")) || defaultValue;
+    
+    // Return defaultValue if pageSize is not in allowed options
+    return allowedOptions.includes(pageSize) ? pageSize : defaultValue;
+  }, [searchParams, currentView]);
+
   const parsedSearchParams: SearchParams = useMemo(
     () => ({
       searchText: searchParams.get("searchText") ?? "",
       pageNumber: Number(searchParams.get("pageNumber")) || 1,
       sortableAttribute: searchParams.get("sortableAttribute") ?? "",
       sortOrder: searchParams.get("sortOrder") ?? "",
+      pageSize: Number(searchParams.get("pageSize")) || currentRowsPerPage,
       filters: {
         ...filterState.keys.reduce((acc, key) => {
           const values = searchParams.getAll(`filters[${key}]`);
@@ -97,7 +126,7 @@ const ProductListLayout = ({
         }),
       },
     }),
-    [searchParams, filterState.keys]
+    [searchParams, filterState.keys, currentRowsPerPage]
   );
 
   // Memoize expensive filter criteria generation
@@ -160,6 +189,7 @@ const ProductListLayout = ({
           searchText: parsedSearchParams.searchText,
           sortableAttribute: parsedSearchParams.sortableAttribute,
           sortOrder: parsedSearchParams.sortOrder,
+          pageSize: parsedSearchParams.pageSize,
           filterCriteria,
         });
       setProductState({
@@ -325,7 +355,7 @@ const ProductListLayout = ({
             {productState.isLoading ||
             (isFetchingInitialData && filterState.isLoading) ? (
               <ProductListSectionSkeleton
-                view={searchParams.get("view") as View}
+                view={currentView as View}
               />
             ) : (
               <>
