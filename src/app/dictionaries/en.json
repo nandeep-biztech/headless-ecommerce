@@ -235,7 +235,10 @@
   "quote": {
     "quote": "Quote",
     "quoteCart": "Quote Cart",
-    "emptyQuote": "You have no items in your quote."
+    "emptyQuote": "You have no items in your quote.",
+    "updateQuote": "Update Quote",
+    "clearQuote": "Clear Quote",
+    "submitQuote": "Submit Quote"
   },
   "placeholders": {
     "email": "Enter your Email",

@@ -240,7 +240,10 @@
   "quote": {
     "quote": "Preventivo",
     "quoteCart": "Carrello Preventivi",
-    "emptyQuote": "Non hai articoli nel tuo preventivo."
+    "emptyQuote": "Non hai articoli nel tuo preventivo.",
+    "updateQuote": "Aggiorna Preventivo",
+    "clearQuote": "Cancella Preventivo",
+    "submitQuote": "Invia Preventivo"
   },
   "errors": {
     "email": {

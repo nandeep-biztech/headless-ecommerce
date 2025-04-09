@@ -7,6 +7,8 @@ import { useCallback, useState } from "react";
 export const useQuote = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isItemRemoving, setIsItemRemoving] = useState(false);
+  const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
+  const [isClearQuoteLoading, setIsClearQuoteLoading] = useState(false);
   const { clearAlert } = useAlert();
   const [itemQuantities, setItemQuantities] = useState<Omit<
     QuoteAPI.QuoteItemUpdateRequest,
@@ -67,6 +69,21 @@ export const useQuote = () => {
     });
   };
 
+  const updateQuantity = useCallback(async () => {
+    clearAlert();
+    setIsQuantityUpdating(true);
+    try {
+      if (itemQuantities === null) return;
+      setItemsBeingUpdated(itemQuantities.quoteItem.map((item) => item.itemId));
+    } catch (error) {
+      console.error("Error updating quote:", error);
+    } finally {
+      setItemQuantities(null);
+      setIsQuantityUpdating(false);
+      setItemsBeingUpdated([]);
+    }
+  }, [itemQuantities]);
+
   const removeItemFromQuote = async (itemId: number) => {
     clearAlert();
 
@@ -74,11 +91,23 @@ export const useQuote = () => {
     setItemsBeingUpdated((prev) => [...prev, itemId]);
     try {
     } catch (error) {
-      console.error("Error removing item from cart:", error);
+      console.error("Error removing item from quote:", error);
     } finally {
       setItemQuantities(null);
       setIsItemRemoving(false);
       setItemsBeingUpdated([]);
+    }
+  };
+
+  const clearCustomerQuote = async () => {
+    clearAlert();
+
+    setIsClearQuoteLoading(true);
+    try {
+    } catch (error) {
+      console.error("Error clearing quote:", error);
+    } finally {
+      setIsClearQuoteLoading(false);
     }
   };
 
@@ -91,5 +120,9 @@ export const useQuote = () => {
     itemsBeingUpdated,
     isItemRemoving,
     itemQuantities,
+    isClearQuoteLoading,
+    clearCustomerQuote,
+    isQuantityUpdating,
+    updateQuantity,
   };
 };

@@ -228,7 +228,10 @@
   "quote": {
     "quote": "Devis",
     "quoteCart": "Panier de devis",
-    "emptyQuote": "Vous n'avez aucun article dans votre panier de devis."
+    "emptyQuote": "Vous n'avez aucun article dans votre panier de devis.",
+    "updateQuote": "Mettre à jour le devis",
+    "clearQuote": "Vider le devis",
+    "submitQuote": "Soumettre le devis"
   },
   "placeholders": {
     "email": "Entrez votre e-mail",

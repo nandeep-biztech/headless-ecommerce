@@ -12,7 +12,7 @@ export const quoteData: QuoteAPI.QuoteListResponse = {
           qty: 2,
           rowTotal: "$104",
           name: "Radiant Tee",
-          image: "https://via.placeholder.com/150",
+          image: "https://dev-headless-magento.printxpand.net/media/catalog/product/m/e/men_s_t-shirts_2024-5-6_13-26-14.jpg",
           options: [
             {
               optionId: "9",
@@ -53,7 +53,7 @@ export const quoteData: QuoteAPI.QuoteListResponse = {
           qty: 1,
           rowTotal: "$75",
           name: "Push It Messenger Bag",
-          image: "https://via.placeholder.com/150",
+          image: "https://dev-headless-magento.printxpand.net/media/catalog/product/6/1/61tqwnsyqjl._sx522_-removebg-preview_1.png",
           options: [],
           attributes: [
             {
@@ -73,7 +73,7 @@ export const quoteData: QuoteAPI.QuoteListResponse = {
           qty: 3,
           rowTotal: "$105",
           name: "Argus All-Weather Tank",
-          image: "https://via.placeholder.com/150",
+          image: "https://dev-headless-magento.printxpand.net/media/catalog/product/m/e/men_s_t-shirts_2024-5-6_13-29-13.jpg",
           options: [
             {
               optionId: "12",
