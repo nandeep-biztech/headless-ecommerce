@@ -41,7 +41,6 @@ import {
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import RecentlyViewProduct from "./RecentlyViewProduct";
-import { useSEODetails } from "@/hooks/useSEODetails";
 import ProductSchema from "@/Schema/ProductSchema";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 import { useProductDetail } from "@/hooks/useProductDetail";
@@ -94,7 +93,6 @@ const ProductDetails = ({ productSku }: Props) => {
   );
   const [configurableProductSku, setConfigurableProductSku] =
     useState<string>("");
-  const { setSEODetails, setOpenGraphMeta } = useSEODetails();
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
     productName: string
@@ -146,27 +144,6 @@ const ProductDetails = ({ productSku }: Props) => {
           productBreadcrumbData?.data ?? null,
           productData?.name ?? productSku
         );
-        setSEODetails({
-          metaTitle:
-            productData?.customAttributes?.metaTitle ?? productData?.name ?? "",
-          metaDescription:
-            productData?.customAttributes?.metaDescription ??
-            productData?.name ??
-            "",
-          metaKeywords:
-            productData?.customAttributes?.metaKeyword ??
-            productData?.name ??
-            "",
-        });
-        setOpenGraphMeta({
-          title: productData?.name ?? "",
-          description: productData?.customAttributes?.shortDescription ?? "",
-          image: productData?.mediaGalleryEntries?.[0]?.url ?? "",
-          url: `${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
-            urlKey: productSku,
-          })}`,
-          type: "product",
-        });
       } catch (error) {
         console.error("Error fetching Product Details:", error);
       } finally {

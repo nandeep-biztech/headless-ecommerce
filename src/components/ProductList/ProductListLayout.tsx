@@ -355,7 +355,7 @@ const ProductListLayout = ({
             {productState.isLoading ||
             (isFetchingInitialData && filterState.isLoading) ? (
               <ProductListSectionSkeleton
-                view={searchParams.get("view") as View}
+                view={currentView as View}
               />
             ) : (
               <>

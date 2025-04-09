@@ -118,7 +118,7 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
-        <NextTopLoader showSpinner={false} color="#775397" height={5} />
+        <NextTopLoader showSpinner={false} color="#000000" height={5} />
         <ProviderLayout
           localization={lDic}
           locale={localeToUse}
