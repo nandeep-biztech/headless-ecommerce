@@ -18,7 +18,8 @@ import {
 } from "headless-ui-components/ProductDetails";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import RenderHtml from "@/components/RenderHtml";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from 'nextjs-toploader/app';
 import { BreadcrumbItem } from "@/types/productList.types";
 import Link from "next/link";
 import ProductDetailsSkeleton from "./ProductDetailsSkeleton";
