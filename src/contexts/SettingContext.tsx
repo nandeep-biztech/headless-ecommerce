@@ -9,6 +9,7 @@ import {
   tokenExpiryConfig,
   customerAddressConfig,
   currencyConfig,
+  recentlyProductsConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -25,6 +26,7 @@ interface SettingContextType {
   shareWishlistSettings: SettingsAPI.ShareWishlistSettings;
   customerAddressSettings: SettingsAPI.CustomerAddress;
   currencySettings: WidgetAPI.Currency;
+  recentlyProductsSettings: SettingsAPI.RecentlyProductSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -39,6 +41,7 @@ const SettingContext = createContext<SettingContextType>({
   shareWishlistSettings: shareWishlistConfig,
   customerAddressSettings: customerAddressConfig,
   currencySettings: currencyConfig,
+  recentlyProductsSettings: recentlyProductsConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -86,6 +89,10 @@ export const SettingProvider = ({
     return settings.data?.customerAddress ?? customerAddressConfig;
   }, [settings]);
 
+  const recentlyProductsSettings = useMemo(() => {
+    return settings.data?.recentlyProducts ?? recentlyProductsConfig;
+  }, [settings]);
+
   const currencySettings = useMemo(() => {
     return settings.data?.currency ?? currencyConfig;
   }, [settings]);
@@ -103,6 +110,7 @@ export const SettingProvider = ({
       shareWishlistSettings,
       customerAddressSettings,
       currencySettings,
+      recentlyProductsSettings,
     }),
     [
       settings,
@@ -116,6 +124,7 @@ export const SettingProvider = ({
       shareWishlistSettings,
       customerAddressSettings,
       currencySettings,
+      recentlyProductsSettings,
     ]
   );
 

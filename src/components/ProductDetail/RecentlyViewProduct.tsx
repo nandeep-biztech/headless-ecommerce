@@ -7,11 +7,12 @@ import { useRecentlyViewProduct } from "@/hooks/useRecentlyViewProduct";
 
 interface Props {
   productId: number;
+	maxProduct?: number;
 }
 
-const RecentlyViewProduct = ({ productId }: Props) => {
+const RecentlyViewProduct = ({ productId, maxProduct = 10 }: Props) => {
 	const { localization } = useContext(LocalizationContext);
-	const { products, loading } = useRecentlyViewProduct(productId);
+	const { products, loading } = useRecentlyViewProduct(productId, maxProduct);
 
 	if (loading) return <ProductSliderSkeleton length={6} />;
 

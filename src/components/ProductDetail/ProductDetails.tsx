@@ -45,6 +45,7 @@ import RecentlyViewProduct from "./RecentlyViewProduct";
 import ProductSchema from "@/Schema/ProductSchema";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 import { useProductDetail } from "@/hooks/useProductDetail";
+import { useSetting } from "@/contexts/SettingContext";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -139,7 +140,7 @@ const ProductDetails = ({ productSku }: Props) => {
         }
         const productBreadcrumbData = await fetchProductBreadcrumbDetail({
           categoryId: Number(currentCategoryId),
-          sku: productSku,
+          sku: productData?.sku ?? "",
         });
         getBreadcrumbItems(
           productBreadcrumbData?.data ?? null,
@@ -251,6 +252,7 @@ const ProductDetails = ({ productSku }: Props) => {
     clearAlert: clearCartAlert,
     isAddToCartLoading,
   } = useCart();
+  const { recentlyProductsSettings } = useSetting();
   const handleCartClick = useCallback(
     async (data: CartWishListFormData, reset: () => void, itemId: string) => {
       if (itemId != "") {
@@ -284,7 +286,7 @@ const ProductDetails = ({ productSku }: Props) => {
 
   if (!isProductDetailLoading && productDetails != undefined) {
     // Add to cookie with validation
-    addProductToCookie(productDetails.id, productDetails.sku);
+    addProductToCookie(productDetails.id, productDetails.sku, recentlyProductsSettings.lifetime);
   }
 
   return (
@@ -439,7 +441,10 @@ const ProductDetails = ({ productSku }: Props) => {
           </div>
           {productDetails && <RelatedProduct sku={productDetails.sku} />}
           {productDetails && (
-            <RecentlyViewProduct productId={productDetails.id} />
+            <RecentlyViewProduct
+              productId={productDetails.id}
+              maxProduct={recentlyProductsSettings.maxProducts}
+            />
           )}
         </>
       )}
