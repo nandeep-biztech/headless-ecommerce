@@ -3,18 +3,21 @@ import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { Breadcrumb, TaxOptions } from "headless-ui-components/Utilities";
 import Link from "next/link";
-import React, { useEffect } from "react";
-import QuotePageSkeleton from "./QuotePageSkeleton";
+import React, { useEffect, useRef, useState } from "react";
+import QuotePageSkeleton, { QuoteItemsSkeleton } from "./QuotePageSkeleton";
 import { useQuoteDetails } from "@/contexts/QuoteContext";
 import EmptyCart from "../cart/EmptyCart";
-import { useRouter } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
 import CustomerQuote from "./CustomerQuote";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import Image from "next/image";
 import { useQuote } from "@/hooks/useQuote";
 import { QuoteAPI } from "headless-api-wrapper-types";
 import { Button } from "headless-ui-components/Utilities/Button";
-import { AddNewAddressForm } from "headless-ui-components/Account";
+import {
+  AddAddressFormData,
+  AddNewAddressForm,
+} from "headless-ui-components/Account";
 import { useAddress } from "@/hooks/useAddress";
 import {
   addNewAddressErrorLocalization,
@@ -22,7 +25,8 @@ import {
 } from "@/app/[locale]/(ecommerce)/customer/account/(my-account)/address/addressLocalization";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { CheckUserAccount } from "headless-ui-components/Checkout";
-import { useAuthenticate } from "@/hooks/useAuthenticate";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { useCart } from "@/hooks/useCart";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -30,22 +34,30 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const CustomerQuoteView = () => {
   const router = useRouter();
+
+  const userAccountTriggerValidationRef = useRef<() => Promise<boolean>>(null);
+  const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
+
   const { storeURL, localization } = useLocalization();
   const { isLoading, quoteDetails } = useQuoteDetails();
-  const { isLoggedIn } = useCustomerInfo();
+  const { isLoggedIn, customerInfo } = useCustomerInfo();
 
-  const { setEmail } = useAuthenticate();
+  const [guestEmail, setGuestEmail] = useState("");
+
+  const { shippingAddress, setShippingAddressState } = useCart();
 
   const {
     handleQuantityChange,
     removeItemFromQuote,
     itemsBeingUpdated,
     isItemRemoving,
-    clearCustomerQuote,
-    isClearQuoteLoading,
     isQuantityUpdating,
     updateQuantity,
     itemQuantities,
+    clearAlert,
+    alert,
+    isQuoteSubmitting,
+    createQuote,
   } = useQuote();
 
   const {
@@ -80,6 +92,22 @@ const CustomerQuoteView = () => {
 
   const handleCountrySelection = async (value: string | number) => {
     setSelectedCountry(String(value));
+    setShippingAddressState({ countryId: String(value) });
+  };
+  const handleRegionSelection = async (value: string | number) => {
+    setShippingAddressState({ regionId: String(value) });
+  };
+
+  const isFormValid = async () => {
+    const validationPromises = [
+      !isLoggedIn && userAccountTriggerValidationRef.current?.(),
+      shippingTriggerValidationRef.current?.(),
+    ].filter(Boolean);
+
+    if (!validationPromises.length) return;
+
+    const results = await Promise.all(validationPromises);
+    return results.every((result) => result);
   };
 
   const handleCartItemAction = async (
@@ -95,7 +123,28 @@ const CustomerQuoteView = () => {
     }
   };
 
-  const handleSubmitQuote = async () => {};
+  const handleFieldChange = async (
+    field: string,
+    formData: AddAddressFormData
+  ) => {
+    if (field !== "countryId" && field !== "regionId") {
+      const updatedFormData = {
+        ...formData,
+        street: Array.isArray(formData.street)
+          ? formData.street.filter((s): s is string => s !== undefined)
+          : [formData.street],
+      };
+      setShippingAddressState(updatedFormData);
+    }
+  };
+
+  const handleSubmitQuote = async () => {
+    const isValid = await isFormValid();
+    if (isValid) {
+      const customerEmail = isLoggedIn ? customerInfo?.email || "" : guestEmail;
+      await createQuote(customerEmail, shippingAddress);
+    }
+  };
 
   const hasItems = quoteDetails?.items?.length > 0;
   return (
@@ -103,18 +152,32 @@ const CustomerQuoteView = () => {
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="mb-10">
         <div className="container">
+          {alert && (
+            <Alert
+              message={alert.message}
+              type={alert.type}
+              onClose={clearAlert}
+            />
+          )}
           <h1 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
             {localization.quote.quoteCart}
           </h1>
-          {isLoading && <QuotePageSkeleton />}
+
           {!isLoading && !hasItems && (
             <EmptyCart
               handleContinueShopping={handleContinueShopping}
               emptyMessage={localization.quote.emptyQuote}
             />
           )}
-          {!isLoading && hasItems && (
-            <div className="flex flex-wrap">
+          {isLoading && !hasItems && <QuotePageSkeleton />}
+          <div
+            className={`flex flex-wrap ${
+              isQuoteSubmitting ? "pointer-events-none" : ""
+            }`}
+          >
+            {isLoading && hasItems && <QuoteItemsSkeleton />}
+
+            {!isLoading && hasItems && (
               <div className="flex-1">
                 <CustomerQuote
                   quoteDetails={quoteDetails}
@@ -149,27 +212,12 @@ const CustomerQuoteView = () => {
                   </div>
                   <div className="flex flex-wrap gap-x-3 w-full md:w-auto max-[767px]:gap-y-2">
                     <Button
-                      title={localization.quote.clearQuote}
-                      className="flex justify-center items-center w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 md:min-w-48"
-                      onClick={clearCustomerQuote}
-                      spinnerTextColorClassName="*:!text-slate-900"
-                      loading={isClearQuoteLoading}
-                      disabled={isClearQuoteLoading || isQuantityUpdating}
-                    >
-                      <span>{localization.quote.clearQuote}</span>
-                    </Button>
-
-                    <Button
                       title={localization.quote.updateQuote}
                       className="flex justify-center items-center w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 md:min-w-48"
                       onClick={updateQuantity}
                       spinnerTextColorClassName="*:!text-slate-900"
                       loading={isQuantityUpdating}
-                      disabled={
-                        isClearQuoteLoading ||
-                        isQuantityUpdating ||
-                        itemQuantities === null
-                      }
+                      disabled={isQuantityUpdating || itemQuantities === null}
                     >
                       <i className="fa fa-refresh mr-2 text-sm"></i>
                       <span>{localization.quote.updateQuote}</span>
@@ -177,6 +225,8 @@ const CustomerQuoteView = () => {
                   </div>
                 </div>
               </div>
+            )}
+            {hasItems && (
               <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
                 <div className="p-5 rounded-lg">
                   <h2 className="text-xl 2xl:text-3xl border-b mb-5 pb-5 font-medium">
@@ -186,7 +236,7 @@ const CustomerQuoteView = () => {
                     <div className="border-b pb-5">
                       <form>
                         <CheckUserAccount
-                          handleEmailChange={(email) => setEmail(email)}
+                          handleEmailChange={(email) => setGuestEmail(email)}
                           localization={{
                             emailLabel: localization.customer.label.email,
                             emailRequired: localization.errors.email.required,
@@ -197,6 +247,7 @@ const CustomerQuoteView = () => {
                               localization.registration.createAccount,
                           }}
                           LinkComponent={Link}
+                          triggerValidationRef={userAccountTriggerValidationRef}
                         />
                       </form>
                     </div>
@@ -215,20 +266,25 @@ const CustomerQuoteView = () => {
                       localization
                     )}
                     onCountrySelection={handleCountrySelection}
+                    onStateSelection={handleRegionSelection}
+                    onFieldChange={handleFieldChange}
+                    triggerValidationRef={shippingTriggerValidationRef}
                   />
                   <div className="w-full">
-                    <button
+                    <Button
+                      className="btn-common btn-primary w-full uppercase transition-all duration-300 ease-in flex justify-center items-center gap-x-1"
+                      loading={isQuoteSubmitting}
+                      disabled={isLoading}
                       title={localization.quote.submitQuote}
-                      className="btn-common btn-primary w-full uppercase"
                       onClick={handleSubmitQuote}
                     >
                       <span>{localization.quote.submitQuote}</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
       </section>
     </>

@@ -244,7 +244,8 @@
     "postalCode": "Entrez le code postal",
     "emptyDropdown": "Aucun résultat trouvé",
     "userProfile": "Profil utilisateur",
-    "uploadProfile": "Télécharger une photo de profil"
+    "uploadProfile": "Télécharger une photo de profil",
+    "generalPlaceholder": "Enter {fieldName}"
   },
   "errors": {
     "email": {
@@ -311,7 +312,8 @@
       "maxLength": "La longueur maximale est de {max} caractères.",
       "allowedFiles": "Types de fichiers autorisés : {types}.",
       "invalidImageDimensions": "Dimensions d'image invalides. Requis : {requiredWidth}x{requiredHeight}, mais obtenu : {receivedWidth}x{receivedHeight}.",
-      "invalidImage": "Image invalide."
+      "invalidImage": "Image invalide.",
+      "fieldRequired": "{field} is required."
     },
     "shippingAddress": {
       "required": "Veuillez sélectionner une adresse de livraison."

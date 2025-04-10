@@ -76,7 +76,8 @@
     "postalCode": "Inserisci il Codice Postale",
     "emptyDropdown": "Nessun risultato trovato",
     "userProfile": "Profilo utente",
-    "uploadProfile": "Carica immagine del profilo"
+    "uploadProfile": "Carica immagine del profilo",
+    "generalPlaceholder": "Enter {fieldName}"
   },
   "registration": {
     "createAccount": "Crea un nuovo account",
@@ -311,7 +312,8 @@
       "maxLength": "La lunghezza massima è di {max} caratteri.",
       "allowedFiles": "Tipi di file consentiti: {types}",
       "invalidImageDimensions": "Dimensioni immagine non valide. Richiesto: {requiredWidth}x{requiredHeight}, ma ottenuto: {receivedWidth}x{receivedHeight}.",
-      "invalidImage": "Immagine non valida."
+      "invalidImage": "Immagine non valida.",
+      "fieldRequired": "{field} is required."
     },
     "shippingAddress": {
       "required": "Per favore seleziona un indirizzo di spedizione."
@@ -359,8 +361,8 @@
       "updateQuantityError": "Impossibile aggiornare la quantità.",
       "clearCustomerCartSuccess": "Panier del cliente cancellato con successo!",
       "clearCustomerCartError": "Impossibile cancellare il panier del cliente.",
-      "removeItemSuccess": "Article supprimé du panier avec succès !",
-      "removeItemError": "Impossible de supprimer l'article du panier.",
+      "removeItemSuccess": "Articolo rimosso con successo dal carrello!",
+      "removeItemError": "Impossibile rimuovere l'articolo dal carrello.",
       "couponSuccess": "Il coupon è stato applicato con successo!",
       "couponError": "Impossibile applicare il coupon.",
       "removeCouponSuccess": "Coupon rimosso con successo!",
