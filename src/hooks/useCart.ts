@@ -23,13 +23,10 @@ import {
   getFilteredAddress,
 } from "@/utils/helpers";
 import { AccountAPI, ApiResponse, CartAPI } from "headless-api-wrapper-types";
-import {
-  useAlert,
-  useMultipleAlerts,
-} from "headless-ui-components/Utilities/Alert";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
 export const emptyAddress: AccountAPI.Address = {
   addressId: "",
@@ -64,12 +61,7 @@ export const useCart = () => {
   const { refetchCartDetails, refetchCartTotal, isProceedToCheckout } =
     useCartDetails();
   const { storeURL, localization } = useLocalization();
-  const {
-    showAlerts: setReOrderErrors,
-    alerts: reOrderErrors,
-    clearAlert: clearReOrderError,
-    clearAllAlerts: clearAllReOrderErrors,
-  } = useMultipleAlerts();
+
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
     subtotal: "$0.00",
@@ -95,10 +87,6 @@ export const useCart = () => {
     shippingCarrierCode: "",
     shippingMethodCode: "",
   });
-
-  useEffect(() => {
-    handleCartAlert();
-  }, []);
 
   const createCart = useCallback(async () => {
     try {
@@ -636,18 +624,6 @@ export const useCart = () => {
       removeCartId();
     }
   };
-  const handleCartAlert = async () => {
-    const alertMessages = localStorage.getItem("reOrderMessage");
-    await refetchCartDetails();
-    if (alertMessages != null) {
-      const reOrderMessage = JSON.parse(alertMessages);
-      const messages = reOrderMessage.map(
-        (msg: { message: string }) => msg.message
-      );
-      setReOrderErrors(messages, "error");
-      localStorage.removeItem("reOrderMessage");
-    }
-  };
 
   return {
     createCart,
@@ -683,12 +659,7 @@ export const useCart = () => {
     setIsFetchingCartItem,
     updateCartItem,
     getSavedCartDetails,
-    reOrderErrors,
-    setReOrderErrors,
-    handleCartAlert,
     isFetchingShippingRates,
-    clearAllReOrderErrors,
-    clearReOrderError,
     addToCartFromCard,
   };
 };
