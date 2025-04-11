@@ -4,7 +4,7 @@ import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 
 export const fetchProductDetail = async (
-  payload: Omit<ProductAPI.ProductDetailsBody, "storeId">
+  payload: Omit<ProductAPI.ProductDetailsBody, "storeId" | "currencyCode">
 ): Promise<ProductAPI.ProductDetailsResult | null> => {
   try {
     const response = await (await client())
@@ -12,7 +12,31 @@ export const fetchProductDetail = async (
       .query(payload)
       .execute();
 
-    return response.data;
+    const productDetailsResponse: ProductAPI.ProductDetailsResult =
+      response.data;
+
+    return {
+      ...productDetailsResponse,
+      configurableProductLinks: (
+        productDetailsResponse?.configurableProductLinks ?? []
+      ).map((link) => ({
+        ...link,
+        basePrice: 100,
+        discountedPrice: 80,
+        inStockQty: 50,
+        outOfStock: false,
+        minQty: 1,
+        maxQty: 10,
+        tierPrices: [
+          {
+            qty: 5,
+            customerGroupId: undefined,
+            fixedPrice: undefined,
+            percentage: 10,
+          },
+        ],
+      })),
+    };
   } catch (error) {
     console.error("Failed to fetch product details:", error);
     return null;

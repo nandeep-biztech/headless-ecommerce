@@ -362,7 +362,12 @@
       "addToCartSuccess": "L'articolo è stato aggiunto con successo al tuo carrello.",
       "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello.",
       "cartItemNotFound": "L'articolo del carrello non è stato trovato. Verificare l'articolo e riprovare.",
-      "noQuotesAvailable": "Spiacenti, non sono disponibili preventivi per questo ordine al momento."
+      "noQuotesAvailable": "Spiacenti, non sono disponibili preventivi per questo ordine al momento.",
+      "selectOptionToViewPrice": "Seleziona le altre opzioni richieste per visualizzare il prezzo in base alla quantità inserita.",
+      "invalidQuantityFormat": "Inserisci un numero valido per la quantità.",
+      "maxQuantityExceeded": "Non puoi ordinare più di {max} unità.",
+      "minQuantityRequired": "È necessario un minimo di {min} unità per procedere.",
+      "minimumQuantityToAddToCart": "Inserisci una quantità per almeno un'opzione prima di aggiungere al carrello."
     },
     "wishlist": {
       "notLoggedIn": "Devi essere autenticato per aggiungere prodotti alla tua lista dei desideri.",

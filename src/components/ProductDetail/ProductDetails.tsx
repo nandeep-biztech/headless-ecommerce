@@ -338,6 +338,7 @@ const ProductDetails = ({ productSku }: Props) => {
                       handleCartClick={handleCartClick}
                       isAddToCartLoading={isAddToCartLoading}
                       onReviewClick={() => handleTabChangeEvent("tab3")}
+                      configurableProductLinks={configurableProductLinks}
                     />
                   )}
                 </div>

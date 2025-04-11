@@ -362,7 +362,12 @@
       "addToCartSuccess": "L'article a été ajouté avec succès à votre panier.",
       "addToCartError": "Une erreur s'est produite lors de l'ajout de l'article à votre panier.",
       "cartItemNotFound": "L'élément du panier n'a pas été trouvé. Veuillez vérifier l'élément et réessayer.",
-      "noQuotesAvailable": "Désolé, aucune offre n'est disponible pour cette commande pour le moment."
+      "noQuotesAvailable": "Désolé, aucune offre n'est disponible pour cette commande pour le moment.",
+      "selectOptionToViewPrice": "Veuillez sélectionner les autres options requises pour voir le prix en fonction de la quantité saisie.",
+      "invalidQuantityFormat": "Veuillez entrer un nombre valide pour la quantité.",
+      "maxQuantityExceeded": "Vous ne pouvez pas commander plus de {max} unités.",
+      "minQuantityRequired": "Un minimum de {min} unités est requis pour continuer.",
+      "minimumQuantityToAddToCart": "Veuillez saisir une quantité pour au moins une option avant d’ajouter au panier."
     },
     "wishlist": {
       "notLoggedIn": "Vous devez être connecté pour ajouter des produits à votre liste de souhaits.",

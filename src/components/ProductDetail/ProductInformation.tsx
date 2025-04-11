@@ -1,7 +1,7 @@
 "use client";
+
 import React, { useEffect, useMemo, useState } from "react";
 import {
-  AttributesSelector,
   ProductPrice,
   TierPrices,
   CustomOptions,
@@ -31,6 +31,12 @@ import { generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
 import { SocialMediaShareType } from "@/app/dictionaries/types";
+import AttributesSelector from "./AttributeSelector";
+import {
+  COOKIE_STORAGE_KEY,
+  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
+} from "@/constants/customer";
+import Cookies from "js-cookie";
 
 interface Props {
   product: ProductAPI.ProductDetailsResult;
@@ -51,6 +57,11 @@ interface Props {
     add: string;
     subtract: string;
     socialMediaShare: SocialMediaShareType;
+    selectOptionToViewPrice: string;
+    invalidQuantityFormat: string;
+    maxQuantityExceeded: string;
+    minQuantityRequired: string;
+    minimumQuantityToAddToCart: string;
   };
   unavailableVariants: ProductAPI.UnavailableVariants;
   attributeSelection: (updatedValues: SelectedAttribute) => void;
@@ -62,6 +73,7 @@ interface Props {
   ) => void;
   isAddToCartLoading: boolean;
   onReviewClick: () => void;
+  configurableProductLinks: ProductAPI.ConfigurableProductLinks[];
 }
 const ProductInformation = ({
   product,
@@ -74,7 +86,9 @@ const ProductInformation = ({
   handleCartClick,
   isAddToCartLoading,
   onReviewClick,
+  configurableProductLinks,
 }: Props) => {
+  const { qtyEnabledAttribute } = product;
   const { localization: translation, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
@@ -147,7 +161,8 @@ const ProductInformation = ({
     attribute,
     localization,
     handleCartSubmit,
-    handleWishListSubmit
+    handleWishListSubmit,
+    qtyEnabledAttribute
   );
   const { handleSubmit, methods } = form;
   const { watch, setValue } = methods;
@@ -187,6 +202,22 @@ const ProductInformation = ({
       setIsFetchingCartItem(false);
     }
   }, [cartItemId]);
+
+  // Set QtyEnabledAttribute at last element
+  const reorderedAttributes = () => {
+    if (!qtyEnabledAttribute) return attribute;
+
+    const filteredAttributes = attribute.filter(
+      (attr) => attr.id !== qtyEnabledAttribute
+    );
+    const foundAttribute = attribute.find(
+      (attr) => attr.id === qtyEnabledAttribute
+    );
+
+    return foundAttribute
+      ? [...filteredAttributes, foundAttribute]
+      : filteredAttributes;
+  };
 
   return (
     <>
@@ -244,10 +275,23 @@ const ProductInformation = ({
             <>
               {attribute && (
                 <AttributesSelector
-                  attributes={attribute}
+                  attributes={reorderedAttributes()}
                   unavailableVariants={unavailableVariants}
                   allAttributesSelected={attributeSelection}
                   defaultValues={attributeValues}
+                  qtyEnabledAttribute={qtyEnabledAttribute}
+                  localization={{
+                    selectOptionToViewPrice:
+                      localization.selectOptionToViewPrice,
+                    maxQuantityExceeded: localization.maxQuantityExceeded,
+                    minQuantityRequired: localization.minQuantityRequired,
+                    required: localization.required,
+                  }}
+                  configurableProductLinks={configurableProductLinks}
+                  customerGroupId={
+                    String(Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
+                    NOT_LOGGED_IN_CUSTOMER_GROUP_ID)
+                  }
                 />
               )}
               <CustomOptions

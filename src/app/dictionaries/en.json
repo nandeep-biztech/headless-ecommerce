@@ -380,7 +380,12 @@
       "addToCartSuccess": "The item has been successfully added to your cart.",
       "addToCartError": "An error occurred while adding the item to your cart.",
       "cartItemNotFound": "The cart item isn't found. Verify the item and try again.",
-      "noQuotesAvailable": "Sorry, no quotes are available for this order at this time."
+      "noQuotesAvailable": "Sorry, no quotes are available for this order at this time.",
+      "selectOptionToViewPrice": "Please select other required option(s) to view the price based on your entered quantity.",
+      "invalidQuantityFormat": "Please enter a valid number for quantity.",
+      "maxQuantityExceeded": "You can’t order more than {max} units.",
+      "minQuantityRequired": "A minimum of {min} units is required to proceed.",
+      "minimumQuantityToAddToCart": "Please enter a quantity for at least one option before adding to cart."
     },
     "wishlist": {
       "notLoggedIn": "You must be logged in to add products to your wishlist.",
