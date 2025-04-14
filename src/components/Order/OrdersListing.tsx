@@ -104,16 +104,18 @@ const useColumns = ({
             ></i>
           </Link>
 
-          <i
-            className={`fa-solid fa-arrows-rotate text-lightgray cursor-pointer transition-all duration-300 ease-in 
-            ${
-              row.isReordering
-                ? "fa-spin text-gray-400 cursor-not-allowed"
-                : "hover:text-primary"
-            }`}
-            title={localization.orderDetails.reorder}
-            onClick={() => reOrder(row.orderId)}
-          ></i>
+          {row.canReorder ?
+            <i
+              className={`fa-solid fa-arrows-rotate text-lightgray cursor-pointer transition-all duration-300 ease-in 
+              ${
+                row.isReordering
+                  ? "fa-spin text-gray-400 cursor-not-allowed"
+                  : "hover:text-primary"
+              }`}
+              title={localization.orderDetails.reorder}
+              onClick={() => reOrder(row.orderId)}
+            ></i>
+          : ""}
         </p>
       ),
       center: true,

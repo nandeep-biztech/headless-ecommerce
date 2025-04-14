@@ -84,6 +84,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
           orderId: orderDetails.orderId,
           entityId: orderDetails.entityId,
           createdAt: formatDate(orderDetails.createdAt),
+          canReorder: orderDetails.canReorder,
         }}
         localization={{
           order: localization.orderDetails.order,
