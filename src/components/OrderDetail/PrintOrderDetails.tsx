@@ -97,6 +97,7 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
           orderId: orderDetails.orderId,
           entityId: orderDetails.entityId,
           createdAt: formatDate(orderDetails.createdAt),
+          canReorder: orderDetails.canReorder,
         }}
         localization={headerLocalization}
         isPrintOrderVisible={false}
