@@ -4,7 +4,7 @@ import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 
 export const fetchProductDetail = async (
-  payload: Omit<ProductAPI.ProductDetailsBody, "storeId">
+  payload: Omit<ProductAPI.ProductDetailsBody, "storeId" | "currencyCode">
 ): Promise<ProductAPI.ProductDetailsResult | null> => {
   try {
     const response = await (await client())
