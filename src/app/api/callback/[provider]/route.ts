@@ -1,11 +1,9 @@
 import { socialLoginUser } from "@/actions/auth";
+import { createAuthTokenCookie } from "@/actions/helper";
 import { getTokenExpirySettings } from "@/actions/settings";
-import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { getCurrentStoreURL } from "@/utils/store";
 import { AuthAPI } from "headless-api-wrapper-types";
-
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 
 enum SocialLoginEnum {
@@ -69,14 +67,7 @@ export async function GET(
       const hours = expiryReesponse.customer;
       const expiryDate = new Date();
       expiryDate.setHours(expiryDate.getHours() + hours);
-      cookies().set({
-        name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
-        value: response.data.customerToken,
-        httpOnly: true,
-        secure: process.env.NODE_ENV == "production" ? true : false,
-        path: "/",
-        expires: expiryDate,
-      });
+      await createAuthTokenCookie(response.data.customerToken, expiryDate);
       return NextResponse.redirect(`${storeURL}${ROUTES.HOME}?socialLogin=true`);
     } else {
       return NextResponse.redirect(

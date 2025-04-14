@@ -1,4 +1,3 @@
-import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { useCart } from "@/hooks/useCart";
 import { AccountAPI, CartAPI } from "headless-api-wrapper-types";
 import {
@@ -32,10 +31,8 @@ interface CartContextType {
   isLoading: boolean;
   isFetchingCartSummary: boolean;
   isFetchingShippingRates: boolean;
-  cartId: string | null;
   hasCartError: boolean;
   refetchCartDetails: () => Promise<void>;
-  generateCartId: () => Promise<void>;
   refetchCartTotal: () => Promise<void>;
   setShippingAddressState: (address: Partial<AccountAPI.Address>) => void;
   setBillingAddressState: (address: Partial<AccountAPI.Address>) => void;
@@ -101,10 +98,8 @@ const cartContext: CartContextType = {
   isLoading: false,
   isFetchingCartSummary: false,
   isFetchingShippingRates: false,
-  cartId: null,
   hasCartError: false,
   refetchCartDetails: () => Promise.resolve(void 0),
-  generateCartId: () => Promise.resolve(void 0),
   refetchCartTotal: () => Promise.resolve(void 0),
   setShippingAddressState: () => void 0,
   setBillingAddressState: () => void 0,
@@ -121,7 +116,6 @@ export const CartContext = createContext<CartContextType>(cartContext);
 export const useCartDetails = () => useContext(CartContext);
 
 export const CartProvider = ({ children }: CartContextProviderProps) => {
-  const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
   const [hasCartError, setHasCartError] = useState(false);
   const [paymentMethodCode, setPaymentMethodCode] = useState("");
   const [poNumber, setPoNumber] = useState("");
@@ -131,7 +125,6 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     isFetchingCartSummary,
     cartDetails,
     fetchCartDetails,
-    createCart,
     fetchCartTotal,
     shippingAddress,
     billingAddress,
@@ -145,10 +138,6 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     isFetchingShippingRates,
   } = useCart();
   const { shippingOriginSettings } = useSetting();
-
-  const generateCartId = useCallback(async () => {
-    await createCart();
-  }, [createCart]);
 
   const refetchCartDetails = useCallback(async () => {
     await fetchCartDetails();
@@ -177,9 +166,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       isLoading,
       isFetchingCartSummary,
       isFetchingShippingRates,
-      cartId,
       refetchCartDetails,
-      generateCartId,
       refetchCartTotal,
       shippingAddress,
       billingAddress,
@@ -204,8 +191,6 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     isLoading,
     isFetchingCartSummary,
     isFetchingShippingRates,
-    cartId,
-    generateCartId,
     refetchCartDetails,
     refetchCartTotal,
     shippingAddress,
@@ -231,7 +216,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     (async () => {
       await refetchCartDetails();
     })();
-  }, [cartId, refetchCartDetails]);
+  }, [refetchCartDetails]);
 
   useEffect(() => {
     const itemsWithErrors = cartDetails.items.filter(
