@@ -19,7 +19,6 @@ import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useWishlistItems } from "@/contexts/WishlistContext";
 import { useCartDetails } from "@/contexts/CartContext";
-import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
@@ -70,7 +69,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const { storeURL } = useContext(LocalizationContext);
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn } = useCustomerInfo();
-  const { generateCartId, refetchCartDetails } = useCartDetails();
+  const { refetchCartDetails } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
   const [, startTransition] = useTransition();
@@ -133,11 +132,10 @@ const Header = ({ headerData, currentLocale }: Props) => {
   
     (async () => {
       try {
-        const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
         await fetchClient
           .endpoint(API_ROUTES.CHANGE_CURRENCY)
-          .post({ currencyCode, cartId });
-  
+          .post({ currencyCode });
+          
           if (reloadPage) {
             window.location.reload();
           } else if (refetchCart) {
@@ -204,15 +202,6 @@ const Header = ({ headerData, currentLocale }: Props) => {
       document.body.classList.remove("overflow-hidden");
     };
   }, [isDrawerOpen]);
-
-  useEffect(() => {
-    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    (async () => {
-      if (!cartId) {
-        await generateCartId();
-      }
-    })();
-  }, [generateCartId]);
 
   useEffect(() => {
     (async () => {
