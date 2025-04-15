@@ -41,6 +41,20 @@ export const useQtyAttributeSelection = (selectedValues: SelectedAttribute) => {
     []
   );
 
+  const matchVariant = (
+    configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
+    modifiedAttributes: { [key: string]: string }
+  ) => {
+    return configurableProductLinks.find((configurableProductLink) =>
+      Object.keys(modifiedAttributes).every(
+        (key) =>
+          configurableProductLink[
+            key as keyof ProductAPI.ConfigurableProductLinks
+          ] === modifiedAttributes[key]
+      )
+    );
+  };
+
   const findMatchingVariant = useCallback(
     (
       option: SelectedAttributeOption,
@@ -53,17 +67,10 @@ export const useQtyAttributeSelection = (selectedValues: SelectedAttribute) => {
 
       if (!allAttributesExist(attributes, modifiedAttributes)) return;
 
-      return configurableProductLinks.find((configurableProductLink) =>
-        Object.keys(modifiedAttributes).every(
-          (key) =>
-            configurableProductLink[
-              key as keyof ProductAPI.ConfigurableProductLinks
-            ] === modifiedAttributes[key]
-        )
-      );
+      return matchVariant(configurableProductLinks, modifiedAttributes);
     },
     [prepareUpdatedValues, createModifiedAttributes, allAttributesExist]
   );
 
-  return { findMatchingVariant };
+  return { findMatchingVariant, createModifiedAttributes, matchVariant };
 };

@@ -64,10 +64,7 @@ interface Props {
     minimumQuantityToAddToCart: string;
   };
   unavailableVariants: ProductAPI.UnavailableVariants;
-  attributeSelection: (
-    updatedValues: SelectedAttribute,
-    selectedVariant?: ProductAPI.ConfigurableProductLinks[]
-  ) => void;
+  attributeSelection: (updatedValues: SelectedAttribute) => void;
   handleWishlistClick: (data: CartWishListFormData, reset: () => void) => void;
   handleCartClick: (
     data: CartWishListFormData,

@@ -6,6 +6,7 @@ import TextSwatch from "./TextSwatch";
 import Dropdown from "./Dropdown";
 import { useFormContext } from "react-hook-form";
 import { useQtyValidation } from "./QTYDrivenAttribute/useQtyValidation";
+import { useQtyAttributeSelection } from "./QTYDrivenAttribute/useQtyAttributeSelection";
 
 interface AttributeOptions {
   id: string;
@@ -21,10 +22,7 @@ interface SelectedAttribute {
 interface Props {
   attributes: ProductAPI.ProductAttribute[];
   unavailableVariants: ProductAPI.UnavailableVariants;
-  allAttributesSelected: (
-    updatedValues: SelectedAttribute,
-    selectedVariant?: ProductAPI.ConfigurableProductLinks[]
-  ) => void;
+  allAttributesSelected: (updatedValues: SelectedAttribute) => void;
   defaultValues?: SelectedAttribute;
   qtyEnabledAttribute?: string;
   localization: {
@@ -72,6 +70,7 @@ const AttributesSelector = forwardRef(
     }: Props,
     ref
   ) => {
+    const attributeLabels = attributes.map((attr) => toCamelCase(attr.label));
     const [selectedValues, setSelectedValues] = useState<SelectedAttribute>({});
     const [selectableOptions, setSelectableOptions] = useState<{
       [key: string]: { [optionLabel: string]: boolean };
@@ -144,25 +143,8 @@ const AttributesSelector = forwardRef(
 
         updateSelectableOptions(selectedOption);
 
-        // Collect matching variants for all selected attributes
-        const modifiedSelectedAttributes: { [key: string]: string } = {};
-        for (const key in updatedValues) {
-          if (updatedValues[key]) {
-            modifiedSelectedAttributes[toCamelCase(key)] =
-              updatedValues[key].id;
-          }
-        }
-
-        const matchingVariants = configurableProductLinks.filter((link) =>
-          Object.keys(modifiedSelectedAttributes).every(
-            (key) =>
-              link[key as keyof ProductAPI.ConfigurableProductLinks] ===
-              modifiedSelectedAttributes[key]
-          )
-        );
-
         if (Object.keys(updatedValues).length === attributes.length) {
-          allAttributesSelected(updatedValues, matchingVariants);
+          allAttributesSelected(updatedValues);
           if (qtyEnabledAttribute) clearQtyDrivenAttributeError();
         }
         return updatedValues;
@@ -171,20 +153,8 @@ const AttributesSelector = forwardRef(
 
     const { getValues, clearErrors } = useFormContext();
     const { validateAttributes, validateQuantity } = useQtyValidation();
-
-    const attributeLabels = attributes.map((attr) => toCamelCase(attr.label));
-    const findMatchingVariant = (
-      selectedAttributes: { [key: string]: string },
-      configurableProductLinks: ProductAPI.ConfigurableProductLinks[]
-    ) => {
-      return configurableProductLinks.find((link) =>
-        Object.keys(selectedAttributes).every(
-          (key) =>
-            link[key as keyof ProductAPI.ConfigurableProductLinks] ===
-            selectedAttributes[key]
-        )
-      );
-    };
+    const { createModifiedAttributes, matchVariant } =
+      useQtyAttributeSelection(selectedValues);
 
     const clearQtyDrivenAttributeError = () => {
       clearErrors("attributes");
@@ -195,18 +165,14 @@ const AttributesSelector = forwardRef(
           attribute.options.forEach((option) => {
             validateAttributes(attribute.id, localization, option);
             if (currentAttributeQty[option.id]) {
-              const modifiedSelectedAttributes: { [key: string]: string } = {};
-              for (const key in selectedValues) {
-                if (selectedValues[key]) {
-                  modifiedSelectedAttributes[toCamelCase(key)] =
-                    selectedValues[key].id;
-                }
-              }
+              const modifiedSelectedAttributes: { [key: string]: string } =
+                createModifiedAttributes(selectedValues);
 
-              const matchingVariant = findMatchingVariant(
-                modifiedSelectedAttributes,
-                configurableProductLinks
+              const matchingVariant = matchVariant(
+                configurableProductLinks,
+                modifiedSelectedAttributes
               );
+              
               validateQuantity(
                 attribute.id,
                 option.id,

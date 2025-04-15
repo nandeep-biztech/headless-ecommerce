@@ -4,7 +4,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ImageGallery from "./ImageGallery";
 import ProductInformation from "./ProductInformation";
-import { ProductAPI } from "headless-api-wrapper-types";
+import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   fetchProductBreadcrumbDetail,
@@ -93,8 +93,10 @@ const ProductDetails = ({ productSku }: Props) => {
     selectedTab,
     currentPageNumber
   );
-  const [configurableProductSku, setConfigurableProductSku] =
-    useState<string>("");
+  const [configurableProduct, setConfigurableProduct] = useState<{
+    id: string;
+    sku: string;
+  }>({ id: "", sku: "" });
   const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
     string | undefined
   >("");
@@ -133,7 +135,10 @@ const ProductDetails = ({ productSku }: Props) => {
         const productData = await fetchProductDetail({ urlKey: productSku });
         setProductDetails(productData);
         if (!attributes) {
-          setConfigurableProductSku(productData?.sku ?? "");
+          setConfigurableProduct({
+            sku: productData?.sku ?? "",
+            id: productData?.id.toString() ?? "",
+          });
           setAttributesData(productData?.attributes ?? []);
           setCustomOptions(productData?.options ?? []);
           setConfigurableProductLinks(
@@ -189,12 +194,7 @@ const ProductDetails = ({ productSku }: Props) => {
     return "";
   };
 
-  const handleAttributeSelection = (
-    selectedAttributes: SelectedAttribute,
-    selectedVariant: ProductAPI.ConfigurableProductLinks[]
-  ) => {
-    console.log(selectedVariant);
-
+  const handleAttributeSelection = (selectedAttributes: SelectedAttribute) => {
     const modifiedSelectedAttributes: { [key: string]: string } = {};
     for (const key in selectedAttributes) {
       if (selectedAttributes[key]) {
@@ -245,14 +245,14 @@ const ProductDetails = ({ productSku }: Props) => {
     async (data: CartWishListFormData, reset: () => void) => {
       await addItemToWishlist(
         {
-          sku: configurableProductSku,
+          sku: configurableProduct.sku,
           ...data,
         },
         true,
         reset
       );
     },
-    [addItemToWishlist, configurableProductSku]
+    [addItemToWishlist, configurableProduct]
   );
 
   const {
@@ -261,6 +261,7 @@ const ProductDetails = ({ productSku }: Props) => {
     alert: cartAlert,
     clearAlert: clearCartAlert,
     isAddToCartLoading,
+    prepareAddToCartPayload,
   } = useCart();
   const { recentlyProductsSettings } = useSetting();
   const handleCartClick = useCallback(
@@ -268,23 +269,37 @@ const ProductDetails = ({ productSku }: Props) => {
       if (itemId != "") {
         await updateCartItem(
           {
-            sku: configurableProductSku,
-            itemId: Number(itemId),
-            ...data,
+            items: [
+              {
+                sku: configurableProduct.sku,
+                itemId: Number(itemId),
+                qty: data.qty,
+                productId: configurableProduct.id,
+                attributes: data.attributes,
+              },
+            ],
+            options: data.options,
           },
           reset
         );
       } else {
         await addToCart(
-          {
-            sku: configurableProductSku,
-            ...data,
-          },
+          prepareAddToCartPayload(
+            data,
+            configurableProduct,
+            qtyEnabledAttribute
+          ),
           reset
         );
       }
     },
-    [addToCart, configurableProductSku]
+    [
+      addToCart,
+      configurableProduct,
+      prepareAddToCartPayload,
+      qtyEnabledAttribute,
+      updateCartItem,
+    ]
   );
 
   const mergedAlert = wishlistAlert || cartAlert;
@@ -296,7 +311,11 @@ const ProductDetails = ({ productSku }: Props) => {
 
   if (!isProductDetailLoading && productDetails != undefined) {
     // Add to cookie with validation
-    addProductToCookie(productDetails.id, productDetails.sku, recentlyProductsSettings.lifetime);
+    addProductToCookie(
+      productDetails.id,
+      productDetails.sku,
+      recentlyProductsSettings.lifetime
+    );
   }
 
   return (

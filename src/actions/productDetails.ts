@@ -12,30 +12,7 @@ export const fetchProductDetail = async (
       .query(payload)
       .execute();
 
-    const productDetailsResponse: ProductAPI.ProductDetailsResult =
-      response.data;
-
-    return {
-      ...productDetailsResponse,
-      configurableProductLinks:
-        productDetailsResponse?.configurableProductLinks?.map((link) => ({
-          ...link,
-          basePrice: 1800.0,
-          discountedPrice: 1440.0,
-          inStockQty: 50,
-          outOfStock: false,
-          minQty: 5,
-          maxQty: 60,
-          tierPrices: [
-            {
-              qty: 10,
-              customerGroupId: 0,
-              percentage: 15,
-              fixedPrice: undefined,
-            },
-          ],
-        })) ?? [],
-    };
+    return response.data;
   } catch (error) {
     console.error("Failed to fetch product details:", error);
     return null;

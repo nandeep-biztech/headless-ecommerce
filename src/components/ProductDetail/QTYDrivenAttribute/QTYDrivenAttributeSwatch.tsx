@@ -33,7 +33,7 @@ const QTYDrivenAttributeSwatch = ({
   );
   const errors: FieldErrors<ProductFormData> = formState.errors;
   const errorMessage = errors.attributes?.[attribute.id]?.optionValue?.message;
-  const errorText = typeof errorMessage === "string" ? errorMessage : null;
+  const errorText = typeof errorMessage === "string" ? errorMessage : null;  
 
   const handleInputChange = (
     option: SelectedAttributeOption,
@@ -66,17 +66,27 @@ const QTYDrivenAttributeSwatch = ({
 
     clearErrors(`attributes.${attribute.id}.optionValue`);
     validateAttributes(attribute.id, localization, option);
+    const matchingVariant = findMatchingVariant(
+      option,
+      attribute,
+      configurableProductLinks,
+      attributes
+    );
+
+    const previousProductIds =
+      getValues(`attributes.${attribute.id}.productId`) || {};
+    const updatedProductIds = {
+      ...previousProductIds,
+      [option.id.toString()]: matchingVariant?.productId,
+    };
+    setValue(`attributes.${attribute.id}.productId`, updatedProductIds);
+
     validateQuantity(
       attribute.id,
       option.id,
       enteredQty,
       localization,
-      findMatchingVariant(
-        option,
-        attribute,
-        configurableProductLinks,
-        attributes
-      )
+      matchingVariant
     );
 
     handleSelect(attribute.label, {
