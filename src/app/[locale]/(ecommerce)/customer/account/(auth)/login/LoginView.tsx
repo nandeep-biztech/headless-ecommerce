@@ -38,8 +38,11 @@ const LoginView = () => {
     if (isLoggedIn) {
       router.push("/");
     }
+  }, [isLoggedIn, router]);
+
+  useEffect(() => {
     handleAlertFromQuery();
-  }, [isLoggedIn, router, handleAlertFromQuery]);
+  }, [handleAlertFromQuery]);
 
   return (
     <section>
