@@ -1,6 +1,5 @@
 "use client";
-
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   ProductPrice,
   TierPrices,
@@ -97,6 +96,9 @@ const ProductInformation = ({
   const [attributeValues, setAttributeValues] = useState(
     {} as { [key: string]: AttributeOptions }
   );
+  const attributesSelectorRef = useRef<{
+    resetSelectedValues: () => void;
+  } | null>(null);
   const searchParams = useSearchParams();
 
   const cartItemId = useMemo(
@@ -145,6 +147,7 @@ const ProductInformation = ({
     } else {
       await handleCartClick(data, reset, "");
     }
+    attributesSelectorRef.current?.resetSelectedValues();
   };
 
   const handleWishListSubmit = async (
@@ -154,6 +157,7 @@ const ProductInformation = ({
     setIsWishlistSubmitting(true);
     await handleWishlistClick(data, reset);
     setIsWishlistSubmitting(false);
+    attributesSelectorRef.current?.resetSelectedValues();
   };
 
   const form = useCartWishlistForm(
@@ -275,6 +279,7 @@ const ProductInformation = ({
             <>
               {attribute && (
                 <AttributesSelector
+                  ref={attributesSelectorRef}
                   attributes={reorderedAttributes()}
                   unavailableVariants={unavailableVariants}
                   allAttributesSelected={attributeSelection}
@@ -288,10 +293,10 @@ const ProductInformation = ({
                     required: localization.required,
                   }}
                   configurableProductLinks={configurableProductLinks}
-                  customerGroupId={
-                    String(Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
-                    NOT_LOGGED_IN_CUSTOMER_GROUP_ID)
-                  }
+                  customerGroupId={String(
+                    Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
+                      NOT_LOGGED_IN_CUSTOMER_GROUP_ID
+                  )}
                 />
               )}
               <CustomOptions

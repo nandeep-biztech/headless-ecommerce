@@ -134,6 +134,7 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
           orderId: orderDetails.orderId,
           entityId: orderDetails.entityId,
           createdAt: formatDate(orderDetails.createdAt),
+          canReorder: orderDetails.canReorder,
         }}
         localization={headerLocalization}
         isPrintOrderVisible={false}

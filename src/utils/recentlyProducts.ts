@@ -7,12 +7,12 @@ const getRecentlyViewProduct = () => {
   return getRecentlyViewProduct ? JSON.parse(getRecentlyViewProduct) : [];
 }
 
-export const addProductToCookie = (id: number, sku: string) => {
+export const addProductToCookie = (id: number, sku: string, expiry: number = 600000) => {
   const currentRecentlyViewProduct = getRecentlyViewProduct();
   const values = {
     id: id.toString(),
     sku: sku,
-    timeExpires: Date.now() + 600000
+    timeExpires: Date.now() + expiry
   };
 
   if (currentRecentlyViewProduct.length === 0) {
@@ -31,14 +31,16 @@ export const addProductToCookie = (id: number, sku: string) => {
   Cookies.set("RECENTLY_VIEW_PRODUCTS", JSON.stringify(currentRecentlyViewProduct), { path: "/", expires: 365 });
 }
 
-export const getRecentlyViewProductData = (id: number) => {
+export const getRecentlyViewProductData = (id: number, maxProduct: number) => {
   const currentRecentlyViewProduct = getRecentlyViewProduct();
   // Filter out products that do not match the passed id and have expired
   const nonMatchingProducts = currentRecentlyViewProduct
     .filter((product: { id: string; sku: string; timeExpires: number }) => 
       product.id !== id.toString() && product.timeExpires > Date.now()
     )
-    .map(({ id, sku }: { id: string; sku: string }) => ({ id, sku }));
+    .sort((a: { timeExpires: number }, b: { timeExpires: number }) => b.timeExpires - a.timeExpires)
+    .map(({ id, sku }: { id: string; sku: string }) => ({ id, sku }))
+    .slice(0, maxProduct);
   
   // Remove expired products from the cookie
   const updatedProducts = currentRecentlyViewProduct
