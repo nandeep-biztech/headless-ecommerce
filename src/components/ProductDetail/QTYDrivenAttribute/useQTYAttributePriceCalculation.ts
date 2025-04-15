@@ -8,7 +8,14 @@ import {
 
 export const useQTYAttributePriceCalculation = (
   selectedValues: SelectedAttribute,
-  customerGroupId: string
+  customerGroupId: string,
+  currentCurrency: {
+    currencyName: string;
+    currencySymbol: string;
+    currencyRate: string;
+  },
+  attributes: string[],
+  currentLocale?: string
 ) => {
   const { getValues } = useFormContext();
   const { findMatchingVariant } = useQtyAttributeSelection(selectedValues);
@@ -23,34 +30,36 @@ export const useQTYAttributePriceCalculation = (
     option: SelectedAttributeOption,
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[]
   ) => {
-    return findMatchingVariant(option, attribute, configurableProductLinks);
+    return findMatchingVariant(
+      option,
+      attribute,
+      configurableProductLinks,
+      attributes
+    );
   };
 
   const getTierPrice = (
     enteredQty: number,
     customerGroupId: string,
-    tierPrices: {
-      qty: number;
-      customerGroupId?: string;
-      fixedPrice?: number;
-      percentage?: number;
-    }[],
+    tierPrices: ProductAPI.ConfigurableProductLinks["tierPrices"],
     basePrice: number
   ): number => {
-    const applicableTiers = tierPrices.filter(
-      (tier) =>
+    const applicableTiers = tierPrices.filter((tier) => {
+      return (
         enteredQty >= tier.qty &&
-        (!tier.customerGroupId || tier.customerGroupId === customerGroupId)
-    );
+        (!tier.customerGroupId ||
+          tier.customerGroupId === Number(customerGroupId))
+      );
+    });
 
     if (applicableTiers.length === 0) return basePrice;
 
     // Calculate prices for all applicable tiers and find the minimum
-    const prices = applicableTiers.map(tier => {
+    const prices = applicableTiers.map((tier) => {
       if (tier.fixedPrice !== undefined) {
         return tier.fixedPrice;
       } else if (tier.percentage !== undefined) {
-        return (tier.percentage / 100) * basePrice;
+        return basePrice - (tier.percentage / 100) * basePrice;
       }
       return basePrice;
     });
@@ -61,34 +70,53 @@ export const useQTYAttributePriceCalculation = (
   const calculatePrice = (
     attribute: ProductAPI.ProductAttribute,
     option: SelectedAttributeOption,
-    configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    tierPrices: {
-      qty: number;
-      customerGroupId?: string;
-      fixedPrice?: number;
-      percentage?: number;
-    }[]
-  ): number => {
+    configurableProductLinks: ProductAPI.ConfigurableProductLinks[]
+  ): string => {
     const enteredQty = getEnteredQty(attribute.id, option.id);
+
     const matchingVariant = getMatchingVariant(
       attribute,
       option,
       configurableProductLinks
     );
 
-    if (!matchingVariant) return 0;
+    if (!matchingVariant) return formatPrice(0);
 
     const basePrice = matchingVariant.basePrice || 0;
-    const discountedPrice = matchingVariant.discountedPrice || basePrice;
     const tierPrice = getTierPrice(
       enteredQty,
       customerGroupId,
-      tierPrices,
+      matchingVariant.tierPrices,
       basePrice
     );
 
     // Determine final price as the lowest of all
-    return enteredQty * Math.min(basePrice, discountedPrice, tierPrice);
+    return formatPrice(enteredQty * Math.min(basePrice, tierPrice));
+  };
+
+  const formatPrice = (price: number) => {
+    try {
+      const validLocale =
+        Intl.NumberFormat.supportedLocalesOf(currentLocale).length > 0
+          ? currentLocale
+          : "en";
+
+      // Convert price using currency rate
+      const convertedPrice = price * Number(currentCurrency.currencyRate);
+
+      return new Intl.NumberFormat(validLocale, {
+        style: "currency",
+        currency: currentCurrency.currencyName,
+        minimumFractionDigits: 2,
+      }).format(convertedPrice);
+    } catch (error) {
+      console.error(error, "locale checking error");
+      return new Intl.NumberFormat("en", {
+        style: "currency",
+        currency: currentCurrency.currencyName,
+        minimumFractionDigits: 2,
+      }).format(price * Number(currentCurrency.currencyRate));
+    }
   };
 
   return { calculatePrice };

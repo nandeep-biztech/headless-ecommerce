@@ -95,6 +95,10 @@ const ProductDetails = ({ productSku }: Props) => {
   );
   const [configurableProductSku, setConfigurableProductSku] =
     useState<string>("");
+  const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
+    string | undefined
+  >("");
+
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
     productName: string
@@ -136,6 +140,7 @@ const ProductDetails = ({ productSku }: Props) => {
             productData?.configurableProductLinks ?? []
           );
           setUnavailableVariants(productData?.unavailableVariants ?? null);
+          setQtyEnabledAttribute(productData?.qtyEnabledAttribute);
           setAttributes(true);
         }
         const productBreadcrumbData = await fetchProductBreadcrumbDetail({
@@ -184,7 +189,12 @@ const ProductDetails = ({ productSku }: Props) => {
     return "";
   };
 
-  const handleAttributeSelection = (selectedAttributes: SelectedAttribute) => {
+  const handleAttributeSelection = (
+    selectedAttributes: SelectedAttribute,
+    selectedVariant: ProductAPI.ConfigurableProductLinks[]
+  ) => {
+    console.log(selectedVariant);
+
     const modifiedSelectedAttributes: { [key: string]: string } = {};
     for (const key in selectedAttributes) {
       if (selectedAttributes[key]) {
@@ -341,6 +351,7 @@ const ProductDetails = ({ productSku }: Props) => {
                       isAddToCartLoading={isAddToCartLoading}
                       onReviewClick={() => handleTabChangeEvent("tab3")}
                       configurableProductLinks={configurableProductLinks}
+                      qtyEnabledAttribute={qtyEnabledAttribute}
                     />
                   )}
                 </div>

@@ -1,12 +1,14 @@
 import { useFormContext } from "react-hook-form";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { SelectedAttributeOption } from "./QTYDrivenAttribute.types";
 
 export const useQtyValidation = () => {
-  const { setError, getValues, clearErrors } = useFormContext();
+  const { setError, getValues } = useFormContext();
 
   const validateAttributes = (
     attributeId: string,
-    localization: { required: string; selectOptionToViewPrice: string }
+    localization: { required: string; selectOptionToViewPrice: string },
+    option?: SelectedAttributeOption
   ) => {
     const selectedAttributes = getValues("attributes");
     const errorAttributeIDs = Object.keys(selectedAttributes).filter(
@@ -21,12 +23,10 @@ export const useQtyValidation = () => {
     });
 
     if (errorAttributeIDs.length) {
-      setError(`attributes.${attributeId}.qty`, {
-        type: "manual",
+      setError(`attributes.${attributeId}.qty.${option?.id}`, {
+        type: "selectOptionToViewPrice",
         message: localization.selectOptionToViewPrice,
       });
-    } else {
-      clearErrors(`attributes.${attributeId}.qty`);
     }
   };
 
@@ -60,9 +60,6 @@ export const useQtyValidation = () => {
         type: "manual",
         message: `Only ${matchingVariant.inStockQty} items available in stock`,
       });
-    } else {
-      // Clear errors if quantity is valid
-      clearErrors(`attributes.${attributeId}.qty.${optionId}`);
     }
   };
 

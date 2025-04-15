@@ -31,4 +31,15 @@ export interface QTYDrivenAttributeSwatchProps {
   configurableProductLinks: ProductAPI.ConfigurableProductLinks[];
   selectedValues: SelectedAttribute;
   customerGroupId: string;
+  currentLocale?: string;
+  currentCurrency: {
+    currencyName: string;
+    currencySymbol: string;
+    currencyRate: string;
+  };
+  attributes: string[];
+  handleSelect: (
+    attributeLabel: string,
+    selectedOption: AttributeOptions
+  ) => void;
 }

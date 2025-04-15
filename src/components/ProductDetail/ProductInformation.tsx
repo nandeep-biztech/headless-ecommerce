@@ -36,6 +36,7 @@ import {
   NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
 } from "@/constants/customer";
 import Cookies from "js-cookie";
+import { useProductDetail } from "@/hooks/useProductDetail";
 
 interface Props {
   product: ProductAPI.ProductDetailsResult;
@@ -63,7 +64,10 @@ interface Props {
     minimumQuantityToAddToCart: string;
   };
   unavailableVariants: ProductAPI.UnavailableVariants;
-  attributeSelection: (updatedValues: SelectedAttribute) => void;
+  attributeSelection: (
+    updatedValues: SelectedAttribute,
+    selectedVariant?: ProductAPI.ConfigurableProductLinks[]
+  ) => void;
   handleWishlistClick: (data: CartWishListFormData, reset: () => void) => void;
   handleCartClick: (
     data: CartWishListFormData,
@@ -73,6 +77,7 @@ interface Props {
   isAddToCartLoading: boolean;
   onReviewClick: () => void;
   configurableProductLinks: ProductAPI.ConfigurableProductLinks[];
+  qtyEnabledAttribute?: string;
 }
 const ProductInformation = ({
   product,
@@ -86,8 +91,9 @@ const ProductInformation = ({
   isAddToCartLoading,
   onReviewClick,
   configurableProductLinks,
+  qtyEnabledAttribute,
 }: Props) => {
-  const { qtyEnabledAttribute } = product;
+  const { selectedCurrency } = useProductDetail();
   const { localization: translation, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
@@ -297,6 +303,8 @@ const ProductInformation = ({
                     Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
                       NOT_LOGGED_IN_CUSTOMER_GROUP_ID
                   )}
+                  currentLocale={Cookies.get("CURRENT_LOCALE")}
+                  currentCurrency={selectedCurrency()}
                 />
               )}
               <CustomOptions
@@ -306,18 +314,20 @@ const ProductInformation = ({
               />
               <div className="bg-lightbg border-t px-4 py-7">
                 <div className="flex justify-between mb-7 flex-wrap">
-                  <CartItemCounter
-                    quantity={quantity}
-                    onQuantityChange={(newQuantity) =>
-                      setValue("qty", newQuantity)
-                    }
-                    containerClassName="flex relative ms-[25px]"
-                    incrementButtonTitle={localization.add}
-                    decrementButtonTitle={localization.subtract}
-                    decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-                    incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-                    inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
-                  />
+                  {!qtyEnabledAttribute && (
+                    <CartItemCounter
+                      quantity={quantity}
+                      onQuantityChange={(newQuantity) =>
+                        setValue("qty", newQuantity)
+                      }
+                      containerClassName="flex relative ms-[25px]"
+                      incrementButtonTitle={localization.add}
+                      decrementButtonTitle={localization.subtract}
+                      decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
+                      incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
+                      inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
+                    />
+                  )}
                   <div className="my-1.5 lg:my-0">
                     <Button
                       title={
@@ -342,27 +352,29 @@ const ProductInformation = ({
                     </Button>
                   </div>
                 </div>
-                <div className="flex gap-x-10">
-                  <Button
-                    title={localization.addToWishlist}
-                    className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
-                    spinnerTextColorClassName="*:!text-slate-900"
-                    onClick={(event) =>
-                      handleSubmit("wishlist")(
-                        event as React.FormEvent<HTMLButtonElement>
-                      )
-                    }
-                  >
-                    {isWishlistSubmitting ? (
-                      localization.addingToWishlist
-                    ) : (
-                      <>
-                        <i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
-                        {localization.addToWishlist}
-                      </>
-                    )}
-                  </Button>
-                </div>
+                {!qtyEnabledAttribute && (
+                  <div className="flex gap-x-10">
+                    <Button
+                      title={localization.addToWishlist}
+                      className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
+                      spinnerTextColorClassName="*:!text-slate-900"
+                      onClick={(event) =>
+                        handleSubmit("wishlist")(
+                          event as React.FormEvent<HTMLButtonElement>
+                        )
+                      }
+                    >
+                      {isWishlistSubmitting ? (
+                        localization.addingToWishlist
+                      ) : (
+                        <>
+                          <i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
+                          {localization.addToWishlist}
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
               </div>
             </>
           )}

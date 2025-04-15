@@ -1,3 +1,4 @@
+import { useCallback } from "react";
 import { toCamelCase } from "@/utils/helpers";
 import { ProductAPI } from "headless-api-wrapper-types";
 import {
@@ -6,12 +7,11 @@ import {
 } from "./QTYDrivenAttribute.types";
 
 export const useQtyAttributeSelection = (selectedValues: SelectedAttribute) => {
-  const findMatchingVariant = (
-    option: SelectedAttributeOption,
-    attribute: ProductAPI.ProductAttribute,
-    configurableProductLinks: ProductAPI.ConfigurableProductLinks[]
-  ) => {
-    const updatedValues = {
+  const prepareUpdatedValues = useCallback(
+    (
+      option: SelectedAttributeOption,
+      attribute: ProductAPI.ProductAttribute
+    ) => ({
       ...selectedValues,
       [attribute.label]: {
         id: option.id.toString(),
@@ -19,24 +19,51 @@ export const useQtyAttributeSelection = (selectedValues: SelectedAttribute) => {
         optionId: attribute.id.toString(),
         optionValue: option.id.toString(),
       },
-    };
+    }),
+    [selectedValues]
+  );
 
-    const modifiedSelectedAttributes: { [key: string]: string } = {};
-    for (const key in updatedValues) {
-      if (updatedValues[key]) {
-        modifiedSelectedAttributes[toCamelCase(key)] = updatedValues[key].id;
-      }
-    }
+  const createModifiedAttributes = useCallback(
+    (updatedValues: SelectedAttribute) => {
+      return Object.keys(updatedValues).reduce((acc, key) => {
+        if (updatedValues[key]) {
+          acc[toCamelCase(key)] = updatedValues[key].id;
+        }
+        return acc;
+      }, {} as { [key: string]: string });
+    },
+    []
+  );
 
-    return configurableProductLinks.find((configurableProductLink) =>
-      Object.keys(modifiedSelectedAttributes).every(
-        (key) =>
-          configurableProductLink[
-            key as keyof ProductAPI.ConfigurableProductLinks
-          ] === modifiedSelectedAttributes[key]
-      )
-    );
-  };
+  const allAttributesExist = useCallback(
+    (attributes: string[], modifiedAttributes: { [key: string]: string }) =>
+      attributes.every((label) => label in modifiedAttributes),
+    []
+  );
+
+  const findMatchingVariant = useCallback(
+    (
+      option: SelectedAttributeOption,
+      attribute: ProductAPI.ProductAttribute,
+      configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
+      attributes: string[]
+    ) => {
+      const updatedValues = prepareUpdatedValues(option, attribute);
+      const modifiedAttributes = createModifiedAttributes(updatedValues);
+
+      if (!allAttributesExist(attributes, modifiedAttributes)) return;
+
+      return configurableProductLinks.find((configurableProductLink) =>
+        Object.keys(modifiedAttributes).every(
+          (key) =>
+            configurableProductLink[
+              key as keyof ProductAPI.ConfigurableProductLinks
+            ] === modifiedAttributes[key]
+        )
+      );
+    },
+    [prepareUpdatedValues, createModifiedAttributes, allAttributesExist]
+  );
 
   return { findMatchingVariant };
 };
