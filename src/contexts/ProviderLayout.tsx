@@ -11,6 +11,7 @@ import { CartProvider } from "./CartContext";
 import { LogoProvider } from "./LogoContext";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
+import { createCustomerCart } from "@/actions/cart";
 
 const ProviderLayout = ({
   children,
@@ -59,7 +60,10 @@ const ProviderLayout = ({
     if (socialLoginParam === "true") {
       broadcast.postMessage({ type: "login" });
     } else {
-      setIsReady(true);
+      (async () => {
+        await createCustomerCart(false);
+        setIsReady(true);
+      })();
     }
 
     broadcast.onmessage = (

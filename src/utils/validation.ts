@@ -83,3 +83,8 @@ export const currencyConfig: WidgetAPI.Currency = {
 export const customerAddressConfig: SettingsAPI.CustomerAddress = {
   country: "IN"
 };
+
+export const recentlyProductsConfig: SettingsAPI.RecentlyProductSettings = {
+  maxProducts: 5,
+  lifetime: 600000
+}

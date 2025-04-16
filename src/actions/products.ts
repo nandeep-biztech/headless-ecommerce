@@ -122,15 +122,7 @@ export const fetchCategoryProducts = async ({
     return response;
   } catch (error) {
     console.error("Failed to fetch products:", error);
-    return {
-      data: {
-        products: [],
-        pagination: {
-          ...({} as ProductAPI.Pagination),
-        },
-      },
-      status: "error",
-    } as ProductAPI.ProductListResponse;
+    return {} as ProductAPI.ProductListResponse;
   }
 };
 

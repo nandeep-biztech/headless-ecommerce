@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import { useWishlistItems } from "@/contexts/WishlistContext";
+import { isMobile, isTablet } from "@/utils/helpers";
 
-export const useMegaMenuBuilder = (megaMenuData: WidgetAPI.MegaMenuResult[]) => {
+export const useMegaMenuBuilder = (
+  megaMenuData: WidgetAPI.MegaMenuResult[]
+) => {
   const menuRef = useRef<HTMLUListElement>(null);
   const moreRef = useRef<HTMLLIElement>(null);
   const itemRefs = useRef<(HTMLLIElement | null)[]>([]);
@@ -11,15 +14,25 @@ export const useMegaMenuBuilder = (megaMenuData: WidgetAPI.MegaMenuResult[]) => 
   const [overflowItems, setOverflowItems] = useState<
     WidgetAPI.MegaMenuResult[]
   >([]);
+  const [isCalculating, setIsCalculating] = useState(false);
 
-  const calculateItemWidth = useCallback((text: string) => {
+  const calculateItemWidth = useCallback((text: string, type: string) => {
     if (!menuRef.current) return 0;
 
     const tempEl = document.createElement("li");
-    tempEl.innerHTML = `<a class="block peer py-4 xl:group-hover/megamenu:text-primary text-nowrap" title="${text}">${text}</a>`;
+    tempEl.innerHTML = `<a class="block py-4 text-nowrap ${
+      type === "custom_link"
+        ? ""
+        : "peer xl:group-hover/" + type + ":text-primary"
+    }" title="${text}">${text}</a>`;
     tempEl.className =
-      "group/megamenu flex items-center flex-wrap justify-between";
-    Object.assign(tempEl.style, { position: "absolute", visibility: "hidden" });
+      type === "custom_link"
+        ? "flex items-center flex-wrap"
+        : `group/${type} flex items-center flex-wrap justify-between`;
+    Object.assign(tempEl.style, {
+      position: "absolute",
+      visibility: "hidden",
+    });
 
     menuRef.current.appendChild(tempEl);
     const width = tempEl.offsetWidth + 48; // Include gap width
@@ -49,36 +62,59 @@ export const useMegaMenuBuilder = (megaMenuData: WidgetAPI.MegaMenuResult[]) => 
   const calculateMenu = useCallback(() => {
     if (!menuRef.current || !moreRef.current) return;
 
-    const containerWidth = menuRef.current.offsetWidth;
-    const moreWidth = moreRef.current.offsetWidth || 80;
-    let usedWidth = 0;
-    const newVisibleItems: WidgetAPI.MegaMenuResult[] = [];
-    const newOverflowItems: WidgetAPI.MegaMenuResult[] = [];
+    setIsCalculating(true);
 
-    megaMenuData.forEach((item, index) => {
-      const el = itemRefs.current[index];
-      let width = el
-        ? el.offsetWidth + 48
-        : calculateItemWidth(item.categoryName);
-      if (handleType(item) !== "custom_link") width += 20;
+    try {
+      if (isMobile() || isTablet()) {
+        // On mobile, show all items in visibleItems
+        setVisibleItems(
+          megaMenuData.map((megaMenu) => ({
+            ...megaMenu,
+            subProduct: megaMenu.subProduct?.map((product) => ({
+              ...product,
+              isWishlist: wishlistItems?.includes(product?.sku ?? "") || false,
+            })),
+          }))
+        );
+        setOverflowItems([]);
+        return;
+      }
 
-      (usedWidth + width + moreWidth <= containerWidth
-        ? newVisibleItems
-        : newOverflowItems
-      ).push(item);
-      usedWidth += width;
-    });
+      // Original desktop calculation logic
+      const moreWidth = moreRef.current.offsetWidth || 63;
+      const containerWidth = Math.max(
+        menuRef.current.offsetWidth - moreWidth,
+        1160
+      );
+      let usedWidth = 0;
+      const newVisibleItems: WidgetAPI.MegaMenuResult[] = [];
+      const newOverflowItems: WidgetAPI.MegaMenuResult[] = [];
 
-    setVisibleItems(
-      newVisibleItems.map((megaMenu) => ({
-        ...megaMenu,
-        subProduct: megaMenu.subProduct?.map((product) => ({
-          ...product,
-          isWishlist: wishlistItems?.includes(product?.sku ?? "") || false,
-        })),
-      }))
-    );
-    setOverflowItems(newOverflowItems);
+      megaMenuData.forEach((item) => {
+        const type = handleType(item);
+        let width = calculateItemWidth(item.categoryName, type);
+        if (type !== "custom_link") width += 20;
+
+        (usedWidth + width <= containerWidth
+          ? newVisibleItems
+          : newOverflowItems
+        ).push(item);
+        usedWidth += width;
+      });
+
+      setVisibleItems(
+        newVisibleItems.map((megaMenu) => ({
+          ...megaMenu,
+          subProduct: megaMenu.subProduct?.map((product) => ({
+            ...product,
+            isWishlist: wishlistItems?.includes(product?.sku ?? "") || false,
+          })),
+        }))
+      );
+      setOverflowItems(newOverflowItems);
+    } finally {
+      setIsCalculating(false);
+    }
   }, [megaMenuData, wishlistItems, calculateItemWidth, handleType]);
 
   useEffect(() => {
@@ -95,5 +131,6 @@ export const useMegaMenuBuilder = (megaMenuData: WidgetAPI.MegaMenuResult[]) => 
     visibleItems,
     overflowItems,
     handleType,
+    isCalculating,
   };
 };

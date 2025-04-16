@@ -4,6 +4,13 @@ import client from "@/lib/apiClient";
 
 import { AccountAPI, AuthAPI, SettingsAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
+import {
+  createAuthTokenCookie,
+  createCartCookie,
+  deleteAuthTokenCookie,
+  deleteCartCookie,
+  getCartIdFromCookie,
+} from "./helper";
 
 export async function registerUser(
   data: Omit<AuthAPI.CustomerRegistrationBody, "storeId">
@@ -21,10 +28,10 @@ export async function registerUser(
 
 export async function loginUser(
   data: Omit<AuthAPI.CustomerLoginBody, "storeId">,
-  tokenExpirySettings: SettingsAPI.TokenExpirySettings,
-  cartId?: string
+  tokenExpirySettings: SettingsAPI.TokenExpirySettings
 ): Promise<AuthAPI.CustomerLoginResponse & { cartId?: string }> {
   try {
+    const cartId = await getCartIdFromCookie();
     const response = await (await client())
       .request("customerLogin")
       .body(data)
@@ -50,13 +57,7 @@ export async function loginUser(
           mergedCartId = mergeCartResponse.cartId;
         }
       }
-      cookies().set({
-        name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
-        value: response.data.customerToken,
-        httpOnly: true,
-        secure: process.env.NODE_ENV == "production" ? true : false,
-        expires: expiryDate,
-      });
+      await createAuthTokenCookie(response.data.customerToken, expiryDate);
       cookies().set({
         name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
         value: response.data.customerGroupId,
@@ -64,6 +65,9 @@ export async function loginUser(
         secure: process.env.NODE_ENV == "production" ? true : false,
         expires: expiryDate,
       });
+      if (mergedCartId) {
+        await createCartCookie(mergedCartId);
+      }
     }
 
     return { ...response, cartId: mergedCartId };
@@ -116,8 +120,10 @@ export async function resetPasswordUser(
 
 export async function logoutUser(): Promise<{ status: string }> {
   try {
-    cookies().delete(COOKIE_STORAGE_KEY.AUTH_TOKEN);
+    await (await client()).request("customerLogout").execute();
+    await deleteAuthTokenCookie();
     cookies().delete(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID);
+    await deleteCartCookie();
     return {
       status: "success",
     };
