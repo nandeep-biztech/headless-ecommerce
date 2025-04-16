@@ -84,6 +84,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
         isOnSale: localization.products.isOnSale,
         addToWishlist: localization.products.addToWishlist,
         removeFromWishlist: localization.products.removeFromWishlist,
+        edit: localization.cart.edit,
       },
       ratingConfig: {
         emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
@@ -94,6 +95,12 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
       productDetailURL: getProductDetailUrl(
         storeURL,
         theme !== "product-list"
+          ? product?.customAttributes?.urlKey ?? undefined
+          : undefined
+      ),
+      wishlistEditURL: getProductDetailUrl(
+        storeURL,
+        theme === "product-list"
           ? product?.customAttributes?.urlKey ?? undefined
           : undefined
       ),

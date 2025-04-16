@@ -31,6 +31,7 @@ import { generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
 import { SocialMediaShareType } from "@/app/dictionaries/types";
+import { useWishlist } from "@/hooks/useWishlist";
 
 interface Props {
   product: ProductAPI.ProductDetailsResult;
@@ -86,8 +87,20 @@ const ProductInformation = ({
   const attributesSelectorRef = useRef<{ resetSelectedValues: () => void } | null>(null);
   const searchParams = useSearchParams();
 
+  const paramsObject = useMemo(() => {
+    if (searchParams.has("qty")) {
+      return  Object.fromEntries(searchParams.entries());
+    }
+    return {};
+  }, [searchParams]);
+
   const cartItemId = useMemo(
     () => searchParams.get("cart_item_id") ?? "",
+    [searchParams]
+  );
+
+  const wishlistItemId = useMemo(
+    () => Number(searchParams.get("wishlist_item_id")) ?? 0,
     [searchParams]
   );
 
@@ -100,6 +113,7 @@ const ProductInformation = ({
 
   const { fetchCartItem, setIsFetchingCartItem, isFetchingCartItem } =
     useCart();
+  const { fetchWishlistItem } = useWishlist();
 
   const ratingConfig = {
     emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
@@ -183,13 +197,49 @@ const ProductInformation = ({
     }
   };
 
+  const handleFetchWishlistItem = async () => {
+    const response = await fetchWishlistItem(wishlistItemId);
+    if (response?.options) {
+      setCustomOptionsValues(response.options);
+    }
+  };
+
   useEffect(() => {
-    if (cartItemId) {
-      handleFetchCartItem();
+    if (wishlistItemId) {
+      handleFetchWishlistItem();
     } else {
       setIsFetchingCartItem(false);
     }
-  }, [cartItemId]);
+  }, [wishlistItemId]);
+
+  useEffect(() => {
+    if (cartItemId) {
+      handleFetchCartItem();
+    } else if (paramsObject && product?.attributes) {
+        const attributeValuesObject = product.attributes.reduce((acc, attribute) => {
+          const optionId = attribute.id;
+          const selectedOptionId = paramsObject[optionId];
+          const selectedOption = selectedOptionId ? attribute.options.find(option => option.id === selectedOptionId) : null;
+
+          if (selectedOption) {
+            acc[attribute.label] = {
+              id: selectedOptionId,
+              label: attribute.label,
+              optionId: optionId.toString(),
+              optionValue: selectedOptionId,
+            };
+          }
+          return acc;
+        }, {} as { [key: string]: AttributeOptions });
+        setAttributeValues(attributeValuesObject);
+        setIsFetchingCartItem(false);
+        if (paramsObject?.qty) {
+          setValue("qty", Number(paramsObject?.qty));
+        }
+    } else {
+      setIsFetchingCartItem(false);
+    }
+  }, [cartItemId, paramsObject]);
 
   return (
     <>
