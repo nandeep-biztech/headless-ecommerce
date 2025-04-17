@@ -3,6 +3,7 @@ export interface DesignItProps {
   localization: {
     buttonTitle: string;
   },
+  designerLink: string;
   cardTheme: Theme;
 }
 

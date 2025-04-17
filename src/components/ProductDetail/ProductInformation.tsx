@@ -289,11 +289,10 @@ const ProductInformation = ({
                         selected_configurable_option: '',
                         related_product: '',
                         item: product.id.toString(),
-                        form_key: '2NuJhVYhgHFPvJZY',
+                        form_key: product.formKey,
                         qty: '1',
                         store_id: "NQ==",
                         currency_code: "VVNE",
-                        mage_base_url: "aHR0cHM6Ly9kZXYtaGVhZGxlc3MtbWFnZW50by5wcmludHhwYW5kLm5ldC8=",
                         isPdEnable: "1",
                         isEnable: "1",
                         designAreaExist: "1",
@@ -305,6 +304,7 @@ const ProductInformation = ({
                         OAUTH_TOKEN_SECRET: "z9kpsbnriqr7lgnu0emg5ueusc4os8zb",
                         cssDir: "Brushyourideas_Productdesigner/dist/styles.css"
                       }}
+                      designerLink={product.designLink}
                       localization={{
                         buttonTitle: "Design It"
                       }}

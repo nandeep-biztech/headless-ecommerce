@@ -5,10 +5,11 @@ import { useDesignerTool } from '../useDesignerTool';
 
 const DesignIt = ({
   hiddenFieldValues,
+  designerLink,
   localization,
   cardTheme
 }: DesignItProps) => {
-  const { isLoading, handleClick } = useDesignerTool(hiddenFieldValues);
+  const { isLoading, handleClick } = useDesignerTool(hiddenFieldValues, designerLink);
   return (
     cardTheme === 'default' ? (
       <button
