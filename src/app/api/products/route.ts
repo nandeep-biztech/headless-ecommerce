@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
 import { fetchWithCache } from "@/utils/cache";
+import { getCartIdFromCookie } from "@/actions/helper";
 
 type ProductRequestConfig = {
   endpoint: string;
@@ -95,7 +96,7 @@ const fetchProducts = async <T>(
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const type = searchParams.get("type");
-  const cartId = searchParams.get("cartId");
+  const cartId = await getCartIdFromCookie();
 
   try {
     let data;

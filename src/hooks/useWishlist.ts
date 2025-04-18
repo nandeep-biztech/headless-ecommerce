@@ -8,7 +8,6 @@ import {
   shareWishlist,
 } from "@/actions/wishlist";
 import { API_ROUTES } from "@/constants/apiRoutes";
-import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -21,6 +20,7 @@ import {
   useMultipleAlerts,
 } from "headless-ui-components/Utilities/Alert";
 import { useState } from "react";
+import { isCartExpired } from "@/utils/helpers";
 
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
@@ -159,12 +159,8 @@ export const useWishlist = () => {
       return false;
     }
 
-    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId) return;
-
     try {
       const response = await moveCartToWishlist({
-        cartId,
         itemId: item.itemId,
       });
 
@@ -174,6 +170,9 @@ export const useWishlist = () => {
           "success"
         );
         await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
+      } else if (isCartExpired(response)) {
+        showAlert(localization.messages.cart.moveToWishlistError, "error");
+        window.location.reload();
       } else {
         showAlert(localization.messages.cart.moveToWishlistError, "error");
       }

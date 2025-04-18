@@ -1,0 +1,92 @@
+"use server";
+
+import { COOKIE_STORAGE_KEY } from "@/constants/customer";
+import { cookies, headers } from "next/headers";
+import { parse } from "tldts";
+
+export async function getCartIdFromCookie(): Promise<string | undefined> {
+  return cookies().get(COOKIE_STORAGE_KEY.CART_ID)?.value;
+}
+
+export async function createCartCookie(cartId: string) {
+  const headerList = headers();
+  const host = headerList.get("host");
+  const options = {
+    secure: process.env.NODE_ENV == "production" ? true : false,
+    path: "/",
+    name: COOKIE_STORAGE_KEY.CART_ID,
+    maxAge: 60 * 60 * 24 * 365,
+  };
+
+  if (host !== null) {
+    const { domain } = parse(host);
+    cookies().set({
+      ...options,
+      value: cartId,
+      domain: domain || host,
+    });
+  } else {
+    cookies().set({
+      ...options,
+      value: cartId,
+    });
+  }
+}
+
+export async function createAuthTokenCookie(
+  accessToken: string,
+  expires: Date
+) {
+  const headerList = headers();
+  const host = headerList.get("host");
+  const options = {
+    secure: process.env.NODE_ENV == "production" ? true : false,
+    path: "/",
+    name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
+    expires: expires,
+  };
+
+  if (host !== null) {
+    const { domain } = parse(host);
+    cookies().set({
+      ...options,
+      value: accessToken,
+      domain: domain || host,
+    });
+  } else {
+    cookies().set({
+      ...options,
+      value: accessToken,
+    });
+  }
+}
+
+export async function deleteCartCookie() {
+  const headerList = headers();
+  const host = headerList.get("host");
+  if (host !== null) {
+    const { domain } = parse(host);
+    cookies().delete({
+      name: COOKIE_STORAGE_KEY.CART_ID,
+      domain: domain || host,
+      maxAge: 0,
+    });
+  } else {
+    cookies().delete(COOKIE_STORAGE_KEY.CART_ID);
+  }
+}
+
+export async function deleteAuthTokenCookie() {
+  const headerList = headers();
+  const host = headerList.get("host");
+  if (host !== null) {
+    const { domain } = parse(host);
+    cookies().delete({
+      name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
+      domain: domain || host,
+      maxAge: 0,
+    });
+  } else {
+    cookies().delete(COOKIE_STORAGE_KEY.CART_ID);
+  }
+}
