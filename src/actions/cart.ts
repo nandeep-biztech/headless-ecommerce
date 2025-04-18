@@ -1,7 +1,8 @@
 "use server";
 
+import createApiClientInstance from "@/lib/apiClient";
 import client from "@/lib/apiClient";
-import { CartAPI } from "headless-api-wrapper-types";
+import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
 
 export async function createCustomerCart(): Promise<CartAPI.CreateEmptyCartResponse> {
   try {
@@ -145,6 +146,20 @@ export async function getSavedCart(
       .execute();
   } catch (error) {
     console.error("Failed to get saved cart:", error);
+    throw error;
+  }
+}
+
+export async function addAllToCartWishlist(
+  payload: Omit<WishlistAPI.SharedWishlistAddToCartRequest, "storeId" | "currencyCode">
+): Promise<WishlistAPI.SharedWishlistAddToCartResponse> {
+  try {
+    return await (await client())
+      .request("sharedWishlistAddToCart")
+      .body(payload)
+      .execute();
+  } catch (error) {
+    console.error("Failed to add all shared wishlist product to cart:", error);
     throw error;
   }
 }

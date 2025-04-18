@@ -1,4 +1,5 @@
 import {
+  addAllToCartWishlist,
   addProductToCart,
   applyCoupon,
   cartItemUpdate,
@@ -23,7 +24,7 @@ import {
   getFilteredAddress,
 } from "@/utils/helpers";
 import { AccountAPI, ApiResponse, CartAPI } from "headless-api-wrapper-types";
-import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { useAlert, useMultipleAlerts } from "headless-ui-components/Utilities/Alert";
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
@@ -57,6 +58,13 @@ export const useCart = () => {
   const [isFetchingCartSummary, setIsFetchingCartSummary] = useState(false);
   const [isFetchingCartItem, setIsFetchingCartItem] = useState(true);
   const [isFetchingShippingRates, setIsFetchingShippingRates] = useState(false);
+  const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
+  const {
+    showAlerts: setAddAllToCartErrors,
+    alerts: addAllToCartErrors,
+    clearAlert: clearAddAllToCartError,
+    clearAllAlerts: clearAllAddAllToCartErrors,
+  } = useMultipleAlerts();
   const { alert, showAlert, clearAlert } = useAlert();
   const { refetchCartDetails, refetchCartTotal, isProceedToCheckout } =
     useCartDetails();
@@ -496,6 +504,42 @@ export const useCart = () => {
     return false;
   };
 
+  const addAllToCartSharedWishlist = async (
+    code: string
+  ): Promise<boolean> => {
+    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
+    if (!cartId || isProceedToCheckout) return false;
+    const payload = {
+      code: code,
+      cartId: cartId
+    };
+    try {
+      setIsAddingAllItemsToCart(true);
+      const response = await addAllToCartWishlist(payload);
+      console.log(response, "response GD");
+
+      if (response?.status === "success" && response.data) {
+        await refetchCartDetails();
+        setAddAllToCartErrors(
+          response.data.success,
+          "success"
+        );
+        setAddAllToCartErrors(
+          response.data.errors,
+          "error"
+        );
+        setIsAddingAllItemsToCart(false);
+        return true;
+      }
+    } catch (error) {
+      console.error("Error add all shared wishlist product to cart:", error);
+      showAlert(localization.cart.addToCartError, "error");
+    } finally {
+      setIsAddToCartLoading(false);
+    }
+    return false;
+  }
+
   const addToCartFromCard = (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
     productUrlKey: string
@@ -661,5 +705,10 @@ export const useCart = () => {
     getSavedCartDetails,
     isFetchingShippingRates,
     addToCartFromCard,
+    addAllToCartSharedWishlist,
+    addAllToCartErrors,
+    clearAllAddAllToCartErrors,
+    clearAddAllToCartError,
+    isAddingAllItemsToCart,
   };
 };
