@@ -224,7 +224,7 @@ const ProductInformation = ({
         );
       setAttributeValues(attributeOptionValues);
     }
-  }, [cartItemId, setValue, fetchCartItem]);
+  }, [cartItemId, setValue]);
 
   const handleFetchWishlistItem = async () => {
     const response = await fetchWishlistItem(wishlistItemId);
