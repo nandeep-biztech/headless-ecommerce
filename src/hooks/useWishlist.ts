@@ -3,6 +3,7 @@
 import {
   addAllWishlistItemsToCart,
   addToWishlist,
+  getWishlistItem,
   moveCartToWishlist,
   removeFromWishlist,
   shareWishlist,
@@ -207,6 +208,20 @@ export const useWishlist = () => {
     }
   };
 
+  const fetchWishlistItem = async (itemId: number) => {
+    try {
+      const response = await getWishlistItem({
+        wishlistItemId: itemId,
+      });
+      if (response?.status === "success") {
+        return response.data;
+      }
+    } catch (error) {
+      console.error("Failed to fetch wishlist items:", error);
+      throw error;
+    }
+  };
+
   return {
     addItemToWishlist,
     removeItemFromWishlist,
@@ -220,5 +235,6 @@ export const useWishlist = () => {
     isAddingAllItemsToCart,
     clearCartError,
     clearAllCartErrors,
+    fetchWishlistItem,
   };
 };
