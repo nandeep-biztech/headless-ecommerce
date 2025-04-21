@@ -342,24 +342,27 @@ const ProductInformation = ({
                 defaultValues={customOptionsValues}
                 customOptionsLocalization={customOptionsLocalization}
               />
-              <LocationWisePrintingMethod
-                ImageComponent={Image}
-                RFQEnabled={product.rfqEnable === "true"}
-                printingMethods={product.locationWisePrintingMethods ?? []}
-                localization={{
-                  printingMethods:
-                    productConfigurationLocalization.printingMethods,
-                  printLocation: productConfigurationLocalization.printLocation,
-                  printingMethod:
-                    productConfigurationLocalization.printingMethod,
-                  upload: productConfigurationLocalization.upload,
-                  price: productConfigurationLocalization.price,
-                  removeImage: productConfigurationLocalization.removeImage,
-                }}
-                customerGroupId={customerGroupId}
-                currentLocale={currentLocale}
-                currentCurrency={selectedCurrency()}
-              />
+              {product.locationWisePrintingMethods?.length && (
+                <LocationWisePrintingMethod
+                  ImageComponent={Image}
+                  RFQEnabled={product.rfqEnable === "true"}
+                  printingMethods={product.locationWisePrintingMethods}
+                  localization={{
+                    printingMethods:
+                      productConfigurationLocalization.printingMethods,
+                    printLocation:
+                      productConfigurationLocalization.printLocation,
+                    printingMethod:
+                      productConfigurationLocalization.printingMethod,
+                    upload: productConfigurationLocalization.upload,
+                    price: productConfigurationLocalization.price,
+                    removeImage: productConfigurationLocalization.removeImage,
+                  }}
+                  customerGroupId={customerGroupId}
+                  currentLocale={currentLocale}
+                  currentCurrency={selectedCurrency()}
+                />
+              )}
               <div className="bg-lightbg border-t px-4 py-7">
                 <div className="flex justify-between mb-7 flex-wrap">
                   {!qtyEnabledAttribute && (
