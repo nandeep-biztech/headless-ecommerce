@@ -199,6 +199,7 @@ export async function addProductToCart(
         ...getCartNotFoundResponse(),
         cartId: "",
       };
+    console.log({ ...data, cartId }, "Add to Cart GD");
 
     return await (
       await client()
@@ -281,12 +282,15 @@ export async function getSavedCart(): Promise<CartAPI.RefreshCheckoutPageRespons
 }
 
 export async function addAllToCartWishlist(
-  payload: Omit<WishlistAPI.SharedWishlistAddToCartRequest, "storeId" | "currencyCode">
+  payload: Omit<WishlistAPI.SharedWishlistAddToCartRequest, "cartId" | "storeId" | "currencyCode">
 ): Promise<WishlistAPI.SharedWishlistAddToCartResponse> {
   try {
+    const cartId = await getCartIdFromCookie();
+    if (!cartId) return getCartNotFoundResponse();
+
     return await (await client())
       .request("sharedWishlistAddToCart")
-      .body(payload)
+      .body({...payload, cartId })
       .execute();
   } catch (error) {
     console.error("Failed to add all shared wishlist product to cart:", error);

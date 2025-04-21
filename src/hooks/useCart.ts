@@ -468,15 +468,9 @@ export const useCart = () => {
   const addAllToCartSharedWishlist = async (
     code: string
   ): Promise<boolean> => {
-    const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-    if (!cartId || isProceedToCheckout) return false;
-    const payload = {
-      code: code,
-      cartId: cartId
-    };
     try {
       setIsAddingAllItemsToCart(true);
-      const response = await addAllToCartWishlist(payload);
+      const response = await addAllToCartWishlist({code: code});
       console.log(response, "response GD");
 
       if (response?.status === "success" && response.data) {
