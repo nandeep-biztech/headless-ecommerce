@@ -1,11 +1,15 @@
 import { useCallback, useEffect } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
+import Cookies from "js-cookie";
+import { useSetting } from "@/contexts/SettingContext";
+import { ProductAPI } from "headless-api-wrapper-types";
 
 export const useProductDetail = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { currencySettings, taxPriceDisplaySettings } = useSetting();
 
   const handleAlertFromQuery = useCallback(() => {
     const alertType = searchParams.get("alert_type");
@@ -26,5 +30,70 @@ export const useProductDetail = () => {
     handleAlertFromQuery();
   }, [handleAlertFromQuery]);
 
-  return { alert, showAlert, clearAlert };
+  const selectedCurrency = () => {
+    const currentCurrency =
+      Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
+
+    const foundCurrency = currencySettings.available.find(
+      (currency) => currency.currencyName === currentCurrency
+    );
+
+    // Ensure selectedCurrency always has valid values
+    return (
+      foundCurrency ?? {
+        currencyName: currencySettings.default,
+        currencySymbol:
+          currencySettings.available.find(
+            (currency) => currency.currencyName === currencySettings.default
+          )?.currencySymbol ?? "$", // Provide a default symbol
+        currencyRate:
+          currencySettings.available.find(
+            (currency) => currency.currencyName === currencySettings.default
+          )?.currencyRate ?? "1", // Provide a default rate
+      }
+    );
+  };
+
+  const priceBreakDown = (
+    product: ProductAPI.ProductDetailsResult,
+    configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
+    formatPrice: (price: number) => string
+  ) => {
+    const getMinPrice = (
+      key: keyof ProductAPI.ConfigurableProductLinks,
+      fallback: string
+    ) =>
+      configurableProductLinks.length > 0
+        ? formatPrice(
+            Math.min(
+              ...configurableProductLinks.map((link) => link[key] as number)
+            )
+          )
+        : fallback;
+
+    return {
+      basePrice: getMinPrice("basePrice", product?.price.toString() ?? ""),
+      basePriceExclTax: getMinPrice(
+        "basePriceExclTax",
+        product?.price.toString() ?? ""
+      ),
+      discountedPrice: getMinPrice(
+        "discountedPrice",
+        product?.finalPrice ?? ""
+      ),
+      discountedPriceExclTax: getMinPrice(
+        "discountedPriceExclTax",
+        product?.finalPrice ?? ""
+      ),
+    };
+  };
+
+  return {
+    alert,
+    showAlert,
+    clearAlert,
+    selectedCurrency,
+    taxPriceDisplaySettings,
+    priceBreakDown,
+  };
 };

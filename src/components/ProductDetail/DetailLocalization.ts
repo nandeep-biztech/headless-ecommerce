@@ -15,11 +15,24 @@ export const productDetailLocalization = (localization: Dictionary) => ({
   add: localization.general.add,
   subtract: localization.general.subtract,
   socialMediaShare: localization.socialMediaShare,
+  selectOptionToViewPrice: localization.messages.cart.selectOptionToViewPrice,
+  invalidQuantityFormat: localization.messages.cart.invalidQuantityFormat,
+  maxQuantityExceeded: localization.messages.cart.maxQuantityExceeded,
+  minQuantityRequired: localization.messages.cart.minQuantityRequired,
+  minimumQuantityToAddToCart:
+    localization.messages.cart.minimumQuantityToAddToCart,
+  exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
+  printingMethods: localization.products.printingMethods,
+  printLocation: localization.products.printLocation,
+  printingMethod: localization.products.printingMethod,
+  upload: localization.products.upload,
+  price: localization.cart.price,
+  removeImage: localization.general.removeImage,
 });
 
 export const reviewFormLocalization = (localization: Dictionary) => ({
   youAreReviewingText: localization.customer.reviews.youAreReviewingText,
-  yourRatingText: localization.customer.reviews.yourRatingText
+  yourRatingText: localization.customer.reviews.yourRatingText,
 });
 
 export const reviewFormErrorLocalization = (localization: Dictionary) => ({

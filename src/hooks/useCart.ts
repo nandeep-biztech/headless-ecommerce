@@ -24,6 +24,7 @@ import {
   isCartExpired,
 } from "@/utils/helpers";
 import { AccountAPI, CartAPI } from "headless-api-wrapper-types";
+import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useAlert, useMultipleAlerts } from "headless-ui-components/Utilities/Alert";
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
@@ -568,7 +569,6 @@ export const useCart = () => {
   };
 
   const getSavedCartDetails = async () => {
-
     const response: CartAPI.RefreshCheckoutPageResponse = await getSavedCart();
 
     if (response?.status === "success") {
@@ -607,6 +607,54 @@ export const useCart = () => {
     } else if (isCartExpired(response)) {
       window.location.reload();
     }
+  };
+
+  const prepareAddToCartPayload = (
+    cartFormData: CartWishListFormData,
+    configurableProduct: { sku: string; id: string },
+    qtyEnabledAttribute?: string
+  ): Omit<CartAPI.AddToCartRequest, "cartId"> => {
+    if (!qtyEnabledAttribute) {
+      return {
+        items: [
+          {
+            ...configurableProduct,
+            productId: configurableProduct.id,
+            qty: cartFormData.qty,
+            attributes: cartFormData.attributes,
+          },
+        ],
+        options: cartFormData.options,
+      };
+    }
+
+    const qtyDrivenAttr = cartFormData.attributes.find(
+      (attr) => attr.optionId === qtyEnabledAttribute
+    );
+    const cartItemAttrs = cartFormData.attributes.filter(
+      (attr) => attr.optionId !== qtyEnabledAttribute
+    );
+    const optionValues = Array.isArray(qtyDrivenAttr?.optionValue)
+      ? qtyDrivenAttr.optionValue
+      : qtyDrivenAttr?.optionValue
+      ? [qtyDrivenAttr.optionValue]
+      : [];
+
+    return {
+      options: cartFormData.options,
+      items: optionValues.map((optionValueId) => ({
+        ...configurableProduct,
+        productId: configurableProduct.id,
+        qty: qtyDrivenAttr?.qty?.[+optionValueId] ?? cartFormData.qty,
+        attributes: [
+          ...cartItemAttrs,
+          {
+            optionId: qtyDrivenAttr?.optionId ?? "",
+            optionValue: optionValueId,
+          },
+        ],
+      })),
+    };
   };
 
   return {
@@ -650,5 +698,6 @@ export const useCart = () => {
     clearAllAddAllToCartErrors,
     clearAddAllToCartError,
     isAddingAllItemsToCart,
+    prepareAddToCartPayload,
   };
 };

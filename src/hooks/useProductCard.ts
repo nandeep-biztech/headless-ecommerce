@@ -29,7 +29,11 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
       return await addToCartFromCard(
-        { sku: product.sku, qty: 1 },
+        {
+          items: [
+            { sku: product.sku, qty: 1, productId: product.id.toString() },
+          ],
+        },
         product.customAttributes.urlKey ?? ""
       );
     },
