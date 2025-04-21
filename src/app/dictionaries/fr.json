@@ -70,7 +70,12 @@
     "relatedProducts": "Produits Associés",
     "recentlyViewProducts": "Produits Récemment Consultés",
     "noReview": "Aucun avis disponible.",
-    "wishlist": "Liste de Souhaits"
+    "wishlist": "Liste de Souhaits",
+    "printingMethods": "Méthodes d'impression",
+    "printLocation": "Emplacement d'impression",
+    "printingMethod": "Méthode d'impression",
+    "upload": "Téléverser",
+    "removeImage": "Supprimer l’image"
   },
   "registration": {
     "createAccount": "Créer un Nouveau Compte",
@@ -318,7 +323,9 @@
       "allowedFiles": "Types de fichiers autorisés : {types}",
       "invalidImageDimensions": "Dimensions d'image invalides. Requis : {requiredWidth}x{requiredHeight}, mais obtenu : {receivedWidth}x{receivedHeight}.",
       "invalidImage": "Image invalide.",
-      "fieldRequired": "{field} est requis."
+      "fieldRequired": "{field} est requis.",
+      "minRequired": "Minimum requis : {min}",
+      "maxAllowed": "Maximum autorisé : {max}"
     },
     "shippingAddress": {
       "required": "Veuillez sélectionner une adresse d'expédition."
@@ -378,9 +385,16 @@
       "moveToWishlistSuccess": "L'article a été déplacé avec succès vers votre liste de souhaits.",
       "moveToWishlistError": "Une erreur est survenue lors du déplacement de l'article vers votre liste de souhaits.",
       "addToCartSuccess": "L'article a été ajouté avec succès à votre panier.",
-      "addToCartError": "Une erreur est survenue lors de l'ajout de l'article à votre panier.",
-      "cartItemNotFound": "L'article du panier n'est pas trouvé. Vérifiez l'article et réessayez.",
-      "noQuotesAvailable": "Désolé, aucun devis n'est disponible pour cette commande pour le moment."
+      "addToCartError": "Une erreur s'est produite lors de l'ajout de l'article à votre panier.",
+      "cartItemNotFound": "L'élément du panier n'a pas été trouvé. Veuillez vérifier l'élément et réessayer.",
+      "noQuotesAvailable": "Désolé, aucune offre n'est disponible pour cette commande pour le moment.",
+      "selectOptionToViewPrice": "Veuillez sélectionner les autres options requises pour voir le prix en fonction de la quantité saisie.",
+      "invalidQuantityFormat": "Veuillez entrer un nombre valide pour la quantité.",
+      "maxQuantityExceeded": "Vous ne pouvez pas commander plus de {max} unités.",
+      "minQuantityRequired": "Un minimum de {min} unités est requis pour continuer.",
+      "minimumQuantityToAddToCart": "Veuillez saisir une quantité pour au moins une option avant d’ajouter au panier.",
+      "printingRequired": "Au moins une méthode d'impression est requise.",
+      "stockAvailable": "Seulement {qty} articles disponibles en stock."
     },
     "wishlist": {
       "notLoggedIn": "Vous devez être connecté pour ajouter des produits à votre liste de souhaits.",

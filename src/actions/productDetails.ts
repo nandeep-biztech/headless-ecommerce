@@ -17,12 +17,12 @@ export const fetchProductDetail = async (
     console.error("Failed to fetch product details:", error);
     return null;
   }
-}
+};
 
 export const fetchProductReviews = async (
   payload: Omit<ReviewAPI.ReviewDataBody, "storeId">
 ): Promise<ReviewAPI.ReviewData | null> => {
-  try{
+  try {
     const response = await (await client())
       .request("getReviewData")
       .query(payload)
@@ -33,13 +33,13 @@ export const fetchProductReviews = async (
     console.error("Failed to fetch product review listing:", error);
     return null;
   }
-}
+};
 
 export const saveProductReview = async (
   formData: Omit<ReviewAPI.ReviewSubmitBody, "storeId">,
   isLoggedIn: boolean
 ): Promise<ReviewAPI.ReviewSubmitResponse | null> => {
-  try{
+  try {
     let clientInstance;
     if (isLoggedIn) {
       clientInstance = await createCustomerClientInstance();
@@ -59,7 +59,7 @@ export const saveProductReview = async (
     console.error("Failed to save product review:", error);
     return null;
   }
-}
+};
 
 export const fetchProductBreadcrumbDetail = async (
   payload: Omit<ProductAPI.ProductBreadcrumbsBody, "storeId">
@@ -75,7 +75,7 @@ export const fetchProductBreadcrumbDetail = async (
     console.error("Failed to fetch product details:", error);
     return null;
   }
-}
+};
 
 export const fetchRelatedProducts = async (
   payload: Omit<ProductAPI.RelatedProductQuery, "storeId">
@@ -91,10 +91,13 @@ export const fetchRelatedProducts = async (
     console.error("Failed to fetch product details:", error);
     return null;
   }
-}
+};
 
 export const fetchRecentlyViewProducts = async (
-  payload: Omit<ProductAPI.AddRecentlyViewProductsRequest, "storeId" | "currencyCode">
+  payload: Omit<
+    ProductAPI.AddRecentlyViewProductsRequest,
+    "storeId" | "currencyCode"
+  >
 ): Promise<ProductAPI.Product[] | null> => {
   try {
     const response = await (await client())
@@ -107,4 +110,4 @@ export const fetchRecentlyViewProducts = async (
     console.error("Failed to fetch recently view product details:", error);
     return null;
   }
-}
+};
