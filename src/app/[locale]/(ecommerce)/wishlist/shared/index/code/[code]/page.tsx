@@ -13,13 +13,12 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
-import { Alert, AlertContainer, useMultipleAlerts } from "headless-ui-components/Utilities/Alert";
+import { Alert, AlertContainer } from "headless-ui-components/Utilities/Alert";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ROUTES } from "@/constants/route";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import { useProductCard } from "@/hooks/useProductCard";
 import { Button } from "headless-ui-components/Utilities/Button";
-import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { useCart } from "@/hooks/useCart";
 
 const SharedWishlistPage = ({

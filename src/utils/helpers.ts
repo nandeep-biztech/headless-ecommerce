@@ -1,4 +1,4 @@
-import { AccountAPI } from "headless-api-wrapper-types";
+import { AccountAPI, ApiResponse } from "headless-api-wrapper-types";
 import padStart from "lodash/padStart";
 
 export const delay = (ms: number) =>
@@ -134,6 +134,20 @@ export const isDesktop = () => {
 };
 
 export const stripHtml = (html: string | undefined | null): string => {
-  if (!html) return '';
-  return html.replace(/<[^>]*>/g, '');
+  if (!html) return "";
+  return html.replace(/<[^>]*>/g, "");
 };
+
+export const isCartExpired = <T>(response: ApiResponse<T>): boolean => {
+  return (
+    response.status === "failure" && response.message === "cart_id_not_found"
+  );
+};
+
+export function getCartNotFoundResponse<T>() {
+  return {
+    status: "failure",
+    message: "cart_id_not_found",
+    data: null,
+  } as T;
+}

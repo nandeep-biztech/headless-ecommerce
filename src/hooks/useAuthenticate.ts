@@ -10,10 +10,7 @@ import {
   socialLoginUser,
 } from "@/actions/auth";
 import { revalidateProductSlider } from "@/actions/wishlist";
-import {
-  AUTH_BROADHCAST_CHANNEL,
-  LOCAL_STORAGE_KEY,
-} from "@/constants/customer";
+import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
@@ -28,7 +25,10 @@ import {
 import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 
 import omit from "lodash/omit";
-import { useSearchParams, useRouter as useNavigationRouter } from "next/navigation";
+import {
+  useSearchParams,
+  useRouter as useNavigationRouter,
+} from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
 export const useAuthenticate = () => {
@@ -88,20 +88,13 @@ export const useAuthenticate = () => {
     clearAlert();
     try {
       const dataToSubmit = data;
-      const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID) || "";
-      const response = await loginUser(
-        dataToSubmit,
-        tokenExpirySettings,
-        cartId
-      );
+      const response = await loginUser(dataToSubmit, tokenExpirySettings);
       if (response.status === "success") {
         reset();
         showAlert(
           response.message || localization.messages.login.success,
           "success"
         );
-        if (response.cartId)
-          localStorage.setItem(LOCAL_STORAGE_KEY.CART_ID, response.cartId);
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "login" });
         broadcast.close();
@@ -200,7 +193,6 @@ export const useAuthenticate = () => {
     try {
       const response = await logoutUser();
       if (response.status === "success") {
-        localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "logout" });
         broadcast.close();

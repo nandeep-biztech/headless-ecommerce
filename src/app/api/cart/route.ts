@@ -1,15 +1,15 @@
 import { NextResponse } from "next/server";
 import client from "@/lib/apiClient";
 import { apiErrorResponse } from "@/utils/apiResponse";
+import { getCartIdFromCookie } from "@/actions/helper";
+import { getCartNotFoundResponse } from "@/utils/helpers";
 
-export const dynamic = 'force-dynamic';
+export const dynamic = "force-dynamic";
 
-export async function GET(request: Request) {
+export async function GET() {
   try {
-    const { searchParams } = new URL(request.url);
-    const cartId = searchParams.get("cartId");
-
-    if (!cartId) return apiErrorResponse("Missing parameter", 400);
+    const cartId = await getCartIdFromCookie();
+    if (!cartId) return NextResponse.json(getCartNotFoundResponse());
 
     const response = await (await client())
       .request("cartItem")
