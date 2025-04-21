@@ -120,6 +120,7 @@ export async function resetPasswordUser(
 
 export async function logoutUser(): Promise<{ status: string }> {
   try {
+    await (await client()).request("customerLogout").execute();
     await deleteAuthTokenCookie();
     cookies().delete(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID);
     await deleteCartCookie();
