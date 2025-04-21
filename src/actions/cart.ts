@@ -6,7 +6,7 @@ import {
   deleteCartCookie,
   getCartIdFromCookie,
 } from "@/actions/helper";
-import { CartAPI } from "headless-api-wrapper-types";
+import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { getCartNotFoundResponse, isCartExpired } from "@/utils/helpers";
 
 export async function createCustomerCart(
@@ -276,6 +276,23 @@ export async function getSavedCart(): Promise<CartAPI.RefreshCheckoutPageRespons
     return response;
   } catch (error) {
     console.error("Failed to get saved cart:", error);
+    throw error;
+  }
+}
+
+export async function addAllToCartWishlist(
+  payload: Omit<WishlistAPI.SharedWishlistAddToCartRequest, "cartId" | "storeId" | "currencyCode">
+): Promise<WishlistAPI.SharedWishlistAddToCartResponse> {
+  try {
+    const cartId = await getCartIdFromCookie();
+    if (!cartId) return getCartNotFoundResponse();
+
+    return await (await client())
+      .request("sharedWishlistAddToCart")
+      .body({...payload, cartId })
+      .execute();
+  } catch (error) {
+    console.error("Failed to add all shared wishlist product to cart:", error);
     throw error;
   }
 }

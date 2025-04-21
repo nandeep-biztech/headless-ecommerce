@@ -23,7 +23,7 @@ import { useRouter } from "nextjs-toploader/app";
 import { BreadcrumbItem } from "@/types/productList.types";
 import Link from "next/link";
 import ProductDetailsSkeleton from "./ProductDetailsSkeleton";
-import { generateRoute, toCamelCase } from "@/utils/helpers";
+import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import ReviewSectionSkeleton from "./ReviewSectionSkeleton";
 import dynamic from "next/dynamic";
@@ -33,9 +33,8 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCart } from "@/hooks/useCart";
 import { useScrollTop } from "@/hooks/useScrollTop";
-import { Props, SelectedAttribute } from "./ProductDetail.types";
+import { Props } from "./ProductDetail.types";
 import {
-  productDetailLocalization,
   reviewFormErrorLocalization,
   reviewFormLocalization,
 } from "./DetailLocalization";
@@ -93,8 +92,14 @@ const ProductDetails = ({ productSku }: Props) => {
     selectedTab,
     currentPageNumber
   );
-  const [configurableProductSku, setConfigurableProductSku] =
-    useState<string>("");
+  const [configurableProduct, setConfigurableProduct] = useState<{
+    id: string;
+    sku: string;
+  }>({ id: "", sku: "" });
+  const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
+    string | undefined
+  >("");
+
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
     productName: string
@@ -129,13 +134,17 @@ const ProductDetails = ({ productSku }: Props) => {
         const productData = await fetchProductDetail({ urlKey: productSku });
         setProductDetails(productData);
         if (!attributes) {
-          setConfigurableProductSku(productData?.sku ?? "");
+          setConfigurableProduct({
+            sku: productData?.sku ?? "",
+            id: productData?.id.toString() ?? "",
+          });
           setAttributesData(productData?.attributes ?? []);
           setCustomOptions(productData?.options ?? []);
           setConfigurableProductLinks(
             productData?.configurableProductLinks ?? []
           );
           setUnavailableVariants(productData?.unavailableVariants ?? null);
+          setQtyEnabledAttribute(productData?.qtyEnabledAttribute);
           setAttributes(true);
         }
         const productBreadcrumbData = await fetchProductBreadcrumbDetail({
@@ -167,37 +176,10 @@ const ProductDetails = ({ productSku }: Props) => {
     }
   }, [currentSKU, attributes]);
 
-  const fetchMatchingSKU = (
-    selectedAttributes: { [key: string]: string },
-    details: ProductAPI.ConfigurableProductLinks[]
+  const handleAttributeSelection = (
+    matchingVariant: ProductAPI.ConfigurableProductLinks
   ) => {
-    const matchingVariant = details.find((detail) =>
-      Object.keys(selectedAttributes).every(
-        (key) =>
-          detail[key as keyof ProductAPI.ConfigurableProductLinks] ===
-          selectedAttributes[key]
-      )
-    );
-    if (matchingVariant) {
-      return matchingVariant.sku;
-    }
-    return "";
-  };
-
-  const handleAttributeSelection = (selectedAttributes: SelectedAttribute) => {
-    const modifiedSelectedAttributes: { [key: string]: string } = {};
-    for (const key in selectedAttributes) {
-      if (selectedAttributes[key]) {
-        modifiedSelectedAttributes[toCamelCase(key)] =
-          selectedAttributes[key].id;
-      }
-    }
-
-    const variantSku = fetchMatchingSKU(
-      modifiedSelectedAttributes,
-      configurableProductLinks
-    );
-    setCurrentSKU(variantSku);
+    setCurrentSKU(matchingVariant.sku);
   };
 
   const handleTabChangeEvent = (tabValue: string) => {
@@ -235,14 +217,14 @@ const ProductDetails = ({ productSku }: Props) => {
     async (data: CartWishListFormData, reset: () => void) => {
       await addItemToWishlist(
         {
-          sku: configurableProductSku,
+          sku: configurableProduct.sku,
           ...data,
         },
         true,
         reset
       );
     },
-    [addItemToWishlist, configurableProductSku]
+    [addItemToWishlist, configurableProduct]
   );
 
   const {
@@ -251,6 +233,7 @@ const ProductDetails = ({ productSku }: Props) => {
     alert: cartAlert,
     clearAlert: clearCartAlert,
     isAddToCartLoading,
+    prepareAddToCartPayload,
   } = useCart();
   const { recentlyProductsSettings } = useSetting();
   const handleCartClick = useCallback(
@@ -258,23 +241,37 @@ const ProductDetails = ({ productSku }: Props) => {
       if (itemId != "") {
         await updateCartItem(
           {
-            sku: configurableProductSku,
-            itemId: Number(itemId),
-            ...data,
+            items: [
+              {
+                sku: configurableProduct.sku,
+                itemId: Number(itemId),
+                qty: data.qty,
+                productId: configurableProduct.id,
+                attributes: data.attributes,
+              },
+            ],
+            options: data.options,
           },
           reset
         );
       } else {
         await addToCart(
-          {
-            sku: configurableProductSku,
-            ...data,
-          },
+          prepareAddToCartPayload(
+            data,
+            configurableProduct,
+            qtyEnabledAttribute
+          ),
           reset
         );
       }
     },
-    [addToCart, configurableProductSku]
+    [
+      addToCart,
+      configurableProduct,
+      prepareAddToCartPayload,
+      qtyEnabledAttribute,
+      updateCartItem,
+    ]
   );
 
   const mergedAlert = wishlistAlert || cartAlert;
@@ -286,7 +283,11 @@ const ProductDetails = ({ productSku }: Props) => {
 
   if (!isProductDetailLoading && productDetails != undefined) {
     // Add to cookie with validation
-    addProductToCookie(productDetails.id, productDetails.sku, recentlyProductsSettings.lifetime);
+    addProductToCookie(
+      productDetails.id,
+      productDetails.sku,
+      recentlyProductsSettings.lifetime
+    );
   }
 
   return (
@@ -327,19 +328,20 @@ const ProductDetails = ({ productSku }: Props) => {
                     productImages={productDetails?.mediaGalleryEntries || []}
                   />
                 </div>
-                <div className="flex-1 mt-10 xl:mt-0 xl:ps-16">
+                <div className="w-full xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 xl:mt-0 xl:ps-16">
                   {productDetails && (
                     <ProductInformation
                       product={productDetails}
                       attribute={attributesData}
                       customOptions={customOptions}
-                      localization={productDetailLocalization(localization)}
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}
                       handleWishlistClick={handleWishlistClick}
                       handleCartClick={handleCartClick}
                       isAddToCartLoading={isAddToCartLoading}
                       onReviewClick={() => handleTabChangeEvent("tab3")}
+                      configurableProductLinks={configurableProductLinks}
+                      qtyEnabledAttribute={qtyEnabledAttribute}
                     />
                   )}
                 </div>

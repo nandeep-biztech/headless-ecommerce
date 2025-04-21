@@ -1,12 +1,10 @@
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { hiddenFieldValues } from "./DesignItButton/DesignIt.types";
 
 const useDesignerTool = (hiddenFieldValues: hiddenFieldValues, designerLink: string) => {
   console.log(hiddenFieldValues, "hiddenFieldValues GD")
-  const [isLoading, setIsLoading] = useState<boolean>(false);
   const handleClick = useCallback(() => {
     // window.location.href = 'http://localhost.headless.com/productdesigner/index/index/id/2042';
-    setIsLoading(true);
     const form = document.createElement('form');
     form.method = 'POST';
     form.action = designerLink;
@@ -25,7 +23,6 @@ const useDesignerTool = (hiddenFieldValues: hiddenFieldValues, designerLink: str
   }, []);
 
   return {
-    isLoading,
     handleClick
   };
 };

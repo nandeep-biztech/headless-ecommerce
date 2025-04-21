@@ -13,11 +13,13 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
-import { Alert } from "headless-ui-components/Utilities/Alert";
+import { Alert, AlertContainer } from "headless-ui-components/Utilities/Alert";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ROUTES } from "@/constants/route";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import { useProductCard } from "@/hooks/useProductCard";
+import { Button } from "headless-ui-components/Utilities/Button";
+import { useCart } from "@/hooks/useCart";
 
 const SharedWishlistPage = ({
   params: { code },
@@ -38,6 +40,14 @@ const SharedWishlistPage = ({
     checkProductInWishlist,
     getDefaultConfig,
   } = useProductCard("shared-wishlist");
+
+  const {
+    addAllToCartSharedWishlist,
+    addAllToCartErrors,
+    clearAllAddAllToCartErrors,
+    clearAddAllToCartError,
+    isAddingAllItemsToCart,
+  } = useCart();
 
   const [wishlistState, setWishlistState] = useState<{
     items: WishlistAPI.WishlistItem[] | undefined;
@@ -113,6 +123,11 @@ const SharedWishlistPage = ({
     return null;
   }
 
+  const handleSharedAddAllToCart = () => {
+    console.log('clicked GD')
+    addAllToCartSharedWishlist(code);
+  }
+
   return (
     <>
       {wishlistState.isLoading ? (
@@ -129,8 +144,26 @@ const SharedWishlistPage = ({
                 <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium w-full md:w-2/5 md:truncate md:pe-4">
                   {wishlistState.customerName} {localization.products.wishlist}
                 </h3>
+                <Button
+                  title={localization.customer.label.addAllToCart}
+                  className="btn btn-primary uppercase bg-transparent min-w-52 !px-5 min-h-11 border-primary *:!text-primary hover:after:bg-primary/[0.08] md:overflow-hidden md:whitespace-nowrap md:text-ellipsis md:flex md:items-center"
+                  onClick={handleSharedAddAllToCart}
+                  loading={isAddingAllItemsToCart}
+                  disabled={isAddingAllItemsToCart}
+                  spinnerTextColorClassName="*:!text-primary mx-auto"
+                >
+                  <i className="fa-solid fa-plus me-2"></i>
+                  <span className="md:overflow-hidden md:text-ellipsis">
+                    {localization.customer.label.addAllToCart}
+                  </span>
+                </Button>
               </div>
             )}
+          <AlertContainer
+            alerts={addAllToCartErrors}
+            clearAllAlerts={clearAllAddAllToCartErrors}
+            onCloseAlert={clearAddAllToCartError}
+          />
           {wishlistAlert && (
             <Alert
               message={wishlistAlert.message}

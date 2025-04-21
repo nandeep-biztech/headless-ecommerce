@@ -9,7 +9,7 @@ const DesignIt = ({
   localization,
   cardTheme
 }: DesignItProps) => {
-  const { isLoading, handleClick } = useDesignerTool(hiddenFieldValues, designerLink);
+  const { handleClick } = useDesignerTool(hiddenFieldValues, designerLink);
   return (
     cardTheme === 'default' ? (
       <button
