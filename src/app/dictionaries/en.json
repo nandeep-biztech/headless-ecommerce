@@ -70,7 +70,12 @@
     "relatedProducts": "Related Products",
     "recentlyViewProducts": "Recently Viewed Products",
     "noReview": "No reviews available.",
-    "wishlist": "Wishlist"
+    "wishlist": "Wishlist",
+    "printingMethods": "Printing Methods",
+    "printLocation": "Print Location",
+    "printingMethod": "Printing Method",
+    "upload": "Upload",
+    "removeImage": "Remove Image"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -318,7 +323,9 @@
       "allowedFiles": "Allowed file types: {types}",
       "invalidImageDimensions": "Invalid image dimensions. Required: {requiredWidth}x{requiredHeight}, but got: {receivedWidth}x{receivedHeight}.",
       "invalidImage": "Invalid image.",
-      "fieldRequired": "{field} is required."
+      "fieldRequired": "{field} is required.",
+      "minRequired": "Minimum required: {min}",
+      "maxAllowed": "Maximum allowed: {max}"
     },
     "shippingAddress": {
       "required": "Please select a shipping address."
@@ -385,7 +392,9 @@
       "invalidQuantityFormat": "Please enter a valid number for quantity.",
       "maxQuantityExceeded": "You can’t order more than {max} units.",
       "minQuantityRequired": "A minimum of {min} units is required to proceed.",
-      "minimumQuantityToAddToCart": "Please enter a quantity for at least one option before adding to cart."
+      "minimumQuantityToAddToCart": "Please enter a quantity for at least one option before adding to cart.",
+      "printingRequired": "At least one printing method is required.",
+      "stockAvailable": "Only {qty} items available in stock."
     },
     "wishlist": {
       "notLoggedIn": "You must be logged in to add products to your wishlist.",

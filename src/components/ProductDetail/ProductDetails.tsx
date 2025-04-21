@@ -4,7 +4,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import ImageGallery from "./ImageGallery";
 import ProductInformation from "./ProductInformation";
-import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
+import { ProductAPI } from "headless-api-wrapper-types";
 import * as Tabs from "@radix-ui/react-tabs";
 import {
   fetchProductBreadcrumbDetail,
@@ -23,7 +23,7 @@ import { useRouter } from "nextjs-toploader/app";
 import { BreadcrumbItem } from "@/types/productList.types";
 import Link from "next/link";
 import ProductDetailsSkeleton from "./ProductDetailsSkeleton";
-import { generateRoute, toCamelCase } from "@/utils/helpers";
+import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import ReviewSectionSkeleton from "./ReviewSectionSkeleton";
 import dynamic from "next/dynamic";
@@ -33,9 +33,8 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCart } from "@/hooks/useCart";
 import { useScrollTop } from "@/hooks/useScrollTop";
-import { Props, SelectedAttribute } from "./ProductDetail.types";
+import { Props } from "./ProductDetail.types";
 import {
-  productDetailLocalization,
   reviewFormErrorLocalization,
   reviewFormLocalization,
 } from "./DetailLocalization";
@@ -177,37 +176,10 @@ const ProductDetails = ({ productSku }: Props) => {
     }
   }, [currentSKU, attributes]);
 
-  const fetchMatchingSKU = (
-    selectedAttributes: { [key: string]: string },
-    details: ProductAPI.ConfigurableProductLinks[]
+  const handleAttributeSelection = (
+    matchingVariant: ProductAPI.ConfigurableProductLinks
   ) => {
-    const matchingVariant = details.find((detail) =>
-      Object.keys(selectedAttributes).every(
-        (key) =>
-          detail[key as keyof ProductAPI.ConfigurableProductLinks] ===
-          selectedAttributes[key]
-      )
-    );
-    if (matchingVariant) {
-      return matchingVariant.sku;
-    }
-    return "";
-  };
-
-  const handleAttributeSelection = (selectedAttributes: SelectedAttribute) => {
-    const modifiedSelectedAttributes: { [key: string]: string } = {};
-    for (const key in selectedAttributes) {
-      if (selectedAttributes[key]) {
-        modifiedSelectedAttributes[toCamelCase(key)] =
-          selectedAttributes[key].id;
-      }
-    }
-
-    const variantSku = fetchMatchingSKU(
-      modifiedSelectedAttributes,
-      configurableProductLinks
-    );
-    setCurrentSKU(variantSku);
+    setCurrentSKU(matchingVariant.sku);
   };
 
   const handleTabChangeEvent = (tabValue: string) => {
@@ -356,13 +328,12 @@ const ProductDetails = ({ productSku }: Props) => {
                     productImages={productDetails?.mediaGalleryEntries || []}
                   />
                 </div>
-                <div className="flex-1 mt-10 xl:mt-0 xl:ps-16">
+                <div className="w-full xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 xl:mt-0 xl:ps-16">
                   {productDetails && (
                     <ProductInformation
                       product={productDetails}
                       attribute={attributesData}
                       customOptions={customOptions}
-                      localization={productDetailLocalization(localization)}
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}
                       handleWishlistClick={handleWishlistClick}

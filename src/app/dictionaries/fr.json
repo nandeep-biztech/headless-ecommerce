@@ -70,7 +70,12 @@
     "relatedProducts": "Produits Associés",
     "recentlyViewProducts": "Produits Récemment Consultés",
     "noReview": "Aucun avis disponible.",
-    "wishlist": "Liste de Souhaits"
+    "wishlist": "Liste de Souhaits",
+    "printingMethods": "Méthodes d'impression",
+    "printLocation": "Emplacement d'impression",
+    "printingMethod": "Méthode d'impression",
+    "upload": "Téléverser",
+    "removeImage": "Supprimer l’image"
   },
   "registration": {
     "createAccount": "Créer un Nouveau Compte",
@@ -318,7 +323,9 @@
       "allowedFiles": "Types de fichiers autorisés : {types}",
       "invalidImageDimensions": "Dimensions d'image invalides. Requis : {requiredWidth}x{requiredHeight}, mais obtenu : {receivedWidth}x{receivedHeight}.",
       "invalidImage": "Image invalide.",
-      "fieldRequired": "{field} est requis."
+      "fieldRequired": "{field} est requis.",
+      "minRequired": "Minimum requis : {min}",
+      "maxAllowed": "Maximum autorisé : {max}"
     },
     "shippingAddress": {
       "required": "Veuillez sélectionner une adresse d'expédition."
@@ -385,7 +392,9 @@
       "invalidQuantityFormat": "Veuillez entrer un nombre valide pour la quantité.",
       "maxQuantityExceeded": "Vous ne pouvez pas commander plus de {max} unités.",
       "minQuantityRequired": "Un minimum de {min} unités est requis pour continuer.",
-      "minimumQuantityToAddToCart": "Veuillez saisir une quantité pour au moins une option avant d’ajouter au panier."
+      "minimumQuantityToAddToCart": "Veuillez saisir une quantité pour au moins une option avant d’ajouter au panier.",
+      "printingRequired": "Au moins une méthode d'impression est requise.",
+      "stockAvailable": "Seulement {qty} articles disponibles en stock."
     },
     "wishlist": {
       "notLoggedIn": "Vous devez être connecté pour ajouter des produits à votre liste de souhaits.",
