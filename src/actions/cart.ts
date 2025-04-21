@@ -199,7 +199,6 @@ export async function addProductToCart(
         ...getCartNotFoundResponse(),
         cartId: "",
       };
-    console.log({ ...data, cartId }, "Add to Cart GD");
 
     return await (
       await client()

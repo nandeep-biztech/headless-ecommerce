@@ -472,7 +472,6 @@ export const useCart = () => {
     try {
       setIsAddingAllItemsToCart(true);
       const response = await addAllToCartWishlist({code: code});
-      console.log(response, "response GD");
 
       if (response?.status === "success" && response.data) {
         await refetchCartDetails();
