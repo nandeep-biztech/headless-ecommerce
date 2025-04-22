@@ -95,7 +95,8 @@ export const useProductDetail = () => {
     product: ProductAPI.ProductDetailsResult
   ) => {
     if (product.standardPrintingMethods) return "standard_printing";
-    return "location_wise_printing";
+    if (product.locationWisePrintingMethods) return "location_wise_printing";
+    return null;
   };
 
   const getPrintingMethods = (

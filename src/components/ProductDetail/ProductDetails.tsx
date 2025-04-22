@@ -88,7 +88,7 @@ const ProductDetails = ({ productSku }: Props) => {
   const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
     string | undefined
   >("");
-  const { localization, storeURL } = useLocalization();
+  const { localization, storeURL, storeDetails } = useLocalization();
   const searchParams = useSearchParams();
   const currentCategoryId = useMemo(
     () => searchParams.get("category_id") ?? "",
@@ -170,7 +170,7 @@ const ProductDetails = ({ productSku }: Props) => {
 
   useEffect(() => {
     const getVariantDetails = async () => {
-      const variantDetails = await fetchProductDetail({ sku: currentSKU });
+      const variantDetails = await fetchProductDetail({ sku: currentSKU, configurableProductId: configurableProduct.id });
       setProductDetails(variantDetails);
     };
 
@@ -230,27 +230,26 @@ const ProductDetails = ({ productSku }: Props) => {
     [addItemToWishlist, configurableProduct]
   );
   const handleDesignItClick = useCallback(
-    async (data: CartWishListFormData, reset: () => void) => {
+    (data: CartWishListFormData, reset: () => void) => {
       if (productDetails) {
-        const currentStore = Cookies.get("STORE_DETAILS");
-        const storeDetails = currentStore ? JSON.parse(currentStore) : null;
         const designerToolData = {
           id: productDetails.id.toString(),
           product: productDetails.id.toString(),
           item: productDetails.id.toString(),
           form_key: productDetails.formKey,
           qty: data.qty.toString(),
-          store_id: storeDetails?.storeId?.toString() ?? "",
-          currency_code: Cookies.get("CURRENT_CURRENCY") ?? "",
+          store_id: btoa(storeDetails?.storeId?.toString() ?? ""),
+          currency_code: btoa(Cookies.get("CURRENT_CURRENCY") ?? ""),
           referral_url: window.location.href,
           selected_configurable_option: "",
           related_product: ""
         };
         redirectToDesignerTool(productDetails.designLink, designerToolData);
       }
+      reset();
       return;
     },
-    []
+    [productDetails]
   );
 
   const {

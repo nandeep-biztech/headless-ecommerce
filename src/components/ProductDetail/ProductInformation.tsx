@@ -17,6 +17,9 @@ import {
   LocationWisePrintingMethod,
 } from "headless-ui-components/ProductDetails";
 import {
+  DesignItButton
+} from "headless-ui-components/DesignItButton";
+import {
   HeadingElement,
   StockStatus,
   Rating,
@@ -35,7 +38,6 @@ import { useCart } from "@/hooks/useCart";
 import CartFormSkeleton from "./CartFormSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { AttributeOptions } from "./ProductDetail.types";
-import { DesignItButton } from "../DesignerTool/DesignItButton";
 import { generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
@@ -94,7 +96,6 @@ const ProductInformation = ({
   const printingMethodLocations = getPrintingMethods(product);
   const { localization, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
-  const [isDesignItSubmitting, setIsDesignItSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
     [] as CartAPI.CartItemOptions[]
   );
@@ -201,7 +202,6 @@ const ProductInformation = ({
     data: CartWishListFormData,
     reset: () => void
   ) => {
-    setIsDesignItSubmitting(true);
     await handleDesignItClick(data, reset);
   }
 
@@ -465,7 +465,10 @@ const ProductInformation = ({
                         }}
                         cardTheme='default'
                         handleClick={(event) => {
-                            handleSubmit("designIt")(
+                            handleSubmit(
+                              "designIt",
+                              handleDesignItSubmit
+                            )(
                             event as React.FormEvent<HTMLButtonElement>
                           )
                         }}
