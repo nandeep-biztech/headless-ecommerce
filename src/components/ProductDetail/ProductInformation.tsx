@@ -58,6 +58,7 @@ interface Props {
     matchingVariant: ProductAPI.ConfigurableProductLinks
   ) => void;
   handleWishlistClick: (data: CartWishListFormData, reset: () => void) => void;
+  handleDesignItClick: (data: CartWishListFormData, reset: () => void) => void;
   handleCartClick: (
     data: CartWishListFormData,
     reset: () => void,
@@ -76,6 +77,7 @@ const ProductInformation = ({
   attributeSelection,
   handleWishlistClick,
   handleCartClick,
+  handleDesignItClick,
   isAddToCartLoading,
   onReviewClick,
   configurableProductLinks,
@@ -85,6 +87,7 @@ const ProductInformation = ({
     useProductDetail();
   const { localization, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
+  const [isDesignItSubmitting, setIsDesignItSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
     [] as CartAPI.CartItemOptions[]
   );
@@ -187,6 +190,14 @@ const ProductInformation = ({
     attributesSelectorRef.current?.resetSelectedValues();
   };
 
+  const handleDesignItSubmit = async (
+    data: CartWishListFormData,
+    reset: () => void
+  ) => {
+    setIsDesignItSubmitting(true);
+    await handleDesignItClick(data, reset);
+  }
+
   const form = useCartWishlistForm(
     product?.options ?? [],
     attribute,
@@ -194,7 +205,8 @@ const ProductInformation = ({
     handleCartSubmit,
     handleWishListSubmit,
     product.rfqEnable === "true",
-    qtyEnabledAttribute
+    qtyEnabledAttribute,
+    handleDesignItSubmit,
   );
   const { handleSubmit, methods } = form;
   const { watch, setValue } = methods;
@@ -365,7 +377,7 @@ const ProductInformation = ({
           {isFetchingCartItem && <CartFormSkeleton />}
           {!isFetchingCartItem && (
             <>
-              {attribute && (
+              {/* {attribute && (
                 <AttributeSelector
                   ref={attributesSelectorRef}
                   attributes={reorderedAttributes()}
@@ -392,7 +404,7 @@ const ProductInformation = ({
                 options={customOptions}
                 defaultValues={customOptionsValues}
                 customOptionsLocalization={customOptionsLocalization}
-              />
+              /> */}
               {product.locationWisePrintingMethods?.length && (
                 <LocationWisePrintingMethod
                   ImageComponent={Image}
@@ -435,28 +447,19 @@ const ProductInformation = ({
                     />
                   )}
                   <div className="flex flex-wrap gap-2.5">
-                    <DesignItButton
-                      hiddenFieldValues={{
-                        ID: product.id.toString(),
-                        product: product.id.toString(),
-                        selected_configurable_option: '',
-                        related_product: '',
-                        item: product.id.toString(),
-                        qty: '1',
-                        store_id: "NQ==",
-                        currency_code: "VVNE",
-                        isPdEnable: "1",
-                        isEnable: "1",
-                        designAreaExist: "1",
-                        referral_url: "http://tenant1.com:3000/en/check-multi-store-product",
-                        rest_api_url: "aHR0cHM6Ly9kZXYtaGVhZGxlc3MtbWFnZW50by5wcmludHhwYW5kLm5ldC9yZXN0L1YxLw==",
-                      }}
-                      designerLink={product.designLink}
-                      localization={{
-                        buttonTitle: "Design It"
-                      }}
-                      cardTheme='default'
-                    />
+                    {product.isPdEnable &&
+                      <DesignItButton
+                        localization={{
+                          buttonTitle: "Design It"
+                        }}
+                        cardTheme='default'
+                        handleClick={(event) => {
+                            handleSubmit("designIt")(
+                            event as React.FormEvent<HTMLButtonElement>
+                          )
+                        }}
+                      />
+                    }
                     <Button
                       title={
                         cartItemId

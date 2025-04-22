@@ -1,13 +1,9 @@
 export interface DesignItProps {
-  hiddenFieldValues: hiddenFieldValues,
   localization: {
     buttonTitle: string;
   },
-  designerLink: string;
   cardTheme: Theme;
+  handleClick: (event: React.MouseEvent<HTMLButtonElement> | React.FormEvent<HTMLButtonElement>) => void;
 }
 
 export type Theme = "default" | "icon";
-export interface hiddenFieldValues {
-  [key: string]: string;
-}

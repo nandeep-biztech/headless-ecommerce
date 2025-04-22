@@ -45,6 +45,8 @@ import ProductSchema from "@/Schema/ProductSchema";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { useSetting } from "@/contexts/SettingContext";
+import { useDesignerTool } from "@/hooks/useDesignerTool";
+import Cookies from "js-cookie";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -79,6 +81,13 @@ const ProductDetails = ({ productSku }: Props) => {
     BreadcrumbItem[]
   >([]);
   const [isProductDetailLoading, setIsProductDetailLoading] = useState(true);
+  const [configurableProduct, setConfigurableProduct] = useState<{
+    id: string;
+    sku: string;
+  }>({ id: "", sku: "" });
+  const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
+    string | undefined
+  >("");
   const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
   const currentCategoryId = useMemo(
@@ -92,13 +101,7 @@ const ProductDetails = ({ productSku }: Props) => {
     selectedTab,
     currentPageNumber
   );
-  const [configurableProduct, setConfigurableProduct] = useState<{
-    id: string;
-    sku: string;
-  }>({ id: "", sku: "" });
-  const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
-    string | undefined
-  >("");
+  const { redirectToDesignerTool } = useDesignerTool();
 
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
@@ -226,6 +229,29 @@ const ProductDetails = ({ productSku }: Props) => {
     },
     [addItemToWishlist, configurableProduct]
   );
+  const handleDesignItClick = useCallback(
+    async (data: CartWishListFormData, reset: () => void) => {
+      if (productDetails) {
+        const currentStore = Cookies.get("STORE_DETAILS");
+        const storeDetails = currentStore ? JSON.parse(currentStore) : null;
+        const designerToolData = {
+          id: productDetails.id.toString(),
+          product: productDetails.id.toString(),
+          item: productDetails.id.toString(),
+          form_key: productDetails.formKey,
+          qty: data.qty.toString(),
+          store_id: storeDetails?.storeId?.toString() ?? "",
+          currency_code: Cookies.get("CURRENT_CURRENCY") ?? "",
+          referral_url: window.location.href,
+          selected_configurable_option: "",
+          related_product: ""
+        };
+        redirectToDesignerTool(productDetails.designLink, designerToolData);
+      }
+      return;
+    },
+    []
+  );
 
   const {
     addToCart,
@@ -337,6 +363,7 @@ const ProductDetails = ({ productSku }: Props) => {
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}
                       handleWishlistClick={handleWishlistClick}
+                      handleDesignItClick={handleDesignItClick}
                       handleCartClick={handleCartClick}
                       isAddToCartLoading={isAddToCartLoading}
                       onReviewClick={() => handleTabChangeEvent("tab3")}
