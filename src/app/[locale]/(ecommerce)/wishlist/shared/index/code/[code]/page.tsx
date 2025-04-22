@@ -124,7 +124,6 @@ const SharedWishlistPage = ({
   }
 
   const handleSharedAddAllToCart = () => {
-    console.log('clicked GD')
     addAllToCartSharedWishlist(code);
   }
 

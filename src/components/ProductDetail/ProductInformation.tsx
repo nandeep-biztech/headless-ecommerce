@@ -17,6 +17,9 @@ import {
   PrintingMethods,
 } from "headless-ui-components/ProductDetails";
 import {
+  DesignItButton
+} from "headless-ui-components/DesignItButton";
+import {
   HeadingElement,
   StockStatus,
   Rating,
@@ -57,6 +60,7 @@ interface Props {
     matchingVariant: ProductAPI.ConfigurableProductLinks
   ) => void;
   handleWishlistClick: (data: CartWishListFormData, reset: () => void) => void;
+  handleDesignItClick: (data: CartWishListFormData, reset: () => void) => void;
   handleCartClick: (
     data: CartWishListFormData,
     reset: () => void,
@@ -75,6 +79,7 @@ const ProductInformation = ({
   attributeSelection,
   handleWishlistClick,
   handleCartClick,
+  handleDesignItClick,
   isAddToCartLoading,
   onReviewClick,
   configurableProductLinks,
@@ -193,6 +198,13 @@ const ProductInformation = ({
     setIsWishlistSubmitting(false);
     attributesSelectorRef.current?.resetSelectedValues();
   };
+
+  const handleDesignItSubmit = async (
+    data: CartWishListFormData,
+    reset: () => void
+  ) => {
+    await handleDesignItClick(data, reset);
+  }
 
   const form = useCartWishlistForm(
     product?.options ?? [],
@@ -435,7 +447,7 @@ const ProductInformation = ({
                 />
               )}
               <div className="bg-lightbg border-t px-4 py-7">
-                <div className="flex justify-between mb-7 flex-wrap">
+                <div className="flex justify-between mb-7 flex-wrap gap-x-2 gap-y-4">
                   {!qtyEnabledAttribute && (
                     <CartItemCounter
                       quantity={quantity}
@@ -454,7 +466,23 @@ const ProductInformation = ({
                       inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
                     />
                   )}
-                  <div className="my-1.5 lg:my-0">
+                  <div className="flex flex-wrap gap-2.5">
+                    {product.isPdEnable &&
+                      <DesignItButton
+                        localization={{
+                          buttonTitle: "Design It"
+                        }}
+                        cardTheme='default'
+                        handleClick={(event) => {
+                            handleSubmit(
+                              "designIt",
+                              handleDesignItSubmit
+                            )(
+                            event as React.FormEvent<HTMLButtonElement>
+                          )
+                        }}
+                      />
+                    }
                     <Button
                       title={
                         cartItemId

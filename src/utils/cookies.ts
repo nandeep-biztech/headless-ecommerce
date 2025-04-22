@@ -14,7 +14,7 @@ interface CookieOptions {
 	priority?: 'Low' | 'Medium' | 'High';
 }
 
-type StoreDetails = {
+export type StoreDetails = {
   url: string;
   localeCode: string;
   storeId: number;
