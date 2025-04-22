@@ -62,14 +62,17 @@ export const useProductDetail = () => {
     const getMinPrice = (
       key: keyof ProductAPI.ConfigurableProductLinks,
       fallback: string
-    ) =>
-      configurableProductLinks.length > 0
-        ? formatPrice(
-            Math.min(
-              ...configurableProductLinks.map((link) => link[key] as number)
-            )
-          )
+    ) => {
+      const validPrices = configurableProductLinks
+        .map((link) => link[key])
+        .filter(
+          (value): value is number => typeof value === "number" && !isNaN(value)
+        );
+
+      return validPrices.length > 0
+        ? formatPrice(Math.min(...validPrices))
         : fallback;
+    };
 
     return {
       basePrice: getMinPrice("basePrice", product?.price.toString() ?? ""),
@@ -88,6 +91,35 @@ export const useProductDetail = () => {
     };
   };
 
+  const getSelectedPrintingMethod = (
+    product: ProductAPI.ProductDetailsResult
+  ) => {
+    if (product.standardPrintingMethods) return "standard_printing";
+    return "location_wise_printing";
+  };
+
+  const getPrintingMethods = (
+    product: ProductAPI.ProductDetailsResult
+  ): ProductAPI.LocationWisePrintingMethod[] => {
+    const method = getSelectedPrintingMethod(product);
+
+    if (method === "location_wise_printing") {
+      return product.locationWisePrintingMethods ?? [];
+    }
+
+    if (method === "standard_printing" && product?.standardPrintingMethods) {
+      const { locations, printingMethods } = product.standardPrintingMethods;
+      return locations.map((location) => ({
+        designAreaId: location.designAreaId,
+        thumbImage: location.thumbImage,
+        locationName: location.locationName,
+        printingMethods: printingMethods ?? [],
+      }));
+    }
+
+    return [];
+  };
+
   return {
     alert,
     showAlert,
@@ -95,5 +127,7 @@ export const useProductDetail = () => {
     selectedCurrency,
     taxPriceDisplaySettings,
     priceBreakDown,
+    getSelectedPrintingMethod,
+    getPrintingMethods,
   };
 };
