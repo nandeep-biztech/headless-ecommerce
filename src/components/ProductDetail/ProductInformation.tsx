@@ -14,7 +14,7 @@ import {
   SocialMediaSharable,
   useQTYAttributePriceCalculation,
   AttributeSelector,
-  LocationWisePrintingMethod,
+  PrintingMethods,
 } from "headless-ui-components/ProductDetails";
 import {
   HeadingElement,
@@ -89,6 +89,7 @@ const ProductInformation = ({
   } = useProductDetail();
   const selectedPrintingMethod = getSelectedPrintingMethod(product);
   const printingMethodLocations = getPrintingMethods(product);
+  const isRFQEnabled = product.rfqEnable === "true";
   const { localization, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
@@ -197,7 +198,7 @@ const ProductInformation = ({
     product?.options ?? [],
     attribute,
     productConfigurationLocalization,
-    product.rfqEnable === "true",
+    isRFQEnabled,
     selectedPrintingMethod,
     qtyEnabledAttribute
   );
@@ -310,7 +311,12 @@ const ProductInformation = ({
 
       if (qtyEnabledAttribute) {
         setPriceBreakdown(
-          calculateFinalPrice(updatedValues, qtyEnabledAttribute, formValues)
+          calculateFinalPrice(
+            updatedValues,
+            qtyEnabledAttribute,
+            formValues,
+            isRFQEnabled
+          )
         );
       }
 
@@ -391,11 +397,14 @@ const ProductInformation = ({
                     minQuantityRequired:
                       productConfigurationLocalization.minQuantityRequired,
                     required: productConfigurationLocalization.required,
+                    stockAvailable:
+                      productConfigurationLocalization.stockAvailable,
                   }}
                   configurableProductLinks={configurableProductLinks}
                   customerGroupId={customerGroupId}
                   currentLocale={currentLocale}
                   currentCurrency={selectedCurrency()}
+                  isRFQEnabled={isRFQEnabled}
                 />
               )}
               <CustomOptions
@@ -404,7 +413,7 @@ const ProductInformation = ({
                 customOptionsLocalization={customOptionsLocalization}
               />
               {printingMethodLocations.length > 0 && (
-                <LocationWisePrintingMethod
+                <PrintingMethods
                   ImageComponent={Image}
                   RFQEnabled={product.rfqEnable === "true"}
                   printingMethodLocations={printingMethodLocations}
