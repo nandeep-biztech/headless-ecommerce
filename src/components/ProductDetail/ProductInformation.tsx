@@ -16,9 +16,7 @@ import {
   AttributeSelector,
   PrintingMethods,
 } from "headless-ui-components/ProductDetails";
-import {
-  DesignItButton
-} from "headless-ui-components/DesignItButton";
+import { DesignItButton } from "headless-ui-components/DesignItButton";
 import {
   HeadingElement,
   StockStatus,
@@ -94,7 +92,6 @@ const ProductInformation = ({
   } = useProductDetail();
   const selectedPrintingMethod = getSelectedPrintingMethod(product);
   const printingMethodLocations = getPrintingMethods(product);
-  const isRFQEnabled = product.rfqEnable === "true";
   const { localization, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
@@ -204,13 +201,13 @@ const ProductInformation = ({
     reset: () => void
   ) => {
     await handleDesignItClick(data, reset);
-  }
+  };
 
   const form = useCartWishlistForm(
     product?.options ?? [],
     attribute,
     productConfigurationLocalization,
-    isRFQEnabled,
+    product.rfqEnable,
     selectedPrintingMethod,
     qtyEnabledAttribute
   );
@@ -327,7 +324,7 @@ const ProductInformation = ({
             updatedValues,
             qtyEnabledAttribute,
             formValues,
-            isRFQEnabled
+            product.rfqEnable
           )
         );
       }
@@ -416,7 +413,7 @@ const ProductInformation = ({
                   customerGroupId={customerGroupId}
                   currentLocale={currentLocale}
                   currentCurrency={selectedCurrency()}
-                  isRFQEnabled={isRFQEnabled}
+                  isRFQEnabled={product.rfqEnable}
                 />
               )}
               <CustomOptions
@@ -427,7 +424,7 @@ const ProductInformation = ({
               {printingMethodLocations.length > 0 && (
                 <PrintingMethods
                   ImageComponent={Image}
-                  RFQEnabled={product.rfqEnable === "true"}
+                  RFQEnabled={product.rfqEnable}
                   printingMethodLocations={printingMethodLocations}
                   localization={{
                     printingMethods:
@@ -439,6 +436,9 @@ const ProductInformation = ({
                     upload: productConfigurationLocalization.upload,
                     price: productConfigurationLocalization.price,
                     removeImage: productConfigurationLocalization.removeImage,
+                    selectPlaceholder:
+                      localization.placeholders.selectPlaceholder,
+                    allowedFiles: productConfigurationLocalization.allowedFiles,
                   }}
                   customerGroupId={customerGroupId}
                   currentLocale={currentLocale}
@@ -467,22 +467,20 @@ const ProductInformation = ({
                     />
                   )}
                   <div className="flex flex-wrap gap-2.5">
-                    {product.isPdEnable &&
+                    {product.isPdEnable && (
                       <DesignItButton
                         localization={{
-                          buttonTitle: "Design It"
+                          buttonTitle: "Design It",
                         }}
-                        cardTheme='default'
+                        cardTheme="default"
                         handleClick={(event) => {
-                            handleSubmit(
-                              "designIt",
-                              handleDesignItSubmit
-                            )(
-                            event as React.FormEvent<HTMLButtonElement>
-                          )
+                          handleSubmit(
+                            "designIt",
+                            handleDesignItSubmit
+                          )(event as React.FormEvent<HTMLButtonElement>);
                         }}
                       />
-                    }
+                    )}
                     <Button
                       title={
                         cartItemId

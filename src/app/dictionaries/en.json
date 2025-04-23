@@ -249,7 +249,8 @@
     "emptyDropdown": "No results found",
     "userProfile": "User Profile",
     "uploadProfile": "Upload Profile",
-    "generalPlaceholder": "Enter {fieldName}"
+    "generalPlaceholder": "Enter {fieldName}",
+    "selectPlaceholder": "Select {fieldName}"
   },
   "errors": {
     "email": {
@@ -390,8 +391,8 @@
       "noQuotesAvailable": "Sorry, no quotes are available for this order at this time.",
       "selectOptionToViewPrice": "Please select other required option(s) to view the price based on your entered quantity.",
       "invalidQuantityFormat": "Please enter a valid number for quantity.",
-      "maxQuantityExceeded": "You can’t order more than {max} units.",
-      "minQuantityRequired": "A minimum of {min} units is required to proceed.",
+      "maxQuantityExceeded": "You can’t order more than {max} unit(s).",
+      "minQuantityRequired": "A minimum of {min} unit(s) is required to proceed.",
       "minimumQuantityToAddToCart": "Please enter a quantity for at least one option before adding to cart.",
       "printingRequired": "At least one printing method is required.",
       "stockAvailable": "Only {qty} items available in stock."
