@@ -84,7 +84,9 @@ const ProductDetails = ({ productSku }: Props) => {
   const [configurableProduct, setConfigurableProduct] = useState<{
     id: string;
     sku: string;
-  }>({ id: "", sku: "" });
+    isPdEnable: boolean;
+    designLink: string;
+  }>({ id: "", sku: "", isPdEnable: false, designLink: ""});
   const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
     string | undefined
   >("");
@@ -140,6 +142,8 @@ const ProductDetails = ({ productSku }: Props) => {
           setConfigurableProduct({
             sku: productData?.sku ?? "",
             id: productData?.id.toString() ?? "",
+            isPdEnable: productData?.isPdEnable ?? false,
+            designLink: productData?.designLink ?? ""
           });
           setAttributesData(productData?.attributes ?? []);
           setCustomOptions(productData?.options ?? []);
@@ -232,6 +236,7 @@ const ProductDetails = ({ productSku }: Props) => {
   const handleDesignItClick = useCallback(
     (data: CartWishListFormData, reset: () => void) => {
       if (productDetails) {
+        let designerLink = productDetails.designLink;
         const designerToolData = {
           id: productDetails.id.toString(),
           product: productDetails.id.toString(),
@@ -242,9 +247,51 @@ const ProductDetails = ({ productSku }: Props) => {
           currency_code: btoa(Cookies.get("CURRENT_CURRENCY") ?? ""),
           referral_url: window.location.href,
           selected_configurable_option: "",
-          related_product: ""
+          related_product: "",
+          isPdEnable: "1",
+          isEnable: "1"
         };
-        redirectToDesignerTool(productDetails.designLink, designerToolData);
+        if (data.attributes) {
+          designerLink = configurableProduct.designLink;
+          designerToolData.id = configurableProduct.id.toString();
+          designerToolData.product = configurableProduct.id.toString();
+          designerToolData.item = configurableProduct.id.toString();
+          const attributeData: Record<string, string | string[]> = {};
+          Object.entries(data.attributes).forEach(([_, value]: [string, { optionId: string; optionValue: string | string[]; qty?: { [key: string]: number }; productId?: { [key: string]: number } }]) => {
+            attributeData[`super_attribute[${value.optionId}]`] = value.qty ? Object.values(value.qty).join(',') : value.optionValue;
+            if (value.productId && qtyEnabledAttribute) {
+              attributeData[`productIds`] = Object.values(value.productId).join(',');
+            }
+          });
+
+          if (qtyEnabledAttribute) {
+            const variantWiseQty: Record<string, { qty: number; supper_attribute: Record<string, string> }> = {};
+            const variantAttribute = Object.values(data.attributes).find(attr => attr.productId && attr.qty);
+            if (variantAttribute && variantAttribute.productId && variantAttribute.qty) {
+              Object.entries(variantAttribute.productId).forEach(([optionValue, productId]) => {
+                const supperAttribute: Record<string, string> = {};
+                Object.entries(data.attributes).forEach(([_, attr]) => {
+                  if (attr.optionId === variantAttribute.optionId) {
+                    supperAttribute[attr.optionId] = optionValue;
+                  } else {
+                    supperAttribute[attr.optionId] = Array.isArray(attr.optionValue) ? attr.optionValue[0] : attr.optionValue;
+                  }
+                });
+                const qty = variantAttribute.qty![optionValue];
+                if (typeof qty === 'number') {
+                  variantWiseQty[productId] = {
+                    qty,
+                    supper_attribute: supperAttribute
+                  };
+                }
+              });
+            }
+            attributeData['variant_wise_qty'] = btoa(JSON.stringify(variantWiseQty));
+          }
+
+          Object.assign(designerToolData, attributeData);
+        }
+        redirectToDesignerTool(designerLink, designerToolData);
       }
       reset();
       return;
