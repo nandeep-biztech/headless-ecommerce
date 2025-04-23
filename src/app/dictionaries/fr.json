@@ -249,7 +249,8 @@
     "emptyDropdown": "Aucun résultat trouvé",
     "userProfile": "Profil Utilisateur",
     "uploadProfile": "Télécharger le Profil",
-    "generalPlaceholder": "Entrez {fieldName}"
+    "generalPlaceholder": "Entrez {fieldName}",
+    "selectPlaceholder": "Sélectionnez {fieldName}"
   },
   "errors": {
     "email": {
@@ -390,8 +391,8 @@
       "noQuotesAvailable": "Désolé, aucune offre n'est disponible pour cette commande pour le moment.",
       "selectOptionToViewPrice": "Veuillez sélectionner les autres options requises pour voir le prix en fonction de la quantité saisie.",
       "invalidQuantityFormat": "Veuillez entrer un nombre valide pour la quantité.",
-      "maxQuantityExceeded": "Vous ne pouvez pas commander plus de {max} unités.",
-      "minQuantityRequired": "Un minimum de {min} unités est requis pour continuer.",
+      "maxQuantityExceeded": "Vous ne pouvez pas commander plus de {max} unité(s).",
+      "minQuantityRequired": "Un minimum de {min} unité(s) est requis pour continuer.",
       "minimumQuantityToAddToCart": "Veuillez saisir une quantité pour au moins une option avant d’ajouter au panier.",
       "printingRequired": "Au moins une méthode d'impression est requise.",
       "stockAvailable": "Seulement {qty} articles disponibles en stock."

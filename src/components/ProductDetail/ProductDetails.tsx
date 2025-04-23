@@ -248,9 +248,14 @@ const ProductDetails = ({ productSku }: Props) => {
           referral_url: window.location.href,
           selected_configurable_option: "",
           related_product: "",
-          isPdEnable: "1",
-          isEnable: "1"
         };
+        if (data.options) {
+          const customOptionsData: Record<string, string | string[]> = {};
+          Object.entries(data.options).forEach(([_, value]: [string, { optionId: string; optionValue: string | string[] }]) => {
+            customOptionsData[`options[${value.optionId}]`] = Array.isArray(value.optionValue) ? value.optionValue.join(',') : value.optionValue;
+          });
+          Object.assign(designerToolData, customOptionsData);
+        }
         if (data.attributes) {
           designerLink = configurableProduct.designLink;
           designerToolData.id = configurableProduct.id.toString();
@@ -288,7 +293,6 @@ const ProductDetails = ({ productSku }: Props) => {
             }
             attributeData['variant_wise_qty'] = btoa(JSON.stringify(variantWiseQty));
           }
-
           Object.assign(designerToolData, attributeData);
         }
         redirectToDesignerTool(designerLink, designerToolData);
