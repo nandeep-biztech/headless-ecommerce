@@ -75,7 +75,8 @@
     "printLocation": "Print Location",
     "printingMethod": "Printing Method",
     "upload": "Upload",
-    "removeImage": "Remove Image"
+    "removeImage": "Remove Image",
+    "designItButton": "Design It"
   },
   "registration": {
     "createAccount": "Create New Account",

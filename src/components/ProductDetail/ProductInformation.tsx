@@ -470,7 +470,7 @@ const ProductInformation = ({
                     {product.isPdEnable && (
                       <DesignItButton
                         localization={{
-                          buttonTitle: "Design It",
+                          buttonTitle: localization.products.designItButton
                         }}
                         cardTheme="default"
                         handleClick={(event) => {
