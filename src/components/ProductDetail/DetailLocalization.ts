@@ -29,6 +29,9 @@ export const productDetailLocalization = (localization: Dictionary) => ({
   price: localization.cart.price,
   removeImage: localization.general.removeImage,
   stockAvailable: localization.messages.cart.stockAvailable,
+  printingRequired: localization.messages.cart.printingRequired,
+  minRequired: localization.messages.cart.minRequired,
+  maxAllowed: localization.messages.cart.maxAllowed,
 });
 
 export const reviewFormLocalization = (localization: Dictionary) => ({

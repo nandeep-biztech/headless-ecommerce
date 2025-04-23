@@ -249,7 +249,8 @@
     "emptyDropdown": "Nessun risultato trovato",
     "userProfile": "Profilo Utente",
     "uploadProfile": "Carica Profilo",
-    "generalPlaceholder": "Inserisci {fieldName}"
+    "generalPlaceholder": "Inserisci {fieldName}",
+    "selectPlaceholder": "Seleziona {fieldName}"
   },
   "errors": {
     "email": {
