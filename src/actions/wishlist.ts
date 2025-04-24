@@ -3,6 +3,8 @@
 import { createCustomerClientInstance } from "@/lib/apiClient";
 import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { revalidateTag } from "next/cache";
+import { deleteCartCookie, getCartIdFromCookie } from "./helper";
+import { getCartNotFoundResponse, isCartExpired } from "@/utils/helpers";
 
 export async function addToWishlist({
   sku,
@@ -69,13 +71,15 @@ export async function removeFromWishlist({
 }
 
 export async function moveCartToWishlist({
-  cartId,
   itemId,
 }: Omit<
   CartAPI.MoveToWishlistRequest,
   "storeId"
 >): Promise<CartAPI.MoveToWishlistResponse> {
   try {
+    const cartId = await getCartIdFromCookie();
+    if (!cartId) return getCartNotFoundResponse();
+
     const payload: Omit<CartAPI.MoveToWishlistRequest, "storeId"> = {
       cartId,
       itemId,
@@ -87,6 +91,10 @@ export async function moveCartToWishlist({
         .request("moveToWishlist")
         .body(payload)
         .execute();
+
+      if (isCartExpired(response)) {
+        await deleteCartCookie();
+      }
 
       return response;
     }
@@ -155,7 +163,7 @@ export async function addAllWishlistItemsToCart({
         .request("addWishlistToCart")
         .body(payload)
         .execute();
-      
+
       return response;
     }
 
@@ -163,5 +171,21 @@ export async function addAllWishlistItemsToCart({
   } catch (error) {
     console.error("Error adding all to cart:", error);
     return {} as CartAPI.AddWishlistToCartResponse;
+  }
+}
+
+export async function getWishlistItem(
+  data: Omit<WishlistAPI.WishlistOptionsRequest, "storeId" | "currencyCode">
+): Promise<WishlistAPI.WishlistOptionsResponse> {
+  try {
+    const client = await createCustomerClientInstance();
+    if (client) {
+      return await client.request("wishlistOptions").query(data).execute();
+    }
+
+    return {} as WishlistAPI.WishlistOptionsResponse;
+  } catch (error) {
+    console.error("Failed to get cart item:", error);
+    throw error;
   }
 }

@@ -30,6 +30,7 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import { isMobile } from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
+import { useCart } from "@/hooks/useCart";
 
 const MyAccountWishlist = () => {
   const { shareWishlistSettings } = useSetting();
@@ -54,11 +55,7 @@ const MyAccountWishlist = () => {
     () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
     [searchParams]
   );
-  const {
-    cartAlert: addToCartAlert,
-    clearCartAlert: clearAddToCartAlert,
-    getDefaultConfig,
-  } = useProductCard("wishlist");
+  const { getDefaultConfig } = useProductCard("wishlist");
 
   const [wishlistState, setWishlistState] = useState<{
     items: WishlistAPI.WishlistItem[] | undefined;
@@ -84,9 +81,9 @@ const MyAccountWishlist = () => {
       setWishlistId(Number(response.data?.wishlistId) || 0);
 
       setWishlistState({
-        items: response.data?.items?.map(item => ({
+        items: response.data?.items?.map((item) => ({
           ...item,
-          isWishlist: true
+          isWishlist: true,
         })),
         isLoading: false,
       });
@@ -165,6 +162,29 @@ const MyAccountWishlist = () => {
       });
     }
   };
+
+  const {
+    addToCartFromCard,
+    alert: cartAlert,
+    clearAlert: clearCartAlert,
+  } = useCart();
+  const handleShopNowClick = useCallback(
+    async (product: ProductAPI.Product): Promise<boolean> => {
+      const cartResult = await addToCartFromCard(
+        {
+          items: [
+            { sku: product.sku, qty: 1, productId: product.id.toString() },
+          ],
+        },
+        product.customAttributes.urlKey ?? ""
+      );
+      if (cartResult) {
+        return await handleWishlistClick(product);
+      }
+      return false;
+    },
+    [addToCartFromCard, handleWishlistClick]
+  );
 
   return (
     <div className="border rounded-lg p-4 lg:p-7">
@@ -283,11 +303,11 @@ const MyAccountWishlist = () => {
             clearAllAlerts={clearAllCartErrors}
             onCloseAlert={clearCartError}
           />
-          {addToCartAlert && (
+          {cartAlert && (
             <Alert
-              message={addToCartAlert.message}
-              type={addToCartAlert.type}
-              onClose={clearAddToCartAlert}
+              message={cartAlert.message}
+              type={cartAlert.type}
+              onClose={clearCartAlert}
             />
           )}
           {wishlistState?.items && wishlistState?.items.length > 0 ? (
@@ -299,6 +319,7 @@ const MyAccountWishlist = () => {
                 LinkComponent: Link,
                 ...getDefaultConfig({} as ProductAPI.Product),
                 onWishlistClick: handleWishlistClick,
+                onShopNowClick: handleShopNowClick,
                 cardTheme: "wishlist",
               }}
             />

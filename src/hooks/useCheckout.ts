@@ -1,13 +1,12 @@
 import { getCartTotal } from "@/actions/cart";
 import { saveOrder } from "@/actions/checkout";
 import { API_ROUTES } from "@/constants/apiRoutes";
-import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { fetchClient } from "@/lib/fetchClient";
-import { getFilteredAddress } from "@/utils/helpers";
+import { getFilteredAddress, isCartExpired } from "@/utils/helpers";
 import {
   isPaymentMethodAvailable,
   isPaymentMethodRedirect,
@@ -36,12 +35,10 @@ export const useCheckout = () => {
   } = useCartDetails();
   const fetchPaymentMethods = async () => {
     try {
-      const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-      if (cartId === null) return;
       setIsFetchingPaymentMethods(true);
       const response: AccountAPI.PaymentMethodsResponse = await fetchClient
         .endpoint(API_ROUTES.GET_AVAILABLE_PAYMENT_METHODS)
-        .get({ cartId });
+        .get();
 
       if (response?.status === "success") {
         setPaymentMethods(response.data?.paymentMethods || []);
@@ -70,7 +67,6 @@ export const useCheckout = () => {
         method: paymentMethodCode,
         poNumber: paymentMethodCode === "purchaseorder" ? poNumber : "",
       },
-      cartId: localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID) || "",
       ...(isPaymentMethodAvailable(paymentMethodCode) &&
         isPaymentMethodRedirect(paymentMethodCode) && {
           redirectUrl: `${storeURL}${ROUTES.ORDER_SUCCESS}`,
@@ -97,14 +93,11 @@ export const useCheckout = () => {
         email,
       },
       ...shippingMethod,
-      cartId: localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID) || "",
     };
   };
 
   const createOrder = async (email: string, sameAsShipping: boolean) => {
     try {
-      const cartId = localStorage.getItem(LOCAL_STORAGE_KEY.CART_ID);
-      if (cartId === null) return null;
       setIsProceedToCheckout(true);
 
       const totalPayload = prepareTotalPayload(email, sameAsShipping);
@@ -113,15 +106,17 @@ export const useCheckout = () => {
       if (response?.status === "success") {
         const saveOrderPayload: Omit<
           OrderAPI.SaveOrderRequest,
-          "storeId" | "currencyCode"
+          "storeId" | "currencyCode" | "cartId"
         > = prepareCheckoutData(email, sameAsShipping);
         const saveOrderResponse: OrderAPI.SaveOrderResponse = await saveOrder(
           saveOrderPayload
         );
 
         if (saveOrderResponse?.status === "success") {
-          localStorage.removeItem(LOCAL_STORAGE_KEY.CART_ID);
           return saveOrderResponse.data;
+        } else if (isCartExpired(saveOrderResponse)) {
+          showAlert(localization.general.error, "error");
+          window.location.reload();
         } else {
           showAlert(
             saveOrderResponse?.message || localization.general.error,

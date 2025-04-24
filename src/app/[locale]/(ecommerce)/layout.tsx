@@ -9,7 +9,7 @@ import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import ProviderLayout from "@/contexts/ProviderLayout";
-import { getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
+import { getCurrentStoreDetails, getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
 import { fetchSettings } from "@/actions/settings";
 import { fetchWithCache } from "@/utils/cache";
 import { Metadata } from "next";
@@ -113,6 +113,7 @@ export default async function RootLayout({
     (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
 
   const storeURL = getCurrentStoreURL();
+  const storeDetails = getCurrentStoreDetails();
   const isPrintingPage = isPrintingRoute();
 
   return (
@@ -123,6 +124,7 @@ export default async function RootLayout({
           localization={lDic}
           locale={localeToUse}
           storeURL={storeURL}
+          storeDetails={storeDetails}
           logo={headerData?.data?.logo ?? null}
           settings={settings}
         >

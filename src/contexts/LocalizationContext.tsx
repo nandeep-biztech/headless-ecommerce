@@ -7,17 +7,20 @@ import React, {
 } from "react";
 
 import { Dictionary } from "@/app/dictionaries/types";
+import { StoreDetails } from "@/utils/cookies";
 
 interface LocalizationContextType {
   localization: Dictionary;
   locale: string;
   storeURL: string;
+  storeDetails: StoreDetails | null;
 }
 
 const contextData: LocalizationContextType = {
   localization: {} as Dictionary,
   locale: "",
   storeURL: "",
+  storeDetails: null,
 };
 
 export const LocalizationContext =
@@ -30,11 +33,13 @@ export const LocalizationProvider = ({
   localization,
   locale,
   storeURL,
+  storeDetails,
 }: {
   children: React.ReactNode;
   localization: Dictionary;
   locale: string;
   storeURL: string;
+  storeDetails: StoreDetails | null;
 }) => {
   const [translation, setTranslation] = useState<Dictionary>(localization);
 
@@ -45,7 +50,7 @@ export const LocalizationProvider = ({
   return (
     <LocalizationContext.Provider
       value={useMemo(
-        () => ({ localization: translation, locale, storeURL }),
+        () => ({ localization: translation, locale, storeURL, storeDetails }),
         [translation, locale, storeURL]
       )}
     >

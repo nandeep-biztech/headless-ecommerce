@@ -9,6 +9,9 @@ import {
   tokenExpiryConfig,
   customerAddressConfig,
   currencyConfig,
+  recentlyProductsConfig,
+  taxPriceDisplayConfig,
+  desigerSettingConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -25,6 +28,9 @@ interface SettingContextType {
   shareWishlistSettings: SettingsAPI.ShareWishlistSettings;
   customerAddressSettings: SettingsAPI.CustomerAddress;
   currencySettings: WidgetAPI.Currency;
+  recentlyProductsSettings: SettingsAPI.RecentlyProductSettings;
+  taxPriceDisplaySettings: SettingsAPI.TaxPriceDisplaySettings;
+  desigerSettings: SettingsAPI.DesigerSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -39,6 +45,9 @@ const SettingContext = createContext<SettingContextType>({
   shareWishlistSettings: shareWishlistConfig,
   customerAddressSettings: customerAddressConfig,
   currencySettings: currencyConfig,
+  recentlyProductsSettings: recentlyProductsConfig,
+  taxPriceDisplaySettings: taxPriceDisplayConfig,
+  desigerSettings: desigerSettingConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -66,6 +75,10 @@ export const SettingProvider = ({
     return settings.data?.taxShippingCartDisplay ?? cartTaxConfig;
   }, [settings]);
 
+  const taxPriceDisplaySettings = useMemo(() => {
+    return settings.data?.taxPriceDisplay ?? taxPriceDisplayConfig;
+  }, [settings]);
+
   const shippingOriginSettings = useMemo(() => {
     return settings.data?.shippingOrigin ?? shippingOrigin;
   }, [settings]);
@@ -86,8 +99,16 @@ export const SettingProvider = ({
     return settings.data?.customerAddress ?? customerAddressConfig;
   }, [settings]);
 
+  const recentlyProductsSettings = useMemo(() => {
+    return settings.data?.recentlyProducts ?? recentlyProductsConfig;
+  }, [settings]);
+
   const currencySettings = useMemo(() => {
     return settings.data?.currency ?? currencyConfig;
+  }, [settings]);
+
+  const desigerSettings = useMemo(() => {
+    return settings.data?.desigerSettings ?? desigerSettingConfig;
   }, [settings]);
 
   const contextValue = useMemo(
@@ -103,6 +124,9 @@ export const SettingProvider = ({
       shareWishlistSettings,
       customerAddressSettings,
       currencySettings,
+      recentlyProductsSettings,
+      taxPriceDisplaySettings,
+      desigerSettings,
     }),
     [
       settings,
@@ -116,6 +140,9 @@ export const SettingProvider = ({
       shareWishlistSettings,
       customerAddressSettings,
       currencySettings,
+      recentlyProductsSettings,
+      taxPriceDisplaySettings,
+      desigerSettings,
     ]
   );
 

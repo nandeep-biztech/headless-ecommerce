@@ -12,12 +12,15 @@ import { LogoProvider } from "./LogoContext";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
+import { createCustomerCart } from "@/actions/cart";
+import { StoreDetails } from "@/utils/cookies";
 
 const ProviderLayout = ({
   children,
   localization,
   locale,
   storeURL,
+  storeDetails,
   logo,
   settings,
 }: {
@@ -25,6 +28,7 @@ const ProviderLayout = ({
   localization: Dictionary;
   locale: string;
   storeURL: string;
+  storeDetails: StoreDetails | null;
   logo: WidgetAPI.Logo | null;
   settings: SettingsAPI.SettingsResponse;
 }) => {
@@ -60,7 +64,10 @@ const ProviderLayout = ({
     if (socialLoginParam === "true") {
       broadcast.postMessage({ type: "login" });
     } else {
-      setIsReady(true);
+      (async () => {
+        await createCustomerCart(false);
+        setIsReady(true);
+      })();
     }
 
     broadcast.onmessage = (
@@ -84,6 +91,7 @@ const ProviderLayout = ({
             localization={localization}
             locale={locale}
             storeURL={storeURL}
+            storeDetails={storeDetails}
           >
             <CustomerProvider
               customerInfo={customerInfo}

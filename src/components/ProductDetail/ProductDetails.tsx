@@ -23,7 +23,7 @@ import { useRouter } from "nextjs-toploader/app";
 import { BreadcrumbItem } from "@/types/productList.types";
 import Link from "next/link";
 import ProductDetailsSkeleton from "./ProductDetailsSkeleton";
-import { generateRoute, toCamelCase } from "@/utils/helpers";
+import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import ReviewSectionSkeleton from "./ReviewSectionSkeleton";
 import dynamic from "next/dynamic";
@@ -33,9 +33,8 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCart } from "@/hooks/useCart";
 import { useScrollTop } from "@/hooks/useScrollTop";
-import { Props, SelectedAttribute } from "./ProductDetail.types";
+import { Props } from "./ProductDetail.types";
 import {
-  productDetailLocalization,
   reviewFormErrorLocalization,
   reviewFormLocalization,
 } from "./DetailLocalization";
@@ -45,6 +44,9 @@ import RecentlyViewProduct from "./RecentlyViewProduct";
 import ProductSchema from "@/Schema/ProductSchema";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 import { useProductDetail } from "@/hooks/useProductDetail";
+import { useSetting } from "@/contexts/SettingContext";
+import { useDesignerTool } from "@/hooks/useDesignerTool";
+import Cookies from "js-cookie";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -79,7 +81,16 @@ const ProductDetails = ({ productSku }: Props) => {
     BreadcrumbItem[]
   >([]);
   const [isProductDetailLoading, setIsProductDetailLoading] = useState(true);
-  const { localization, storeURL } = useLocalization();
+  const [configurableProduct, setConfigurableProduct] = useState<{
+    id: string;
+    sku: string;
+    isPdEnable: boolean;
+    designLink: string;
+  }>({ id: "", sku: "", isPdEnable: false, designLink: ""});
+  const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
+    string | undefined
+  >("");
+  const { localization, storeURL, storeDetails } = useLocalization();
   const searchParams = useSearchParams();
   const currentCategoryId = useMemo(
     () => searchParams.get("category_id") ?? "",
@@ -92,8 +103,8 @@ const ProductDetails = ({ productSku }: Props) => {
     selectedTab,
     currentPageNumber
   );
-  const [configurableProductSku, setConfigurableProductSku] =
-    useState<string>("");
+  const { redirectToDesignerTool } = useDesignerTool();
+
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
     productName: string
@@ -128,18 +139,24 @@ const ProductDetails = ({ productSku }: Props) => {
         const productData = await fetchProductDetail({ urlKey: productSku });
         setProductDetails(productData);
         if (!attributes) {
-          setConfigurableProductSku(productData?.sku ?? "");
+          setConfigurableProduct({
+            sku: productData?.sku ?? "",
+            id: productData?.id.toString() ?? "",
+            isPdEnable: productData?.isPdEnable ?? false,
+            designLink: productData?.designLink ?? ""
+          });
           setAttributesData(productData?.attributes ?? []);
           setCustomOptions(productData?.options ?? []);
           setConfigurableProductLinks(
             productData?.configurableProductLinks ?? []
           );
           setUnavailableVariants(productData?.unavailableVariants ?? null);
+          setQtyEnabledAttribute(productData?.qtyEnabledAttribute);
           setAttributes(true);
         }
         const productBreadcrumbData = await fetchProductBreadcrumbDetail({
           categoryId: Number(currentCategoryId),
-          sku: productSku,
+          sku: productData?.sku ?? "",
         });
         getBreadcrumbItems(
           productBreadcrumbData?.data ?? null,
@@ -157,7 +174,7 @@ const ProductDetails = ({ productSku }: Props) => {
 
   useEffect(() => {
     const getVariantDetails = async () => {
-      const variantDetails = await fetchProductDetail({ sku: currentSKU });
+      const variantDetails = await fetchProductDetail({ sku: currentSKU, configurableProductId: configurableProduct.id });
       setProductDetails(variantDetails);
     };
 
@@ -166,37 +183,10 @@ const ProductDetails = ({ productSku }: Props) => {
     }
   }, [currentSKU, attributes]);
 
-  const fetchMatchingSKU = (
-    selectedAttributes: { [key: string]: string },
-    details: ProductAPI.ConfigurableProductLinks[]
+  const handleAttributeSelection = (
+    matchingVariant: ProductAPI.ConfigurableProductLinks
   ) => {
-    const matchingVariant = details.find((detail) =>
-      Object.keys(selectedAttributes).every(
-        (key) =>
-          detail[key as keyof ProductAPI.ConfigurableProductLinks] ===
-          selectedAttributes[key]
-      )
-    );
-    if (matchingVariant) {
-      return matchingVariant.sku;
-    }
-    return "";
-  };
-
-  const handleAttributeSelection = (selectedAttributes: SelectedAttribute) => {
-    const modifiedSelectedAttributes: { [key: string]: string } = {};
-    for (const key in selectedAttributes) {
-      if (selectedAttributes[key]) {
-        modifiedSelectedAttributes[toCamelCase(key)] =
-          selectedAttributes[key].id;
-      }
-    }
-
-    const variantSku = fetchMatchingSKU(
-      modifiedSelectedAttributes,
-      configurableProductLinks
-    );
-    setCurrentSKU(variantSku);
+    setCurrentSKU(matchingVariant.sku);
   };
 
   const handleTabChangeEvent = (tabValue: string) => {
@@ -234,14 +224,83 @@ const ProductDetails = ({ productSku }: Props) => {
     async (data: CartWishListFormData, reset: () => void) => {
       await addItemToWishlist(
         {
-          sku: configurableProductSku,
+          sku: configurableProduct.sku,
           ...data,
         },
         true,
         reset
       );
     },
-    [addItemToWishlist, configurableProductSku]
+    [addItemToWishlist, configurableProduct]
+  );
+  const handleDesignItClick = useCallback(
+    (data: CartWishListFormData, reset: () => void) => {
+      if (productDetails) {
+        let designerLink = productDetails.designLink;
+        const designerToolData = {
+          id: productDetails.id.toString(),
+          product: productDetails.id.toString(),
+          item: productDetails.id.toString(),
+          form_key: productDetails.formKey,
+          qty: data.qty.toString(),
+          store_id: btoa(storeDetails?.storeId?.toString() ?? ""),
+          currency_code: btoa(Cookies.get("CURRENT_CURRENCY") ?? ""),
+          referral_url: window.location.href,
+          selected_configurable_option: "",
+          related_product: "",
+        };
+        if (data.options) {
+          const customOptionsData: Record<string, string | string[]> = {};
+          Object.entries(data.options).forEach(([_, value]: [string, { optionId: string; optionValue: string | string[] }]) => {
+            customOptionsData[`options[${value.optionId}]`] = Array.isArray(value.optionValue) ? value.optionValue.join(',') : value.optionValue;
+          });
+          Object.assign(designerToolData, customOptionsData);
+        }
+        if (data.attributes) {
+          designerLink = configurableProduct.designLink;
+          designerToolData.id = configurableProduct.id.toString();
+          designerToolData.product = configurableProduct.id.toString();
+          designerToolData.item = configurableProduct.id.toString();
+          const attributeData: Record<string, string | string[]> = {};
+          Object.entries(data.attributes).forEach(([_, value]: [string, { optionId: string; optionValue: string | string[]; qty?: { [key: string]: number }; productId?: { [key: string]: number } }]) => {
+            attributeData[`super_attribute[${value.optionId}]`] = value.qty ? Object.values(value.qty).join(',') : value.optionValue;
+            if (value.productId && qtyEnabledAttribute) {
+              attributeData[`productIds`] = Object.values(value.productId).join(',');
+            }
+          });
+
+          if (qtyEnabledAttribute) {
+            const variantWiseQty: Record<string, { qty: number; supper_attribute: Record<string, string> }> = {};
+            const variantAttribute = Object.values(data.attributes).find(attr => attr.productId && attr.qty);
+            if (variantAttribute && variantAttribute.productId && variantAttribute.qty) {
+              Object.entries(variantAttribute.productId).forEach(([optionValue, productId]) => {
+                const supperAttribute: Record<string, string> = {};
+                Object.entries(data.attributes).forEach(([_, attr]) => {
+                  if (attr.optionId === variantAttribute.optionId) {
+                    supperAttribute[attr.optionId] = optionValue;
+                  } else {
+                    supperAttribute[attr.optionId] = Array.isArray(attr.optionValue) ? attr.optionValue[0] : attr.optionValue;
+                  }
+                });
+                const qty = variantAttribute.qty![optionValue];
+                if (typeof qty === 'number') {
+                  variantWiseQty[productId] = {
+                    qty,
+                    supper_attribute: supperAttribute
+                  };
+                }
+              });
+            }
+            attributeData['variant_wise_qty'] = btoa(JSON.stringify(variantWiseQty));
+          }
+          Object.assign(designerToolData, attributeData);
+        }
+        redirectToDesignerTool(designerLink, designerToolData);
+      }
+      reset();
+      return;
+    },
+    [productDetails]
   );
 
   const {
@@ -250,29 +309,45 @@ const ProductDetails = ({ productSku }: Props) => {
     alert: cartAlert,
     clearAlert: clearCartAlert,
     isAddToCartLoading,
+    prepareAddToCartPayload,
   } = useCart();
+  const { recentlyProductsSettings } = useSetting();
   const handleCartClick = useCallback(
     async (data: CartWishListFormData, reset: () => void, itemId: string) => {
       if (itemId != "") {
         await updateCartItem(
           {
-            sku: configurableProductSku,
-            itemId: Number(itemId),
-            ...data,
+            items: [
+              {
+                sku: configurableProduct.sku,
+                itemId: Number(itemId),
+                qty: data.qty,
+                productId: configurableProduct.id,
+                attributes: data.attributes,
+              },
+            ],
+            options: data.options,
           },
           reset
         );
       } else {
         await addToCart(
-          {
-            sku: configurableProductSku,
-            ...data,
-          },
+          prepareAddToCartPayload(
+            data,
+            configurableProduct,
+            qtyEnabledAttribute
+          ),
           reset
         );
       }
     },
-    [addToCart, configurableProductSku]
+    [
+      addToCart,
+      configurableProduct,
+      prepareAddToCartPayload,
+      qtyEnabledAttribute,
+      updateCartItem,
+    ]
   );
 
   const mergedAlert = wishlistAlert || cartAlert;
@@ -284,7 +359,11 @@ const ProductDetails = ({ productSku }: Props) => {
 
   if (!isProductDetailLoading && productDetails != undefined) {
     // Add to cookie with validation
-    addProductToCookie(productDetails.id, productDetails.sku);
+    addProductToCookie(
+      productDetails.id,
+      productDetails.sku,
+      recentlyProductsSettings.lifetime
+    );
   }
 
   return (
@@ -325,19 +404,21 @@ const ProductDetails = ({ productSku }: Props) => {
                     productImages={productDetails?.mediaGalleryEntries || []}
                   />
                 </div>
-                <div className="flex-1 mt-10 xl:mt-0 xl:ps-16">
+                <div className="w-full xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 xl:mt-0 xl:ps-16">
                   {productDetails && (
                     <ProductInformation
                       product={productDetails}
                       attribute={attributesData}
                       customOptions={customOptions}
-                      localization={productDetailLocalization(localization)}
                       unavailableVariants={unavailableVariants ?? {}}
                       attributeSelection={handleAttributeSelection}
                       handleWishlistClick={handleWishlistClick}
+                      handleDesignItClick={handleDesignItClick}
                       handleCartClick={handleCartClick}
                       isAddToCartLoading={isAddToCartLoading}
                       onReviewClick={() => handleTabChangeEvent("tab3")}
+                      configurableProductLinks={configurableProductLinks}
+                      qtyEnabledAttribute={qtyEnabledAttribute}
                     />
                   )}
                 </div>
@@ -439,7 +520,10 @@ const ProductDetails = ({ productSku }: Props) => {
           </div>
           {productDetails && <RelatedProduct sku={productDetails.sku} />}
           {productDetails && (
-            <RecentlyViewProduct productId={productDetails.id} />
+            <RecentlyViewProduct
+              productId={productDetails.id}
+              maxProduct={recentlyProductsSettings.maxProducts}
+            />
           )}
         </>
       )}
