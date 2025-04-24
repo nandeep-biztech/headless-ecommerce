@@ -64,10 +64,16 @@ interface Props {
     reset: () => void,
     itemId: string
   ) => void;
+  handleQuoteClick: (
+    data: CartWishListFormData,
+    reset: () => void,
+  ) => void;
   isAddToCartLoading: boolean;
+  isAddToQuoteLoading: boolean;
   onReviewClick: () => void;
   configurableProductLinks: ProductAPI.ConfigurableProductLinks[];
   qtyEnabledAttribute?: string;
+  rfqEnable: boolean;
 }
 const ProductInformation = ({
   product,
@@ -77,11 +83,14 @@ const ProductInformation = ({
   attributeSelection,
   handleWishlistClick,
   handleCartClick,
+  handleQuoteClick,
   handleDesignItClick,
   isAddToCartLoading,
+  isAddToQuoteLoading,
   onReviewClick,
   configurableProductLinks,
   qtyEnabledAttribute,
+  rfqEnable,
 }: Props) => {
   const {
     selectedCurrency,
@@ -183,6 +192,14 @@ const ProductInformation = ({
     } else {
       await handleCartClick(data, reset, "");
     }
+    attributesSelectorRef.current?.resetSelectedValues();
+  };
+
+  const handleQuoteSubmit = async (
+    data: CartWishListFormData,
+    reset: () => void
+  ) => {
+    await handleQuoteClick(data, reset);
     attributesSelectorRef.current?.resetSelectedValues();
   };
 
@@ -467,10 +484,10 @@ const ProductInformation = ({
                     />
                   )}
                   <div className="flex flex-wrap gap-2.5">
-                    {product.isPdEnable && (
+                    {product.isPdEnable && !rfqEnable && (
                       <DesignItButton
                         localization={{
-                          buttonTitle: localization.products.designItButton
+                          buttonTitle: localization.products.designItButton,
                         }}
                         cardTheme="default"
                         handleClick={(event) => {
@@ -481,28 +498,48 @@ const ProductInformation = ({
                         }}
                       />
                     )}
-                    <Button
-                      title={
-                        cartItemId
-                          ? productConfigurationLocalization.updateCart
-                          : productConfigurationLocalization.addToCart
-                      }
-                      className="btn-common btn-primary transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
-                      loading={isAddToCartLoading}
-                      onClick={(event) =>
-                        handleSubmit(
-                          "cart",
-                          handleCartSubmit
-                        )(event as React.FormEvent<HTMLButtonElement>)
-                      }
-                    >
-                      <i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
-                      <span>
-                        {cartItemId
-                          ? productConfigurationLocalization.updateCart
-                          : productConfigurationLocalization.addToCart}
-                      </span>
-                    </Button>
+                    {!rfqEnable && (
+                      <Button
+                        title={
+                          cartItemId
+                            ? productConfigurationLocalization.updateCart
+                            : productConfigurationLocalization.addToCart
+                        }
+                        className="btn-common btn-primary transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
+                        loading={isAddToCartLoading}
+                        onClick={(event) =>
+                          handleSubmit(
+                            "cart",
+                            handleCartSubmit
+                          )(event as React.FormEvent<HTMLButtonElement>)
+                        }
+                      >
+                        <i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
+                        <span>
+                          {cartItemId
+                            ? productConfigurationLocalization.updateCart
+                            : productConfigurationLocalization.addToCart}
+                        </span>
+                      </Button>
+                    )}
+                    {rfqEnable && (
+                      <Button
+                        title={productConfigurationLocalization.addToQuote}
+                        className="btn-common btn-primary transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
+                        loading={isAddToQuoteLoading}
+                        onClick={(event) =>
+                          handleSubmit(
+                            "quote",
+                            handleQuoteSubmit
+                          )(event as React.FormEvent<HTMLButtonElement>)
+                        }
+                      >
+                        <i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
+                        <span>
+                          {productConfigurationLocalization.addToQuote}
+                        </span>
+                      </Button>
+                    )}
                   </div>
                 </div>
                 {!qtyEnabledAttribute && (

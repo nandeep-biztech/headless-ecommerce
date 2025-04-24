@@ -32,6 +32,7 @@ export const productDetailLocalization = (localization: Dictionary) => ({
   printingRequired: localization.messages.cart.printingRequired,
   minRequired: localization.messages.cart.minRequired,
   maxAllowed: localization.messages.cart.maxAllowed,
+  addToQuote: localization.products.quote,
 });
 
 export const reviewFormLocalization = (localization: Dictionary) => ({

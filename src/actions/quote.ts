@@ -5,19 +5,38 @@ import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { QuoteAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
 
-export async function setQuoteCookie() {
-  const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
-  if (!quoteId) {
-    const hours = 8;
-    const expiryDate = new Date();
-    expiryDate.setHours(expiryDate.getHours() + hours);
-    cookies().set({
-      name: COOKIE_STORAGE_KEY.QUOTE_ID,
-      value: "13",
-      httpOnly: true,
-      secure: process.env.NODE_ENV == "production" ? true : false,
-      expires: expiryDate,
-    });
+export async function setQuoteCookie(id: string) {
+  const hours = 8;
+  const expiryDate = new Date();
+  expiryDate.setHours(expiryDate.getHours() + hours);
+  cookies().set({
+    name: COOKIE_STORAGE_KEY.QUOTE_ID,
+    value: id,
+    httpOnly: true,
+    secure: process.env.NODE_ENV == "production" ? true : false,
+    expires: expiryDate,
+  });
+}
+
+export async function addProductToQuote(
+  data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">
+): Promise<QuoteAPI.AddToQuoteResponse> {
+  try {
+    const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
+    const payload = { ...data, quoteId };
+    console.log("addProductToQuote------------------", payload);
+    await setQuoteCookie("11");
+    return {
+      status: "success",
+      message: "Product added to quote",
+      data: null,
+      quoteId: "11",
+    };
+
+    // return await (await client()).request("addToCart").body(payload).execute();
+  } catch (error) {
+    console.error("Failed to add product to quote:", error);
+    throw error;
   }
 }
 

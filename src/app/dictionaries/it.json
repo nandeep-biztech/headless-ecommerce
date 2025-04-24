@@ -76,7 +76,8 @@
     "printingMethod": "Metodo di stampa",
     "upload": "Caricare",
     "removeImage": "Rimuovi immagine",
-    "designItButton": "Personalizza"
+    "designItButton": "Personalizza",
+    "quote": "Aggiungi al Preventivo"
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",
@@ -425,6 +426,10 @@
     },
     "checkout": {
       "formError": "Compila tutti i campi obbligatori per procedere."
+    },
+    "quote": {
+      "addToQuoteSuccess": "L'articolo è stato aggiunto con successo al tuo preventivo.",
+      "addToQuoteError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo."
     }
   },
   "pagination": {

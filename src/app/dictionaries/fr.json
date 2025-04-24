@@ -76,7 +76,8 @@
     "printingMethod": "Méthode d'Impression",
     "upload": "Télécharger",
     "removeImage": "Supprimer l'Image",
-    "designItButton": "Personnaliser"
+    "designItButton": "Personnaliser",
+    "quote": "Ajouter au Devis"
   },
   "registration": {
     "createAccount": "Créer un Nouveau Compte",
@@ -425,6 +426,10 @@
     },
     "checkout": {
       "formError": "Veuillez remplir tous les champs obligatoires pour continuer."
+    },
+    "quote": {
+      "addToQuoteSuccess": "L'article a été ajouté avec succès à votre devis.",
+      "addToQuoteError": "Une erreur s'est produite lors de l'ajout de l'article à votre devis."
     }
   },
   "pagination": {

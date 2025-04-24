@@ -76,7 +76,8 @@
     "printingMethod": "Printing Method",
     "upload": "Upload",
     "removeImage": "Remove Image",
-    "designItButton": "Design It"
+    "designItButton": "Design It",
+    "quote": "Add to Quote"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -425,6 +426,10 @@
     },
     "checkout": {
       "formError": "Please fill in all required fields to proceed."
+    },
+    "quote": {
+      "addToQuoteSuccess": "The item has been successfully added to your quote.",
+      "addToQuoteError": "An error occurred while adding the item to your quote."
     }
   },
   "pagination": {

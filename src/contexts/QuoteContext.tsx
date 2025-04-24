@@ -49,7 +49,7 @@ export const QuoteProvider = ({ children }: QuoteContextProviderProps) => {
 
   useEffect(() => {
     (async () => {
-      await setQuoteCookie();
+      await setQuoteCookie("13");
       await refetchQuoteDetails();
     })();
   }, [refetchQuoteDetails]);
