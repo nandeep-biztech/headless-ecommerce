@@ -11,6 +11,7 @@ import {
   currencyConfig,
   recentlyProductsConfig,
   taxPriceDisplayConfig,
+  desigerSettingConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -29,6 +30,7 @@ interface SettingContextType {
   currencySettings: WidgetAPI.Currency;
   recentlyProductsSettings: SettingsAPI.RecentlyProductSettings;
   taxPriceDisplaySettings: SettingsAPI.TaxPriceDisplaySettings;
+  desigerSettings: SettingsAPI.DesigerSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -44,7 +46,8 @@ const SettingContext = createContext<SettingContextType>({
   customerAddressSettings: customerAddressConfig,
   currencySettings: currencyConfig,
   recentlyProductsSettings: recentlyProductsConfig,
-  taxPriceDisplaySettings: taxPriceDisplayConfig
+  taxPriceDisplaySettings: taxPriceDisplayConfig,
+  desigerSettings: desigerSettingConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -104,6 +107,10 @@ export const SettingProvider = ({
     return settings.data?.currency ?? currencyConfig;
   }, [settings]);
 
+  const desigerSettings = useMemo(() => {
+    return settings.data?.desigerSettings ?? desigerSettingConfig;
+  }, [settings]);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -119,6 +126,7 @@ export const SettingProvider = ({
       currencySettings,
       recentlyProductsSettings,
       taxPriceDisplaySettings,
+      desigerSettings,
     }),
     [
       settings,
@@ -134,6 +142,7 @@ export const SettingProvider = ({
       currencySettings,
       recentlyProductsSettings,
       taxPriceDisplaySettings,
+      desigerSettings,
     ]
   );
 
