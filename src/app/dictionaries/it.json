@@ -75,7 +75,8 @@
     "printLocation": "Posizione di stampa",
     "printingMethod": "Metodo di stampa",
     "upload": "Caricare",
-    "removeImage": "Rimuovi immagine"
+    "removeImage": "Rimuovi immagine",
+    "designItButton": "Personalizza"
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",
@@ -126,6 +127,8 @@
       "orders": "I Miei Ordini",
       "recentOrders": "Ordini Recenti",
       "wishlist": "La Mia Lista dei Desideri",
+      "myDesigns": "I Miei Design",
+      "myDesignOrders": "I Miei Ordini di Design",
       "subscription": "Abbonamento",
       "signout": "Disconnetti",
       "login": "Accedi",

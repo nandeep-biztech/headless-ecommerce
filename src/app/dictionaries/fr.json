@@ -71,11 +71,12 @@
     "recentlyViewProducts": "Produits Récemment Consultés",
     "noReview": "Aucun avis disponible.",
     "wishlist": "Liste de Souhaits",
-    "printingMethods": "Méthodes d'impression",
-    "printLocation": "Emplacement d'impression",
-    "printingMethod": "Méthode d'impression",
-    "upload": "Téléverser",
-    "removeImage": "Supprimer l’image"
+    "printingMethods": "Méthodes d'Impression",
+    "printLocation": "Emplacement d'Impression",
+    "printingMethod": "Méthode d'Impression",
+    "upload": "Télécharger",
+    "removeImage": "Supprimer l'Image",
+    "designItButton": "Personnaliser"
   },
   "registration": {
     "createAccount": "Créer un Nouveau Compte",
@@ -126,6 +127,8 @@
       "orders": "Mes Commandes",
       "recentOrders": "Commandes Récentes",
       "wishlist": "Ma Liste de Souhaits",
+      "myDesigns": "Mes Designs",
+      "myDesignOrders": "Mes Commandes de Design",
       "subscription": "Abonnement",
       "signout": "Se Déconnecter",
       "login": "Connexion",
