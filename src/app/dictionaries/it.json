@@ -70,22 +70,6 @@
     "relatedProducts": "Prodotti Correlati",
     "recentlyViewProducts": "Prodotti Visti di Recente",
     "noReview": "Nessuna recensione disponibile.",
-<<<<<<< HEAD
-    "wishlist": "Lista dei Desideri"
-  },
-  "placeholders": {
-    "email": "Inserisci la tua Email",
-    "password": "Inserisci la tua Password",
-    "productSearchPlaceHolder": "Cerca prodotti...",
-    "country": "Seleziona il Paese",
-    "region": "Seleziona la Regione",
-    "regionTextField": "Inserisci la Regione",
-    "postalCode": "Inserisci il Codice Postale",
-    "emptyDropdown": "Nessun risultato trovato",
-    "userProfile": "Profilo utente",
-    "uploadProfile": "Carica immagine del profilo",
-    "generalPlaceholder": "Enter {fieldName}"
-=======
     "wishlist": "Lista dei Desideri",
     "printingMethods": "Metodi di stampa",
     "printLocation": "Posizione di stampa",
@@ -93,7 +77,6 @@
     "upload": "Caricare",
     "removeImage": "Rimuovi immagine",
     "designItButton": "Personalizza"
->>>>>>> d5bec115f11dc6b88db3839104125906c73a21cc
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",
