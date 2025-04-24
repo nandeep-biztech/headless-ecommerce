@@ -1,29 +1,191 @@
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCallback } from "react";
+import Cookies from "js-cookie";
 
+interface DesignerToolData {
+  id: string;
+  product: string;
+  item: string;
+  // form_key: string;
+  qty: string;
+  store_id: string;
+  currency_code: string;
+  referral_url: string;
+  [key: string]: string | string[];
+}
+
+interface ConfigurableProduct {
+  id: string;
+  sku: string;
+  isPdEnable: boolean;
+  designLink: string;
+}
+
+interface ProductDetails {
+  id: string;
+  designLink: string;
+}
+
+interface DesignerDataInput {
+  productDetails: ProductDetails;
+  formData: CartWishListFormData;
+  configurableProduct?: ConfigurableProduct;
+  qtyEnabledAttribute?: boolean;
+}
+
+interface DesignerDataOutput {
+  designerLink: string;
+  designerToolData: DesignerToolData;
+}
+
+/**
+ * Hook for handling designer tool functionality
+ */
 const useDesignerTool = () => {
+  const { storeDetails } = useLocalization();
+
+  /**
+   * Creates and submits a form to redirect to the designer tool
+   */
   const redirectToDesignerTool = useCallback((
     designerLink: string,
-    designerToolData: Record<string, string>
+    designerToolData: DesignerToolData
   ) => {
-    const form = document.createElement('form');
-    form.method = 'POST';
-    form.action = designerLink;
-    const data = designerToolData;
+    try {
+      const form = document.createElement('form');
+      form.method = 'POST';
+      form.action = designerLink;
 
-    Object.entries(data).forEach(([key, value]) => {
-      const input = document.createElement('input');
-      input.type = 'hidden';
-      input.name = key;
-      input.value = value;
-      form.appendChild(input);
-    });
+      Object.entries(designerToolData).forEach(([key, value]) => {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = key;
+        input.value = Array.isArray(value) ? value.join(',') : value;
+        form.appendChild(input);
+      });
 
-    document.body.appendChild(form);
-    form.submit();
+      document.body.appendChild(form);
+      form.submit();
+    } catch (error) {
+      console.error('Error redirecting to designer tool:', error);
+    }
   }, []);
 
+  /**
+   * Processes custom options data from form data
+   */
+  const processCustomOptions = (options: CartWishListFormData['options']): Record<string, string | string[]> => {
+    const customOptionsData: Record<string, string | string[]> = {};
+    if (!options) return customOptionsData;
+
+    Object.entries(options).forEach(([_, option]) => {
+      customOptionsData[`options[${option.optionId}]`] = Array.isArray(option.optionValue) 
+        ? option.optionValue.join(',') 
+        : option.optionValue;
+    });
+
+    return customOptionsData;
+  };
+
+  /**
+   * Processes variant-wise quantity data
+   */
+  const processAttributeVariantWiseQty = (
+    attributes: CartWishListFormData['attributes'],
+    qtyEnabledAttribute: boolean
+  ): Record<string, string | string[]> => {
+    const attributeData: Record<string, string | string[]> = {};
+    if (!attributes || !qtyEnabledAttribute) return attributeData;
+
+    Object.entries(attributes).forEach(([_, attribute]) => {
+      attributeData[`super_attribute[${attribute.optionId}]`] = attribute.qty 
+        ? Object.values(attribute.qty).join(',') 
+        : attribute.optionValue;
+      
+      if (attribute.productId) {
+        attributeData[`productIds`] = Object.values(attribute.productId).join(',');
+      }
+    });
+
+    if (qtyEnabledAttribute) {
+      const variantWiseQty: Record<string, { qty: number; supper_attribute: Record<string, string> }> = {};
+      const variantAttribute = Object.values(attributes).find(attr => attr.productId && attr.qty);
+      
+      if (variantAttribute?.productId && variantAttribute.qty) {
+        Object.entries(variantAttribute.productId).forEach(([optionValue, productId]) => {
+          const supperAttribute: Record<string, string> = {};
+          Object.entries(attributes).forEach(([_, attr]) => {
+            supperAttribute[attr.optionId] = attr.optionId === variantAttribute.optionId
+              ? optionValue
+              : Array.isArray(attr.optionValue) 
+                ? attr.optionValue[0] 
+                : attr.optionValue;
+          });
+
+          const qty = variantAttribute.qty?.[optionValue];
+          if (typeof qty === 'number') {
+            variantWiseQty[productId] = {
+              qty,
+              supper_attribute: supperAttribute
+            };
+          }
+        });
+      }
+      attributeData['variant_wise_qty'] = btoa(JSON.stringify(variantWiseQty));
+    }
+
+    return attributeData;
+  };
+
+  /**
+   * Sets up designer data for the product
+   */
+  const setUpDesignerData = ({
+    productDetails,
+    formData,
+    configurableProduct,
+    qtyEnabledAttribute = false,
+  }: DesignerDataInput): DesignerDataOutput => {
+    try {
+      let designerLink = productDetails.designLink;
+      const designerToolData: DesignerToolData = {
+        id: productDetails.id,
+        product: productDetails.id,
+        item: productDetails.id,
+        // form_key: productDetails.formKey,
+        qty: formData.qty.toString(),
+        store_id: btoa(storeDetails?.storeId?.toString() ?? ""),
+        currency_code: btoa(Cookies.get("CURRENT_CURRENCY") ?? ""),
+        referral_url: window.location.href,
+      };
+
+      // Process custom options
+      Object.assign(designerToolData, processCustomOptions(formData.options));
+
+      // Process attributes if they exist
+      if (formData.attributes && configurableProduct) {
+        designerLink = configurableProduct.designLink;
+        designerToolData.id = configurableProduct.id.toString();
+        designerToolData.product = configurableProduct.id.toString();
+        designerToolData.item = configurableProduct.id.toString();
+        
+        Object.assign(designerToolData, processAttributeVariantWiseQty(formData.attributes, qtyEnabledAttribute));
+      }
+
+      return {
+        designerLink,
+        designerToolData
+      };
+    } catch (error) {
+      console.error('Error setting up designer data:', error);
+      throw error;
+    }
+  };
+
   return {
-    redirectToDesignerTool
+    redirectToDesignerTool,
+    setUpDesignerData
   };
 };
 
