@@ -89,9 +89,12 @@ const ProductInformation = ({
     priceBreakDown,
     getPrintingMethods,
     getSelectedPrintingMethod,
+    isAddToWishlistEnabled,
+    processAttributes,
   } = useProductDetail();
   const selectedPrintingMethod = getSelectedPrintingMethod(product);
   const printingMethodLocations = getPrintingMethods(product);
+  const attributes = processAttributes(attribute, qtyEnabledAttribute);
   const { localization, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
@@ -204,10 +207,11 @@ const ProductInformation = ({
   };
 
   const form = useCartWishlistForm(
-    product?.options ?? [],
-    attribute,
+    customOptions,
+    attributes,
+    configurableProductLinks,
     productConfigurationLocalization,
-    product.rfqEnable,
+    false, // TODO: product.rfqEnable
     selectedPrintingMethod,
     qtyEnabledAttribute
   );
@@ -291,22 +295,6 @@ const ProductInformation = ({
     }
   }, [cartItemId, paramsObject, handleFetchCartItem, setIsFetchingCartItem]);
 
-  // Set QtyEnabledAttribute at last element
-  const reorderedAttributes = () => {
-    if (!qtyEnabledAttribute) return attribute;
-
-    const filteredAttributes = attribute.filter(
-      (attr) => attr.id !== qtyEnabledAttribute
-    );
-    const foundAttribute = attribute.find(
-      (attr) => attr.id === qtyEnabledAttribute
-    );
-
-    return foundAttribute
-      ? [...filteredAttributes, foundAttribute]
-      : filteredAttributes;
-  };
-
   const handleAttributeSelection = (
     matchingVariant: ProductAPI.ConfigurableProductLinks,
     formValues: CartWishListFormData["attributes"]
@@ -324,7 +312,7 @@ const ProductInformation = ({
             updatedValues,
             qtyEnabledAttribute,
             formValues,
-            product.rfqEnable
+            false // TODO: product.rfqEnable
           )
         );
       }
@@ -393,7 +381,7 @@ const ProductInformation = ({
               {attribute && (
                 <AttributeSelector
                   ref={attributesSelectorRef}
-                  attributes={reorderedAttributes()}
+                  attributes={attributes}
                   unavailableVariants={unavailableVariants}
                   handleVariantSelection={handleAttributeSelection}
                   defaultValues={attributeValues}
@@ -413,7 +401,7 @@ const ProductInformation = ({
                   customerGroupId={customerGroupId}
                   currentLocale={currentLocale}
                   currentCurrency={selectedCurrency()}
-                  isRFQEnabled={product.rfqEnable}
+                  isRFQEnabled={false} // TODO: product.rfqEnable
                 />
               )}
               <CustomOptions
@@ -424,7 +412,7 @@ const ProductInformation = ({
               {printingMethodLocations.length > 0 && (
                 <PrintingMethods
                   ImageComponent={Image}
-                  RFQEnabled={product.rfqEnable}
+                  RFQEnabled={false} // TODO: product.rfqEnable
                   printingMethodLocations={printingMethodLocations}
                   localization={{
                     printingMethods:
@@ -505,7 +493,7 @@ const ProductInformation = ({
                     </Button>
                   </div>
                 </div>
-                {!qtyEnabledAttribute && (
+                {isAddToWishlistEnabled(product) && (
                   <div className="flex gap-x-10">
                     <Button
                       title={productConfigurationLocalization.addToWishlist}
