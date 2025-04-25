@@ -10,6 +10,8 @@ import {
   customerAddressConfig,
   currencyConfig,
   recentlyProductsConfig,
+  taxPriceDisplayConfig,
+  desigerSettingConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -27,6 +29,8 @@ interface SettingContextType {
   customerAddressSettings: SettingsAPI.CustomerAddress;
   currencySettings: WidgetAPI.Currency;
   recentlyProductsSettings: SettingsAPI.RecentlyProductSettings;
+  taxPriceDisplaySettings: SettingsAPI.TaxPriceDisplaySettings;
+  desigerSettings: SettingsAPI.DesigerSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -42,6 +46,8 @@ const SettingContext = createContext<SettingContextType>({
   customerAddressSettings: customerAddressConfig,
   currencySettings: currencyConfig,
   recentlyProductsSettings: recentlyProductsConfig,
+  taxPriceDisplaySettings: taxPriceDisplayConfig,
+  desigerSettings: desigerSettingConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -67,6 +73,10 @@ export const SettingProvider = ({
 
   const cartTaxSettings = useMemo(() => {
     return settings.data?.taxShippingCartDisplay ?? cartTaxConfig;
+  }, [settings]);
+
+  const taxPriceDisplaySettings = useMemo(() => {
+    return settings.data?.taxPriceDisplay ?? taxPriceDisplayConfig;
   }, [settings]);
 
   const shippingOriginSettings = useMemo(() => {
@@ -97,6 +107,10 @@ export const SettingProvider = ({
     return settings.data?.currency ?? currencyConfig;
   }, [settings]);
 
+  const desigerSettings = useMemo(() => {
+    return settings.data?.desigerSettings ?? desigerSettingConfig;
+  }, [settings]);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -111,6 +125,8 @@ export const SettingProvider = ({
       customerAddressSettings,
       currencySettings,
       recentlyProductsSettings,
+      taxPriceDisplaySettings,
+      desigerSettings,
     }),
     [
       settings,
@@ -125,6 +141,8 @@ export const SettingProvider = ({
       customerAddressSettings,
       currencySettings,
       recentlyProductsSettings,
+      taxPriceDisplaySettings,
+      desigerSettings,
     ]
   );
 

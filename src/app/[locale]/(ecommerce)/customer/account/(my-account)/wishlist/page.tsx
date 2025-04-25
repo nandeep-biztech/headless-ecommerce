@@ -171,8 +171,12 @@ const MyAccountWishlist = () => {
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
       const cartResult = await addToCartFromCard(
-        { sku: product.sku, qty: 1 },
-        product.customAttributes.urlKey ?? "",
+        {
+          items: [
+            { sku: product.sku, qty: 1, productId: product.id.toString() },
+          ],
+        },
+        product.customAttributes.urlKey ?? ""
       );
       if (cartResult) {
         return await handleWishlistClick(product);

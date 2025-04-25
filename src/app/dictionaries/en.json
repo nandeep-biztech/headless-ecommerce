@@ -70,7 +70,13 @@
     "relatedProducts": "Related Products",
     "recentlyViewProducts": "Recently Viewed Products",
     "noReview": "No reviews available.",
-    "wishlist": "Wishlist"
+    "wishlist": "Wishlist",
+    "printingMethods": "Printing Methods",
+    "printLocation": "Print Location",
+    "printingMethod": "Printing Method",
+    "upload": "Upload",
+    "removeImage": "Remove Image",
+    "designItButton": "Design It"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -121,6 +127,8 @@
       "orders": "My Orders",
       "recentOrders": "Recent Orders",
       "wishlist": "My Wishlist",
+      "myDesigns": "My Designs",
+      "myDesignOrders": "My Design Orders",
       "subscription": "Subscription",
       "signout": "Signout",
       "login": "Login",
@@ -244,7 +252,8 @@
     "emptyDropdown": "No results found",
     "userProfile": "User Profile",
     "uploadProfile": "Upload Profile",
-    "generalPlaceholder": "Enter {fieldName}"
+    "generalPlaceholder": "Enter {fieldName}",
+    "selectPlaceholder": "Select {fieldName}"
   },
   "errors": {
     "email": {
@@ -318,7 +327,9 @@
       "allowedFiles": "Allowed file types: {types}",
       "invalidImageDimensions": "Invalid image dimensions. Required: {requiredWidth}x{requiredHeight}, but got: {receivedWidth}x{receivedHeight}.",
       "invalidImage": "Invalid image.",
-      "fieldRequired": "{field} is required."
+      "fieldRequired": "{field} is required.",
+      "minRequired": "Minimum required: {min}",
+      "maxAllowed": "Maximum allowed: {max}"
     },
     "shippingAddress": {
       "required": "Please select a shipping address."
@@ -380,7 +391,14 @@
       "addToCartSuccess": "The item has been successfully added to your cart.",
       "addToCartError": "An error occurred while adding the item to your cart.",
       "cartItemNotFound": "The cart item isn't found. Verify the item and try again.",
-      "noQuotesAvailable": "Sorry, no quotes are available for this order at this time."
+      "noQuotesAvailable": "Sorry, no quotes are available for this order at this time.",
+      "selectOptionToViewPrice": "Please select other required option(s) to view the price based on your entered quantity.",
+      "invalidQuantityFormat": "Please enter a valid number for quantity.",
+      "maxQuantityExceeded": "You can’t order more than {max} unit(s).",
+      "minQuantityRequired": "A minimum of {min} unit(s) is required to proceed.",
+      "minimumQuantityToAddToCart": "Please enter a quantity for at least one option before adding to cart.",
+      "printingRequired": "At least one printing method is required.",
+      "stockAvailable": "Only {qty} items available in stock."
     },
     "wishlist": {
       "notLoggedIn": "You must be logged in to add products to your wishlist.",

@@ -81,7 +81,8 @@ const fetchProducts = async <T>(
         .query(payload)
         .execute();
     }
-    if (config.responseKey) {
+    
+    if (config.responseKey && response.data) {
       const data = response.data as Record<string, T>;
       return data[config.responseKey] || ([] as T);
     }

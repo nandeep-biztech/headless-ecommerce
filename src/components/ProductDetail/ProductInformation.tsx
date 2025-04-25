@@ -1,12 +1,22 @@
 "use client";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+
+import React, {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
-  AttributesSelector,
   ProductPrice,
   TierPrices,
   CustomOptions,
   SocialMediaSharable,
+  useQTYAttributePriceCalculation,
+  AttributeSelector,
+  PrintingMethods,
 } from "headless-ui-components/ProductDetails";
+import { DesignItButton } from "headless-ui-components/DesignItButton";
 import {
   HeadingElement,
   StockStatus,
@@ -21,40 +31,34 @@ import {
   CartWishListFormData,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
-
 import { useSearchParams } from "next/navigation";
 import { useCart } from "@/hooks/useCart";
 import CartFormSkeleton from "./CartFormSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { AttributeOptions, SelectedAttribute } from "./ProductDetail.types";
+import { AttributeOptions } from "./ProductDetail.types";
 import { generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
-import { SocialMediaShareType } from "@/app/dictionaries/types";
+import { useWishlist } from "@/hooks/useWishlist";
+import {
+  COOKIE_STORAGE_KEY,
+  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
+} from "@/constants/customer";
+import Cookies from "js-cookie";
+import { useProductDetail } from "@/hooks/useProductDetail";
+import { productDetailLocalization } from "./DetailLocalization";
+import Image from "next/image";
 
 interface Props {
   product: ProductAPI.ProductDetailsResult;
   attribute: ProductAPI.ProductAttribute[];
   customOptions: ProductAPI.ProductOption[];
-  localization: {
-    inStock: string;
-    outOfStock: string;
-    required: string;
-    maxLength: string;
-    allowedFiles: string;
-    invalidImageDimensions: string;
-    invalidImage: string;
-    addToCart: string;
-    updateCart: string;
-    addToWishlist: string;
-    addingToWishlist: string;
-    add: string;
-    subtract: string;
-    socialMediaShare: SocialMediaShareType;
-  };
   unavailableVariants: ProductAPI.UnavailableVariants;
-  attributeSelection: (updatedValues: SelectedAttribute) => void;
+  attributeSelection: (
+    matchingVariant: ProductAPI.ConfigurableProductLinks
+  ) => void;
   handleWishlistClick: (data: CartWishListFormData, reset: () => void) => void;
+  handleDesignItClick: (data: CartWishListFormData, reset: () => void) => void;
   handleCartClick: (
     data: CartWishListFormData,
     reset: () => void,
@@ -62,20 +66,36 @@ interface Props {
   ) => void;
   isAddToCartLoading: boolean;
   onReviewClick: () => void;
+  configurableProductLinks: ProductAPI.ConfigurableProductLinks[];
+  qtyEnabledAttribute?: string;
 }
 const ProductInformation = ({
   product,
   attribute,
   customOptions,
-  localization,
   unavailableVariants,
   attributeSelection,
   handleWishlistClick,
   handleCartClick,
+  handleDesignItClick,
   isAddToCartLoading,
   onReviewClick,
+  configurableProductLinks,
+  qtyEnabledAttribute,
 }: Props) => {
-  const { localization: translation, storeURL } = useLocalization();
+  const {
+    selectedCurrency,
+    taxPriceDisplaySettings,
+    priceBreakDown,
+    getPrintingMethods,
+    getSelectedPrintingMethod,
+    isAddToWishlistEnabled,
+    processAttributes,
+  } = useProductDetail();
+  const selectedPrintingMethod = getSelectedPrintingMethod(product);
+  const printingMethodLocations = getPrintingMethods(product);
+  const attributes = processAttributes(attribute, qtyEnabledAttribute);
+  const { localization, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
     [] as CartAPI.CartItemOptions[]
@@ -83,23 +103,57 @@ const ProductInformation = ({
   const [attributeValues, setAttributeValues] = useState(
     {} as { [key: string]: AttributeOptions }
   );
-  const attributesSelectorRef = useRef<{ resetSelectedValues: () => void } | null>(null);
+  const attributesSelectorRef = useRef<{
+    resetSelectedValues: () => void;
+  } | null>(null);
   const searchParams = useSearchParams();
+  const [matchingVariants, setMatchingVariants] = useState<
+    ProductAPI.ConfigurableProductLinks[]
+  >([]);
+  const customerGroupId = String(
+    Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
+      NOT_LOGGED_IN_CUSTOMER_GROUP_ID
+  );
+  const currentLocale = Cookies.get("CURRENT_LOCALE");
+
+  const paramsObject = useMemo(() => {
+    if (searchParams.has("qty")) {
+      return Object.fromEntries(searchParams.entries());
+    }
+    return {};
+  }, [searchParams]);
 
   const cartItemId = useMemo(
     () => searchParams.get("cart_item_id") ?? "",
     [searchParams]
   );
 
+  const wishlistItemId = useMemo(
+    () => Number(searchParams.get("wishlist_item_id")) ?? 0,
+    [searchParams]
+  );
+
+  const { calculateFinalPrice, formatPrice } = useQTYAttributePriceCalculation(
+    customerGroupId,
+    selectedCurrency(),
+    currentLocale
+  );
+  const [priceBreakdown, setPriceBreakdown] = useState(() => {
+    return priceBreakDown(product, configurableProductLinks, formatPrice);
+  });
+
+  const productConfigurationLocalization =
+    productDetailLocalization(localization);
   const customOptionsLocalization = {
-    chooseFile: translation.general.chooseFile,
-    cancel: translation.general.cancel,
-    delete: translation.cart.delete,
-    change: translation.general.change,
+    chooseFile: localization.general.chooseFile,
+    cancel: localization.general.cancel,
+    delete: localization.cart.delete,
+    change: localization.general.change,
   };
 
   const { fetchCartItem, setIsFetchingCartItem, isFetchingCartItem } =
     useCart();
+  const { fetchWishlistItem } = useWishlist();
 
   const ratingConfig = {
     emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
@@ -111,8 +165,8 @@ const ProductInformation = ({
   const stockStatusClass = (stockStatus: boolean, getType: string) => {
     const statusClass = stockStatus ? "bg-green-600" : "bg-error";
     const stockStatusText = stockStatus
-      ? localization.inStock
-      : localization.outOfStock;
+      ? productConfigurationLocalization.inStock
+      : productConfigurationLocalization.outOfStock;
     return getType == "class" ? statusClass : stockStatusText;
   };
   const stockConfigureClasses = {
@@ -145,28 +199,37 @@ const ProductInformation = ({
     attributesSelectorRef.current?.resetSelectedValues();
   };
 
+  const handleDesignItSubmit = async (
+    data: CartWishListFormData,
+    reset: () => void
+  ) => {
+    await handleDesignItClick(data, reset);
+  };
+
   const form = useCartWishlistForm(
-    product?.options ?? [],
-    attribute,
-    localization,
-    handleCartSubmit,
-    handleWishListSubmit
+    customOptions,
+    attributes,
+    configurableProductLinks,
+    productConfigurationLocalization,
+    false, // TODO: product.rfqEnable
+    selectedPrintingMethod,
+    qtyEnabledAttribute
   );
   const { handleSubmit, methods } = form;
   const { watch, setValue } = methods;
   const quantity = watch("qty");
 
-  const handleFetchCartItem = async () => {
+  const handleFetchCartItem = useCallback(async () => {
     const response = await fetchCartItem(cartItemId);
     if (response?.qty) {
-      setValue("qty", response?.qty);
+      setValue("qty", response.qty);
     }
     if (response?.options) {
       setCustomOptionsValues(response.options);
     }
     if (response?.attributes) {
       const attributeOptionValues: { [key: string]: AttributeOptions } =
-        response?.attributes.reduce(
+        response.attributes.reduce(
           (acc: { [key: string]: AttributeOptions }, attr) => {
             const label = attr.label;
             acc[label] = {
@@ -181,15 +244,82 @@ const ProductInformation = ({
         );
       setAttributeValues(attributeOptionValues);
     }
+  }, [cartItemId, setValue]);
+
+  const handleFetchWishlistItem = async () => {
+    const response = await fetchWishlistItem(wishlistItemId);
+    if (response?.options) {
+      setCustomOptionsValues(response.options);
+    }
   };
+
+  useEffect(() => {
+    if (wishlistItemId) {
+      handleFetchWishlistItem();
+    } else {
+      setIsFetchingCartItem(false);
+    }
+  }, [wishlistItemId]);
 
   useEffect(() => {
     if (cartItemId) {
       handleFetchCartItem();
+    } else if (paramsObject && product?.attributes) {
+      const attributeValuesObject = product.attributes.reduce(
+        (acc, attribute) => {
+          const optionId = attribute.id;
+          const selectedOptionId = paramsObject[optionId];
+          const selectedOption = selectedOptionId
+            ? attribute.options.find((option) => option.id === selectedOptionId)
+            : null;
+
+          if (selectedOption) {
+            acc[attribute.label] = {
+              id: selectedOptionId,
+              label: attribute.label,
+              optionId: optionId.toString(),
+              optionValue: selectedOptionId,
+            };
+          }
+          return acc;
+        },
+        {} as { [key: string]: AttributeOptions }
+      );
+      setAttributeValues(attributeValuesObject);
+      setIsFetchingCartItem(false);
+      if (paramsObject?.qty) {
+        setValue("qty", Number(paramsObject?.qty));
+      }
     } else {
       setIsFetchingCartItem(false);
     }
-  }, [cartItemId]);
+  }, [cartItemId, paramsObject, handleFetchCartItem, setIsFetchingCartItem]);
+
+  const handleAttributeSelection = (
+    matchingVariant: ProductAPI.ConfigurableProductLinks,
+    formValues: CartWishListFormData["attributes"]
+  ) => {
+    attributeSelection(matchingVariant);
+    setMatchingVariants(() => {
+      const updatedValues: ProductAPI.ConfigurableProductLinks[] = {
+        ...matchingVariants,
+        [matchingVariant.productId]: matchingVariant,
+      };
+
+      if (qtyEnabledAttribute) {
+        setPriceBreakdown(
+          calculateFinalPrice(
+            updatedValues,
+            qtyEnabledAttribute,
+            formValues,
+            false // TODO: product.rfqEnable
+          )
+        );
+      }
+
+      return updatedValues;
+    });
+  };
 
   return (
     <>
@@ -228,9 +358,12 @@ const ProductInformation = ({
         </div>
       </div>
       <ProductPrice
-        mainPrice={product?.price?.toString()}
-        finalPrice={product?.finalPrice?.toString() ?? ""}
-        typeId={product?.typeId}
+        basePrice={priceBreakdown.basePriceExclTax}
+        basePriceInclTax={priceBreakdown.basePrice}
+        finalPrice={priceBreakdown.discountedPriceExclTax}
+        finalPriceInclTax={priceBreakdown.discountedPrice}
+        displayPrice={taxPriceDisplaySettings.productCatalog}
+        exclTaxPriceTitle={productConfigurationLocalization.exclTaxPriceTitle}
       />
       {product?.customAttributes?.shortDescription && (
         <p className="text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3">
@@ -246,12 +379,29 @@ const ProductInformation = ({
           {!isFetchingCartItem && (
             <>
               {attribute && (
-                <AttributesSelector
+                <AttributeSelector
                   ref={attributesSelectorRef}
-                  attributes={attribute}
+                  attributes={attributes}
                   unavailableVariants={unavailableVariants}
-                  allAttributesSelected={attributeSelection}
+                  handleVariantSelection={handleAttributeSelection}
                   defaultValues={attributeValues}
+                  qtyEnabledAttribute={qtyEnabledAttribute}
+                  localization={{
+                    selectOptionToViewPrice:
+                      productConfigurationLocalization.selectOptionToViewPrice,
+                    maxQuantityExceeded:
+                      productConfigurationLocalization.maxQuantityExceeded,
+                    minQuantityRequired:
+                      productConfigurationLocalization.minQuantityRequired,
+                    required: productConfigurationLocalization.required,
+                    stockAvailable:
+                      productConfigurationLocalization.stockAvailable,
+                  }}
+                  configurableProductLinks={configurableProductLinks}
+                  customerGroupId={customerGroupId}
+                  currentLocale={currentLocale}
+                  currentCurrency={selectedCurrency()}
+                  isRFQEnabled={false} // TODO: product.rfqEnable
                 />
               )}
               <CustomOptions
@@ -259,65 +409,114 @@ const ProductInformation = ({
                 defaultValues={customOptionsValues}
                 customOptionsLocalization={customOptionsLocalization}
               />
+              {printingMethodLocations.length > 0 && (
+                <PrintingMethods
+                  ImageComponent={Image}
+                  RFQEnabled={false} // TODO: product.rfqEnable
+                  printingMethodLocations={printingMethodLocations}
+                  localization={{
+                    printingMethods:
+                      productConfigurationLocalization.printingMethods,
+                    printLocation:
+                      productConfigurationLocalization.printLocation,
+                    printingMethod:
+                      productConfigurationLocalization.printingMethod,
+                    upload: productConfigurationLocalization.upload,
+                    price: productConfigurationLocalization.price,
+                    removeImage: productConfigurationLocalization.removeImage,
+                    selectPlaceholder:
+                      localization.placeholders.selectPlaceholder,
+                    allowedFiles: productConfigurationLocalization.allowedFiles,
+                  }}
+                  customerGroupId={customerGroupId}
+                  currentLocale={currentLocale}
+                  currentCurrency={selectedCurrency()}
+                  printingMethod={selectedPrintingMethod}
+                />
+              )}
               <div className="bg-lightbg border-t px-4 py-7">
-                <div className="flex justify-between mb-7 flex-wrap">
-                  <CartItemCounter
-                    quantity={quantity}
-                    onQuantityChange={(newQuantity) =>
-                      setValue("qty", newQuantity)
-                    }
-                    containerClassName="flex relative ms-[25px]"
-                    incrementButtonTitle={localization.add}
-                    decrementButtonTitle={localization.subtract}
-                    decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-                    incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
-                    inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
-                  />
-                  <div className="my-1.5 lg:my-0">
+                <div className="flex justify-between mb-7 flex-wrap gap-x-2 gap-y-4">
+                  {!qtyEnabledAttribute && (
+                    <CartItemCounter
+                      quantity={quantity}
+                      onQuantityChange={(newQuantity) =>
+                        setValue("qty", newQuantity)
+                      }
+                      containerClassName="flex relative ms-[25px]"
+                      incrementButtonTitle={
+                        productConfigurationLocalization.add
+                      }
+                      decrementButtonTitle={
+                        productConfigurationLocalization.subtract
+                      }
+                      decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
+                      incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
+                      inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
+                    />
+                  )}
+                  <div className="flex flex-wrap gap-2.5">
+                    {product.isPdEnable && (
+                      <DesignItButton
+                        localization={{
+                          buttonTitle: localization.products.designItButton
+                        }}
+                        cardTheme="default"
+                        handleClick={(event) => {
+                          handleSubmit(
+                            "designIt",
+                            handleDesignItSubmit
+                          )(event as React.FormEvent<HTMLButtonElement>);
+                        }}
+                      />
+                    )}
                     <Button
                       title={
                         cartItemId
-                          ? localization.updateCart
-                          : localization.addToCart
+                          ? productConfigurationLocalization.updateCart
+                          : productConfigurationLocalization.addToCart
                       }
                       className="btn-common btn-primary transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
                       loading={isAddToCartLoading}
                       onClick={(event) =>
-                        handleSubmit("cart")(
-                          event as React.FormEvent<HTMLButtonElement>
-                        )
+                        handleSubmit(
+                          "cart",
+                          handleCartSubmit
+                        )(event as React.FormEvent<HTMLButtonElement>)
                       }
                     >
                       <i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
                       <span>
                         {cartItemId
-                          ? localization.updateCart
-                          : localization.addToCart}
+                          ? productConfigurationLocalization.updateCart
+                          : productConfigurationLocalization.addToCart}
                       </span>
                     </Button>
                   </div>
                 </div>
-                <div className="flex gap-x-10">
-                  <Button
-                    title={localization.addToWishlist}
-                    className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
-                    spinnerTextColorClassName="*:!text-slate-900"
-                    onClick={(event) =>
-                      handleSubmit("wishlist")(
-                        event as React.FormEvent<HTMLButtonElement>
-                      )
-                    }
-                  >
-                    {isWishlistSubmitting ? (
-                      localization.addingToWishlist
-                    ) : (
-                      <>
-                        <i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
-                        {localization.addToWishlist}
-                      </>
-                    )}
-                  </Button>
-                </div>
+                {isAddToWishlistEnabled(product) && (
+                  <div className="flex gap-x-10">
+                    <Button
+                      title={productConfigurationLocalization.addToWishlist}
+                      className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
+                      spinnerTextColorClassName="*:!text-slate-900"
+                      onClick={(event) =>
+                        handleSubmit(
+                          "wishlist",
+                          handleWishListSubmit
+                        )(event as React.FormEvent<HTMLButtonElement>)
+                      }
+                    >
+                      {isWishlistSubmitting ? (
+                        productConfigurationLocalization.addingToWishlist
+                      ) : (
+                        <>
+                          <i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
+                          {productConfigurationLocalization.addToWishlist}
+                        </>
+                      )}
+                    </Button>
+                  </div>
+                )}
               </div>
             </>
           )}

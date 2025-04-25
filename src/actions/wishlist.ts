@@ -173,3 +173,19 @@ export async function addAllWishlistItemsToCart({
     return {} as CartAPI.AddWishlistToCartResponse;
   }
 }
+
+export async function getWishlistItem(
+  data: Omit<WishlistAPI.WishlistOptionsRequest, "storeId" | "currencyCode">
+): Promise<WishlistAPI.WishlistOptionsResponse> {
+  try {
+    const client = await createCustomerClientInstance();
+    if (client) {
+      return await client.request("wishlistOptions").query(data).execute();
+    }
+
+    return {} as WishlistAPI.WishlistOptionsResponse;
+  } catch (error) {
+    console.error("Failed to get cart item:", error);
+    throw error;
+  }
+}

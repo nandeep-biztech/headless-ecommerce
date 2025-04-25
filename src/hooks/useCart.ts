@@ -1,4 +1,5 @@
 import {
+  addAllToCartWishlist,
   addProductToCart,
   applyCoupon,
   cartItemUpdate,
@@ -23,7 +24,8 @@ import {
   isCartExpired,
 } from "@/utils/helpers";
 import { AccountAPI, CartAPI } from "headless-api-wrapper-types";
-import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
+import { useAlert, useMultipleAlerts } from "headless-ui-components/Utilities/Alert";
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
@@ -57,6 +59,13 @@ export const useCart = () => {
   const [isFetchingCartSummary, setIsFetchingCartSummary] = useState(false);
   const [isFetchingCartItem, setIsFetchingCartItem] = useState(true);
   const [isFetchingShippingRates, setIsFetchingShippingRates] = useState(false);
+  const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
+  const {
+    showAlerts: setAddAllToCartErrors,
+    alerts: addAllToCartErrors,
+    clearAlert: clearAddAllToCartError,
+    clearAllAlerts: clearAllAddAllToCartErrors,
+  } = useMultipleAlerts();
   const { alert, showAlert, clearAlert } = useAlert();
   const { refetchCartDetails, refetchCartTotal, isProceedToCheckout } =
     useCartDetails();
@@ -457,6 +466,35 @@ export const useCart = () => {
     return false;
   };
 
+  const addAllToCartSharedWishlist = async (
+    code: string
+  ): Promise<boolean> => {
+    try {
+      setIsAddingAllItemsToCart(true);
+      const response = await addAllToCartWishlist({code: code});
+
+      if (response?.status === "success" && response.data) {
+        await refetchCartDetails();
+        setAddAllToCartErrors(
+          response.data.success,
+          "success"
+        );
+        setAddAllToCartErrors(
+          response.data.errors,
+          "error"
+        );
+        setIsAddingAllItemsToCart(false);
+        return true;
+      }
+    } catch (error) {
+      console.error("Error add all shared wishlist product to cart:", error);
+      showAlert(localization.cart.addToCartError, "error");
+    } finally {
+      setIsAddToCartLoading(false);
+    }
+    return false;
+  }
+
   const addToCartFromCard = (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
     productUrlKey: string
@@ -530,7 +568,6 @@ export const useCart = () => {
   };
 
   const getSavedCartDetails = async () => {
-
     const response: CartAPI.RefreshCheckoutPageResponse = await getSavedCart();
 
     if (response?.status === "success") {
@@ -571,6 +608,54 @@ export const useCart = () => {
     }
   };
 
+  const prepareAddToCartPayload = (
+    cartFormData: CartWishListFormData,
+    configurableProduct: { sku: string; id: string },
+    qtyEnabledAttribute?: string
+  ): Omit<CartAPI.AddToCartRequest, "cartId"> => {
+    if (!qtyEnabledAttribute) {
+      return {
+        items: [
+          {
+            ...configurableProduct,
+            productId: configurableProduct.id,
+            qty: cartFormData.qty,
+            attributes: cartFormData.attributes,
+          },
+        ],
+        options: cartFormData.options,
+      };
+    }
+
+    const qtyDrivenAttr = cartFormData.attributes.find(
+      (attr) => attr.optionId === qtyEnabledAttribute
+    );
+    const cartItemAttrs = cartFormData.attributes.filter(
+      (attr) => attr.optionId !== qtyEnabledAttribute
+    );
+    const optionValues = Array.isArray(qtyDrivenAttr?.optionValue)
+      ? qtyDrivenAttr.optionValue
+      : qtyDrivenAttr?.optionValue
+      ? [qtyDrivenAttr.optionValue]
+      : [];
+
+    return {
+      options: cartFormData.options,
+      items: optionValues.map((optionValueId) => ({
+        ...configurableProduct,
+        productId: configurableProduct.id,
+        qty: qtyDrivenAttr?.qty?.[+optionValueId] ?? cartFormData.qty,
+        attributes: [
+          ...cartItemAttrs,
+          {
+            optionId: qtyDrivenAttr?.optionId ?? "",
+            optionValue: optionValueId,
+          },
+        ],
+      })),
+    };
+  };
+
   return {
     createCart,
     fetchCartDetails,
@@ -607,5 +692,11 @@ export const useCart = () => {
     getSavedCartDetails,
     isFetchingShippingRates,
     addToCartFromCard,
+    addAllToCartSharedWishlist,
+    addAllToCartErrors,
+    clearAllAddAllToCartErrors,
+    clearAddAllToCartError,
+    isAddingAllItemsToCart,
+    prepareAddToCartPayload,
   };
 };

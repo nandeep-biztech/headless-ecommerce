@@ -15,6 +15,9 @@ export const getCurrentStoreURL = () => {
   return storeURL;
 };
 
+export const getCurrentStoreDetails = () => {
+  return fetchStoreDetailsFromCookies();
+};
 export const isPrintingRoute = () => {
   const headersList = headers();
   const currentPath = headersList.get("x-current-path") ?? "";
