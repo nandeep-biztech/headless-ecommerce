@@ -1,26 +1,30 @@
 import { WidgetAPI } from "headless-api-wrapper-types";
+import Image from "next/image";
 import Link from "next/link";
 interface FooterStoreDetailsProps {
   storeDetail: WidgetAPI.StoreDetail;
 }
 
 const FooterStoreDetails = ({ storeDetail }: FooterStoreDetailsProps) => {
+  const hasFooterLogo = storeDetail.logo && storeDetail.logo !== "";
   return (
     <div className="w-full md:w-1/2 4xl:w-[320px]">
       <div className="mb-8 md:mb-0">
-        {/* <div className="logo">
-          <Link href="/" passHref>
-            <Image
-              src={storeDetail.logo.image}
-              width="172"
-              height="47"
-              alt={storeDetail.logo.imageAlt ?? ""}
-              title={storeDetail.logo.imageAlt ?? ""}
-            />
-          </Link>
-        </div> */}
+        {hasFooterLogo && (
+          <div className="logo">
+            <Link href="/" passHref>
+              <Image
+                src={storeDetail.logo}
+                width="172"
+                height="47"
+                alt={storeDetail.storeName || ""}
+                title={storeDetail.storeName || ""}
+              />
+            </Link>
+          </div>
+        )}
         <div className="4xl:max-w-64 flex flex-col">
-          <address className="text-white not-italic">
+          <address className={`text-white not-italic ${hasFooterLogo ? "mt-8" : ""}`}>
             {[
               storeDetail.streetLine1,
               storeDetail.city,
