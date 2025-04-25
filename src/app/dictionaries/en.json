@@ -75,7 +75,8 @@
     "printLocation": "Print Location",
     "printingMethod": "Printing Method",
     "upload": "Upload",
-    "removeImage": "Remove Image"
+    "removeImage": "Remove Image",
+    "designItButton": "Design It"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -126,6 +127,8 @@
       "orders": "My Orders",
       "recentOrders": "Recent Orders",
       "wishlist": "My Wishlist",
+      "myDesigns": "My Designs",
+      "myDesignOrders": "My Design Orders",
       "subscription": "Subscription",
       "signout": "Signout",
       "login": "Login",
