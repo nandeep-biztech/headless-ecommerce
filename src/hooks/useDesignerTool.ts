@@ -2,12 +2,15 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import { useCallback } from "react";
 import Cookies from "js-cookie";
+import { ProductAPI } from "headless-api-wrapper-types";
+import { useQTYAttributePriceCalculation } from "headless-ui-components/ProductDetails";
+import { COOKIE_STORAGE_KEY, NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
+import { useProductDetail } from "./useProductDetail";
 
 interface DesignerToolData {
   id: string;
   product: string;
   item: string;
-  // form_key: string;
   qty: string;
   store_id: string;
   currency_code: string;
@@ -25,6 +28,8 @@ interface ConfigurableProduct {
 interface ProductDetails {
   id: string;
   designLink: string;
+  configurableProductLinks: ProductAPI.ConfigurableProductLinks[] | [];
+  customOptions: ProductAPI.ProductOption[] | [];
 }
 
 interface DesignerDataInput {
@@ -39,11 +44,32 @@ interface DesignerDataOutput {
   designerToolData: DesignerToolData;
 }
 
+interface ValueObj {
+  title: string;
+  sortOrder: number;
+  price: number;
+  priceType: string;
+  optionTypeId: number;
+}
+
 /**
  * Hook for handling designer tool functionality
  */
 const useDesignerTool = () => {
   const { storeDetails } = useLocalization();
+  const customerGroupId = String(
+    Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
+      NOT_LOGGED_IN_CUSTOMER_GROUP_ID
+  );
+  const currentLocale = Cookies.get("CURRENT_LOCALE");
+  const {
+    selectedCurrency
+  } = useProductDetail();
+  const { getPriceByQtyAndAttributes } = useQTYAttributePriceCalculation(
+    customerGroupId,
+    selectedCurrency(),
+    currentLocale
+  );
 
   /**
    * Creates and submits a form to redirect to the designer tool
@@ -126,9 +152,13 @@ const useDesignerTool = () => {
    * Processes variant-wise quantity data
    */
   const processAttributeVariantWiseQty = (
-    attributes: CartWishListFormData['attributes'],
-    qtyEnabledAttribute: boolean
+    userSelectedData: CartWishListFormData,
+    qtyEnabledAttribute: boolean,
+    configurableProductLinks: ProductAPI.ConfigurableProductLinks[] | [],
+    customOptions: ProductAPI.ProductOption[] | []
   ): Record<string, string | string[]> => {
+    const attributes = userSelectedData.attributes;
+    const selectedCustomOptions = userSelectedData.options;
     const attributeData: Record<string, string | string[]> = {};
     if (!attributes || !qtyEnabledAttribute) return attributeData;
 
@@ -143,11 +173,24 @@ const useDesignerTool = () => {
     });
 
     if (qtyEnabledAttribute) {
-      const variantWiseQty: Record<string, { qty: number; supper_attribute: Record<string, string> }> = {};
+      const variantWiseQty: Record<string, { qty: string; supper_attribute: Record<string, string> }> = {};
+      const variantWiseQtyDetails: Array<{ id: string; price: number; quantity: number; totalprice: number }> = [];
       const variantAttribute = Object.values(attributes).find(attr => attr.productId && attr.qty);
       
-      if (variantAttribute?.productId && variantAttribute.qty) {
+      if (variantAttribute?.productId && variantAttribute.qty && configurableProductLinks) {
         Object.entries(variantAttribute.productId).forEach(([optionValue, productId]) => {
+          const configurableProductLinksData = Array.isArray(configurableProductLinks)
+            ? configurableProductLinks.find(link => link.productId == String(productId))
+            : null;
+          let configurableProductPrices = null;
+          if (configurableProductLinksData) {
+            configurableProductPrices = getPriceByQtyAndAttributes(
+              variantAttribute.qty?.[optionValue] ?? 0,
+              false,
+              configurableProductLinksData,
+              false
+            );
+          }
           const supperAttribute: Record<string, string> = {};
           Object.entries(attributes).forEach(([_, attr]) => {
             supperAttribute[attr.optionId] = attr.optionId === variantAttribute.optionId
@@ -157,16 +200,46 @@ const useDesignerTool = () => {
                 : attr.optionValue;
           });
 
-          const qty = variantAttribute.qty?.[optionValue];
-          if (typeof qty === 'number') {
-            variantWiseQty[productId] = {
-              qty,
-              supper_attribute: supperAttribute
-            };
+          variantWiseQty[productId] = {
+            qty: variantAttribute.qty?.[optionValue]?.toString() ?? "",
+            supper_attribute: supperAttribute
+          };
+
+          // Prepare the details array
+          if (configurableProductLinksData && configurableProductPrices) {
+            variantWiseQtyDetails.push({
+              id: String(productId),
+              price: Number(configurableProductLinksData.basePrice),
+              quantity: Number(variantAttribute.qty?.[optionValue] ?? 0),
+              totalprice: Number(configurableProductPrices.price)
+            });
           }
         });
       }
+
+      const customoptionprice: Array<{ id: string; price: number }> = [];
+      if (customOptions && Array.isArray(customOptions)) {
+        Object.entries(selectedCustomOptions).forEach(([_, option]) => {
+          const optionId = option.optionId;
+          const optionValue = Array.isArray(option.optionValue) ? option.optionValue[0] : option.optionValue;
+          const optionObj = customOptions.find((opt: ProductAPI.ProductOption) => String(opt.optionId) === String(optionId));
+          const valueObj = optionObj?.values?.find((val: ValueObj) => String(val.optionTypeId) === String(optionValue));
+          if (optionObj && valueObj) {
+            customoptionprice.push({
+              id: `options[${optionId}][]##${optionValue}`,
+              price: Number(valueObj.price)
+            });
+          }
+        });
+      }
+      const total_price = {
+        productprice: variantWiseQtyDetails,
+        customoptionprice,
+        printingprice: []
+      };
+
       attributeData['variant_wise_qty'] = btoa(JSON.stringify(variantWiseQty));
+      attributeData['total_price'] = JSON.stringify(total_price);
     }
 
     return attributeData;
@@ -187,7 +260,6 @@ const useDesignerTool = () => {
         id: productDetails.id,
         product: productDetails.id,
         item: productDetails.id,
-        // form_key: productDetails.formKey,
         qty: formData.qty.toString(),
         store_id: btoa(storeDetails?.storeId?.toString() ?? ""),
         currency_code: btoa(Cookies.get("CURRENT_CURRENCY") ?? ""),
@@ -207,7 +279,7 @@ const useDesignerTool = () => {
         designerToolData.product = configurableProduct.id.toString();
         designerToolData.item = configurableProduct.id.toString();
         
-        Object.assign(designerToolData, processAttributeVariantWiseQty(formData.attributes, qtyEnabledAttribute));
+        Object.assign(designerToolData, processAttributeVariantWiseQty(formData, qtyEnabledAttribute, productDetails.configurableProductLinks, productDetails.customOptions));
       }
 
       return {
