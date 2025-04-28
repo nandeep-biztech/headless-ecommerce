@@ -112,6 +112,7 @@ export const useCart = () => {
         .endpoint(API_ROUTES.GET_CART)
         .get();
       if (response?.status == "success") {
+        console.log(response?.data?.items, "response?.data?.items GD")
         setCartDetails((prevState) => ({
           ...prevState,
           items: response?.data?.items || [],

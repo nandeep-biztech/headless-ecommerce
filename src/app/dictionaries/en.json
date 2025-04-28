@@ -41,7 +41,8 @@
     "sendEmail": "Send Email",
     "getInTouchWithUs": "Get In Touch with Us",
     "sendMessage": "Send Message",
-    "more": "More"
+    "more": "More",
+    "yes": "Yes"
   },
   "products": {
     "cart": "Add to Cart",
@@ -76,7 +77,12 @@
     "printingMethod": "Printing Method",
     "upload": "Upload",
     "removeImage": "Remove Image",
-    "designItButton": "Design It"
+    "designItButton": "Design It",
+    "editDesignIt": "Edit Design",
+    "deleteDesignIt": "Delete Design",
+    "designDeleteTitle": "Are you absolutely sure?",
+    "designDeleteDescription": "This action cannot be undone. This will permanently delete your design.",
+    "designDeleteSuccess": "Your design deleted successfully."
   },
   "registration": {
     "createAccount": "Create New Account",
