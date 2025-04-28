@@ -2,7 +2,7 @@
 
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
-import MyDesignListLayout from "../mydesigns/MyDesignListLayout";
+import MyDesignListLayout from "../my-designs/MyDesignListLayout";
 
 const MyAccountDesignOrder = () => {
   const { localization } = useLocalization();

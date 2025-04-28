@@ -11,11 +11,10 @@ export async function getMyDesigns(payload: Omit<
     const client = await createCustomerClientInstance();
     let response: AccountAPI.GetMyDesignsResponse =
       {} as AccountAPI.GetMyDesignsResponse;
-
     if (client) {
       response = await client
         .request("getMyDesigns")
-        .query({payload})
+        .query(payload)
         .execute();
     }
 

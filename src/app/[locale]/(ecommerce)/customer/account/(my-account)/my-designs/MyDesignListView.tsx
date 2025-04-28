@@ -1,8 +1,8 @@
 "use client";
 
 import { AccountAPI, ProductAPI } from 'headless-api-wrapper-types';
+import { DesignerCard } from 'headless-ui-components/DesignerCard';
 import React, { useState } from 'react';
-import { DesignerCard } from '@/components/DesignerCard';
 import Image from 'next/image';
 import { DEFAULT_IMAGE_PATH } from '@/constants';
 import Link from 'next/link';

@@ -72,7 +72,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
           className: commonTabClassName,
         },
         {
-          value: "my-design-orders",
+          value: "my-designed-order",
           href: ROUTES.MYACCOUNT_MYDESIGNORDERS,
           label: localization.customer.account.myDesignOrders,
           className: commonTabClassName,

@@ -35,7 +35,7 @@ const MyDesignListLayout = ({ isMyOrderDesign }: Props) => {
   return (
     <div>
       <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium border-b mb-4 lg:mb-7 pb-3 lg:pb-5">
-        {localization.customer.account.myDesigns}
+        {isMyOrderDesign ? localization.customer.account.myDesignOrders : localization.customer.account.myDesigns}
       </h3>
       {alert && (
         <Alert
@@ -44,14 +44,20 @@ const MyDesignListLayout = ({ isMyOrderDesign }: Props) => {
           onClose={clearAlert}
         />
       )}
-      <MyDesignListView
-        currentPage={currentPage}
-        pagination={pagination}
-        isLoading={isLoading}
-        designs={designs}
-        handlePageChange={handlePageChange}
-        handleDesignDelete={handleDesignDelete}
-      />
+      {designs.length > 0 ? (
+        <MyDesignListView
+          currentPage={currentPage}
+          pagination={pagination}
+          isLoading={isLoading}
+          designs={designs}
+          handlePageChange={handlePageChange}
+          handleDesignDelete={handleDesignDelete}
+        />
+      ) : (
+        <div className="text-center text-gray-500 py-8">
+          No design found
+        </div>
+      )}
     </div>
   )
 }
