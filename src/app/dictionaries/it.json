@@ -76,7 +76,11 @@
     "printingMethod": "Metodo di stampa",
     "upload": "Caricare",
     "removeImage": "Rimuovi immagine",
-    "designItButton": "Personalizza"
+    "designItButton": "Personalizza",
+    "editDesignIt": "Modifica design",
+    "deleteDesignIt": "Elimina design",
+    "designDeleteTitle": "Sei assolutamente sicuro?",
+    "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design."
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",

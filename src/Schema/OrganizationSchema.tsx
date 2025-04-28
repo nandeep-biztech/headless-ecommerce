@@ -22,7 +22,7 @@ const OrganizationSchema: React.FC<OrganizationSchemaProps> = ({
       "@type": "Organization",
       name: storeDetail.storeName,
       url: storeURL,
-      logo: storeDetail.logo.image,
+      logo: storeDetail.logo,
       email: storeDetail.contactInfo.email,
       telephone: storeDetail.contactInfo.number,
       sameAs: socialProfiles,
