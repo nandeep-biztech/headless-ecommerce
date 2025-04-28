@@ -234,18 +234,20 @@ const ProductDetails = ({ productSku }: Props) => {
   );
   const handleDesignItClick = useCallback(
     (data: CartWishListFormData, reset: () => void) => {
-      console.log('object');
       if (productDetails) {
         const requiredDesignerData = {
           productDetails: {
             id: productDetails.id.toString(),
-            designLink: productDetails.designLink
+            designLink: productDetails.designLink,
+            configurableProductLinks: configurableProductLinks,
+            customOptions: customOptions,
           },
           formData: data,
           configurableProduct: configurableProduct,
           qtyEnabledAttribute: Boolean(qtyEnabledAttribute),
         };
         const { designerLink, designerToolData } = setUpDesignerData(requiredDesignerData);
+        // console.log(designerToolData, "designerToolData GD")
         redirectToDesignerTool(designerLink, designerToolData);
       }
       reset();
