@@ -70,7 +70,9 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
         const requiredDesignerData = {
           productDetails: {
             id: product.id.toString(),
-            designLink: product.designLink ?? ""
+            designLink: product.designLink ?? "",
+            configurableProductLinks: [],
+            customOptions: []
           },
           formData: {
             qty: 1,
