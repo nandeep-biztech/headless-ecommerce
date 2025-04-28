@@ -89,6 +89,40 @@ const useDesignerTool = () => {
   };
 
   /**
+   * Process printing method data from form data
+   */
+  const processPrintingMethod = (printingMethod: CartWishListFormData['printingMethod']): Record<string, string | string[]> => {
+    const printingMethodData: Record<string, string | string[]> = {};
+    if (!printingMethod) return printingMethodData;
+
+    // Add design-area-select for each enabled printing method
+    printingMethod.forEach((_, index) => printingMethodData[`design-area-select[${index}]`] = "on");
+
+    // Add printinglocation
+    printingMethodData['printinglocation'] = printingMethod[0]?.name || '';
+
+    // Add selected_data
+    const selectedData = printingMethod.map(method => ({
+      designAreaId: method.designAreaId,
+      location_name: method.location,
+      fileUpload: null,
+      printing_method: {
+        PrintingMethodId: method.id,
+        PrintingMethodName: method.name,
+        price: method.price.toString()
+      }
+    }));
+
+    printingMethodData['selected_data'] = btoa(JSON.stringify(selectedData));
+
+    // Add total_price_pl
+    const totalPrice = printingMethod.reduce((sum, method) => sum + Number(method.price), 0);
+    printingMethodData['total_price_pl'] = totalPrice.toString();
+
+    return printingMethodData;
+  };
+
+  /**
    * Processes variant-wise quantity data
    */
   const processAttributeVariantWiseQty = (
@@ -162,6 +196,9 @@ const useDesignerTool = () => {
 
       // Process custom options
       Object.assign(designerToolData, processCustomOptions(formData.options));
+
+      // Process printing method
+      Object.assign(designerToolData, processPrintingMethod(formData.printingMethod));
 
       // Process attributes if they exist
       if (formData.attributes && configurableProduct) {

@@ -234,6 +234,7 @@ const ProductDetails = ({ productSku }: Props) => {
   );
   const handleDesignItClick = useCallback(
     (data: CartWishListFormData, reset: () => void) => {
+      console.log('object');
       if (productDetails) {
         const requiredDesignerData = {
           productDetails: {
