@@ -75,7 +75,12 @@
     "printLocation": "Posizione di stampa",
     "printingMethod": "Metodo di stampa",
     "upload": "Caricare",
-    "removeImage": "Rimuovi immagine"
+    "removeImage": "Rimuovi immagine",
+    "designItButton": "Personalizza",
+    "editDesignIt": "Modifica design",
+    "deleteDesignIt": "Elimina design",
+    "designDeleteTitle": "Sei assolutamente sicuro?",
+    "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design."
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",
@@ -126,6 +131,8 @@
       "orders": "I Miei Ordini",
       "recentOrders": "Ordini Recenti",
       "wishlist": "La Mia Lista dei Desideri",
+      "myDesigns": "I Miei Design",
+      "myDesignOrders": "I Miei Ordini di Design",
       "subscription": "Abbonamento",
       "signout": "Disconnetti",
       "login": "Accedi",

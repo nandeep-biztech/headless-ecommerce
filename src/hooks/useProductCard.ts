@@ -159,6 +159,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
     }),
     [
       localization.products,
+      localization.cart,
       storeURL,
       handleCardClick,
       handleShopNowClick,
