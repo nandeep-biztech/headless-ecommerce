@@ -330,12 +330,12 @@ const ProductInformation = ({
         {product?.name}
       </HeadingElement>
       <div className="flex flex-wrap items-center justify-between gap-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 max-[767px]:w-full">
           <StockStatus
             configureStatus={stockConfigureClasses}
             statusName={stockStatusClass(product?.stock ?? true, "name")}
           />
-          {Boolean(product?.reviewCount && product.reviewCount > 0) && (
+          {Boolean(product?.reviewCount && product.reviewCount > 0) ? (
             <div
               className="flex items-center justify-center space-x-1 cursor-pointer"
               onClick={() => onReviewClick()}
@@ -348,6 +348,13 @@ const ProductInformation = ({
                   ({product.reviewCount ?? 0})
                 </p>
               )}
+            </div>
+          ) : (
+            <div
+              className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
+              onClick={() => onReviewClick()}
+            >
+              {localization.products.firstReviewMessage}
             </div>
           )}
         </div>
