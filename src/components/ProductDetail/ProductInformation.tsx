@@ -92,9 +92,6 @@ const ProductInformation = ({
     isAddToWishlistEnabled,
     processAttributes,
   } = useProductDetail();
-  const selectedPrintingMethod = getSelectedPrintingMethod(product);
-  const printingMethodLocations = getPrintingMethods(product);
-  const attributes = processAttributes(attribute, qtyEnabledAttribute);
   const { localization, storeURL } = useLocalization();
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const [customOptionsValues, setCustomOptionsValues] = useState(
@@ -132,6 +129,12 @@ const ProductInformation = ({
     () => Number(searchParams.get("wishlist_item_id")) ?? 0,
     [searchParams]
   );
+
+  const quantityEnabledAttribute =
+    cartItemId || wishlistItemId ? undefined : qtyEnabledAttribute;
+  const selectedPrintingMethod = getSelectedPrintingMethod(product);
+  const printingMethodLocations = getPrintingMethods(product);
+  const attributes = processAttributes(attribute, quantityEnabledAttribute);
 
   const { calculateFinalPrice, formatPrice } = useQTYAttributePriceCalculation(
     customerGroupId,
@@ -213,7 +216,7 @@ const ProductInformation = ({
     productConfigurationLocalization,
     false, // TODO: product.rfqEnable
     selectedPrintingMethod,
-    qtyEnabledAttribute
+    quantityEnabledAttribute
   );
   const { handleSubmit, methods } = form;
   const { watch, setValue } = methods;
@@ -231,13 +234,17 @@ const ProductInformation = ({
       const attributeOptionValues: { [key: string]: AttributeOptions } =
         response.attributes.reduce(
           (acc: { [key: string]: AttributeOptions }, attr) => {
-            const label = attr.label;
-            acc[label] = {
-              id: attr.optionValue.toString(),
-              label: attr.label,
-              optionId: attr.optionId.toString(),
-              optionValue: attr.optionValue.toString(),
-            };
+            const productAttribute = attributes.find(
+              (attribute) => attribute.id === attr.optionId.toString()
+            );
+            if (productAttribute) {
+              acc[productAttribute.attributeCode] = {
+                id: attr.optionValue.toString(),
+                label: attr.label,
+                optionId: attr.optionId.toString(),
+                optionValue: attr.optionValue.toString(),
+              };
+            }
             return acc;
           },
           {}
@@ -264,27 +271,24 @@ const ProductInformation = ({
   useEffect(() => {
     if (cartItemId) {
       handleFetchCartItem();
-    } else if (paramsObject && product?.attributes) {
-      const attributeValuesObject = product.attributes.reduce(
-        (acc, attribute) => {
-          const optionId = attribute.id;
-          const selectedOptionId = paramsObject[optionId];
-          const selectedOption = selectedOptionId
-            ? attribute.options.find((option) => option.id === selectedOptionId)
-            : null;
+    } else if (paramsObject && attributes) {
+      const attributeValuesObject = attributes.reduce((acc, attribute) => {
+        const optionId = attribute.id;
+        const selectedOptionId = paramsObject[optionId];
+        const selectedOption = selectedOptionId
+          ? attribute.options.find((option) => option.id === selectedOptionId)
+          : null;
 
-          if (selectedOption) {
-            acc[attribute.label] = {
-              id: selectedOptionId,
-              label: attribute.label,
-              optionId: optionId.toString(),
-              optionValue: selectedOptionId,
-            };
-          }
-          return acc;
-        },
-        {} as { [key: string]: AttributeOptions }
-      );
+        if (selectedOption) {
+          acc[attribute.attributeCode] = {
+            id: selectedOptionId,
+            label: attribute.label,
+            optionId: optionId.toString(),
+            optionValue: selectedOptionId,
+          };
+        }
+        return acc;
+      }, {} as { [key: string]: AttributeOptions });
       setAttributeValues(attributeValuesObject);
       setIsFetchingCartItem(false);
       if (paramsObject?.qty) {
@@ -306,11 +310,11 @@ const ProductInformation = ({
         [matchingVariant.productId]: matchingVariant,
       };
 
-      if (qtyEnabledAttribute) {
+      if (quantityEnabledAttribute) {
         setPriceBreakdown(
           calculateFinalPrice(
             updatedValues,
-            qtyEnabledAttribute,
+            quantityEnabledAttribute,
             formValues,
             false // TODO: product.rfqEnable
           )
@@ -330,12 +334,12 @@ const ProductInformation = ({
         {product?.name}
       </HeadingElement>
       <div className="flex flex-wrap items-center justify-between gap-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 max-[767px]:w-full">
           <StockStatus
             configureStatus={stockConfigureClasses}
             statusName={stockStatusClass(product?.stock ?? true, "name")}
           />
-          {Boolean(product?.reviewCount && product.reviewCount > 0) && (
+          {Boolean(product?.reviewCount && product.reviewCount > 0) ? (
             <div
               className="flex items-center justify-center space-x-1 cursor-pointer"
               onClick={() => onReviewClick()}
@@ -348,6 +352,13 @@ const ProductInformation = ({
                   ({product.reviewCount ?? 0})
                 </p>
               )}
+            </div>
+          ) : (
+            <div
+              className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
+              onClick={() => onReviewClick()}
+            >
+              {localization.products.firstReviewMessage}
             </div>
           )}
         </div>
@@ -385,7 +396,7 @@ const ProductInformation = ({
                   unavailableVariants={unavailableVariants}
                   handleVariantSelection={handleAttributeSelection}
                   defaultValues={attributeValues}
-                  qtyEnabledAttribute={qtyEnabledAttribute}
+                  qtyEnabledAttribute={quantityEnabledAttribute}
                   localization={{
                     selectOptionToViewPrice:
                       productConfigurationLocalization.selectOptionToViewPrice,
@@ -402,6 +413,7 @@ const ProductInformation = ({
                   currentLocale={currentLocale}
                   currentCurrency={selectedCurrency()}
                   isRFQEnabled={false} // TODO: product.rfqEnable
+                  displayPrice={taxPriceDisplaySettings.productCatalog}
                 />
               )}
               <CustomOptions
@@ -436,7 +448,7 @@ const ProductInformation = ({
               )}
               <div className="bg-lightbg border-t px-4 py-7">
                 <div className="flex justify-between mb-7 flex-wrap gap-x-2 gap-y-4">
-                  {!qtyEnabledAttribute && (
+                  {!quantityEnabledAttribute && (
                     <CartItemCounter
                       quantity={quantity}
                       onQuantityChange={(newQuantity) =>
@@ -493,7 +505,7 @@ const ProductInformation = ({
                     </Button>
                   </div>
                 </div>
-                {isAddToWishlistEnabled(product) && (
+                {isAddToWishlistEnabled(product, quantityEnabledAttribute) && (
                   <div className="flex gap-x-10">
                     <Button
                       title={productConfigurationLocalization.addToWishlist}

@@ -247,7 +247,6 @@ const ProductDetails = ({ productSku }: Props) => {
           qtyEnabledAttribute: Boolean(qtyEnabledAttribute),
         };
         const { designerLink, designerToolData } = setUpDesignerData(requiredDesignerData);
-        // console.log(designerToolData, "designerToolData GD")
         redirectToDesignerTool(designerLink, designerToolData);
       }
       reset();
