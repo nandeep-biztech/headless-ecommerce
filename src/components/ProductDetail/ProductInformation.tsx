@@ -151,7 +151,7 @@ const ProductInformation = ({
     change: localization.general.change,
   };
 
-  const { fetchCartItem, setIsFetchingCartItem, isFetchingCartItem } =
+  const { fetchCartItem, setIsFetchingCartItem, isFetchingCartItem, setValidateCartQuantity, validateCartQuantity } =
     useCart();
   const { fetchWishlistItem } = useWishlist();
 
@@ -181,6 +181,10 @@ const ProductInformation = ({
     data: CartWishListFormData,
     reset: () => void
   ) => {
+    if(data.qty === 0) {
+      setValidateCartQuantity(true);
+      return;
+    }
     if (cartItemId && cartItemId !== "") {
       await handleCartClick(data, reset, cartItemId);
     } else {
@@ -438,11 +442,15 @@ const ProductInformation = ({
                 <div className="flex justify-between mb-7 flex-wrap gap-x-2 gap-y-4">
                   {!qtyEnabledAttribute && (
                     <CartItemCounter
+                      className=""
                       quantity={quantity}
-                      onQuantityChange={(newQuantity) =>
-                        setValue("qty", newQuantity)
+                      onQuantityChange={(newQuantity) => {
+                        setValidateCartQuantity(false);
+                        setValue("qty", newQuantity);
                       }
-                      containerClassName="flex relative ms-[25px]"
+                        
+                      }
+                      containerClassName="inline-flex relative ms-[25px]"
                       incrementButtonTitle={
                         productConfigurationLocalization.add
                       }
@@ -452,6 +460,14 @@ const ProductInformation = ({
                       decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                       incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                       inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
+                      localization={{
+                        required: localization.errors.general.required,
+                        invalidQuantity: localization.errors.general.minNumber.replace(
+                          "{min}",
+                          "0"
+                        ),
+                      }}
+                      validateCartQuantity={validateCartQuantity}
                     />
                   )}
                   <div className="flex flex-wrap gap-2.5">
@@ -475,14 +491,17 @@ const ProductInformation = ({
                           ? productConfigurationLocalization.updateCart
                           : productConfigurationLocalization.addToCart
                       }
-                      className="btn-common btn-primary transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
+                      className="btn-common btn-primary h-11 transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
                       loading={isAddToCartLoading}
-                      onClick={(event) =>
+                      onClick={(event) => {
+                        if (quantity === 0) {
+                          setValidateCartQuantity(true);
+                        }
                         handleSubmit(
                           "cart",
                           handleCartSubmit
-                        )(event as React.FormEvent<HTMLButtonElement>)
-                      }
+                        )(event as React.FormEvent<HTMLButtonElement>);
+                      }}
                     >
                       <i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
                       <span>

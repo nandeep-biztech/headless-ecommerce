@@ -333,7 +333,8 @@
       "invalidImage": "Immagine non valida.",
       "fieldRequired": "{field} è obbligatorio.",
       "minRequired": "Minimo richiesto: {min}",
-      "maxAllowed": "Massimo consentito: {max}"
+      "maxAllowed": "Massimo consentito: {max}",
+      "minNumber": "Inserisci un numero maggiore di {min} in questo campo."
     },
     "shippingAddress": {
       "required": "Seleziona un indirizzo di spedizione."

@@ -335,7 +335,8 @@
       "invalidImage": "Invalid image.",
       "fieldRequired": "{field} is required.",
       "minRequired": "Minimum required: {min}",
-      "maxAllowed": "Maximum allowed: {max}"
+      "maxAllowed": "Maximum allowed: {max}",
+      "minNumber": "Please enter a number greater than {min} in this field."
     },
     "shippingAddress": {
       "required": "Please select a shipping address."

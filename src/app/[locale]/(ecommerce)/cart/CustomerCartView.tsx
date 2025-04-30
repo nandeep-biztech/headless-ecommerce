@@ -59,6 +59,7 @@ const CustomerCartView = () => {
     itemsBeingUpdated,
     alert: cartAlert,
     clearAlert: clearCartAlert,
+    validateCartQuantity,
   } = useCart();
   const { cartTaxSettings } = useSetting();
 
@@ -180,6 +181,11 @@ const CustomerCartView = () => {
                     delete: localization.cart.delete,
                     moveToWishlist: localization.cart.moveToWishlist,
                     exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
+                    quantityRequired: localization.errors.general.required,
+                    minQuantity: localization.errors.general.minNumber.replace(
+                      "{min}",
+                      "0"
+                    ),
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleCartItemAction={handleCartItemAction}
@@ -190,6 +196,7 @@ const CustomerCartView = () => {
                     cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
                   }
                   generateEditCartLink={generateEditCartLink}
+                  validateCartQuantity={validateCartQuantity}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
