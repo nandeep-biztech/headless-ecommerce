@@ -216,19 +216,35 @@ const ProductDetails = ({ productSku }: Props) => {
 
   const {
     addItemToWishlist,
+    updateItemToWishlist,
     alert: wishlistAlert,
     clearAlert: clearWishlistAlert,
   } = useWishlist();
   const handleWishlistClick = useCallback(
-    async (data: CartWishListFormData, reset: () => void) => {
-      await addItemToWishlist(
-        {
-          sku: configurableProduct.sku,
-          ...data,
-        },
-        true,
-        reset
-      );
+    async (
+      data: CartWishListFormData,
+      wishlistItemId: number,
+      reset: () => void
+    ) => {
+      if (wishlistItemId > 0) {
+        await updateItemToWishlist(
+          {
+            wishlistItemId,
+            sku: configurableProduct.sku,
+            ...data,
+          },
+          reset
+        );
+      } else {
+        await addItemToWishlist(
+          {
+            sku: configurableProduct.sku,
+            ...data,
+          },
+          true,
+          reset
+        );
+      }
     },
     [addItemToWishlist, configurableProduct]
   );
@@ -247,7 +263,6 @@ const ProductDetails = ({ productSku }: Props) => {
           qtyEnabledAttribute: Boolean(qtyEnabledAttribute),
         };
         const { designerLink, designerToolData } = setUpDesignerData(requiredDesignerData);
-        // console.log(designerToolData, "designerToolData GD")
         redirectToDesignerTool(designerLink, designerToolData);
       }
       reset();

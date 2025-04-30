@@ -10,6 +10,7 @@ import {
 import { Swiper as SwiperType } from "swiper/types";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
 type ImageConfig = {
 	src: string;
@@ -21,6 +22,7 @@ type ImageConfig = {
 };
 
 const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGalleryEntry[] }) => {
+	const { localization } = useLocalization();
 	const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
 	const firstImageIndex = productImages.findIndex(image => image.types.includes("image"));
 	const mainGallerySlides = useMemo(
@@ -34,8 +36,8 @@ const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGaller
 							"cursor-pointer p-2 rounded-lg bg-graybg h-96 md:h-[650px]",
 						imageConfig: {
 							src: image.url,
-							alt: `Product Image ${productImages.indexOf(image) + 1}`,
-							title: `Product Image ${productImages.indexOf(image) + 1}`,
+							alt: image.label ? image.label : `${localization.products.productImage} ${productImages.indexOf(image) + 1}`,
+							title: image.label ? image.label : `${localization.products.productImage} ${productImages.indexOf(image) + 1}`,
 							imageClass: "object-contain w-full h-full",
 							width: "540",
 							height: "540",
@@ -57,8 +59,8 @@ const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGaller
 							"cursor-pointer p-2 rounded-lg bg-graybg h-[100px] mt-4 md:mt-0",
 						imageConfig: {
 							src: image.url,
-							alt: `Thumbnail Image ${productImages.indexOf(image) + 1}`,
-							title: `Thumbnail Image ${productImages.indexOf(image) + 1}`,
+							alt: image.label ? image.label : `${localization.products.thumbnailImage} ${productImages.indexOf(image) + 1}`,
+							title: image.label ? image.label : `${localization.products.thumbnailImage} ${productImages.indexOf(image) + 1}`,
 							imageClass: "w-full h-full object-contain",
 							width: "88",
 							height: "88",
@@ -74,7 +76,7 @@ const ImageGallery = ({ productImages }: { productImages: ProductAPI.MediaGaller
 			<div>
 				<Image
 					src={DEFAULT_IMAGE_PATH}
-					alt="No image available"
+					alt={localization.products.noImageAvailable}
 					width={540}
 					height={540}
 				/>

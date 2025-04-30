@@ -114,7 +114,11 @@ const CustomerCartView = () => {
   };
 
   const generateEditCartLink = (item: CartAPI.Item) => {
-    return `${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`;
+    let editLink = `${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`;
+    if (item?.designUrl != "") {
+      editLink = item.designUrl || editLink;
+    }
+    return editLink;
   };
 
   const hasItems = cartDetails?.items?.length > 0;
