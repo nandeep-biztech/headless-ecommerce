@@ -125,7 +125,9 @@ const useDesignerTool = () => {
     printingMethod.forEach((_, index) => printingMethodData[`design-area-select[${index}]`] = "on");
 
     // Add printinglocation
-    printingMethodData['printinglocation'] = printingMethod[0]?.name || '';
+    if (printingMethod[0]?.name) {
+      printingMethodData['printinglocation'] = printingMethod[0]?.name;
+    }
 
     // Add selected_data
     const selectedData = printingMethod.map(method => ({
@@ -139,11 +141,15 @@ const useDesignerTool = () => {
       }
     }));
 
-    printingMethodData['selected_data'] = btoa(JSON.stringify(selectedData));
+    if (selectedData.length > 0) {
+      printingMethodData['selected_data'] = btoa(JSON.stringify(selectedData));
+    }
 
     // Add total_price_pl
     const totalPrice = printingMethod.reduce((sum, method) => sum + Number(method.price), 0);
-    printingMethodData['total_price_pl'] = totalPrice.toString();
+    if (totalPrice > 0) {
+      printingMethodData['total_price_pl'] = totalPrice.toString();
+    }
 
     return printingMethodData;
   };
@@ -173,7 +179,7 @@ const useDesignerTool = () => {
     });
 
     if (qtyEnabledAttribute) {
-      const variantWiseQty: Record<string, { qty: string; supper_attribute: Record<string, string> }> = {};
+      const variantWiseQty: Record<string, { qty: number; supper_attribute: Record<string, string> }> = {};
       const variantWiseQtyDetails: Array<{ id: string; price: number; quantity: number; totalprice: number }> = [];
       const variantAttribute = Object.values(attributes).find(attr => attr.productId && attr.qty);
       
@@ -201,7 +207,7 @@ const useDesignerTool = () => {
           });
 
           variantWiseQty[productId] = {
-            qty: variantAttribute.qty?.[optionValue]?.toString() ?? "",
+            qty: Number(variantAttribute.qty?.[optionValue]) ?? 1,
             supper_attribute: supperAttribute
           };
 
