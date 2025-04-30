@@ -3,6 +3,7 @@
 import {
   addAllWishlistItemsToCart,
   addToWishlist,
+  updateToWishlist,
   getWishlistItem,
   moveCartToWishlist,
   removeFromWishlist,
@@ -22,6 +23,7 @@ import {
 } from "headless-ui-components/Utilities/Alert";
 import { useState } from "react";
 import { isCartExpired } from "@/utils/helpers";
+import { useRouter, useSearchParams } from "next/navigation";
 
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
@@ -35,6 +37,8 @@ export const useWishlist = () => {
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
 
   const addItemToWishlist = async (
@@ -69,6 +73,51 @@ export const useWishlist = () => {
       } else {
         showAlert(
           localization.messages.wishlist.addToWishlistError ?? response.message,
+          "error"
+        );
+        return false;
+      }
+    } catch (error) {
+      console.error("Error adding product to wishlist:", error);
+      showAlert(localization.messages.general.unexpectedError, "error");
+      return false;
+    }
+  };
+
+  const updateItemToWishlist = async (
+    payload: Omit<WishlistAPI.UpdateWishlistItemRequest, "storeId" | "currencyCode">,
+    reset?: () => void
+  ): Promise<boolean> => {
+    clearAlert();
+    try {
+      if (!isLoggedIn) {
+        showAlert(
+          localization.messages.wishlist.notLoggedIn,
+          "info",
+          `${storeURL}${ROUTES.LOGIN}`,
+          localization.messages.wishlist.loginNow,
+          localization.messages.wishlist.toContinue
+        );
+        return false;
+      }
+      const response = await updateToWishlist(payload);
+
+      if (response?.status === "success") {
+        showAlert(
+          localization.messages.wishlist.updateToWishlistSuccess ??
+            response.message,
+          "success"
+        );
+        const newSearchParams = new URLSearchParams(searchParams);
+        newSearchParams.delete("qty");
+        newSearchParams.delete("wishlist_item_id");
+        router.replace(`?${newSearchParams.toString()}`);
+        if (reset) reset();
+        await fetchWishlistCount();
+        return true;
+      } else {
+        showAlert(
+          localization.messages.wishlist.updateToWishlistError ?? response.message,
           "error"
         );
         return false;
@@ -224,6 +273,7 @@ export const useWishlist = () => {
 
   return {
     addItemToWishlist,
+    updateItemToWishlist,
     removeItemFromWishlist,
     shareWishlistItems,
     alert,

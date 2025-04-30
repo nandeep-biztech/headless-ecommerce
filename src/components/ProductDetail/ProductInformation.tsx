@@ -57,7 +57,7 @@ interface Props {
   attributeSelection: (
     matchingVariant: ProductAPI.ConfigurableProductLinks
   ) => void;
-  handleWishlistClick: (data: CartWishListFormData, reset: () => void) => void;
+  handleWishlistClick: (data: CartWishListFormData, wishlistItemId: number, reset: () => void) => void;
   handleDesignItClick: (data: CartWishListFormData, reset: () => void) => void;
   handleCartClick: (
     data: CartWishListFormData,
@@ -197,7 +197,7 @@ const ProductInformation = ({
     reset: () => void
   ) => {
     setIsWishlistSubmitting(true);
-    await handleWishlistClick(data, reset);
+    await handleWishlistClick(data, wishlistItemId, reset);
     setIsWishlistSubmitting(false);
     attributesSelectorRef.current?.resetSelectedValues();
   };
@@ -519,11 +519,11 @@ const ProductInformation = ({
                       }
                     >
                       {isWishlistSubmitting ? (
-                        productConfigurationLocalization.addingToWishlist
+                        wishlistItemId > 0 ? productConfigurationLocalization.updatingToWishlist : productConfigurationLocalization.addingToWishlist
                       ) : (
                         <>
                           <i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
-                          {productConfigurationLocalization.addToWishlist}
+                          { wishlistItemId > 0 ? productConfigurationLocalization.updateWishlist : productConfigurationLocalization.addToWishlist }
                         </>
                       )}
                     </Button>

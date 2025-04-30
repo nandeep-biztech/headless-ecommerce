@@ -39,6 +39,29 @@ export async function addToWishlist({
     return {} as WishlistAPI.AddToWishlistResponse;
   }
 }
+export async function updateToWishlist(
+  payload: Omit<
+  WishlistAPI.UpdateWishlistItemRequest,
+  "storeId" | "currencyCode"
+>): Promise<WishlistAPI.UpdateWishlistItemResponse> {
+  try {
+
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response = await client
+        .request("updateWishlistItem")
+        .body(payload)
+        .execute();
+
+      return response;
+    }
+
+    return {} as WishlistAPI.UpdateWishlistItemResponse;
+  } catch (error) {
+    console.error("Failed to update wishlist item:", error);
+    return {} as WishlistAPI.UpdateWishlistItemResponse;
+  }
+}
 
 export async function removeFromWishlist({
   sku,
