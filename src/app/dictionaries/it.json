@@ -396,7 +396,7 @@
       "addToCartSuccess": "L'articolo è stato aggiunto con successo al tuo carrello.",
       "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello.",
       "cartItemNotFound": "L'articolo del carrello non è stato trovato. Verificare l'articolo e riprovare.",
-      "noQuotesAvailable": "Spiacenti, non sono disponibili preventivi per questo ordine al momento.",
+      "noQuotesAvailable": "Nessuna opzione di spedizione disponibile per questo indirizzo.",
       "selectOptionToViewPrice": "Seleziona le altre opzioni richieste per visualizzare il prezzo in base alla quantità inserita.",
       "invalidQuantityFormat": "Inserisci un numero valido per la quantità.",
       "maxQuantityExceeded": "Non puoi ordinare più di {max} unità.",
