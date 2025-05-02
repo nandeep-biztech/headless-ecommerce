@@ -8,6 +8,7 @@ import { useWishlist } from "./useWishlist";
 import { useWishlistItems } from "@/contexts/WishlistContext";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { Autoplay } from "swiper/modules";
+import { useDesignerTool } from "./useDesignerTool";
 
 export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
   const router = useRouter();
@@ -25,6 +26,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
     removeItemFromWishlist,
   } = useWishlist();
   const { wishlistItems } = useWishlistItems();
+  const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
 
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
@@ -53,6 +55,36 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
     },
     [router, storeURL, categoryId, setNavbarOpen]
   );
+
+  const handleDesignItClick = useCallback(
+    (product: ProductAPI.Product) => {
+      if (product.typeId === 'configurable') {
+        router.push(
+          getProductDetailUrl(
+            storeURL,
+            product.customAttributes.urlKey,
+            categoryId ?? undefined
+          )
+        );
+      } else {
+        const requiredDesignerData = {
+          productDetails: {
+            id: product.id.toString(),
+            designLink: product.designLink ?? "",
+            configurableProductLinks: [],
+            customOptions: []
+          },
+          formData: {
+            qty: 1,
+            options: [],
+            attributes: [],
+            printingMethod: []
+          }
+        };
+        const { designerLink, designerToolData } = setUpDesignerData(requiredDesignerData);
+        redirectToDesignerTool(designerLink, designerToolData);
+      }
+  }, []);
 
   const handleWishlistClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
@@ -89,6 +121,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
         addToWishlist: localization.products.addToWishlist,
         removeFromWishlist: localization.products.removeFromWishlist,
         edit: localization.cart.edit,
+        designItButtonTitle: localization.products.designItButton,
       },
       ratingConfig: {
         emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
@@ -124,6 +157,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
       onCardClick: handleCardClick,
       onShopNowClick: handleShopNowClick,
       onWishlistClick: handleWishlistClick,
+      onDesignItClick: handleDesignItClick,
     }),
     [
       localization.products,
@@ -132,6 +166,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
       handleCardClick,
       handleShopNowClick,
       handleWishlistClick,
+      handleDesignItClick,
       theme,
     ]
   );
@@ -144,6 +179,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
     handleCardClick,
     setCategoryId,
     handleWishlistClick,
+    handleDesignItClick,
     wishlistAlert,
     clearWishlistAlert,
     checkProductInWishlist,

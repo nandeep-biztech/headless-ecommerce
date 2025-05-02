@@ -46,7 +46,6 @@ import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { useSetting } from "@/contexts/SettingContext";
 import { useDesignerTool } from "@/hooks/useDesignerTool";
-import Cookies from "js-cookie";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -90,7 +89,7 @@ const ProductDetails = ({ productSku }: Props) => {
   const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
     string | undefined
   >("");
-  const { localization, storeURL, storeDetails } = useLocalization();
+  const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
   const currentCategoryId = useMemo(
     () => searchParams.get("category_id") ?? "",
@@ -103,7 +102,7 @@ const ProductDetails = ({ productSku }: Props) => {
     selectedTab,
     currentPageNumber
   );
-  const { redirectToDesignerTool } = useDesignerTool();
+  const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
 
   const getBreadcrumbItems = (
     breadcrumbs: ProductAPI.BreadcrumbItem[] | null,
@@ -217,84 +216,53 @@ const ProductDetails = ({ productSku }: Props) => {
 
   const {
     addItemToWishlist,
+    updateItemToWishlist,
     alert: wishlistAlert,
     clearAlert: clearWishlistAlert,
   } = useWishlist();
   const handleWishlistClick = useCallback(
-    async (data: CartWishListFormData, reset: () => void) => {
-      await addItemToWishlist(
-        {
-          sku: configurableProduct.sku,
-          ...data,
-        },
-        true,
-        reset
-      );
+    async (
+      data: CartWishListFormData,
+      wishlistItemId: number,
+      reset: () => void
+    ) => {
+      if (wishlistItemId > 0) {
+        await updateItemToWishlist(
+          {
+            wishlistItemId,
+            sku: configurableProduct.sku,
+            ...data,
+          },
+          reset
+        );
+      } else {
+        await addItemToWishlist(
+          {
+            sku: configurableProduct.sku,
+            ...data,
+          },
+          true,
+          reset
+        );
+      }
     },
     [addItemToWishlist, configurableProduct]
   );
   const handleDesignItClick = useCallback(
     (data: CartWishListFormData, reset: () => void) => {
       if (productDetails) {
-        let designerLink = productDetails.designLink;
-        const designerToolData = {
-          id: productDetails.id.toString(),
-          product: productDetails.id.toString(),
-          item: productDetails.id.toString(),
-          form_key: productDetails.formKey,
-          qty: data.qty.toString(),
-          store_id: btoa(storeDetails?.storeId?.toString() ?? ""),
-          currency_code: btoa(Cookies.get("CURRENT_CURRENCY") ?? ""),
-          referral_url: window.location.href,
-          selected_configurable_option: "",
-          related_product: "",
+        const requiredDesignerData = {
+          productDetails: {
+            id: productDetails.id.toString(),
+            designLink: productDetails.designLink,
+            configurableProductLinks: configurableProductLinks,
+            customOptions: customOptions,
+          },
+          formData: data,
+          configurableProduct: configurableProduct,
+          qtyEnabledAttribute: Boolean(qtyEnabledAttribute),
         };
-        if (data.options) {
-          const customOptionsData: Record<string, string | string[]> = {};
-          Object.entries(data.options).forEach(([_, value]: [string, { optionId: string; optionValue: string | string[] }]) => {
-            customOptionsData[`options[${value.optionId}]`] = Array.isArray(value.optionValue) ? value.optionValue.join(',') : value.optionValue;
-          });
-          Object.assign(designerToolData, customOptionsData);
-        }
-        if (data.attributes) {
-          designerLink = configurableProduct.designLink;
-          designerToolData.id = configurableProduct.id.toString();
-          designerToolData.product = configurableProduct.id.toString();
-          designerToolData.item = configurableProduct.id.toString();
-          const attributeData: Record<string, string | string[]> = {};
-          Object.entries(data.attributes).forEach(([_, value]: [string, { optionId: string; optionValue: string | string[]; qty?: { [key: string]: number }; productId?: { [key: string]: number } }]) => {
-            attributeData[`super_attribute[${value.optionId}]`] = value.qty ? Object.values(value.qty).join(',') : value.optionValue;
-            if (value.productId && qtyEnabledAttribute) {
-              attributeData[`productIds`] = Object.values(value.productId).join(',');
-            }
-          });
-
-          if (qtyEnabledAttribute) {
-            const variantWiseQty: Record<string, { qty: number; supper_attribute: Record<string, string> }> = {};
-            const variantAttribute = Object.values(data.attributes).find(attr => attr.productId && attr.qty);
-            if (variantAttribute && variantAttribute.productId && variantAttribute.qty) {
-              Object.entries(variantAttribute.productId).forEach(([optionValue, productId]) => {
-                const supperAttribute: Record<string, string> = {};
-                Object.entries(data.attributes).forEach(([_, attr]) => {
-                  if (attr.optionId === variantAttribute.optionId) {
-                    supperAttribute[attr.optionId] = optionValue;
-                  } else {
-                    supperAttribute[attr.optionId] = Array.isArray(attr.optionValue) ? attr.optionValue[0] : attr.optionValue;
-                  }
-                });
-                const qty = variantAttribute.qty![optionValue];
-                if (typeof qty === 'number') {
-                  variantWiseQty[productId] = {
-                    qty,
-                    supper_attribute: supperAttribute
-                  };
-                }
-              });
-            }
-            attributeData['variant_wise_qty'] = btoa(JSON.stringify(variantWiseQty));
-          }
-          Object.assign(designerToolData, attributeData);
-        }
+        const { designerLink, designerToolData } = setUpDesignerData(requiredDesignerData);
         redirectToDesignerTool(designerLink, designerToolData);
       }
       reset();

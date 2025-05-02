@@ -68,14 +68,6 @@ const CartTotals = ({
             ),
           }}
         />
-        <TaxSummary
-          displayFullTaxSummary={
-            cartTaxSettings?.fullSummary || DisplayFullTaxSummary.NO
-          }
-          taxDetails={orderSummary.taxDetails}
-          taxTitle={localization.cart.tax}
-        />
-
         {orderSummary?.discount !== 0 && (
           <div className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0">
             <p className="flex-1 border-r">
@@ -86,6 +78,13 @@ const CartTotals = ({
             </p>
           </div>
         )}
+        <TaxSummary
+          displayFullTaxSummary={
+            cartTaxSettings?.fullSummary || DisplayFullTaxSummary.NO
+          }
+          taxDetails={orderSummary.taxDetails}
+          taxTitle={localization.cart.tax}
+        />
         <CartSummaryPrice
           className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
           titleClassName="flex-1 border-r"

@@ -9,6 +9,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { BreadcrumbItem } from "@/types/productList.types";
+import { useSetting } from "@/contexts/SettingContext";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -20,6 +21,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const isPrintingPage = pathname.includes("/print");
   const [selectedTab, setSelectedTab] = useState("");
   const { handleLogout } = useAuthenticate();
+  const { desigerSettings } = useSetting();
   const commonTabClassName =
     "data-[state=active]:bg-primary/[.08] data-[state=active]:text-primary last:border-b-0";
 
@@ -62,6 +64,20 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
         label: localization.customer.reviews.title,
         className: commonTabClassName,
       },
+      ...(desigerSettings.isPdEnable ? [
+        {
+          value: "my-designs",
+          href: ROUTES.MYACCOUNT_MYDESIGN,
+          label: localization.customer.account.myDesigns,
+          className: commonTabClassName,
+        },
+        {
+          value: "my-designed-order",
+          href: ROUTES.MYACCOUNT_MYDESIGNORDERS,
+          label: localization.customer.account.myDesignOrders,
+          className: commonTabClassName,
+        }
+      ] : []),
       {
         value: "subscription",
         href: ROUTES.MYACCOUNT_SUBSCRIPTION,

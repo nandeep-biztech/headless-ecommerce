@@ -12,6 +12,8 @@ export const ROUTES = {
   MYACCOUNT_WISHLIST: "/customer/account/wishlist",
   MYACCOUNT_REVIEWS: "/customer/account/reviews",
   MYACCOUNT_SUBSCRIPTION: "/customer/account/subscription",
+  MYACCOUNT_MYDESIGN: "/customer/account/my-designs",
+  MYACCOUNT_MYDESIGNORDERS: "/customer/account/my-designed-order",
   FORGOT_PASSWORD: "/customer/account/forgot-password",
   RESET_PASSWORD: "/customer/account/reset-password",
   GOOGLE_AUTH_REDIRECT: "/api/callback/google",
@@ -51,6 +53,8 @@ export const PROTECTED_ROUTES = {
     ROUTES.MYACCOUNT_ORDER_INVOICES_SHIPMENTS_REFUNDS,
   WISHLIST: ROUTES.MYACCOUNT_WISHLIST,
   REVIEWS: ROUTES.MYACCOUNT_REVIEWS,
+  MYDESIGN: ROUTES.MYACCOUNT_MYDESIGN,
+  MYDESIGNORDERS: ROUTES.MYACCOUNT_MYDESIGNORDERS,
   SUBSCRIPTION: ROUTES.MYACCOUNT_SUBSCRIPTION,
   ...PRINTING_ROUTES,
 };
