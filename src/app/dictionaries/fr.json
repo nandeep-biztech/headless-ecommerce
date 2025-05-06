@@ -371,6 +371,10 @@
     "login": {
       "success": "Connecté avec succès !"
     },
+    "accountVerify": {
+      "success": "Compte vérifié avec succès, veuillez vous connecter pour continuer !",
+      "error": "Impossible de vérifier le compte. Veuillez réessayer plus tard."
+    },
     "forgotPassword": {
       "success": "Le lien de réinitialisation du mot de passe a été envoyé à votre e-mail."
     },

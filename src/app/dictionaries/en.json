@@ -379,6 +379,10 @@
     "login": {
       "success": "Logged in successfully!"
     },
+    "accountVerify": {
+      "success": "Account verified successfully, Please login to continue!",
+      "error": "Unable to verify account. Please try again later."
+    },
     "forgotPassword": {
       "success": "Password reset link has been sent to your email."
     },

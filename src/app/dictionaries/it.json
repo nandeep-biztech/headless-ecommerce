@@ -371,6 +371,10 @@
     "login": {
       "success": "Accesso avvenuto con successo!"
     },
+    "accountVerify": {
+      "success": "Account verificato con successo, Esegui l'accesso per continuare!",
+      "error": "Impossibile verificare l'account. Riprova più tardi."
+    },
     "forgotPassword": {
       "success": "Il link per reimpostare la password è stato inviato alla tua email."
     },

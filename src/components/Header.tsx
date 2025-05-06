@@ -23,6 +23,7 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { currencyConfig } from "@/utils/validation";
+import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -68,7 +69,7 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL } = useContext(LocalizationContext);
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
-  const { isLoggedIn } = useCustomerInfo();
+  const { isLoggedIn, isLoading } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
@@ -89,6 +90,14 @@ const Header = ({ headerData, currentLocale }: Props) => {
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  useEffect(() => {
+    const storageLoggedIn = localStorage.getItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN);
+    if(storageLoggedIn === 'true' && !isLoggedIn && !isLoading) {
+      refetchCartDetails();
+      localStorage.removeItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN);
+    }
+  }, [isLoggedIn, isLoading]);
 
   useEffect(() => {
     const fetchWishlistCount = async () => {
