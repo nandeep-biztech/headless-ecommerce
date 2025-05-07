@@ -1,5 +1,10 @@
-import { getFeaturedCategories } from "@/actions/categories";
+"use client";
+
 import FeaturedCategorySlider from "./FeaturedCategorySlider";
+import { useEffect } from "react";
+import FeaturedCategorySkeleton from "./FeaturedCategorySkeleton";
+import categoryProps from "./categoryProps";
+import { useBannerAndCategory } from "@/hooks/useBannerAndCategory";
 
 interface Props {
   localization: {
@@ -7,22 +12,34 @@ interface Props {
   };
 }
 
-const FeaturedCategories = async ({ localization: { categories } }: Props) => {
-  const categoryList = await getFeaturedCategories();
+const FeaturedCategories = ({ localization: { categories } }: Props) => {
+  const {
+    categoryList,
+    loadingFeaturedCategories,
+    fetchCategory
+  } = useBannerAndCategory();
 
-  if (categoryList.length === 0) return null;
+  useEffect(() => {
+    fetchCategory();
+  }, [fetchCategory]);
+
+  if (loadingFeaturedCategories) return <FeaturedCategorySkeleton length={6} {...categoryProps} />;
 
   return (
-    <section className="categories-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-      <div className="container container-small">
-        <h2 className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-4 xl:mb-8 text-center">
-          {categories}
-        </h2>
-        <div className="product-slider relative">
-          <FeaturedCategorySlider categories={categoryList} />
-        </div>
-      </div>
-    </section>
+    <>
+      {categoryList.length > 0 && (
+        <section className="categories-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+          <div className="container container-small">
+            <h2 className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-4 xl:mb-8 text-center">
+              {categories}
+            </h2>
+            <div className="product-slider relative">
+              <FeaturedCategorySlider categories={categoryList} />
+            </div>
+          </div>
+        </section>
+      )}
+    </>
   );
 };
 

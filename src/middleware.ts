@@ -37,41 +37,41 @@ export async function middleware(request: NextRequest) {
   const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
 
-  // const storeDetails = (() => {
-  //   try {
-  //       return process.env.NEXT_PUBLIC_STORE_DETAILS ? JSON.parse(process.env.NEXT_PUBLIC_STORE_DETAILS) : [];
-  //   } catch (error) {
-  //       console.error("Invalid JSON in NEXT_PUBLIC_STORE_DETAILS:", error);
-  //       return [];
-  //   }
-  // })();
+  const storeDetails = (() => {
+    try {
+        return process.env.NEXT_PUBLIC_STORE_DETAILS ? JSON.parse(process.env.NEXT_PUBLIC_STORE_DETAILS) : [];
+    } catch (error) {
+        console.error("Invalid JSON in NEXT_PUBLIC_STORE_DETAILS:", error);
+        return [];
+    }
+  })();
   let currentStore = {} as Store;
-  // const store = storeDetails.filter((store: Store) => {
-  //   return store.url === hostName
-  // });
+  const store = storeDetails.filter((store: Store) => {
+    return store.url === hostName
+  });
 
   // const client = await createApiClientInstance();
   // const response2 = client.request("getHeaderInfo").execute();
   // console.log(response2);
 
-  const response1 = await fetch('https://dev-headless-magento.biztechcs.fr/rest/V1/headless/header-info?store_id=1', {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': 'Bearer eyJraWQiOiIxIiwiYWxnIjoiSFMyNTYifQ.eyJ1aWQiOjIsInV0eXBpZCI6MiwiaWF0IjoxNzQ1NDkzNzkyLCJleHAiOjE3NDU0OTczOTJ9.aHCwXNPUuC6HsVbmgsBCNdDEy7riI4SThZ3disPO_OE'
-    },
-  });
-  const data : ApiResponse = await response1.json().then((data: ApiResponse) => data);
-  console.log('first wait for magento api', data.data.contact_info);
+  // const response1 = await fetch('https://dev-headless-magento.biztechcs.fr/rest/V1/headless/header-info?store_id=1', {
+  //   method: 'GET',
+  //   headers: {
+  //     'Content-Type': 'application/json',
+  //     'Authorization': 'Bearer eyJraWQiOiIxIiwiYWxnIjoiSFMyNTYifQ.eyJ1aWQiOjIsInV0eXBpZCI6MiwiaWF0IjoxNzQ1NDkzNzkyLCJleHAiOjE3NDU0OTczOTJ9.aHCwXNPUuC6HsVbmgsBCNdDEy7riI4SThZ3disPO_OE'
+  //   },
+  // });
+  // const data : ApiResponse = await response1.json().then((data: ApiResponse) => data);
+  // console.log('first wait for magento api', data.data.contact_info);
   
-  const response = await fetch('http://tenant1.headless.com:3000/api/store-details', {
-    method: 'GET',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-  });
-  const store = await response.json();
-  console.log('response of store------', store);
+  // const response = await fetch('http://tenant1.headless.com:3000/api/store-details', {
+  //   method: 'GET',
+  //   headers: {
+  //     'Content-Type': 'application/json',
+  //   },
+  // });
+  // const store = await response.json();
+  // console.log('response of store------', store);
   // Check if store is found
   if (store.length === 0) {
     console.error("No store found for host:", hostName);

@@ -12,21 +12,18 @@ import {
 export type StaticBlockType =
   | "promotionalBlock"
   | "propositionBlock"
-  | "footerBlock"
-  | "bannerSlider";
+  | "footerBlock";
 
 type EndpointReturnType = {
   promotionalBlock: WidgetAPI.HTMLBlock;
   propositionBlock: WidgetAPI.HTMLBlock;
   footerBlock: WidgetAPI.GetFooterInfoResult;
-  bannerSlider: WidgetAPI.GetBannerInfoResult;
 };
 
 const ENDPOINTS: Record<StaticBlockType, string> = {
   promotionalBlock: "getPromotionalBlocks",
   propositionBlock: "getPropositionStaticBlock",
   footerBlock: "getFooter",
-  bannerSlider: "getBannerInfo",
 };
 
 // export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
