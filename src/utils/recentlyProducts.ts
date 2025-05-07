@@ -9,6 +9,9 @@ const getRecentlyViewProduct = () => {
 
 export const addProductToCookie = (id: number, sku: string, expiry: number = 600000) => {
   const currentRecentlyViewProduct = getRecentlyViewProduct();
+  console.log(Date.now() + expiry, "timeExpires GD");
+  console.log(Date.now(), "Now GD");
+  console.log(expiry, "expiry GD");
   const values = {
     id: id.toString(),
     sku: sku,
