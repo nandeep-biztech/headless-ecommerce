@@ -333,7 +333,8 @@
       "invalidImage": "Immagine non valida.",
       "fieldRequired": "{field} è obbligatorio.",
       "minRequired": "Minimo richiesto: {min}",
-      "maxAllowed": "Massimo consentito: {max}"
+      "maxAllowed": "Massimo consentito: {max}",
+      "minNumber": "Inserisci un numero maggiore di {min} in questo campo."
     },
     "shippingAddress": {
       "required": "Seleziona un indirizzo di spedizione."
@@ -370,6 +371,10 @@
     "login": {
       "success": "Accesso avvenuto con successo!"
     },
+    "accountVerify": {
+      "success": "Account verificato con successo, Esegui l'accesso per continuare!",
+      "error": "Impossibile verificare l'account. Riprova più tardi."
+    },
     "forgotPassword": {
       "success": "Il link per reimpostare la password è stato inviato alla tua email."
     },
@@ -395,7 +400,7 @@
       "addToCartSuccess": "L'articolo è stato aggiunto con successo al tuo carrello.",
       "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello.",
       "cartItemNotFound": "L'articolo del carrello non è stato trovato. Verificare l'articolo e riprovare.",
-      "noQuotesAvailable": "Spiacenti, non sono disponibili preventivi per questo ordine al momento.",
+      "noQuotesAvailable": "Nessuna opzione di spedizione disponibile per questo indirizzo.",
       "selectOptionToViewPrice": "Seleziona le altre opzioni richieste per visualizzare il prezzo in base alla quantità inserita.",
       "invalidQuantityFormat": "Inserisci un numero valido per la quantità.",
       "maxQuantityExceeded": "Non puoi ordinare più di {max} unità.",
