@@ -48,6 +48,7 @@ import Cookies from "js-cookie";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { productDetailLocalization } from "./DetailLocalization";
 import Image from "next/image";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface Props {
   product: ProductAPI.ProductDetailsResult;
@@ -111,6 +112,7 @@ const ProductInformation = ({
   const [matchingVariants, setMatchingVariants] = useState<
     ProductAPI.ConfigurableProductLinks[]
   >([]);
+	const { desigerSettings } = useSetting();
   const customerGroupId = String(
     Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
       NOT_LOGGED_IN_CUSTOMER_GROUP_ID
@@ -491,7 +493,7 @@ const ProductInformation = ({
                     />
                   )}
                   <div className="flex flex-wrap gap-2.5">
-                    {product.isPdEnable && (
+                    {(desigerSettings.isPdEnable && product.isPdEnable) && (
                       <DesignItButton
                         localization={{
                           buttonTitle: localization.products.designItButton,
