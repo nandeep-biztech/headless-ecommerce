@@ -5,6 +5,7 @@ import { useMyDesign } from '@/hooks/useMyDesign';
 import { Alert } from 'headless-ui-components/Utilities/Alert';
 import React, { useEffect } from 'react'
 import MyDesignListView from './MyDesignListView';
+import ProductListSectionSkeleton from '@/components/ProductList/Skeleton/ProductListSectionSkeleton';
 
 interface Props {
   isMyOrderDesign: boolean;
@@ -44,20 +45,28 @@ const MyDesignListLayout = ({ isMyOrderDesign }: Props) => {
           onClose={clearAlert}
         />
       )}
-      {designs.length > 0 ? (
-        <MyDesignListView
-          currentPage={currentPage}
-          pagination={pagination}
-          isLoading={isLoading}
-          designs={designs}
-          handlePageChange={handlePageChange}
-          handleDesignDelete={handleDesignDelete}
+      {isLoading ? (
+        <ProductListSectionSkeleton
+          view="grid"
+          displayPaginationSkeleton={false}
+          displayListHeaderSkeleton={false}
         />
-      ) : (
-        <div className="text-center text-gray-500 py-8">
-          No design found
-        </div>
-      )}
+      ) :
+        designs.length > 0 ? (
+          <MyDesignListView
+            currentPage={currentPage}
+            pagination={pagination}
+            isLoading={isLoading}
+            designs={designs}
+            handlePageChange={handlePageChange}
+            handleDesignDelete={handleDesignDelete}
+          />
+        ) : (
+          <div className="text-center text-gray-500 py-8">
+            No design found
+          </div>
+        )
+      }
     </div>
   )
 }
