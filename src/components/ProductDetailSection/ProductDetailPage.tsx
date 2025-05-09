@@ -3,6 +3,8 @@
 import {
   fetchProductBreadcrumbDetail,
   fetchProductDetail,
+  fetchRecentlyViewProducts,
+  fetchRelatedProducts,
 } from "@/actions/productDetails";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -17,6 +19,13 @@ import ProductDetailsSkeleton from "../ProductDetail/ProductDetailsSkeleton";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import Link from "next/link";
 import ProductDetailContainer from "./ProductDetailContainer";
+import NotFound from "@/app/[locale]/(ecommerce)/not-found";
+import {
+  addProductToCookie,
+  getRecentlyViewProductData,
+} from "@/utils/recentlyProducts";
+import { useSetting } from "@/contexts/SettingContext";
+import RecentlyViewProducts from "../ProductList/RecentlyViewProducts";
 
 interface ProductDetailPageProps {
   productSku: string;
@@ -25,6 +34,7 @@ interface ProductDetailPageProps {
 const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
   const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
+  const { recentlyProductsSettings } = useSetting();
   const categoryId = useMemo(
     () => searchParams.get("category_id") ?? "",
     [searchParams]
@@ -37,6 +47,12 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
     useState<ProductAPI.ProductDetailsResult>(
       {} as ProductAPI.ProductDetailsResult
     );
+  const [recentlyViewProducts, setRecentlyViewProducts] = useState<
+    ProductAPI.Product[] | null
+  >([]);
+  const [baseProductRelatedProducts, setBaseProductRelatedProducts] = useState<
+    ProductAPI.Product[] | null
+  >([]);
 
   const getBreadcrumbItems = useCallback(
     (breadcrumbs: ProductAPI.BreadcrumbItem[] | null, productName: string) => {
@@ -77,13 +93,10 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
 
         if (productData) {
           setBaseProduct(productData);
-          const productBreadcrumbData = await fetchProductBreadcrumbDetail({
-            categoryId: Number(categoryId),
-            sku: productData.sku,
-          });
-          getBreadcrumbItems(
-            productBreadcrumbData?.data ?? null,
-            productData.name ?? productSku
+          addProductToCookie(
+            productData.id,
+            productData.sku,
+            recentlyProductsSettings.lifetime
           );
         }
       } catch (error) {
@@ -92,8 +105,71 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
         setIsProductDetailLoading(false);
       }
     };
+
     fetchProductData();
-  }, [productSku]);
+  }, [productSku, recentlyProductsSettings.lifetime]);
+
+  useEffect(() => {
+    const fetchRelatedProductsData = async () => {
+      if (!baseProduct.sku) return; // Ensure we have the product data first
+      try {
+        const relatedProductsData = await fetchRelatedProducts({
+          sku: baseProduct.sku,
+        });
+        setBaseProductRelatedProducts(relatedProductsData);
+      } catch (error) {
+        console.error("Error fetching Related Products:", error);
+      }
+    };
+
+    fetchRelatedProductsData();
+  }, [baseProduct]);
+
+  useEffect(() => {
+    const fetchBreadcrumbData = async () => {
+      if (!baseProduct || !categoryId) return;
+      try {
+        const productBreadcrumbData = await fetchProductBreadcrumbDetail({
+          categoryId: Number(categoryId),
+          sku: baseProduct.sku,
+        });
+        getBreadcrumbItems(
+          productBreadcrumbData?.data ?? null,
+          baseProduct.name ?? productSku
+        );
+      } catch (error) {
+        console.error("Error fetching Breadcrumb Data:", error);
+      }
+    };
+
+    fetchBreadcrumbData();
+  }, [baseProduct, categoryId, getBreadcrumbItems, productSku]);
+
+  useEffect(() => {
+    const fetchRecentlyViewedProducts = async () => {
+      if (!baseProduct.id || !recentlyProductsSettings.maxProducts) return;
+      try {
+        const retrieveProductData = getRecentlyViewProductData(
+          baseProduct.id,
+          recentlyProductsSettings.maxProducts
+        );
+        if (retrieveProductData.length > 0) {
+          const recentlyProducts = await fetchRecentlyViewProducts({
+            productData: retrieveProductData,
+          });
+          setRecentlyViewProducts(recentlyProducts);
+        }
+      } catch (error) {
+        console.error("Error fetching Recently Viewed Products:", error);
+      }
+    };
+
+    fetchRecentlyViewedProducts();
+  }, [baseProduct, recentlyProductsSettings.maxProducts]);
+
+  if (!isProductDetailLoading && !Object.keys(baseProduct).length) {
+    return <NotFound />;
+  }
 
   return (
     <>
@@ -107,9 +183,16 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
             LinkComponent={BreadcrumbLink}
             items={displayBreadcrumbs}
           />
-          <ProductDetailContainer baseProduct={baseProduct} />
+          <ProductDetailContainer
+            baseProduct={baseProduct}
+            baseProductRelatedProducts={baseProductRelatedProducts ?? []}
+          />
         </>
       )}
+      <RecentlyViewProducts
+        recentlyViewProducts={recentlyViewProducts ?? []}
+        isRecentlyViewProductsLoading={isProductDetailLoading}
+      />
     </>
   );
 };

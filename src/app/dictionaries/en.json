@@ -42,7 +42,9 @@
     "getInTouchWithUs": "Get In Touch with Us",
     "sendMessage": "Send Message",
     "more": "More",
-    "yes": "Yes"
+    "yes": "Yes",
+    "descriptionTabTitle": "Description",
+    "additionalInformationTabTitle": "Additional Information"
   },
   "products": {
     "cart": "Add to Cart",
@@ -82,7 +84,8 @@
     "deleteDesignIt": "Delete Design",
     "designDeleteTitle": "Are you absolutely sure?",
     "designDeleteDescription": "This action cannot be undone. This will permanently delete your design.",
-    "designDeleteSuccess": "Your design deleted successfully."
+    "designDeleteSuccess": "Your design deleted successfully.",
+    "noAdditionalInformationAvailable": "No Additional Information Available."
   },
   "registration": {
     "createAccount": "Create New Account",

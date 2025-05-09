@@ -1,6 +1,6 @@
 import { FormProvider } from "react-hook-form";
 import { useCartWishlistForm } from "../CartForm";
-import { useMemo, useState, useEffect, Dispatch, SetStateAction } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { CartAPI, ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { useProductDetail } from "@/hooks/useProductDetail";
@@ -90,6 +90,7 @@ interface Props {
     qtyEnabledAttribute?: string
   ) => Omit<CartAPI.AddToCartRequest, "cartId">;
   cartItemResponse?: CartAPI.CartItemEditResponse["data"];
+  wishlistItemResponse?: WishlistAPI.WishlistOptionsResponse["data"] | null;
 }
 
 const ProductDetailConfiguration = ({
@@ -112,6 +113,7 @@ const ProductDetailConfiguration = ({
   prepareAddToCartPayload,
   isAddToCartLoading,
   cartItemResponse,
+  wishlistItemResponse,
 }: Props) => {
   const searchParams = useSearchParams();
   const { taxPriceDisplaySettings } = useProductDetail();
@@ -233,16 +235,12 @@ const ProductDetailConfiguration = ({
         false // TODO: baseProduct.rfqEnable
       )
     );
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     matchingVariants,
     formValues,
     baseProduct.configurableProductLinks,
-    calculateFinalPrice,
-    calculateProductPrices,
-    currentProductDetails,
-    formatPrice,
     quantityEnabledAttribute,
-    setPriceBreakdown,
   ]);
 
   useEffect(() => {
@@ -276,6 +274,67 @@ const ProductDetailConfiguration = ({
       setCustomOptionsValues(cartItemResponse.options);
     }
   }, [cartItemResponse]);
+
+  useEffect(() => {
+    if (wishlistItemResponse && wishlistItemResponse.options) {
+      setCustomOptionsValues(wishlistItemResponse.options);
+    }
+  }, [wishlistItemResponse]);
+
+  useEffect(() => {
+    if (Object.keys(urlParams).length && !cartItemId) {
+      setValue("qty", Number(urlParams.qty));
+      const attributeValuesObject = attributes.reduce((acc, attribute) => {
+        const optionId = attribute.id;
+        const selectedOptionId = urlParams[optionId];
+        const selectedOption = selectedOptionId
+          ? attribute.options.find((option) => option.id === selectedOptionId)
+          : null;
+
+        if (selectedOption) {
+          acc[attribute.attributeCode] = {
+            id: selectedOptionId,
+            label: attribute.label,
+            optionId: optionId.toString(),
+            optionValue: selectedOptionId,
+          };
+        }
+        return acc;
+      }, {} as { [key: string]: AttributeOptions });
+      setAttributeValues(attributeValuesObject);
+    }
+  }, [cartItemId, urlParams, setValue, setAttributeValues]);
+
+  const handleAddToCartAction = async (
+    data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
+    reset: () => void
+  ): Promise<boolean> => {
+    try {
+      await handleAddToCart(data, reset);
+      setAttributeValues({});
+      setCustomOptionsValues([]);
+      attributesSelectorRef.current?.resetSelectedValues();
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleAddToWishlistAction = async (
+    payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+    isFromDetail?: boolean,
+    reset?: () => void
+  ): Promise<boolean> => {
+    try {
+      await handleAddToWishlist(payload, isFromDetail, reset);
+      setAttributeValues({});
+      setCustomOptionsValues([]);
+      attributesSelectorRef.current?.resetSelectedValues();
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   return (
     <FormProvider {...methods}>
@@ -334,14 +393,14 @@ const ProductDetailConfiguration = ({
           baseProduct={baseProduct}
           currentProductDetails={currentProductDetails}
           cartItemId={cartItemId}
-          handleAddToWishlist={handleAddToWishlist}
-          handleAddToCart={handleAddToCart}
+          handleAddToWishlist={handleAddToWishlistAction}
+          handleAddToCart={handleAddToCartAction}
           handleUpdateCartItem={handleUpdateCartItem}
           isAddToCartLoading={isAddToCartLoading}
           prepareAddToCartPayload={prepareAddToCartPayload}
-          isUpdateCartItem={
+          isUpdateCartItem={Boolean(
             cartItemResponse && Object.keys(cartItemResponse).length
-          }
+          )}
         />
       </form>
     </FormProvider>

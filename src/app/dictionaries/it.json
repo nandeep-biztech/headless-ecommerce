@@ -41,7 +41,9 @@
     "sendEmail": "Invia Email",
     "getInTouchWithUs": "Mettiti in Contatto con Noi",
     "sendMessage": "Invia Messaggio",
-    "more": "Di più"
+    "more": "Di più",
+    "descriptionTabTitle": "Descrizione",
+    "additionalInformationTabTitle": "Informazioni aggiuntive"
   },
   "products": {
     "cart": "Aggiungi al Carrello",
@@ -80,7 +82,8 @@
     "editDesignIt": "Modifica design",
     "deleteDesignIt": "Elimina design",
     "designDeleteTitle": "Sei assolutamente sicuro?",
-    "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design."
+    "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design.",
+    "noAdditionalInformationAvailable": "Nessuna informazione aggiuntiva disponibile."
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",

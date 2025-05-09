@@ -54,7 +54,7 @@ export const useProductDetail = () => {
     );
   };
 
-  const priceBreakDown = (
+  const calculateProductPrices = (
     product: ProductAPI.ProductDetailsResult,
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
     formatPrice: (price: number) => string
@@ -63,6 +63,10 @@ export const useProductDetail = () => {
       key: keyof ProductAPI.ConfigurableProductLinks,
       fallback: string
     ) => {
+      if (!configurableProductLinks || configurableProductLinks.length === 0) {
+        return fallback;
+      }
+
       const validPrices = configurableProductLinks
         .map((link) => link[key])
         .filter(
@@ -150,16 +154,21 @@ export const useProductDetail = () => {
       );
   };
 
+  const hasValidQuantity = (optionQuantities: Record<string, number>) => {
+    return Object.values(optionQuantities || {}).some((qty) => qty > 0);
+  };
+
   return {
     alert,
     showAlert,
     clearAlert,
     selectedCurrency,
     taxPriceDisplaySettings,
-    priceBreakDown,
+    calculateProductPrices,
     getSelectedPrintingMethod,
     getPrintingMethods,
     isAddToWishlistEnabled,
     processAttributes,
+    hasValidQuantity,
   };
 };

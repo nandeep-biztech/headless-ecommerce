@@ -37,6 +37,16 @@ export const productDetailLocalization = (localization: Dictionary) => ({
 export const reviewFormLocalization = (localization: Dictionary) => ({
   youAreReviewingText: localization.customer.reviews.youAreReviewingText,
   yourRatingText: localization.customer.reviews.yourRatingText,
+  reviewsTabTitle: localization.customer.reviews.title,
+  headingText: localization.general.customerReviews,
+  noReview: localization.products.noReview,
+  prevLabel: localization.pagination.prevLabel,
+  nextLabel: localization.pagination.nextLabel,
+  descriptionTabTitle: localization.general.descriptionTabTitle,
+  additionalInformationTabTitle:
+    localization.general.additionalInformationTabTitle,
+  noAdditionalInformationAvailable:
+    localization.products.noAdditionalInformationAvailable,
 });
 
 export const reviewFormErrorLocalization = (localization: Dictionary) => ({

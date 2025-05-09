@@ -1,13 +1,12 @@
-import { ProductAPI } from "headless-api-wrapper-types";
-import { WishlistAPI, CartAPI } from "headless-api-wrapper-types";
+import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { CartAPI } from "headless-api-wrapper-types";
 import ImageGallery from "./ImageGallery";
-import { CartWishListFormData } from "../CartForm";
 import {
   HeadingElement,
   Rating,
   StockStatus,
 } from "headless-ui-components/Utilities";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import RenderHtml from "../RenderHtml";
@@ -19,7 +18,10 @@ import {
 } from "@/constants/customer";
 import Cookies from "js-cookie";
 import ProductDetailConfiguration from "./ProductDetailConfiguration";
-import { fetchProductDetail } from "@/actions/productDetails";
+import {
+  fetchProductDetail,
+  fetchRelatedProducts,
+} from "@/actions/productDetails";
 import TierPrices from "./TierPrices";
 import ProductPrice from "./ProductPrice";
 import { useCart } from "@/hooks/useCart";
@@ -29,16 +31,29 @@ import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import Link from "next/link";
 import CartFormSkeleton from "../ProductDetail/CartFormSkeleton";
+import { useScrollTop } from "@/hooks/useScrollTop";
+import { useProductReviews } from "@/hooks/useProductReviews";
+import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
+import { generateRoute, isDesktop } from "@/utils/helpers";
+import { ROUTES } from "@/constants/route";
+import { PRODUCT_DETAIL_TABS } from "@/constants";
+import RelatedProducts from "./RelatedProducts";
 
-interface Props {
+interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
+  baseProductRelatedProducts: ProductAPI.Product[];
 }
 
-const ProductDetailContainer = ({ baseProduct }: Props) => {
+const ProductDetailContainer = ({
+  baseProduct,
+  baseProductRelatedProducts,
+}: ProductDetailContainerProps) => {
+  const { handleScrollToTop } = useScrollTop();
   const {
     addItemToWishlist,
     alert: wishlistAlert,
     clearAlert: clearWishlistAlert,
+    fetchWishlistItem,
   } = useWishlist();
   const {
     addToCart,
@@ -64,7 +79,7 @@ const ProductDetailContainer = ({ baseProduct }: Props) => {
     alert: alertFromQuery,
     clearAlert: clearAlertFromQuery,
   } = useProductDetail();
-  const { localization } = useLocalization();
+  const { localization, storeURL } = useLocalization();
   const productConfigurationLocalization =
     productDetailLocalization(localization);
 
@@ -91,13 +106,13 @@ const ProductDetailContainer = ({ baseProduct }: Props) => {
   });
   const [isFetchingVariant, setIsFetchingVariant] = useState(false);
 
-  const ratingConfig = {
+  const getRatingConfig = ({ isReadonly = false, initialRating = 0 } = {}) => ({
     emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
     fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-    fractions: 0.1,
-    readonly: true,
-    initialRating: productDetails.rating,
-  };
+    fractions: isReadonly ? 0.1 : 1,
+    ...(isReadonly && { readonly: true, initialRating }),
+  });
+
   const stockStatusClass = (stockStatus: boolean, getType: string) => {
     const statusClass = stockStatus ? "bg-green-600" : "bg-error";
     const stockStatusText = stockStatus
@@ -121,7 +136,13 @@ const ProductDetailContainer = ({ baseProduct }: Props) => {
       sku: matchingVariant.sku,
       configurableProductId: String(baseProduct.id),
     });
-    if (variantDetails) setProductDetails(variantDetails);
+    if (variantDetails) {
+      setProductDetails(variantDetails);
+      const relatedProductsData = await fetchRelatedProducts({
+        sku: variantDetails.sku,
+      });
+      setRelatedProducts(relatedProductsData);
+    }
     setIsFetchingVariant(false);
   };
 
@@ -130,37 +151,105 @@ const ProductDetailContainer = ({ baseProduct }: Props) => {
     () => searchParams.get("cart_item_id") ?? "",
     [searchParams]
   );
+  const wishlistItemId = useMemo(
+    () => Number(searchParams.get("wishlist_item_id")) ?? 0,
+    [searchParams]
+  );
 
   const [cartItemResponse, setCartItemResponse] = useState<
     CartAPI.CartItemEditResponse["data"] | undefined
   >();
 
-  useEffect(() => {
-    const fetchCartItemData = async (itemId: string) => {
-      const response = await fetchCartItem(itemId);
-      setCartItemResponse(response);
-    };
-    if (cartItemId) {
-      fetchCartItemData(cartItemId);
-    } else {
-      setIsFetchingCartItem(false);
-    }
-  }, [cartItemId]);
+  const [wishlistItemResponse, setWishlistItemResponse] = useState<
+    WishlistAPI.WishlistOptionsResponse["data"] | undefined | null
+  >();
 
-  const productDetailTabs = [
-    {
-      id: "description",
-      title: "Description",
-    },
-    {
-      id: "additionalInformation",
-      title: "Additional information",
-    },
-    {
-      id: "reviews",
-      title: localization.customer.reviews.title,
-    },
-  ];
+  useEffect(() => {
+    const fetchData = async () => {
+      if (!cartItemId && !wishlistItemId) {
+        setIsFetchingCartItem(false);
+        return;
+      }
+
+      try {
+        const [cartResponse, wishlistResponse] = await Promise.all([
+          cartItemId ? fetchCartItem(cartItemId) : Promise.resolve(null),
+          wishlistItemId
+            ? fetchWishlistItem(wishlistItemId)
+            : Promise.resolve(null),
+        ]);
+
+        if (cartResponse) setCartItemResponse(cartResponse);
+        if (wishlistResponse) setWishlistItemResponse(wishlistResponse);
+      } catch (error) {
+        console.error("Error fetching items:", error);
+      } finally {
+        setIsFetchingCartItem(false);
+      }
+    };
+
+    fetchData();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cartItemId, wishlistItemId]);
+
+  const [selectedTab, setSelectedTab] = useState<string>(
+    PRODUCT_DETAIL_TABS.DESCRIPTION
+  );
+
+  const {
+    productReviews,
+    isReviewsLoading,
+    fetchReviews,
+    setCurrentPageNumber,
+    alert,
+    clearAlert,
+    handleReviewFormSubmit,
+  } = useProductReviews(productDetails.sku);
+
+  const handleTabChange = async (tab: string) => {
+    setSelectedTab(tab);
+    if (tab === "reviews") {
+      handleScrollToTop("productDetailTabSection");
+      await fetchReviews();
+    }
+  };
+
+  const handlePageChange = async (pageNumber: number) => {
+    handleScrollToTop("productDetailTabSection");
+    setCurrentPageNumber(pageNumber);
+    await fetchReviews();
+  };
+
+  const [relatedProducts, setRelatedProducts] = useState<
+    ProductAPI.Product[] | null
+  >(baseProductRelatedProducts);
+
+  const handleAddToCart = async (
+    data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
+    reset: () => void
+  ): Promise<boolean> => {
+    try {
+      await addToCart(data, reset);
+      setProductDetails(baseProduct);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleAddToWishlist = async (
+    payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+    isFromDetail?: boolean,
+    reset?: () => void
+  ): Promise<boolean> => {
+    try {
+      await addItemToWishlist(payload, isFromDetail, reset);
+      setProductDetails(baseProduct);
+      return true;
+    } catch {
+      return false;
+    }
+  };
 
   return (
     <>
@@ -224,10 +313,17 @@ const ProductDetailContainer = ({ baseProduct }: Props) => {
                   ) && (
                     <div
                       className="flex items-center justify-center space-x-1 cursor-pointer"
-                      // onClick={() => onReviewClick()}
+                      onClick={() =>
+                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                      }
                     >
                       <div className="flex">
-                        <Rating {...ratingConfig} />
+                        <Rating
+                          {...getRatingConfig({
+                            isReadonly: true,
+                            initialRating: productDetails.rating,
+                          })}
+                        />
                       </div>
                       {productDetails?.reviewCount &&
                         productDetails?.reviewCount > 0 && (
@@ -298,23 +394,47 @@ const ProductDetailContainer = ({ baseProduct }: Props) => {
                   calculateFinalPrice={calculateFinalPrice}
                   formatPrice={formatPrice}
                   fetchMatchingVariantDetails={fetchMatchingVariantDetails}
-                  handleAddToWishlist={addItemToWishlist}
-                  handleAddToCart={addToCart}
+                  handleAddToWishlist={handleAddToWishlist}
+                  handleAddToCart={handleAddToCart}
                   handleUpdateCartItem={updateCartItem}
                   isAddToCartLoading={isAddToCartLoading}
                   prepareAddToCartPayload={prepareAddToCartPayload}
                   cartItemResponse={cartItemResponse}
+                  wishlistItemResponse={wishlistItemResponse}
                 />
               )}
+              <SocialMediaSharable
+                LinkComponent={Link}
+                url={`${storeURL}${generateRoute(
+                  ROUTES.CATEGORY_PRODUCT_CMS_PAGE,
+                  {
+                    urlKey: productDetails.sku,
+                  }
+                )}`}
+                title={productDetails.name}
+                localization={localization.socialMediaShare}
+                isMobile={!isDesktop()}
+              />
             </div>
           </div>
         </div>
       </div>
       <ProductDetailTabs
-        productDetails={baseProduct}
-        tabs={productDetailTabs}
-        initialTab="description"
-        handleTabChange={() => {}}
+        selectedTab={selectedTab}
+        productDetails={productDetails}
+        handleTabChange={handleTabChange}
+        productReviews={productReviews}
+        handlePageChange={handlePageChange}
+        isReviewsLoading={isReviewsLoading}
+        alert={alert}
+        clearAlert={clearAlert}
+        ratingConfig={getRatingConfig()}
+        handleReviewFormSubmit={handleReviewFormSubmit}
+      />
+      <RelatedProducts
+        relatedProductsTitle={localization.products.relatedProducts}
+        relatedProducts={relatedProducts ?? []}
+        isRelatedProductsLoading={isFetchingVariant}
       />
     </>
   );

@@ -15,7 +15,7 @@ const CategoryProductList = dynamic(
 );
 
 const ProductDetailPage = dynamic(
-  () => import("@/components/ProductDetail/ProductDetailPage"),
+  () => import("@/components/ProductDetailSection/ProductDetailPage"),
   { ssr: false }
 );
 
@@ -97,7 +97,7 @@ const Page = async ({ params }: { params: { url_key: string } }) => {
         </>
       );
     case "product":
-      return <ProductDetailPage params={params} />;
+      return <ProductDetailPage productSku={params.url_key} />;
     case "page":
       return <CMSPage urlKey={params.url_key} />;
     case ROUTES.CONTACT_US:
