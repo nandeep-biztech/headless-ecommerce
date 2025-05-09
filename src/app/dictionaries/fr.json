@@ -336,7 +336,8 @@
       "invalidImage": "Image invalide.",
       "fieldRequired": "{field} est requis.",
       "minRequired": "Minimum requis : {min}",
-      "maxAllowed": "Maximum autorisé : {max}"
+      "maxAllowed": "Maximum autorisé : {max}",
+      "minNumber": "Veuillez entrer un nombre supérieur à {min} dans ce champ."
     },
     "shippingAddress": {
       "required": "Veuillez sélectionner une adresse d'expédition."
@@ -373,6 +374,10 @@
     "login": {
       "success": "Connecté avec succès !"
     },
+    "accountVerify": {
+      "success": "Compte vérifié avec succès, veuillez vous connecter pour continuer !",
+      "error": "Impossible de vérifier le compte. Veuillez réessayer plus tard."
+    },
     "forgotPassword": {
       "success": "Le lien de réinitialisation du mot de passe a été envoyé à votre e-mail."
     },
@@ -398,7 +403,7 @@
       "addToCartSuccess": "L'article a été ajouté avec succès à votre panier.",
       "addToCartError": "Une erreur s'est produite lors de l'ajout de l'article à votre panier.",
       "cartItemNotFound": "L'élément du panier n'a pas été trouvé. Veuillez vérifier l'élément et réessayer.",
-      "noQuotesAvailable": "Désolé, aucune offre n'est disponible pour cette commande pour le moment.",
+      "noQuotesAvailable": "Aucune option d'expédition disponible pour cette adresse.",
       "selectOptionToViewPrice": "Veuillez sélectionner les autres options requises pour voir le prix en fonction de la quantité saisie.",
       "invalidQuantityFormat": "Veuillez entrer un nombre valide pour la quantité.",
       "maxQuantityExceeded": "Vous ne pouvez pas commander plus de {max} unité(s).",

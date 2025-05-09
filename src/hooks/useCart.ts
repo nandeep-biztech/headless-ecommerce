@@ -54,6 +54,8 @@ export const useCart = () => {
   const [isLoading, setIsLoading] = useState(true);
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
   const [isItemRemoving, setIsItemRemoving] = useState(false);
+  const [hasItemUpdateError, setHasItemUpdateError] = useState(false);
+  const [validateCartQuantity, setValidateCartQuantity] = useState(false);
   const [isClearCartLoading, setIsClearCartLoading] = useState(false);
   const [isAddToCartLoading, setIsAddToCartLoading] = useState(false);
   const [isFetchingCartSummary, setIsFetchingCartSummary] = useState(false);
@@ -132,6 +134,7 @@ export const useCart = () => {
   }, []);
 
   const handleQuantityChange = (item: CartAPI.Item, qty: number) => {
+    setValidateCartQuantity(false);
     setItemQuantities((prev) => {
       const newItem = {
         itemId: item.itemId,
@@ -162,10 +165,16 @@ export const useCart = () => {
 
   const updateQuantity = useCallback(async () => {
     clearAlert();
+    setHasItemUpdateError(false);
+    setValidateCartQuantity(false);
     if (isProceedToCheckout) return;
+    if (itemQuantities === null) return;
+    if (itemQuantities.cartItem.some(item => item.qty === 0)) {
+      setValidateCartQuantity(true);
+      return;
+    }
     setIsQuantityUpdating(true);
     try {
-      if (itemQuantities === null) return;
       setItemsBeingUpdated(itemQuantities.cartItem.map((item) => item.itemId));
       const response = await updateCartQuantity(itemQuantities);
       if (response?.status === "success") {
@@ -183,6 +192,7 @@ export const useCart = () => {
         window.location.reload();
       } else {
         await refetchCartDetails();
+        setHasItemUpdateError(true);
         showAlert(
           response?.message || localization.cart.updateQuantityError,
           "error"
@@ -698,5 +708,8 @@ export const useCart = () => {
     clearAddAllToCartError,
     isAddingAllItemsToCart,
     prepareAddToCartPayload,
+    hasItemUpdateError,
+    validateCartQuantity,
+    setValidateCartQuantity,
   };
 };

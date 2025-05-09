@@ -48,6 +48,7 @@ import Cookies from "js-cookie";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { productDetailLocalization } from "./DetailLocalization";
 import Image from "next/image";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface Props {
   product: ProductAPI.ProductDetailsResult;
@@ -57,7 +58,11 @@ interface Props {
   attributeSelection: (
     matchingVariant: ProductAPI.ConfigurableProductLinks
   ) => void;
-  handleWishlistClick: (data: CartWishListFormData, reset: () => void) => void;
+  handleWishlistClick: (
+    data: CartWishListFormData,
+    wishlistItemId: number,
+    reset: () => void
+  ) => void;
   handleDesignItClick: (data: CartWishListFormData, reset: () => void) => void;
   handleCartClick: (
     data: CartWishListFormData,
@@ -107,6 +112,7 @@ const ProductInformation = ({
   const [matchingVariants, setMatchingVariants] = useState<
     ProductAPI.ConfigurableProductLinks[]
   >([]);
+	const { desigerSettings } = useSetting();
   const customerGroupId = String(
     Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
       NOT_LOGGED_IN_CUSTOMER_GROUP_ID
@@ -154,8 +160,13 @@ const ProductInformation = ({
     change: localization.general.change,
   };
 
-  const { fetchCartItem, setIsFetchingCartItem, isFetchingCartItem } =
-    useCart();
+  const {
+    fetchCartItem,
+    setIsFetchingCartItem,
+    isFetchingCartItem,
+    setValidateCartQuantity,
+    validateCartQuantity,
+  } = useCart();
   const { fetchWishlistItem } = useWishlist();
 
   const ratingConfig = {
@@ -184,6 +195,10 @@ const ProductInformation = ({
     data: CartWishListFormData,
     reset: () => void
   ) => {
+    if (data.qty === 0) {
+      setValidateCartQuantity(true);
+      return;
+    }
     if (cartItemId && cartItemId !== "") {
       await handleCartClick(data, reset, cartItemId);
     } else {
@@ -197,7 +212,7 @@ const ProductInformation = ({
     reset: () => void
   ) => {
     setIsWishlistSubmitting(true);
-    await handleWishlistClick(data, reset);
+    await handleWishlistClick(data, wishlistItemId, reset);
     setIsWishlistSubmitting(false);
     attributesSelectorRef.current?.resetSelectedValues();
   };
@@ -334,12 +349,12 @@ const ProductInformation = ({
         {product?.name}
       </HeadingElement>
       <div className="flex flex-wrap items-center justify-between gap-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
+        <div className="flex flex-wrap items-center justify-between gap-2 max-[767px]:w-full">
           <StockStatus
             configureStatus={stockConfigureClasses}
             statusName={stockStatusClass(product?.stock ?? true, "name")}
           />
-          {Boolean(product?.reviewCount && product.reviewCount > 0) && (
+          {Boolean(product?.reviewCount && product.reviewCount > 0) ? (
             <div
               className="flex items-center justify-center space-x-1 cursor-pointer"
               onClick={() => onReviewClick()}
@@ -352,6 +367,13 @@ const ProductInformation = ({
                   ({product.reviewCount ?? 0})
                 </p>
               )}
+            </div>
+          ) : (
+            <div
+              className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
+              onClick={() => onReviewClick()}
+            >
+              {localization.products.firstReviewMessage}
             </div>
           )}
         </div>
@@ -443,11 +465,13 @@ const ProductInformation = ({
                 <div className="flex justify-between mb-7 flex-wrap gap-x-2 gap-y-4">
                   {!quantityEnabledAttribute && (
                     <CartItemCounter
+                      className=""
                       quantity={quantity}
-                      onQuantityChange={(newQuantity) =>
-                        setValue("qty", newQuantity)
-                      }
-                      containerClassName="flex relative ms-[25px]"
+                      onQuantityChange={(newQuantity) => {
+                        setValidateCartQuantity(false);
+                        setValue("qty", newQuantity);
+                      }}
+                      containerClassName="inline-flex relative ms-[25px] me-[25px]"
                       incrementButtonTitle={
                         productConfigurationLocalization.add
                       }
@@ -457,13 +481,22 @@ const ProductInformation = ({
                       decrementButtonClassName="absolute -left-[22px] lg:-left-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                       incrementButtonClassName="absolute  -right-[22px] lg:-right-[25px] w-11 lg:w-[50px] h-11 lg:h-[50px] border border-black rounded-full flex items-center justify-center"
                       inputClassName="text-center text-slate-900 w-24 h-11 lg:h-[50px] bg-transparent border-y border-black outline-none px-8 rounded-none appearance-none [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none [&::-moz-appearance:textfield]"
+                      localization={{
+                        required: localization.errors.general.required,
+                        invalidQuantity:
+                          localization.errors.general.minNumber.replace(
+                            "{min}",
+                            "0"
+                          ),
+                      }}
+                      validateCartQuantity={validateCartQuantity}
                     />
                   )}
                   <div className="flex flex-wrap gap-2.5">
-                    {product.isPdEnable && (
+                    {(desigerSettings.isPdEnable && product.isPdEnable) && (
                       <DesignItButton
                         localization={{
-                          buttonTitle: localization.products.designItButton
+                          buttonTitle: localization.products.designItButton,
                         }}
                         cardTheme="default"
                         handleClick={(event) => {
@@ -480,14 +513,17 @@ const ProductInformation = ({
                           ? productConfigurationLocalization.updateCart
                           : productConfigurationLocalization.addToCart
                       }
-                      className="btn-common btn-primary transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
+                      className="btn-common btn-primary h-11 transition-all duration-300 ease-in uppercase min-w-36  md:min-w-52 flex justify-center items-center gap-x-1"
                       loading={isAddToCartLoading}
-                      onClick={(event) =>
+                      onClick={(event) => {
+                        if (quantity === 0) {
+                          setValidateCartQuantity(true);
+                        }
                         handleSubmit(
                           "cart",
                           handleCartSubmit
-                        )(event as React.FormEvent<HTMLButtonElement>)
-                      }
+                        )(event as React.FormEvent<HTMLButtonElement>);
+                      }}
                     >
                       <i className="fa-solid fa-cart-shopping me-1 text-sm"></i>{" "}
                       <span>
@@ -512,11 +548,17 @@ const ProductInformation = ({
                       }
                     >
                       {isWishlistSubmitting ? (
-                        productConfigurationLocalization.addingToWishlist
+                        wishlistItemId > 0 ? (
+                          productConfigurationLocalization.updatingToWishlist
+                        ) : (
+                          productConfigurationLocalization.addingToWishlist
+                        )
                       ) : (
                         <>
                           <i className="fa-regular fa-heart me-1 text-base text-lightgray group-hover:text-primary transition-all duration-300 ease-in"></i>{" "}
-                          {productConfigurationLocalization.addToWishlist}
+                          {wishlistItemId > 0
+                            ? productConfigurationLocalization.updateWishlist
+                            : productConfigurationLocalization.addToWishlist}
                         </>
                       )}
                     </Button>

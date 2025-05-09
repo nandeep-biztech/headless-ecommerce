@@ -38,11 +38,13 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     updateQuantity,
     itemQuantities,
     isQuantityUpdating,
+    hasItemUpdateError,
     alert,
     clearAlert,
     removeItemFromCart,
     isItemRemoving,
     itemsBeingUpdated,
+    validateCartQuantity,
   } = useCart();
   const { cartTaxSettings } = useSetting();
 
@@ -62,7 +64,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   };
 
   const debouncedHandleQuantityChange = useCallback(
-    debounce(handleQuantityChange, 200),
+    debounce(handleQuantityChange, 800),
     []
   );
 
@@ -99,7 +101,11 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
         {isLoading && !hasItems && <MinicartSkeleton />}
         {hasItems && (
           <>
-            <div className={`flex-grow h-full overflow-y-auto p-5 scrollbar ${isProceedToCheckout ? "pointer-events-none" : ""}`}>
+            <div
+              className={`flex-grow h-full overflow-y-auto p-5 scrollbar ${
+                isProceedToCheckout ? "pointer-events-none" : ""
+              }`}
+            >
               {alert && (
                 <Alert
                   message={alert.message}
@@ -108,30 +114,43 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
                 />
               )}
 
-              <MiniCartItems
-                cartDetails={cartDetails}
-                defaultImage={DEFAULT_IMAGE_PATH}
-                ImageComponent={Image}
-                LinkComponent={Link}
-                handleQuantityChange={debouncedHandleQuantityChange}
-                isQuantityUpdating={isQuantityUpdating}
-                itemsBeingUpdated={itemsBeingUpdated}
-                handleRemoveItem={handleRemoveItem}
-                isItemRemoving={isItemRemoving}
-                localization={{
-                  delete: localization.cart.delete,
-                  add: localization.general.add,
-                  subtract: localization.general.subtract,
-                  exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
-                }}
-                storeURL={storeURL}
-                onClose={onClose}
-                displayPrice={
-                  cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
-                }
-              />
+              {isOpen && (
+                <MiniCartItems
+                  cartDetails={cartDetails}
+                  defaultImage={DEFAULT_IMAGE_PATH}
+                  ImageComponent={Image}
+                  LinkComponent={Link}
+                  handleQuantityChange={debouncedHandleQuantityChange}
+                  isQuantityUpdating={isQuantityUpdating}
+                  itemsBeingUpdated={itemsBeingUpdated}
+                  handleRemoveItem={handleRemoveItem}
+                  isItemRemoving={isItemRemoving}
+                  localization={{
+                    delete: localization.cart.delete,
+                    add: localization.general.add,
+                    subtract: localization.general.subtract,
+                    exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
+                    quantityRequired: localization.errors.general.required,
+                    minQuantity: localization.errors.general.minNumber.replace(
+                      "{min}",
+                      "0"
+                    ),
+                  }}
+                  storeURL={storeURL}
+                  onClose={onClose}
+                  displayPrice={
+                    cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
+                  }
+                  hasItemUpdateError={hasItemUpdateError}
+                  validateCartQuantity={validateCartQuantity}
+                />
+              )}
             </div>
-            <div className={`p-5 border-t ${isProceedToCheckout ? "pointer-events-none" : ""}`}>
+            <div
+              className={`p-5 border-t ${
+                isProceedToCheckout ? "pointer-events-none" : ""
+              }`}
+            >
               <CartSummaryPrice
                 price={cartDetails.subtotal}
                 inclTaxPrice={cartDetails.subtotalInclTax}

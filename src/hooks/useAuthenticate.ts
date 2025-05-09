@@ -10,7 +10,11 @@ import {
   socialLoginUser,
 } from "@/actions/auth";
 import { revalidateProductSlider } from "@/actions/wishlist";
-import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import {
+  AUTH_BROADHCAST_CHANNEL,
+  LOCAL_STORAGE_KEY,
+} from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
@@ -65,7 +69,9 @@ export const useAuthenticate = () => {
     clearAlert();
     try {
       const dataToSubmit = trimSpaces(omit(data, ["confirmPassword"]));
-      const response = await registerUser(dataToSubmit);
+      const { origin } = new URL(storeURL);
+      
+      const response = await registerUser({...dataToSubmit, redirectUrl: `${origin}${API_ROUTES.GET_ACCOUNT_VERIFY}`});
       if (response.status === "success") {
         reset();
         router.push(
@@ -90,6 +96,7 @@ export const useAuthenticate = () => {
       const dataToSubmit = data;
       const response = await loginUser(dataToSubmit, tokenExpirySettings);
       if (response.status === "success") {
+        localStorage.setItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN, "true");
         reset();
         showAlert(
           response.message || localization.messages.login.success,
@@ -193,6 +200,7 @@ export const useAuthenticate = () => {
     try {
       const response = await logoutUser();
       if (response.status === "success") {
+        localStorage.removeItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN);
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "logout" });
         broadcast.close();

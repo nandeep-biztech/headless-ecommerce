@@ -59,7 +59,9 @@
     "crossSellProducts": "Cross Selling Products That You May Like",
     "shopNow": "Shop Now",
     "addToWishlist": "Add to Wishlist",
+    "updateWishlist": "Update to Wishlist",
     "addingToWishlist": "Adding to wishlist...",
+    "updatingToWishlist": "Updating to wishlist...",
     "removeFromWishlist": "Remove from Wishlist",
     "inStock": "In Stock",
     "outOfStock": "Out of Stock",
@@ -78,6 +80,9 @@
     "printLocation": "Print Location",
     "printingMethod": "Printing Method",
     "upload": "Upload",
+    "productImage": "Product Image",
+    "thumbnailImage": "Thumbnail Image",
+    "noImageAvailable": "No image available",
     "removeImage": "Remove Image",
     "designItButton": "Design It",
     "editDesignIt": "Edit Design",
@@ -85,7 +90,8 @@
     "designDeleteTitle": "Are you absolutely sure?",
     "designDeleteDescription": "This action cannot be undone. This will permanently delete your design.",
     "designDeleteSuccess": "Your design deleted successfully.",
-    "noAdditionalInformationAvailable": "No Additional Information Available."
+    "noAdditionalInformationAvailable": "No Additional Information Available.",
+    "firstReviewMessage": "Be the first to add a review"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -338,7 +344,8 @@
       "invalidImage": "Invalid image.",
       "fieldRequired": "{field} is required.",
       "minRequired": "Minimum required: {min}",
-      "maxAllowed": "Maximum allowed: {max}"
+      "maxAllowed": "Maximum allowed: {max}",
+      "minNumber": "Please enter a number greater than {min} in this field."
     },
     "shippingAddress": {
       "required": "Please select a shipping address."
@@ -375,6 +382,10 @@
     "login": {
       "success": "Logged in successfully!"
     },
+    "accountVerify": {
+      "success": "Account verified successfully, Please login to continue!",
+      "error": "Unable to verify account. Please try again later."
+    },
     "forgotPassword": {
       "success": "Password reset link has been sent to your email."
     },
@@ -400,7 +411,7 @@
       "addToCartSuccess": "The item has been successfully added to your cart.",
       "addToCartError": "An error occurred while adding the item to your cart.",
       "cartItemNotFound": "The cart item isn't found. Verify the item and try again.",
-      "noQuotesAvailable": "Sorry, no quotes are available for this order at this time.",
+      "noQuotesAvailable": "No shipping options available for this address.",
       "selectOptionToViewPrice": "Please select other required option(s) to view the price based on your entered quantity.",
       "invalidQuantityFormat": "Please enter a valid number for quantity.",
       "maxQuantityExceeded": "You can’t order more than {max} unit(s).",
@@ -415,6 +426,8 @@
       "toContinue": "to continue.",
       "addToWishlistError": "Something went wrong while adding the product to your wishlist.",
       "addToWishlistSuccess": "The product has been successfully added to your wishlist.",
+      "updateToWishlistError": "Something went wrong while updating the product to your wishlist.",
+      "updateToWishlistSuccess": "The product has been successfully updated to your wishlist.",
       "removeFromWishlistError": "Something went wrong while removing the product from your wishlist.",
       "emptyWishlist": "Looks like your wishlist is empty. Start adding your favorites!",
       "emailRequired": "Email is required.",
