@@ -1,6 +1,5 @@
 import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
-import ImageGallery from "./ImageGallery";
 import {
   HeadingElement,
   Rating,
@@ -11,7 +10,6 @@ import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import RenderHtml from "../RenderHtml";
 import { useProductDetail } from "@/hooks/useProductDetail";
-import { useQTYAttributePriceCalculation } from "../ProductDetail/ProductDetailConfigurations";
 import {
   COOKIE_STORAGE_KEY,
   NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
@@ -22,8 +20,6 @@ import {
   fetchProductDetail,
   fetchRelatedProducts,
 } from "@/actions/productDetails";
-import TierPrices from "./TierPrices";
-import ProductPrice from "./ProductPrice";
 import { useCart } from "@/hooks/useCart";
 import { useSearchParams } from "next/navigation";
 import ProductDetailTabs from "./ProductDetailTabs";
@@ -33,11 +29,23 @@ import Link from "next/link";
 import CartFormSkeleton from "../ProductDetail/CartFormSkeleton";
 import { useScrollTop } from "@/hooks/useScrollTop";
 import { useProductReviews } from "@/hooks/useProductReviews";
-import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
+import {
+  ProductPrice,
+  SocialMediaSharable,
+  TierPrices,
+  useQTYAttributePriceCalculation,
+} from "headless-ui-components/ProductDetails";
 import { generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
-import { PRODUCT_DETAIL_TABS } from "@/constants";
+import { DEFAULT_IMAGE_PATH, PRODUCT_DETAIL_TABS } from "@/constants";
 import RelatedProducts from "./RelatedProducts";
+import {
+  productDetailMainGalleryConfig,
+  productDetailThumbnailConfig,
+} from "@/config/swiperConfig";
+import ImageGallery from "./ImageGallery";
+import { useQuote } from "@/hooks/useQuote";
+import { AddToQuoteRequest } from "headless-api-wrapper-types/src/modules/quote/addToQuote";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -48,27 +56,14 @@ const ProductDetailContainer = ({
   baseProduct,
   baseProductRelatedProducts,
 }: ProductDetailContainerProps) => {
-  const { handleScrollToTop } = useScrollTop();
-  const {
-    addItemToWishlist,
-    alert: wishlistAlert,
-    clearAlert: clearWishlistAlert,
-    fetchWishlistItem,
-  } = useWishlist();
-  const {
-    addToCart,
-    updateCartItem,
-    alert: cartAlert,
-    clearAlert: clearCartAlert,
-    isAddToCartLoading,
-    prepareAddToCartPayload,
-    fetchCartItem,
-    isFetchingCartItem,
-    setIsFetchingCartItem,
-  } = useCart();
-  const mergedAlert = wishlistAlert || cartAlert;
-  const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;
+  const searchParams = useSearchParams();
 
+  // Getters & States
+  const customerGroupId = String(
+    Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
+      NOT_LOGGED_IN_CUSTOMER_GROUP_ID
+  );
+  const currentLocale = Cookies.get("CURRENT_LOCALE");
   const {
     taxPriceDisplaySettings,
     calculateProductPrices,
@@ -79,15 +74,6 @@ const ProductDetailContainer = ({
     alert: alertFromQuery,
     clearAlert: clearAlertFromQuery,
   } = useProductDetail();
-  const { localization, storeURL } = useLocalization();
-  const productConfigurationLocalization =
-    productDetailLocalization(localization);
-
-  const customerGroupId = String(
-    Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
-      NOT_LOGGED_IN_CUSTOMER_GROUP_ID
-  );
-  const currentLocale = Cookies.get("CURRENT_LOCALE");
   const { calculateFinalPrice, formatPrice } = useQTYAttributePriceCalculation(
     customerGroupId,
     selectedCurrency(),
@@ -105,6 +91,74 @@ const ProductDetailContainer = ({
     );
   });
   const [isFetchingVariant, setIsFetchingVariant] = useState(false);
+  const cartItemId = useMemo(
+    () => searchParams.get("cart_item_id") ?? "",
+    [searchParams]
+  );
+  const wishlistItemId = useMemo(
+    () => Number(searchParams.get("wishlist_item_id")) ?? 0,
+    [searchParams]
+  );
+
+  const [cartItemResponse, setCartItemResponse] = useState<
+    CartAPI.CartItemEditResponse["data"] | undefined
+  >();
+
+  const [wishlistItemResponse, setWishlistItemResponse] = useState<
+    WishlistAPI.WishlistOptionsResponse["data"] | undefined | null
+  >();
+
+  const [selectedTab, setSelectedTab] = useState<string>(
+    PRODUCT_DETAIL_TABS.DESCRIPTION
+  );
+
+  // hooks initialization
+  const { handleScrollToTop } = useScrollTop();
+  const {
+    addItemToWishlist,
+    alert: wishlistAlert,
+    clearAlert: clearWishlistAlert,
+    fetchWishlistItem,
+    updateItemToWishlist,
+  } = useWishlist();
+  const {
+    addToCart,
+    updateCartItem,
+    alert: cartAlert,
+    clearAlert: clearCartAlert,
+    isAddToCartLoading,
+    prepareAddToCartPayload,
+    fetchCartItem,
+    isFetchingCartItem,
+    setIsFetchingCartItem,
+    setValidateCartQuantity,
+    validateCartQuantity,
+  } = useCart();
+  const { localization, storeURL } = useLocalization();
+  const productConfigurationLocalization =
+    productDetailLocalization(localization);
+  const {
+    productReviews,
+    isReviewsLoading,
+    fetchReviews,
+    setCurrentPageNumber,
+    alert,
+    clearAlert,
+    handleReviewFormSubmit,
+  } = useProductReviews(productDetails.sku);
+  const {
+    addToQuote,
+    isAddToQuoteLoading,
+    alert: quoteAlert,
+    clearAlert: clearQuoteAlert,
+  } = useQuote();
+
+  const mergedAlert = wishlistAlert || cartAlert || quoteAlert;
+  const mergedClearAlert = wishlistAlert
+    ? clearWishlistAlert
+    : cartAlert
+    ? clearCartAlert
+    : clearQuoteAlert;
 
   const getRatingConfig = ({ isReadonly = false, initialRating = 0 } = {}) => ({
     emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
@@ -120,6 +174,7 @@ const ProductDetailContainer = ({
       : productConfigurationLocalization.outOfStock;
     return getType == "class" ? statusClass : stockStatusText;
   };
+
   const stockConfigureClasses = {
     divClass: "",
     pClass: `${stockStatusClass(
@@ -138,31 +193,21 @@ const ProductDetailContainer = ({
     });
     if (variantDetails) {
       setProductDetails(variantDetails);
+      setPriceBreakdown(
+        calculateProductPrices(
+          variantDetails,
+          baseProduct.configurableProductLinks,
+          formatPrice,
+          true
+        )
+      );
+      setIsFetchingVariant(false);
       const relatedProductsData = await fetchRelatedProducts({
         sku: variantDetails.sku,
       });
       setRelatedProducts(relatedProductsData);
     }
-    setIsFetchingVariant(false);
   };
-
-  const searchParams = useSearchParams();
-  const cartItemId = useMemo(
-    () => searchParams.get("cart_item_id") ?? "",
-    [searchParams]
-  );
-  const wishlistItemId = useMemo(
-    () => Number(searchParams.get("wishlist_item_id")) ?? 0,
-    [searchParams]
-  );
-
-  const [cartItemResponse, setCartItemResponse] = useState<
-    CartAPI.CartItemEditResponse["data"] | undefined
-  >();
-
-  const [wishlistItemResponse, setWishlistItemResponse] = useState<
-    WishlistAPI.WishlistOptionsResponse["data"] | undefined | null
-  >();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -192,20 +237,6 @@ const ProductDetailContainer = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartItemId, wishlistItemId]);
 
-  const [selectedTab, setSelectedTab] = useState<string>(
-    PRODUCT_DETAIL_TABS.DESCRIPTION
-  );
-
-  const {
-    productReviews,
-    isReviewsLoading,
-    fetchReviews,
-    setCurrentPageNumber,
-    alert,
-    clearAlert,
-    handleReviewFormSubmit,
-  } = useProductReviews(productDetails.sku);
-
   const handleTabChange = async (tab: string) => {
     setSelectedTab(tab);
     if (tab === "reviews") {
@@ -226,11 +257,12 @@ const ProductDetailContainer = ({
 
   const handleAddToCart = async (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
-    reset: () => void
+    reset: () => void,
+    isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
       await addToCart(data, reset);
-      setProductDetails(baseProduct);
+      if (!isUpdateWishlistItem) setProductDetails(baseProduct);
       return true;
     } catch {
       return false;
@@ -239,12 +271,42 @@ const ProductDetailContainer = ({
 
   const handleAddToWishlist = async (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
-    isFromDetail?: boolean,
     reset?: () => void
   ): Promise<boolean> => {
     try {
-      await addItemToWishlist(payload, isFromDetail, reset);
+      await addItemToWishlist(payload, true, reset);
       setProductDetails(baseProduct);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleUpdateItemToWishlist = async (
+    payload: Omit<
+      WishlistAPI.UpdateWishlistItemRequest,
+      "storeId" | "currencyCode"
+    >,
+    reset?: () => void
+  ): Promise<boolean> => {
+    try {
+      await updateItemToWishlist(payload, reset);
+      setProductDetails(baseProduct);
+      setWishlistItemResponse(null);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  const handleAddToQuote = async (
+    data: Omit<AddToQuoteRequest, "storeId" | "quoteId">,
+    reset: () => void,
+    isUpdateWishlistItem: boolean
+  ): Promise<boolean> => {
+    try {
+      await addToQuote(data, reset);
+      if (!isUpdateWishlistItem) setProductDetails(baseProduct);
       return true;
     } catch {
       return false;
@@ -277,6 +339,9 @@ const ProductDetailContainer = ({
             <div className="w-full xl:w-[640px] 2xl:w-[760px]">
               <ImageGallery
                 productImages={productDetails?.mediaGalleryEntries || []}
+                productDetailMainGalleryConfig={productDetailMainGalleryConfig}
+                productDetailThumbnailConfig={productDetailThumbnailConfig}
+                defaultImagePath={DEFAULT_IMAGE_PATH}
               />
             </div>
             <div
@@ -310,7 +375,7 @@ const ProductDetailContainer = ({
                   {Boolean(
                     productDetails?.reviewCount &&
                       productDetails.reviewCount > 0
-                  ) && (
+                  ) ? (
                     <div
                       className="flex items-center justify-center space-x-1 cursor-pointer"
                       onClick={() =>
@@ -332,6 +397,15 @@ const ProductDetailContainer = ({
                           </p>
                         )}
                     </div>
+                  ) : (
+                    <div
+                      className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
+                      onClick={() =>
+                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                      }
+                    >
+                      {localization.products.firstReviewMessage}
+                    </div>
                   )}
                 </div>
                 <p className="text-lightgray md:text-lg">
@@ -352,7 +426,7 @@ const ProductDetailContainer = ({
                 }
               />
               {productDetails?.customAttributes?.shortDescription && (
-                <p
+                <div
                   className={`text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3${
                     isFetchingVariant ? "pointer-events-none opacity-30" : ""
                   }`}
@@ -362,7 +436,7 @@ const ProductDetailContainer = ({
                       productDetails?.customAttributes?.shortDescription
                     }
                   />
-                </p>
+                </div>
               )}
               {productDetails?.tierPrices && (
                 <TierPrices
@@ -401,6 +475,11 @@ const ProductDetailContainer = ({
                   prepareAddToCartPayload={prepareAddToCartPayload}
                   cartItemResponse={cartItemResponse}
                   wishlistItemResponse={wishlistItemResponse}
+                  updateItemToWishlist={handleUpdateItemToWishlist}
+                  handleAddToQuote={handleAddToQuote}
+                  isAddToQuoteLoading={isAddToQuoteLoading}
+                  setValidateCartQuantity={setValidateCartQuantity}
+                  validateCartQuantity={validateCartQuantity}
                 />
               )}
               <SocialMediaSharable

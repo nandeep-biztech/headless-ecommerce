@@ -23,7 +23,7 @@ import {
 } from "headless-ui-components/Utilities/Alert";
 import { useState } from "react";
 import { isCartExpired } from "@/utils/helpers";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
@@ -38,7 +38,6 @@ export const useWishlist = () => {
   const { isLoggedIn } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
 
   const addItemToWishlist = async (
@@ -85,7 +84,10 @@ export const useWishlist = () => {
   };
 
   const updateItemToWishlist = async (
-    payload: Omit<WishlistAPI.UpdateWishlistItemRequest, "storeId" | "currencyCode">,
+    payload: Omit<
+      WishlistAPI.UpdateWishlistItemRequest,
+      "storeId" | "currencyCode"
+    >,
     reset?: () => void
   ): Promise<boolean> => {
     clearAlert();
@@ -108,16 +110,14 @@ export const useWishlist = () => {
             response.message,
           "success"
         );
-        const newSearchParams = new URLSearchParams(searchParams);
-        newSearchParams.delete("qty");
-        newSearchParams.delete("wishlist_item_id");
-        router.replace(`?${newSearchParams.toString()}`);
+        router.replace(`?${new URLSearchParams().toString()}`);
         if (reset) reset();
         await fetchWishlistCount();
         return true;
       } else {
         showAlert(
-          localization.messages.wishlist.updateToWishlistError ?? response.message,
+          localization.messages.wishlist.updateToWishlistError ??
+            response.message,
           "error"
         );
         return false;

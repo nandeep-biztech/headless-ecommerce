@@ -57,13 +57,18 @@ export const useProductDetail = () => {
   const calculateProductPrices = (
     product: ProductAPI.ProductDetailsResult,
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    formatPrice: (price: number) => string
+    formatPrice: (price: number) => string,
+    returnFallbackPrice?: boolean
   ) => {
     const getMinPrice = (
       key: keyof ProductAPI.ConfigurableProductLinks,
-      fallback: string
+      fallback: string | null
     ) => {
-      if (!configurableProductLinks || configurableProductLinks.length === 0) {
+      if (
+        !configurableProductLinks ||
+        configurableProductLinks.length === 0 ||
+        returnFallbackPrice
+      ) {
         return fallback;
       }
 
@@ -79,18 +84,22 @@ export const useProductDetail = () => {
     };
 
     return {
-      basePrice: getMinPrice("basePrice", product?.price.toString() ?? ""),
+      basePrice: getMinPrice("basePrice", formatPrice(product.basePrice)),
       basePriceExclTax: getMinPrice(
         "basePriceExclTax",
-        product?.price.toString() ?? ""
+        formatPrice(product.basePrice)
       ),
       discountedPrice: getMinPrice(
         "discountedPrice",
-        product?.finalPrice ?? ""
+        product.discountedPrice === 0
+          ? null
+          : formatPrice(product.discountedPrice)
       ),
       discountedPriceExclTax: getMinPrice(
         "discountedPriceExclTax",
-        product?.finalPrice ?? ""
+        product.discountedPrice === 0
+          ? null
+          : formatPrice(product.discountedPrice)
       ),
     };
   };

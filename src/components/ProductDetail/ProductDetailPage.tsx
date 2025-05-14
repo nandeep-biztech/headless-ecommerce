@@ -32,13 +32,12 @@ interface ProductDetailPageProps {
 }
 
 const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
+  // hooks initialization
   const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
   const { recentlyProductsSettings } = useSetting();
-  const categoryId = useMemo(
-    () => searchParams.get("category_id") ?? "",
-    [searchParams]
-  );
+
+  // state initialization
   const [displayBreadcrumbs, setDisplayBreadcrumbs] = useState<
     BreadcrumbItem[]
   >([]);
@@ -53,6 +52,12 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
   const [baseProductRelatedProducts, setBaseProductRelatedProducts] = useState<
     ProductAPI.Product[] | null
   >([]);
+
+  // Getters
+  const categoryId = useMemo(
+    () => searchParams.get("category_id") ?? "",
+    [searchParams]
+  );
 
   const getBreadcrumbItems = useCallback(
     (breadcrumbs: ProductAPI.BreadcrumbItem[] | null, productName: string) => {
@@ -127,7 +132,7 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
 
   useEffect(() => {
     const fetchBreadcrumbData = async () => {
-      if (!baseProduct || !categoryId) return;
+      if (!baseProduct.sku || !categoryId) return;
       try {
         const productBreadcrumbData = await fetchProductBreadcrumbDetail({
           categoryId: Number(categoryId),

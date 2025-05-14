@@ -23,9 +23,12 @@ import {
   getFilteredAddress,
   isCartExpired,
 } from "@/utils/helpers";
-import { AccountAPI, CartAPI } from "headless-api-wrapper-types";
+import { AccountAPI, CartAPI, ProductAPI } from "headless-api-wrapper-types";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
-import { useAlert, useMultipleAlerts } from "headless-ui-components/Utilities/Alert";
+import {
+  useAlert,
+  useMultipleAlerts,
+} from "headless-ui-components/Utilities/Alert";
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
@@ -169,7 +172,7 @@ export const useCart = () => {
     setValidateCartQuantity(false);
     if (isProceedToCheckout) return;
     if (itemQuantities === null) return;
-    if (itemQuantities.cartItem.some(item => item.qty === 0)) {
+    if (itemQuantities.cartItem.some((item) => item.qty === 0)) {
       setValidateCartQuantity(true);
       return;
     }
@@ -476,23 +479,15 @@ export const useCart = () => {
     return false;
   };
 
-  const addAllToCartSharedWishlist = async (
-    code: string
-  ): Promise<boolean> => {
+  const addAllToCartSharedWishlist = async (code: string): Promise<boolean> => {
     try {
       setIsAddingAllItemsToCart(true);
-      const response = await addAllToCartWishlist({code: code});
+      const response = await addAllToCartWishlist({ code: code });
 
       if (response?.status === "success" && response.data) {
         await refetchCartDetails();
-        setAddAllToCartErrors(
-          response.data.success,
-          "success"
-        );
-        setAddAllToCartErrors(
-          response.data.errors,
-          "error"
-        );
+        setAddAllToCartErrors(response.data.success, "success");
+        setAddAllToCartErrors(response.data.errors, "error");
         setIsAddingAllItemsToCart(false);
         return true;
       }
@@ -503,7 +498,7 @@ export const useCart = () => {
       setIsAddToCartLoading(false);
     }
     return false;
-  }
+  };
 
   const addToCartFromCard = (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
@@ -620,49 +615,82 @@ export const useCart = () => {
 
   const prepareAddToCartPayload = (
     cartFormData: CartWishListFormData,
-    configurableProduct: { sku: string; id: string },
-    qtyEnabledAttribute?: string
-  ): Omit<CartAPI.AddToCartRequest, "cartId"> => {
+    configurableProduct: {
+      sku: string;
+      id: string;
+      associatedProductId: string;
+      associatedProductPrice: number;
+    },
+    matchingVariants: ProductAPI.ConfigurableProductLinks[],
+    qtyEnabledAttribute?: string,
+    isRFQEnabled?: boolean
+  ): Omit<CartAPI.AddToCartRequest, "cartId" | "storeId"> => {
+    // If qtyEnabledAttribute is not defined, return a simple payload
     if (!qtyEnabledAttribute) {
       return {
         items: [
           {
-            ...configurableProduct,
-            productId: configurableProduct.id,
+            id: configurableProduct.id,
+            sku: configurableProduct.sku,
+            productId: configurableProduct.associatedProductId,
             qty: cartFormData.qty,
             attributes: cartFormData.attributes,
+            ...(isRFQEnabled && {
+              price: configurableProduct.associatedProductPrice,
+              totalPrice:
+                configurableProduct.associatedProductPrice * cartFormData.qty,
+            }),
           },
         ],
         options: cartFormData.options,
       };
     }
 
+    // Extract quantity-driven attribute and filter remaining attributes
     const qtyDrivenAttr = cartFormData.attributes.find(
       (attr) => attr.optionId === qtyEnabledAttribute
     );
     const cartItemAttrs = cartFormData.attributes.filter(
       (attr) => attr.optionId !== qtyEnabledAttribute
     );
+
+    // Normalize option values into an array
     const optionValues = Array.isArray(qtyDrivenAttr?.optionValue)
       ? qtyDrivenAttr.optionValue
-      : qtyDrivenAttr?.optionValue
-      ? [qtyDrivenAttr.optionValue]
+      : qtyDrivenAttr?.optionValue !== undefined
+      ? [qtyDrivenAttr.optionValue] // Wrap single value in an array
       : [];
 
     return {
       options: cartFormData.options,
-      items: optionValues.map((optionValueId) => ({
-        ...configurableProduct,
-        productId: configurableProduct.id,
-        qty: qtyDrivenAttr?.qty?.[+optionValueId] ?? cartFormData.qty,
-        attributes: [
-          ...cartItemAttrs,
-          {
-            optionId: qtyDrivenAttr?.optionId ?? "",
-            optionValue: optionValueId,
-          },
-        ],
-      })),
+      ...(isRFQEnabled && { printingMethod: cartFormData.printingMethod }),
+      items: optionValues.map((optionValueId) => {
+        const productId = qtyDrivenAttr?.productId?.[optionValueId] ?? 0;
+        const qty = qtyDrivenAttr?.qty?.[+optionValueId] ?? cartFormData.qty;
+
+        // Retrieve matching variant safely
+        const variant = matchingVariants?.[productId];
+        const price =
+          variant?.discountedPrice === 0
+            ? variant?.basePrice
+            : variant?.discountedPrice;
+        const totalPrice = price ? price * cartFormData.qty : undefined;
+
+        return {
+          id: configurableProduct.id,
+          sku: configurableProduct.sku,
+          productId: productId.toString(),
+          qty,
+          ...(productId && variant && { price, totalPrice }),
+          attributes: [
+            ...cartItemAttrs,
+            {
+              optionId: qtyDrivenAttr?.optionId ?? "",
+              optionValue: optionValueId,
+            },
+          ],
+        };
+      }),
     };
   };
 

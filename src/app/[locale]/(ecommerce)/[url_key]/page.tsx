@@ -15,7 +15,7 @@ const CategoryProductList = dynamic(
 );
 
 const ProductDetailPage = dynamic(
-  () => import("@/components/ProductDetailSection/ProductDetailPage"),
+  () => import("@/components/ProductDetail/ProductDetailPage"),
   { ssr: false }
 );
 
