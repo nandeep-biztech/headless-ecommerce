@@ -38,7 +38,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
             title="Wishlist items"
             className="min-w-6"
           />
-          {Boolean(wishlistCount) && (
+          {Boolean(wishlistCount) && isLoggedIn &&(
             <span className="absolute -top-2 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap text-center bg-error">
               {wishlistCount}
             </span>

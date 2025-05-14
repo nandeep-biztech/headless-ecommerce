@@ -96,6 +96,11 @@ const CustomerCheckoutSummary = ({
                   localization={{
                     exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
                     qty: localization.orderDetails.qty,
+                    quantityRequired: localization.errors.general.required,
+                    minQuantity: localization.errors.general.minNumber.replace(
+                      "{min}",
+                      "0"
+                    ),
                   }}
                   storeURL={storeURL}
                   displayPrice={

@@ -8,6 +8,7 @@ export const COOKIE_STORAGE_KEY = {
 export const LOCAL_STORAGE_KEY = {
   CART_ID: "CART_ID",
   CURRENT_CURRENCY: "CURRENT_CURRENCY",
+  IS_LOGGED_IN: "IS_LOGGED_IN",
 };
 
 export const AUTH_BROADHCAST_CHANNEL = "customer-auth-channel";

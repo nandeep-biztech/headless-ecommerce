@@ -19,9 +19,9 @@ export function middleware(request: NextRequest) {
 
   const storeDetails = (() => {
     try {
-        return process.env.NEXT_PUBLIC_STORE_DETAILS ? JSON.parse(process.env.NEXT_PUBLIC_STORE_DETAILS) : [];
+        return process.env.STORE_DETAILS ? JSON.parse(process.env.STORE_DETAILS) : [];
     } catch (error) {
-        console.error("Invalid JSON in NEXT_PUBLIC_STORE_DETAILS:", error);
+        console.error("Invalid JSON in STORE_DETAILS:", error);
         return [];
     }
   })();

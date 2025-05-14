@@ -23,4 +23,5 @@ export const API_ROUTES = {
   GET_CONTACT_US_PAGE_DETAILS: "/api/contact-us",
   GET_SHARED_WISHLIST_ITEMS: "/api/wishlist/shared-items",
   GET_QUOTE: "/api/quote",
+  GET_ACCOUNT_VERIFY: "/api/customer/verify",
 };

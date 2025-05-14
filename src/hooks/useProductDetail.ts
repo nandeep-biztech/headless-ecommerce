@@ -121,6 +121,35 @@ export const useProductDetail = () => {
     return [];
   };
 
+  const isAddToWishlistEnabled = (
+    product: ProductAPI.ProductDetailsResult,
+    qtyEnabledAttribute?: string
+  ) => {
+    return (
+      !qtyEnabledAttribute &&
+      true &&
+      getSelectedPrintingMethod(product) === null
+    );
+
+    //TODO: replace true with !product.rfqEnable condition
+  };
+
+  const processAttributes = (
+    attributes: ProductAPI.ProductAttribute[],
+    qtyEnabledAttribute?: string
+  ) => {
+    return attributes
+      .map((attr) => ({
+        ...attr,
+        attributeCode: attr.attributeCode.replace(/_([a-z])/g, (_, char) =>
+          char.toUpperCase()
+        ),
+      }))
+      .sort((a, b) =>
+        b.id === qtyEnabledAttribute ? -1 : a.id === qtyEnabledAttribute ? 1 : 0
+      );
+  };
+
   return {
     alert,
     showAlert,
@@ -130,5 +159,7 @@ export const useProductDetail = () => {
     priceBreakDown,
     getSelectedPrintingMethod,
     getPrintingMethods,
+    isAddToWishlistEnabled,
+    processAttributes,
   };
 };

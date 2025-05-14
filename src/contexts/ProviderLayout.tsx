@@ -4,7 +4,7 @@ import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useState } from "react";
 import { CustomerProvider } from "./CustomerContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
+import { AUTH_BROADHCAST_CHANNEL, LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { useCustomer } from "@/hooks/useCustomer";
 import { WishlistProvider } from "./WishlistContext";
 import { CartProvider } from "./CartContext";
@@ -46,6 +46,7 @@ const ProviderLayout = ({
   const handleSocialLoginParam = useCallback(
     (socialLoginParam: string | null) => {
       if (socialLoginParam === "true") {
+        localStorage.setItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN, 'true');
         const newSearchParams = new URLSearchParams(searchParams);
         newSearchParams.delete("socialLogin");
         router.replace(`?${newSearchParams.toString()}`);
