@@ -11,6 +11,7 @@ import { CartProvider } from "./CartContext";
 import { LogoProvider } from "./LogoContext";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
+import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { StoreDetails } from "@/utils/cookies";
 
@@ -101,7 +102,9 @@ const ProviderLayout = ({
               setCustomerInfo={setCustomerInfo}
             >
               <CartProvider>
-                <WishlistProvider>{children}</WishlistProvider>
+                <WishlistProvider>
+                  <QuoteProvider>{children}</QuoteProvider>
+                </WishlistProvider>
               </CartProvider>
             </CustomerProvider>
           </LocalizationProvider>

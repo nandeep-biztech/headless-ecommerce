@@ -46,6 +46,7 @@ import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { useSetting } from "@/contexts/SettingContext";
 import { useDesignerTool } from "@/hooks/useDesignerTool";
+import { useQuote } from "@/hooks/useQuote";
 
 const RelatedProduct = dynamic(() => import("./RelatedProduct"), {
   ssr: false,
@@ -89,6 +90,7 @@ const ProductDetails = ({ productSku }: Props) => {
   const [qtyEnabledAttribute, setQtyEnabledAttribute] = useState<
     string | undefined
   >("");
+  const [rfqEnable, setRfqEnable] = useState<boolean>(false);
   const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
   const currentCategoryId = useMemo(
@@ -151,6 +153,7 @@ const ProductDetails = ({ productSku }: Props) => {
           );
           setUnavailableVariants(productData?.unavailableVariants ?? null);
           setQtyEnabledAttribute(productData?.qtyEnabledAttribute);
+          setRfqEnable(productData?.rfqEnable || false);
           setAttributes(true);
         }
         const productBreadcrumbData = await fetchProductBreadcrumbDetail({
@@ -279,7 +282,16 @@ const ProductDetails = ({ productSku }: Props) => {
     isAddToCartLoading,
     prepareAddToCartPayload,
   } = useCart();
-  const { recentlyProductsSettings } = useSetting();
+
+  const {
+    addToQuote,
+    prepareAddToQuotePayload,
+    isAddToQuoteLoading,
+    alert: quoteAlert,
+    clearAlert: clearQuoteAlert,
+  } = useQuote();
+
+  const { recentlyProductsSettings, desigerSettings } = useSetting();
   const handleCartClick = useCallback(
     async (data: CartWishListFormData, reset: () => void, itemId: string) => {
       if (itemId != "") {
@@ -318,8 +330,31 @@ const ProductDetails = ({ productSku }: Props) => {
     ]
   );
 
-  const mergedAlert = wishlistAlert || cartAlert;
-  const mergedClearAlert = wishlistAlert ? clearWishlistAlert : clearCartAlert;
+  const handleQuoteClick = useCallback(
+    async (data: CartWishListFormData, reset: () => void) => {
+      await addToQuote(
+        prepareAddToQuotePayload(
+          data,
+          configurableProduct,
+          qtyEnabledAttribute
+        ),
+        reset
+      );
+    },
+    [
+      addToQuote,
+      configurableProduct,
+      prepareAddToCartPayload,
+      qtyEnabledAttribute,
+    ]
+  );
+
+  const mergedAlert = wishlistAlert || cartAlert || quoteAlert;
+  const mergedClearAlert = wishlistAlert
+    ? clearWishlistAlert
+    : cartAlert
+    ? clearCartAlert
+    : clearQuoteAlert;
 
   if (isProductDetailLoading && productDetails === undefined) {
     router.replace("/not-found");
@@ -383,10 +418,13 @@ const ProductDetails = ({ productSku }: Props) => {
                       handleWishlistClick={handleWishlistClick}
                       handleDesignItClick={handleDesignItClick}
                       handleCartClick={handleCartClick}
+                      handleQuoteClick={handleQuoteClick}
                       isAddToCartLoading={isAddToCartLoading}
+                      isAddToQuoteLoading={isAddToQuoteLoading}
                       onReviewClick={() => handleTabChangeEvent("tab3")}
                       configurableProductLinks={configurableProductLinks}
                       qtyEnabledAttribute={qtyEnabledAttribute}
+                      rfqEnable={desigerSettings.rfqEnable && rfqEnable}
                     />
                   )}
                 </div>

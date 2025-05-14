@@ -79,6 +79,7 @@
     "upload": "Caricare",
     "removeImage": "Rimuovi immagine",
     "designItButton": "Personalizza",
+    "quote": "Aggiungi al Preventivo",
     "editDesignIt": "Modifica design",
     "deleteDesignIt": "Elimina design",
     "designDeleteTitle": "Sei assolutamente sicuro?",
@@ -262,6 +263,14 @@
     "generalPlaceholder": "Inserisci {fieldName}",
     "selectPlaceholder": "Seleziona {fieldName}"
   },
+  "quote": {
+    "quote": "Preventivo",
+    "quoteCart": "Carrello Preventivi",
+    "emptyQuote": "Non hai articoli nel tuo preventivo.",
+    "updateQuote": "Aggiorna Preventivo",
+    "clearQuote": "Cancella Preventivo",
+    "submitQuote": "Invia Preventivo"
+  },
   "errors": {
     "email": {
       "required": "L'email è obbligatoria.",
@@ -429,6 +438,10 @@
     },
     "checkout": {
       "formError": "Compila tutti i campi obbligatori per procedere."
+    },
+    "quote": {
+      "addToQuoteSuccess": "L'articolo è stato aggiunto con successo al tuo preventivo.",
+      "addToQuoteError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo."
     }
   },
   "pagination": {

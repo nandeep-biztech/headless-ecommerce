@@ -97,7 +97,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
-        {!isLoading && !hasItems && <EmptyCart />}
+        {!isLoading && !hasItems && <EmptyCart emptyMessage={localization.cart.emptyCart} />}
         {isLoading && !hasItems && <MinicartSkeleton />}
         {hasItems && (
           <>

@@ -79,6 +79,7 @@
     "upload": "Télécharger",
     "removeImage": "Supprimer l'Image",
     "designItButton": "Personnaliser",
+    "quote": "Ajouter au Devis",
     "editDesignIt": "Modifier le design",
     "deleteDesignIt": "Supprimer le design",
     "designDeleteTitle": "Êtes-vous absolument sûr ?",
@@ -247,6 +248,14 @@
     "sendCheckTo": "Envoyer le Chèque à :",
     "orderNotFoundMessage": "Commande non trouvée.",
     "poNumberLabel": "Numéro de Bon de Commande"
+  },
+  "quote": {
+    "quote": "Devis",
+    "quoteCart": "Panier de devis",
+    "emptyQuote": "Vous n'avez aucun article dans votre panier de devis.",
+    "updateQuote": "Mettre à jour le devis",
+    "clearQuote": "Vider le devis",
+    "submitQuote": "Soumettre le devis"
   },
   "placeholders": {
     "email": "Entrez votre E-mail",
@@ -429,6 +438,10 @@
     },
     "checkout": {
       "formError": "Veuillez remplir tous les champs obligatoires pour continuer."
+    },
+    "quote": {
+      "addToQuoteSuccess": "L'article a été ajouté avec succès à votre devis.",
+      "addToQuoteError": "Une erreur s'est produite lors de l'ajout de l'article à votre devis."
     }
   },
   "pagination": {

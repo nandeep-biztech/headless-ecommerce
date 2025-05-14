@@ -85,6 +85,7 @@
     "noImageAvailable": "No image available",
     "removeImage": "Remove Image",
     "designItButton": "Design It",
+    "quote": "Add to Quote",
     "editDesignIt": "Edit Design",
     "deleteDesignIt": "Delete Design",
     "designDeleteTitle": "Are you absolutely sure?",
@@ -256,6 +257,14 @@
     "orderNotFoundMessage": "Order not found.",
     "poNumberLabel": "Purchase Order Number"
   },
+  "quote": {
+    "quote": "Quote",
+    "quoteCart": "Quote Cart",
+    "emptyQuote": "You have no items in your quote.",
+    "updateQuote": "Update Quote",
+    "clearQuote": "Clear Quote",
+    "submitQuote": "Submit Quote"
+  },
   "placeholders": {
     "email": "Enter your Email",
     "password": "Enter your Password",
@@ -400,8 +409,8 @@
       "updateQuantityError": "Failed to update quantity.",
       "clearCustomerCartSuccess": "Customer cart cleared successfully!",
       "clearCustomerCartError": "Failed to clear customer cart.",
-      "removeItemSuccess": "Item removed from cart successfully!",
-      "removeItemError": "Failed to remove item from cart.",
+      "removeItemSuccess": "Item removed from successfully!",
+      "removeItemError": "Failed to remove item.",
       "couponSuccess": "Coupon applied successfully!",
       "couponError": "Failed to apply coupon.",
       "removeCouponSuccess": "Coupon removed successfully!",
@@ -439,6 +448,10 @@
     },
     "checkout": {
       "formError": "Please fill in all required fields to proceed."
+    },
+    "quote": {
+      "addToQuoteSuccess": "The item has been successfully added to your quote.",
+      "addToQuoteError": "An error occurred while adding the item to your quote."
     }
   },
   "pagination": {
