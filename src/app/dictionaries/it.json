@@ -409,7 +409,7 @@
       "maxQuantityExceeded": "Non puoi ordinare più di {max} unità.",
       "minQuantityRequired": "È necessario un minimo di {min} unità per procedere.",
       "minimumQuantityToAddToCart": "Inserisci una quantità per almeno un'opzione prima di aggiungere al carrello.",
-      "printingRequired": "È richiesta almeno una modalità di stampa.",
+      "printingRequired": "È richiesto almeno un metodo e una posizione di stampa.",
       "stockAvailable": "Solo {qty} articoli disponibili in magazzino."
     },
     "wishlist": {
