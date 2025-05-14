@@ -1,0 +1,390 @@
+"use client";
+
+import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import { FilterIcon } from "headless-ui-components/FilterPanel";
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import ProductListFilterPanel from "./ProductListFilterPanel";
+import ProductListSection from "./ProductListSection";
+import { useSearchParams } from "next/navigation";
+import ProductListBreadcrumbsSkeleton from "./Skeleton/ProductListBreadcrumbSkeleton";
+import {
+  BreadcrumbItem,
+  Filters,
+  SearchParams,
+  View,
+} from "@/types/productList.types";
+import ProductListFilterPanelSkeleton from "./Skeleton/ProductListFilterPanelSkeleton";
+import ProductListSectionSkeleton from "./Skeleton/ProductListSectionSkeleton";
+import ProductListNotFound from "./ProductListNotFound";
+import ProductListService from "@/services/ProductListService";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
+import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
+import {
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
+} from "@/constants";
+import { isMobile } from "@/utils/helpers";
+
+interface ProductListLayoutProps {
+  breadcrumbItems: BreadcrumbItem[];
+  categoryDetail?: CategoryAPI.CategoryDetail;
+  isCategoryPage?: boolean;
+  isCategoryDetailLoading?: boolean;
+  isSearchPage?: boolean;
+}
+
+const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
+  <Link {...props} />
+);
+
+const ProductListLayout = ({
+  breadcrumbItems,
+  categoryDetail,
+  isCategoryPage = false,
+  isCategoryDetailLoading = false,
+  isSearchPage = false,
+}: ProductListLayoutProps) => {
+  const { localization } = useLocalization();
+
+  // URL and Search Parameters
+  const searchParams = useSearchParams();
+  const searchText = searchParams.get("searchText") ?? "";
+  const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
+  const hasFetchedInitialData = useRef<boolean>(false);
+  const [isFetchingInitialData, setIsFetchingInitialData] =
+    useState<boolean>(false);
+
+  // UI State
+  const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
+
+  // Data States
+  const [filterState, setFilterState] = useState({
+    keys: [] as string[],
+    isLoading: true,
+    response: {} as CategoryAPI.ListingFilterSectionResponse,
+  });
+
+  const [productState, setProductState] = useState({
+    products: [] as ProductAPI.Product[],
+    pagination: {} as ProductAPI.Pagination,
+    isLoading: true,
+  });
+
+  // Derived/Computed Values
+  const searchPageTitle = searchText
+    ? `${localization.messages.search.searchResultsFor} "${searchText}"`
+    : localization.messages.search.searchResults;
+
+  const pageTitle = useMemo(() => {
+    if (isCategoryPage) return categoryDetail?.name;
+    if (isSearchPage) return searchPageTitle;
+  }, [isCategoryPage, isSearchPage, categoryDetail?.name, searchPageTitle]);
+
+  const currentView = useMemo(
+    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
+    [searchParams]
+  );
+  
+  const currentRowsPerPage = useMemo(() => {
+    const defaultValue =
+      currentView === "list"
+        ? DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST
+        : DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID;
+    
+    const allowedOptions = currentView === "list"
+      ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
+      : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID;
+
+    const pageSize = Number(searchParams.get("pageSize")) || defaultValue;
+    
+    // Return defaultValue if pageSize is not in allowed options
+    return allowedOptions.includes(pageSize) ? pageSize : defaultValue;
+  }, [searchParams, currentView]);
+
+  const parsedSearchParams: SearchParams = useMemo(
+    () => ({
+      searchText: searchParams.get("searchText") ?? "",
+      pageNumber: Number(searchParams.get("pageNumber")) || 1,
+      sortableAttribute: searchParams.get("sortableAttribute") ?? "",
+      sortOrder: searchParams.get("sortOrder") ?? "",
+      pageSize: Number(searchParams.get("pageSize")) || currentRowsPerPage,
+      filters: {
+        ...filterState.keys.reduce((acc, key) => {
+          const values = searchParams.getAll(`filters[${key}]`);
+          if (values.length > 0) acc[key] = values;
+          return acc;
+        }, {} as Filters),
+        ...(searchParams.getAll("filters[category_id]").length > 0 && {
+          category_id: searchParams.getAll("filters[category_id]"),
+        }),
+      },
+    }),
+    [searchParams, filterState.keys, currentRowsPerPage]
+  );
+
+  // Memoize expensive filter criteria generation
+  const filterCriteria = useMemo(
+    () => ({
+      ...ProductListService.generateFilterCriteria(
+        parsedSearchParams.filters ?? {}
+      ),
+    }),
+    [parsedSearchParams.filters]
+  );
+
+  // Utility Functions
+  const compareParamArrays = useCallback(
+    (current: URLSearchParams, prev: URLSearchParams, key: string) => {
+      const sortAndJoin = (params: URLSearchParams) =>
+        params
+          .getAll(key)
+          .sort((a, b) => a.localeCompare(b))
+          .join(",");
+      return sortAndJoin(current) !== sortAndJoin(prev);
+    },
+    []
+  );
+
+  const fetchFilterPanelData = useCallback(async () => {
+    try {
+      setFilterState((prev) => ({ ...prev, isLoading: true }));
+
+      const filterResponse: CategoryAPI.ListingFilterSectionResponse =
+        await fetchClient.endpoint(API_ROUTES.GET_CATEGORY_FILTER_PANEL).get({
+          ...(categoryDetail?.id && { categoryId: categoryDetail?.id }),
+          ...(searchText && { searchText }),
+        });
+
+      const updatedKeys =
+        filterResponse.data?.filterSection
+          ?.filter((item) => item.code)
+          .map((item) => item.code) ?? [];
+
+      setFilterState({
+        response: filterResponse,
+        keys: updatedKeys,
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error("Failed to fetch filter panel:", error);
+      setFilterState((prev) => ({ ...prev, isLoading: false }));
+    }
+  }, [categoryDetail?.id, searchText]);
+
+  const fetchProductData = useCallback(async () => {
+    try {
+      setProductState((prev) => ({ ...prev, isLoading: true }));
+      const productResponse: ProductAPI.ProductListResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_CATEGORY_PRODUCTS)
+        .get({
+          categoryId: categoryDetail?.id,
+          pageNumber: parsedSearchParams.pageNumber,
+          searchText: parsedSearchParams.searchText,
+          sortableAttribute: parsedSearchParams.sortableAttribute,
+          sortOrder: parsedSearchParams.sortOrder,
+          pageSize: parsedSearchParams.pageSize,
+          filterCriteria,
+        });
+      setProductState({
+        products: productResponse?.data?.products ?? [],
+        pagination:
+          productResponse?.data?.pagination ?? ({} as ProductAPI.Pagination),
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error("Failed to fetch products:", error);
+      setProductState((prev) => ({ ...prev, isLoading: false }));
+    }
+  }, [parsedSearchParams, filterCriteria, categoryDetail?.id]);
+
+  useEffect(() => {
+    if (
+      (isCategoryPage && !categoryDetail?.id) ||
+      (isSearchPage && !searchText)
+    ) {
+      return;
+    }
+
+    const previousParams = previousSearchParamsRef.current;
+    const currentParams = searchParams;
+
+    const getChangedKeys = () => {
+      const currentKeys = Array.from(currentParams.entries()).map(
+        ([key]) => key
+      );
+      const previousKeys = Array.from(previousParams?.entries() ?? []).map(
+        ([key]) => key
+      );
+
+      return Array.from(new Set([...currentKeys, ...previousKeys])).filter(
+        (key) =>
+          previousParams &&
+          compareParamArrays(currentParams, previousParams, key)
+      );
+    };
+
+    const changedKeys = getChangedKeys();
+    previousSearchParamsRef.current = searchParams;
+
+    const shouldFetchProductData =
+      !isFetchingInitialData &&
+      !(
+        (changedKeys.length === 1 && changedKeys.includes("view")) ||
+        changedKeys.length === 0
+      );
+
+    if (!hasFetchedInitialData.current && !isFetchingInitialData) {
+      setIsFetchingInitialData(true);
+      Promise.all([fetchFilterPanelData(), fetchProductData()])
+        .then(() => {
+          hasFetchedInitialData.current = true;
+          setIsFetchingInitialData(false);
+        })
+        .catch((error) =>
+          console.error("Failed to fetch initial data:", error)
+        );
+    } else if (shouldFetchProductData) {
+      fetchProductData();
+    }
+  }, [
+    categoryDetail?.id,
+    searchText,
+    isCategoryPage,
+    isSearchPage,
+    parsedSearchParams,
+    fetchProductData,
+    fetchFilterPanelData,
+    searchParams,
+    compareParamArrays,
+    isFetchingInitialData,
+  ]);
+
+  useEffect(() => {
+    const handleScroll = (event: Event) => {
+      event.preventDefault();
+    };
+
+    if (isFilterSidebarOpen) {
+      document.body.classList.add("overflow-hidden");
+      window.addEventListener("scroll", handleScroll, { passive: false });
+    } else {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("scroll", handleScroll);
+    }
+
+    // Cleanup function to remove the class and event listener when the component unmounts
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, [isFilterSidebarOpen]);
+
+  if (
+    (isCategoryPage &&
+      !isCategoryDetailLoading &&
+      Object.keys(categoryDetail ?? {}).length === 0) ||
+    (!filterState.isLoading &&
+      filterState.response.data?.filterSection.length === 0 &&
+      filterState.response.data?.trendingCategories.length === 0)
+  ) {
+    return (
+      <>
+        <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+        <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+          <div className="container container-small">
+            <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
+              <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
+                {pageTitle}
+              </h1>
+            </div>
+            <ProductListNotFound />
+          </div>
+        </section>
+      </>
+    );
+  }
+
+  return (
+    <>
+      {!isSearchPage && <BreadCrumbSchema breadcrumbs={breadcrumbItems} />}
+      {isCategoryDetailLoading ? (
+        <ProductListBreadcrumbsSkeleton />
+      ) : (
+        <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+      )}
+      <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+        <div className="container container-small">
+          {isCategoryDetailLoading ? (
+            <div className="mb-6 xl:mb-10 max-[767px]:justify-center">
+              <div className="bg-gray-300 skeleton h-10 md:h-14 rounded-md w-full md:w-96 mt-2"></div>
+            </div>
+          ) : (
+            <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
+              <FilterIcon
+                label={localization.products.filter}
+                isOpen={isFilterSidebarOpen}
+                onClick={() => setIsFilterSidebarOpen(true)}
+                ImageComponent={Image}
+                iconSrc="/images/icons/filter.svg"
+                title={localization.products.filter}
+              />
+              <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
+                {pageTitle}
+              </h1>
+            </div>
+          )}
+          <div className="flex flex-wrap">
+            {filterState.isLoading ||
+            (isFetchingInitialData && productState.isLoading) ? (
+              <ProductListFilterPanelSkeleton />
+            ) : (
+              <ProductListFilterPanel
+                filterPanel={filterState.response}
+                isFilterSidebarOpen={isFilterSidebarOpen}
+                setIsFilterSidebarOpen={setIsFilterSidebarOpen}
+                parsedSearchParams={parsedSearchParams}
+              />
+            )}
+            {productState.isLoading ||
+            (isFetchingInitialData && filterState.isLoading) ? (
+              <ProductListSectionSkeleton
+                view={currentView as View}
+              />
+            ) : (
+              <>
+                {productState.products.length > 0 ? (
+                  <ProductListSection
+                    products={productState.products}
+                    pagination={productState.pagination}
+                    sortingMethods={
+                      filterState.response?.data?.sortingMethods ?? []
+                    }
+                    categoryId={categoryDetail?.id}
+                  />
+                ) : (
+                  <ProductListNotFound />
+                )}
+              </>
+            )}
+          </div>
+          {isFilterSidebarOpen && (
+            <div
+              className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
+                isFilterSidebarOpen ? "opacity-60" : "opacity-0"
+              }`}
+            ></div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default ProductListLayout;

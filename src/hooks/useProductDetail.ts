@@ -1,0 +1,165 @@
+import { useCallback, useEffect } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
+import Cookies from "js-cookie";
+import { useSetting } from "@/contexts/SettingContext";
+import { ProductAPI } from "headless-api-wrapper-types";
+
+export const useProductDetail = () => {
+  const { alert, showAlert, clearAlert } = useAlert();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const { currencySettings, taxPriceDisplaySettings } = useSetting();
+
+  const handleAlertFromQuery = useCallback(() => {
+    const alertType = searchParams.get("alert_type");
+    const alertMessage = searchParams.get("alert_message");
+
+    // Remove query parameters from the URL after processing
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete("alert_type");
+    newSearchParams.delete("alert_message");
+    router.replace(`?${newSearchParams.toString()}`);
+
+    if (alertType && alertMessage) {
+      showAlert(decodeURIComponent(alertMessage), alertType as AlertType);
+    }
+  }, [searchParams, showAlert, router]);
+
+  useEffect(() => {
+    handleAlertFromQuery();
+  }, [handleAlertFromQuery]);
+
+  const selectedCurrency = () => {
+    const currentCurrency =
+      Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
+
+    const foundCurrency = currencySettings.available.find(
+      (currency) => currency.currencyName === currentCurrency
+    );
+
+    // Ensure selectedCurrency always has valid values
+    return (
+      foundCurrency ?? {
+        currencyName: currencySettings.default,
+        currencySymbol:
+          currencySettings.available.find(
+            (currency) => currency.currencyName === currencySettings.default
+          )?.currencySymbol ?? "$", // Provide a default symbol
+        currencyRate:
+          currencySettings.available.find(
+            (currency) => currency.currencyName === currencySettings.default
+          )?.currencyRate ?? "1", // Provide a default rate
+      }
+    );
+  };
+
+  const priceBreakDown = (
+    product: ProductAPI.ProductDetailsResult,
+    configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
+    formatPrice: (price: number) => string
+  ) => {
+    const getMinPrice = (
+      key: keyof ProductAPI.ConfigurableProductLinks,
+      fallback: string
+    ) => {
+      const validPrices = configurableProductLinks
+        .map((link) => link[key])
+        .filter(
+          (value): value is number => typeof value === "number" && !isNaN(value)
+        );
+
+      return validPrices.length > 0
+        ? formatPrice(Math.min(...validPrices))
+        : fallback;
+    };
+
+    return {
+      basePrice: getMinPrice("basePrice", product?.price.toString() ?? ""),
+      basePriceExclTax: getMinPrice(
+        "basePriceExclTax",
+        product?.price.toString() ?? ""
+      ),
+      discountedPrice: getMinPrice(
+        "discountedPrice",
+        product?.finalPrice ?? ""
+      ),
+      discountedPriceExclTax: getMinPrice(
+        "discountedPriceExclTax",
+        product?.finalPrice ?? ""
+      ),
+    };
+  };
+
+  const getSelectedPrintingMethod = (
+    product: ProductAPI.ProductDetailsResult
+  ) => {
+    if (product.standardPrintingMethods) return "standard_printing";
+    if (product.locationWisePrintingMethods) return "location_wise_printing";
+    return null;
+  };
+
+  const getPrintingMethods = (
+    product: ProductAPI.ProductDetailsResult
+  ): ProductAPI.LocationWisePrintingMethod[] => {
+    const method = getSelectedPrintingMethod(product);
+
+    if (method === "location_wise_printing") {
+      return product.locationWisePrintingMethods ?? [];
+    }
+
+    if (method === "standard_printing" && product?.standardPrintingMethods) {
+      const { locations, printingMethods } = product.standardPrintingMethods;
+      return locations.map((location) => ({
+        designAreaId: location.designAreaId,
+        thumbImage: location.thumbImage,
+        locationName: location.locationName,
+        printingMethods: printingMethods ?? [],
+      }));
+    }
+
+    return [];
+  };
+
+  const isAddToWishlistEnabled = (
+    product: ProductAPI.ProductDetailsResult,
+    qtyEnabledAttribute?: string
+  ) => {
+    return (
+      !qtyEnabledAttribute &&
+      true &&
+      getSelectedPrintingMethod(product) === null
+    );
+
+    //TODO: replace true with !product.rfqEnable condition
+  };
+
+  const processAttributes = (
+    attributes: ProductAPI.ProductAttribute[],
+    qtyEnabledAttribute?: string
+  ) => {
+    return attributes
+      .map((attr) => ({
+        ...attr,
+        attributeCode: attr.attributeCode.replace(/_([a-z])/g, (_, char) =>
+          char.toUpperCase()
+        ),
+      }))
+      .sort((a, b) =>
+        b.id === qtyEnabledAttribute ? -1 : a.id === qtyEnabledAttribute ? 1 : 0
+      );
+  };
+
+  return {
+    alert,
+    showAlert,
+    clearAlert,
+    selectedCurrency,
+    taxPriceDisplaySettings,
+    priceBreakDown,
+    getSelectedPrintingMethod,
+    getPrintingMethods,
+    isAddToWishlistEnabled,
+    processAttributes,
+  };
+};

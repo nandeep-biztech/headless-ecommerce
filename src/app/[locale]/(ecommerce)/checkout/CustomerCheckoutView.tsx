@@ -1,0 +1,508 @@
+"use client";
+import { CheckIcon } from "@radix-ui/react-icons";
+import { ROUTES } from "@/constants/route";
+import { useCartDetails } from "@/contexts/CartContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useRouter } from "nextjs-toploader/app";
+
+import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { useAuthenticate } from "@/hooks/useAuthenticate";
+
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import {
+  CheckUserAccount,
+  CheckoutPaymentMethod,
+  CheckoutShippingMethod,
+} from "headless-ui-components/Checkout";
+import debounce from "lodash/debounce";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useAddress } from "@/hooks/useAddress";
+import { useCart } from "@/hooks/useCart";
+import * as Checkbox from "@radix-ui/react-checkbox";
+
+import { ApplyDiscount } from "headless-ui-components/Cart";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+
+import CustomerAddressList from "./CustomerAddressList";
+import GuestAddressForm from "./GuestAddressForm";
+import { useCheckout } from "@/hooks/useCheckout";
+import { CartAPI } from "headless-api-wrapper-types";
+import CheckoutPageSkeleton, {
+  PaymentMethodSkeleton,
+  ShippingMethodSkeleton,
+} from "./CheckoutPageSkeleton";
+import CustomerCheckoutSummary from "./CustomerCheckoutSummary";
+import {
+  generateRedirectUrl,
+  isPaymentMethodRedirect,
+  PURCHASEORDER,
+} from "@/utils/paymentMethods";
+
+const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
+  <Link {...props} />
+);
+
+const CustomerCheckoutView = () => {
+  const router = useRouter();
+
+  const userAccountTriggerValidationRef = useRef<() => Promise<boolean>>(null);
+  const authUserAddressTriggerValidationRef =
+    useRef<() => Promise<boolean>>(null);
+  const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
+  const billingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
+  const shippingMethodTriggerValidationRef =
+    useRef<() => Promise<boolean>>(null);
+  const paymentMethodTriggerValidationRef =
+    useRef<() => Promise<boolean>>(null);
+
+  const [isCheckoutPageValid, setIsCheckoutPageValid] = useState(false);
+  const [sameAsShipping, setSameAsShipping] = useState(true);
+  const [isCheckoutPageInitialized, setIsCheckoutPageInitialized] =
+    useState(false);
+  const [guestEmail, setGuestEmail] = useState("");
+
+  const { storeURL, localization } = useLocalization();
+
+  const {
+    shippingAddress,
+    billingAddress,
+    cartDetails,
+    isLoading,
+    fetchShippingRates,
+    hasCartError,
+    shippingRates,
+    fetchSavedCartDetails,
+    defaultFormValues,
+    setShippingMethodState,
+    refetchCartTotal,
+    shippingMethod,
+    paymentMethodCode,
+    setPaymentMethodCode,
+    poNumber,
+    setPoNumber,
+    isFetchingShippingRates,
+    isProceedToCheckout,
+    isFetchingCartSummary,
+    refetchCartDetails,
+  } = useCartDetails();
+
+  const { orderSummary } = cartDetails;
+
+  const {
+    isFetchingPaymentMethods,
+    paymentMethods,
+    fetchPaymentMethods,
+    createOrder,
+    orderComment,
+    setOrderComment,
+    alert: checkoutAlert,
+  } = useCheckout();
+
+  const {
+    handleCoupon,
+    alert: cartAlert,
+    clearAlert: clearCartAlert,
+  } = useCart();
+
+  const {
+    isLoggedIn,
+    isLoading: isCustomerInfoLoading,
+    customerInfo,
+  } = useCustomerInfo();
+  const { checkCustomerExists, email, setEmail } = useAuthenticate();
+
+  const {
+    setSelectedCountry,
+    selectedCountry,
+    countries,
+    states,
+    fetchCountries,
+    fetchStates,
+    alert: addressAlert,
+    showAlert,
+    clearAlert: clearAddressALert,
+  } = useAddress();
+
+  useEffect(() => {
+    if ((cartDetails.cartCount == 0 || hasCartError) && !isLoading) {
+      router.push(`${storeURL}${ROUTES.CART}`);
+    }
+    if (!isLoading && !isCustomerInfoLoading && !hasCartError) {
+      setIsCheckoutPageValid(true);
+    }
+  }, [cartDetails, isLoading, isCustomerInfoLoading]);
+
+  useEffect(() => {
+    if (email !== "") {
+      router.push(
+        `${storeURL}${ROUTES.LOGIN}?redirect=${storeURL}${
+          ROUTES.CHECKOUT
+        }&email=${email}&alert_type=info&alert_message=${encodeURIComponent(
+          localization.checkout.emailExists
+        )}`
+      );
+    }
+  }, [email]);
+
+  useEffect(() => {
+    if (isCheckoutPageValid) {
+      initializeCheckout();
+    }
+  }, [isCheckoutPageValid]);
+
+  useEffect(() => {
+    if (
+      shippingAddress.countryId &&
+      selectedCountry !== shippingAddress.countryId
+    )
+      setSelectedCountry(shippingAddress.countryId);
+  }, [shippingAddress.countryId]);
+
+  useEffect(() => {
+    (async () => {
+      await fetchStates();
+    })();
+  }, [fetchStates, selectedCountry, shippingAddress.countryId]);
+
+  useEffect(() => {
+    if (shippingAddress.countryId) {
+      (async () => {
+        await fetchShippingRates();
+      })();
+    }
+  }, [
+    cartDetails.cartCount,
+    shippingAddress.countryId,
+    shippingAddress.regionId,
+    shippingAddress.postcode,
+  ]);
+
+  useEffect(() => {
+    (async () => {
+      await refetchCartTotal();
+      await fetchPaymentMethods();
+    })();
+  }, [
+    shippingMethod.shippingCarrierCode,
+    shippingMethod.shippingMethodCode,
+    shippingAddress.countryId,
+    shippingAddress.regionId,
+    shippingAddress.postcode,
+    billingAddress.countryId,
+    billingAddress.regionId,
+    billingAddress.postcode,
+  ]);
+
+  useEffect(() => {
+    (async () => {
+      await fetchPaymentMethods();
+    })();
+  }, [orderSummary?.grandTotal]);
+
+  useEffect(() => {
+      (async () => {
+        await refetchCartDetails();
+      })();
+    }, [orderSummary?.subtotalInclTax]);
+
+  useEffect(() => {
+    if (checkoutAlert) {
+      showAlert(checkoutAlert.message, checkoutAlert.type);
+    }
+  }, [checkoutAlert, showAlert]);
+
+  const handleCountrySelection = async (value: string | number) => {
+    if (value) setSelectedCountry(String(value));
+  };
+
+  const debouncedCheckEmail = useCallback(
+    debounce(async (email: string) => {
+      setGuestEmail(email);
+      const exists = await checkCustomerExists(email);
+      if (exists) setEmail(email);
+    }, 500),
+    []
+  );
+
+  const isFormValid = async () => {
+    const validationPromises = [
+      !isLoggedIn && userAccountTriggerValidationRef.current?.(),
+      !isLoggedIn && shippingTriggerValidationRef.current?.(),
+      !isLoggedIn && sameAsShipping
+        ? Promise.resolve(true)
+        : billingTriggerValidationRef.current?.(),
+      isLoggedIn && shippingAddress.addressId && billingAddress.addressId && shippingAddress.addressId !== "0" && billingAddress.addressId !== "0",
+      isLoggedIn && authUserAddressTriggerValidationRef.current?.(),
+      shippingMethodTriggerValidationRef.current?.(),
+      paymentMethodTriggerValidationRef.current?.(),
+    ].filter(Boolean);
+
+    if (!validationPromises.length) return;
+
+    const results = await Promise.all(validationPromises);
+    return results.every((result) => result);
+  };
+
+  const isValidBase64 = (str: string) => {
+    try {
+      const base64Regex =
+        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+      return base64Regex.test(str);
+    } catch (e) {
+      console.error(e);
+      return false;
+    }
+  };
+
+  const handleProceedToCheckout = async () => {
+    const isValid = await isFormValid();
+    if (isValid) {
+      const customerEmail = isLoggedIn ? customerInfo?.email || "" : guestEmail;
+      const response = await createOrder(customerEmail, sameAsShipping);
+      if (response) {
+        if (isPaymentMethodRedirect(paymentMethodCode)) {
+          const redirectUrl = generateRedirectUrl(paymentMethodCode, response);
+          if (redirectUrl !== "") {
+            window.location.href = redirectUrl;
+          } else {
+            showAlert(localization.general.error, "error");
+          }
+        } else {
+          if (
+            isValidBase64(response.orderId.toString()) &&
+            isValidBase64(response.incrementId.toString())
+          ) {
+            window.location.href = `${storeURL}${ROUTES.ORDER_SUCCESS}?orderId=${response.orderId}&incrementId=${response.incrementId}`;
+          } else {
+            const orderId = btoa(response.orderId.toString());
+            const incrementId = btoa(response.incrementId.toString());
+            window.location.href = `${storeURL}${ROUTES.ORDER_SUCCESS}?orderId=${orderId}&incrementId=${incrementId}`;
+          }
+        }
+      }
+    } else showAlert(localization.messages.checkout.formError, "error");
+  };
+
+  const handleShippingMethodChange = (
+    shippingMethod: CartAPI.ShippingMethod
+  ) => {
+    setShippingMethodState({ ...shippingMethod });
+  };
+
+  const handlePaymentMethodChange = (paymentMethodCode: string, poNumber?: string) => {
+    setPaymentMethodCode(paymentMethodCode);
+    setPoNumber(poNumber || "");
+  };
+
+  const initializeCheckout = async () => {
+    await Promise.all([
+      fetchCountries(),
+      fetchSavedCartDetails(),
+      fetchPaymentMethods(),
+    ]).finally(() => {
+      setIsCheckoutPageInitialized(true);
+    });
+  };
+
+  const mergedAlert = cartAlert || addressAlert;
+  const mergedClearAlert = cartAlert ? clearCartAlert : clearAddressALert;
+
+  const breadcrumbItems = [
+    { label: localization.general.home, href: `${storeURL}` },
+    {
+      label: localization.checkout.checkout,
+      href: `${storeURL}${ROUTES.CHECKOUT}`,
+    },
+  ];
+
+  return (
+    <>
+      <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+      {(!isCheckoutPageValid || !isCheckoutPageInitialized) && (
+        <CheckoutPageSkeleton />
+      )}
+      {isCheckoutPageValid && isCheckoutPageInitialized && (
+        <section className="">
+          <div className="container">
+            <h2 className="text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium pb-10 text-center">
+              {localization.checkout.checkout}
+            </h2>
+            {mergedAlert && (
+              <Alert
+                message={mergedAlert.message}
+                type={mergedAlert.type}
+                onClose={mergedClearAlert}
+              />
+            )}
+            <div
+              className={`grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-8 ${
+                isProceedToCheckout ? "pointer-events-none" : ""
+              }`}
+            >
+              <div className="border rounded-lg p-3 lg:p-5 h-fit">
+                <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
+                  {!isLoggedIn ? localization.checkout.shippingAddress : localization.checkout.shippingAndBillingAddress}
+                </h3>
+
+                {!isLoggedIn && (
+                  <>
+                    <form>
+                      <CheckUserAccount
+                        handleEmailChange={debouncedCheckEmail}
+                        localization={{
+                          emailLabel: localization.customer.label.email,
+                          emailRequired: localization.errors.email.required,
+                          emailInvalid: localization.errors.email.invalid,
+                          emailNotice: localization.checkout.emailNotice,
+                          accountAfterCheckout:
+                            localization.checkout.accountAfterCheckout,
+                          createAccount:
+                            localization.registration.createAccount,
+                        }}
+                        registerUrl={`${storeURL}${ROUTES.REGISTER}`}
+                        LinkComponent={Link}
+                        triggerValidationRef={userAccountTriggerValidationRef}
+                      />
+                    </form>
+                    <GuestAddressForm
+                      sameAsShipping={sameAsShipping}
+                      formType="shipping"
+                      countries={countries}
+                      triggerValidationRef={shippingTriggerValidationRef}
+                    />
+                  </>
+                )}
+                {isLoggedIn && (
+                  <CustomerAddressList
+                    countries={countries}
+                    states={states}
+                    handleCountrySelection={handleCountrySelection}
+                    showAlert={showAlert}
+                    triggerValidationRef={authUserAddressTriggerValidationRef}
+                  />
+                )}
+              </div>
+
+              <div className="*:mb-8">
+                <div className="border rounded-lg p-3 lg:p-5 h-fit last:mb-0">
+                  <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
+                    {localization.checkout.shippingMethod}
+                  </h3>
+                  {isFetchingShippingRates && <ShippingMethodSkeleton />}
+                  {!isFetchingShippingRates && (
+                    <CheckoutShippingMethod
+                      shippingRates={shippingRates}
+                      localization={{
+                        noQuotesAvailable:
+                          localization.messages.cart.noQuotesAvailable,
+                        shippingRequired:
+                          localization.checkout.shippingRequired,
+                      }}
+                      triggerValidationRef={shippingMethodTriggerValidationRef}
+                      defaultFormValues={{
+                        shippingCarrierCode:
+                          defaultFormValues?.shippingCarrierCode || "",
+                        shippingMethodCode:
+                          defaultFormValues?.shippingMethodCode || "",
+                      }}
+                      onShippingMethodChange={handleShippingMethodChange}
+                    />
+                  )}
+                </div>
+
+                <div className="border rounded-lg p-3 lg:p-5 h-fit last:mb-0">
+                  <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
+                    {localization.checkout.paymentMethod}
+                  </h3>
+                  {(isFetchingPaymentMethods || isFetchingCartSummary) && (
+                    <PaymentMethodSkeleton className="space-y-3 pb-5" />
+                  )}
+                  {(!isFetchingPaymentMethods && !isFetchingCartSummary) && (
+                    <CheckoutPaymentMethod
+                      localization={{
+                        paymentMethod: localization.checkout.paymentMethod,
+                        paymentMethodRequired:
+                          localization.checkout.paymentMethodRequired,
+                        makeCheckPayable:
+                          localization.checkout.makeCheckPayable,
+                        sendCheckTo: localization.checkout.sendCheckTo,
+                        poNumberRequired: localization.errors.poNumber.required,
+                        poNumberLabel: localization.checkout.poNumberLabel,
+                      }}
+                      paymentMethods={paymentMethods}
+                      paymentMethodCode={paymentMethodCode}
+                      poNumber={poNumber}
+                      triggerValidationRef={paymentMethodTriggerValidationRef}
+                      onPaymentMethodChange={handlePaymentMethodChange}
+                      isPurchaseOrder={PURCHASEORDER === paymentMethodCode}
+                    />
+                  )}
+                  {!isLoggedIn && (
+                    <>
+                      <div className="flex items-start mt-4 mb-4 self-start">
+                        <Checkbox.Root
+                          className="flex size-5 min-w-5 appearance-none border items-center justify-center rounded bg-white outline-none hover:bg-violet3"
+                          checked={sameAsShipping}
+                          id="sameAsShipping"
+                          title={
+                            localization.checkout.billingAndShippingAddressSame
+                          }
+                          onCheckedChange={() => {
+                            setSameAsShipping(!sameAsShipping);
+                          }}
+                        >
+                          <Checkbox.Indicator>
+                            <CheckIcon />
+                          </Checkbox.Indicator>
+                        </Checkbox.Root>
+                        <label
+                          className="pl-2 !leading-6 cursor-pointer lg:text-lg text-lightgray"
+                          htmlFor="sameAsShipping"
+                        >
+                          {localization.checkout.billingAndShippingAddressSame}
+                        </label>
+                      </div>
+                      {!sameAsShipping && (
+                        <GuestAddressForm
+                          sameAsShipping={sameAsShipping}
+                          formType="billing"
+                          countries={countries}
+                          triggerValidationRef={billingTriggerValidationRef}
+                        />
+                      )}
+                    </>
+                  )}
+
+                  <ApplyDiscount
+                    containerClassName="pb-5"
+                    localization={{
+                      applyDiscountCode: localization.cart.applyDiscountCode,
+                      discountCodeLabel: localization.cart.discountCodeLabel,
+                      applyDiscount: localization.cart.applyDiscount,
+                      cancelCoupon: localization.cart.cancelCoupon,
+                      couponCodeRequired:
+                        localization.errors.couponCode.couponCodeRequired,
+                    }}
+                    couponCode={orderSummary?.couponCode}
+                    onSubmit={handleCoupon}
+                  />
+                </div>
+              </div>
+              <CustomerCheckoutSummary
+                isCheckoutPageInitialized={isCheckoutPageInitialized}
+                handleProceedToCheckout={handleProceedToCheckout}
+                orderComment={orderComment}
+                setOrderComment={setOrderComment}
+                isFetchingPaymentMethods={isFetchingPaymentMethods}
+              />
+            </div>
+          </div>
+        </section>
+      )}
+    </>
+  );
+};
+
+export default CustomerCheckoutView;

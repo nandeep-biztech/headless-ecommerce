@@ -2,13 +2,24 @@
 
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
-import { CategoryAPI } from "headless-api-wrapper-types";
+import { fetchWithCache } from "@/utils/cache";
+import { CategoryAPI, FaqAPI } from "headless-api-wrapper-types";
 
 export async function getFeaturedCategories(): Promise<
   CategoryAPI.ExploreCategories[]
 > {
   try {
-    const response = await (await client()).request("getCategories").execute();
+    const clientApi = await client();
+    const response = await fetchWithCache(
+      async () => {
+        return clientApi.request("getCategories").execute();
+      },
+      {
+        cacheTitle: "featured-categories",
+        tagsTitle: "featured-categories",
+      }
+    );
+
     return (
       response.data?.exploreCategories?.map(
         (category: CategoryAPI.ExploreCategories) => ({
@@ -38,7 +49,9 @@ export async function fetchCategoryDetails({
       categoryUrl,
     };
 
-    const response = await (await client())
+    const response: CategoryAPI.BreadcrumbCategoryResponse = await (
+      await client()
+    )
       .request("getBreadcrumbCategories")
       .query(payload)
       .execute();
@@ -55,5 +68,28 @@ export async function fetchCategoryDetails({
       },
       status: "error",
     } as CategoryAPI.BreadcrumbCategoryResponse;
+  }
+}
+
+export async function fetchCategoryFaqs({
+  categoryId,
+}: Partial<
+  Omit<FaqAPI.CategoryFaqRequest, "storeId">
+> = {}): Promise<FaqAPI.CategoryFaqResponse> {
+  try {
+    const response: FaqAPI.CategoryFaqResponse = await (await client())
+      .request("getCategoryFaq")
+      .query({ categoryId })
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch category FAQs:", error);
+    return {
+      data: {
+        faq: [],
+      },
+      status: "error",
+    } as FaqAPI.CategoryFaqResponse;
   }
 }

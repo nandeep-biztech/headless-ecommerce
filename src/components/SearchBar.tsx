@@ -1,3 +1,4 @@
+"use client";
 import { searchProducts } from "@/actions/products";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
@@ -8,20 +9,20 @@ import {
   SearchSuggestionItem,
   SearchSuggestions,
   ViewAllButton,
-} from "headless-ui-components";
+} from "headless-ui-components/SearchBar";
 import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import Cookies from "js-cookie";
-import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { MIN_SEARCH_LENGTH } from "@/constants/customer";
+import { sanitizeInput } from "@/utils/trimSpaces";
 
-interface Props {
-  localization: Record<string, string>;
-}
-
-const SearchBar = ({ localization }: Props) => {
+const SearchBar = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [scrolled, setScrolled] = useState(false);
   const [query, setQuery] = useState<string>("");
   const [suggestions, setSuggestions] = useState<ProductAPI.Product[] | null>(
@@ -30,6 +31,7 @@ const SearchBar = ({ localization }: Props) => {
   const [loading, setLoading] = useState<boolean>(false);
   const searchBarRef = useRef<HTMLDivElement>(null); // Ref for the search bar container
   const [mounted, setMounted] = useState(false);
+  const { localization, storeURL } = useLocalization();
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -40,15 +42,15 @@ const SearchBar = ({ localization }: Props) => {
   };
 
   const fetchSuggestions = async (query: string) => {
-    if (query.length < 2) {
+    const sanitizedQuery = sanitizeInput(query);
+    if (sanitizedQuery.length < MIN_SEARCH_LENGTH) {
       setSuggestions(null);
       return;
     }
-
     setLoading(true);
     try {
       const products = await searchProducts({
-        searchText: query,
+        searchText: sanitizedQuery,
         pageNumber: 1,
       });
       setSuggestions(products);
@@ -67,6 +69,9 @@ const SearchBar = ({ localization }: Props) => {
   );
 
   const handleInputChange = (value: string) => {
+    if (value.startsWith(" ")) {
+      return;
+    }
     setQuery(value);
     debouncedFetchSuggestions(value);
   };
@@ -95,22 +100,44 @@ const SearchBar = ({ localization }: Props) => {
     setMounted(true);
   }, []);
 
+  useEffect(() => {
+    const urlQuery = sanitizeInput(searchParams.get("searchText") ?? "");
+    if (urlQuery) {
+      setQuery(urlQuery);
+    }
+  }, [searchParams]);
+
+  const SearchBarItemLink = (props: React.ComponentProps<typeof Link>) => (
+    <Link
+      {...props}
+      onClick={() => {
+        setSuggestions(null);
+        setQuery("");
+      }}
+    />
+  );
+
   if (!mounted) {
     return null;
   }
 
-  const locale =
-    Cookies.get("CURRENT_LOCALE") ??
-    process.env.NEXT_PUBLIC_DEFAULT_LOCALE ??
-    "en";
-
-  const handleViewAllClick = async (searchQuery: string) => {
-    const trimmedQuery = searchQuery.trim();
+  const handleViewAllClick = async () => {
+    const sanitizedQuery = sanitizeInput(query);
     setSuggestions(null);
-    const searchUrl = `/${locale}/search?searchText=${encodeURIComponent(
-      trimmedQuery
+    setQuery(sanitizedQuery);
+    const searchUrl = `${storeURL}/search?searchText=${encodeURIComponent(
+      sanitizedQuery
     )}`;
     router.push(searchUrl);
+  };
+
+  const handleEnterPress = (e: React.KeyboardEvent) => {
+    const sanitizedQuery = sanitizeInput(query);
+    if (e.key === "Enter" && sanitizedQuery.length >= MIN_SEARCH_LENGTH) {
+      setSuggestions(null);
+      setQuery(sanitizedQuery);
+      handleViewAllClick();
+    }
   };
 
   return (
@@ -123,32 +150,60 @@ const SearchBar = ({ localization }: Props) => {
       <SearchInput
         query={query}
         onInputChange={handleInputChange}
+        onKeyDown={handleEnterPress}
         localization={{
-          productSearchPlaceHolder: localization.productSearchPlaceHolder,
+          productSearchPlaceHolder:
+            localization.placeholders.productSearchPlaceHolder,
         }}
       />
       <SearchSuggestions
         suggestions={suggestions}
         query={query}
         loading={loading}
-        displayLoader={false}
+        displayLoader={true}
       >
-        <SearchLoader>{localization.loading}</SearchLoader>
+        <SearchLoader>
+          <div className="bg-white shadow-lg absolute right-0 left-0  z-[999]">
+            <ul className="*:border-b *:pb-3 *:mb-3 max-h-96 scrollbar p-3 overflow-y-auto">
+              <li className="flex items-start last:pb-0 last:mb-0 last:border-b-0">
+                <div className="w-16 h-16 min-w-16 min-h-16">
+                  <div className="skeleton rounded-lg w-full h-full"></div>
+                </div>
+                <div className="ps-4 flex-1">
+                  <div className="skeleton h-5 rounded-md w-1/2"></div>
+                  <div className="skeleton h-5 rounded-md w-11/12 my-1"></div>
+                  <div className="skeleton h-5 rounded-md w-1/4"></div>
+                </div>
+              </li>
+              <li className="flex items-start last:pb-0 last:mb-0 last:border-b-0">
+                <div className="w-16 h-16 min-w-16 min-h-16">
+                  <div className="skeleton rounded-lg w-full h-full"></div>
+                </div>
+                <div className="ps-4 flex-1">
+                  <div className="skeleton h-5 rounded-md w-1/2"></div>
+                  <div className="skeleton h-5 rounded-md w-11/12 my-1"></div>
+                  <div className="skeleton h-5 rounded-md w-1/4"></div>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </SearchLoader>
         <NoResults
           localization={{
-            noResultsFound: localization.noResultsFound,
+            noResultsFound: localization.general.noResultsFound,
           }}
         />
         <ViewAllButton
           localization={{
-            viewAll: localization.viewAll,
+            viewAll: localization.general.viewAll,
           }}
-          onViewAllClick={() => handleViewAllClick(query)}
+          onViewAllClick={() => handleViewAllClick()}
         />
         <SearchSuggestionItem
           defaultImagePath={DEFAULT_IMAGE_PATH}
           ImageComponent={Image}
-          LinkComponent={Link}
+          LinkComponent={SearchBarItemLink}
+          storeURL={storeURL}
         />
       </SearchSuggestions>
     </div>

@@ -41,7 +41,7 @@ const ProductSliderSkeleton = ({
         </h2>
         <div className="product-slider relative">
           <div className="overflow-hidden">
-            <div className="grid grid-cols-1 gap-[30px] md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1400px]:grid-cols-5 3xl:grid-cols-6">
+            <div className="grid grid-cols-1 gap-[30px] md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 min-[1400px]:grid-cols-5 min-[1800px]:grid-cols-6">
               {skeletonItems.map((_, index) => (
                 <div
                   key={index}
@@ -51,7 +51,7 @@ const ProductSliderSkeleton = ({
                     ${index < 3 ? "lg:block" : "lg:hidden"}
                     ${index < 4 ? "xl:block" : "xl:hidden"}
                     ${index < 5 ? "min-[1400px]:block" : "xl:hidden"}
-                    ${index < 6 ? "3xl:block" : "3xl:hidden"}
+                    ${index < 6 ? "min-[1800px]:block" : "3xl:hidden"}
                   `}
                 >
                   <SkeletonSlide showTitle={showTitle} showPrice={showPrice} />

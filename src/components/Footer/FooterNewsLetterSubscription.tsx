@@ -1,31 +1,16 @@
 "use client";
 
 import { subscribeToNewsletter } from "@/actions/widget";
+import { useLocalization } from "@/contexts/LocalizationContext";
 import { validEmail } from "@/utils/validation";
-import { Button } from "headless-ui-components";
+import { Button } from "headless-ui-components/Utilities/Button";
 import { useState } from "react";
 
-interface Props {
-  localization: {
-    newsLetterSuccess: string;
-    invalidEmail: string;
-    newsLetterError: string;
-    emailPlaceHolder: string;
-    subscribe: string;
-  };
-}
-
-const FooterNewsletterSubscription = ({
-  localization: {
-    newsLetterSuccess,
-    invalidEmail,
-    newsLetterError,
-    emailPlaceHolder,
-    subscribe,
-  },
-}: Props) => {
+const FooterNewsletterSubscription = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
+  const { localization } = useLocalization();
+
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -37,18 +22,24 @@ const FooterNewsletterSubscription = ({
     setLoading(true);
 
     if (!validEmail(email)) {
-      setError(invalidEmail);
+      setError(localization.errors.email.invalid);
       setLoading(false);
       return;
     }
 
     try {
-      await subscribeToNewsletter(email);
-      setSuccessMessage(newsLetterSuccess);
+      const response = await subscribeToNewsletter(email);
+      if (response.status === "success") {
+        setSuccessMessage(
+          response.message || localization.messages.newsletter.success
+        );
+      } else {
+        setError(response.message || localization.messages.newsletter.error);
+      }
       setEmail("");
     } catch (error) {
       console.error("Subscription error:", error);
-      setError(newsLetterError);
+      setError(localization.messages.newsletter.error);
     } finally {
       setLoading(false);
     }
@@ -59,7 +50,7 @@ const FooterNewsletterSubscription = ({
       <input
         type="email"
         name="email"
-        placeholder={emailPlaceHolder}
+        placeholder={localization.placeholders.email}
         value={email}
         onChange={(e) => setEmail(e.target.value)}
         className="w-full h-10 md:h-[50px] rounded-full border border-transparent focus:border-primary outline-none pe-28 md:pe-44 pl-5 py-2"
@@ -70,11 +61,11 @@ const FooterNewsletterSubscription = ({
         onClick={handleSubscribe}
         loading={loading}
         disabled={isDisabled}
-        title={subscribe}
+        title={localization.general.subscribe}
       >
-        {subscribe}
+        {localization.general.subscribe}
       </Button>
-      {error && <p className="text-red-500 mt-2">{error}</p>}
+      {error && <p className="text-error mt-2">{error}</p>}
       {successMessage && (
         <p className="text-green-500 mt-2">{successMessage}</p>
       )}

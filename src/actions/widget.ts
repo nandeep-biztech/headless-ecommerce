@@ -1,8 +1,13 @@
 "use server";
 
 import client from "@/lib/apiClient";
+import { fetchWithCache } from "@/utils/cache";
 import { validEmail } from "@/utils/validation";
-import { NewsletterAPI, BlogAPI, WidgetAPI } from "headless-api-wrapper-types";
+import {
+  CmsPageAPI,
+  NewsletterAPI,
+  WidgetAPI,
+} from "headless-api-wrapper-types";
 
 export type StaticBlockType =
   | "promotionalBlock"
@@ -24,9 +29,29 @@ const ENDPOINTS: Record<StaticBlockType, string> = {
   bannerSlider: "getBannerInfo",
 };
 
+// export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
+//   try {
+//     const response = await (await client()).request(endpoint).execute();
+
+//     return response.data;
+//   } catch (error) {
+//     console.error("Failed to fetch block: " + endpoint, error);
+//     return null;
+//   }
+// }
+
 export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
   try {
-    const response = await (await client()).request(endpoint).execute();
+    const clientApi = await client();
+    const response = await fetchWithCache(
+      async () => {
+        return clientApi.request(endpoint).execute();
+      },
+      {
+        cacheTitle: `static-blocks-${endpoint}`,
+        tagsTitle: "static-blocks",
+      }
+    );
 
     return response.data;
   } catch (error) {
@@ -60,13 +85,18 @@ export async function subscribeToNewsletter(
   }
 }
 
-export async function getBlogs(): Promise<BlogAPI.Blog[]> {
+export async function saveContactUsForm(
+  formData: Omit<CmsPageAPI.ContactUsFormRequest, "storeId">
+): Promise<CmsPageAPI.ContactUsFormResponse | null> {
   try {
-    const response = await (await client()).request("getBlogs").execute();
+    const response = await (await client())
+      .request("submitContactUsForm")
+      .body(formData)
+      .execute();
 
-    return response.data.blogs || [];
+    return response;
   } catch (error) {
-    console.error("Failed to fetch blogs:", error);
-    return [];
+    console.error("Server-side contact us error:", error);
+    throw error;
   }
 }

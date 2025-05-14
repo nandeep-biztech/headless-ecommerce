@@ -2,12 +2,18 @@ import { fetchStaticBlock } from "@/actions/widget";
 import RenderHtml from "../RenderHtml";
 import FooterStoreDetails from "./FooterStoreDetails";
 import FooterNewsLetterSubscription from "./FooterNewsLetterSubscription";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import OrganizationSchema from "@/Schema/OrganizationSchema";
+import { headers } from "next/headers";
+import { ROUTES } from "@/constants/route";
+import SiteLinksSearchboxSchema from "@/Schema/SiteLinksSearchboxSchema";
 
 const Footer = async () => {
-  const lDic = await getLocaleDictionary();
   const response = await fetchStaticBlock("footerBlock");
   if (!response) return null;
+  const headersList = headers();
+  const currentPath = headersList.get("x-current-path") ?? "";
+  const isValidRouteToShowOrganizationSchema =
+    currentPath === ROUTES.HOME || currentPath === ROUTES.CONTACT_US;
 
   const components = {
     FooterStoreDetails: response.storeDetail ? (
@@ -15,24 +21,28 @@ const Footer = async () => {
     ) : (
       <></>
     ),
-    FooterNewsLetterSubscription: (
-      <FooterNewsLetterSubscription
-        localization={{
-          newsLetterSuccess: lDic.messages.newsletter.success,
-          invalidEmail: lDic.errors.email.invalid,
-          newsLetterError: lDic.messages.newsletter.error,
-          emailPlaceHolder: lDic.placeholders.email,
-          subscribe: lDic.general.subscribe,
-        }}
-      />
-    ),
+    FooterNewsLetterSubscription: <FooterNewsLetterSubscription />,
     FooterCopyRightText: response.copyrightDetails ?? "",
   };
 
   return (
-    response.staticLink && (
-      <RenderHtml htmlContent={response.staticLink} components={components} />
-    )
+    <>
+      {response.storeDetail && (
+        <SiteLinksSearchboxSchema
+          storeDetails={response.storeDetail}
+          searchPath={ROUTES.CATEGORY_SEARCH}
+        />
+      )}
+      {response.storeDetail && isValidRouteToShowOrganizationSchema && (
+        <OrganizationSchema
+          storeDetail={response.storeDetail}
+          socialProfiles={[]} // TODO: Add social profiles
+        />
+      )}
+      {response.staticLink && (
+        <RenderHtml htmlContent={response.staticLink} components={components} />
+      )}
+    </>
   );
 };
 

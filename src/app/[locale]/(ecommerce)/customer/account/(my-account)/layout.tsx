@@ -1,0 +1,173 @@
+"use client";
+import React, { useEffect, useMemo, useState } from "react";
+import * as Tabs from "@radix-ui/react-tabs";
+import Link from "next/link";
+import { ROUTES } from "@/constants/route";
+import { usePathname } from "next/navigation";
+import { useRouter } from "nextjs-toploader/app";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import { useAuthenticate } from "@/hooks/useAuthenticate";
+import { BreadcrumbItem } from "@/types/productList.types";
+import { useSetting } from "@/contexts/SettingContext";
+
+const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
+  <Link {...props} />
+);
+
+const MyAccount = ({ children }: { children: React.ReactNode }) => {
+  const pathname = usePathname();
+  const router = useRouter();
+  const isPrintingPage = pathname.includes("/print");
+  const [selectedTab, setSelectedTab] = useState("");
+  const { handleLogout } = useAuthenticate();
+  const { desigerSettings } = useSetting();
+  const commonTabClassName =
+    "data-[state=active]:bg-primary/[.08] data-[state=active]:text-primary last:border-b-0";
+
+  const { storeURL, localization } = useLocalization();
+  const tabList = useMemo(
+    () => [
+      {
+        value: "dashboard",
+        href: ROUTES.MYACCOUNT_DASHBOARD,
+        label: localization.customer.account.dashboard,
+        className: `${commonTabClassName} lg:rounded-t-lg`,
+      },
+      {
+        value: "information",
+        href: ROUTES.MYACCOUNT_INFORMATION,
+        label: localization.customer.account.accountInformation,
+        className: commonTabClassName,
+      },
+      {
+        value: "address",
+        href: ROUTES.MYACCOUNT_ADDRESS,
+        label: localization.customer.account.address,
+        className: commonTabClassName,
+      },
+      {
+        value: "orders",
+        href: ROUTES.MYACCOUNT_ORDERS,
+        label: localization.customer.account.orders,
+        className: commonTabClassName,
+      },
+      {
+        value: "wishlist",
+        href: ROUTES.MYACCOUNT_WISHLIST,
+        label: localization.customer.account.wishlist,
+        className: commonTabClassName,
+      },
+      {
+        value: "reviews",
+        href: ROUTES.MYACCOUNT_REVIEWS,
+        label: localization.customer.reviews.title,
+        className: commonTabClassName,
+      },
+      ...(desigerSettings.isPdEnable ? [
+        {
+          value: "my-designs",
+          href: ROUTES.MYACCOUNT_MYDESIGN,
+          label: localization.customer.account.myDesigns,
+          className: commonTabClassName,
+        },
+        {
+          value: "my-designed-order",
+          href: ROUTES.MYACCOUNT_MYDESIGNORDERS,
+          label: localization.customer.account.myDesignOrders,
+          className: commonTabClassName,
+        }
+      ] : []),
+      {
+        value: "subscription",
+        href: ROUTES.MYACCOUNT_SUBSCRIPTION,
+        label: localization.customer.account.subscription,
+        className: commonTabClassName,
+      },
+      {
+        value: "signout",
+        label: localization.customer.account.signout,
+        className: commonTabClassName,
+      },
+    ],
+    [localization, commonTabClassName]
+  );
+
+  const [breadcrumbItems, setBreadcrumbItems] = useState<BreadcrumbItem[]>([]);
+
+  useEffect(() => {
+    const storeURLSegments = storeURL.split("/").filter(Boolean); // Remove empty strings
+    const pathSegments = pathname.split("/").filter(Boolean);
+
+    // Check if the last segment of storeURL matches the first segment of pathname
+    const isLocaleFromURL =
+      storeURLSegments[storeURLSegments.length - 1] === pathSegments[0];
+
+    // Also check the locale format as a backup
+    const isLocaleFormat = /^[a-z]{2}(-[A-Z]{2})?$/.test(pathSegments[0]);
+
+    const isLocale = isLocaleFromURL || isLocaleFormat;
+    const filteredPath = `/${pathSegments.slice(isLocale ? 1 : 0).join("/")}`;
+
+    const tab =
+      tabList.find((tab) => tab.href && filteredPath.startsWith(tab.href)) ||
+      null;
+    setSelectedTab(tab?.value ?? "dashboard");
+
+    const currentTab = tabList.find((tabItem) => tabItem.value === tab?.value);
+    const updatedBreadcrumbItems = [
+      { label: localization.general.home, href: `${storeURL}` },
+      ...(currentTab?.label ? [{ label: currentTab.label }] : []),
+    ];
+    setBreadcrumbItems(updatedBreadcrumbItems);
+  }, [pathname, storeURL, localization.general.home, tabList]);
+
+  if (isPrintingPage) return <>{children}</>;
+
+  return (
+    <>
+      <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+      <section className="">
+        <div className="container container-small">
+          <Tabs.Root
+            className="w-full flex flex-wrap lg:items-start"
+            value={selectedTab}
+            onValueChange={(value) => {
+              if (value === "signout") {
+                handleLogout();
+              } else {
+                setSelectedTab(value);
+              }
+            }}
+            orientation="vertical"
+          >
+            <Tabs.List className="flex lg:flex-col overflow-x-auto w-full lg:w-80 bg-lightbg rounded-lg overflow-hidde *:border-b *:text-left *:text-nowrap *:xl:leading-8 *:p-3 lg:*:p-5 *:md:text-lg *:xl:text-xl *:font-medium *:transition-all *:duration-300 *:ease-in *:bg-transparent">
+              {tabList.map((tab) => (
+                <Tabs.Trigger
+                  key={tab.value}
+                  value={tab.value}
+                  className={tab.className}
+                  onClick={() => router.push(`${storeURL}${tab.href}`)}
+                >
+                  {tab.href ? (
+                    <Link href={`${storeURL}${tab.href}`}>{tab.label}</Link>
+                  ) : (
+                    tab.label
+                  )}
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
+            <div
+              className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7"
+              id="accountTop"
+            >
+              {children}
+            </div>
+          </Tabs.Root>
+        </div>
+      </section>
+    </>
+  );
+};
+
+export default MyAccount;

@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { COOKIE_STORAGE_KEY, NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
+import { currencyConfig } from "./validation";
 
 interface CookieOptions {
 	path?: string;
@@ -12,9 +14,11 @@ interface CookieOptions {
 	priority?: 'Low' | 'Medium' | 'High';
 }
 
-type StoreDetails = {
+export type StoreDetails = {
+  url: string;
   localeCode: string;
   storeId: number;
+  withCode: boolean;
 };
 
 // Helper function to set cookies
@@ -22,7 +26,7 @@ export function setCookies(response: NextResponse, key: string, value: string) {
   response.cookies.set(key, value, {
 		httpOnly: true,
 		path: '/',
-		secure: true,
+		secure: process.env.NODE_ENV == "production" ? true : false,
   });
   setClientCookies(response, key, value);
 
@@ -75,4 +79,19 @@ export function fetchStoreDetailsFromCookies(): StoreDetails | null {
   }
 
   return null;
+}
+
+export function fetchCurrentCurrencyFromCookies(): string {
+  const currentCurrencyCookie = getCookie("CURRENT_CURRENCY");
+
+  return currentCurrencyCookie ?? currencyConfig.default;
+}
+
+export function fetchCurrentCustomerGroupIdFromCookies(): number {
+  const currentCustomerGroupIdCookie = parseInt(
+    cookies().get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID)?.value ??
+      NOT_LOGGED_IN_CUSTOMER_GROUP_ID.toString()
+  );
+
+  return currentCustomerGroupIdCookie;
 }

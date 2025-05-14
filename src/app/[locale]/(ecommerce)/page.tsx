@@ -3,12 +3,17 @@ import dynamic from "next/dynamic";
 
 import BlogSkeleton from "@/components/BlogSkeleton";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
-import Banner from "./banner/Banner";
 import PromotionalBlockSkeleton from "./blocks/PromotionalBlockSkeleton";
 import PropositionBlockSkeleton from "./blocks/PropositionBlockSkeleton";
 import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
 import categoryProps from "./categories/categoryProps";
 import BrandedSkeleton from "./products/BrandedSkeleton";
+import BannerSkeleton from "./banner/BannerSkeleton";
+import { Suspense } from "react";
+
+import PropositionBlock from "./blocks/StaticBlock";
+import PromotionalBlock from "./blocks/StaticBlock";
+import type { Metadata } from "next";
 
 const FeaturedCategories = dynamic(
   () => import("./categories/FeaturedCategories"),
@@ -17,10 +22,10 @@ const FeaturedCategories = dynamic(
     loading: () => <FeaturedCategorySkeleton length={6} {...categoryProps} />,
   }
 );
-const PromotionalBlock = dynamic(() => import("./blocks/StaticBlock"), {
-  ssr: false,
-  loading: () => <PromotionalBlockSkeleton />,
+const Banner = dynamic(() => import("./banner/Banner"), {
+  loading: () => <BannerSkeleton />,
 });
+
 const PopularProducts = dynamic(
   () => import("./popular-products/PopularProducts"),
   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
@@ -37,14 +42,15 @@ const NewArrivalProducts = dynamic(
   () => import("./new-arrival-products/NewArrivalProducts"),
   { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
 );
-const PropositionBlock = dynamic(() => import("./blocks/StaticBlock"), {
-  ssr: false,
-  loading: () => <PropositionBlockSkeleton />,
-});
 const Blog = dynamic(() => import("@/components/Blog"), {
   ssr: false,
   loading: () => <BlogSkeleton />,
 });
+
+export const metadata: Metadata = {
+  title: "Home",
+  description: "Home",
+};
 
 const HomePage = async () => {
   const lDic = await getLocaleDictionary();
@@ -56,48 +62,21 @@ const HomePage = async () => {
           categories: lDic.general.categories,
         }}
       />
-      <PromotionalBlock blockType="promotionalBlock" />
-      <PopularProducts
-        localization={{
-          popularProducts: lDic.products.popularProducts,
-          shopNow: lDic.products.shopNow,
-          addToWishlist: lDic.products.addToWishlist,
-          isNew: lDic.products.isNew,
-          isOnSale: lDic.products.isOnSale,
-        }}
-      />
-      <TrendingProducts
-        localization={{
-          trendingProducts: lDic.products.trendingProducts,
-          shopNow: lDic.products.shopNow,
-          addToWishlist: lDic.products.addToWishlist,
-          isNew: lDic.products.isNew,
-          isOnSale: lDic.products.isOnSale,
-        }}
-      />
+      <Suspense fallback={<PromotionalBlockSkeleton />}>
+        <PromotionalBlock blockType="promotionalBlock" />
+      </Suspense>
+      <PopularProducts productType="popular" />
+      <TrendingProducts productType="trending" />
       <BrandedProducts
         localization={{
-          brandedProducts: lDic.general.brandedProducts,
+          brandedProductsTitle: lDic.general.brandedProducts,
         }}
       />
-      <NewArrivalProducts
-        localization={{
-          newArrivalProducts: lDic.products.newArrivalProducts,
-          shopNow: lDic.products.shopNow,
-          addToWishlist: lDic.products.addToWishlist,
-          isNew: lDic.products.isNew,
-          isOnSale: lDic.products.isOnSale,
-        }}
-      />
-      <PropositionBlock blockType="propositionBlock" />
-      <Blog
-        localization={{
-          blogs: lDic.general.blogs,
-          categories: lDic.general.categories,
-          readMore: lDic.general.readMore,
-          viewAllBlogs: lDic.general.viewAllBlogs,
-        }}
-      />
+      <NewArrivalProducts productType="newArrivals" />
+      <Suspense fallback={<PropositionBlockSkeleton />}>
+        <PropositionBlock blockType="propositionBlock" />
+      </Suspense>
+      <Blog />
     </>
   );
 };

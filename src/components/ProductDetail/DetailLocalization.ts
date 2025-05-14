@@ -1,0 +1,50 @@
+import { Dictionary } from "@/app/dictionaries/types";
+
+export const productDetailLocalization = (localization: Dictionary) => ({
+  inStock: localization.products.inStock,
+  outOfStock: localization.products.outOfStock,
+  required: localization.errors.general.required,
+  maxLength: localization.errors.general.maxLength,
+  allowedFiles: localization.errors.general.allowedFiles,
+  invalidImageDimensions: localization.errors.general.invalidImageDimensions,
+  invalidImage: localization.errors.general.invalidImage,
+  addToCart: localization.products.cart,
+  updateCart: localization.products.updateCart,
+  addToWishlist: localization.products.addToWishlist,
+  updateWishlist: localization.products.updateWishlist,
+  addingToWishlist: localization.products.addingToWishlist,
+  updatingToWishlist: localization.products.updatingToWishlist,
+  add: localization.general.add,
+  subtract: localization.general.subtract,
+  socialMediaShare: localization.socialMediaShare,
+  selectOptionToViewPrice: localization.messages.cart.selectOptionToViewPrice,
+  invalidQuantityFormat: localization.messages.cart.invalidQuantityFormat,
+  maxQuantityExceeded: localization.messages.cart.maxQuantityExceeded,
+  minQuantityRequired: localization.messages.cart.minQuantityRequired,
+  minimumQuantityToAddToCart:
+    localization.messages.cart.minimumQuantityToAddToCart,
+  exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
+  printingMethods: localization.products.printingMethods,
+  printLocation: localization.products.printLocation,
+  printingMethod: localization.products.printingMethod,
+  upload: localization.products.upload,
+  price: localization.cart.price,
+  removeImage: localization.general.removeImage,
+  stockAvailable: localization.messages.cart.stockAvailable,
+  printingRequired: localization.messages.cart.printingRequired,
+  minRequired: localization.messages.cart.minRequired,
+  maxAllowed: localization.messages.cart.maxAllowed,
+});
+
+export const reviewFormLocalization = (localization: Dictionary) => ({
+  youAreReviewingText: localization.customer.reviews.youAreReviewingText,
+  yourRatingText: localization.customer.reviews.yourRatingText,
+});
+
+export const reviewFormErrorLocalization = (localization: Dictionary) => ({
+  firstNameRequired: localization.errors.firstName.required,
+  summaryRequired: localization.errors.summary.required,
+  reviewDetailRequired: localization.errors.reviewDetail.required,
+  ratingRequired: localization.errors.rating.required,
+  maxLengthMessage: localization.errors.general.maxLength,
+});

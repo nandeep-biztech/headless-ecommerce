@@ -1,58 +1,67 @@
 "use client";
+
 import swiperConfig from "@/config/swiperConfig";
 import { ProductAPI } from "headless-api-wrapper-types";
-import { ProductCard, SwiperContentSlider } from "headless-ui-components";
-import { Autoplay } from "swiper/modules";
+
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { SwiperContentSlider } from "headless-ui-components/Utilities";
+import { ProductCard } from "headless-ui-components/Product";
 import Image from "next/image";
 import Link from "next/link";
-import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { useProductCard } from "@/hooks/useProductCard";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];
-  localization: {
-    shopNow: string;
-    addToWishlist: string;
-    isNew: string;
-    isOnSale: string;
-  };
 };
 
-const ProductSlider = ({ products, localization }: ProductSliderProps) => {
-  const slides = products.map((product) => ({
+const ProductSlider = ({ products }: ProductSliderProps) => {
+  const {
+    cartAlert,
+    clearCartAlert,
+    wishlistAlert,
+    clearWishlistAlert,
+    checkProductInWishlist,
+    getDefaultConfig,
+  } = useProductCard("product-sliders");
+
+  // Map products and check if they exist in wishlist
+  const productsWithWishlist = checkProductInWishlist(products);
+  const slides = productsWithWishlist.map((product) => ({
     id: product.id,
     Component: ProductCard,
     props: {
       ImageComponent: Image,
       LinkComponent: Link,
-      product: product,
-      localization: localization,
-      productDetailURL: "/en",
-      imageSliderConfig: {
-        loop: true,
-        modules: [Autoplay],
-        speed: 2800,
-        autoplay: {
-          delay: 3000,
-          disableOnInteraction: false,
-        },
-      },
-      defaultImagePath: DEFAULT_IMAGE_PATH,
-      ratingConfig: {
-        emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-        fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-        initialRating: product.rating,
-        readonly: true,
-        fractions: 0.1,
-      },
+      ...getDefaultConfig(product),
     },
   }));
 
   return (
-    <SwiperContentSlider
-      slides={slides}
-      config={swiperConfig}
-      className="mySwiper static"
-    />
+    <>
+      {wishlistAlert && (
+        <Alert
+          message={wishlistAlert.message}
+          type={wishlistAlert.type}
+          onClose={clearWishlistAlert}
+          LinkComponent={Link}
+          link={wishlistAlert.link}
+          linkText={wishlistAlert.linkText}
+          afterLinkMessage={wishlistAlert.afterLinkMessage}
+        />
+      )}
+      {cartAlert && (
+        <Alert
+          message={cartAlert.message}
+          type={cartAlert.type}
+          onClose={clearCartAlert}
+        />
+      )}
+      <SwiperContentSlider
+        slides={slides}
+        config={swiperConfig}
+        className="mySwiper static"
+      />
+    </>
   );
 };
 

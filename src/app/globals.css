@@ -27,7 +27,7 @@ a {
     @apply btn-common bg-primary text-white relative overflow-hidden z-[1] hover:border-primary;
     &:hover {
       &::after {
-        @apply right-auto left-0 w-full;
+        @apply w-full;
       }
       span,
       i {
@@ -35,7 +35,7 @@ a {
       }
     }
     &::after {
-      @apply content-[''] w-0 h-full bg-white absolute right-0 top-0 bottom-0 transition-all duration-300 ease-in rounded-3xl z-[-1];
+      @apply content-[''] w-0 h-full bg-white absolute left-0 top-0 bottom-0 transition-all duration-300 ease-in rounded-3xl z-[-1];
     }
     span,
     i {
@@ -49,7 +49,7 @@ a {
     @apply btn-common bg-white relative overflow-hidden z-[1];
     &:hover {
       &::after {
-        @apply right-auto left-0 w-full;
+        @apply w-full;
       }
       span,
       i {
@@ -57,7 +57,7 @@ a {
       }
     }
     &::after {
-      @apply content-[''] w-0 h-full bg-primary absolute right-0 top-0 bottom-0 transition-all duration-300 ease-in rounded-3xl z-[-1];
+      @apply content-[''] w-0 h-full bg-primary absolute left-0 top-0 bottom-0 transition-all duration-300 ease-in rounded-3xl z-[-1];
     }
     span,
     i {
@@ -68,7 +68,7 @@ a {
     @apply btn-common bg-transparent;
   }
   .dropdown-submenu {
-    @apply max-h-[650px] min-w-[160px] bg-white opacity-0 absolute rounded top-[130%] right-0 z-[100] invisible group-hover:visible group-hover:opacity-100 group-hover:top-[100%] transition-all duration-300 ease-in;
+    @apply max-h-[650px] min-w-[160px] bg-white opacity-0 absolute rounded top-[130%] right-0 z-[100] invisible pointer-events-none group-hover:visible group-hover:opacity-100 group-hover:top-[100%] group-hover:pointer-events-auto transition-all duration-300 ease-in;
     backdrop-filter: blur(20px);
     background-image: url(/images/cyan-blur.png), url(/images/red-blur.png);
     background-repeat: no-repeat, no-repeat;
@@ -91,7 +91,7 @@ a {
     @apply border rounded-3xl px-4 min-h-11 outline-none;
   }
   .select-dropdown-content {
-    box-shadow: 0 3px 14px #0000001a;
+    @apply max-h-60 overflow-y-auto shadow-[0_3px_14px_#0000001a];
     .select-dropdown-item {
       @apply hover:bg-lightgray/[.08] leading-7 py-1 px-2 rounded-md cursor-pointer outline-none transition-all duration-300 ease-in mb-0.5 last:mb-0;
     }
@@ -105,6 +105,20 @@ a {
       &.swiper-slide-thumb-active {
         div {
           @apply border-black;
+        }
+      }
+    }
+    .swiper-thumbs {
+      .swiper-button-prev {
+        @apply top-[calc(50%+8px)] md:top-7 left-3 md:left-1/2 md:-translate-x-1/2 -rotate-90 md:rotate-0;
+        &::after {
+          --tw-content: "\f062";
+        }
+      }
+      .swiper-button-next {
+        @apply top-[calc(50%+8px)] md:top-[calc(100%-28px)] left-[calc(100%-40px)] -rotate-90 md:rotate-0 md:left-1/2 md:-translate-x-1/2;
+        &::after {
+          --tw-content: "\f063";
         }
       }
     }
@@ -175,9 +189,14 @@ a {
 .swiper-pagination-bullet-active {
   @apply w-4 bg-slate-900 border-transparent;
 }
-header:has(.swiper) ~ .banner-slider {
-  .swiper-pagination-bullets {
-    @apply bottom-11;
+.banner-slider {
+  .banner-content {
+    @apply h-[calc(100dvh-124px)] lg:h-[calc(100dvh-154px)];
+  }
+}
+header:has(.swiper .swiper-slide) ~ .banner-slider {
+  .banner-content {
+    @apply h-[calc(100dvh-160px)] lg:h-[calc(100dvh-190px)];
   }
 }
 /* Mega menu Block section options */
@@ -197,6 +216,17 @@ header:has(.swiper) ~ .banner-slider {
   }
   .block-image {
     @apply w-full xl:w-[300px] 3xl:w-[360px] my-3 xl:my-0;
+  }
+}
+.block-right,
+.block-left {
+  .block-image {
+    > a {
+      @apply xl:h-[325px];
+      button {
+        @apply !py-2 !min-h-9 xl:!min-h-11 !leading-4;
+      }
+    }
   }
 }
 .block-bottom {
@@ -222,6 +252,15 @@ header:has(.swiper) ~ .banner-slider {
 
 .block-right-megamenu {
   @apply justify-between;
+}
+.block-left-megamenu {
+  @apply flex-row-reverse justify-end;
+  .block-image {
+    @apply me-2;
+  }
+}
+.block-right-megamenu,
+.block-left-megamenu {
   &.no-blocks {
     ul {
       li {
@@ -233,11 +272,23 @@ header:has(.swiper) ~ .banner-slider {
       }
     }
   }
-}
-.block-left-megamenu {
-  @apply flex-row-reverse justify-end;
   .block-image {
-    @apply me-2;
+    @apply xl:w-[300px] 3xl:w-[350px] 4xl:w-[440px];
+    a {
+      @apply h-52;
+      button {
+        @apply !py-2 !min-h-9 xl:!min-h-11 !leading-4;
+      }
+    }
+  }
+}
+.more-menu{
+  ul{
+    li{
+      a{
+        padding: 0
+      }
+    }
   }
 }
 /* Radio Group */
@@ -275,12 +326,98 @@ button[role="checkbox"] {
   }
 }
 
-section:has(+ footer),
-div:has(+ footer) {
-  @apply !p-0 !m-0;
-}
-
 /* Skeleton CSS */
 .skeleton {
   @apply bg-slate-950/[.12] overflow-hidden relative after:content-[''] after:absolute after:top-0 after:left-0 after:w-full after:h-full after:animate-[loading_1.5s_infinite] after:bg-[linear-gradient(90deg,_rgba(255,_255,_255,_0),_rgba(255,_255,_255,.3),_rgba(255,_255,_255,_0))] after:transform after:translate-x-[-100%] after:z-[1];
+}
+
+input::file-selector-button {
+  display: none;
+  z-index: 0;
+}
+
+/* Table CSS */
+.rdt_Table {
+  .rdt_TableHead {
+    .rdt_TableHeadRow {
+      @apply min-h-[60px];
+      .rdt_TableCol {
+        @apply ps-2 pe-2 *:text-base *:text-black *:font-bold *:uppercase *:text-left *:text-nowrap;
+        &:last-child {
+          flex: none;
+        }
+      }
+    }
+  }
+  .rdt_TableBody {
+    .rdt_TableRow {
+      .rdt_TableCell {
+        @apply ps-2 pe-2 py-4 min-w-60;
+        &:last-child {
+          flex: none;
+          min-width: auto;
+        }
+      }
+    }
+  }
+}
+.rdt_Pagination {
+  @apply !text-base;
+}
+
+.order-table {
+  .rdt_Table {
+    .rdt_TableHead {
+      .rdt_TableHeadRow {
+        .rdt_TableCol {
+          &:last-child {
+            @apply justify-start;
+          }
+          &:nth-child(5) {
+            @apply min-w-[150px];
+          }
+          &:first-child {
+            @apply min-w-[130px];
+          }
+        }
+      }
+    }
+    .rdt_TableBody {
+      .rdt_TableRow {
+        .rdt_TableCell {
+          @apply min-w-[100px];
+          &:last-child {
+            @apply justify-start;
+          }
+          &:nth-child(5) {
+            @apply min-w-[150px];
+          }
+          &:first-child {
+            @apply min-w-[130px];
+          }
+        }
+      }
+    }
+  }
+}
+.editor {
+  * {
+    all: revert;
+  }
+}
+
+.data-table-definition-list {
+  thead {
+    th {
+      @apply !text-xl !text-left !pb-3;
+    }
+  }
+  tbody {
+    tr {
+      th,
+      td {
+        @apply !text-left !py-1 !pe-2;
+      }
+    }
+  }
 }

@@ -1,14 +1,83 @@
 "use client";
 
+import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { ROUTES } from "@/constants/route";
+import { useCartDetails } from "@/contexts/CartContext";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useCart } from "@/hooks/useCart";
+import { CartAPI } from "headless-api-wrapper-types";
+import { CartSummaryPrice, MiniCartItems } from "headless-ui-components/Cart";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import debounce from "lodash/debounce";
 import Image from "next/image";
-import React from "react";
+import Link from "next/link";
+import { useRouter } from "nextjs-toploader/app";
+import { useCallback, useEffect } from "react";
+import EmptyCart from "./EmptyCart";
+import MinicartSkeleton from "./MinicartSkeleton";
+import { TaxOptions } from "headless-ui-components/Utilities";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface MiniCartProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const MiniCart: React.FC<MiniCartProps> = ({ isOpen, onClose }) => {
+const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
+  const { storeURL, localization } = useLocalization();
+  const router = useRouter();
+  const {
+    cartDetails,
+    isLoading,
+    refetchCartTotal,
+    hasCartError,
+    isProceedToCheckout,
+  } = useCartDetails();
+  const {
+    handleQuantityChange,
+    updateQuantity,
+    itemQuantities,
+    isQuantityUpdating,
+    hasItemUpdateError,
+    alert,
+    clearAlert,
+    removeItemFromCart,
+    isItemRemoving,
+    itemsBeingUpdated,
+    validateCartQuantity,
+  } = useCart();
+  const { cartTaxSettings } = useSetting();
+
+  const handleViewCart = () => {
+    refetchCartTotal();
+    router.push(`${storeURL}${ROUTES.CART}`);
+    onClose();
+  };
+
+  const handleProceedToCheckout = () => {
+    router.push(`${storeURL}${ROUTES.CHECKOUT}`);
+    onClose();
+  };
+
+  const handleRemoveItem = async (item: CartAPI.Item) => {
+    await removeItemFromCart(item.itemId);
+  };
+
+  const debouncedHandleQuantityChange = useCallback(
+    debounce(handleQuantityChange, 800),
+    []
+  );
+
+  useEffect(() => {
+    if (itemQuantities !== null) {
+      (async () => {
+        await updateQuantity();
+      })();
+    }
+  }, [itemQuantities, updateQuantity]);
+
+  const hasItems = cartDetails?.items?.length > 0;
+
   return (
     <div className="fixed z-[999]">
       <div
@@ -17,157 +86,104 @@ const MiniCart: React.FC<MiniCartProps> = ({ isOpen, onClose }) => {
         }`}
       >
         <div className="flex justify-between bg-lightbg px-5 py-4 md:py-6 border-b">
-          <p className="font-medium lg:text-2xl 3xl:text-3xl">Shopping Cart</p>
+          <p className="font-medium lg:text-2xl 3xl:text-3xl">
+            {localization.cart.shoppingCart}
+          </p>
           <button
-            title="Close"
+            title={localization.customer.label.close}
             onClick={onClose}
             className="bg-transparent rounded-md w-7 h-7 flex items-center justify-center transition-all duration-300 ease-in hover:bg-lightgray/15"
           >
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
-        <div className="flex-grow h-full overflow-y-auto p-5 scrollbar">
-          <div className="*:mb-6">
-            <div className="flex items-center last:mb-0">
-              <div className="w-[120px] p-3 relative rounded-lg bg-graybg cursor-pointer group overflow-hidden transition-all duration-100 ease-in hover:bg-zinc-200">
-                <div className="h-24">
-                  <Image
-                    className="object-contain text-center w-full h-full transition duration-500 ease-in group-hover:scale-110"
-                    src="/images/product-6.png"
-                    title="Rectangle Flags"
-                    alt="Rectangle Flags"
-                    width="100"
-                    height="100"
-                  />
-                </div>
-              </div>
-              <div className="ps-3 w-[calc(100%-120px)]">
-                <div className="flex items-center justify-between mb-1">
-                  <a
-                    href="/home"
-                    className="title lg:text-lg truncate block"
-                    title="Rectangle"
-                  >
-                    Rectangle Flags 2
-                  </a>
-                  <p className="font-bold">$72.50</p>
-                </div>
-                <p>
-                  <span className="text-base text-lightgray font-medium">
-                    $22.50
-                  </span>
-                </p>
-                <div className="flex items-center justify-between mt-4">
-                  <div className="inline-flex relative ms-4">
-                    <button
-                      title="Minus Quantity"
-                      className="absolute -left-4 w-9 h-9 border border-black rounded-full flex items-center justify-center"
-                    >
-                      <i className="fa-solid fa-minus text-primary"></i>
-                    </button>
-                    <input
-                      type="text"
-                      placeholder="1"
-                      className="text-center text-slate-900 w-20 h-9 bg-transparent border-y border-black outline-none px-6"
-                    />
-                    <button
-                      title="Plus Quantity"
-                      className="absolute -right-4 w-9 h-9 border border-black rounded-full flex items-center justify-center"
-                    >
-                      <i className="fa-solid fa-plus text-primary"></i>
-                    </button>
-                  </div>
-                  <div>
-                    <button
-                      title="Delete Item"
-                      className="bg-transparent rounded-md w-8 h-8 flex items-center justify-center transition-all duration-300 ease-in hover:bg-lightgray/15"
-                    >
-                      <i className="fa-regular fa-trash-can text-lightgray"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
+        {!isLoading && !hasItems && <EmptyCart />}
+        {isLoading && !hasItems && <MinicartSkeleton />}
+        {hasItems && (
+          <>
+            <div
+              className={`flex-grow h-full overflow-y-auto p-5 scrollbar ${
+                isProceedToCheckout ? "pointer-events-none" : ""
+              }`}
+            >
+              {alert && (
+                <Alert
+                  message={alert.message}
+                  type={alert.type}
+                  onClose={clearAlert}
+                />
+              )}
+
+              {isOpen && (
+                <MiniCartItems
+                  cartDetails={cartDetails}
+                  defaultImage={DEFAULT_IMAGE_PATH}
+                  ImageComponent={Image}
+                  LinkComponent={Link}
+                  handleQuantityChange={debouncedHandleQuantityChange}
+                  isQuantityUpdating={isQuantityUpdating}
+                  itemsBeingUpdated={itemsBeingUpdated}
+                  handleRemoveItem={handleRemoveItem}
+                  isItemRemoving={isItemRemoving}
+                  localization={{
+                    delete: localization.cart.delete,
+                    add: localization.general.add,
+                    subtract: localization.general.subtract,
+                    exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
+                    quantityRequired: localization.errors.general.required,
+                    minQuantity: localization.errors.general.minNumber.replace(
+                      "{min}",
+                      "0"
+                    ),
+                  }}
+                  storeURL={storeURL}
+                  onClose={onClose}
+                  displayPrice={
+                    cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
+                  }
+                  hasItemUpdateError={hasItemUpdateError}
+                  validateCartQuantity={validateCartQuantity}
+                />
+              )}
             </div>
-            <div className="flex items-center last:mb-0">
-              <div className="w-[120px] p-3 relative rounded-lg bg-graybg cursor-pointer group overflow-hidden transition-all duration-100 ease-in hover:bg-zinc-200">
-                <div className="h-24">
-                  <Image
-                    className="object-contain text-center w-full h-full transition duration-500 ease-in group-hover:scale-110"
-                    src="/images/product-1.png"
-                    title="Rectangle Flags"
-                    alt="Rectangle Flags"
-                    width="100"
-                    height="100"
-                  />
-                </div>
-              </div>
-              <div className="ps-3 w-[calc(100%-120px)]">
-                <div className="flex items-center justify-between mb-1">
-                  <a
-                    href="/home"
-                    className="title lg:text-lg truncate block"
-                    title="Rectangle"
-                  >
-                    Rectangle Flags
-                  </a>
-                  <p className="font-bold">$72.50</p>
-                </div>
-                <p>
-                  <span className="text-base text-lightgray font-medium">
-                    $22.50
-                  </span>
-                </p>
-                <div className="flex items-center justify-between mt-4">
-                  <div className="inline-flex relative ms-4">
-                    <button
-                      title="Minus Quantity"
-                      className="absolute -left-4 w-9 h-9 border border-black rounded-full flex items-center justify-center"
-                    >
-                      <i className="fa-solid fa-minus text-primary"></i>
-                    </button>
-                    <input
-                      type="text"
-                      placeholder="1"
-                      className="text-center text-slate-900 w-20 h-9 bg-transparent border-y border-black outline-none px-6"
-                    />
-                    <button
-                      title="Plus Quantity"
-                      className="absolute -right-4 w-9 h-9 border border-black rounded-full flex items-center justify-center"
-                    >
-                      <i className="fa-solid fa-plus text-primary"></i>
-                    </button>
-                  </div>
-                  <div>
-                    <button
-                      title="Delete Item"
-                      className="bg-transparent rounded-md w-8 h-8 flex items-center justify-center transition-all duration-300 ease-in hover:bg-lightgray/15"
-                    >
-                      <i className="fa-regular fa-trash-can text-lightgray"></i>
-                    </button>
-                  </div>
-                </div>
-              </div>
+            <div
+              className={`p-5 border-t ${
+                isProceedToCheckout ? "pointer-events-none" : ""
+              }`}
+            >
+              <CartSummaryPrice
+                price={cartDetails.subtotal}
+                inclTaxPrice={cartDetails.subtotalInclTax}
+                displayPrice={
+                  cartTaxSettings?.subtotal || TaxOptions.EXCLUDING_TAX
+                }
+                localization={{
+                  priceTitle: localization.cart.orderTotal,
+                  exclTaxPriceTitle:
+                    localization.cart.orderTotalExclTaxPriceTitle,
+                  inclTaxPriceTitle:
+                    localization.cart.orderTotalInclTaxPriceTitle,
+                }}
+              />
+              <button
+                title={localization.cart.viewCart}
+                className="w-full my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+                onClick={handleViewCart}
+              >
+                <span>{localization.cart.viewCart}</span>
+              </button>
+              {!hasCartError && (
+                <button
+                  title={localization.cart.checkout}
+                  className="btn btn-primary w-full uppercase"
+                  onClick={handleProceedToCheckout}
+                >
+                  <span>{localization.cart.checkout}</span>
+                </button>
+              )}
             </div>
-          </div>
-        </div>
-        <div className="p-5 border-t">
-          <div className="flex items-center justify-between">
-            <p className="font-medium lg:text-lg 4xl:text-xl">Cart Total</p>
-            <p className="text-lg lg:text-xl 4xl:text-2xl font-bold">$72.50</p>
-          </div>
-          <button
-            title="View Cart"
-            className="w-full my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
-          >
-            <span>View Cart</span>
-          </button>
-          <button
-            title="Proceed To Checkout"
-            className="btn btn-primary w-full uppercase"
-          >
-            <span>Proceed To checkout</span>
-          </button>
-        </div>
+          </>
+        )}
       </div>
       {isOpen && (
         <div

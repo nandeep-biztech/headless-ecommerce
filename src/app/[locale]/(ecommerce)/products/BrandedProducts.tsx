@@ -1,24 +1,29 @@
-import { fetchBrandedProducts } from "@/actions/products";
+"use client";
 import { BRANDED_PRODUCT_BG_IMAGE } from "@/constants";
 import BrandedProductSlider from "./BrandedProductSlider";
 import BannerSlider from "@/components/BannerSlider";
+import { useProductTypes } from "@/hooks/useProductTypes";
+import { useEffect } from "react";
+import BrandedSkeleton from "./BrandedSkeleton";
 
 interface Props {
   localization: {
-    brandedProducts: string;
+    brandedProductsTitle: string;
   };
 }
 
-const BrandedProducts = async ({
-  localization: { brandedProducts },
-}: Props) => {
-  const brandedProductResponse = await fetchBrandedProducts();
-  if (!brandedProductResponse) return null;
+const BrandedProducts = ({ localization: { brandedProductsTitle } }: Props) => {
+  const { brandedProducts, loading, fetchProductByType } = useProductTypes();
 
-  const productList = brandedProductResponse.data?.brandedProducts ?? [];
-  const backgroundImage = brandedProductResponse.data?.backgroundImage ?? "";
-  const bannerDetails = brandedProductResponse.data?.bannerDetails ?? [];
+  useEffect(() => {
+    fetchProductByType("branded");
+  }, [fetchProductByType]);
 
+  const productList = brandedProducts?.data?.brandedProducts ?? [];
+  const backgroundImage = brandedProducts?.data?.backgroundImage ?? "";
+  const bannerDetails = brandedProducts?.data?.bannerDetails ?? [];
+
+  if (loading) return <BrandedSkeleton />;
   if (productList.length === 0 && bannerDetails.length === 0) return null;
 
   return (
@@ -42,7 +47,10 @@ const BrandedProducts = async ({
               } rounded-lg`}
             >
               <div className="relative h-full">
-                <BannerSlider bannerDetails={bannerDetails} type={"brandedBanner"} />
+                <BannerSlider
+                  bannerDetails={bannerDetails}
+                  type={"brandedBanner"}
+                />
               </div>
             </div>
           )}
@@ -55,7 +63,7 @@ const BrandedProducts = async ({
               }`}
             >
               <h4 className="text-center text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 xl:mb-8 2xl:mb-12">
-                {brandedProducts}
+                {brandedProductsTitle}
               </h4>
               <div className="product-slider relative">
                 <BrandedProductSlider products={productList} />

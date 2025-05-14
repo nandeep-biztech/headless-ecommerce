@@ -1,14 +1,37 @@
 import "@fortawesome/fontawesome-free/css/all.min.css";
-import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "swiper/css/bundle";
-
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import { WidgetAPI } from "headless-api-wrapper-types";
-import { fetchMegaMenu } from "@/actions/megaMenu";
+import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+import dynamic from "next/dynamic";
+import Header from "@/components/Header";
+import ProviderLayout from "@/contexts/ProviderLayout";
+import { getCurrentStoreDetails, getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
+import { fetchSettings } from "@/actions/settings";
+import { fetchWithCache } from "@/utils/cache";
+import { Metadata } from "next";
+import { headers } from "next/headers";
+import NextTopLoader from "nextjs-toploader";
+
+export const generateMetadata = async (): Promise<Metadata> => {
+  const headersList = headers();
+  const pathname = headersList.get("x-current-path") ?? "";
+  const storeUrl = getCurrentStoreURL();
+  const canonicalUrl = `${storeUrl}${pathname}`;
+
+  return {
+    robots: {
+      index: true,
+      follow: true,
+    },
+    alternates: {
+      canonical: canonicalUrl,
+    },
+  };
+};
 
 const FooterSkeleton = dynamic(
   () => import("@/components/Footer/FooterSkeleton"),
@@ -18,9 +41,6 @@ const Footer = dynamic(() => import("@/components/Footer/Footer"), {
   ssr: false,
   loading: () => <FooterSkeleton />,
 });
-
-import dynamic from "next/dynamic";
-import Header from "@/components/Header";
 
 const dmSans = localFont({
   src: [
@@ -58,20 +78,22 @@ const dmSans = localFont({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "Headless VP | Home",
-  description: "Headless VP",
-};
-
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
-const fetchHeaderData = async () => {
+
+const fetchHeaderData = async (): Promise<HeaderInfoResponse | null> => {
   try {
     const client = await createApiClientInstance();
-    const headerResponse: HeaderInfoResponse = await client
-      .request("getHeaderInfo")
-      .query({ customerToken: "" })
-      .execute();
-    return headerResponse;
+    const response = await fetchWithCache(
+      async () => {
+        return client.request("getHeaderInfo").execute();
+      },
+      {
+        cacheTitle: "header",
+        tagsTitle: "header",
+      }
+    );
+
+    return response;
   } catch (error) {
     console.error("Error fetching header data:", error);
     return null;
@@ -87,24 +109,31 @@ export default async function RootLayout({
   const localeToUse =
     getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
-  const megaMenuData = (await fetchMegaMenu()) ?? { megaMenuHtml: "" };
-  const localization = {
-    productSearchPlaceHolder: lDic.placeholders.productSearchPlaceHolder,
-    noResultsFound: lDic.general.noResultsFound,
-    loading: lDic.general.loading,
-    viewAll: lDic.general.viewAll,
-  };
+  const settings =
+    (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
+
+  const storeURL = getCurrentStoreURL();
+  const storeDetails = getCurrentStoreDetails();
+  const isPrintingPage = isPrintingRoute();
+
   return (
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
-        <Header
-          headerData={headerData}
-          currentLocale={localeToUse}
-          localization={localization}
-          megaMenuData={megaMenuData}
-        />
-        {children}
-        <Footer />
+        <NextTopLoader showSpinner={false} color="#000000" height={5} />
+        <ProviderLayout
+          localization={lDic}
+          locale={localeToUse}
+          storeURL={storeURL}
+          storeDetails={storeDetails}
+          logo={headerData?.data?.logo ?? null}
+          settings={settings}
+        >
+          {!isPrintingPage && (
+            <Header headerData={headerData} currentLocale={localeToUse} />
+          )}
+          {children}
+          {!isPrintingPage && <Footer />}
+        </ProviderLayout>
       </body>
     </html>
   );

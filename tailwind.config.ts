@@ -1,14 +1,22 @@
 import type { Config } from "tailwindcss";
-import headlessShopConfig from "headless-ui-components/tailwind.config";
 
 const config: Config = {
-  presets: [headlessShopConfig],
+  presets: [
+    {
+      content: ["./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}"],
+      theme: {
+        extend: {},
+      },
+      plugins: [],
+    },
+  ],
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}",
   ],
+  exclude: ["node_modules"],
   theme: {
     extend: {
       colors: {
@@ -53,10 +61,23 @@ const config: Config = {
         loading: {
           "100%": { transform: "translateX(100%)" },
         },
+        overlayShow: {
+					from: { opacity: "0" },
+					to: { opacity: "1" },
+				},
+				contentShow: {
+					from: {
+						opacity: "0",
+						transform: "translate(-50%, -48%) scale(0.96)",
+					},
+					to: { opacity: "1", transform: "translate(-50%, -50%) scale(1)" },
+				},
       },
       animation: {
         slideDown: "slideDown 300ms ease-in",
         slideUp: "slideUp 300ms ease-in",
+        overlayShow: "overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1)",
+				contentShow: "contentShow 150ms cubic-bezier(0.16, 1, 0.3, 1)",
       },
     },
   },

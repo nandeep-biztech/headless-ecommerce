@@ -1,4 +1,101 @@
+import { DisplayFullTaxSummary, TaxOptions } from "@/constants";
+import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+
 export function validEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   return emailRegex.test(email);
+}
+
+export const passwordConfig: SettingsAPI.PasswordSettings = {
+  minimumPasswordLength: 8,
+  passwordStrength: 4,
+};
+
+export const socialConfig: SettingsAPI.SocialLogin = {
+  google: false,
+  facebook: false,
+};
+
+export const tokenExpiryConfig: SettingsAPI.TokenExpirySettings = {
+  customer: 8,
+  admin: 8,
+};
+
+export const shareWishlistConfig: SettingsAPI.ShareWishlistSettings = {
+  textLimit: 255,
+  maxEmails: 10,
+};
+
+export const cartTaxConfig: SettingsAPI.CartTaxSettings = {
+  price: 1,
+  subtotal: 1,
+  shipping: 1,
+  grandtotal: 0,
+  fullSummary: 0,
+};
+
+export const shippingOrigin: SettingsAPI.ShippingOrigin = {
+  country: "IN",
+};
+
+export const orderTaxConfig: SettingsAPI.OrderTaxDisplaySettings = {
+  price: TaxOptions.EXCLUDING_TAX,
+  subtotal: TaxOptions.EXCLUDING_TAX,
+  shipping: TaxOptions.EXCLUDING_TAX,
+  grandtotal: TaxOptions.EXCLUDING_TAX,
+  fullSummary: DisplayFullTaxSummary.NO,
+};
+
+export const blogConfig: SettingsAPI.BlogSettings = {
+  blogUrl: "/blog",
+};
+
+export const customerGroupsConfig: SettingsAPI.CustomerGroups[] = [
+  {
+    id: 0,
+    name: "NOT LOGGED IN",
+  },
+  {
+    id: 1,
+    name: "General",
+  },
+  {
+    id: 2,
+    name: "Wholesale",
+  },
+  {
+    id: 3,
+    name: "Retailer",
+  },
+];
+
+export const currencyConfig: WidgetAPI.Currency = {
+  available: [
+    {
+      currencyName: "USD",
+      currencySymbol: "$",
+      currencyRate: "1",
+    },
+  ],
+  default: "USD",
+};
+
+export const customerAddressConfig: SettingsAPI.CustomerAddress = {
+  country: "IN"
+};
+
+export const recentlyProductsConfig: SettingsAPI.RecentlyProductSettings = {
+  maxProducts: 5,
+  lifetime: 600000
+}
+
+export const taxPriceDisplayConfig: SettingsAPI.TaxPriceDisplaySettings = {
+  productCatalog: 1,
+  shipping: 1
+}
+
+export const desigerSettingConfig: SettingsAPI.DesigerSettings = {
+  isPdEnable: false,
+  enabledDesignBtnCategory: false,
+  rfqEnable: false,
 }

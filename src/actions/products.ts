@@ -82,7 +82,7 @@ export const searchProducts = async (
   try {
     const response = await (await client())
       .request("getProductData")
-      .body(payload)
+      .query(payload)
       .execute();
 
     return response.data?.products;
@@ -98,11 +98,11 @@ export const fetchCategoryProducts = async ({
   searchText,
   sortableAttribute,
   sortOrder,
-  customerToken,
   filterCriteria,
-}: Partial<
-  Omit<ProductAPI.ProductListBody, "storeId">
-> = {}): Promise<ProductAPI.ProductListResponse> => {
+}: Omit<
+  ProductAPI.ProductListBody,
+  "storeId"
+>): Promise<ProductAPI.ProductListResponse> => {
   try {
     const payload: Omit<ProductAPI.ProductListBody, "storeId"> = {
       ...(categoryId && { categoryId }),
@@ -110,34 +110,25 @@ export const fetchCategoryProducts = async ({
       ...(searchText && { searchText }),
       ...(sortableAttribute && { sortableAttribute }),
       ...(sortOrder && { sortOrder }),
-      ...(customerToken && { customerToken }),
-      ...(filterCriteria && { filterCriteria }),
+      ...(filterCriteria &&
+        Object.keys(filterCriteria).length > 0 && { filterCriteria }),
     };
 
     const response = await (await client())
       .request("getProductData")
-      .body(payload)
+      .query(payload)
       .execute();
 
     return response;
   } catch (error) {
     console.error("Failed to fetch products:", error);
-    return {
-      data: {
-        products: [],
-        pagination: {
-          ...({} as ProductAPI.Pagination),
-        },
-      },
-      status: "error",
-    } as ProductAPI.ProductListResponse;
+    return {} as ProductAPI.ProductListResponse;
   }
 };
 
 export async function fetchProductFilterPanel({
   categoryId,
   searchText,
-  customerToken,
 }: Partial<
   Omit<CategoryAPI.ListingFilterSectionBody, "storeId">
 > = {}): Promise<CategoryAPI.ListingFilterSectionResponse> {
@@ -145,7 +136,6 @@ export async function fetchProductFilterPanel({
     const payload: Omit<CategoryAPI.ListingFilterSectionBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       ...(searchText && { searchText }),
-      ...(customerToken && { customerToken }),
     };
     const response: CategoryAPI.ListingFilterSectionResponse = await (
       await client()
