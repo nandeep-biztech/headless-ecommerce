@@ -628,6 +628,7 @@ export const useCart = () => {
     // If qtyEnabledAttribute is not defined, return a simple payload
     if (!qtyEnabledAttribute) {
       return {
+        ...(isRFQEnabled && { printingMethod: cartFormData.printingMethod }),
         items: [
           {
             id: configurableProduct.id,

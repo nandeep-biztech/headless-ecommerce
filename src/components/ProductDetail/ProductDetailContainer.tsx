@@ -77,6 +77,7 @@ const ProductDetailContainer = ({
     getRatingConfig,
     stockConfigureClasses,
     stockStatusClass,
+    processFormValues,
   } = useProductDetail();
   const { calculateFinalPrice, formatPrice } = useQTYAttributePriceCalculation(
     customerGroupId,
@@ -176,6 +177,14 @@ const ProductDetailContainer = ({
     if (variantDetails) {
       setProductDetails(variantDetails);
       if (baseProduct.qtyEnabledAttribute === undefined) {
+        console.log(
+          calculateProductPrices(
+            variantDetails,
+            baseProduct.configurableProductLinks,
+            formatPrice,
+            true
+          )
+        );
         setPriceBreakdown(
           calculateProductPrices(
             variantDetails,
@@ -482,6 +491,7 @@ const ProductDetailContainer = ({
                   isAddToQuoteLoading={isAddToQuoteLoading}
                   setValidateCartQuantity={setValidateCartQuantity}
                   validateCartQuantity={validateCartQuantity}
+                  processFormValues={processFormValues}
                 />
               )}
               <SocialMediaSharable

@@ -14,7 +14,11 @@ import {
   QuoteAPI,
   WishlistAPI,
 } from "headless-api-wrapper-types";
-import { useProductDetail } from "@/hooks/useProductDetail";
+import {
+  ProcessParams,
+  ProcessResult,
+  useProductDetail,
+} from "@/hooks/useProductDetail";
 import { useRef } from "react";
 import {
   AttributeOptions,
@@ -65,7 +69,8 @@ interface Props {
   calculateProductPrices: (
     product: ProductAPI.ProductDetailsResult,
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    formatPrice: (price: number) => string
+    formatPrice: (price: number) => string,
+    returnFallbackPrice?: boolean
   ) => {
     basePrice: string | null;
     basePriceExclTax: string | null;
@@ -131,6 +136,12 @@ interface Props {
   isAddToQuoteLoading: boolean;
   setValidateCartQuantity: Dispatch<SetStateAction<boolean>>;
   validateCartQuantity: boolean;
+  processFormValues: ({
+    newFormValues,
+    attributes,
+    quantityEnabledAttribute,
+    configurableProductLinks,
+  }: ProcessParams) => ProcessResult;
 }
 
 const ProductDetailConfiguration = ({
@@ -159,6 +170,7 @@ const ProductDetailConfiguration = ({
   isAddToQuoteLoading,
   setValidateCartQuantity,
   validateCartQuantity,
+  processFormValues,
 }: Props) => {
   const searchParams = useSearchParams();
   const { desigerSettings } = useSetting();
@@ -246,7 +258,6 @@ const ProductDetailConfiguration = ({
   ) => {
     if (currentProductDetails.sku != matchingVariant.sku)
       fetchMatchingVariantDetails(matchingVariant);
-    setFormValues(newFormValues);
 
     if (quantityEnabledAttribute) {
       const optionQuantities =
@@ -257,14 +268,48 @@ const ProductDetailConfiguration = ({
         : false;
 
       if (!hasAnyQuantity) {
-        setMatchingVariants([]); // clear matching variants
+        console.log(
+          setPriceBreakdown(
+            calculateProductPrices(
+              currentProductDetails,
+              baseProduct.configurableProductLinks,
+              formatPrice,
+              true
+            )
+          )
+        );
+        setPriceBreakdown(
+          calculateProductPrices(
+            currentProductDetails,
+            baseProduct.configurableProductLinks,
+            formatPrice,
+            true
+          )
+        );
         return;
       }
 
+      // Call the processing function in your component logic.
+      const { updatedFormValues, selectedVariants, newProductIds } =
+        processFormValues({
+          newFormValues,
+          attributes,
+          quantityEnabledAttribute,
+          configurableProductLinks: baseProduct.configurableProductLinks,
+        });
+
+      setValue(
+        `attributes.${quantityEnabledAttribute}.productId`,
+        newProductIds
+      );
+
+      // Now update state. Note that setMatchingVariants expects an array.
       setMatchingVariants((prev) => ({
         ...prev,
-        [matchingVariant.productId]: matchingVariant,
+        ...selectedVariants,
       }));
+
+      setFormValues(updatedFormValues);
     }
   };
 
