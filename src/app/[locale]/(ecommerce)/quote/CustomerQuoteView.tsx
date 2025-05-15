@@ -8,7 +8,7 @@ import QuotePageSkeleton, { QuoteItemsSkeleton } from "./QuotePageSkeleton";
 import { useQuoteDetails } from "@/contexts/QuoteContext";
 import EmptyCart from "../cart/EmptyCart";
 import { useRouter } from "nextjs-toploader/app";
-import CustomerQuote from "./CustomerQuote";
+import { CustomerQuote } from "headless-ui-components/Quote";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import Image from "next/image";
 import { useQuote } from "@/hooks/useQuote";
@@ -191,6 +191,11 @@ const CustomerQuoteView = () => {
                     subtotalHeader: localization.cart.subtotal,
                     edit: localization.cart.edit,
                     delete: localization.cart.delete,
+                    quantityRequired: localization.errors.general.required,
+                    minQuantity: localization.errors.general.minNumber.replace(
+                      "{min}",
+                      "0"
+                    ),
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleItemAction={handleCartItemAction}
@@ -198,6 +203,7 @@ const CustomerQuoteView = () => {
                   isItemRemoving={isItemRemoving}
                   storeURL={storeURL}
                   displayPrice={TaxOptions.EXCLUDING_TAX}
+                  validateQuoteQuantity={false}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
