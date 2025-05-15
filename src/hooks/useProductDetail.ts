@@ -146,7 +146,7 @@ export const useProductDetail = () => {
   ) => {
     return (
       !qtyEnabledAttribute &&
-      isRFQEnabled &&
+      !isRFQEnabled &&
       getSelectedPrintingMethod(product) === null
     );
   };
