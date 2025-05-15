@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
+import client from "@/lib/apiClient";
 import { apiErrorResponse } from "@/utils/apiResponse";
 import { cookies } from "next/headers";
 
 export const dynamic = "force-dynamic";
-import { quoteData } from "./quoteData";
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 
 export async function GET() {
@@ -20,18 +20,12 @@ export async function GET() {
       });
     }
 
-    const filteredItems = quoteData.data?.items.filter(
-      (item) => item.quoteId === quoteId
-    );
+    const response = await (await client())
+      .request("quoteList")
+      .query({ quoteId })
+      .execute();
 
-    return NextResponse.json({
-      status: "success",
-      message: "ok",
-      data: {
-        items: filteredItems || [],
-        quoteCount: filteredItems?.length || 0,
-      },
-    });
+    return NextResponse.json(response);
   } catch (error) {
     console.error(`Failed to fetch quote:`, error);
     return apiErrorResponse();

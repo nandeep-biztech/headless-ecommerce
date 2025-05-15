@@ -1,7 +1,7 @@
 "use server";
 
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
-// import client from "@/lib/apiClient";
+import client from "@/lib/apiClient";
 import { QuoteAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
 
@@ -24,16 +24,17 @@ export async function addProductToQuote(
   try {
     const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
     const payload = { ...data, quoteId };
-    console.log("addProductToQuote------------------", payload);
-    await setQuoteCookie("11");
-    return {
-      status: "success",
-      message: "Product added to quote",
-      data: null,
-      quoteId: "11",
-    };
+    console.log(payload);
+    const response :QuoteAPI.AddToQuoteResponse = await (await client())
+      .request("addQuote")
+      .body(payload)
+      .execute();
 
-    // return await (await client()).request("addToCart").body(payload).execute();
+    if(response.quoteId) {
+      await setQuoteCookie(response.quoteId);
+    }
+    
+    return response;
   } catch (error) {
     console.error("Failed to add product to quote:", error);
     throw error;

@@ -1,4 +1,3 @@
-import { setQuoteCookie } from "@/actions/quote";
 import { useQuote } from "@/hooks/useQuote";
 import { QuoteAPI } from "headless-api-wrapper-types";
 import {
@@ -49,7 +48,6 @@ export const QuoteProvider = ({ children }: QuoteContextProviderProps) => {
 
   useEffect(() => {
     (async () => {
-      await setQuoteCookie("13");
       await refetchQuoteDetails();
     })();
   }, [refetchQuoteDetails]);
