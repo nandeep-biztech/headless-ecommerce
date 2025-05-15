@@ -6,6 +6,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
 import { useWishlistItems } from "@/contexts/WishlistContext";
 import { useCartDetails } from "@/contexts/CartContext";
+import { useQuoteDetails } from "@/contexts/QuoteContext";
 
 interface Props {
   setIsDrawerOpen: (isDrawerOpen: boolean) => void;
@@ -23,6 +24,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
   };
 
   const { cartDetails } = useCartDetails();
+  const { quoteDetails } = useQuoteDetails();
   return (
     <div className="flex items-center ps-8 gap-x-4 md:gap-x-6">
       <MyAccountDropdown />
@@ -57,6 +59,21 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
             {cartDetails.cartCount}
           </span>
         </button>
+      </div>
+      <div className="relative flex">
+        <Link href={`${storeURL}${ROUTES.QUOTE}`}>
+          <Image
+            src="/images/icons/cart.svg"
+            width="24"
+            height="24"
+            alt={localization.quote.quote}
+            title={localization.quote.quote}
+            className="min-w-6"
+          />
+          <span className="absolute -top-1.5 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap font-medium text-center bg-error">
+            {quoteDetails.quoteCount}
+          </span>
+        </Link>
       </div>
     </div>
   );

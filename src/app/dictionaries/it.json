@@ -41,7 +41,9 @@
     "sendEmail": "Invia Email",
     "getInTouchWithUs": "Mettiti in Contatto con Noi",
     "sendMessage": "Invia Messaggio",
-    "more": "Di più"
+    "more": "Di più",
+    "descriptionTabTitle": "Descrizione",
+    "additionalInformationTabTitle": "Informazioni aggiuntive"
   },
   "products": {
     "cart": "Aggiungi al Carrello",
@@ -77,10 +79,16 @@
     "upload": "Caricare",
     "removeImage": "Rimuovi immagine",
     "designItButton": "Personalizza",
+    "quote": "Aggiungi al Preventivo",
     "editDesignIt": "Modifica design",
     "deleteDesignIt": "Elimina design",
     "designDeleteTitle": "Sei assolutamente sicuro?",
-    "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design."
+    "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design.",
+    "noAdditionalInformationAvailable": "Nessuna informazione aggiuntiva disponibile.",
+    "buy": "Acquista",
+    "for": "per",
+    "eachAnd": "ciascuno e",
+    "savePercentage": "risparmia {{save}}%"
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",
@@ -259,6 +267,14 @@
     "generalPlaceholder": "Inserisci {fieldName}",
     "selectPlaceholder": "Seleziona {fieldName}"
   },
+  "quote": {
+    "quote": "Preventivo",
+    "quoteCart": "Carrello Preventivi",
+    "emptyQuote": "Non hai articoli nel tuo preventivo.",
+    "updateQuote": "Aggiorna Preventivo",
+    "clearQuote": "Cancella Preventivo",
+    "submitQuote": "Invia Preventivo"
+  },
   "errors": {
     "email": {
       "required": "L'email è obbligatoria.",
@@ -406,7 +422,7 @@
       "maxQuantityExceeded": "Non puoi ordinare più di {max} unità.",
       "minQuantityRequired": "È necessario un minimo di {min} unità per procedere.",
       "minimumQuantityToAddToCart": "Inserisci una quantità per almeno un'opzione prima di aggiungere al carrello.",
-      "printingRequired": "È richiesta almeno una modalità di stampa.",
+      "printingRequired": "È richiesto almeno un metodo e una posizione di stampa.",
       "stockAvailable": "Solo {qty} articoli disponibili in magazzino."
     },
     "wishlist": {
@@ -426,6 +442,10 @@
     },
     "checkout": {
       "formError": "Compila tutti i campi obbligatori per procedere."
+    },
+    "quote": {
+      "addToQuoteSuccess": "L'articolo è stato aggiunto con successo al tuo preventivo.",
+      "addToQuoteError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo."
     }
   },
   "pagination": {

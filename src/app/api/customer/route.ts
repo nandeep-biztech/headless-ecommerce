@@ -4,6 +4,7 @@ import { apiErrorResponse, apiResponse } from "@/utils/apiResponse";
 import { cookies } from "next/headers";
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { deleteAuthTokenCookie } from "@/actions/helper";
+import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "../../../constants/customer";
 
 export const dynamic = "force-dynamic";
 
@@ -18,21 +19,13 @@ export async function GET() {
     const client = await createCustomerClientInstance();
     if (client) {
       const response = await client.request("getCustomerInfo").execute();
-      const currentCookieValue = cookies().get(
-        COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID
-      )?.value;
 
-      if (
-        response.data.customerGroupId &&
-        response.data.customerGroupId !== currentCookieValue
-      ) {
-        cookies().set({
-          name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
-          value: response.data.customerGroupId,
-          httpOnly: true,
-          secure: process.env.NODE_ENV == "production" ? true : false,
-        });
-      }
+      cookies().set({
+        name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
+        value: response.data.customerGroupId ?? NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
+        httpOnly: true,
+        secure: process.env.NODE_ENV == "production" ? true : false,
+      });
 
       return NextResponse.json(response);
     }

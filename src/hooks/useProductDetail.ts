@@ -4,8 +4,13 @@ import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 import Cookies from "js-cookie";
 import { useSetting } from "@/contexts/SettingContext";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { productDetailLocalization } from "@/components/ProductDetail/DetailLocalization";
 
 export const useProductDetail = () => {
+  const { localization } = useLocalization();
+  const productConfigurationLocalization =
+    productDetailLocalization(localization);
   const { alert, showAlert, clearAlert } = useAlert();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -54,15 +59,24 @@ export const useProductDetail = () => {
     );
   };
 
-  const priceBreakDown = (
+  const calculateProductPrices = (
     product: ProductAPI.ProductDetailsResult,
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    formatPrice: (price: number) => string
+    formatPrice: (price: number) => string,
+    returnFallbackPrice?: boolean
   ) => {
     const getMinPrice = (
       key: keyof ProductAPI.ConfigurableProductLinks,
-      fallback: string
+      fallback: string | null
     ) => {
+      if (
+        !configurableProductLinks ||
+        configurableProductLinks.length === 0 ||
+        returnFallbackPrice
+      ) {
+        return fallback;
+      }
+
       const validPrices = configurableProductLinks
         .map((link) => link[key])
         .filter(
@@ -75,18 +89,22 @@ export const useProductDetail = () => {
     };
 
     return {
-      basePrice: getMinPrice("basePrice", product?.price.toString() ?? ""),
+      basePrice: getMinPrice("basePrice", formatPrice(product.basePrice)),
       basePriceExclTax: getMinPrice(
         "basePriceExclTax",
-        product?.price.toString() ?? ""
+        formatPrice(product.basePrice)
       ),
       discountedPrice: getMinPrice(
         "discountedPrice",
-        product?.finalPrice ?? ""
+        product.discountedPrice === 0
+          ? null
+          : formatPrice(product.discountedPrice)
       ),
       discountedPriceExclTax: getMinPrice(
         "discountedPriceExclTax",
-        product?.finalPrice ?? ""
+        product.discountedPrice === 0
+          ? null
+          : formatPrice(product.discountedPrice)
       ),
     };
   };
@@ -123,15 +141,14 @@ export const useProductDetail = () => {
 
   const isAddToWishlistEnabled = (
     product: ProductAPI.ProductDetailsResult,
+    isRFQEnabled: boolean,
     qtyEnabledAttribute?: string
   ) => {
     return (
       !qtyEnabledAttribute &&
-      true &&
+      isRFQEnabled &&
       getSelectedPrintingMethod(product) === null
     );
-
-    //TODO: replace true with !product.rfqEnable condition
   };
 
   const processAttributes = (
@@ -150,16 +167,49 @@ export const useProductDetail = () => {
       );
   };
 
+  const hasValidQuantity = (optionQuantities: Record<string, number>) => {
+    return Object.values(optionQuantities || {}).some((qty) => qty > 0);
+  };
+
+  const getRatingConfig = ({ isReadonly = false, initialRating = 0 } = {}) => ({
+    emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+    fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+    fractions: isReadonly ? 0.1 : 1,
+    ...(isReadonly && { readonly: true, initialRating }),
+  });
+
+  const stockStatusClass = (stockStatus: boolean, getType: string) => {
+    const statusClass = stockStatus ? "bg-green-600" : "bg-error";
+    const stockStatusText = stockStatus
+      ? productConfigurationLocalization.inStock
+      : productConfigurationLocalization.outOfStock;
+    return getType == "class" ? statusClass : stockStatusText;
+  };
+
+  const stockConfigureClasses = (product: ProductAPI.ProductDetailsResult) => {
+    return {
+      divClass: "",
+      pClass: `${stockStatusClass(
+        product?.stock ?? true,
+        "class"
+      )} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`,
+    };
+  };
+
   return {
     alert,
     showAlert,
     clearAlert,
     selectedCurrency,
     taxPriceDisplaySettings,
-    priceBreakDown,
+    calculateProductPrices,
     getSelectedPrintingMethod,
     getPrintingMethods,
     isAddToWishlistEnabled,
     processAttributes,
+    hasValidQuantity,
+    getRatingConfig,
+    stockConfigureClasses,
+    stockStatusClass,
   };
 };

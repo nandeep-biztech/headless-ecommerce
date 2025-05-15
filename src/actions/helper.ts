@@ -86,6 +86,11 @@ export async function deleteAuthTokenCookie() {
       domain: domain || host,
       maxAge: 0,
     });
+    cookies().delete({
+      name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
+      domain: domain || host,
+      maxAge: 0,
+    });
   } else {
     cookies().delete(COOKIE_STORAGE_KEY.CART_ID);
   }
