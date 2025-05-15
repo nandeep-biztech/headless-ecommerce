@@ -9,7 +9,13 @@ import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 export async function GET() {
   try {
     const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
-    if (!quoteId) {
+
+    const response = await (await client())
+      .request("quoteList")
+      .query({ quoteId })
+      .execute();
+
+    if (response.status !== "success") {
       return NextResponse.json({
         status: "success",
         message: "ok",
@@ -19,11 +25,6 @@ export async function GET() {
         },
       });
     }
-
-    const response = await (await client())
-      .request("quoteList")
-      .query({ quoteId })
-      .execute();
 
     return NextResponse.json(response);
   } catch (error) {

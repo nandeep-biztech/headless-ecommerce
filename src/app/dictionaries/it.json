@@ -445,7 +445,9 @@
     },
     "quote": {
       "addToQuoteSuccess": "L'articolo è stato aggiunto con successo al tuo preventivo.",
-      "addToQuoteError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo."
+      "addToQuoteError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo.",
+      "clearCustomerQuoteSuccess": "Preventivo cliente cancellato con successo!",
+      "clearCustomerQuoteError": "Impossibile cancellare il preventivo cliente."
     }
   },
   "pagination": {
