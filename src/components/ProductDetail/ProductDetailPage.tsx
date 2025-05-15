@@ -103,32 +103,46 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
             productData.sku,
             recentlyProductsSettings.lifetime
           );
+          const productBreadcrumbData = await fetchProductBreadcrumbDetail({
+            categoryId: Number(categoryId),
+            sku: productData.sku,
+          });
+          getBreadcrumbItems(
+            productBreadcrumbData?.data ?? null,
+            baseProduct.name ?? productSku
+          );
+          const relatedProductsData = await fetchRelatedProducts({
+            sku: productSku,
+          });
+          setIsProductDetailLoading(false);
+          setBaseProductRelatedProducts(relatedProductsData);
+          const retrieveProductData = getRecentlyViewProductData(
+            baseProduct.id,
+            recentlyProductsSettings.maxProducts
+          );
+          if (retrieveProductData.length > 0) {
+            const recentlyProducts = await fetchRecentlyViewProducts({
+              productData: retrieveProductData,
+            });
+            setRecentlyViewProducts(recentlyProducts);
+          }
         }
       } catch (error) {
         console.error("Error fetching Product Details:", error);
-      } finally {
-        setIsProductDetailLoading(false);
       }
     };
 
     fetchProductData();
-  }, [productSku, recentlyProductsSettings.lifetime]);
-
-  useEffect(() => {
-    const fetchRelatedProductsData = async () => {
-      if (!baseProduct.sku) return; // Ensure we have the product data first
-      try {
-        const relatedProductsData = await fetchRelatedProducts({
-          sku: baseProduct.sku,
-        });
-        setBaseProductRelatedProducts(relatedProductsData);
-      } catch (error) {
-        console.error("Error fetching Related Products:", error);
-      }
-    };
-
-    fetchRelatedProductsData();
-  }, [baseProduct]);
+  }, [
+    baseProduct.id,
+    baseProduct.name,
+    baseProduct.sku,
+    categoryId,
+    getBreadcrumbItems,
+    productSku,
+    recentlyProductsSettings.lifetime,
+    recentlyProductsSettings.maxProducts,
+  ]);
 
   useEffect(() => {
     const fetchBreadcrumbData = async () => {
@@ -149,28 +163,6 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
 
     fetchBreadcrumbData();
   }, [baseProduct, categoryId, getBreadcrumbItems, productSku]);
-
-  useEffect(() => {
-    const fetchRecentlyViewedProducts = async () => {
-      if (!baseProduct.id || !recentlyProductsSettings.maxProducts) return;
-      try {
-        const retrieveProductData = getRecentlyViewProductData(
-          baseProduct.id,
-          recentlyProductsSettings.maxProducts
-        );
-        if (retrieveProductData.length > 0) {
-          const recentlyProducts = await fetchRecentlyViewProducts({
-            productData: retrieveProductData,
-          });
-          setRecentlyViewProducts(recentlyProducts);
-        }
-      } catch (error) {
-        console.error("Error fetching Recently Viewed Products:", error);
-      }
-    };
-
-    fetchRecentlyViewedProducts();
-  }, [baseProduct, recentlyProductsSettings.maxProducts]);
 
   if (!isProductDetailLoading && !Object.keys(baseProduct).length) {
     return <NotFound />;

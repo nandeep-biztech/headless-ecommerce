@@ -8,7 +8,12 @@ import {
   SetStateAction,
 } from "react";
 import { useSearchParams } from "next/navigation";
-import { CartAPI, ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
+import {
+  CartAPI,
+  ProductAPI,
+  QuoteAPI,
+  WishlistAPI,
+} from "headless-api-wrapper-types";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { useRef } from "react";
 import {
@@ -23,11 +28,10 @@ import Image from "next/image";
 import ProductDetailActions from "./ProductDetailActions";
 import {
   CartWishListFormData,
+  SubmissionMode,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
 import { useDesignerTool } from "@/hooks/useDesignerTool";
-import { SubmissionMode } from "../../../../headless-ui-components/src/components/Cart/CartForm/CartForm.types";
-import { AddToQuoteRequest } from "headless-api-wrapper-types/src/modules/quote/addToQuote";
 import { useSetting } from "@/contexts/SettingContext";
 
 interface Props {
@@ -52,10 +56,10 @@ interface Props {
   };
   setPriceBreakdown: React.Dispatch<
     React.SetStateAction<{
-      basePrice: string;
-      basePriceExclTax: string;
-      discountedPrice: string;
-      discountedPriceExclTax: string;
+      basePrice: string | null;
+      basePriceExclTax: string | null;
+      discountedPrice: string | null;
+      discountedPriceExclTax: string | null;
     }>
   >;
   calculateProductPrices: (
@@ -63,10 +67,10 @@ interface Props {
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
     formatPrice: (price: number) => string
   ) => {
-    basePrice: string;
-    basePriceExclTax: string;
-    discountedPrice: string;
-    discountedPriceExclTax: string;
+    basePrice: string | null;
+    basePriceExclTax: string | null;
+    discountedPrice: string | null;
+    discountedPriceExclTax: string | null;
   };
   formatPrice: (price: number) => string;
   calculateFinalPrice: (
@@ -119,7 +123,7 @@ interface Props {
     reset?: () => void
   ) => Promise<boolean>;
   handleAddToQuote: (
-    data: Omit<AddToQuoteRequest, "storeId" | "quoteId">,
+    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
     reset: () => void,
     isUpdateWishlistItem: boolean
   ) => Promise<boolean>;
@@ -357,7 +361,6 @@ const ProductDetailConfiguration = ({
         }
         return acc;
       }, {} as { [key: string]: AttributeOptions });
-      console.log("attributeValuesObject", attributeValuesObject);
       setAttributeValues(attributeValuesObject);
     }
   }, [cartItemId, urlParams, setValue, setAttributeValues]);
@@ -389,18 +392,16 @@ const ProductDetailConfiguration = ({
           isUpdateWishlistItem
         );
 
-        if (!isUpdateWishlistItem) {
-          setPriceBreakdown(
-            calculateProductPrices(
-              currentProductDetails,
-              baseProduct.configurableProductLinks,
-              formatPrice
-            )
-          );
-          setAttributeValues({});
-          setCustomOptionsValues([]);
-          attributesSelectorRef.current?.resetSelectedValues();
-        }
+        setPriceBreakdown(
+          calculateProductPrices(
+            currentProductDetails,
+            baseProduct.configurableProductLinks,
+            formatPrice
+          )
+        );
+        setAttributeValues({});
+        setCustomOptionsValues([]);
+        attributesSelectorRef.current?.resetSelectedValues();
         return true;
       } catch {
         return false;
@@ -577,8 +578,10 @@ const ProductDetailConfiguration = ({
           },
           formData: data,
           configurableProduct: {
-            ...baseProduct,
             id: baseProduct.id.toString(),
+            sku: baseProduct.sku,
+            isPdEnable: baseProduct.isPdEnable,
+            designLink: baseProduct.designLink,
           },
           qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
         };
@@ -708,6 +711,7 @@ const ProductDetailConfiguration = ({
             delete: localization.cart.delete,
             change: localization.general.change,
           }}
+          formatPrice={formatPrice}
         />
         {printingMethodLocations.length > 0 && (
           <PrintingMethods
@@ -742,6 +746,7 @@ const ProductDetailConfiguration = ({
           isAddToCartLoading={isAddToCartLoading}
           isAddToWishlistEnabled={isAddToWishlistEnabled(
             baseProduct,
+            isRFQEnabled,
             quantityEnabledAttribute
           )}
           isWishlistSubmitting={isWishlistSubmitting}

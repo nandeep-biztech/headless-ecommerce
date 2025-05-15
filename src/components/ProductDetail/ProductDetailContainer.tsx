@@ -21,7 +21,7 @@ import {
   fetchRelatedProducts,
 } from "@/actions/productDetails";
 import { useCart } from "@/hooks/useCart";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import ProductDetailTabs from "./ProductDetailTabs";
 import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
@@ -57,6 +57,7 @@ const ProductDetailContainer = ({
   baseProductRelatedProducts,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
+  const router = useRouter();
 
   // Getters & States
   const customerGroupId = String(
@@ -73,6 +74,9 @@ const ProductDetailContainer = ({
     processAttributes,
     alert: alertFromQuery,
     clearAlert: clearAlertFromQuery,
+    getRatingConfig,
+    stockConfigureClasses,
+    stockStatusClass,
   } = useProductDetail();
   const { calculateFinalPrice, formatPrice } = useQTYAttributePriceCalculation(
     customerGroupId,
@@ -160,29 +164,6 @@ const ProductDetailContainer = ({
     ? clearCartAlert
     : clearQuoteAlert;
 
-  const getRatingConfig = ({ isReadonly = false, initialRating = 0 } = {}) => ({
-    emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-    fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-    fractions: isReadonly ? 0.1 : 1,
-    ...(isReadonly && { readonly: true, initialRating }),
-  });
-
-  const stockStatusClass = (stockStatus: boolean, getType: string) => {
-    const statusClass = stockStatus ? "bg-green-600" : "bg-error";
-    const stockStatusText = stockStatus
-      ? productConfigurationLocalization.inStock
-      : productConfigurationLocalization.outOfStock;
-    return getType == "class" ? statusClass : stockStatusText;
-  };
-
-  const stockConfigureClasses = {
-    divClass: "",
-    pClass: `${stockStatusClass(
-      productDetails?.stock ?? true,
-      "class"
-    )} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`,
-  };
-
   const fetchMatchingVariantDetails = async (
     matchingVariant: ProductAPI.ConfigurableProductLinks
   ) => {
@@ -191,17 +172,19 @@ const ProductDetailContainer = ({
       sku: matchingVariant.sku,
       configurableProductId: String(baseProduct.id),
     });
+    setIsFetchingVariant(false);
     if (variantDetails) {
       setProductDetails(variantDetails);
-      setPriceBreakdown(
-        calculateProductPrices(
-          variantDetails,
-          baseProduct.configurableProductLinks,
-          formatPrice,
-          true
-        )
-      );
-      setIsFetchingVariant(false);
+      if (baseProduct.qtyEnabledAttribute === undefined) {
+        setPriceBreakdown(
+          calculateProductPrices(
+            variantDetails,
+            baseProduct.configurableProductLinks,
+            formatPrice,
+            true
+          )
+        );
+      }
       const relatedProductsData = await fetchRelatedProducts({
         sku: variantDetails.sku,
       });
@@ -262,7 +245,8 @@ const ProductDetailContainer = ({
   ): Promise<boolean> => {
     try {
       await addToCart(data, reset);
-      if (!isUpdateWishlistItem) setProductDetails(baseProduct);
+      setProductDetails(baseProduct);
+      if (isUpdateWishlistItem) router.replace(window.location.pathname);
       return true;
     } catch {
       return false;
@@ -311,6 +295,15 @@ const ProductDetailContainer = ({
     } catch {
       return false;
     }
+  };
+
+  const formattedTierPrices = () => {
+    return (
+      productDetails?.tierPrices.map((tierPrice: ProductAPI.TierPrice) => ({
+        ...tierPrice,
+        formattedFixedPrice: formatPrice(tierPrice.fixedPrice),
+      })) ?? []
+    );
   };
 
   return (
@@ -366,7 +359,7 @@ const ProductDetailContainer = ({
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
                   <StockStatus
-                    configureStatus={stockConfigureClasses}
+                    configureStatus={stockConfigureClasses(productDetails)}
                     statusName={stockStatusClass(
                       productDetails?.stock ?? true,
                       "name"
@@ -413,10 +406,10 @@ const ProductDetailContainer = ({
                 </p>
               </div>
               <ProductPrice
-                basePrice={priceBreakdown.basePriceExclTax}
-                basePriceInclTax={priceBreakdown.basePrice}
-                finalPrice={priceBreakdown.discountedPriceExclTax}
-                finalPriceInclTax={priceBreakdown.discountedPrice}
+                basePrice={priceBreakdown.basePriceExclTax ?? ""}
+                basePriceInclTax={priceBreakdown.basePrice ?? ""}
+                finalPrice={priceBreakdown.discountedPriceExclTax ?? ""}
+                finalPriceInclTax={priceBreakdown.discountedPrice ?? ""}
                 displayPrice={taxPriceDisplaySettings.productCatalog}
                 exclTaxPriceTitle={
                   productConfigurationLocalization.exclTaxPriceTitle
@@ -440,15 +433,16 @@ const ProductDetailContainer = ({
               )}
               {productDetails?.tierPrices && (
                 <TierPrices
-                  tierPrices={productDetails?.tierPrices}
+                  tierPrices={formattedTierPrices()}
                   className={
                     isFetchingVariant ? "pointer-events-none opacity-30" : ""
                   }
                   localization={{
-                    buy: "Buy",
-                    for: "for",
-                    eachAnd: "each and",
-                    savePercentage: "save {{save}}%",
+                    buy: productConfigurationLocalization.buy,
+                    for: productConfigurationLocalization.for,
+                    eachAnd: productConfigurationLocalization.eachAnd,
+                    savePercentage:
+                      productConfigurationLocalization.savePercentage,
                   }}
                 />
               )}

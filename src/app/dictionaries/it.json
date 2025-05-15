@@ -84,7 +84,11 @@
     "deleteDesignIt": "Elimina design",
     "designDeleteTitle": "Sei assolutamente sicuro?",
     "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design.",
-    "noAdditionalInformationAvailable": "Nessuna informazione aggiuntiva disponibile."
+    "noAdditionalInformationAvailable": "Nessuna informazione aggiuntiva disponibile.",
+    "buy": "Acquista",
+    "for": "per",
+    "eachAnd": "ciascuno e",
+    "savePercentage": "risparmia {{save}}%"
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",

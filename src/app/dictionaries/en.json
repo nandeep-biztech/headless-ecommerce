@@ -92,7 +92,11 @@
     "designDeleteDescription": "This action cannot be undone. This will permanently delete your design.",
     "designDeleteSuccess": "Your design deleted successfully.",
     "noAdditionalInformationAvailable": "No Additional Information Available.",
-    "firstReviewMessage": "Be the first to add a review"
+    "firstReviewMessage": "Be the first to add a review",
+    "buy": "Buy",
+    "for": "for",
+    "eachAnd": "each and",
+    "savePercentage": "save {{save}}%"
   },
   "registration": {
     "createAccount": "Create New Account",
