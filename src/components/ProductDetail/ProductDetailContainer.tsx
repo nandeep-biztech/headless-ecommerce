@@ -246,7 +246,10 @@ const ProductDetailContainer = ({
     try {
       await addToCart(data, reset);
       setProductDetails(baseProduct);
-      if (isUpdateWishlistItem) router.replace(window.location.pathname);
+      if (isUpdateWishlistItem) {
+        setWishlistItemResponse(null);
+        router.replace(window.location.pathname);
+      }
       return true;
     } catch {
       return false;
@@ -255,11 +258,16 @@ const ProductDetailContainer = ({
 
   const handleAddToWishlist = async (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+    isUpdateCartItem: boolean,
     reset?: () => void
   ): Promise<boolean> => {
     try {
       await addItemToWishlist(payload, true, reset);
       setProductDetails(baseProduct);
+      if (isUpdateCartItem) {
+        setCartItemResponse(null);
+        router.replace(window.location.pathname);
+      }
       return true;
     } catch {
       return false;

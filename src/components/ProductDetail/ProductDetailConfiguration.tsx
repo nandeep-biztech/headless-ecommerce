@@ -89,6 +89,7 @@ interface Props {
   ) => Promise<void>;
   handleAddToWishlist: (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+    isUpdateCartItem: boolean,
     reset?: () => void
   ) => Promise<boolean>;
   handleAddToCart: (
@@ -530,6 +531,7 @@ const ProductDetailConfiguration = ({
             sku: baseProduct.sku,
             ...data,
           },
+          isUpdateCartItem,
           reset
         );
 
@@ -557,6 +559,7 @@ const ProductDetailConfiguration = ({
       calculateProductPrices,
       currentProductDetails,
       formatPrice,
+      isUpdateCartItem,
     ]
   );
 
