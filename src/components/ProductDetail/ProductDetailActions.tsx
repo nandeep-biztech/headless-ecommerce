@@ -4,8 +4,8 @@ import { DesignItButton } from "headless-ui-components/DesignItButton";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { ProductAPI } from "headless-api-wrapper-types";
-import { SubmissionMode } from "../../../../headless-ui-components/src/components/Cart/CartForm/CartForm.types";
 import { Dispatch, SetStateAction } from "react";
+import { SubmissionMode } from "headless-ui-components/Cart/CartForm";
 
 interface ProductDetailActionsProps {
   quantityEnabledAttribute?: string;
