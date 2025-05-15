@@ -117,7 +117,7 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
           setIsProductDetailLoading(false);
           setBaseProductRelatedProducts(relatedProductsData);
           const retrieveProductData = getRecentlyViewProductData(
-            baseProduct.id,
+            productData.id,
             recentlyProductsSettings.maxProducts
           );
           if (retrieveProductData.length > 0) {
@@ -129,6 +129,8 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
         }
       } catch (error) {
         console.error("Error fetching Product Details:", error);
+      } finally {
+        setIsProductDetailLoading(false);
       }
     };
 
