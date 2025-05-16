@@ -6,7 +6,10 @@ import { useSetting } from "@/contexts/SettingContext";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { productDetailLocalization } from "@/components/ProductDetail/DetailLocalization";
-import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
+import {
+  CartWishListFormData,
+  SelectedPrintingMethod,
+} from "headless-ui-components/Cart/CartForm";
 
 export interface ProcessResult {
   updatedFormValues: CartWishListFormData["attributes"];
@@ -76,17 +79,42 @@ export const useProductDetail = () => {
   const calculateProductPrices = (
     product: ProductAPI.ProductDetailsResult,
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    formatPrice: (price: number) => string,
-    returnFallbackPrice?: boolean
+    formatPrice: (price: number) => string
   ) => {
-    const getMinPrice = (
-      key: keyof ProductAPI.ConfigurableProductLinks,
-      fallback: string | null
-    ) => {
-      if (!configurableProductLinks || configurableProductLinks.length === 0) {
-        return fallback;
-      }
+    if (!configurableProductLinks.length) {
+      // No configurable links available, use product's default prices
+      return {
+        basePrice: formatPrice(product.basePrice),
+        basePriceExclTax: formatPrice(product.basePrice),
+        discountedPrice:
+          product.discountedPrice === 0
+            ? null
+            : formatPrice(product.discountedPrice),
+        discountedPriceExclTax:
+          product.discountedPrice === 0
+            ? null
+            : formatPrice(product.discountedPrice),
+      };
+    }
 
+    // Find matching product details in configurable links
+    const matchingLink = configurableProductLinks.find(
+      (link) => link.productId === product.id.toString()
+    );
+
+    if (matchingLink) {
+      return {
+        basePrice: formatPrice(matchingLink.basePrice),
+        basePriceExclTax: formatPrice(matchingLink.basePriceExclTax),
+        discountedPrice: formatPrice(matchingLink.discountedPrice),
+        discountedPriceExclTax: formatPrice(
+          matchingLink.discountedPriceExclTax
+        ),
+      };
+    }
+
+    // If product isn't found, fallback to minimum prices
+    const getMinPrice = (key: keyof ProductAPI.ConfigurableProductLinks) => {
       const validPrices = configurableProductLinks
         .map((link) => link[key])
         .filter(
@@ -95,51 +123,20 @@ export const useProductDetail = () => {
 
       return validPrices.length > 0
         ? formatPrice(Math.min(...validPrices))
-        : fallback;
+        : null;
     };
 
-    if (returnFallbackPrice && configurableProductLinks.length) {
-      const matchingLink = configurableProductLinks.find(
-        (configurableProductLink) =>
-          configurableProductLink.productId === product.id.toString()
-      );
-
-      if (matchingLink) {
-        return {
-          basePrice: formatPrice(matchingLink.basePrice),
-          basePriceExclTax: formatPrice(matchingLink.basePriceExclTax),
-          discountedPrice: formatPrice(matchingLink.discountedPrice),
-          discountedPriceExclTax: formatPrice(
-            matchingLink.discountedPriceExclTax
-          ),
-        };
-      }
-    }
-
     return {
-      basePrice: getMinPrice("basePrice", formatPrice(product.basePrice)),
-      basePriceExclTax: getMinPrice(
-        "basePriceExclTax",
-        formatPrice(product.basePrice)
-      ),
-      discountedPrice: getMinPrice(
-        "discountedPrice",
-        product.discountedPrice === 0
-          ? null
-          : formatPrice(product.discountedPrice)
-      ),
-      discountedPriceExclTax: getMinPrice(
-        "discountedPriceExclTax",
-        product.discountedPrice === 0
-          ? null
-          : formatPrice(product.discountedPrice)
-      ),
+      basePrice: getMinPrice("basePrice"),
+      basePriceExclTax: getMinPrice("basePriceExclTax"),
+      discountedPrice: getMinPrice("discountedPrice"),
+      discountedPriceExclTax: getMinPrice("discountedPriceExclTax"),
     };
   };
 
   const getSelectedPrintingMethod = (
     product: ProductAPI.ProductDetailsResult
-  ) => {
+  ): SelectedPrintingMethod => {
     if (product.standardPrintingMethods) return "standard_printing";
     if (product.locationWisePrintingMethods) return "location_wise_printing";
     return null;
@@ -220,7 +217,7 @@ export const useProductDetail = () => {
       pClass: `${stockStatusClass(
         product?.stock ?? true,
         "class"
-      )} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`,
+      )} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-full`,
     };
   };
 
