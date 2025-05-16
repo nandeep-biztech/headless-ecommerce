@@ -14,7 +14,11 @@ import {
   QuoteAPI,
   WishlistAPI,
 } from "headless-api-wrapper-types";
-import { useProductDetail } from "@/hooks/useProductDetail";
+import {
+  ProcessParams,
+  ProcessResult,
+  useProductDetail,
+} from "@/hooks/useProductDetail";
 import { useRef } from "react";
 import {
   AttributeOptions,
@@ -28,6 +32,7 @@ import Image from "next/image";
 import ProductDetailActions from "./ProductDetailActions";
 import {
   CartWishListFormData,
+  SelectedPrintingMethod,
   SubmissionMode,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
@@ -39,7 +44,7 @@ interface Props {
   currentProductDetails: ProductAPI.ProductDetailsResult;
   getSelectedPrintingMethod: (
     product: ProductAPI.ProductDetailsResult
-  ) => "standard_printing" | "location_wise_printing" | null;
+  ) => SelectedPrintingMethod;
   getPrintingMethods: (
     product: ProductAPI.ProductDetailsResult
   ) => ProductAPI.LocationWisePrintingMethod[];
@@ -85,7 +90,8 @@ interface Props {
     discountedPriceExclTax: string;
   };
   fetchMatchingVariantDetails: (
-    matchingVariant: ProductAPI.ConfigurableProductLinks
+    matchingVariant: ProductAPI.ConfigurableProductLinks,
+    isUpdatePrice: boolean
   ) => Promise<void>;
   handleAddToWishlist: (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
@@ -131,6 +137,12 @@ interface Props {
   isAddToQuoteLoading: boolean;
   setValidateCartQuantity: Dispatch<SetStateAction<boolean>>;
   validateCartQuantity: boolean;
+  processFormValues: ({
+    newFormValues,
+    attributes,
+    quantityEnabledAttribute,
+    configurableProductLinks,
+  }: ProcessParams) => ProcessResult;
 }
 
 const ProductDetailConfiguration = ({
@@ -159,6 +171,7 @@ const ProductDetailConfiguration = ({
   isAddToQuoteLoading,
   setValidateCartQuantity,
   validateCartQuantity,
+  processFormValues,
 }: Props) => {
   const searchParams = useSearchParams();
   const { desigerSettings } = useSetting();
@@ -231,10 +244,11 @@ const ProductDetailConfiguration = ({
     productConfigurationLocalization,
     isRFQEnabled,
     selectedPrintingMethod,
+    printingMethodLocations,
     quantityEnabledAttribute
   );
   const { methods } = form;
-  const { setValue } = methods;
+  const { setValue, formState } = methods;
 
   const hasValidQuantity = (optionQuantities: Record<string, number>) => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
@@ -245,8 +259,12 @@ const ProductDetailConfiguration = ({
     newFormValues: CartWishListFormData["attributes"]
   ) => {
     if (currentProductDetails.sku != matchingVariant.sku)
-      fetchMatchingVariantDetails(matchingVariant);
-    setFormValues(newFormValues);
+      fetchMatchingVariantDetails(
+        matchingVariant,
+        isUpdateCartItem ||
+          isUpdateWishlistItem ||
+          Object.keys(urlParams).length > 1
+      );
 
     if (quantityEnabledAttribute) {
       const optionQuantities =
@@ -257,14 +275,37 @@ const ProductDetailConfiguration = ({
         : false;
 
       if (!hasAnyQuantity) {
-        setMatchingVariants([]); // clear matching variants
+        setPriceBreakdown(
+          calculateProductPrices(
+            currentProductDetails,
+            baseProduct.configurableProductLinks,
+            formatPrice
+          )
+        );
         return;
       }
 
+      // Call the processing function in your component logic.
+      const { updatedFormValues, selectedVariants, newProductIds } =
+        processFormValues({
+          newFormValues,
+          attributes,
+          quantityEnabledAttribute,
+          configurableProductLinks: baseProduct.configurableProductLinks,
+        });
+
+      setValue(
+        `attributes.${quantityEnabledAttribute}.productId`,
+        newProductIds
+      );
+
+      // Now update state. Note that setMatchingVariants expects an array.
       setMatchingVariants((prev) => ({
         ...prev,
-        [matchingVariant.productId]: matchingVariant,
+        ...selectedVariants,
       }));
+
+      setFormValues(updatedFormValues);
     }
   };
 
@@ -737,6 +778,12 @@ const ProductDetailConfiguration = ({
             printingMethod={selectedPrintingMethod}
           />
         )}
+        {printingMethodLocations.length === 0 &&
+          formState.errors.printingMethod && (
+            <p className="text-error">
+              {formState.errors.printingMethod.message}
+            </p>
+          )}
         <ProductDetailActions
           quantityEnabledAttribute={quantityEnabledAttribute}
           baseProduct={baseProduct}

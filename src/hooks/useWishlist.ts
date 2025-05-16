@@ -67,6 +67,7 @@ export const useWishlist = () => {
       const response = await addToWishlist(payload);
 
       if (!response || Object.keys(response).length === 0) {
+        reset?.();
         return handleEmptyResponse();
       }
 
@@ -113,6 +114,7 @@ export const useWishlist = () => {
       const response = await updateToWishlist(payload);
 
       if (!response || Object.keys(response).length === 0) {
+        reset?.();
         return handleEmptyResponse();
       }
 

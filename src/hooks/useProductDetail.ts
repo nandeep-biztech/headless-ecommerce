@@ -6,6 +6,23 @@ import { useSetting } from "@/contexts/SettingContext";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { productDetailLocalization } from "@/components/ProductDetail/DetailLocalization";
+import {
+  CartWishListFormData,
+  SelectedPrintingMethod,
+} from "headless-ui-components/Cart/CartForm";
+
+export interface ProcessResult {
+  updatedFormValues: CartWishListFormData["attributes"];
+  selectedVariants: Record<string, ProductAPI.ConfigurableProductLinks>; // Expecting an array for setMatchingVariants
+  newProductIds: Record<string, string>;
+}
+
+export interface ProcessParams {
+  newFormValues: CartWishListFormData["attributes"];
+  attributes: ProductAPI.ProductAttribute[];
+  quantityEnabledAttribute?: string;
+  configurableProductLinks: ProductAPI.ConfigurableProductLinks[];
+}
 
 export const useProductDetail = () => {
   const { localization } = useLocalization();
@@ -62,21 +79,42 @@ export const useProductDetail = () => {
   const calculateProductPrices = (
     product: ProductAPI.ProductDetailsResult,
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    formatPrice: (price: number) => string,
-    returnFallbackPrice?: boolean
+    formatPrice: (price: number) => string
   ) => {
-    const getMinPrice = (
-      key: keyof ProductAPI.ConfigurableProductLinks,
-      fallback: string | null
-    ) => {
-      if (
-        !configurableProductLinks ||
-        configurableProductLinks.length === 0 ||
-        returnFallbackPrice
-      ) {
-        return fallback;
-      }
+    if (!configurableProductLinks.length) {
+      // No configurable links available, use product's default prices
+      return {
+        basePrice: formatPrice(product.basePrice),
+        basePriceExclTax: formatPrice(product.basePrice),
+        discountedPrice:
+          product.discountedPrice === 0
+            ? null
+            : formatPrice(product.discountedPrice),
+        discountedPriceExclTax:
+          product.discountedPrice === 0
+            ? null
+            : formatPrice(product.discountedPrice),
+      };
+    }
 
+    // Find matching product details in configurable links
+    const matchingLink = configurableProductLinks.find(
+      (link) => link.productId === product.id.toString()
+    );
+
+    if (matchingLink) {
+      return {
+        basePrice: formatPrice(matchingLink.basePrice),
+        basePriceExclTax: formatPrice(matchingLink.basePriceExclTax),
+        discountedPrice: formatPrice(matchingLink.discountedPrice),
+        discountedPriceExclTax: formatPrice(
+          matchingLink.discountedPriceExclTax
+        ),
+      };
+    }
+
+    // If product isn't found, fallback to minimum prices
+    const getMinPrice = (key: keyof ProductAPI.ConfigurableProductLinks) => {
       const validPrices = configurableProductLinks
         .map((link) => link[key])
         .filter(
@@ -85,33 +123,20 @@ export const useProductDetail = () => {
 
       return validPrices.length > 0
         ? formatPrice(Math.min(...validPrices))
-        : fallback;
+        : null;
     };
 
     return {
-      basePrice: getMinPrice("basePrice", formatPrice(product.basePrice)),
-      basePriceExclTax: getMinPrice(
-        "basePriceExclTax",
-        formatPrice(product.basePrice)
-      ),
-      discountedPrice: getMinPrice(
-        "discountedPrice",
-        product.discountedPrice === 0
-          ? null
-          : formatPrice(product.discountedPrice)
-      ),
-      discountedPriceExclTax: getMinPrice(
-        "discountedPriceExclTax",
-        product.discountedPrice === 0
-          ? null
-          : formatPrice(product.discountedPrice)
-      ),
+      basePrice: getMinPrice("basePrice"),
+      basePriceExclTax: getMinPrice("basePriceExclTax"),
+      discountedPrice: getMinPrice("discountedPrice"),
+      discountedPriceExclTax: getMinPrice("discountedPriceExclTax"),
     };
   };
 
   const getSelectedPrintingMethod = (
     product: ProductAPI.ProductDetailsResult
-  ) => {
+  ): SelectedPrintingMethod => {
     if (product.standardPrintingMethods) return "standard_printing";
     if (product.locationWisePrintingMethods) return "location_wise_printing";
     return null;
@@ -192,7 +217,105 @@ export const useProductDetail = () => {
       pClass: `${stockStatusClass(
         product?.stock ?? true,
         "class"
-      )} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-[100px]`,
+      )} text-white text-[12px] font-semibold inline-block px-3 py-1 rounded-full`,
+    };
+  };
+
+  const processFormValues = ({
+    newFormValues,
+    attributes,
+    quantityEnabledAttribute,
+    configurableProductLinks,
+  }: ProcessParams): ProcessResult => {
+    // Convert newFormValues into an array.
+    const formValuesArray: CartWishListFormData["attributes"] =
+      Object.values(newFormValues);
+
+    // Find the form value that drives quantity.
+    const qtyDrivenAttr = formValuesArray.find(
+      (attr) => attr.optionId === quantityEnabledAttribute
+    );
+    // Find the corresponding attribute for quantity.
+    const qtyDrivenAttribute = attributes.find(
+      (attr) => attr.id === quantityEnabledAttribute
+    );
+
+    // If no quantity-driven attribute found, return defaults.
+    if (!qtyDrivenAttribute) {
+      return {
+        updatedFormValues: newFormValues,
+        selectedVariants: {},
+        newProductIds: {},
+      };
+    }
+
+    // Get all attributes except the quantity-driven one.
+    const cartItemAttrs = formValuesArray.filter(
+      (attr) => attr.optionId !== quantityEnabledAttribute
+    );
+
+    // Normalize optionValues into an array.
+    const optionValues: string[] = Array.isArray(qtyDrivenAttr?.optionValue)
+      ? qtyDrivenAttr.optionValue
+      : qtyDrivenAttr?.optionValue !== undefined
+      ? [qtyDrivenAttr.optionValue]
+      : [];
+
+    // Build updated values by combining cart item attributes with each option value.
+    const updatedValues = optionValues.map((optionValue) => ({
+      ...cartItemAttrs.reduce<Record<string, string>>((acc, cartItemAttr) => {
+        // Match the form value to its attribute using the "id"
+        const attribute = attributes.find(
+          ({ id }) => id === cartItemAttr.optionId
+        );
+        if (attribute) {
+          // Use the attribute code as the key
+          acc[attribute.attributeCode] = String(cartItemAttr.optionValue);
+        }
+        return acc;
+      }, {}),
+      // Add the quantity-driven attribute using its attributeCode
+      [qtyDrivenAttribute.attributeCode]: optionValue,
+    }));
+
+    // Prepare selectedVariants and newProductIds
+    const selectedVariantsRecord: Record<
+      string,
+      ProductAPI.ConfigurableProductLinks
+    > = {};
+    const newProductIds: Record<string, string> = {};
+
+    updatedValues.forEach((updatedValue) => {
+      const matchingVariant = configurableProductLinks.find(
+        (configurableProductLink) =>
+          Object.keys(updatedValue).every(
+            (key) =>
+              configurableProductLink[
+                key as keyof ProductAPI.ConfigurableProductLinks
+              ] === updatedValue[key]
+          )
+      );
+      if (matchingVariant) {
+        const productKey = matchingVariant.productId.toString();
+        selectedVariantsRecord[productKey] = matchingVariant;
+        const qtyOptionValueId = updatedValue[qtyDrivenAttribute.attributeCode];
+        newProductIds[qtyOptionValueId] = productKey;
+      }
+    });
+
+    // Update the form values by merging new product IDs into the quantity-driven attribute.
+    const updatedFormValues: CartWishListFormData["attributes"] = {
+      ...newFormValues,
+      [qtyDrivenAttribute.id]: {
+        ...qtyDrivenAttr,
+        productId: newProductIds,
+      },
+    };
+
+    return {
+      updatedFormValues,
+      selectedVariants: selectedVariantsRecord,
+      newProductIds,
     };
   };
 
@@ -211,5 +334,6 @@ export const useProductDetail = () => {
     getRatingConfig,
     stockConfigureClasses,
     stockStatusClass,
+    processFormValues,
   };
 };
