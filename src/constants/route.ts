@@ -32,6 +32,7 @@ export const ROUTES = {
   ORDER_CANCEL: "/checkout/cancel",
   CONTACT_US: "/contact",
   CATEGORY_SEARCH: "/search",
+  QUOTE: "/quote"
 };
 
 export const PRINTING_ROUTES = {

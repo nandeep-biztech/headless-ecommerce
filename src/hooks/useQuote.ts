@@ -1,0 +1,315 @@
+import {
+  addProductToQuote,
+  removeQuoteItem,
+  submitQuote,
+  updateQuoteQuantity,
+} from "@/actions/quote";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { ROUTES } from "@/constants/route";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useQuoteDetails } from "@/contexts/QuoteContext";
+import { fetchClient } from "@/lib/fetchClient";
+import { generateRoute, getFilteredAddress } from "@/utils/helpers";
+import { AccountAPI, QuoteAPI } from "headless-api-wrapper-types";
+import {
+  CartWishListFormData,
+  PrintingMethodFormData,
+} from "headless-ui-components/Cart/CartForm";
+import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { useCallback, useState } from "react";
+import { useRouter } from "nextjs-toploader/app";
+
+type AddToQuotePayload = QuoteAPI.AddToQuoteRequest & {
+  printingMethod: PrintingMethodFormData[];
+};
+
+export const useQuote = () => {
+  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(true);
+  const [isItemRemoving, setIsItemRemoving] = useState(false);
+  const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
+  const [isQuoteSubmitting, setIsQuoteSubmitting] = useState(false);
+  const [isAddToQuoteLoading, setIsAddToQuoteLoading] = useState(false);
+  const { alert, showAlert, clearAlert } = useAlert();
+  const { refetchQuoteDetails } = useQuoteDetails();
+  const { storeURL, localization } = useLocalization();
+
+  const [itemQuantities, setItemQuantities] = useState<Omit<
+    QuoteAPI.QuoteItemUpdateRequest,
+    "storeId" | "quoteId" | "currencyCode"
+  > | null>(null);
+  const [itemsBeingUpdated, setItemsBeingUpdated] = useState<number[]>([]);
+  const [quoteDetails, setQuoteDetails] = useState<QuoteAPI.QuoteListResult>({
+    quoteCount: 0,
+    items: [],
+  });
+
+  const fetchQuoteDetails = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const response: QuoteAPI.QuoteListResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_QUOTE)
+        .get();
+      if (response?.status == "success") {
+        setQuoteDetails((prevState) => ({
+          ...prevState,
+          items: response?.data?.items || [],
+          quoteCount: response?.data?.quoteCount || 0,
+        }));
+      }
+    } catch (error) {
+      console.error("Error fetching quote details:", error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const handleQuantityChange = (item: QuoteAPI.QuoteItem, qty: number) => {
+    setItemQuantities((prev) => {
+      const newItem = {
+        itemId: item.itemId,
+        qty,
+      };
+      if (prev === null) {
+        return {
+          quoteItem: [newItem],
+        };
+      }
+
+      const existingIndex = prev.quoteItem.findIndex(
+        (prevItem) => prevItem.itemId === item.itemId
+      );
+
+      if (existingIndex !== -1) {
+        const updatedQuoteItems = [...prev.quoteItem];
+        updatedQuoteItems[existingIndex].qty = qty;
+        return { quoteItem: updatedQuoteItems };
+      }
+
+      return {
+        quoteItem: [...prev.quoteItem, newItem],
+      };
+    });
+  };
+
+  const updateQuantity = useCallback(async () => {
+    clearAlert();
+    setIsQuantityUpdating(true);
+    try {
+      if (itemQuantities === null) return;
+      setItemsBeingUpdated(itemQuantities.quoteItem.map((item) => item.itemId));
+      const response = await updateQuoteQuantity(itemQuantities);
+      if (response?.status === "success") {
+        await refetchQuoteDetails();
+        showAlert(
+          response.message || localization.messages.cart.updateQuantitySuccess,
+          "success"
+        );
+      } else {
+        await refetchQuoteDetails();
+        showAlert(
+          response?.message || localization.cart.updateQuantityError,
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error updating quote:", error);
+    } finally {
+      setItemQuantities(null);
+      setIsQuantityUpdating(false);
+      setItemsBeingUpdated([]);
+    }
+  }, [itemQuantities]);
+
+  const removeItemFromQuote = async (itemId: number) => {
+    clearAlert();
+
+    setIsItemRemoving(true);
+    setItemsBeingUpdated((prev) => [...prev, itemId]);
+    try {
+      const response = await removeQuoteItem({
+        itemId: itemId,
+      });
+      if (response?.status === "success") {
+        showAlert(
+          response.message || localization.messages.cart.removeItemSuccess,
+          "success"
+        );
+        await refetchQuoteDetails();
+      } else {
+        await refetchQuoteDetails();
+        showAlert(
+          response?.message || localization.messages.cart.removeItemError,
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error removing item from quote:", error);
+    } finally {
+      setItemQuantities(null);
+      setIsItemRemoving(false);
+      setItemsBeingUpdated([]);
+    }
+  };
+
+  const createQuote = async (
+    email: string,
+    shippingAddress: AccountAPI.Address
+  ) => {
+    try {
+      setIsQuoteSubmitting(true);
+      const payload = {
+        shippingAddress: getFilteredAddress(shippingAddress),
+        email,
+      };
+      const response = await submitQuote(payload);
+
+      if (response?.status === "success") {
+        showAlert(
+          response.message || localization.messages.quote.submitSuccess,
+          "success"
+        );
+        await refetchQuoteDetails();
+        return response.data;
+      } else {
+        showAlert(response?.message || localization.general.error, "error");
+      }
+    } catch (error) {
+      console.error("Error creating quote:", error);
+      return null;
+    } finally {
+      setIsQuoteSubmitting(false);
+    }
+  };
+
+  const addToQuote = (
+    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
+    reset: () => void
+  ) => {
+    return handleAddToQuote(data, reset);
+  };
+
+  const handleAddToQuote = async (
+    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
+    reset?: () => void,
+    productUrlKey?: string
+  ): Promise<boolean> => {
+    clearAlert();
+
+    setIsAddToQuoteLoading(true);
+
+    try {
+      const response = await addProductToQuote(data);
+
+      if (response?.status === "success") {
+        await refetchQuoteDetails();
+        showAlert(
+          response.message || localization.messages.quote.addToQuoteSuccess,
+          "success"
+        );
+
+        if (reset) reset();
+        return true;
+      }
+
+      if (productUrlKey) {
+        const url = `${storeURL}${generateRoute(
+          ROUTES.CATEGORY_PRODUCT_CMS_PAGE,
+          { urlKey: productUrlKey }
+        )}`;
+        const separator = url.includes("?") ? "&" : "?";
+        const message = encodeURIComponent(
+          response?.message || localization.messages.quote.addToQuoteError
+        );
+
+        router.push(
+          `${url}${separator}alert_type=error&alert_message=${message}`
+        );
+        return false;
+      } else {
+        showAlert(
+          response?.message || localization.messages.quote.addToQuoteError,
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error adding product to quote:", error);
+      showAlert(localization.messages.quote.addToQuoteError, "error");
+    } finally {
+      setIsAddToQuoteLoading(false);
+    }
+
+    return false;
+  };
+
+  const prepareAddToQuotePayload = (
+    quoteFormData: CartWishListFormData,
+    configurableProduct: { sku: string; id: string },
+    qtyEnabledAttribute?: string
+  ): Omit<AddToQuotePayload, "quoteId"> => {
+    if (!qtyEnabledAttribute) {
+      return {
+        items: [
+          {
+            ...configurableProduct,
+            productId: configurableProduct.id,
+            qty: quoteFormData.qty,
+            attributes: quoteFormData.attributes,
+          },
+        ],
+        options: quoteFormData.options,
+        printingMethod: quoteFormData.printingMethod,
+      };
+    }
+
+    const qtyDrivenAttr = quoteFormData.attributes.find(
+      (attr) => attr.optionId === qtyEnabledAttribute
+    );
+    const quoteItemAttrs = quoteFormData.attributes.filter(
+      (attr) => attr.optionId !== qtyEnabledAttribute
+    );
+    const optionValues = Array.isArray(qtyDrivenAttr?.optionValue)
+      ? qtyDrivenAttr.optionValue
+      : qtyDrivenAttr?.optionValue
+      ? [qtyDrivenAttr.optionValue]
+      : [];
+
+    return {
+      options: quoteFormData.options,
+      printingMethod: quoteFormData.printingMethod,
+      items: optionValues.map((optionValueId) => ({
+        ...configurableProduct,
+        productId: configurableProduct.id,
+        qty: qtyDrivenAttr?.qty?.[+optionValueId] ?? quoteFormData.qty,
+        attributes: [
+          ...quoteItemAttrs,
+          {
+            optionId: qtyDrivenAttr?.optionId ?? "",
+            optionValue: optionValueId,
+          },
+        ],
+      })),
+    };
+  };
+
+  return {
+    isLoading,
+    fetchQuoteDetails,
+    quoteDetails,
+    handleQuantityChange,
+    removeItemFromQuote,
+    itemsBeingUpdated,
+    isItemRemoving,
+    itemQuantities,
+    isQuantityUpdating,
+    alert,
+    clearAlert,
+    updateQuantity,
+    createQuote,
+    isQuoteSubmitting,
+    isAddToQuoteLoading,
+    addToQuote,
+    handleAddToQuote,
+    prepareAddToQuotePayload,
+  };
+};

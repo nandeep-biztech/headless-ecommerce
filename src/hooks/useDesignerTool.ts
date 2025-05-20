@@ -137,7 +137,7 @@ const useDesignerTool = () => {
       printing_method: {
         PrintingMethodId: method.id,
         PrintingMethodName: method.name,
-        price: method.price.toString()
+        price: (method.price ?? '').toString()
       }
     }));
 

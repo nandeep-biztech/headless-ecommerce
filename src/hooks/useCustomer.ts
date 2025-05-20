@@ -29,6 +29,8 @@ export const useCustomer = () => {
         .get();
       if (response?.status === "success" && response.data) {
         setCustomerInfo(response.data);
+      }else if(response?.status === "success" && !response.data){
+        setCustomerInfo(null);
       }
       setIsLoading(false);
     } catch (error) {

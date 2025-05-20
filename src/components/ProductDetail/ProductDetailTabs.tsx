@@ -1,0 +1,168 @@
+import * as Tabs from "@radix-ui/react-tabs";
+import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
+import { HeadingElement } from "headless-ui-components/Utilities";
+import RenderHtml from "../RenderHtml";
+import {
+  AdditionalInformation,
+  ReviewForm,
+  ReviewSection,
+} from "headless-ui-components/ProductDetails";
+import { Alert, AlertProps } from "headless-ui-components/Utilities/Alert";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import ReviewSectionSkeleton from "../ProductDetail/ReviewSectionSkeleton";
+import {
+  reviewFormErrorLocalization,
+  reviewFormLocalization,
+} from "../ProductDetail/DetailLocalization";
+import { ReviewFormData } from "headless-ui-components/ProductDetails/Review";
+import { PRODUCT_DETAIL_TABS } from "../../constants/product";
+
+interface ProductDetailTabsProps {
+  productDetails: ProductAPI.ProductDetailsResult;
+  selectedTab: string;
+  handleTabChange: (tab: string) => void;
+  productReviews: ReviewAPI.ReviewData | null;
+  handlePageChange: (pageNumber: number) => Promise<void>;
+  isReviewsLoading: boolean;
+  alert: AlertProps | null;
+  clearAlert: () => void;
+  ratingConfig: {
+    readonly?: boolean | undefined;
+    initialRating?: number | undefined;
+    emptySymbol: string;
+    fullSymbol: string;
+    fractions: number;
+  };
+  handleReviewFormSubmit: (
+    data: ReviewFormData,
+    reset: () => void
+  ) => Promise<void>;
+}
+
+const ProductDetailTabs = ({
+  productDetails,
+  selectedTab,
+  handleTabChange,
+  productReviews,
+  handlePageChange,
+  isReviewsLoading,
+  alert,
+  clearAlert,
+  ratingConfig,
+  handleReviewFormSubmit,
+}: ProductDetailTabsProps) => {
+  const { localization } = useLocalization();
+  const reviewFormTranslation = reviewFormLocalization(localization);
+
+  const tabs = [
+    {
+      id: PRODUCT_DETAIL_TABS.DESCRIPTION,
+      title: reviewFormTranslation.descriptionTabTitle,
+    },
+    {
+      id: PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION,
+      title: reviewFormTranslation.additionalInformationTabTitle,
+    },
+    {
+      id: PRODUCT_DETAIL_TABS.REVIEWS,
+      title: reviewFormTranslation.reviewsTabTitle,
+    },
+  ];
+
+  const reviewTabTitle = () => {
+    return productDetails &&
+      productDetails?.reviewCount &&
+      productDetails?.reviewCount > 0
+      ? `${reviewFormTranslation.reviewsTabTitle} (${productDetails.reviewCount})`
+      : `${reviewFormTranslation.reviewsTabTitle}`;
+  };
+
+  return (
+    <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+      <div className="container container-small" id="productDetailTabSection">
+        <Tabs.Root
+          className="w-full"
+          defaultValue="tab1"
+          value={selectedTab}
+          onValueChange={handleTabChange}
+        >
+          <Tabs.List className="flex border-b mb-5 overflow-x-auto">
+            {tabs.map((tab) => (
+              <Tabs.Trigger
+                key={tab.id}
+                className="uppercase text-nowrap font-bold md:border-b-2 transition-all duration-300 ease-in md:border-transparent md:data-[state=active]:border-black max-[767px]:*:data-[state=active]:text-primary !ml-0 py-2 mx-5 md:mx-12"
+                value={tab.id}
+                title={
+                  tab.id === PRODUCT_DETAIL_TABS.REVIEWS
+                    ? reviewTabTitle()
+                    : tab.title
+                }
+              >
+                <HeadingElement type="h2">
+                  {tab.id === PRODUCT_DETAIL_TABS.REVIEWS
+                    ? reviewTabTitle()
+                    : tab.title}
+                </HeadingElement>
+              </Tabs.Trigger>
+            ))}
+          </Tabs.List>
+          <Tabs.Content value={PRODUCT_DETAIL_TABS.DESCRIPTION}>
+            <RenderHtml
+              htmlContent={productDetails?.customAttributes?.description ?? ""}
+            />
+          </Tabs.Content>
+          <Tabs.Content value={PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION}>
+            {Object.keys(productDetails?.additionalInformation ?? {}).length >
+            0 ? (
+              <AdditionalInformation
+                information={productDetails?.additionalInformation ?? {}}
+              />
+            ) : (
+              <span>
+                {reviewFormTranslation.noAdditionalInformationAvailable}
+              </span>
+            )}
+          </Tabs.Content>
+          <Tabs.Content value={PRODUCT_DETAIL_TABS.REVIEWS}>
+            {isReviewsLoading ? (
+              <ReviewSectionSkeleton />
+            ) : (
+              <ReviewSection
+                localization={{
+                  headingText: localization.general.customerReviews,
+                  noReview: localization.products.noReview,
+                  prevLabel: localization.pagination.prevLabel,
+                  nextLabel: localization.pagination.nextLabel,
+                }}
+                productReviews={productReviews}
+                onLoadMore={handlePageChange}
+              />
+            )}
+            <div>
+              {alert && (
+                <Alert
+                  message={alert.message}
+                  type={alert.type}
+                  onClose={clearAlert}
+                />
+              )}
+              {productDetails && productReviews && (
+                <ReviewForm
+                  sku={productDetails.sku}
+                  title={productDetails.name}
+                  ratingConfig={ratingConfig}
+                  localization={reviewFormLocalization(localization)}
+                  ratingDetail={productReviews.reviewAttributes}
+                  errorsLocalization={reviewFormErrorLocalization(localization)}
+                  onFormSubmit={handleReviewFormSubmit}
+                />
+              )}
+            </div>
+          </Tabs.Content>
+        </Tabs.Root>
+      </div>
+    </div>
+  );
+};
+
+export default ProductDetailTabs;

@@ -41,7 +41,9 @@
     "sendEmail": "Envoyer un Email",
     "getInTouchWithUs": "Contactez-Nous",
     "sendMessage": "Envoyer un Message",
-    "more": "Plus"
+    "more": "Plus",
+    "descriptionTabTitle": "Description",
+    "additionalInformationTabTitle": "Informations supplémentaires"
   },
   "products": {
     "cart": "Ajouter au Panier",
@@ -77,10 +79,16 @@
     "upload": "Télécharger",
     "removeImage": "Supprimer l'Image",
     "designItButton": "Personnaliser",
+    "quote": "Ajouter au Devis",
     "editDesignIt": "Modifier le design",
     "deleteDesignIt": "Supprimer le design",
     "designDeleteTitle": "Êtes-vous absolument sûr ?",
-    "designDeleteDescription": "Cette action ne peut pas être annulée. Cela supprimera définitivement votre design."
+    "designDeleteDescription": "Cette action ne peut pas être annulée. Cela supprimera définitivement votre design.",
+    "noAdditionalInformationAvailable": "Aucune information supplémentaire disponible.",
+    "buy": "Acheter",
+    "for": "pour",
+    "eachAnd": "chacun et",
+    "savePercentage": "économisez {{save}}%"
   },
   "registration": {
     "createAccount": "Créer un Nouveau Compte",
@@ -245,6 +253,14 @@
     "orderNotFoundMessage": "Commande non trouvée.",
     "poNumberLabel": "Numéro de Bon de Commande"
   },
+  "quote": {
+    "quote": "Devis",
+    "quoteCart": "Panier de devis",
+    "emptyQuote": "Vous n'avez aucun article dans votre panier de devis.",
+    "updateQuote": "Mettre à jour le devis",
+    "clearQuote": "Vider le devis",
+    "submitQuote": "Soumettre le devis"
+  },
   "placeholders": {
     "email": "Entrez votre E-mail",
     "password": "Entrez votre Mot de Passe",
@@ -371,6 +387,10 @@
     "login": {
       "success": "Connecté avec succès !"
     },
+    "accountVerify": {
+      "success": "Compte vérifié avec succès, veuillez vous connecter pour continuer !",
+      "error": "Impossible de vérifier le compte. Veuillez réessayer plus tard."
+    },
     "forgotPassword": {
       "success": "Le lien de réinitialisation du mot de passe a été envoyé à votre e-mail."
     },
@@ -396,13 +416,13 @@
       "addToCartSuccess": "L'article a été ajouté avec succès à votre panier.",
       "addToCartError": "Une erreur s'est produite lors de l'ajout de l'article à votre panier.",
       "cartItemNotFound": "L'élément du panier n'a pas été trouvé. Veuillez vérifier l'élément et réessayer.",
-      "noQuotesAvailable": "Désolé, aucune offre n'est disponible pour cette commande pour le moment.",
+      "noQuotesAvailable": "Aucune option d'expédition disponible pour cette adresse.",
       "selectOptionToViewPrice": "Veuillez sélectionner les autres options requises pour voir le prix en fonction de la quantité saisie.",
       "invalidQuantityFormat": "Veuillez entrer un nombre valide pour la quantité.",
       "maxQuantityExceeded": "Vous ne pouvez pas commander plus de {max} unité(s).",
       "minQuantityRequired": "Un minimum de {min} unité(s) est requis pour continuer.",
       "minimumQuantityToAddToCart": "Veuillez saisir une quantité pour au moins une option avant d'ajouter au panier.",
-      "printingRequired": "Au moins une méthode d'impression est requise.",
+      "printingRequired": "Au moins une méthode et un emplacement d'impression sont requis.",
       "stockAvailable": "Seulement {qty} articles disponibles en stock."
     },
     "wishlist": {
@@ -422,6 +442,10 @@
     },
     "checkout": {
       "formError": "Veuillez remplir tous les champs obligatoires pour continuer."
+    },
+    "quote": {
+      "addToQuoteSuccess": "L'article a été ajouté avec succès à votre devis.",
+      "addToQuoteError": "Une erreur s'est produite lors de l'ajout de l'article à votre devis."
     }
   },
   "pagination": {
