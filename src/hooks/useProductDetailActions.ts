@@ -1,0 +1,356 @@
+import {
+  ProductFormattedPrices,
+  ProductPrices,
+} from "@/components/ProductDetail/ProductDetails.types";
+import {
+  CartAPI,
+  ProductAPI,
+  QuoteAPI,
+  WishlistAPI,
+} from "headless-api-wrapper-types";
+import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
+import { useCallback, useState, useRef, SetStateAction, Dispatch } from "react";
+import { useDesignerTool } from "./useDesignerTool";
+import { AttributeOptions } from "headless-ui-components/ProductDetails";
+
+interface ProductDetailActionsProps {
+  baseProduct: ProductAPI.ProductDetailsResult;
+  currentProductDetails: ProductAPI.ProductDetailsResult;
+  matchingVariants: ProductAPI.ConfigurableProductLinks[];
+  quantityEnabledAttribute: string | undefined;
+  isUpdateCartItem: boolean;
+  isUpdateWishlistItem: boolean;
+  isRFQEnabled: boolean;
+  handleAddToCart: (
+    data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
+    reset: () => void,
+    isUpdateWishlistItem: boolean
+  ) => Promise<boolean>;
+  handleUpdateCartItem: (
+    data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
+    reset: () => void
+  ) => Promise<void>;
+  isAddToCartLoading: boolean;
+  handleAddToWishlist: (
+    payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+    isUpdateCartItem: boolean,
+    reset?: () => void
+  ) => Promise<boolean>;
+  handleAddToQuote: (
+    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
+    reset: () => void,
+    isUpdateWishlistItem: boolean
+  ) => Promise<boolean>;
+  setPriceBreakdown: React.Dispatch<
+    React.SetStateAction<ProductFormattedPrices>
+  >;
+  getFormattedProductPrices: (
+    productPrices: ProductPrices
+  ) => ProductFormattedPrices;
+  getProductPrices: (quantity?: number) => ProductPrices;
+  prepareAddToCartPayload: (
+    cartFormData: CartWishListFormData,
+    configurableProduct: {
+      sku: string;
+      id: string;
+      associatedProductId: string;
+      associatedProductPrice: number;
+    },
+    matchingVariants: ProductAPI.ConfigurableProductLinks[],
+    qtyEnabledAttribute?: string,
+    isRFQEnabled?: boolean
+  ) => Omit<CartAPI.AddToCartRequest, "cartId" | "storeId">;
+  setValidateCartQuantity: Dispatch<SetStateAction<boolean>>;
+  updateItemToWishlist: (
+    payload: Omit<
+      WishlistAPI.UpdateWishlistItemRequest,
+      "storeId" | "currencyCode"
+    >,
+    reset?: () => void
+  ) => Promise<boolean>;
+  setAttributeValues: Dispatch<
+    SetStateAction<{
+      [key: string]: AttributeOptions;
+    }>
+  >;
+  setCustomOptionsValues: Dispatch<SetStateAction<CartAPI.CartItemOptions[]>>;
+  cartItemId: string;
+  wishlistItemId: number;
+}
+
+export const useProductDetailActions = ({
+  baseProduct,
+  currentProductDetails,
+  matchingVariants,
+  quantityEnabledAttribute,
+  isUpdateCartItem,
+  isUpdateWishlistItem,
+  isRFQEnabled,
+  handleAddToCart,
+  handleUpdateCartItem,
+  handleAddToWishlist,
+  handleAddToQuote,
+  setPriceBreakdown,
+  getFormattedProductPrices,
+  getProductPrices,
+  prepareAddToCartPayload,
+  setValidateCartQuantity,
+  updateItemToWishlist,
+  setAttributeValues,
+  setCustomOptionsValues,
+  cartItemId,
+  wishlistItemId,
+}: ProductDetailActionsProps) => {
+  const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
+  const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
+  const attributesSelectorRef = useRef<{
+    resetSelectedValues: () => void;
+  } | null>(null);
+
+  const resetSelections = useCallback(() => {
+    setAttributeValues({});
+    setCustomOptionsValues([]);
+    attributesSelectorRef.current?.resetSelectedValues();
+  }, [setAttributeValues, setCustomOptionsValues]);
+
+  const handleAddToCartAction = useCallback(
+    async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
+      try {
+        if (data.qty === 0) {
+          setValidateCartQuantity(true);
+          return false;
+        }
+
+        await handleAddToCart(
+          prepareAddToCartPayload(
+            data,
+            {
+              sku: baseProduct.sku,
+              id: baseProduct.id.toString(),
+              associatedProductId: currentProductDetails.id.toString(),
+              associatedProductPrice:
+                currentProductDetails.discountedPrice === 0
+                  ? currentProductDetails.basePrice
+                  : currentProductDetails.discountedPrice,
+            },
+            matchingVariants,
+            quantityEnabledAttribute
+          ),
+          reset,
+          isUpdateWishlistItem
+        );
+
+        setPriceBreakdown(
+          getFormattedProductPrices(getProductPrices(data.qty))
+        );
+        resetSelections();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [
+      handleAddToCart,
+      prepareAddToCartPayload,
+      baseProduct,
+      currentProductDetails,
+      matchingVariants,
+      quantityEnabledAttribute,
+      isUpdateWishlistItem,
+      setPriceBreakdown,
+      getFormattedProductPrices,
+      getProductPrices,
+      setValidateCartQuantity,
+      resetSelections,
+    ]
+  );
+
+  const handleUpdateCartItemAction = useCallback(
+    async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
+      try {
+        if (data.qty === 0) {
+          setValidateCartQuantity(true);
+          return false;
+        }
+
+        await handleUpdateCartItem(
+          {
+            items: [
+              {
+                sku: baseProduct.sku,
+                itemId: Number(cartItemId),
+                qty: data.qty,
+                productId: baseProduct.id.toString(),
+                attributes: data.attributes,
+              },
+            ],
+            options: data.options,
+          },
+          reset
+        );
+
+        setPriceBreakdown(
+          getFormattedProductPrices(getProductPrices(data.qty))
+        );
+        resetSelections();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [
+      handleUpdateCartItem,
+      baseProduct.sku,
+      baseProduct.id,
+      cartItemId,
+      setPriceBreakdown,
+      getFormattedProductPrices,
+      getProductPrices,
+      resetSelections,
+      setValidateCartQuantity,
+    ]
+  );
+
+  const handleAddToWishlistAction = useCallback(
+    async (
+      data: CartWishListFormData,
+      reset?: () => void
+    ): Promise<boolean> => {
+      try {
+        setIsWishlistSubmitting(true);
+        await handleAddToWishlist(
+          { sku: baseProduct.sku, ...data },
+          isUpdateCartItem,
+          reset
+        );
+
+        setPriceBreakdown(
+          getFormattedProductPrices(getProductPrices(data.qty))
+        );
+        resetSelections();
+        setIsWishlistSubmitting(false);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [
+      handleAddToWishlist,
+      baseProduct,
+      isUpdateCartItem,
+      setPriceBreakdown,
+      getFormattedProductPrices,
+      getProductPrices,
+      resetSelections,
+    ]
+  );
+
+  const handleUpdateWishlistItemAction = useCallback(
+    async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
+      try {
+        setIsWishlistSubmitting(true);
+        await updateItemToWishlist(
+          { wishlistItemId, sku: baseProduct.sku, ...data },
+          reset
+        );
+
+        setPriceBreakdown(
+          getFormattedProductPrices(getProductPrices(data.qty))
+        );
+        resetSelections();
+        setIsWishlistSubmitting(false);
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    [
+      updateItemToWishlist,
+      wishlistItemId,
+      baseProduct.sku,
+      setPriceBreakdown,
+      getFormattedProductPrices,
+      getProductPrices,
+      resetSelections,
+    ]
+  );
+
+  const designItButtonHandler = useCallback(
+    (data: CartWishListFormData, reset: () => void) => {
+      if (currentProductDetails) {
+        const requiredDesignerData = {
+          productDetails: {
+            id: currentProductDetails.id.toString(),
+            designLink: currentProductDetails.designLink,
+            configurableProductLinks: baseProduct.configurableProductLinks,
+            customOptions: baseProduct.options ?? [],
+          },
+          formData: data,
+          configurableProduct: {
+            id: baseProduct.id.toString(),
+            sku: baseProduct.sku,
+            isPdEnable: baseProduct.isPdEnable,
+            designLink: baseProduct.designLink,
+          },
+          qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
+        };
+        const { designerLink, designerToolData } =
+          setUpDesignerData(requiredDesignerData);
+        redirectToDesignerTool(designerLink, designerToolData);
+      }
+      reset();
+    },
+    [
+      currentProductDetails,
+      baseProduct,
+      quantityEnabledAttribute,
+      redirectToDesignerTool,
+      setUpDesignerData,
+    ]
+  );
+
+  const handleQuoteClick = useCallback(
+    async (data: CartWishListFormData, reset: () => void) => {
+      await handleAddToQuote(
+        prepareAddToCartPayload(
+          data,
+          {
+            sku: baseProduct.sku,
+            id: baseProduct.id.toString(),
+            associatedProductId: currentProductDetails.id.toString(),
+            associatedProductPrice:
+              currentProductDetails.discountedPrice === 0
+                ? currentProductDetails.basePrice
+                : currentProductDetails.discountedPrice,
+          },
+          matchingVariants,
+          quantityEnabledAttribute,
+          isRFQEnabled
+        ),
+        reset,
+        isUpdateWishlistItem
+      );
+    },
+    [
+      handleAddToQuote,
+      prepareAddToCartPayload,
+      baseProduct,
+      currentProductDetails,
+      matchingVariants,
+      quantityEnabledAttribute,
+      isRFQEnabled,
+      isUpdateWishlistItem,
+    ]
+  );
+
+  return {
+    handleAddToCartAction,
+    handleUpdateCartItemAction,
+    handleAddToWishlistAction,
+    handleUpdateWishlistItemAction,
+    designItButtonHandler,
+    handleQuoteClick,
+    attributesSelectorRef,
+    isWishlistSubmitting,
+  };
+};

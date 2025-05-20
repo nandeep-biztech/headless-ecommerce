@@ -19,11 +19,10 @@ import {
   ProcessResult,
   useProductDetail,
 } from "@/hooks/useProductDetail";
-import { useRef } from "react";
 import {
   AttributeOptions,
   AttributeSelector,
-  CustomOptions,
+  // CustomOptions,
   PrintingMethods,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
@@ -32,12 +31,16 @@ import Image from "next/image";
 import ProductDetailActions from "./ProductDetailActions";
 import {
   CartWishListFormData,
+  PrintingMethodFormData,
   SelectedPrintingMethod,
   SubmissionMode,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
-import { useDesignerTool } from "@/hooks/useDesignerTool";
 import { useSetting } from "@/contexts/SettingContext";
+import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
+import { ProductFormattedPrices } from "./ProductDetails.types";
+import { useProductDetailActions } from "@/hooks/useProductDetailActions";
+import CustomOptions from "./CustomOptions";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -60,35 +63,8 @@ interface Props {
     currencyRate: string;
   };
   setPriceBreakdown: React.Dispatch<
-    React.SetStateAction<{
-      basePrice: string | null;
-      basePriceExclTax: string | null;
-      discountedPrice: string | null;
-      discountedPriceExclTax: string | null;
-    }>
+    React.SetStateAction<ProductFormattedPrices>
   >;
-  calculateProductPrices: (
-    product: ProductAPI.ProductDetailsResult,
-    configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    formatPrice: (price: number) => string
-  ) => {
-    basePrice: string | null;
-    basePriceExclTax: string | null;
-    discountedPrice: string | null;
-    discountedPriceExclTax: string | null;
-  };
-  formatPrice: (price: number) => string;
-  calculateFinalPrice: (
-    matchingVariants: ProductAPI.ConfigurableProductLinks[],
-    qtyDrivenAttributeID: string,
-    formValues: CartWishListFormData["attributes"],
-    isRFQEnabled: boolean
-  ) => {
-    basePrice: string;
-    basePriceExclTax: string;
-    discountedPrice: string;
-    discountedPriceExclTax: string;
-  };
   fetchMatchingVariantDetails: (
     matchingVariant: ProductAPI.ConfigurableProductLinks,
     isUpdatePrice: boolean
@@ -143,6 +119,8 @@ interface Props {
     quantityEnabledAttribute,
     configurableProductLinks,
   }: ProcessParams) => ProcessResult;
+  quantity: number;
+  setQuantity: Dispatch<SetStateAction<number>>;
 }
 
 const ProductDetailConfiguration = ({
@@ -155,9 +133,6 @@ const ProductDetailConfiguration = ({
   currentLocale,
   currentCurrency,
   setPriceBreakdown,
-  calculateProductPrices,
-  formatPrice,
-  calculateFinalPrice,
   fetchMatchingVariantDetails,
   handleAddToWishlist,
   handleAddToCart,
@@ -172,17 +147,24 @@ const ProductDetailConfiguration = ({
   setValidateCartQuantity,
   validateCartQuantity,
   processFormValues,
+  quantity,
+  setQuantity,
 }: Props) => {
   const searchParams = useSearchParams();
   const { desigerSettings } = useSetting();
-  const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
   const { taxPriceDisplaySettings, isAddToWishlistEnabled } =
     useProductDetail();
   const [matchingVariants, setMatchingVariants] = useState<
     ProductAPI.ConfigurableProductLinks[]
   >([]);
-  const [formValues, setFormValues] = useState<
+  const [attributeFormValues, setAttributeFormValues] = useState<
     CartWishListFormData["attributes"]
+  >([]);
+  const [customOptionFormValues, setCustomOptionFormValues] = useState<
+    CartAPI.AddToCartOption[]
+  >([]);
+  const [printingMethodFormValues, setPrintingMethodFormValues] = useState<
+    PrintingMethodFormData[]
   >([]);
   const [customOptionsValues, setCustomOptionsValues] = useState(
     [] as CartAPI.CartItemOptions[]
@@ -190,10 +172,7 @@ const ProductDetailConfiguration = ({
   const [attributeValues, setAttributeValues] = useState(
     {} as { [key: string]: AttributeOptions }
   );
-  const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
-  const attributesSelectorRef = useRef<{
-    resetSelectedValues: () => void;
-  } | null>(null);
+
   const { localization } = useLocalization();
   const productConfigurationLocalization =
     productDetailLocalization(localization);
@@ -237,6 +216,20 @@ const ProductDetailConfiguration = ({
     );
   }, [baseProduct.attributes, quantityEnabledAttribute, processAttributes]);
 
+  const {
+    formatPrice,
+    getFormattedProductPrices,
+    calculateProductPrice,
+    getProductPrices,
+    applyCustomOptionPrice,
+  } = useProductPriceCalculation(
+    baseProduct,
+    currentProductDetails,
+    customerGroupId,
+    currentCurrency(),
+    currentLocale
+  );
+
   const form = useCartWishlistForm(
     baseProduct.options ?? [],
     baseProduct.attributes ?? [],
@@ -248,7 +241,7 @@ const ProductDetailConfiguration = ({
     quantityEnabledAttribute
   );
   const { methods } = form;
-  const { setValue, formState } = methods;
+  const { setValue } = methods;
 
   const hasValidQuantity = (optionQuantities: Record<string, number>) => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
@@ -276,11 +269,7 @@ const ProductDetailConfiguration = ({
 
       if (!hasAnyQuantity) {
         setPriceBreakdown(
-          calculateProductPrices(
-            currentProductDetails,
-            baseProduct.configurableProductLinks,
-            formatPrice
-          )
+          getFormattedProductPrices(getProductPrices(quantity))
         );
         return;
       }
@@ -305,42 +294,30 @@ const ProductDetailConfiguration = ({
         ...selectedVariants,
       }));
 
-      setFormValues(updatedFormValues);
+      setAttributeFormValues(updatedFormValues);
     }
   };
 
   useEffect(() => {
     if (!quantityEnabledAttribute) return;
 
-    const optionQuantities = formValues[Number(quantityEnabledAttribute)]?.qty;
+    const optionQuantities =
+      attributeFormValues[Number(quantityEnabledAttribute)]?.qty;
 
     const hasAnyQuantity = optionQuantities
       ? hasValidQuantity(optionQuantities)
       : false;
 
     if (!hasAnyQuantity) {
-      setPriceBreakdown(
-        calculateProductPrices(
-          currentProductDetails,
-          baseProduct.configurableProductLinks,
-          formatPrice
-        )
-      );
+      setPriceBreakdown(getFormattedProductPrices(getProductPrices(quantity)));
       return;
     }
 
-    setPriceBreakdown(
-      calculateFinalPrice(
-        matchingVariants,
-        quantityEnabledAttribute,
-        formValues,
-        isRFQEnabled
-      )
-    );
+    setPriceBreakdown(getFormattedProductPrices(getProductPrices(quantity)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     matchingVariants,
-    formValues,
+    attributeFormValues,
     baseProduct.configurableProductLinks,
     quantityEnabledAttribute,
   ]);
@@ -407,280 +384,45 @@ const ProductDetailConfiguration = ({
     }
   }, [cartItemId, urlParams, setValue, setAttributeValues]);
 
-  const handleAddToCartAction = useCallback(
-    async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
-      try {
-        if (data.qty === 0) {
-          setValidateCartQuantity(true);
-          return false;
-        }
+  const {
+    handleAddToCartAction,
+    handleUpdateCartItemAction,
+    handleAddToWishlistAction,
+    handleUpdateWishlistItemAction,
+    designItButtonHandler,
+    handleQuoteClick,
+    attributesSelectorRef,
+    isWishlistSubmitting,
+  } = useProductDetailActions({
+    baseProduct,
+    currentProductDetails,
+    matchingVariants,
+    quantityEnabledAttribute,
+    isUpdateCartItem,
+    isUpdateWishlistItem,
+    isRFQEnabled,
+    handleAddToCart,
+    handleUpdateCartItem,
+    isAddToCartLoading,
+    handleAddToWishlist,
+    handleAddToQuote,
+    setPriceBreakdown,
+    getFormattedProductPrices,
+    getProductPrices,
+    prepareAddToCartPayload,
+    setValidateCartQuantity,
+    updateItemToWishlist,
+    setAttributeValues,
+    setCustomOptionsValues,
+    cartItemId,
+    wishlistItemId,
+  });
 
-        await handleAddToCart(
-          prepareAddToCartPayload(
-            data,
-            {
-              sku: baseProduct.sku,
-              id: baseProduct.id.toString(),
-              associatedProductId: currentProductDetails.id.toString(),
-              associatedProductPrice:
-                currentProductDetails.discountedPrice === 0
-                  ? currentProductDetails.basePrice
-                  : currentProductDetails.discountedPrice,
-            },
-            matchingVariants,
-            quantityEnabledAttribute
-          ),
-          reset,
-          isUpdateWishlistItem
-        );
-
-        setPriceBreakdown(
-          calculateProductPrices(
-            currentProductDetails,
-            baseProduct.configurableProductLinks,
-            formatPrice
-          )
-        );
-        setAttributeValues({});
-        setCustomOptionsValues([]);
-        attributesSelectorRef.current?.resetSelectedValues();
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [
-      handleAddToCart,
-      prepareAddToCartPayload,
-      baseProduct.sku,
-      baseProduct.id,
-      baseProduct.configurableProductLinks,
-      currentProductDetails,
-      matchingVariants,
-      quantityEnabledAttribute,
-      isUpdateWishlistItem,
-      setValidateCartQuantity,
-      setPriceBreakdown,
-      calculateProductPrices,
-      formatPrice,
-    ]
-  );
-
-  const handleUpdateWishlistItemAction = useCallback(
-    async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
-      try {
-        setIsWishlistSubmitting(true);
-        await updateItemToWishlist(
-          {
-            wishlistItemId,
-            sku: baseProduct.sku,
-            ...data,
-          },
-          reset
-        );
-
-        setAttributeValues({});
-        setCustomOptionsValues([]);
-        setPriceBreakdown(
-          calculateProductPrices(
-            currentProductDetails,
-            baseProduct.configurableProductLinks,
-            formatPrice
-          )
-        );
-        attributesSelectorRef.current?.resetSelectedValues();
-        setIsWishlistSubmitting(false);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [
-      updateItemToWishlist,
-      wishlistItemId,
-      baseProduct.sku,
-      baseProduct.configurableProductLinks,
-      setPriceBreakdown,
-      calculateProductPrices,
-      currentProductDetails,
-      formatPrice,
-    ]
-  );
-
-  const handleUpdateCartItemAction = useCallback(
-    async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
-      try {
-        if (data.qty === 0) {
-          setValidateCartQuantity(true);
-          return false;
-        }
-
-        await handleUpdateCartItem(
-          {
-            items: [
-              {
-                sku: baseProduct.sku,
-                itemId: Number(cartItemId),
-                qty: data.qty,
-                productId: baseProduct.id.toString(),
-                attributes: data.attributes,
-              },
-            ],
-            options: data.options,
-          },
-          reset
-        );
-
-        setAttributeValues({});
-        setCustomOptionsValues([]);
-        setPriceBreakdown(
-          calculateProductPrices(
-            currentProductDetails,
-            baseProduct.configurableProductLinks,
-            formatPrice
-          )
-        );
-        attributesSelectorRef.current?.resetSelectedValues();
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [
-      handleUpdateCartItem,
-      baseProduct.sku,
-      baseProduct.id,
-      baseProduct.configurableProductLinks,
-      cartItemId,
-      setPriceBreakdown,
-      calculateProductPrices,
-      currentProductDetails,
-      formatPrice,
-      setValidateCartQuantity,
-    ]
-  );
-
-  const handleAddToWishlistAction = useCallback(
-    async (
-      data: CartWishListFormData,
-      reset?: () => void
-    ): Promise<boolean> => {
-      try {
-        setIsWishlistSubmitting(true);
-        await handleAddToWishlist(
-          {
-            sku: baseProduct.sku,
-            ...data,
-          },
-          isUpdateCartItem,
-          reset
-        );
-
-        setAttributeValues({});
-        setCustomOptionsValues([]);
-        setPriceBreakdown(
-          calculateProductPrices(
-            currentProductDetails,
-            baseProduct.configurableProductLinks,
-            formatPrice
-          )
-        );
-        attributesSelectorRef.current?.resetSelectedValues();
-        setIsWishlistSubmitting(false);
-        return true;
-      } catch {
-        return false;
-      }
-    },
-    [
-      handleAddToWishlist,
-      baseProduct.sku,
-      baseProduct.configurableProductLinks,
-      setPriceBreakdown,
-      calculateProductPrices,
-      currentProductDetails,
-      formatPrice,
-      isUpdateCartItem,
-    ]
-  );
-
-  const quantity = form.methods.watch("qty");
   const onQuantityChange = (newQuantity: number) => {
     setValidateCartQuantity(false);
-    form.methods.setValue("qty", newQuantity);
+    setValue("qty", newQuantity);
+    setQuantity(newQuantity);
   };
-
-  const designItButtonHandler = useCallback(
-    (data: CartWishListFormData, reset: () => void) => {
-      if (currentProductDetails) {
-        const requiredDesignerData = {
-          productDetails: {
-            id: currentProductDetails.id.toString(),
-            designLink: currentProductDetails.designLink,
-            configurableProductLinks: baseProduct.configurableProductLinks,
-            customOptions: baseProduct.options ?? [],
-          },
-          formData: data,
-          configurableProduct: {
-            id: baseProduct.id.toString(),
-            sku: baseProduct.sku,
-            isPdEnable: baseProduct.isPdEnable,
-            designLink: baseProduct.designLink,
-          },
-          qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
-        };
-        const { designerLink, designerToolData } =
-          setUpDesignerData(requiredDesignerData);
-        redirectToDesignerTool(designerLink, designerToolData);
-      }
-      reset();
-      return;
-    },
-    [
-      currentProductDetails,
-      baseProduct,
-      quantityEnabledAttribute,
-      redirectToDesignerTool,
-      setUpDesignerData,
-    ]
-  );
-
-  const handleQuoteClick = useCallback(
-    async (data: CartWishListFormData, reset: () => void) => {
-      await handleAddToQuote(
-        prepareAddToCartPayload(
-          data,
-          {
-            sku: baseProduct.sku,
-            id: baseProduct.id.toString(),
-            associatedProductId: currentProductDetails.id.toString(),
-            associatedProductPrice:
-              currentProductDetails.discountedPrice === 0
-                ? currentProductDetails.basePrice
-                : currentProductDetails.discountedPrice,
-          },
-          matchingVariants,
-          quantityEnabledAttribute,
-          isRFQEnabled
-        ),
-        reset,
-        isUpdateWishlistItem
-      );
-    },
-    [
-      baseProduct.id,
-      baseProduct.sku,
-      currentProductDetails.basePrice,
-      currentProductDetails.discountedPrice,
-      currentProductDetails.id,
-      handleAddToQuote,
-      isRFQEnabled,
-      isUpdateWishlistItem,
-      matchingVariants,
-      prepareAddToCartPayload,
-      quantityEnabledAttribute,
-    ]
-  );
 
   const handleButtonClick = useCallback(
     (
@@ -726,6 +468,34 @@ const ProductDetailConfiguration = ({
     ]
   );
 
+  const handleCustomOptionChange = (
+    selectedCustomOptionValues: Record<string, CartAPI.AddToCartOption>
+  ) => {
+    setCustomOptionFormValues(Object.values(selectedCustomOptionValues));
+  };
+
+  const handlePrintingMethodChange = (
+    selectedPrintingMethods: PrintingMethodFormData[]
+  ) => {
+    setPrintingMethodFormValues(selectedPrintingMethods);
+  };
+
+  useEffect(() => {
+    setPriceBreakdown(
+      calculateProductPrice(
+        customOptionFormValues,
+        quantity,
+        printingMethodFormValues
+      )
+    );
+  }, [
+    calculateProductPrice,
+    customOptionFormValues,
+    setPriceBreakdown,
+    quantity,
+    printingMethodFormValues,
+  ]);
+
   return (
     <FormProvider {...methods}>
       <form>
@@ -756,6 +526,13 @@ const ProductDetailConfiguration = ({
             change: localization.general.change,
           }}
           formatPrice={formatPrice}
+          handleCustomOptionChange={handleCustomOptionChange}
+          finalPrice={
+            getProductPrices(quantity).discountedPrice ??
+            getProductPrices(quantity).basePrice ??
+            0
+          }
+          applyCustomOptionPrice={applyCustomOptionPrice}
         />
         {printingMethodLocations.length > 0 && (
           <PrintingMethods
@@ -776,14 +553,9 @@ const ProductDetailConfiguration = ({
             currentLocale={currentLocale}
             currentCurrency={currentCurrency()}
             printingMethod={selectedPrintingMethod}
+            onPrintingMethodChange={handlePrintingMethodChange}
           />
         )}
-        {printingMethodLocations.length === 0 &&
-          formState.errors.printingMethod && (
-            <p className="text-error">
-              {formState.errors.printingMethod.message}
-            </p>
-          )}
         <ProductDetailActions
           quantityEnabledAttribute={quantityEnabledAttribute}
           baseProduct={baseProduct}
