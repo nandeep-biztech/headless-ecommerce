@@ -22,7 +22,7 @@ import {
 import {
   AttributeOptions,
   AttributeSelector,
-  // CustomOptions,
+  CustomOptions,
   PrintingMethods,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
@@ -40,7 +40,6 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetails.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
-import CustomOptions from "./CustomOptions";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -93,6 +92,13 @@ interface Props {
       associatedProductPrice: number;
     },
     matchingVariants: ProductAPI.ConfigurableProductLinks[],
+    customOptions: ProductAPI.ProductOption[],
+    applyCustomOptionPrice: (
+      customOptionPriceType: string,
+      customOptionPrice: number,
+      savedTierRulePercentage?: number | null
+    ) => number,
+    applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
   ) => Omit<CartAPI.AddToCartRequest, "cartId" | "storeId">;
@@ -172,6 +178,9 @@ const ProductDetailConfiguration = ({
   const [attributeValues, setAttributeValues] = useState(
     {} as { [key: string]: AttributeOptions }
   );
+  const [variantPrices, setVariantPrices] = useState<
+    Record<string, ProductFormattedPrices>
+  >({});
 
   const { localization } = useLocalization();
   const productConfigurationLocalization =
@@ -222,12 +231,30 @@ const ProductDetailConfiguration = ({
     calculateProductPrice,
     getProductPrices,
     applyCustomOptionPrice,
+    calculateProductPriceForCQD,
+    getPriceByQtyAndAttributes,
+    getApplicableTierPriceRule,
   } = useProductPriceCalculation(
     baseProduct,
     currentProductDetails,
     customerGroupId,
     currentCurrency(),
     currentLocale
+  );
+
+  const applicableTierPriceRule = useMemo(
+    () =>
+      getApplicableTierPriceRule(
+        quantity,
+        currentProductDetails.tierPrices,
+        currentProductDetails.basePrice
+      ),
+    [
+      getApplicableTierPriceRule,
+      quantity,
+      currentProductDetails.tierPrices,
+      currentProductDetails.basePrice,
+    ]
   );
 
   const form = useCartWishlistForm(
@@ -299,90 +326,94 @@ const ProductDetailConfiguration = ({
   };
 
   useEffect(() => {
-    if (!quantityEnabledAttribute) return;
-
-    const optionQuantities =
-      attributeFormValues[Number(quantityEnabledAttribute)]?.qty;
-
-    const hasAnyQuantity = optionQuantities
-      ? hasValidQuantity(optionQuantities)
-      : false;
-
-    if (!hasAnyQuantity) {
-      setPriceBreakdown(getFormattedProductPrices(getProductPrices(quantity)));
+    if (
+      !cartItemResponse &&
+      !wishlistItemResponse &&
+      (!Object.keys(urlParams).length || cartItemId)
+    )
       return;
-    }
 
-    setPriceBreakdown(getFormattedProductPrices(getProductPrices(quantity)));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [
-    matchingVariants,
-    attributeFormValues,
-    baseProduct.configurableProductLinks,
-    quantityEnabledAttribute,
-  ]);
-
-  useEffect(() => {
-    if (cartItemResponse && cartItemResponse.qty) {
+    // ✅ Handle Cart Item Response
+    if (cartItemResponse) {
       setValue("qty", cartItemResponse.qty ?? 1);
-    }
 
-    if (cartItemResponse && cartItemResponse.attributes.length) {
-      const attributeOptionValues: { [key: string]: AttributeOptions } =
-        cartItemResponse.attributes.reduce(
-          (acc: { [key: string]: AttributeOptions }, attr) => {
-            const productAttribute = attributes.find(
-              (attribute) => attribute.id === attr.optionId?.toString()
-            );
-            if (productAttribute && attr.optionValue && attr.optionId) {
-              acc[productAttribute.attributeCode] = {
-                id: attr.optionValue.toString(),
-                label: attr.label,
-                optionId: attr.optionId.toString(),
-                optionValue: attr.optionValue.toString(),
-              };
-            }
-            return acc;
-          },
-          {}
+      if (cartItemResponse.attributes.length) {
+        const attributeOptionValues = Object.fromEntries(
+          cartItemResponse.attributes
+            .map((attr) => {
+              const productAttribute = attributes.find(
+                (attribute) => attribute.id === attr.optionId?.toString()
+              );
+              return productAttribute && attr.optionValue && attr.optionId
+                ? ([
+                    productAttribute.attributeCode,
+                    {
+                      id: attr.optionValue.toString(),
+                      label: attr.label,
+                      optionId: attr.optionId.toString(),
+                      optionValue: attr.optionValue.toString(),
+                    },
+                  ] as [string, AttributeOptions])
+                : null;
+            })
+            .filter(
+              (entry): entry is [string, AttributeOptions] => entry !== null
+            )
         );
-      setAttributeValues(attributeOptionValues);
+        setAttributeValues(attributeOptionValues);
+      }
+
+      if (cartItemResponse.options.length) {
+        setCustomOptionsValues(cartItemResponse.options);
+      }
     }
 
-    if (cartItemResponse && cartItemResponse.options.length) {
-      setCustomOptionsValues(cartItemResponse.options);
-    }
-  }, [cartItemResponse]);
-
-  useEffect(() => {
-    if (wishlistItemResponse && wishlistItemResponse.options) {
+    // ✅ Handle Wishlist Item Response
+    if (wishlistItemResponse?.options) {
       setCustomOptionsValues(wishlistItemResponse.options);
     }
-  }, [wishlistItemResponse]);
 
-  useEffect(() => {
+    // ✅ Handle URL Params
     if (Object.keys(urlParams).length && !cartItemId) {
       setValue("qty", Number(urlParams.qty));
-      const attributeValuesObject = attributes.reduce((acc, attribute) => {
-        const optionId = attribute.id;
-        const selectedOptionId = urlParams[optionId];
-        const selectedOption = selectedOptionId
-          ? attribute.options.find((option) => option.id === selectedOptionId)
-          : null;
 
-        if (selectedOption) {
-          acc[attribute.attributeCode] = {
-            id: selectedOptionId,
-            label: attribute.label,
-            optionId: optionId.toString(),
-            optionValue: selectedOptionId,
-          };
-        }
-        return acc;
-      }, {} as { [key: string]: AttributeOptions });
+      const attributeValuesObject = Object.fromEntries(
+        attributes
+          .map((attribute) => {
+            const selectedOptionId = urlParams[attribute.id];
+            const selectedOption = selectedOptionId
+              ? attribute.options.find(
+                  (option) => option.id === selectedOptionId
+                )
+              : null;
+
+            return selectedOption
+              ? ([
+                  attribute.attributeCode,
+                  {
+                    id: selectedOptionId,
+                    label: attribute.label,
+                    optionId: attribute.id.toString(),
+                    optionValue: selectedOptionId,
+                  },
+                ] as [string, AttributeOptions])
+              : null;
+          })
+          .filter(
+            (entry): entry is [string, AttributeOptions] => entry !== null
+          )
+      );
       setAttributeValues(attributeValuesObject);
     }
-  }, [cartItemId, urlParams, setValue, setAttributeValues]);
+  }, [
+    cartItemResponse,
+    wishlistItemResponse,
+    urlParams,
+    cartItemId,
+    setValue,
+    setAttributeValues,
+    attributes,
+  ]);
 
   const {
     handleAddToCartAction,
@@ -416,6 +447,9 @@ const ProductDetailConfiguration = ({
     setCustomOptionsValues,
     cartItemId,
     wishlistItemId,
+    getPriceByQtyAndAttributes,
+    applyCustomOptionPrice,
+    applicableTierPriceRule,
   });
 
   const onQuantityChange = (newQuantity: number) => {
@@ -481,19 +515,38 @@ const ProductDetailConfiguration = ({
   };
 
   useEffect(() => {
-    setPriceBreakdown(
-      calculateProductPrice(
+    if (!quantityEnabledAttribute || attributeFormValues.length === 0) {
+      setPriceBreakdown(
+        calculateProductPrice(
+          customOptionFormValues,
+          quantity,
+          printingMethodFormValues
+        )
+      );
+    }
+
+    if (quantityEnabledAttribute && attributeFormValues.length !== 0) {
+      const { variantPrices, productPrices } = calculateProductPriceForCQD(
         customOptionFormValues,
-        quantity,
-        printingMethodFormValues
-      )
-    );
+        printingMethodFormValues,
+        attributeFormValues,
+        matchingVariants,
+        quantityEnabledAttribute
+      );
+      setVariantPrices(variantPrices);
+      setPriceBreakdown(productPrices);
+    }
   }, [
     calculateProductPrice,
     customOptionFormValues,
     setPriceBreakdown,
     quantity,
     printingMethodFormValues,
+    attributeFormValues,
+    quantityEnabledAttribute,
+    matchingVariants,
+    isRFQEnabled,
+    calculateProductPriceForCQD,
   ]);
 
   return (
@@ -507,13 +560,10 @@ const ProductDetailConfiguration = ({
             unavailableVariants={baseProduct.unavailableVariants ?? {}}
             handleVariantSelection={handleAttributeSelection}
             qtyEnabledAttribute={quantityEnabledAttribute}
-            localization={productConfigurationLocalization}
             configurableProductLinks={baseProduct.configurableProductLinks}
-            customerGroupId={customerGroupId}
-            currentLocale={currentLocale}
-            currentCurrency={currentCurrency()}
-            isRFQEnabled={isRFQEnabled}
             displayPrice={taxPriceDisplaySettings.productCatalog}
+            formatPrice={formatPrice}
+            variantPrices={variantPrices}
           />
         )}
         <CustomOptions
@@ -527,12 +577,8 @@ const ProductDetailConfiguration = ({
           }}
           formatPrice={formatPrice}
           handleCustomOptionChange={handleCustomOptionChange}
-          finalPrice={
-            getProductPrices(quantity).discountedPrice ??
-            getProductPrices(quantity).basePrice ??
-            0
-          }
           applyCustomOptionPrice={applyCustomOptionPrice}
+          applicableTierPriceRule={applicableTierPriceRule}
         />
         {printingMethodLocations.length > 0 && (
           <PrintingMethods
@@ -549,11 +595,9 @@ const ProductDetailConfiguration = ({
               selectPlaceholder: localization.placeholders.selectPlaceholder,
               allowedFiles: productConfigurationLocalization.allowedFiles,
             }}
-            customerGroupId={customerGroupId}
-            currentLocale={currentLocale}
-            currentCurrency={currentCurrency()}
             printingMethod={selectedPrintingMethod}
             onPrintingMethodChange={handlePrintingMethodChange}
+            formatPrice={formatPrice}
           />
         )}
         <ProductDetailActions

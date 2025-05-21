@@ -8,7 +8,10 @@ import {
   QuoteAPI,
   WishlistAPI,
 } from "headless-api-wrapper-types";
-import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
+import {
+  CartWishListFormData,
+  PrintingMethodFormData,
+} from "headless-ui-components/Cart/CartForm";
 import { useCallback, useState, useRef, SetStateAction, Dispatch } from "react";
 import { useDesignerTool } from "./useDesignerTool";
 import { AttributeOptions } from "headless-ui-components/ProductDetails";
@@ -57,6 +60,13 @@ interface ProductDetailActionsProps {
       associatedProductPrice: number;
     },
     matchingVariants: ProductAPI.ConfigurableProductLinks[],
+    customOptions: ProductAPI.ProductOption[],
+    applyCustomOptionPrice: (
+      customOptionPriceType: string,
+      customOptionPrice: number,
+      savedTierRulePercentage?: number | null
+    ) => number,
+    applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
   ) => Omit<CartAPI.AddToCartRequest, "cartId" | "storeId">;
@@ -76,6 +86,19 @@ interface ProductDetailActionsProps {
   setCustomOptionsValues: Dispatch<SetStateAction<CartAPI.CartItemOptions[]>>;
   cartItemId: string;
   wishlistItemId: number;
+  getPriceByQtyAndAttributes: (
+    enteredQty: number | null,
+    customOptionFormValues: CartAPI.AddToCartOption[],
+    printingMethodFormValues: PrintingMethodFormData[],
+    matchingVariant?: ProductAPI.ConfigurableProductLinks,
+    shouldReturnFormattedPrice?: boolean
+  ) => ProductPrices | ProductFormattedPrices;
+  applyCustomOptionPrice: (
+    customOptionPriceType: string,
+    customOptionPrice: number,
+    savedTierRulePercentage?: number | null
+  ) => number;
+  applicableTierPriceRule: ProductAPI.TierPrice | null;
 }
 
 export const useProductDetailActions = ({
@@ -100,8 +123,13 @@ export const useProductDetailActions = ({
   setCustomOptionsValues,
   cartItemId,
   wishlistItemId,
+  getPriceByQtyAndAttributes,
+  applyCustomOptionPrice,
+  applicableTierPriceRule,
 }: ProductDetailActionsProps) => {
-  const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
+  const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool(
+    getPriceByQtyAndAttributes
+  );
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
   const attributesSelectorRef = useRef<{
     resetSelectedValues: () => void;
@@ -134,6 +162,9 @@ export const useProductDetailActions = ({
                   : currentProductDetails.discountedPrice,
             },
             matchingVariants,
+            baseProduct.options ?? [],
+            applyCustomOptionPrice,
+            applicableTierPriceRule,
             quantityEnabledAttribute
           ),
           reset,
@@ -152,16 +183,22 @@ export const useProductDetailActions = ({
     [
       handleAddToCart,
       prepareAddToCartPayload,
-      baseProduct,
-      currentProductDetails,
+      baseProduct.sku,
+      baseProduct.id,
+      baseProduct.options,
+      currentProductDetails.id,
+      currentProductDetails.discountedPrice,
+      currentProductDetails.basePrice,
       matchingVariants,
+      applyCustomOptionPrice,
+      applicableTierPriceRule,
       quantityEnabledAttribute,
       isUpdateWishlistItem,
       setPriceBreakdown,
       getFormattedProductPrices,
       getProductPrices,
-      setValidateCartQuantity,
       resetSelections,
+      setValidateCartQuantity,
     ]
   );
 
@@ -324,6 +361,9 @@ export const useProductDetailActions = ({
                 : currentProductDetails.discountedPrice,
           },
           matchingVariants,
+          baseProduct.options ?? [],
+          applyCustomOptionPrice,
+          applicableTierPriceRule,
           quantityEnabledAttribute,
           isRFQEnabled
         ),
@@ -334,9 +374,15 @@ export const useProductDetailActions = ({
     [
       handleAddToQuote,
       prepareAddToCartPayload,
-      baseProduct,
-      currentProductDetails,
+      baseProduct.sku,
+      baseProduct.id,
+      baseProduct.options,
+      currentProductDetails.id,
+      currentProductDetails.discountedPrice,
+      currentProductDetails.basePrice,
       matchingVariants,
+      applyCustomOptionPrice,
+      applicableTierPriceRule,
       quantityEnabledAttribute,
       isRFQEnabled,
       isUpdateWishlistItem,

@@ -3,7 +3,10 @@ import {
   ProductPrices,
 } from "@/components/ProductDetail/ProductDetails.types";
 import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
-import { PrintingMethodFormData } from "headless-ui-components/Cart/CartForm";
+import {
+  CartWishListFormData,
+  PrintingMethodFormData,
+} from "headless-ui-components/Cart/CartForm";
 import { useCallback, useMemo } from "react";
 
 export const useProductPriceCalculation = (
@@ -34,13 +37,12 @@ export const useProductPriceCalculation = (
     [validLocale, currentCurrency.currencyName]
   );
 
-  const getTierPrices = useCallback(
+  const getApplicableTierPriceRule = useCallback(
     (
       enteredQty: number,
       tierPrices: ProductAPI.ConfigurableProductLinks["tierPrices"],
-      basePrice: number,
-      basePriceExclTax: number
-    ): { price: number; priceExclTax: number } => {
+      basePrice: number
+    ) => {
       const applicableTiers = tierPrices.filter(
         (tier) =>
           enteredQty >= tier.qty &&
@@ -50,7 +52,44 @@ export const useProductPriceCalculation = (
       );
 
       if (!applicableTiers.length) {
-        return { price: basePrice, priceExclTax: basePriceExclTax };
+        return null;
+      }
+
+      const bestTier = applicableTiers.reduce((best, tier) => {
+        return (tier.fixedPrice ?? basePrice) < (best.fixedPrice ?? basePrice)
+          ? tier
+          : best;
+      });
+
+      return bestTier;
+    },
+    [customerGroupId]
+  );
+  const getTierPrices = useCallback(
+    (
+      enteredQty: number,
+      tierPrices: ProductAPI.ConfigurableProductLinks["tierPrices"],
+      basePrice: number,
+      basePriceExclTax: number
+    ): {
+      price: number;
+      priceExclTax: number;
+      savedPercentage: number | null;
+    } => {
+      const applicableTiers = tierPrices.filter(
+        (tier) =>
+          enteredQty >= tier.qty &&
+          (!tier.customerGroupId ||
+            tier.customerGroupId === Number(customerGroupId) ||
+            tier.customerGroupId === 32000) // 32000 represents ALL_GROUPS_ID
+      );
+
+      if (!applicableTiers.length) {
+        return {
+          price: basePrice,
+          priceExclTax: basePriceExclTax,
+          savedPercentage: null,
+        };
       }
 
       const bestTier = applicableTiers.reduce((best, tier) => {
@@ -62,6 +101,7 @@ export const useProductPriceCalculation = (
       return {
         price: bestTier.fixedPrice ?? basePrice,
         priceExclTax: bestTier.fixedPriceExclTax ?? basePriceExclTax,
+        savedPercentage: Number(bestTier.savePercentage),
       };
     },
     [customerGroupId]
@@ -105,7 +145,7 @@ export const useProductPriceCalculation = (
         );
 
         if (matchingLink) {
-          const { price: tierPrice } = getTierPrices(
+          const { price: tierPrice, savedPercentage } = getTierPrices(
             quantity,
             matchingLink.tierPrices,
             matchingLink.basePrice,
@@ -125,6 +165,7 @@ export const useProductPriceCalculation = (
               tierPrice,
               matchingLink.discountedPrice
             ),
+            savedTierRulePercentage: savedPercentage,
           };
         }
 
@@ -133,10 +174,11 @@ export const useProductPriceCalculation = (
           basePriceExclTax: getMinPrice("basePrice", quantity),
           discountedPrice: getMinPrice("discountedPrice", quantity),
           discountedPriceExclTax: getMinPrice("discountedPrice", quantity),
+          savedTierRulePercentage: null,
         };
       }
 
-      const { price: tierPrice } = getTierPrices(
+      const { price: tierPrice, savedPercentage } = getTierPrices(
         quantity,
         baseProduct.tierPrices ?? [],
         baseProduct.basePrice,
@@ -156,6 +198,7 @@ export const useProductPriceCalculation = (
           tierPrice,
           baseProduct.discountedPrice
         ),
+        savedTierRulePercentage: savedPercentage,
       };
     },
     [baseProduct, currentVariantProductDetails, getMinPrice, getTierPrices]
@@ -182,24 +225,27 @@ export const useProductPriceCalculation = (
   );
 
   const applyCustomOptionPrice = (
-    priceType: string,
-    basePrice: number,
-    price: number
+    customOptionPriceType: string,
+    customOptionPrice: number,
+    savedTierRulePercentage: number | null = null
   ): number => {
-    if (priceType === "fixed") {
-      return price ?? 0;
-    } else if (priceType === "percent") {
-      return ((price ?? 0) / 100) * basePrice;
+    if (
+      customOptionPriceType === "fixed" ||
+      (customOptionPriceType === "percent" && !savedTierRulePercentage)
+    ) {
+      return customOptionPrice ?? 0;
     }
-    return 0;
+
+    return customOptionPriceType === "percent" && savedTierRulePercentage
+      ? customOptionPrice - (savedTierRulePercentage / 100) * customOptionPrice
+      : 0;
   };
 
   const calculateCustomOptionPrice = useCallback(
     (
       customOptionFormValues: CartAPI.AddToCartOption[],
       baseProduct: ProductAPI.ProductDetailsResult,
-      basePrice: number,
-      discountedPrice: number
+      savedTierRulePercentage: number | null = null
     ) => {
       let sumOfCustomOptionBasePrice = 0;
       let sumOfCustomOptionDiscountedPrice = 0;
@@ -236,13 +282,12 @@ export const useProductPriceCalculation = (
             ) {
               sumOfCustomOptionBasePrice += applyCustomOptionPrice(
                 option.priceType ?? "fixed",
-                basePrice,
-                option.price ?? 0
+                option.basePrice ?? 0
               );
               sumOfCustomOptionDiscountedPrice += applyCustomOptionPrice(
                 option.priceType ?? "fixed",
-                discountedPrice,
-                option.price ?? 0
+                option.price ?? 0,
+                savedTierRulePercentage
               );
             }
             break;
@@ -257,6 +302,7 @@ export const useProductPriceCalculation = (
                   optionItem.optionTypeId,
                   {
                     price: optionItem.price ?? 0,
+                    basePrice: optionItem.basePrice ?? 0,
                     priceType: optionItem.priceType ?? "fixed",
                   },
                 ])
@@ -268,13 +314,12 @@ export const useProductPriceCalculation = (
               if (selectedOptionData) {
                 sumOfCustomOptionBasePrice += applyCustomOptionPrice(
                   selectedOptionData.priceType,
-                  basePrice,
-                  selectedOptionData.price
+                  selectedOptionData.basePrice
                 );
                 sumOfCustomOptionDiscountedPrice += applyCustomOptionPrice(
                   selectedOptionData.priceType,
-                  discountedPrice,
-                  selectedOptionData.price
+                  selectedOptionData.price,
+                  savedTierRulePercentage
                 );
               }
             }
@@ -290,6 +335,7 @@ export const useProductPriceCalculation = (
                   optionItem.optionTypeId,
                   {
                     price: optionItem.price ?? 0,
+                    basePrice: optionItem.basePrice ?? 0,
                     priceType: optionItem.priceType ?? "fixed",
                   },
                 ])
@@ -302,13 +348,12 @@ export const useProductPriceCalculation = (
                 if (selectedOptionData) {
                   sumOfCustomOptionBasePrice += applyCustomOptionPrice(
                     selectedOptionData.priceType,
-                    basePrice,
-                    selectedOptionData.price
+                    selectedOptionData.basePrice
                   );
                   sumOfCustomOptionDiscountedPrice += applyCustomOptionPrice(
                     selectedOptionData.priceType,
-                    discountedPrice,
-                    selectedOptionData.price
+                    selectedOptionData.price,
+                    savedTierRulePercentage
                   );
                 }
               });
@@ -352,8 +397,7 @@ export const useProductPriceCalculation = (
         calculateCustomOptionPrice(
           customOptionFormValues,
           baseProduct,
-          productPrices.basePrice ?? 0,
-          productPrices.discountedPrice ?? 0
+          productPrices.savedTierRulePercentage
         );
       const sumOfPrintingMethodPrice = calculatePrintingMethodPrice(
         printingMethodFormValues
@@ -387,11 +431,160 @@ export const useProductPriceCalculation = (
     ]
   );
 
+  const getPriceByQtyAndAttributes = useCallback(
+    (
+      enteredQty: number | null,
+      customOptionFormValues: CartAPI.AddToCartOption[],
+      printingMethodFormValues: PrintingMethodFormData[],
+      matchingVariant?: ProductAPI.ConfigurableProductLinks,
+      shouldReturnFormattedPrice: boolean = true
+    ): ProductPrices | ProductFormattedPrices => {
+      const defaultPrices = {
+        basePrice: 0,
+        basePriceExclTax: 0,
+        discountedPrice: 0,
+        discountedPriceExclTax: 0,
+      };
+
+      if (!matchingVariant) {
+        return shouldReturnFormattedPrice
+          ? getFormattedProductPrices(defaultPrices)
+          : defaultPrices;
+      }
+
+      const quantity = enteredQty ?? 0;
+      const { basePrice, discountedPrice, tierPrices } = matchingVariant;
+
+      const { price: tierPrice, savedPercentage } = getTierPrices(
+        quantity,
+        tierPrices,
+        basePrice,
+        basePrice
+      );
+
+      const finalDiscountedPrice = Math.min(
+        basePrice,
+        tierPrice,
+        discountedPrice
+      );
+
+      const { sumOfCustomOptionBasePrice, sumOfCustomOptionDiscountedPrice } =
+        calculateCustomOptionPrice(
+          customOptionFormValues,
+          baseProduct,
+          savedPercentage
+        );
+      const sumOfPrintingMethodPrice = calculatePrintingMethodPrice(
+        printingMethodFormValues
+      );
+
+      const finalBasePriceWithQTY =
+        (basePrice + sumOfCustomOptionBasePrice + sumOfPrintingMethodPrice) *
+        quantity;
+      const finalDiscountedPriceWithQTY =
+        (finalDiscountedPrice +
+          sumOfCustomOptionDiscountedPrice +
+          sumOfPrintingMethodPrice) *
+        quantity;
+
+      const finalProductPrices = {
+        basePrice: finalBasePriceWithQTY,
+        basePriceExclTax: finalBasePriceWithQTY,
+        discountedPrice: finalDiscountedPriceWithQTY,
+        discountedPriceExclTax: finalDiscountedPriceWithQTY,
+      };
+
+      return shouldReturnFormattedPrice
+        ? getFormattedProductPrices(finalProductPrices)
+        : finalProductPrices;
+    },
+    [
+      baseProduct,
+      calculateCustomOptionPrice,
+      calculatePrintingMethodPrice,
+      getFormattedProductPrices,
+      getTierPrices,
+    ]
+  );
+
+  const calculateProductPriceForCQD = useCallback(
+    (
+      customOptionFormValues: CartAPI.AddToCartOption[],
+      printingMethodFormValues: PrintingMethodFormData[],
+      attributeFormValues: CartWishListFormData["attributes"],
+      matchingVariants: ProductAPI.ConfigurableProductLinks[],
+      qtyDrivenAttributeID?: string
+    ) => {
+      const variantPrices: Record<string, ProductFormattedPrices> = {};
+      const optionValues =
+        attributeFormValues[Number(qtyDrivenAttributeID)]?.optionValue;
+      const optionQuantities =
+        attributeFormValues[Number(qtyDrivenAttributeID)]?.qty;
+      const optionProductIds =
+        attributeFormValues[Number(qtyDrivenAttributeID)]?.productId;
+
+      let sumBasePrice = 0,
+        sumBasePriceExclTax = 0;
+      let sumDiscountedPrice = 0,
+        sumDiscountedPriceExclTax = 0;
+
+      if (Array.isArray(optionValues) && optionQuantities && optionProductIds) {
+        optionValues.forEach((optionValue) => {
+          const qty = optionQuantities[Number(optionValue)];
+          const productId = optionProductIds[Number(optionValue)];
+          const variant = matchingVariants[productId];
+
+          if (qty && productId && variant) {
+            const {
+              basePrice,
+              basePriceExclTax,
+              discountedPrice,
+              discountedPriceExclTax,
+            } = getPriceByQtyAndAttributes(
+              qty,
+              customOptionFormValues,
+              printingMethodFormValues,
+              variant,
+              false
+            );
+
+            variantPrices[optionValue] = getFormattedProductPrices({
+              basePrice: Number(basePrice ?? 0),
+              basePriceExclTax: Number(basePriceExclTax ?? 0),
+              discountedPrice: Number(discountedPrice ?? 0),
+              discountedPriceExclTax: Number(discountedPriceExclTax ?? 0),
+            });
+
+            sumBasePrice += Number(basePrice ?? 0);
+            sumBasePriceExclTax += Number(basePriceExclTax ?? 0);
+            sumDiscountedPrice += Number(discountedPrice ?? 0);
+            sumDiscountedPriceExclTax += Number(discountedPriceExclTax ?? 0);
+          }
+        });
+      }
+
+      return {
+        variantPrices,
+        productPrices: getFormattedProductPrices({
+          basePrice: sumBasePrice,
+          basePriceExclTax: sumBasePriceExclTax,
+          discountedPrice: sumDiscountedPrice,
+          discountedPriceExclTax: sumDiscountedPriceExclTax,
+        }),
+      };
+    },
+    [getFormattedProductPrices, getPriceByQtyAndAttributes]
+  );
+
   return {
     formatPrice,
     getProductPrices,
     getFormattedProductPrices,
     calculateProductPrice,
     applyCustomOptionPrice,
+    calculateProductPriceForCQD,
+    getPriceByQtyAndAttributes,
+    getTierPrices,
+    getApplicableTierPriceRule,
   };
 };
