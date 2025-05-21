@@ -455,7 +455,9 @@
     },
     "quote": {
       "addToQuoteSuccess": "The item has been successfully added to your quote.",
-      "addToQuoteError": "An error occurred while adding the item to your quote."
+      "addToQuoteError": "An error occurred while adding the item to your quote.",
+      "clearCustomerQuoteSuccess": "Customer quote cleared successfully!",
+      "clearCustomerQuoteError": "Failed to clear customer quote."
     }
   },
   "pagination": {
