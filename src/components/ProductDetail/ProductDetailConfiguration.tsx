@@ -217,7 +217,7 @@ const ProductDetailConfiguration = ({
   );
 
   const isRFQEnabled =
-    desigerSettings.rfqEnable && currentProductDetails.rfqEnable;
+    desigerSettings.rfqEnable && baseProduct.rfqEnable;
 
   const urlParams = useMemo(() => {
     if (searchParams.has("qty")) {
