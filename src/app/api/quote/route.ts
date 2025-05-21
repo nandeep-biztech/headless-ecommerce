@@ -22,6 +22,7 @@ export async function GET() {
         status: "success",
         message: "ok",
         data: {
+          quoteId: "",
           items: [],
           quoteCount: 0,
         },

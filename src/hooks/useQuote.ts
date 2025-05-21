@@ -43,6 +43,7 @@ export const useQuote = () => {
   > | null>(null);
   const [itemsBeingUpdated, setItemsBeingUpdated] = useState<number[]>([]);
   const [quoteDetails, setQuoteDetails] = useState<QuoteAPI.QuoteListResult>({
+    quoteId: "",
     quoteCount: 0,
     items: [],
   });
@@ -58,6 +59,7 @@ export const useQuote = () => {
           ...prevState,
           items: response?.data?.items || [],
           quoteCount: response?.data?.quoteCount || 0,
+          quoteId: response?.data?.quoteId || "",
         }));
       }
     } catch (error) {
