@@ -166,7 +166,8 @@ const ProductDetailContainer = ({
     : clearQuoteAlert;
 
   const fetchMatchingVariantDetails = async (
-    matchingVariant: ProductAPI.ConfigurableProductLinks
+    matchingVariant: ProductAPI.ConfigurableProductLinks,
+    isUpdatePrice: boolean
   ) => {
     setIsFetchingVariant(true);
     const variantDetails = await fetchProductDetail({
@@ -176,21 +177,12 @@ const ProductDetailContainer = ({
     setIsFetchingVariant(false);
     if (variantDetails) {
       setProductDetails(variantDetails);
-      if (baseProduct.qtyEnabledAttribute === undefined) {
-        console.log(
-          calculateProductPrices(
-            variantDetails,
-            baseProduct.configurableProductLinks,
-            formatPrice,
-            true
-          )
-        );
+      if (!baseProduct.qtyEnabledAttribute || isUpdatePrice) {
         setPriceBreakdown(
           calculateProductPrices(
             variantDetails,
             baseProduct.configurableProductLinks,
-            formatPrice,
-            true
+            formatPrice
           )
         );
       }

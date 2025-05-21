@@ -32,6 +32,7 @@ import Image from "next/image";
 import ProductDetailActions from "./ProductDetailActions";
 import {
   CartWishListFormData,
+  SelectedPrintingMethod,
   SubmissionMode,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
@@ -43,7 +44,7 @@ interface Props {
   currentProductDetails: ProductAPI.ProductDetailsResult;
   getSelectedPrintingMethod: (
     product: ProductAPI.ProductDetailsResult
-  ) => "standard_printing" | "location_wise_printing" | null;
+  ) => SelectedPrintingMethod;
   getPrintingMethods: (
     product: ProductAPI.ProductDetailsResult
   ) => ProductAPI.LocationWisePrintingMethod[];
@@ -69,8 +70,7 @@ interface Props {
   calculateProductPrices: (
     product: ProductAPI.ProductDetailsResult,
     configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    formatPrice: (price: number) => string,
-    returnFallbackPrice?: boolean
+    formatPrice: (price: number) => string
   ) => {
     basePrice: string | null;
     basePriceExclTax: string | null;
@@ -90,7 +90,8 @@ interface Props {
     discountedPriceExclTax: string;
   };
   fetchMatchingVariantDetails: (
-    matchingVariant: ProductAPI.ConfigurableProductLinks
+    matchingVariant: ProductAPI.ConfigurableProductLinks,
+    isUpdatePrice: boolean
   ) => Promise<void>;
   handleAddToWishlist: (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
@@ -243,10 +244,11 @@ const ProductDetailConfiguration = ({
     productConfigurationLocalization,
     isRFQEnabled,
     selectedPrintingMethod,
+    printingMethodLocations,
     quantityEnabledAttribute
   );
   const { methods } = form;
-  const { setValue } = methods;
+  const { setValue, formState } = methods;
 
   const hasValidQuantity = (optionQuantities: Record<string, number>) => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
@@ -257,7 +259,12 @@ const ProductDetailConfiguration = ({
     newFormValues: CartWishListFormData["attributes"]
   ) => {
     if (currentProductDetails.sku != matchingVariant.sku)
-      fetchMatchingVariantDetails(matchingVariant);
+      fetchMatchingVariantDetails(
+        matchingVariant,
+        isUpdateCartItem ||
+          isUpdateWishlistItem ||
+          Object.keys(urlParams).length > 1
+      );
 
     if (quantityEnabledAttribute) {
       const optionQuantities =
@@ -268,22 +275,11 @@ const ProductDetailConfiguration = ({
         : false;
 
       if (!hasAnyQuantity) {
-        console.log(
-          setPriceBreakdown(
-            calculateProductPrices(
-              currentProductDetails,
-              baseProduct.configurableProductLinks,
-              formatPrice,
-              true
-            )
-          )
-        );
         setPriceBreakdown(
           calculateProductPrices(
             currentProductDetails,
             baseProduct.configurableProductLinks,
-            formatPrice,
-            true
+            formatPrice
           )
         );
         return;
@@ -782,6 +778,12 @@ const ProductDetailConfiguration = ({
             printingMethod={selectedPrintingMethod}
           />
         )}
+        {printingMethodLocations.length === 0 &&
+          formState.errors.printingMethod && (
+            <p className="text-error">
+              {formState.errors.printingMethod.message}
+            </p>
+          )}
         <ProductDetailActions
           quantityEnabledAttribute={quantityEnabledAttribute}
           baseProduct={baseProduct}

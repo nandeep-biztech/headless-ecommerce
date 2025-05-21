@@ -109,12 +109,12 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
           });
           getBreadcrumbItems(
             productBreadcrumbData?.data ?? null,
-            baseProduct.name ?? productSku
+            productData.name ?? productSku
           );
+          setIsProductDetailLoading(false);
           const relatedProductsData = await fetchRelatedProducts({
             sku: productSku,
           });
-          setIsProductDetailLoading(false);
           setBaseProductRelatedProducts(relatedProductsData);
           const retrieveProductData = getRecentlyViewProductData(
             productData.id,
