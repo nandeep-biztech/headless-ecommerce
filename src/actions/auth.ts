@@ -123,6 +123,7 @@ export async function logoutUser(): Promise<{ status: string }> {
     await (await client()).request("customerLogout").execute();
     await deleteAuthTokenCookie();
     cookies().delete(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID);
+    cookies().delete(COOKIE_STORAGE_KEY.QUOTE_ID);
     await deleteCartCookie();
     return {
       status: "success",

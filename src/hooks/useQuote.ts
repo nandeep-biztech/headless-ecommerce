@@ -1,5 +1,6 @@
 import {
   addProductToQuote,
+  clearQuote,
   removeQuoteItem,
   submitQuote,
   updateQuoteQuantity,
@@ -30,6 +31,8 @@ export const useQuote = () => {
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
   const [isQuoteSubmitting, setIsQuoteSubmitting] = useState(false);
   const [isAddToQuoteLoading, setIsAddToQuoteLoading] = useState(false);
+  const [validateQuoteQuantity, setValidateQuoteQuantity] = useState(false);
+  const [isClearQuoteLoading, setIsClearQuoteLoading] = useState(false);
   const { alert, showAlert, clearAlert } = useAlert();
   const { refetchQuoteDetails } = useQuoteDetails();
   const { storeURL, localization } = useLocalization();
@@ -65,6 +68,7 @@ export const useQuote = () => {
   }, []);
 
   const handleQuantityChange = (item: QuoteAPI.QuoteItem, qty: number) => {
+    setValidateQuoteQuantity(false);
     setItemQuantities((prev) => {
       const newItem = {
         itemId: item.itemId,
@@ -94,9 +98,14 @@ export const useQuote = () => {
 
   const updateQuantity = useCallback(async () => {
     clearAlert();
+    setValidateQuoteQuantity(false);
+    if (itemQuantities === null) return;
+    if (itemQuantities.quoteItem.some((item) => item.qty === 0)) {
+      setValidateQuoteQuantity(true);
+      return;
+    }
     setIsQuantityUpdating(true);
     try {
-      if (itemQuantities === null) return;
       setItemsBeingUpdated(itemQuantities.quoteItem.map((item) => item.itemId));
       const response = await updateQuoteQuantity(itemQuantities);
       if (response?.status === "success") {
@@ -120,6 +129,33 @@ export const useQuote = () => {
       setItemsBeingUpdated([]);
     }
   }, [itemQuantities]);
+
+  const clearCustomerQuote = async () => {
+    clearAlert();
+    setIsClearQuoteLoading(true);
+    try {
+      const response = await clearQuote();
+      if (response?.status === "success") {
+        showAlert(
+          response.message ||
+            localization.messages.quote.clearCustomerCartSuccess,
+          "success"
+        );
+        await refetchQuoteDetails();
+      } else {
+        await refetchQuoteDetails();
+        showAlert(
+          response?.message ||
+            localization.messages.quote.clearCustomerCartError,
+          "error"
+        );
+      }
+    } catch (error) {
+      console.error("Error clearing quote:", error);
+    } finally {
+      setIsClearQuoteLoading(false);
+    }
+  };
 
   const removeItemFromQuote = async (itemId: number) => {
     clearAlert();
@@ -311,5 +347,8 @@ export const useQuote = () => {
     addToQuote,
     handleAddToQuote,
     prepareAddToQuotePayload,
+    validateQuoteQuantity,
+    clearCustomerQuote,
+    isClearQuoteLoading,
   };
 };

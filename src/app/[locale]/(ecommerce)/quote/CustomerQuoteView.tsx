@@ -39,7 +39,7 @@ const CustomerQuoteView = () => {
   const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
 
   const { storeURL, localization } = useLocalization();
-  const { isLoading, quoteDetails } = useQuoteDetails();
+  const { isLoading, quoteDetails, refetchQuoteDetails } = useQuoteDetails();
   const { isLoggedIn, customerInfo } = useCustomerInfo();
 
   const [guestEmail, setGuestEmail] = useState("");
@@ -58,6 +58,9 @@ const CustomerQuoteView = () => {
     alert,
     isQuoteSubmitting,
     createQuote,
+    validateQuoteQuantity,
+    clearCustomerQuote,
+    isClearQuoteLoading,
   } = useQuote();
 
   const {
@@ -89,6 +92,10 @@ const CustomerQuoteView = () => {
       await fetchStates();
     })();
   }, [fetchStates, selectedCountry]);
+
+  useEffect(() => {
+    refetchQuoteDetails();
+  }, []);
 
   const handleCountrySelection = async (value: string | number) => {
     setSelectedCountry(String(value));
@@ -203,7 +210,7 @@ const CustomerQuoteView = () => {
                   isItemRemoving={isItemRemoving}
                   storeURL={storeURL}
                   displayPrice={TaxOptions.EXCLUDING_TAX}
-                  validateQuoteQuantity={false}
+                  validateQuoteQuantity={validateQuoteQuantity}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
@@ -217,6 +224,16 @@ const CustomerQuoteView = () => {
                     </button>
                   </div>
                   <div className="flex flex-wrap gap-x-3 w-full md:w-auto max-[767px]:gap-y-2">
+                    <Button
+                      title={localization.quote.clearQuote}
+                      className="flex justify-center items-center w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 md:min-w-48"
+                      onClick={clearCustomerQuote}
+                      spinnerTextColorClassName="*:!text-slate-900"
+                      loading={isClearQuoteLoading}
+                      disabled={isClearQuoteLoading || isQuantityUpdating}
+                    >
+                      <span>{localization.quote.clearQuote}</span>
+                    </Button>
                     <Button
                       title={localization.quote.updateQuote}
                       className="flex justify-center items-center w-full md:w-auto !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900 md:min-w-48"

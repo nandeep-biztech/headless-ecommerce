@@ -63,7 +63,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
       <div className="relative flex">
         <Link href={`${storeURL}${ROUTES.QUOTE}`}>
           <Image
-            src="/images/icons/cart.svg"
+            src="/images/icons/quote-icon.svg"
             width="24"
             height="24"
             alt={localization.quote.quote}
