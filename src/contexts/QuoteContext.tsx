@@ -22,6 +22,7 @@ const quoteContext: QuoteContextType = {
   isLoading: false,
   quoteDetails: {
     quoteCount: 0,
+    quoteId: "",
     items: [],
   },
   refetchQuoteDetails: () => Promise.resolve(void 0),
