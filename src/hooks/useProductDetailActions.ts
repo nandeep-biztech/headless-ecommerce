@@ -32,7 +32,7 @@ interface ProductDetailActionsProps {
   handleUpdateCartItem: (
     data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
     reset: () => void
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   isAddToCartLoading: boolean;
   handleAddToWishlist: (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
@@ -195,7 +195,7 @@ export const useProductDetailActions = ({
           return false;
         }
 
-        await handleAddToCart(
+        return await handleAddToCart(
           prepareAddToCartPayload(
             data,
             {
@@ -215,15 +215,17 @@ export const useProductDetailActions = ({
           ),
           reset,
           isUpdateWishlistItem
-        );
+        ).then((response) => {
+          if (response) {
+            if (isUpdateWishlistItem) {
+              window.history.pushState(null, "", `?`);
+            }
 
-        if (isUpdateWishlistItem) {
-          window.history.pushState(null, "", `?`);
-        }
-
-        resetSelections();
-        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-        return true;
+            resetSelections();
+            setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
+          }
+          return response;
+        });
       } catch {
         return false;
       }
@@ -242,11 +244,11 @@ export const useProductDetailActions = ({
       applicableTierPriceRule,
       quantityEnabledAttribute,
       isUpdateWishlistItem,
+      setValidateCartQuantity,
+      resetSelections,
       setPriceBreakdown,
       getFormattedProductPrices,
       getProductPrices,
-      resetSelections,
-      setValidateCartQuantity,
     ]
   );
 
@@ -258,7 +260,7 @@ export const useProductDetailActions = ({
           return false;
         }
 
-        await handleUpdateCartItem(
+        return await handleUpdateCartItem(
           {
             items: [
               {
@@ -272,11 +274,13 @@ export const useProductDetailActions = ({
             options: data.options,
           },
           reset
-        );
-
-        resetSelections();
-        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-        return true;
+        ).then((response) => {
+          if (response) {
+            resetSelections();
+            setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
+          }
+          return response;
+        });
       } catch {
         return false;
       }
@@ -301,32 +305,34 @@ export const useProductDetailActions = ({
     ): Promise<boolean> => {
       try {
         setIsWishlistSubmitting(true);
-        await handleAddToWishlist(
+        return await handleAddToWishlist(
           { sku: baseProduct.sku, ...data },
           isUpdateCartItem,
           reset
-        );
+        ).then((response) => {
+          if (response) {
+            if (isUpdateCartItem) {
+              window.history.pushState(null, "", `?`);
+            }
 
-        if (isUpdateCartItem) {
-          window.history.pushState(null, "", `?`);
-        }
-
-        resetSelections();
-        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-        setIsWishlistSubmitting(false);
-        return true;
+            resetSelections();
+            setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
+            setIsWishlistSubmitting(false);
+          }
+          return response;
+        });
       } catch {
         return false;
       }
     },
     [
       handleAddToWishlist,
-      baseProduct,
+      baseProduct.sku,
       isUpdateCartItem,
+      resetSelections,
       setPriceBreakdown,
       getFormattedProductPrices,
       getProductPrices,
-      resetSelections,
     ]
   );
 
@@ -334,15 +340,18 @@ export const useProductDetailActions = ({
     async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
       try {
         setIsWishlistSubmitting(true);
-        await updateItemToWishlist(
+        return await updateItemToWishlist(
           { wishlistItemId, sku: baseProduct.sku, ...data },
           reset
-        );
-        window.history.pushState(null, "", `?`);
-        resetSelections();
-        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-        setIsWishlistSubmitting(false);
-        return true;
+        ).then((response) => {
+          if (response) {
+            window.history.pushState(null, "", `?`);
+            resetSelections();
+            setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
+            setIsWishlistSubmitting(false);
+          }
+          return response;
+        });
       } catch {
         return false;
       }
@@ -351,10 +360,10 @@ export const useProductDetailActions = ({
       updateItemToWishlist,
       wishlistItemId,
       baseProduct.sku,
+      resetSelections,
       setPriceBreakdown,
       getFormattedProductPrices,
       getProductPrices,
-      resetSelections,
     ]
   );
 
@@ -415,7 +424,17 @@ export const useProductDetailActions = ({
         ),
         reset,
         isUpdateWishlistItem
-      );
+      ).then((response) => {
+        if (response) {
+          if (isUpdateWishlistItem) {
+            window.history.pushState(null, "", `?`);
+          }
+
+          resetSelections();
+          setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
+        }
+        return response;
+      });
     },
     [
       handleAddToQuote,
@@ -432,6 +451,10 @@ export const useProductDetailActions = ({
       quantityEnabledAttribute,
       isRFQEnabled,
       isUpdateWishlistItem,
+      resetSelections,
+      setPriceBreakdown,
+      getFormattedProductPrices,
+      getProductPrices,
     ]
   );
 

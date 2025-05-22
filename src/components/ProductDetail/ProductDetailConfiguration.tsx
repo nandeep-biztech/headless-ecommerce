@@ -81,7 +81,7 @@ interface Props {
   handleUpdateCartItem: (
     data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
     reset: () => void
-  ) => Promise<void>;
+  ) => Promise<boolean>;
   isAddToCartLoading: boolean;
   prepareAddToCartPayload: (
     cartFormData: CartWishListFormData,

@@ -540,7 +540,7 @@ export const useCart = () => {
   const updateCartItem = async (
     data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
     reset: () => void
-  ) => {
+  ): Promise<boolean> => {
     clearAlert();
 
     setIsAddToCartLoading(true);
@@ -557,6 +557,8 @@ export const useCart = () => {
         );
         reset();
         await refetchCartDetails();
+        setIsAddToCartLoading(false);
+        return true;
       } else if (isCartExpired(response)) {
         window.location.href = `${storeURL}${ROUTES.CART}`;
       } else {
@@ -569,6 +571,7 @@ export const useCart = () => {
       console.error("Failed to update cart items:", error);
     } finally {
       setIsAddToCartLoading(false);
+      return false;
     }
   };
 
@@ -664,17 +667,21 @@ export const useCart = () => {
           optionCategory === "multipleSelection" &&
           Array.isArray(optionValue)
         ) {
-          const selectedOption = optionValueMap.get(Number(optionValue));
-
-          return optionValue.map((value) => ({
-            optionId,
-            optionValue: value,
-            price: applyCustomOptionPrice(
+          let sumOfAllOptionPrice = 0;
+          optionValue.map((value) => {
+            const selectedOption = optionValueMap.get(Number(value));
+            sumOfAllOptionPrice += applyCustomOptionPrice(
               selectedOption?.priceType ?? "fixed",
               Number(selectedOption?.price ?? 0),
               Number(applicableTierPriceRule?.savePercentage) || null
-            ),
-          }));
+            );
+          });
+
+          return {
+            optionId,
+            optionValue: optionValue,
+            price: sumOfAllOptionPrice,
+          };
         }
 
         return [{ optionId, optionValue, price: option.price ?? 0 }];

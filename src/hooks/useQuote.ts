@@ -247,6 +247,7 @@ export const useQuote = () => {
         );
 
         if (reset) reset();
+        setIsAddToQuoteLoading(false);
         return true;
       }
 

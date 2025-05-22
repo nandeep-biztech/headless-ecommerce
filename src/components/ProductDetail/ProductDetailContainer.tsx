@@ -21,7 +21,7 @@ import {
   fetchRelatedProducts,
 } from "@/actions/productDetails";
 import { useCart } from "@/hooks/useCart";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import ProductDetailTabs from "./ProductDetailTabs";
 import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
@@ -60,7 +60,6 @@ const ProductDetailContainer = ({
   isBaseProductRelatedProductsLoading,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
-  const router = useRouter();
 
   // Getters & States
   const customerGroupId = String(
@@ -258,13 +257,16 @@ const ProductDetailContainer = ({
     isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
-      await addToCart(data, reset);
-      setProductDetails(baseProduct);
-      if (isUpdateWishlistItem) {
-        setWishlistItemResponse(null);
-        router.replace(window.location.pathname);
-      }
-      return true;
+      return await addToCart(data, reset).then((response) => {
+        if (response) {
+          if (isUpdateWishlistItem) {
+            setWishlistItemResponse(null);
+          }
+          setProductDetails(baseProduct);
+        }
+
+        return response;
+      });
     } catch {
       return false;
     }
@@ -276,13 +278,13 @@ const ProductDetailContainer = ({
     reset?: () => void
   ): Promise<boolean> => {
     try {
-      await addItemToWishlist(payload, true, reset);
-      setProductDetails(baseProduct);
-      if (isUpdateCartItem) {
-        setCartItemResponse(null);
-        router.replace(window.location.pathname);
-      }
-      return true;
+      return await addItemToWishlist(payload, true, reset).then((response) => {
+        if (response) {
+          if (isUpdateCartItem) setCartItemResponse(null);
+          setProductDetails(baseProduct);
+        }
+        return response;
+      });
     } catch {
       return false;
     }
@@ -296,10 +298,13 @@ const ProductDetailContainer = ({
     reset?: () => void
   ): Promise<boolean> => {
     try {
-      await updateItemToWishlist(payload, reset);
-      setProductDetails(baseProduct);
-      setWishlistItemResponse(null);
-      return true;
+      return await updateItemToWishlist(payload, reset).then((response) => {
+        if (response) {
+          setWishlistItemResponse(null);
+          setProductDetails(baseProduct);
+        }
+        return response;
+      });
     } catch {
       return false;
     }
@@ -311,9 +316,12 @@ const ProductDetailContainer = ({
     isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
-      await addToQuote(data, reset);
-      if (!isUpdateWishlistItem) setProductDetails(baseProduct);
-      return true;
+      return await addToQuote(data, reset).then((response) => {
+        if (response && !isUpdateWishlistItem) {
+          setProductDetails(baseProduct);
+        }
+        return response;
+      });
     } catch {
       return false;
     }
