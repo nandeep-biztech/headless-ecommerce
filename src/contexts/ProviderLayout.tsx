@@ -85,7 +85,6 @@ const ProviderLayout = ({
       broadcast.close();
     };
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
-  console.log(settings.data, "settings.data GD")
   return (
     isReady && (
       <SettingProvider settings={settings}>
