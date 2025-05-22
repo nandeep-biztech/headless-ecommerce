@@ -30,6 +30,13 @@ export async function GET() {
       return NextResponse.json(response);
     }
 
+    cookies().set({
+      name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
+      value: String(NOT_LOGGED_IN_CUSTOMER_GROUP_ID),
+      httpOnly: true,
+      secure: process.env.NODE_ENV == "production" ? true : false,
+    });
+
     return apiResponse();
   } catch (error) {
     const err = error as AxiosError;

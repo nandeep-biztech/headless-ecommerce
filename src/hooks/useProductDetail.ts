@@ -76,64 +76,6 @@ export const useProductDetail = () => {
     );
   };
 
-  const calculateProductPrices = (
-    product: ProductAPI.ProductDetailsResult,
-    configurableProductLinks: ProductAPI.ConfigurableProductLinks[],
-    formatPrice: (price: number) => string
-  ) => {
-    if (!configurableProductLinks.length) {
-      // No configurable links available, use product's default prices
-      return {
-        basePrice: formatPrice(product.basePrice),
-        basePriceExclTax: formatPrice(product.basePrice),
-        discountedPrice:
-          product.discountedPrice === 0
-            ? null
-            : formatPrice(product.discountedPrice),
-        discountedPriceExclTax:
-          product.discountedPrice === 0
-            ? null
-            : formatPrice(product.discountedPrice),
-      };
-    }
-
-    // Find matching product details in configurable links
-    const matchingLink = configurableProductLinks.find(
-      (link) => link.productId === product.id.toString()
-    );
-
-    if (matchingLink) {
-      return {
-        basePrice: formatPrice(matchingLink.basePrice),
-        basePriceExclTax: formatPrice(matchingLink.basePriceExclTax),
-        discountedPrice: formatPrice(matchingLink.discountedPrice),
-        discountedPriceExclTax: formatPrice(
-          matchingLink.discountedPriceExclTax
-        ),
-      };
-    }
-
-    // If product isn't found, fallback to minimum prices
-    const getMinPrice = (key: keyof ProductAPI.ConfigurableProductLinks) => {
-      const validPrices = configurableProductLinks
-        .map((link) => link[key])
-        .filter(
-          (value): value is number => typeof value === "number" && !isNaN(value)
-        );
-
-      return validPrices.length > 0
-        ? formatPrice(Math.min(...validPrices))
-        : null;
-    };
-
-    return {
-      basePrice: getMinPrice("basePrice"),
-      basePriceExclTax: getMinPrice("basePriceExclTax"),
-      discountedPrice: getMinPrice("discountedPrice"),
-      discountedPriceExclTax: getMinPrice("discountedPriceExclTax"),
-    };
-  };
-
   const getSelectedPrintingMethod = (
     product: ProductAPI.ProductDetailsResult
   ): SelectedPrintingMethod => {
@@ -325,7 +267,6 @@ export const useProductDetail = () => {
     clearAlert,
     selectedCurrency,
     taxPriceDisplaySettings,
-    calculateProductPrices,
     getSelectedPrintingMethod,
     getPrintingMethods,
     isAddToWishlistEnabled,
