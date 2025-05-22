@@ -13,7 +13,7 @@ export async function getMyAccountQuotes(
 
     if (client) {
       response = await client
-        .request("orderedItem")
+        .request("getQuoteItemsAccount")
         .params(payload)
         .execute();
     }

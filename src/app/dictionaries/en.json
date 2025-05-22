@@ -263,6 +263,8 @@
   },
   "quote": {
     "quote": "Quote",
+    "myQuotes": "My Quotes",
+    "printQuote": "Print Quote",
     "quoteCart": "Quote Cart",
     "emptyQuote": "You have no items in your quote.",
     "updateQuote": "Update Quote",
@@ -532,9 +534,5 @@
     "email": {
       "title": "Share via Email"
     }
-  },
-  "quotes": {
-    "quotes": "Quotes",
-    "myQuotes": "My Quotes"
   }
 }

@@ -2,7 +2,6 @@
 
 import { useLocalization } from '@/contexts/LocalizationContext';
 import { useScrollTop } from '@/hooks/useScrollTop';
-import { useRouter } from 'next/router';
 import React, { useEffect, useState } from 'react'
 import QuotesListSkeletonLoader from './QuotesListSkeletonLoader';
 import { Table } from 'headless-ui-components/Utilities/Table';
@@ -26,7 +25,7 @@ const useColumns = () => {
 
   return [
     {
-      name: localization.quotes.quotes,
+      name: localization.quote.quote,
       selector: (row: QuoteAPI.QuoteListItem) => row.quoteId,
       cell: (row: QuoteAPI.QuoteListItem) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
@@ -91,12 +90,9 @@ const QuotesListing = ({
   setRowsPerPage,
 }: QuotesListingProps) => {
   const [quotes, setQuotes] = useState<QuoteAPI.QuoteListItem[]>();
-  const [pagination, setPagination] = useState<ProductAPI.Pagination>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { localization } = useLocalization();
   const { handleScrollToTop } = useScrollTop();
-
-  const router = useRouter();
 
   const columns = useColumns();
 
@@ -106,9 +102,6 @@ const QuotesListing = ({
     setIsLoading(true);
     const getOrderResponse = await getMyAccountQuotes(payload);
     setQuotes(getOrderResponse.data?.items ?? []);
-    // setPagination(
-    //   getOrderResponse.data?.pagination ?? ({} as ProductAPI.Pagination)
-    // );
     setIsLoading(false);
   };
 
@@ -117,8 +110,8 @@ const QuotesListing = ({
     if (currentPage > 0) {
       fetchQuotes(
         {
-          // pageNumber: currentPage,
-          // limit: rowsPerPage,
+          pageNumber: currentPage,
+          limit: rowsPerPage,
         }
       );
     }
@@ -152,13 +145,13 @@ const QuotesListing = ({
           <Table<QuoteAPI.QuoteListItem>
             columns={columns}
             data={quotes ?? []}
-            paginationData={pagination ?? ({} as ProductAPI.Pagination)}
+            paginationData={({} as ProductAPI.Pagination)}
             paginationRowsPerPageOptions={
               DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE
             }
             customPagination={false}
             currentPage={currentPage}
-            paginationServer={true}
+            paginationServer={false}
             localization={{
               prevLabel: localization.pagination.prevLabel,
               nextLabel: localization.pagination.nextLabel,

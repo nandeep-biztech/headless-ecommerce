@@ -74,7 +74,6 @@ export type Dictionary = {
   checkout: Record<string, string>;
   quote: Record<string, string>;
   orderDetails: Record<string, string>;
-  quotes: Record<string, string>;
   socialMediaShare: SocialMediaShareType;
 };
 

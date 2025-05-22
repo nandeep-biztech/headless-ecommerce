@@ -1,7 +1,7 @@
 "use server";
 
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
-import client from "@/lib/apiClient";
+import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { QuoteAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
 
@@ -124,5 +124,28 @@ export async function submitQuote(
   } catch (error) {
     console.error("Failed to submit quote:", error);
     throw error;
+  }
+}
+
+export async function getQuoteDetails({
+  quoteId,
+}: {
+  quoteId:number
+}): Promise<QuoteAPI.QuoteDetailResponse> {
+  try{
+    const client = await createCustomerClientInstance();
+    let response: QuoteAPI.QuoteDetailResponse =
+      {} as QuoteAPI.QuoteDetailResponse; 
+    if (client) {
+      response = await client
+        .request("getQuoteDetail")
+        .query({ quoteId })
+        .execute();
+      }
+
+    return response;
+  } catch(error) {
+    console.error("Failed to fetch quote details:", error);
+    return {} as QuoteAPI.QuoteDetailResponse;
   }
 }

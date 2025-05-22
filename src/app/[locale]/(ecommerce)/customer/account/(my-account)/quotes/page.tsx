@@ -14,15 +14,15 @@ const MyAccountQuotes = () => {
   const { localization } = useLocalization();
   const { setSEODetails } = useSEODetails();
   setSEODetails({
-    metaTitle: localization.quotes.myQuotes,
-    metaDescription: localization.quotes.myQuotes,
-    metaKeywords: localization.quotes.myQuotes,
+    metaTitle: localization.quote.myQuotes,
+    metaDescription: localization.quote.myQuotes,
+    metaKeywords: localization.quote.myQuotes,
   });
   return (
     <QuotesListing
       currentPage={currentPage}
       rowsPerPage={rowsPerPage}
-      title={localization.quotes.myQuotes}
+      title={localization.quote.myQuotes}
       setCurrentPage={setCurrentPage}
       setRowsPerPage={setRowsPerPage}
     />

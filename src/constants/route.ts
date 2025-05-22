@@ -14,6 +14,7 @@ export const ROUTES = {
   MYACCOUNT_SUBSCRIPTION: "/customer/account/subscription",
   MYACCOUNT_MYDESIGN: "/customer/account/my-designs",
   MYACCOUNT_MYDESIGNORDERS: "/customer/account/my-designed-order",
+  MYACCOUNT_QUOTES: "/customer/account/quotes",
   MYACCOUNT_QUOTES_DETAILS: "/customer/account/quotes/{quoteId}",
   FORGOT_PASSWORD: "/customer/account/forgot-password",
   RESET_PASSWORD: "/customer/account/reset-password",
@@ -43,6 +44,7 @@ export const PRINTING_ROUTES = {
   PRINT_SHIPMENT:
     "/customer/account/orders/{orderId}/shipment/{shipmentId}/print",
   PRINT_REFUND: "/customer/account/orders/{orderId}/refund/{refundId}/print",
+  PRINT_QUOTE: "/customer/account/quotes/{quoteId}/print",
 };
 
 export const PROTECTED_ROUTES = {
@@ -58,6 +60,7 @@ export const PROTECTED_ROUTES = {
   MYDESIGN: ROUTES.MYACCOUNT_MYDESIGN,
   MYDESIGNORDERS: ROUTES.MYACCOUNT_MYDESIGNORDERS,
   SUBSCRIPTION: ROUTES.MYACCOUNT_SUBSCRIPTION,
+  QUOTES: ROUTES.MYACCOUNT_QUOTES,
   ...PRINTING_ROUTES,
 };
 
