@@ -1,7 +1,7 @@
 import {
   ProductFormattedPrices,
   ProductPrices,
-} from "@/components/ProductDetail/ProductDetails.types";
+} from "@/components/ProductDetail/ProductDetail.types";
 import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
   CartWishListFormData,

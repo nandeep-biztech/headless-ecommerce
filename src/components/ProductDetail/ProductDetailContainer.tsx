@@ -46,7 +46,7 @@ import ImageGallery from "./ImageGallery";
 import { useQuote } from "@/hooks/useQuote";
 import { AddToQuoteRequest } from "headless-api-wrapper-types/src/modules/quote/addToQuote";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
-import { ProductFormattedPrices } from "./ProductDetails.types";
+import { ProductFormattedPrices } from "./ProductDetail.types";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -427,7 +427,6 @@ const ProductDetailContainer = ({
                   SKU: <span>{productDetails?.sku}</span>
                 </p>
               </div>
-              {JSON.stringify(priceBreakdown)}
               <ProductPrice
                 basePrice={priceBreakdown.basePriceExclTax}
                 basePriceInclTax={priceBreakdown.basePrice}
@@ -497,6 +496,8 @@ const ProductDetailContainer = ({
                   setValidateCartQuantity={setValidateCartQuantity}
                   validateCartQuantity={validateCartQuantity}
                   processFormValues={processFormValues}
+                  setCartItemResponse={setCartItemResponse}
+                  setWishlistItemResponse={setWishlistItemResponse}
                 />
               )}
               <SocialMediaSharable

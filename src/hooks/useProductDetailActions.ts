@@ -1,7 +1,7 @@
 import {
   ProductFormattedPrices,
   ProductPrices,
-} from "@/components/ProductDetail/ProductDetails.types";
+} from "@/components/ProductDetail/ProductDetail.types";
 import {
   CartAPI,
   ProductAPI,
@@ -99,6 +99,34 @@ interface ProductDetailActionsProps {
     savedTierRulePercentage?: number | null
   ) => number;
   applicableTierPriceRule: ProductAPI.TierPrice | null;
+  setAttributeFormValues: Dispatch<
+    SetStateAction<
+      {
+        optionId: string;
+        optionValue: string | string[];
+        qty?: {
+          [key: string]: number;
+        };
+        productId?: {
+          [key: string]: number;
+        };
+      }[]
+    >
+  >;
+  setCustomOptionFormValues: Dispatch<
+    SetStateAction<CartAPI.AddToCartOption[]>
+  >;
+  setPrintingMethodFormValues: Dispatch<
+    SetStateAction<PrintingMethodFormData[]>
+  >;
+  setCartItemResponse: Dispatch<
+    SetStateAction<CartAPI.CartItemEditResponse["data"] | null | undefined>
+  >;
+  setWishlistItemResponse: Dispatch<
+    SetStateAction<
+      WishlistAPI.WishlistOptionsResponse["data"] | null | undefined
+    >
+  >;
 }
 
 export const useProductDetailActions = ({
@@ -126,6 +154,11 @@ export const useProductDetailActions = ({
   getPriceByQtyAndAttributes,
   applyCustomOptionPrice,
   applicableTierPriceRule,
+  setAttributeFormValues,
+  setCustomOptionFormValues,
+  setPrintingMethodFormValues,
+  setCartItemResponse,
+  setWishlistItemResponse,
 }: ProductDetailActionsProps) => {
   const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool(
     getPriceByQtyAndAttributes
@@ -136,10 +169,23 @@ export const useProductDetailActions = ({
   } | null>(null);
 
   const resetSelections = useCallback(() => {
+    setCartItemResponse(null);
+    setWishlistItemResponse(null);
     setAttributeValues({});
     setCustomOptionsValues([]);
+    setAttributeFormValues([]);
+    setCustomOptionFormValues([]);
+    setPrintingMethodFormValues([]);
     attributesSelectorRef.current?.resetSelectedValues();
-  }, [setAttributeValues, setCustomOptionsValues]);
+  }, [
+    setCartItemResponse,
+    setWishlistItemResponse,
+    setAttributeValues,
+    setCustomOptionsValues,
+    setAttributeFormValues,
+    setCustomOptionFormValues,
+    setPrintingMethodFormValues,
+  ]);
 
   const handleAddToCartAction = useCallback(
     async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
@@ -171,10 +217,12 @@ export const useProductDetailActions = ({
           isUpdateWishlistItem
         );
 
-        setPriceBreakdown(
-          getFormattedProductPrices(getProductPrices(data.qty))
-        );
+        if (isUpdateWishlistItem) {
+          window.history.pushState(null, "", `?`);
+        }
+
         resetSelections();
+        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
         return true;
       } catch {
         return false;
@@ -226,10 +274,8 @@ export const useProductDetailActions = ({
           reset
         );
 
-        setPriceBreakdown(
-          getFormattedProductPrices(getProductPrices(data.qty))
-        );
         resetSelections();
+        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
         return true;
       } catch {
         return false;
@@ -261,10 +307,12 @@ export const useProductDetailActions = ({
           reset
         );
 
-        setPriceBreakdown(
-          getFormattedProductPrices(getProductPrices(data.qty))
-        );
+        if (isUpdateCartItem) {
+          window.history.pushState(null, "", `?`);
+        }
+
         resetSelections();
+        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
         setIsWishlistSubmitting(false);
         return true;
       } catch {
@@ -290,11 +338,9 @@ export const useProductDetailActions = ({
           { wishlistItemId, sku: baseProduct.sku, ...data },
           reset
         );
-
-        setPriceBreakdown(
-          getFormattedProductPrices(getProductPrices(data.qty))
-        );
+        window.history.pushState(null, "", `?`);
         resetSelections();
+        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
         setIsWishlistSubmitting(false);
         return true;
       } catch {

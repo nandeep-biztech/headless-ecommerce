@@ -97,15 +97,6 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
     <Link {...props} />
   );
 
-  const retrieveProductData = useMemo(
-    () =>
-      getRecentlyViewProductData(
-        productSku,
-        recentlyProductsSettings.maxProducts
-      ),
-    [productSku, recentlyProductsSettings.maxProducts]
-  );
-
   useEffect(() => {
     const fetchProductData = async () => {
       try {
@@ -147,6 +138,11 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
           });
         });
 
+        const retrieveProductData = getRecentlyViewProductData(
+          productData.sku,
+          recentlyProductsSettings.maxProducts
+        );
+
         if (retrieveProductData.length > 0) {
           await fetchRecentlyViewProducts({
             productData: retrieveProductData,
@@ -176,7 +172,6 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
     productSku,
     recentlyProductsSettings.lifetime,
     recentlyProductsSettings.maxProducts,
-    retrieveProductData,
   ]);
 
   if (

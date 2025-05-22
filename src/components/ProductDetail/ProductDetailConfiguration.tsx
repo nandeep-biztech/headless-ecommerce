@@ -38,7 +38,7 @@ import {
 } from "headless-ui-components/Cart/CartForm";
 import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
-import { ProductFormattedPrices } from "./ProductDetails.types";
+import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
 
 interface Props {
@@ -127,6 +127,14 @@ interface Props {
   }: ProcessParams) => ProcessResult;
   quantity: number;
   setQuantity: Dispatch<SetStateAction<number>>;
+  setCartItemResponse: Dispatch<
+    SetStateAction<CartAPI.CartItemEditResponse["data"] | null | undefined>
+  >;
+  setWishlistItemResponse: Dispatch<
+    SetStateAction<
+      WishlistAPI.WishlistOptionsResponse["data"] | null | undefined
+    >
+  >;
 }
 
 const ProductDetailConfiguration = ({
@@ -155,6 +163,8 @@ const ProductDetailConfiguration = ({
   processFormValues,
   quantity,
   setQuantity,
+  setCartItemResponse,
+  setWishlistItemResponse,
 }: Props) => {
   const searchParams = useSearchParams();
   const { desigerSettings } = useSetting();
@@ -204,8 +214,7 @@ const ProductDetailConfiguration = ({
     wishlistItemResponse && Object.keys(wishlistItemResponse).length
   );
 
-  const isRFQEnabled =
-    desigerSettings.rfqEnable && baseProduct.rfqEnable;
+  const isRFQEnabled = desigerSettings.rfqEnable && baseProduct.rfqEnable;
 
   const urlParams = useMemo(() => {
     if (searchParams.has("qty")) {
@@ -268,7 +277,7 @@ const ProductDetailConfiguration = ({
     quantityEnabledAttribute
   );
   const { methods } = form;
-  const { setValue } = methods;
+  const { setValue, getValues } = methods;
 
   const hasValidQuantity = (optionQuantities: Record<string, number>) => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
@@ -295,9 +304,7 @@ const ProductDetailConfiguration = ({
         : false;
 
       if (!hasAnyQuantity) {
-        setPriceBreakdown(
-          getFormattedProductPrices(getProductPrices(quantity))
-        );
+        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
         return;
       }
 
@@ -450,6 +457,11 @@ const ProductDetailConfiguration = ({
     getPriceByQtyAndAttributes,
     applyCustomOptionPrice,
     applicableTierPriceRule,
+    setAttributeFormValues,
+    setCustomOptionFormValues,
+    setPrintingMethodFormValues,
+    setCartItemResponse,
+    setWishlistItemResponse,
   });
 
   const onQuantityChange = (newQuantity: number) => {
@@ -518,7 +530,7 @@ const ProductDetailConfiguration = ({
     if (!quantityEnabledAttribute || attributeFormValues.length === 0) {
       setPriceBreakdown(
         calculateProductPrice(
-          customOptionFormValues,
+          [...Object.values(getValues("options")), ...customOptionFormValues],
           quantity,
           printingMethodFormValues
         )
@@ -527,7 +539,7 @@ const ProductDetailConfiguration = ({
 
     if (quantityEnabledAttribute && attributeFormValues.length !== 0) {
       const { variantPrices, productPrices } = calculateProductPriceForCQD(
-        customOptionFormValues,
+        [...Object.values(getValues("options")), ...customOptionFormValues],
         printingMethodFormValues,
         attributeFormValues,
         matchingVariants,
@@ -547,6 +559,7 @@ const ProductDetailConfiguration = ({
     matchingVariants,
     isRFQEnabled,
     calculateProductPriceForCQD,
+    getValues,
   ]);
 
   return (
