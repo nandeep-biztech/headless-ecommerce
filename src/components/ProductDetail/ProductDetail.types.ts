@@ -1,19 +1,33 @@
 export interface AttributeOptions {
-	id: string;
-	label: string;
-	optionId: string;
-	optionValue: string;
+  id: string;
+  label: string;
+  optionId: string;
+  optionValue: string;
 }
 
 export interface SelectedAttribute {
-	[key: string]: AttributeOptions | null;
+  [key: string]: AttributeOptions | null;
 }
 
 export interface Props {
-	productSku: string;
+  productSku: string;
 }
 
 export interface RecentlyProductData {
-	id: string;
-	sku: string;
+  id: string;
+  sku: string;
+}
+
+export interface ProductFormattedPrices {
+  basePrice: string | undefined;
+  basePriceExclTax: string | undefined;
+  discountedPrice: string | undefined;
+  discountedPriceExclTax: string | undefined;
+}
+
+export interface ProductPrices {
+  basePrice: number | undefined;
+  basePriceExclTax: number | undefined;
+  discountedPrice: number | undefined;
+  discountedPriceExclTax: number | undefined;
 }

@@ -540,7 +540,7 @@ export const useCart = () => {
   const updateCartItem = async (
     data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
     reset: () => void
-  ) => {
+  ): Promise<boolean> => {
     clearAlert();
 
     setIsAddToCartLoading(true);
@@ -557,6 +557,8 @@ export const useCart = () => {
         );
         reset();
         await refetchCartDetails();
+        setIsAddToCartLoading(false);
+        return true;
       } else if (isCartExpired(response)) {
         window.location.href = `${storeURL}${ROUTES.CART}`;
       } else {
@@ -569,6 +571,7 @@ export const useCart = () => {
       console.error("Failed to update cart items:", error);
     } finally {
       setIsAddToCartLoading(false);
+      return false;
     }
   };
 
@@ -613,6 +616,80 @@ export const useCart = () => {
     }
   };
 
+  const prepareCustomOptionPayload = useCallback(
+    (
+      customOptionFormValues: CartAPI.AddToCartOption[],
+      customOptions: ProductAPI.ProductOption[],
+      applyCustomOptionPrice: (
+        customOptionPriceType: string,
+        customOptionPrice: number,
+        savedTierRulePercentage?: number | null
+      ) => number,
+      applicableTierPriceRule: ProductAPI.TierPrice | null
+    ) => {
+      const optionTypeGroups: Record<
+        string,
+        "singleSelection" | "multipleSelection"
+      > = {
+        drop_down: "singleSelection",
+        radio: "singleSelection",
+        multiple: "multipleSelection",
+        checkbox: "multipleSelection",
+      };
+
+      return customOptionFormValues.flatMap(({ optionId, optionValue }) => {
+        const option = customOptions?.find(
+          (opt) => opt.optionId.toString() === optionId
+        );
+        if (!option || !optionValue) return [];
+
+        const optionCategory = optionTypeGroups[option.type ?? ""];
+        const optionValueMap = new Map(
+          option.values?.map((v) => [v.optionTypeId, v])
+        );
+
+        if (optionCategory === "singleSelection") {
+          const selectedOption = optionValueMap.get(Number(optionValue));
+          return [
+            {
+              optionId,
+              optionValue,
+              price: applyCustomOptionPrice(
+                selectedOption?.priceType ?? "fixed",
+                Number(selectedOption?.price ?? 0),
+                Number(applicableTierPriceRule?.savePercentage) || null
+              ),
+            },
+          ];
+        }
+
+        if (
+          optionCategory === "multipleSelection" &&
+          Array.isArray(optionValue)
+        ) {
+          let sumOfAllOptionPrice = 0;
+          optionValue.map((value) => {
+            const selectedOption = optionValueMap.get(Number(value));
+            sumOfAllOptionPrice += applyCustomOptionPrice(
+              selectedOption?.priceType ?? "fixed",
+              Number(selectedOption?.price ?? 0),
+              Number(applicableTierPriceRule?.savePercentage) || null
+            );
+          });
+
+          return {
+            optionId,
+            optionValue: optionValue,
+            price: sumOfAllOptionPrice,
+          };
+        }
+
+        return [{ optionId, optionValue, price: option.price ?? 0 }];
+      });
+    },
+    []
+  );
+
   const prepareAddToCartPayload = (
     cartFormData: CartWishListFormData,
     configurableProduct: {
@@ -622,6 +699,13 @@ export const useCart = () => {
       associatedProductPrice: number;
     },
     matchingVariants: ProductAPI.ConfigurableProductLinks[],
+    customOptions: ProductAPI.ProductOption[],
+    applyCustomOptionPrice: (
+      customOptionPriceType: string,
+      customOptionPrice: number,
+      savedTierRulePercentage?: number | null
+    ) => number,
+    applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
   ): Omit<CartAPI.AddToCartRequest, "cartId" | "storeId"> => {
@@ -643,7 +727,12 @@ export const useCart = () => {
             }),
           },
         ],
-        options: cartFormData.options,
+        options: prepareCustomOptionPayload(
+          cartFormData.options,
+          customOptions,
+          applyCustomOptionPrice,
+          applicableTierPriceRule
+        ),
       };
     }
 
@@ -663,7 +752,12 @@ export const useCart = () => {
       : [];
 
     return {
-      options: cartFormData.options,
+      options: prepareCustomOptionPayload(
+        cartFormData.options,
+        customOptions,
+        applyCustomOptionPrice,
+        applicableTierPriceRule
+      ),
       ...(isRFQEnabled && { printingMethod: cartFormData.printingMethod }),
       items: optionValues.map((optionValueId) => {
         const productId = qtyDrivenAttr?.productId?.[optionValueId] ?? 0;

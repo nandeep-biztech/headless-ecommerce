@@ -14,6 +14,7 @@ import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { StoreDetails } from "@/utils/cookies";
+import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 
 const ProviderLayout = ({
   children,
@@ -87,28 +88,38 @@ const ProviderLayout = ({
   return (
     isReady && (
       <SettingProvider settings={settings}>
-        <LogoProvider logo={logo}>
-          <LocalizationProvider
-            localization={localization}
-            locale={locale}
-            storeURL={storeURL}
-            storeDetails={storeDetails}
-          >
-            <CustomerProvider
-              customerInfo={customerInfo}
-              isLoggedIn={isLoggedIn}
-              isLoading={isLoading}
-              fetchCustomerInfo={fetchCustomerInfo}
-              setCustomerInfo={setCustomerInfo}
+        <GoogleReCaptchaProvider
+          reCaptchaKey={settings.data?.captcha?.reCaptchaSiteKey ?? ""}
+          scriptProps={{
+            async: false,
+            defer: false,
+            appendTo: "head",
+            nonce: undefined
+          }}
+        >
+          <LogoProvider logo={logo}>
+            <LocalizationProvider
+              localization={localization}
+              locale={locale}
+              storeURL={storeURL}
+              storeDetails={storeDetails}
             >
-              <CartProvider>
-                <WishlistProvider>
-                  <QuoteProvider>{children}</QuoteProvider>
-                </WishlistProvider>
-              </CartProvider>
-            </CustomerProvider>
-          </LocalizationProvider>
-        </LogoProvider>
+              <CustomerProvider
+                customerInfo={customerInfo}
+                isLoggedIn={isLoggedIn}
+                isLoading={isLoading}
+                fetchCustomerInfo={fetchCustomerInfo}
+                setCustomerInfo={setCustomerInfo}
+              >
+                <CartProvider>
+                  <WishlistProvider>
+                    <QuoteProvider>{children}</QuoteProvider>
+                  </WishlistProvider>
+                </CartProvider>
+              </CustomerProvider>
+            </LocalizationProvider>
+          </LogoProvider>
+        </GoogleReCaptchaProvider>
       </SettingProvider>
     )
   );

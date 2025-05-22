@@ -21,7 +21,7 @@ import {
   fetchRelatedProducts,
 } from "@/actions/productDetails";
 import { useCart } from "@/hooks/useCart";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import ProductDetailTabs from "./ProductDetailTabs";
 import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
@@ -33,7 +33,6 @@ import {
   ProductPrice,
   SocialMediaSharable,
   TierPrices,
-  useQTYAttributePriceCalculation,
 } from "headless-ui-components/ProductDetails";
 import { generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
@@ -46,18 +45,21 @@ import {
 import ImageGallery from "./ImageGallery";
 import { useQuote } from "@/hooks/useQuote";
 import { AddToQuoteRequest } from "headless-api-wrapper-types/src/modules/quote/addToQuote";
+import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
+import { ProductFormattedPrices } from "./ProductDetail.types";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
   baseProductRelatedProducts: ProductAPI.Product[];
+  isBaseProductRelatedProductsLoading: boolean;
 }
 
 const ProductDetailContainer = ({
   baseProduct,
   baseProductRelatedProducts,
+  isBaseProductRelatedProductsLoading,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
-  const router = useRouter();
 
   // Getters & States
   const customerGroupId = String(
@@ -67,7 +69,6 @@ const ProductDetailContainer = ({
   const currentLocale = Cookies.get("CURRENT_LOCALE");
   const {
     taxPriceDisplaySettings,
-    calculateProductPrices,
     selectedCurrency,
     getSelectedPrintingMethod,
     getPrintingMethods,
@@ -79,22 +80,22 @@ const ProductDetailContainer = ({
     stockStatusClass,
     processFormValues,
   } = useProductDetail();
-  const { calculateFinalPrice, formatPrice } = useQTYAttributePriceCalculation(
-    customerGroupId,
-    selectedCurrency(),
-    currentLocale
-  );
 
   const [productDetails, setProductDetails] =
     useState<ProductAPI.ProductDetailsResult>(baseProduct);
 
-  const [priceBreakdown, setPriceBreakdown] = useState(() => {
-    return calculateProductPrices(
+  const { formatPrice, getFormattedProductPrices, getProductPrices } =
+    useProductPriceCalculation(
+      baseProduct,
       productDetails,
-      baseProduct.configurableProductLinks ?? [],
-      formatPrice
+      customerGroupId,
+      selectedCurrency(),
+      currentLocale
     );
-  });
+  const [quantity, setQuantity] = useState<number>(1);
+  const [priceBreakdown, setPriceBreakdown] = useState<ProductFormattedPrices>(
+    getFormattedProductPrices(getProductPrices(quantity))
+  );
   const [isFetchingVariant, setIsFetchingVariant] = useState(false);
   const cartItemId = useMemo(
     () => searchParams.get("cart_item_id") ?? "",
@@ -178,18 +179,18 @@ const ProductDetailContainer = ({
     if (variantDetails) {
       setProductDetails(variantDetails);
       if (!baseProduct.qtyEnabledAttribute || isUpdatePrice) {
-        setPriceBreakdown(
-          calculateProductPrices(
-            variantDetails,
-            baseProduct.configurableProductLinks,
-            formatPrice
-          )
-        );
+        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
       }
+      setRelatedProductStates((prev) => {
+        return { ...prev, isLoading: true };
+      });
       const relatedProductsData = await fetchRelatedProducts({
         sku: variantDetails.sku,
       });
-      setRelatedProducts(relatedProductsData);
+      setRelatedProductStates({
+        relatedProducts: relatedProductsData,
+        isLoading: false,
+      });
     }
   };
 
@@ -235,9 +236,20 @@ const ProductDetailContainer = ({
     await fetchReviews();
   };
 
-  const [relatedProducts, setRelatedProducts] = useState<
-    ProductAPI.Product[] | null
-  >(baseProductRelatedProducts);
+  const [relatedProductStates, setRelatedProductStates] = useState<{
+    relatedProducts: ProductAPI.Product[] | null;
+    isLoading: boolean;
+  }>({
+    relatedProducts: null,
+    isLoading: false,
+  });
+
+  useEffect(() => {
+    setRelatedProductStates({
+      relatedProducts: baseProductRelatedProducts,
+      isLoading: isBaseProductRelatedProductsLoading,
+    });
+  }, [baseProductRelatedProducts, isBaseProductRelatedProductsLoading]);
 
   const handleAddToCart = async (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
@@ -245,13 +257,16 @@ const ProductDetailContainer = ({
     isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
-      await addToCart(data, reset);
-      setProductDetails(baseProduct);
-      if (isUpdateWishlistItem) {
-        setWishlistItemResponse(null);
-        router.replace(window.location.pathname);
-      }
-      return true;
+      return await addToCart(data, reset).then((response) => {
+        if (response) {
+          if (isUpdateWishlistItem) {
+            setWishlistItemResponse(null);
+          }
+          setProductDetails(baseProduct);
+        }
+
+        return response;
+      });
     } catch {
       return false;
     }
@@ -263,13 +278,13 @@ const ProductDetailContainer = ({
     reset?: () => void
   ): Promise<boolean> => {
     try {
-      await addItemToWishlist(payload, true, reset);
-      setProductDetails(baseProduct);
-      if (isUpdateCartItem) {
-        setCartItemResponse(null);
-        router.replace(window.location.pathname);
-      }
-      return true;
+      return await addItemToWishlist(payload, true, reset).then((response) => {
+        if (response) {
+          if (isUpdateCartItem) setCartItemResponse(null);
+          setProductDetails(baseProduct);
+        }
+        return response;
+      });
     } catch {
       return false;
     }
@@ -283,10 +298,13 @@ const ProductDetailContainer = ({
     reset?: () => void
   ): Promise<boolean> => {
     try {
-      await updateItemToWishlist(payload, reset);
-      setProductDetails(baseProduct);
-      setWishlistItemResponse(null);
-      return true;
+      return await updateItemToWishlist(payload, reset).then((response) => {
+        if (response) {
+          setWishlistItemResponse(null);
+          setProductDetails(baseProduct);
+        }
+        return response;
+      });
     } catch {
       return false;
     }
@@ -298,9 +316,12 @@ const ProductDetailContainer = ({
     isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
-      await addToQuote(data, reset);
-      if (!isUpdateWishlistItem) setProductDetails(baseProduct);
-      return true;
+      return await addToQuote(data, reset).then((response) => {
+        if (response && !isUpdateWishlistItem) {
+          setProductDetails(baseProduct);
+        }
+        return response;
+      });
     } catch {
       return false;
     }
@@ -415,10 +436,10 @@ const ProductDetailContainer = ({
                 </p>
               </div>
               <ProductPrice
-                basePrice={priceBreakdown.basePriceExclTax ?? ""}
-                basePriceInclTax={priceBreakdown.basePrice ?? ""}
-                finalPrice={priceBreakdown.discountedPriceExclTax ?? ""}
-                finalPriceInclTax={priceBreakdown.discountedPrice ?? ""}
+                basePrice={priceBreakdown.basePriceExclTax}
+                basePriceInclTax={priceBreakdown.basePrice}
+                finalPrice={priceBreakdown.discountedPriceExclTax}
+                finalPriceInclTax={priceBreakdown.discountedPrice}
                 displayPrice={taxPriceDisplaySettings.productCatalog}
                 exclTaxPriceTitle={
                   productConfigurationLocalization.exclTaxPriceTitle
@@ -466,10 +487,9 @@ const ProductDetailContainer = ({
                   customerGroupId={customerGroupId}
                   currentLocale={currentLocale}
                   currentCurrency={selectedCurrency}
+                  quantity={quantity}
+                  setQuantity={setQuantity}
                   setPriceBreakdown={setPriceBreakdown}
-                  calculateProductPrices={calculateProductPrices}
-                  calculateFinalPrice={calculateFinalPrice}
-                  formatPrice={formatPrice}
                   fetchMatchingVariantDetails={fetchMatchingVariantDetails}
                   handleAddToWishlist={handleAddToWishlist}
                   handleAddToCart={handleAddToCart}
@@ -484,6 +504,8 @@ const ProductDetailContainer = ({
                   setValidateCartQuantity={setValidateCartQuantity}
                   validateCartQuantity={validateCartQuantity}
                   processFormValues={processFormValues}
+                  setCartItemResponse={setCartItemResponse}
+                  setWishlistItemResponse={setWishlistItemResponse}
                 />
               )}
               <SocialMediaSharable
@@ -516,8 +538,8 @@ const ProductDetailContainer = ({
       />
       <RelatedProducts
         relatedProductsTitle={localization.products.relatedProducts}
-        relatedProducts={relatedProducts ?? []}
-        isRelatedProductsLoading={isFetchingVariant}
+        relatedProducts={relatedProductStates.relatedProducts ?? []}
+        isRelatedProductsLoading={relatedProductStates.isLoading}
       />
     </>
   );
