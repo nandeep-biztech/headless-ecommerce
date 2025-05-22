@@ -212,11 +212,11 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
     defaultFormValues,
   ]);
 
-  useEffect(() => {
-    (async () => {
-      await refetchCartDetails();
-    })();
-  }, [refetchCartDetails]);
+  // useEffect(() => {
+  //   (async () => {
+  //     await refetchCartDetails();
+  //   })();
+  // }, [refetchCartDetails]);
 
   useEffect(() => {
     const itemsWithErrors = cartDetails.items.filter(

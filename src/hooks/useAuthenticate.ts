@@ -35,6 +35,7 @@ import {
 } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
+import { useRecaptcha } from "./useRecaptcha";
 export const useAuthenticate = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization, storeURL } = useLocalization();
@@ -43,6 +44,7 @@ export const useAuthenticate = () => {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const { tokenExpirySettings } = useSetting();
+  const { generateRecaptchaToken } = useRecaptcha();
 
   const handleAlertFromQuery = useCallback(() => {
     const alertType = searchParams.get("alert_type");
@@ -71,7 +73,11 @@ export const useAuthenticate = () => {
       const dataToSubmit = trimSpaces(omit(data, ["confirmPassword"]));
       const { origin } = new URL(storeURL);
       
-      const response = await registerUser({...dataToSubmit, redirectUrl: `${origin}${API_ROUTES.GET_ACCOUNT_VERIFY}`});
+      const response = await registerUser({
+        ...dataToSubmit,
+        redirectUrl: `${origin}${API_ROUTES.GET_ACCOUNT_VERIFY}`,
+        reCaptchaToken: await generateRecaptchaToken('registration')
+      });
       if (response.status === "success") {
         reset();
         router.push(
@@ -92,8 +98,11 @@ export const useAuthenticate = () => {
 
   const handleLogin = async (data: LoginFormData, reset: () => void) => {
     clearAlert();
+    const dataToSubmit = {
+      ...data,
+      reCaptchaToken: await generateRecaptchaToken('login')
+    };
     try {
-      const dataToSubmit = data;
       const response = await loginUser(dataToSubmit, tokenExpirySettings);
       if (response.status === "success") {
         localStorage.setItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN, "true");
@@ -144,6 +153,7 @@ export const useAuthenticate = () => {
       const dataToSubmit = {
         ...data,
         resetPasswordUrl: `${storeURL}${ROUTES.RESET_PASSWORD}`,
+        reCaptchaToken: await generateRecaptchaToken('forgot-password')
       };
       const response = await forgotPasswordUser(dataToSubmit);
       if (response.status === "success") {
@@ -177,6 +187,7 @@ export const useAuthenticate = () => {
         ...dataToSubmit,
         id,
         resetToken: token,
+        reCaptchaToken: await generateRecaptchaToken('reset-password')
       });
       if (response.status === "success") {
         reset();
