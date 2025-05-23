@@ -14,7 +14,7 @@ export async function addToWishlist({
 }: Omit<
   WishlistAPI.AddToWishlistRequest,
   "storeId"
->): Promise<WishlistAPI.AddToWishlistResponse> {
+>): Promise<WishlistAPI.AddToWishlistResponse | null> {
   try {
     const payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId"> = {
       sku,
@@ -33,19 +33,19 @@ export async function addToWishlist({
       return response;
     }
 
-    return {} as WishlistAPI.AddToWishlistResponse;
+    return null;
   } catch (error) {
     console.error("Failed to add to wishlist:", error);
-    return {} as WishlistAPI.AddToWishlistResponse;
+    return null;
   }
 }
 export async function updateToWishlist(
   payload: Omit<
-  WishlistAPI.UpdateWishlistItemRequest,
-  "storeId" | "currencyCode"
->): Promise<WishlistAPI.UpdateWishlistItemResponse> {
+    WishlistAPI.UpdateWishlistItemRequest,
+    "storeId" | "currencyCode"
+  >
+): Promise<WishlistAPI.UpdateWishlistItemResponse | null> {
   try {
-
     const client = await createCustomerClientInstance();
     if (client) {
       const response = await client
@@ -56,10 +56,10 @@ export async function updateToWishlist(
       return response;
     }
 
-    return {} as WishlistAPI.UpdateWishlistItemResponse;
+    return null;
   } catch (error) {
     console.error("Failed to update wishlist item:", error);
-    return {} as WishlistAPI.UpdateWishlistItemResponse;
+    return null;
   }
 }
 
@@ -69,7 +69,7 @@ export async function removeFromWishlist({
 }: Omit<
   WishlistAPI.DeleteWishlistItemRequest,
   "storeId"
->): Promise<WishlistAPI.DeleteWishlistItemResponse> {
+>): Promise<WishlistAPI.DeleteWishlistItemResponse | null> {
   try {
     const payload: Omit<WishlistAPI.DeleteWishlistItemRequest, "storeId"> = {
       sku,
@@ -86,10 +86,10 @@ export async function removeFromWishlist({
       return response;
     }
 
-    return {} as WishlistAPI.DeleteWishlistItemResponse;
+    return null;
   } catch (error) {
     console.error("Failed to delete to wishlist:", error);
-    return {} as WishlistAPI.DeleteWishlistItemResponse;
+    return null;
   }
 }
 
@@ -98,7 +98,7 @@ export async function moveCartToWishlist({
 }: Omit<
   CartAPI.MoveToWishlistRequest,
   "storeId"
->): Promise<CartAPI.MoveToWishlistResponse> {
+>): Promise<CartAPI.MoveToWishlistResponse | null> {
   try {
     const cartId = await getCartIdFromCookie();
     if (!cartId) return getCartNotFoundResponse();
@@ -122,10 +122,10 @@ export async function moveCartToWishlist({
       return response;
     }
 
-    return {} as CartAPI.MoveToWishlistResponse;
+    return null;
   } catch (error) {
     console.error("Failed to delete to wishlist:", error);
-    return {} as CartAPI.MoveToWishlistResponse;
+    return null;
   }
 }
 
@@ -135,7 +135,7 @@ export async function shareWishlist({
   customerId,
   frontendUrl,
   currencyCode,
-}: WishlistAPI.ShareWishlistRequest): Promise<WishlistAPI.ShareWishlistResponse> {
+}: WishlistAPI.ShareWishlistRequest): Promise<WishlistAPI.ShareWishlistResponse | null> {
   try {
     const payload: WishlistAPI.ShareWishlistRequest = {
       emails,
@@ -155,10 +155,10 @@ export async function shareWishlist({
       return response;
     }
 
-    return {} as WishlistAPI.ShareWishlistResponse;
+    return null;
   } catch (error) {
     console.error("Failed to share wishlist:", error);
-    return {} as WishlistAPI.ShareWishlistResponse;
+    return null;
   }
 }
 
@@ -173,7 +173,7 @@ export async function revalidateProductSlider() {
 export async function addAllWishlistItemsToCart({
   wishlistId,
   wishlistItemId,
-}: CartAPI.AddWishlistToCartRequest): Promise<CartAPI.AddWishlistToCartResponse> {
+}: CartAPI.AddWishlistToCartRequest): Promise<CartAPI.AddWishlistToCartResponse | null> {
   try {
     const payload: CartAPI.AddWishlistToCartRequest = {
       wishlistId,
@@ -190,10 +190,10 @@ export async function addAllWishlistItemsToCart({
       return response;
     }
 
-    return {} as CartAPI.AddWishlistToCartResponse;
+    return null;
   } catch (error) {
     console.error("Error adding all to cart:", error);
-    return {} as CartAPI.AddWishlistToCartResponse;
+    return null;
   }
 }
 
@@ -209,6 +209,20 @@ export async function getWishlistItem(
     return {} as WishlistAPI.WishlistOptionsResponse;
   } catch (error) {
     console.error("Failed to get cart item:", error);
+    throw error;
+  }
+}
+
+export async function getWishlist(): Promise<WishlistAPI.GetWishlistResponse> {
+  try {
+    const client = await createCustomerClientInstance();
+    if (client) {
+      return await client.request("getWishlist").execute();
+    }
+
+    return {} as WishlistAPI.GetWishlistResponse;
+  } catch (error) {
+    console.error("Failed to get wishlist item:", error);
     throw error;
   }
 }

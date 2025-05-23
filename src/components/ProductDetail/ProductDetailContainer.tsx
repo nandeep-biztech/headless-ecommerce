@@ -61,6 +61,13 @@ const ProductDetailContainer = ({
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
 
+  const urlParams = useMemo(() => {
+    if (searchParams.has("qty")) {
+      return Object.fromEntries(searchParams.entries());
+    }
+    return {};
+  }, [searchParams]);
+
   // Getters & States
   const customerGroupId = String(
     Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
@@ -196,6 +203,8 @@ const ProductDetailContainer = ({
 
   useEffect(() => {
     const fetchData = async () => {
+      if (urlParams.qty) setQuantity(Number(urlParams.qty));
+
       if (!cartItemId && !wishlistItemId) {
         setIsFetchingCartItem(false);
         return;
@@ -209,8 +218,14 @@ const ProductDetailContainer = ({
             : Promise.resolve(null),
         ]);
 
-        if (cartResponse) setCartItemResponse(cartResponse);
-        if (wishlistResponse) setWishlistItemResponse(wishlistResponse);
+        if (cartResponse) {
+          setQuantity(cartResponse.qty ?? 1);
+          setCartItemResponse(cartResponse);
+        }
+        if (wishlistResponse) {
+          setQuantity(Number(urlParams.qty));
+          setWishlistItemResponse(wishlistResponse);
+        }
       } catch (error) {
         console.error("Error fetching items:", error);
       } finally {
