@@ -127,6 +127,7 @@ interface ProductDetailActionsProps {
       WishlistAPI.WishlistOptionsResponse["data"] | null | undefined
     >
   >;
+  setQuantity: Dispatch<SetStateAction<number>>;
 }
 
 export const useProductDetailActions = ({
@@ -159,6 +160,7 @@ export const useProductDetailActions = ({
   setPrintingMethodFormValues,
   setCartItemResponse,
   setWishlistItemResponse,
+  setQuantity,
 }: ProductDetailActionsProps) => {
   const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool(
     getPriceByQtyAndAttributes
@@ -169,6 +171,7 @@ export const useProductDetailActions = ({
   } | null>(null);
 
   const resetSelections = useCallback(() => {
+    setQuantity(1);
     setCartItemResponse(null);
     setWishlistItemResponse(null);
     setAttributeValues({});
@@ -185,6 +188,7 @@ export const useProductDetailActions = ({
     setAttributeFormValues,
     setCustomOptionFormValues,
     setPrintingMethodFormValues,
+    setQuantity,
   ]);
 
   const handleAddToCartAction = useCallback(

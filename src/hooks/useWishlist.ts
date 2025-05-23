@@ -8,6 +8,7 @@ import {
   moveCartToWishlist,
   removeFromWishlist,
   shareWishlist,
+  getWishlist,
 } from "@/actions/wishlist";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { ROUTES } from "@/constants/route";
@@ -66,7 +67,7 @@ export const useWishlist = () => {
     try {
       const response = await addToWishlist(payload);
 
-      if (!response || Object.keys(response).length === 0) {
+      if (!response) {
         reset?.();
         return handleEmptyResponse();
       }
@@ -85,7 +86,7 @@ export const useWishlist = () => {
       }
 
       showAlert(
-        localization.messages.wishlist.addToWishlistError ?? response.message,
+        response.message ?? localization.messages.wishlist.addToWishlistError,
         "error"
       );
       return false;
@@ -113,7 +114,7 @@ export const useWishlist = () => {
     try {
       const response = await updateToWishlist(payload);
 
-      if (!response || Object.keys(response).length === 0) {
+      if (!response) {
         reset?.();
         return handleEmptyResponse();
       }
@@ -133,8 +134,8 @@ export const useWishlist = () => {
       }
 
       showAlert(
-        localization.messages.wishlist.updateToWishlistError ??
-          response.message,
+        response.message ??
+          localization.messages.wishlist.updateToWishlistError,
         "error"
       );
       return false;
@@ -152,7 +153,7 @@ export const useWishlist = () => {
     try {
       const response = await removeFromWishlist(payload);
 
-      if (!response || Object.keys(response).length === 0) {
+      if (!response) {
         return handleEmptyResponse();
       }
 
@@ -161,8 +162,8 @@ export const useWishlist = () => {
         return true;
       } else {
         showAlert(
-          localization.messages.wishlist.removeFromWishlistError ??
-            response.message,
+          response.message ??
+            localization.messages.wishlist.removeFromWishlistError,
           "error"
         );
         return false;
@@ -181,7 +182,7 @@ export const useWishlist = () => {
     try {
       const response = await shareWishlist(payload);
 
-      if (!response || Object.keys(response).length === 0) {
+      if (!response) {
         return handleEmptyResponse();
       }
 
@@ -194,8 +195,8 @@ export const useWishlist = () => {
         return true;
       } else {
         showAlert(
-          localization.messages.wishlist.shareWishlistFailure ??
-            response.message,
+          response.message ??
+            localization.messages.wishlist.shareWishlistFailure,
           "error"
         );
         return false;
@@ -231,7 +232,7 @@ export const useWishlist = () => {
         itemId: item.itemId,
       });
 
-      if (!response || Object.keys(response).length === 0) {
+      if (!response) {
         return handleEmptyResponse();
       }
 
@@ -242,10 +243,16 @@ export const useWishlist = () => {
         );
         await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
       } else if (isCartExpired(response)) {
-        showAlert(localization.messages.cart.moveToWishlistError, "error");
+        showAlert(
+          response.message ?? localization.messages.cart.moveToWishlistError,
+          "error"
+        );
         window.location.reload();
       } else {
-        showAlert(localization.messages.cart.moveToWishlistError, "error");
+        showAlert(
+          response.message ?? localization.messages.cart.moveToWishlistError,
+          "error"
+        );
       }
     } catch (error) {
       console.error("Error moving product to wishlist:", error);
@@ -256,9 +263,19 @@ export const useWishlist = () => {
   const addAllItemsToCart = async (
     payload: CartAPI.AddWishlistToCartRequest
   ) => {
+    if (!isLoggedIn) {
+      return handleEmptyResponse();
+    }
+
     setIsAddingAllItemsToCart(true);
     try {
       const response = await addAllWishlistItemsToCart(payload);
+
+      if (!response) {
+        setIsAddingAllItemsToCart(false);
+        return handleEmptyResponse();
+      }
+
       if (response?.status === "success") {
         showAlert(response?.message ?? "", "success");
       }
@@ -269,6 +286,11 @@ export const useWishlist = () => {
 
       if (response?.status === "failure" && response.data?.errors?.length) {
         setCartErrors(response.data.errors, "error");
+      }
+
+      if (response.data?.success?.length || response.data?.errors?.length) {
+        await fetchWishlistCount();
+        return await getWishlist();
       }
     } catch (error) {
       console.error("Error adding all to cart:", error);

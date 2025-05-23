@@ -278,6 +278,7 @@ const ProductDetailConfiguration = ({
   );
   const { methods } = form;
   const { setValue, getValues } = methods;
+  setValue("qty", quantity);
 
   const hasValidQuantity = (optionQuantities: Record<string, number>) => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
@@ -342,8 +343,6 @@ const ProductDetailConfiguration = ({
 
     // ✅ Handle Cart Item Response
     if (cartItemResponse) {
-      setValue("qty", cartItemResponse.qty ?? 1);
-
       if (cartItemResponse.attributes.length) {
         const attributeOptionValues = Object.fromEntries(
           cartItemResponse.attributes
@@ -382,8 +381,6 @@ const ProductDetailConfiguration = ({
 
     // ✅ Handle URL Params
     if (Object.keys(urlParams).length && !cartItemId) {
-      setValue("qty", Number(urlParams.qty));
-
       const attributeValuesObject = Object.fromEntries(
         attributes
           .map((attribute) => {
@@ -462,6 +459,7 @@ const ProductDetailConfiguration = ({
     setPrintingMethodFormValues,
     setCartItemResponse,
     setWishlistItemResponse,
+    setQuantity,
   });
 
   const onQuantityChange = (newQuantity: number) => {
@@ -527,10 +525,24 @@ const ProductDetailConfiguration = ({
   };
 
   useEffect(() => {
+    const mergedCustomOptionValues = [
+      ...Object.values(getValues("options")),
+      ...customOptionFormValues,
+    ]
+      .reduce((map, { optionId, optionValue }) => {
+        map.set(optionId, { optionId, optionValue });
+        return map;
+      }, new Map())
+      .values();
+
+    const mergedCustomOptionFormValues: CartAPI.AddToCartOption[] = Array.from(
+      mergedCustomOptionValues
+    );
+
     if (!quantityEnabledAttribute || attributeFormValues.length === 0) {
       setPriceBreakdown(
         calculateProductPrice(
-          [...Object.values(getValues("options")), ...customOptionFormValues],
+          mergedCustomOptionFormValues,
           quantity,
           printingMethodFormValues
         )
@@ -539,7 +551,7 @@ const ProductDetailConfiguration = ({
 
     if (quantityEnabledAttribute && attributeFormValues.length !== 0) {
       const { variantPrices, productPrices } = calculateProductPriceForCQD(
-        [...Object.values(getValues("options")), ...customOptionFormValues],
+        mergedCustomOptionFormValues,
         printingMethodFormValues,
         attributeFormValues,
         matchingVariants,
