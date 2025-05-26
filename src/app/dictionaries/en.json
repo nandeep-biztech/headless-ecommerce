@@ -269,7 +269,9 @@
     "emptyQuote": "You have no items in your quote.",
     "updateQuote": "Update Quote",
     "clearQuote": "Clear Quote",
-    "submitQuote": "Submit Quote"
+    "submitQuote": "Submit Quote",
+    "approveQuote": "Approve",
+    "rejectQuote": "Reject"
   },
   "placeholders": {
     "email": "Enter your Email",

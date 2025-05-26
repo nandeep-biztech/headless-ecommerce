@@ -8,6 +8,10 @@ import { redirect } from 'next/navigation';
 import React, { useEffect } from 'react';
 import { formatDate, generateRoute } from '@/utils/helpers';
 import Link, { LinkProps } from 'next/link';
+import { QuoteDetailBody, QuoteDetailHeader } from 'headless-ui-components/Quote';
+import { useSetting } from '@/contexts/SettingContext';
+import QuoteApproveReject from './QuoteApproveReject';
+import QuoteCommentSection from './QuoteCommentSection';
 
 interface QuoteDetailLayoutProps {
   response: QuoteAPI.QuoteDetailResponse
@@ -20,6 +24,7 @@ const QuoteDetailLayout = ({
 }: QuoteDetailLayoutProps) => {
   const { localization } = useLocalization();
   const { setSEODetails } = useSEODetails();
+  const { orderDetailTaxSettings } = useSetting();
   const quoteDetails = response.data;
   const quoteDetailsItems = quoteDetails?.items;
 
@@ -59,6 +64,26 @@ const QuoteDetailLayout = ({
           }
         )}
       />
+      <QuoteDetailBody
+        response={response}
+        localization={{
+          productName: localization.orderDetails.productName,
+          price: localization.orderDetails.price,
+          qty: localization.orderDetails.qty,
+          subtotal: localization.orderDetails.subtotal,
+          tax: localization.orderDetails.tax,
+          grandTotal: localization.orderDetails.grandTotal,
+        }}
+        taxSettings={orderDetailTaxSettings}
+      />
+      <QuoteApproveReject
+        quoteId={quoteDetails.quoteId}
+        localization= {{
+          approveQuote: localization.quote.approveQuote,
+          rejectQuote: localization.quote.rejectQuote,
+        }}
+      />
+      <QuoteCommentSection />
     </>
   );
 }
