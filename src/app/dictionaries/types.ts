@@ -72,6 +72,7 @@ export type Dictionary = {
   };
   cart: Record<string, string>;
   checkout: Record<string, string>;
+  quote: Record<string, string>;
   orderDetails: Record<string, string>;
   socialMediaShare: SocialMediaShareType;
 };

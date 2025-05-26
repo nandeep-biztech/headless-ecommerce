@@ -1,4 +1,5 @@
-"use client";
+'use client'
+
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useCustomer } from "@/hooks/useCustomer";

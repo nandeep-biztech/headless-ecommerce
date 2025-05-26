@@ -99,3 +99,7 @@ export const desigerSettingConfig: SettingsAPI.DesigerSettings = {
   enabledDesignBtnCategory: false,
   rfqEnable: false,
 }
+
+export const captchaConfig: SettingsAPI.CaptchaSettings = {
+  reCaptchaSiteKey: "",
+}

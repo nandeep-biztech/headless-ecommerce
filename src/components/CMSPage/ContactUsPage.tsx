@@ -12,6 +12,7 @@ import { Alert, useAlert } from 'headless-ui-components/Utilities/Alert';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react'
 import CMSPageSkeleton from './CMSPageSkeleton';
+import { useRecaptcha } from '@/hooks/useRecaptcha';
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -25,6 +26,7 @@ const ContactUsPage = () => {
   >({} as CmsPageAPI.ContactUsPageResponse["data"]);
   const [isContactUsLoading, setIsContactUsLoading] = useState<boolean>(true);
   const { alert, showAlert, clearAlert } = useAlert();
+  const { generateRecaptchaToken } = useRecaptcha();
 
   const getBreadcrumbItems = () => {
     const { home } = localization.general;
@@ -82,7 +84,11 @@ const ContactUsPage = () => {
   };
 
   const handleContactUsFormSubmit = async (formData: ContactUsFormData, reset: () => void) => {
-    const response = await saveContactUsForm(formData);
+    const dataToSubmit = {
+      ...formData,
+      reCaptchaToken: await generateRecaptchaToken('contactUs')
+    };
+    const response = await saveContactUsForm(dataToSubmit);
     let message: string;
     let messageType: 'success' | 'error';
     if (response?.status === 'success') {

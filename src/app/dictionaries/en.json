@@ -42,7 +42,9 @@
     "getInTouchWithUs": "Get In Touch with Us",
     "sendMessage": "Send Message",
     "more": "More",
-    "yes": "Yes"
+    "yes": "Yes",
+    "descriptionTabTitle": "Description",
+    "additionalInformationTabTitle": "Additional Information"
   },
   "products": {
     "cart": "Add to Cart",
@@ -83,12 +85,18 @@
     "noImageAvailable": "No image available",
     "removeImage": "Remove Image",
     "designItButton": "Design It",
+    "quote": "Add to Quote",
     "editDesignIt": "Edit Design",
     "deleteDesignIt": "Delete Design",
     "designDeleteTitle": "Are you absolutely sure?",
     "designDeleteDescription": "This action cannot be undone. This will permanently delete your design.",
     "designDeleteSuccess": "Your design deleted successfully.",
-    "firstReviewMessage": "Be the first to add a review"
+    "noAdditionalInformationAvailable": "No Additional Information Available.",
+    "firstReviewMessage": "Be the first to add a review",
+    "buy": "Buy",
+    "for": "for",
+    "eachAnd": "each and",
+    "savePercentage": "save {{save}}%"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -253,6 +261,14 @@
     "orderNotFoundMessage": "Order not found.",
     "poNumberLabel": "Purchase Order Number"
   },
+  "quote": {
+    "quote": "Quote",
+    "quoteCart": "Quote Cart",
+    "emptyQuote": "You have no items in your quote.",
+    "updateQuote": "Update Quote",
+    "clearQuote": "Clear Quote",
+    "submitQuote": "Submit Quote"
+  },
   "placeholders": {
     "email": "Enter your Email",
     "password": "Enter your Password",
@@ -397,8 +413,8 @@
       "updateQuantityError": "Failed to update quantity.",
       "clearCustomerCartSuccess": "Customer cart cleared successfully!",
       "clearCustomerCartError": "Failed to clear customer cart.",
-      "removeItemSuccess": "Item removed from cart successfully!",
-      "removeItemError": "Failed to remove item from cart.",
+      "removeItemSuccess": "Item removed from successfully!",
+      "removeItemError": "Failed to remove item.",
       "couponSuccess": "Coupon applied successfully!",
       "couponError": "Failed to apply coupon.",
       "removeCouponSuccess": "Coupon removed successfully!",
@@ -414,7 +430,7 @@
       "maxQuantityExceeded": "You can’t order more than {max} unit(s).",
       "minQuantityRequired": "A minimum of {min} unit(s) is required to proceed.",
       "minimumQuantityToAddToCart": "Please enter a quantity for at least one option before adding to cart.",
-      "printingRequired": "At least one printing method is required.",
+      "printingRequired": "At least one printing method and location is required.",
       "stockAvailable": "Only {qty} items available in stock."
     },
     "wishlist": {
@@ -436,6 +452,12 @@
     },
     "checkout": {
       "formError": "Please fill in all required fields to proceed."
+    },
+    "quote": {
+      "addToQuoteSuccess": "The item has been successfully added to your quote.",
+      "addToQuoteError": "An error occurred while adding the item to your quote.",
+      "clearCustomerQuoteSuccess": "Customer quote cleared successfully!",
+      "clearCustomerQuoteError": "Failed to clear customer quote."
     }
   },
   "pagination": {

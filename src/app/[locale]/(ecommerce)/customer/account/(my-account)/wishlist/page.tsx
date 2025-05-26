@@ -159,6 +159,18 @@ const MyAccountWishlist = () => {
       addAllItemsToCart({
         wishlistId,
         wishlistItemId: wishlistItemIds,
+      }).then((response) => {
+        if (response && typeof response === "object" && "data" in response) {
+          setWishlistState({
+            items: (
+              response.data as WishlistAPI.GetWishlistResponse["data"]
+            )?.items?.map((item) => ({
+              ...item,
+              isWishlist: true,
+            })),
+            isLoading: false,
+          });
+        }
       });
     }
   };
