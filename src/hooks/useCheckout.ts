@@ -53,6 +53,9 @@ export const useCheckout = () => {
   const prepareCheckoutData = (email: string, sameAsShipping: boolean) => {
     return {
       email: email,
+      ...(!isLoggedIn && {
+        resetPasswordUrl: `${storeURL}${ROUTES.RESET_PASSWORD}`,
+      }),
       billingAddress: {
         ...getFilteredAddress(
           isLoggedIn
