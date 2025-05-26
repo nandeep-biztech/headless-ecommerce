@@ -83,7 +83,9 @@ const QuoteDetailLayout = ({
           rejectQuote: localization.quote.rejectQuote,
         }}
       />
-      <QuoteCommentSection />
+      <QuoteCommentSection
+        quoteId={quoteDetails.quoteId}
+      />
     </>
   );
 }
