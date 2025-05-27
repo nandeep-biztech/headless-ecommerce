@@ -67,13 +67,13 @@ const fetchProducts = async <T>(
   }
 };
 
-export const fetchPopularProducts = () =>
+export const fetchPopularProducts = async () =>
   fetchProducts<ProductAPI.Product[]>("popular");
-export const fetchTrendingProducts = () =>
+export const fetchTrendingProducts = async () =>
   fetchProducts<ProductAPI.Product[]>("trending");
-export const fetchNewArrivalProducts = () =>
+export const fetchNewArrivalProducts = async () =>
   fetchProducts<ProductAPI.Product[]>("newArrivals");
-export const fetchBrandedProducts = () =>
+export const fetchBrandedProducts = async () =>
   fetchProducts<ProductAPI.BrandedProductResponse>("branded");
 
 export const searchProducts = async (

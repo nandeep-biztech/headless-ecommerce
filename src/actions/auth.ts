@@ -58,7 +58,7 @@ export async function loginUser(
         }
       }
       await createAuthTokenCookie(response.data.customerToken, expiryDate);
-      cookies().set({
+      (await cookies()).set({
         name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
         value: response.data.customerGroupId,
         httpOnly: true,
@@ -122,8 +122,8 @@ export async function logoutUser(): Promise<{ status: string }> {
   try {
     await (await client()).request("customerLogout").execute();
     await deleteAuthTokenCookie();
-    cookies().delete(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID);
-    cookies().delete(COOKIE_STORAGE_KEY.QUOTE_ID);
+    (await cookies()).delete(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID);
+    (await cookies()).delete(COOKIE_STORAGE_KEY.QUOTE_ID);
     await deleteCartCookie();
     return {
       status: "success",

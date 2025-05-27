@@ -4,8 +4,9 @@ import React from "react";
 import Image from "next/image";
 import { Pagination, Autoplay } from "swiper/modules";
 import { Swiper, SwiperSlide } from "swiper/react";
+import Link from "next/link";
 
-const aboutus = () => {
+const StaticAboutUs = () => {
   return (
     <div>
       <section className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
@@ -347,24 +348,24 @@ const aboutus = () => {
                   height="360"
                 />
                 <div className="flex gap-x-3 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 opacity-100 lg:opacity-0 lg:group-hover:opacity-100">
-                  <a
+                  <Link
                     href="/home"
                     className="w-11 h-11 bg-slate-900 rounded-full flex justify-center items-center hover:bg-blue-600 lg:opacity-0 translate-y-3 group-hover:translate-y-0 group-hover:opacity-100 delay-[0ms]"
                   >
                     <i className="fa-brands fa-facebook-f text-white text-lg"></i>
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     href="/home"
                     className="w-11 h-11 bg-slate-900 rounded-full flex justify-center items-center hover:bg-sky-500 lg:opacity-0 translate-y-3 group-hover:translate-y-0 group-hover:opacity-100 delay-[50ms]"
                   >
                     <i className="fa-brands fa-twitter text-white text-lg"></i>
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     href="/home"
                     className="w-11 h-11 bg-slate-900 rounded-full flex justify-center items-center hover:bg-sky-600 lg:opacity-0 translate-y-3 group-hover:translate-y-0 group-hover:opacity-100 delay-[100ms]"
                   >
                     <i className="fa-brands fa-linkedin-in text-white text-lg"></i>
-                  </a>
+                  </Link>
                 </div>
               </div>
 
@@ -382,4 +383,4 @@ const aboutus = () => {
   );
 };
 
-export default aboutus;
+export default StaticAboutUs;

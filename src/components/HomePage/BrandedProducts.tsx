@@ -1,4 +1,5 @@
 "use client";
+
 import { BRANDED_PRODUCT_BG_IMAGE } from "@/constants";
 import BrandedProductSlider from "./BrandedProductSlider";
 import BannerSlider from "@/components/BannerSlider";

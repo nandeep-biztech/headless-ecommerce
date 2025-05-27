@@ -9,21 +9,20 @@ import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { generateRoute } from "@/utils/helpers";
 
 interface Props {
-  params: {
+  params: Promise<{
     status: "success" | "cancel";
-  };
-  searchParams: {
+  }>;
+  searchParams: Promise<{
     orderId?: string;
     incrementId?: string;
     type?: "cancel" | "error";
     cancelMsg?: string;
-  };
+  }>;
 }
 
-export async function generateMetadata({
-  params,
-  searchParams,
-}: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const lDic = await getLocaleDictionary();
 
   return {
@@ -42,7 +41,9 @@ export async function generateMetadata({
   };
 }
 
-const OrderStatusPage = async ({ params, searchParams }: Props) => {
+const OrderStatusPage = async (props: Props) => {
+  const searchParams = await props.searchParams;
+  const params = await props.params;
   const lDic = await getLocaleDictionary();
   const storeURL = getCurrentStoreURL();
 
@@ -62,7 +63,7 @@ const OrderStatusPage = async ({ params, searchParams }: Props) => {
       ? lDic.general.error
       : lDic.checkout.orderCancelMessage;
 
-  const isLoggedIn = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
+  const isLoggedIn = (await cookies()).get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
 
   const decodeBase64 = (value: string) => {
     try {

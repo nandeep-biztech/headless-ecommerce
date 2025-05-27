@@ -10,7 +10,7 @@ import SiteLinksSearchboxSchema from "@/Schema/SiteLinksSearchboxSchema";
 const Footer = async () => {
   const response = await fetchStaticBlock("footerBlock");
   if (!response) return null;
-  const headersList = headers();
+  const headersList = await headers();
   const currentPath = headersList.get("x-current-path") ?? "";
   const isValidRouteToShowOrganizationSchema =
     currentPath === ROUTES.HOME || currentPath === ROUTES.CONTACT_US;

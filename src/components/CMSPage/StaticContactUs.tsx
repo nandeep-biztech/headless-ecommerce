@@ -1,8 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import React from "react";
 
-const contactus = () => {
+const StaticContactUs = () => {
   return (
     <div>
       <section className="">
@@ -28,23 +29,23 @@ const contactus = () => {
               </p>
               <div className="mb-4 md:mb-8">
                 <p className="text-lightgray mb-1.5">Call Anytime</p>
-                <a
+                <Link
                   href="tel:+1600 123 456 789"
                   title="+1600 123 456 789"
                   className="font-medium text-lg lg:text-xl block w-fit"
                 >
                   +1600 123 456 789
-                </a>
+                </Link>
               </div>
               <div className="mb-4 md:mb-8">
                 <p className="text-lightgray mb-1.5">Send Email</p>
-                <a
+                <Link
                   href="mailto:info@printxpand.com"
                   title="info@printxpand.com"
                   className="font-medium text-lg lg:text-xl block w-fit"
                 >
                   info@printxpand.com
-                </a>
+                </Link>
               </div>
               <div className="mb-4 md:mb-8">
                 <p className="text-lightgray mb-1.5">Address</p>
@@ -55,27 +56,27 @@ const contactus = () => {
               </div>
               <div className="mt-4 md:mt-8 border-t pt-4 md:pt-8">
                 <div className="flex gap-x-2">
-                  <a
+                  <Link
                     href="/home"
                     title="Facebook"
                     className="w-7 h-7 rounded-full bg-slate-900 flex items-center justify-center hover:bg-blue-600"
                   >
                     <i className="fa-brands fa-facebook-f text-white text-[12px]"></i>
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     href="/home"
                     title="Twitter"
                     className="w-7 h-7 rounded-full bg-slate-900 flex items-center justify-center hover:bg-sky-500"
                   >
                     <i className="fa-brands fa-twitter text-white text-[12px]"></i>
-                  </a>
-                  <a
+                  </Link>
+                  <Link
                     href="/home"
                     title="Linkedin"
                     className="w-7 h-7 rounded-full bg-slate-900 flex items-center justify-center hover:bg-sky-600"
                   >
                     <i className="fa-brands fa-linkedin-in text-white text-sm"></i>
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -146,4 +147,4 @@ const contactus = () => {
   );
 };
 
-export default contactus;
+export default StaticContactUs;

@@ -11,11 +11,18 @@ import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 
-const PrintPage = async ({
-  params: { orderId, tab },
-}: {
-  params: { orderId: number; tab: string };
-}) => {
+const PrintPage = async (
+  props: {
+    params: Promise<{ orderId: number; tab: string }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    orderId,
+    tab
+  } = params;
+
   if (
     !Object.values(ORDER_DETAIL_TABS).includes(tab) ||
     tab === ORDER_DETAIL_TABS.ITEMS_ORDERED

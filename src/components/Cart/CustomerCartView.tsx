@@ -1,11 +1,11 @@
 "use client";
+
 import CartPageSkeleton from "@/components/CartPageSkeleton";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
-
 import { CustomerCart } from "headless-ui-components/Cart";
 import { Breadcrumb, TaxOptions } from "headless-ui-components/Utilities";
 import {
@@ -14,7 +14,6 @@ import {
   useMultipleAlerts,
 } from "headless-ui-components/Utilities/Alert";
 import { Button } from "headless-ui-components/Utilities/Button";
-
 import ProductBlock from "@/components/ProductBlock";
 import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";

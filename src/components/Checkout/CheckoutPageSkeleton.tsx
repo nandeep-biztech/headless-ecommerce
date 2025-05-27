@@ -1,6 +1,6 @@
 import React from "react";
-import CartSummarySkeleton from "../cart/CartSummarySkeleton";
-import MinicartSkeleton from "../cart/MinicartSkeleton";
+import CartSummarySkeleton from "@/components/Cart/CartSummarySkeleton";
+import MiniCartSkeleton from "@/components/Cart/MiniCartSkeleton";
 
 const ShippingAddressSkeleton = () => {
   return (
@@ -68,7 +68,7 @@ const CheckoutPageSkeleton = () => {
               <div className="border-b mb-5 pb-5">
                 <div className="skeleton rounded-lg w-full h-8"></div>
               </div>
-              <MinicartSkeleton className="flex-grow h-full overflow-y-auto pt-8 scrollbar *:mb-6 border-b pb-5" />
+              <MiniCartSkeleton className="flex-grow h-full overflow-y-auto pt-8 scrollbar *:mb-6 border-b pb-5" />
               <CartSummarySkeleton className="w-full mt-5" />
             </div>
           </div>

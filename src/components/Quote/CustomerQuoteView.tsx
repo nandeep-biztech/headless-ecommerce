@@ -6,7 +6,7 @@ import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import QuotePageSkeleton, { QuoteItemsSkeleton } from "./QuotePageSkeleton";
 import { useQuoteDetails } from "@/contexts/QuoteContext";
-import EmptyCart from "../cart/EmptyCart";
+import EmptyCart from "@/components/Cart/EmptyCart";
 import { useRouter } from "nextjs-toploader/app";
 import { CustomerQuote } from "headless-ui-components/Quote";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
@@ -22,7 +22,7 @@ import { useAddress } from "@/hooks/useAddress";
 import {
   addNewAddressErrorLocalization,
   addNewAddressFormLocalization,
-} from "@/app/[locale]/(ecommerce)/customer/account/(my-account)/address/addressLocalization";
+} from "@/components/Address/addressLocalization";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { CheckUserAccount } from "headless-ui-components/Checkout";
 import { Alert } from "headless-ui-components/Utilities/Alert";
@@ -35,8 +35,12 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const CustomerQuoteView = () => {
   const router = useRouter();
 
-  const userAccountTriggerValidationRef = useRef<() => Promise<boolean>>(null);
-  const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
+  const userAccountTriggerValidationRef = useRef<() => Promise<boolean>>(() =>
+    Promise.resolve(true)
+  );
+  const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(() =>
+    Promise.resolve(true)
+  );
 
   const { storeURL, localization } = useLocalization();
   const { isLoading, quoteDetails, refetchQuoteDetails } = useQuoteDetails();

@@ -13,8 +13,9 @@ enum SocialLoginEnum {
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { provider: AuthAPI.SocialLoginType } }
+  props: { params: Promise<{ provider: AuthAPI.SocialLoginType }> }
 ) {
+  const params = await props.params;
   const { provider } = params;
   const url = new URL(req.url);
 

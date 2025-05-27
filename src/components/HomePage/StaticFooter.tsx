@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 const StaticFooter = () => {
   return (
@@ -9,7 +10,7 @@ const StaticFooter = () => {
             <div className="w-full md:w-1/2 4xl:w-[320px]">
               <div className="mb-8 md:mb-0">
                 <div className="logo">
-                  <a title="Ecommerce BYI" href="/home">
+                  <Link title="Ecommerce BYI" href="/home">
                     <Image
                       src="/images/logo/logo-white.svg"
                       width="172"
@@ -17,28 +18,28 @@ const StaticFooter = () => {
                       alt="BYI Ecommerce"
                       title="BYI Ecommerce"
                     />
-                  </a>
+                  </Link>
                 </div>
                 <div className="4xl:max-w-64 flex flex-col">
                   <address className="text-white not-italic">
                     5609 E Sprague Ave, Spokane Valley, WA 99212, USA
                   </address>
                   <h6>
-                    <a
+                    <Link
                       href="tel:+1834 123 456 789"
                       title="+1834 123 456 789"
                       className="text-[28px] leading-9 my-2 font-bold text-primary block w-fit"
                     >
                       +1834 123 456 789
-                    </a>
+                    </Link>
                   </h6>
-                  <a
+                  <Link
                     href="mailto:support@example.com"
                     title="support@example.com"
                     className="text-white block w-fit"
                   >
                     support@example.com
-                  </a>
+                  </Link>
                 </div>
               </div>
             </div>
@@ -49,21 +50,21 @@ const StaticFooter = () => {
                     Category
                   </h5>
                   <div className="*:text-white *:mb-3 *:block *:w-fit">
-                    <a href="/home" title="Flags">
+                    <Link href="/home" title="Flags">
                       Flags
-                    </a>
-                    <a href="/home" title="Step and Repeat Displays">
+                    </Link>
+                    <Link href="/home" title="Step and Repeat Displays">
                       Step and Repeat Displays
-                    </a>
-                    <a href="/home" title="Banners">
+                    </Link>
+                    <Link href="/home" title="Banners">
                       Banners
-                    </a>
-                    <a href="/home" title="Canopies">
+                    </Link>
+                    <Link href="/home" title="Canopies">
                       Canopies
-                    </a>
-                    <a href="/home" title="Table Covers and Throws">
+                    </Link>
+                    <Link href="/home" title="Table Covers and Throws">
                       Table Covers and Throws
-                    </a>
+                    </Link>
                   </div>
                 </div>
                 <div className="mb-8 4xl:mb-0">
@@ -71,27 +72,27 @@ const StaticFooter = () => {
                     Information
                   </h5>
                   <div className="*:text-white *:mb-3 *:block *:w-fit">
-                    <a href="/home" title="Order Tracking">
+                    <Link href="/home" title="Order Tracking">
                       Order Tracking
-                    </a>
-                    <a href="/home" title="International Shipping">
+                    </Link>
+                    <Link href="/home" title="International Shipping">
                       International Shipping
-                    </a>
-                    <a href="/home" title="Customer Reviews">
+                    </Link>
+                    <Link href="/home" title="Customer Reviews">
                       Customer Reviews
-                    </a>
-                    <a href="/home" title="Special Offers">
+                    </Link>
+                    <Link href="/home" title="Special Offers">
                       Special Offers
-                    </a>
-                    <a href="/home" title="Sitemap">
+                    </Link>
+                    <Link href="/home" title="Sitemap">
                       Sitemap
-                    </a>
-                    <a href="/home" title="Blog">
+                    </Link>
+                    <Link href="/home" title="Blog">
                       Blog
-                    </a>
-                    <a href="/home" title="Safety Signs & Banners">
+                    </Link>
+                    <Link href="/home" title="Safety Signs & Banners">
                       Safety Signs & Banners
-                    </a>
+                    </Link>
                   </div>
                 </div>
                 <div className="mb-8 4xl:mb-0">
@@ -99,27 +100,27 @@ const StaticFooter = () => {
                     Customer Service
                   </h5>
                   <div className="*:text-white *:mb-3 *:block *:w-fit">
-                    <a href="/home" title="About Us">
+                    <Link href="/home" title="About Us">
                       About Us
-                    </a>
-                    <a href="/home" title="Contact us">
+                    </Link>
+                    <Link href="/home" title="Contact us">
                       Contact us
-                    </a>
-                    <a href="/home" title="Privacy Policy">
+                    </Link>
+                    <Link href="/home" title="Privacy Policy">
                       Privacy Policy
-                    </a>
-                    <a href="/home" title="Terms of Use">
+                    </Link>
+                    <Link href="/home" title="Terms of Use">
                       Terms of Use
-                    </a>
-                    <a href="/home" title="Privacy Policy">
+                    </Link>
+                    <Link href="/home" title="Privacy Policy">
                       Privacy Policy
-                    </a>
-                    <a href="/home" title="Affiliate Program">
+                    </Link>
+                    <Link href="/home" title="Affiliate Program">
                       Affiliate Program
-                    </a>
-                    <a href="/home" title="Areas of Service">
+                    </Link>
+                    <Link href="/home" title="Areas of Service">
                       Areas of Service
-                    </a>
+                    </Link>
                   </div>
                 </div>
                 <div className="mb-8 4xl:mb-0">
@@ -127,21 +128,21 @@ const StaticFooter = () => {
                     Help Station
                   </h5>
                   <div className="*:text-white *:mb-3 *:block *:w-fit">
-                    <a href="/home" title="FAQs">
+                    <Link href="/home" title="FAQs">
                       FAQs
-                    </a>
-                    <a href="/home" title="Return Policy">
+                    </Link>
+                    <Link href="/home" title="Return Policy">
                       Return Policy
-                    </a>
-                    <a href="/home" title="Free Design Proofs">
+                    </Link>
+                    <Link href="/home" title="Free Design Proofs">
                       Free Design Proofs
-                    </a>
-                    <a href="/home" title="Shipping">
+                    </Link>
+                    <Link href="/home" title="Shipping">
                       Shipping
-                    </a>
-                    <a href="/home" title="Sample Kit">
+                    </Link>
+                    <Link href="/home" title="Sample Kit">
                       Sample Kit
-                    </a>
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -177,7 +178,7 @@ const StaticFooter = () => {
           <div className="flex flex-wrap items-center">
             <div className="w-1/2 lg:w-1/3">
               <div className="flex gap-x-2">
-                <a
+                <Link
                   href="/home"
                   title="Facebook"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-blue-600"
@@ -185,8 +186,8 @@ const StaticFooter = () => {
                   <em className="fa-brands fa-facebook-f text-white text-[12px]">
                     <span className="hidden">Facebook</span>
                   </em>
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/home"
                   title="Twitter"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-sky-500"
@@ -194,8 +195,8 @@ const StaticFooter = () => {
                   <em className="fa-brands fa-twitter text-white text-[12px]">
                     <span className="hidden">Twitter</span>
                   </em>
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/home"
                   title="Linkedin"
                   className="w-7 h-7 rounded-full bg-slate-600 flex items-center justify-center hover:bg-sky-600"
@@ -203,7 +204,7 @@ const StaticFooter = () => {
                   <em className="fa-brands fa-linkedin-in text-white text-sm">
                     <span className="hidden">Linkedin</span>
                   </em>
-                </a>
+                </Link>
               </div>
             </div>
             <div className="w-1/2 flex justify-end lg:w-1/3 lg:justify-center">

@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
@@ -23,16 +23,17 @@
     "@radix-ui/react-slider": "^1.2.2",
     "@radix-ui/react-tabs": "^1.1.4",
     "@types/lodash": "^4.17.13",
+    "dotenv": "^16.5.0",
     "dotenv-safe": "^9.1.0",
     "headless-api-wrapper": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper.git",
-    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git",
+    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git#upgrade_18_react19",
     "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",
-    "next": "14.2.14",
+    "next": "15.3.2",
     "nextjs-toploader": "^3.8.16",
     "postcss-nested": "^7.0.2",
-    "react": "^18",
-    "react-dom": "^18",
+    "react": "19.1.0",
+    "react-dom": "19.1.0",
     "react-google-recaptcha-v3": "^1.10.1",
     "react-hook-form": "^7.54.2",
     "redis": "^4.7.0",
@@ -43,16 +44,24 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@types/estree": "^1.0.7",
     "@types/js-cookie": "^3.0.6",
-    "@types/node": "^20",
-    "@types/react": "^18",
-    "@types/react-dom": "^18",
+    "@types/node": "^20.17.50",
+    "@types/react": "19.1.6",
+    "@types/react-dom": "19.1.5",
     "eslint": "^8",
-    "eslint-config-next": "14.2.14",
+    "eslint-config-next": "15.3.2",
     "headless-api-wrapper-types": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper-types.git",
     "husky": "^9.1.6",
     "postcss": "^8",
     "tailwindcss": "^3.4.1",
     "typescript": "^5"
+  },
+  "overrides": {
+    "@types/react": "19.1.6",
+    "@types/react-dom": "19.1.5",
+    "react-google-recaptcha-v3": {
+      "react": "^19.1.0"
+    }
   }
 }

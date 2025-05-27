@@ -1,9 +1,7 @@
-import {
-  COOKIE_STORAGE_KEY,
-  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
-} from "@/constants/customer";
+import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import {
   fetchCurrentCurrencyFromCookies,
+  fetchCurrentCustomerGroupIdFromCookies,
   fetchStoreDetailsFromCookies,
 } from "@/utils/cookies";
 import { ensureValidToken } from "@/utils/redis";
@@ -25,19 +23,19 @@ async function createApiClientInstance() {
 
   const client = createApiClient(API_TOKEN, API_URL);
 
-  const storeDetails = fetchStoreDetailsFromCookies();
+  const storeDetails = await fetchStoreDetailsFromCookies();
   if (storeDetails) {
     client.setGlobalData({ storeId: storeDetails.storeId });
   }
-  const currency = fetchCurrentCurrencyFromCookies();
+  const currency = await fetchCurrentCurrencyFromCookies();
   client.setGlobalData({ currencyCode: currency });
 
-  const customerGroupId =
-    cookies().get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID)?.value ??
-    NOT_LOGGED_IN_CUSTOMER_GROUP_ID;
+  const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
   client.setGlobalData({ customerGroupId });
 
-  const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
+  const customerToken = (await cookies()).get(
+    COOKIE_STORAGE_KEY.AUTH_TOKEN
+  )?.value;
   if (customerToken) {
     client.setGlobalHeaders({ CustomerToken: `Bearer ${customerToken}` });
   }
@@ -54,7 +52,9 @@ export async function createCustomerClientInstance() {
     );
   }
 
-  const customerToken = cookies().get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
+  const customerToken = (await cookies()).get(
+    COOKIE_STORAGE_KEY.AUTH_TOKEN
+  )?.value;
   if (!customerToken) {
     return null;
   }
@@ -62,16 +62,14 @@ export async function createCustomerClientInstance() {
   const client = createApiClient(API_TOKEN, API_URL);
   client.setGlobalHeaders({ CustomerToken: `Bearer ${customerToken}` });
 
-  const storeDetails = fetchStoreDetailsFromCookies();
+  const storeDetails = await fetchStoreDetailsFromCookies();
   if (storeDetails) {
     client.setGlobalData({ storeId: storeDetails.storeId });
   }
-  const currency = fetchCurrentCurrencyFromCookies();
+  const currency = await fetchCurrentCurrencyFromCookies();
   client.setGlobalData({ currencyCode: currency });
 
-  const customerGroupId =
-    cookies().get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID)?.value ??
-    NOT_LOGGED_IN_CUSTOMER_GROUP_ID;
+  const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
   client.setGlobalData({ customerGroupId });
 
   return client;

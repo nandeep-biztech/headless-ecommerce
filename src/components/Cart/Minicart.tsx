@@ -14,7 +14,7 @@ import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useEffect } from "react";
 import EmptyCart from "./EmptyCart";
-import MinicartSkeleton from "./MinicartSkeleton";
+import MinicartSkeleton from "./MiniCartSkeleton";
 import { TaxOptions } from "headless-ui-components/Utilities";
 import { useSetting } from "@/contexts/SettingContext";
 
@@ -97,7 +97,9 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
             <i className="fa-solid fa-xmark"></i>
           </button>
         </div>
-        {!isLoading && !hasItems && <EmptyCart emptyMessage={localization.cart.emptyCart} />}
+        {!isLoading && !hasItems && (
+          <EmptyCart emptyMessage={localization.cart.emptyCart} />
+        )}
         {isLoading && !hasItems && <MinicartSkeleton />}
         {hasItems && (
           <>

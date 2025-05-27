@@ -10,7 +10,7 @@ import {
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useEffect } from "react";
-import NotFoundPage from "../../../../not-found";
+import NotFoundPage from "../../app/[locale]/(ecommerce)/not-found";
 import { useSetting } from "@/contexts/SettingContext";
 
 const ResetPasswordView = () => {

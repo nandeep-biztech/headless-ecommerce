@@ -5,11 +5,17 @@ import { OrderAPI } from "headless-api-wrapper-types";
 import OrderDetailLayout from "@/components/OrderDetail/OrderDetailLayout";
 import { ORDER_DETAIL_TABS } from "@/constants";
 
-const OrderDetailPage = async ({
-  params: { orderId },
-}: {
-  params: { orderId: number };
-}) => {
+const OrderDetailPage = async (
+  props: {
+    params: Promise<{ orderId: number }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    orderId
+  } = params;
+
   const response: OrderAPI.OrderedItemResponse = await getOrderDetails({
     orderId,
   });

@@ -5,11 +5,11 @@ import { cookies, headers } from "next/headers";
 import { parse } from "tldts";
 
 export async function getCartIdFromCookie(): Promise<string | undefined> {
-  return cookies().get(COOKIE_STORAGE_KEY.CART_ID)?.value;
+  return (await cookies()).get(COOKIE_STORAGE_KEY.CART_ID)?.value;
 }
 
 export async function createCartCookie(cartId: string) {
-  const headerList = headers();
+  const headerList = await headers();
   const host = headerList.get("host");
   const options = {
     secure: process.env.NODE_ENV == "production" ? true : false,
@@ -20,13 +20,13 @@ export async function createCartCookie(cartId: string) {
 
   if (host !== null) {
     const { domain } = parse(host);
-    cookies().set({
+    (await cookies()).set({
       ...options,
       value: cartId,
       domain: domain || host,
     });
   } else {
-    cookies().set({
+    (await cookies()).set({
       ...options,
       value: cartId,
     });
@@ -37,7 +37,7 @@ export async function createAuthTokenCookie(
   accessToken: string,
   expires: Date
 ) {
-  const headerList = headers();
+  const headerList = await headers();
   const host = headerList.get("host");
   const options = {
     secure: process.env.NODE_ENV == "production" ? true : false,
@@ -48,13 +48,13 @@ export async function createAuthTokenCookie(
 
   if (host !== null) {
     const { domain } = parse(host);
-    cookies().set({
+    (await cookies()).set({
       ...options,
       value: accessToken,
       domain: domain || host,
     });
   } else {
-    cookies().set({
+    (await cookies()).set({
       ...options,
       value: accessToken,
     });
@@ -62,36 +62,36 @@ export async function createAuthTokenCookie(
 }
 
 export async function deleteCartCookie() {
-  const headerList = headers();
+  const headerList = await headers();
   const host = headerList.get("host");
   if (host !== null) {
     const { domain } = parse(host);
-    cookies().delete({
+    (await cookies()).delete({
       name: COOKIE_STORAGE_KEY.CART_ID,
       domain: domain || host,
       maxAge: 0,
     });
   } else {
-    cookies().delete(COOKIE_STORAGE_KEY.CART_ID);
+    (await cookies()).delete(COOKIE_STORAGE_KEY.CART_ID);
   }
 }
 
 export async function deleteAuthTokenCookie() {
-  const headerList = headers();
+  const headerList = await headers();
   const host = headerList.get("host");
   if (host !== null) {
     const { domain } = parse(host);
-    cookies().delete({
+    (await cookies()).delete({
       name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
       domain: domain || host,
       maxAge: 0,
     });
-    cookies().delete({
+    (await cookies()).delete({
       name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
       domain: domain || host,
       maxAge: 0,
     });
   } else {
-    cookies().delete(COOKIE_STORAGE_KEY.CART_ID);
+    (await cookies()).delete(COOKIE_STORAGE_KEY.CART_ID);
   }
 }

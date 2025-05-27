@@ -1,11 +1,40 @@
 "use client";
+
 import React from "react";
 import { Swiper, SwiperSlide } from "swiper/react";
-import { brandedProductData } from "./data";
 import { Pagination, Navigation } from "swiper/modules";
 import Image from "next/image";
+import Link from "next/link";
 
 const BrandedProduct = () => {
+  const brandedProductData = [
+    {
+      id: 1,
+      title: "Nike Mens Court Vision Lo Sneakers",
+      price: "$ 80.00",
+      originalPrice: "$ 100.00",
+      imageUrl: "/images/branded-product-1.png",
+      alt: "Nike Mens Court Vision Lo Sneakers",
+    },
+    {
+      id: 2,
+      title: "Another Product",
+      price: "$ 90.00",
+      originalPrice: "$ 110.00",
+      imageUrl: "/images/product-6.png",
+      alt: "Another Product",
+    },
+    {
+      id: 3,
+      title: "Another Product third",
+      price: "$ 90.00",
+      originalPrice: "$ 110.00",
+      imageUrl: "/images/product-5.png",
+      alt: "Another Product",
+    },
+    // Add more products as needed
+  ];
+
   return (
     <section
       className="branded-product py-[40px] xl:py-[54px] 2xl:py-[70px] mb-[40px] xl:mb-[54px] 2xl:mb-[70px] bg-cover bg-no-repeat"
@@ -107,13 +136,13 @@ const BrandedProduct = () => {
                         </div>
                       </div>
                       <div className="product-details text-center bg-white rounded-b-lg border-t py-2 px-4">
-                        <a
+                        <Link
                           href="/home"
                           className="block title lg:text-lg 4xl:text-xl lg:leading-8 font-medium mb-1 truncate"
                           title={product.title}
                         >
                           {product.title}
-                        </a>
+                        </Link>
                         <p className="price">
                           <span className="text-base text-lightgray me-2 line-through">
                             {product.originalPrice}

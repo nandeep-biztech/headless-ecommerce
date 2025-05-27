@@ -3,32 +3,29 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAccountAddress } from "@/hooks/useAccountAddress";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { useEffect, useImperativeHandle, useState } from "react";
-
 import {
   AddAddressFormData,
   AddNewAddressForm,
   AddressCard,
   AddressDialog,
 } from "headless-ui-components/Account";
-
-import AddressListingSkeleton from "../customer/account/(my-account)/address/AddressListingSkeleton";
-import {
-  addNewAddressErrorLocalization,
-  addNewAddressFormLocalization,
-  addressCardLocalization,
-} from "../customer/account/(my-account)/address/addressLocalization";
-
 import { AlertType } from "headless-ui-components/Utilities/Alert";
 import { usePagination } from "@/hooks/usePagination";
 import { Pagination } from "headless-ui-components/Utilities";
 import { emptyAddress } from "@/hooks/useCart";
+import AddressListingSkeleton from "@/components/Address/AddressListingSkeleton";
+import {
+  addNewAddressErrorLocalization,
+  addNewAddressFormLocalization,
+  addressCardLocalization,
+} from "@/components/Address/addressLocalization";
 
 interface Props {
   countries: [] | AccountAPI.Country[];
   states: [] | AccountAPI.Region[];
   handleCountrySelection: (value: string | number) => Promise<void>;
   showAlert: (message: string, type: AlertType) => void;
-  triggerValidationRef: React.RefObject<() => Promise<boolean>>;
+  triggerValidationRef: React.RefObject<() => Promise<boolean> | null>;
 }
 
 const CustomerAddressList = ({

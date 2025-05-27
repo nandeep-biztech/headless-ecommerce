@@ -1,21 +1,18 @@
 "use client";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
-
 import { TaxOptions } from "headless-ui-components/Utilities";
 import { MiniCartItems } from "headless-ui-components/Cart";
-
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import Image from "next/image";
-import MinicartSkeleton from "../cart/MinicartSkeleton";
 import CartTotals from "@/components/CartTotals";
-import CartSummarySkeleton from "../cart/CartSummarySkeleton";
-
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useSetting } from "@/contexts/SettingContext";
 import { useCartDetails } from "@/contexts/CartContext";
 import Link from "next/link";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import MiniCartSkeleton from "@/components/Cart/MiniCartSkeleton";
+import CartSummarySkeleton from "@/components/Cart/CartSummarySkeleton";
 
 interface Props {
   isCheckoutPageInitialized: boolean;
@@ -82,7 +79,7 @@ const CustomerCheckoutSummary = ({
             </Accordion.Header>
             <Accordion.Content className="max-h-[370px] overflow-y-auto scrollbar overflow-hidden data-[state=closed]:animate-slideUp data-[state=open]:animate-slideDown">
               {isLoading && (
-                <MinicartSkeleton className="flex-grow h-full overflow-y-auto pt-8 scrollbar *:mb-6" />
+                <MiniCartSkeleton className="flex-grow h-full overflow-y-auto pt-8 scrollbar *:mb-6" />
               )}
               {!isLoading && (
                 <MiniCartItems

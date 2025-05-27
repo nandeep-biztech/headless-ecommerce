@@ -1,13 +1,12 @@
 "use client";
+
 import { CheckIcon } from "@radix-ui/react-icons";
 import { ROUTES } from "@/constants/route";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useRouter } from "nextjs-toploader/app";
-
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
-
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import {
   CheckUserAccount,
@@ -17,14 +16,11 @@ import {
 import debounce from "lodash/debounce";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { useAddress } from "@/hooks/useAddress";
 import { useCart } from "@/hooks/useCart";
 import * as Checkbox from "@radix-ui/react-checkbox";
-
 import { ApplyDiscount } from "headless-ui-components/Cart";
 import { Alert } from "headless-ui-components/Utilities/Alert";
-
 import CustomerAddressList from "./CustomerAddressList";
 import GuestAddressForm from "./GuestAddressForm";
 import { useCheckout } from "@/hooks/useCheckout";
@@ -47,15 +43,24 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 const CustomerCheckoutView = () => {
   const router = useRouter();
 
-  const userAccountTriggerValidationRef = useRef<() => Promise<boolean>>(null);
-  const authUserAddressTriggerValidationRef =
-    useRef<() => Promise<boolean>>(null);
-  const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
-  const billingTriggerValidationRef = useRef<() => Promise<boolean>>(null);
-  const shippingMethodTriggerValidationRef =
-    useRef<() => Promise<boolean>>(null);
-  const paymentMethodTriggerValidationRef =
-    useRef<() => Promise<boolean>>(null);
+  const userAccountTriggerValidationRef = useRef<() => Promise<boolean>>(() =>
+    Promise.resolve(true)
+  );
+  const authUserAddressTriggerValidationRef = useRef<() => Promise<boolean>>(
+    () => Promise.resolve(true)
+  );
+  const shippingTriggerValidationRef = useRef<() => Promise<boolean>>(() =>
+    Promise.resolve(true)
+  );
+  const billingTriggerValidationRef = useRef<() => Promise<boolean>>(() =>
+    Promise.resolve(true)
+  );
+  const shippingMethodTriggerValidationRef = useRef<() => Promise<boolean>>(
+    () => Promise.resolve(true)
+  );
+  const paymentMethodTriggerValidationRef = useRef<() => Promise<boolean>>(() =>
+    Promise.resolve(true)
+  );
 
   const [isCheckoutPageValid, setIsCheckoutPageValid] = useState(false);
   const [sameAsShipping, setSameAsShipping] = useState(true);
@@ -202,10 +207,10 @@ const CustomerCheckoutView = () => {
   }, [orderSummary?.grandTotal]);
 
   useEffect(() => {
-      (async () => {
-        await refetchCartDetails();
-      })();
-    }, [orderSummary?.subtotalInclTax]);
+    (async () => {
+      await refetchCartDetails();
+    })();
+  }, [orderSummary?.subtotalInclTax]);
 
   useEffect(() => {
     if (checkoutAlert) {
@@ -233,7 +238,11 @@ const CustomerCheckoutView = () => {
       !isLoggedIn && sameAsShipping
         ? Promise.resolve(true)
         : billingTriggerValidationRef.current?.(),
-      isLoggedIn && shippingAddress.addressId && billingAddress.addressId && shippingAddress.addressId !== "0" && billingAddress.addressId !== "0",
+      isLoggedIn &&
+        shippingAddress.addressId &&
+        billingAddress.addressId &&
+        shippingAddress.addressId !== "0" &&
+        billingAddress.addressId !== "0",
       isLoggedIn && authUserAddressTriggerValidationRef.current?.(),
       shippingMethodTriggerValidationRef.current?.(),
       paymentMethodTriggerValidationRef.current?.(),
@@ -291,7 +300,10 @@ const CustomerCheckoutView = () => {
     setShippingMethodState({ ...shippingMethod });
   };
 
-  const handlePaymentMethodChange = (paymentMethodCode: string, poNumber?: string) => {
+  const handlePaymentMethodChange = (
+    paymentMethodCode: string,
+    poNumber?: string
+  ) => {
     setPaymentMethodCode(paymentMethodCode);
     setPoNumber(poNumber || "");
   };
@@ -343,7 +355,9 @@ const CustomerCheckoutView = () => {
             >
               <div className="border rounded-lg p-3 lg:p-5 h-fit">
                 <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 pb-5">
-                  {!isLoggedIn ? localization.checkout.shippingAddress : localization.checkout.shippingAndBillingAddress}
+                  {!isLoggedIn
+                    ? localization.checkout.shippingAddress
+                    : localization.checkout.shippingAndBillingAddress}
                 </h3>
 
                 {!isLoggedIn && (
@@ -419,7 +433,7 @@ const CustomerCheckoutView = () => {
                   {(isFetchingPaymentMethods || isFetchingCartSummary) && (
                     <PaymentMethodSkeleton className="space-y-3 pb-5" />
                   )}
-                  {(!isFetchingPaymentMethods && !isFetchingCartSummary) && (
+                  {!isFetchingPaymentMethods && !isFetchingCartSummary && (
                     <CheckoutPaymentMethod
                       localization={{
                         paymentMethod: localization.checkout.paymentMethod,

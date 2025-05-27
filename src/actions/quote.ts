@@ -9,7 +9,7 @@ export async function setQuoteCookie(id: string) {
   const hours = 8;
   const expiryDate = new Date();
   expiryDate.setHours(expiryDate.getHours() + hours);
-  cookies().set({
+  (await cookies()).set({
     name: COOKIE_STORAGE_KEY.QUOTE_ID,
     value: id,
     httpOnly: true,
@@ -22,7 +22,7 @@ export async function addProductToQuote(
   data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">
 ): Promise<QuoteAPI.AddToQuoteResponse> {
   try {
-    const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
+    const quoteId = (await cookies()).get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
     const response: QuoteAPI.AddToQuoteResponse = await (
       await client()
     )
@@ -48,7 +48,7 @@ export async function updateQuoteQuantity(
   >
 ): Promise<QuoteAPI.QuoteItemUpdateResponse> {
   try {
-    const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
+    const quoteId = (await cookies()).get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
 
     return await (
       await client()
@@ -64,14 +64,14 @@ export async function updateQuoteQuantity(
 
 export async function clearQuote(): Promise<QuoteAPI.QuoteClearResponse> {
   try {
-    const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
+    const quoteId = (await cookies()).get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
     const response = await (await client())
       .request("clearQuote")
       .query({ quoteId })
       .execute();
 
     if (response.status === "success") {
-      cookies().delete(COOKIE_STORAGE_KEY.QUOTE_ID);
+      (await cookies()).delete(COOKIE_STORAGE_KEY.QUOTE_ID);
     }
     return response;
   } catch (error) {
@@ -87,7 +87,7 @@ export async function removeQuoteItem(
   >
 ): Promise<QuoteAPI.QuoteItemDeleteResponse> {
   try {
-    const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
+    const quoteId = (await cookies()).get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
 
     return await (
       await client()
@@ -108,7 +108,7 @@ export async function submitQuote(
   >
 ): Promise<QuoteAPI.QuoteItemSubmitResponse> {
   try {
-    const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
+    const quoteId = (await cookies()).get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
     const response = await (
       await client()
     )
@@ -117,7 +117,7 @@ export async function submitQuote(
       .execute();
 
     if (response.status === "success") {
-      cookies().delete(COOKIE_STORAGE_KEY.QUOTE_ID);
+      (await cookies()).delete(COOKIE_STORAGE_KEY.QUOTE_ID);
     }
 
     return response;

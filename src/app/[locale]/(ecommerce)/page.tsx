@@ -1,49 +1,42 @@
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import dynamic from "next/dynamic";
-
 import BlogSkeleton from "@/components/BlogSkeleton";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
-import PromotionalBlockSkeleton from "./blocks/PromotionalBlockSkeleton";
-import PropositionBlockSkeleton from "./blocks/PropositionBlockSkeleton";
-import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
-import categoryProps from "./categories/categoryProps";
-import BrandedSkeleton from "./products/BrandedSkeleton";
-import BannerSkeleton from "./banner/BannerSkeleton";
-import { Suspense } from "react";
-
-import PropositionBlock from "./blocks/StaticBlock";
-import PromotionalBlock from "./blocks/StaticBlock";
+import FeaturedCategorySkeleton from "@/components/HomePage/FeaturedCategorySkeleton";
+import categoryProps from "@/components/HomePage/categoryProps";
+import BrandedSkeleton from "@/components/HomePage/BrandedSkeleton";
+import BannerSkeleton from "@/components/HomePage/BannerSkeleton";
 import type { Metadata } from "next";
 
 const FeaturedCategories = dynamic(
-  () => import("./categories/FeaturedCategories"),
+  () => import("@/components/HomePage/FeaturedCategories"),
   {
-    ssr: false,
     loading: () => <FeaturedCategorySkeleton length={6} {...categoryProps} />,
   }
 );
-const Banner = dynamic(() => import("./banner/Banner"), {
+const Banner = dynamic(() => import("@/components/HomePage/Banner"), {
   loading: () => <BannerSkeleton />,
 });
 
 const PopularProducts = dynamic(
-  () => import("./popular-products/PopularProducts"),
-  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+  () => import("@/components/HomePage/PopularProducts"),
+  { loading: () => <ProductSliderSkeleton length={6} /> }
 );
 const TrendingProducts = dynamic(
-  () => import("./trending-products/TrendingProducts"),
-  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+  () => import("@/components/HomePage/TrendingProducts"),
+  { loading: () => <ProductSliderSkeleton length={6} /> }
 );
-const BrandedProducts = dynamic(() => import("./products/BrandedProducts"), {
-  ssr: false,
-  loading: () => <BrandedSkeleton />,
-});
+const BrandedProducts = dynamic(
+  () => import("@/components/HomePage/BrandedProducts"),
+  {
+    loading: () => <BrandedSkeleton />,
+  }
+);
 const NewArrivalProducts = dynamic(
-  () => import("./new-arrival-products/NewArrivalProducts"),
-  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
+  () => import("@/components/HomePage/NewArrivalProducts"),
+  { loading: () => <ProductSliderSkeleton length={6} /> }
 );
 const Blog = dynamic(() => import("@/components/Blog"), {
-  ssr: false,
   loading: () => <BlogSkeleton />,
 });
 
@@ -62,9 +55,6 @@ const HomePage = async () => {
           categories: lDic.general.categories,
         }}
       />
-      <Suspense fallback={<PromotionalBlockSkeleton />}>
-        <PromotionalBlock blockType="promotionalBlock" />
-      </Suspense>
       <PopularProducts productType="popular" />
       <TrendingProducts productType="trending" />
       <BrandedProducts
@@ -73,9 +63,6 @@ const HomePage = async () => {
         }}
       />
       <NewArrivalProducts productType="newArrivals" />
-      <Suspense fallback={<PropositionBlockSkeleton />}>
-        <PropositionBlock blockType="propositionBlock" />
-      </Suspense>
       <Blog />
     </>
   );

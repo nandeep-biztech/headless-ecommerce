@@ -1,36 +1,39 @@
-import ReviewCellData from '@/app/[locale]/(ecommerce)/customer/account/(my-account)/reviews/ReviewCellData';
-import ReviewListingSkeleton from '@/app/[locale]/(ecommerce)/customer/account/(my-account)/reviews/ReviewListingSkeleton';
-import { DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE } from '@/constants';
-import { API_ROUTES } from '@/constants/apiRoutes';
-import { useLocalization } from '@/contexts/LocalizationContext';
-import { useScrollTop } from '@/hooks/useScrollTop';
-import { fetchClient } from '@/lib/fetchClient';
-import { ReviewAPI } from 'headless-api-wrapper-types'
-import { Table } from 'headless-ui-components/Utilities/Table';
-import React, { useEffect, useState } from 'react'
+import ReviewCellData from "@/components/MyAccount/ReviewCellData";
+import ReviewListingSkeleton from "@/components/MyAccount/ReviewListingSkeleton";
+import { DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE } from "@/constants";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useScrollTop } from "@/hooks/useScrollTop";
+import { fetchClient } from "@/lib/fetchClient";
+import { ReviewAPI } from "headless-api-wrapper-types";
+import { Table } from "headless-ui-components/Utilities/Table";
+import React, { useEffect, useState } from "react";
 
 interface Props {
-  currentPage: number,
-  limit: number,
-  setCurrentLimit: (page: number) => void,
-  setCurrentPage: (page: number) => void
+  currentPage: number;
+  limit: number;
+  setCurrentLimit: (page: number) => void;
+  setCurrentPage: (page: number) => void;
 }
 
 const ListingComponent = ({
   currentPage,
   limit,
   setCurrentLimit,
-  setCurrentPage
-} : Props) => {
+  setCurrentPage,
+}: Props) => {
   const { localization } = useLocalization();
   const { handleScrollToTop } = useScrollTop();
-  const [customerReviews, setCustomerReviews] = useState<ReviewAPI.Review[] | []>([]);
-  const [customerReviewsPagination, setCustomerReviewsPagination] = useState<ReviewAPI.Pagination>({
-    currentPage: currentPage,
-    total: limit,
-    limit: limit,
-    nextPage: currentPage
-  });
+  const [customerReviews, setCustomerReviews] = useState<
+    ReviewAPI.Review[] | []
+  >([]);
+  const [customerReviewsPagination, setCustomerReviewsPagination] =
+    useState<ReviewAPI.Pagination>({
+      currentPage: currentPage,
+      total: limit,
+      limit: limit,
+      nextPage: currentPage,
+    });
   const [isLoading, setIsLoading] = useState(true);
 
   const fetchCustomerReviews = async (pageNumber: number, limit: number) => {
@@ -53,27 +56,44 @@ const ListingComponent = ({
     fetchCustomerReviews(currentPage, limit);
   }, [currentPage, limit]);
 
-
   const columns = [
     {
-      name: 'Products',
+      name: "Products",
       selector: (row: ReviewAPI.Review) => row.product.title,
-      cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='product' localization={localization} />
+      cell: (row: ReviewAPI.Review) => (
+        <ReviewCellData
+          rowData={row}
+          column="product"
+          localization={localization}
+        />
+      ),
     },
     {
-      name: 'Reviews',
+      name: "Reviews",
       selector: (row: ReviewAPI.Review) => row.reviewId,
-      cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='reviews' localization={localization} />
+      cell: (row: ReviewAPI.Review) => (
+        <ReviewCellData
+          rowData={row}
+          column="reviews"
+          localization={localization}
+        />
+      ),
     },
     {
-      name: 'Status',
-      cell: (row: ReviewAPI.Review) => <ReviewCellData rowData={row} column='status' localization={localization} />,
-      center: true
+      name: "Status",
+      cell: (row: ReviewAPI.Review) => (
+        <ReviewCellData
+          rowData={row}
+          column="status"
+          localization={localization}
+        />
+      ),
+      center: true,
     },
   ];
 
   const handlePageChange = (page: number) => {
-    if (page === currentPage) return;    
+    if (page === currentPage) return;
     handleScrollToTop("accountTop");
     setCurrentPage(page);
   };
@@ -85,30 +105,30 @@ const ListingComponent = ({
       setCurrentPage(1); // Reset to first page only if rowsPerPage changes
     }
   };
-  
+
   return (
     <>
-    {isLoading ? (
-      <ReviewListingSkeleton />
-    ) : (
-      <Table<ReviewAPI.Review> 
-        data={customerReviews}
-        columns={columns}
-        paginationData={customerReviewsPagination}
-        customPagination={false}
-        currentPage={currentPage}
-        paginationRowsPerPageOptions={DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE}
-        localization={{
-          prevLabel: localization.pagination.prevLabel,
-          nextLabel: localization.pagination.nextLabel,
-        }}
-        paginationPerPage={limit}
-        handlePageChange={handlePageChange}
-        handleChangeRowsPerPage={handleChangeRowsPerPage}
-      />
-    )}
+      {isLoading ? (
+        <ReviewListingSkeleton />
+      ) : (
+        <Table<ReviewAPI.Review>
+          data={customerReviews}
+          columns={columns}
+          paginationData={customerReviewsPagination}
+          customPagination={false}
+          currentPage={currentPage}
+          paginationRowsPerPageOptions={DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE}
+          localization={{
+            prevLabel: localization.pagination.prevLabel,
+            nextLabel: localization.pagination.nextLabel,
+          }}
+          paginationPerPage={limit}
+          handlePageChange={handlePageChange}
+          handleChangeRowsPerPage={handleChangeRowsPerPage}
+        />
+      )}
     </>
-  )
-}
+  );
+};
 
-export default ListingComponent
+export default ListingComponent;

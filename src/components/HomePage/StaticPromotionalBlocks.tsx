@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 
 const StaticPromotionalBlocks = () => {
@@ -25,10 +26,14 @@ const StaticPromotionalBlocks = () => {
                     25%
                   </h4>
                   <p className="text-white mb-1">ALMOST EVERYTHING</p>
-                  <a href="/home" title="Shop Now" className="btn-white leading-loose inline-block">
+                  <Link
+                    href="/home"
+                    title="Shop Now"
+                    className="btn-white leading-loose inline-block"
+                  >
                     <span className="">Shop Now</span>
                     <i className="fa-solid fa-chevron-right text-[12px] lg:text-sm ms-2 lg:ms-3"></i>
-                  </a>
+                  </Link>
                 </div>
               </div>
               <Image
@@ -55,10 +60,14 @@ const StaticPromotionalBlocks = () => {
                   <h3 className="mb-9 text-2xl xl:text-3xl font-bold md:!leading-[44px]">
                     Corporate Branded Stationary
                   </h3>
-                  <a href="/home" title="Shop Now" className="btn-white leading-loose inline-block">
+                  <Link
+                    href="/home"
+                    title="Shop Now"
+                    className="btn-white leading-loose inline-block"
+                  >
                     <span className="">Shop Now</span>
                     <i className="fa-solid fa-chevron-right text-[12px] lg:text-sm ms-2 lg:ms-3"></i>
-                  </a>
+                  </Link>
                 </div>
               </div>
               <Image

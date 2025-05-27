@@ -1,13 +1,11 @@
 import {
   addNewAddressErrorLocalization,
   addNewAddressFormLocalization,
-} from "@/app/[locale]/(ecommerce)/customer/account/(my-account)/address/addressLocalization";
-
+} from "@/components/Address/addressLocalization";
 import {
   AddAddressFormData,
   AddNewAddressForm,
 } from "headless-ui-components/Account";
-
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import debounce from "lodash/debounce";
@@ -39,8 +37,13 @@ const GuestAddressForm = ({
     setBillingAddressState,
   } = useCartDetails();
 
-  const { setSelectedCountry, selectedCountry, states, fetchStates, defaultCountry } =
-    useAddress();
+  const {
+    setSelectedCountry,
+    selectedCountry,
+    states,
+    fetchStates,
+    defaultCountry,
+  } = useAddress();
 
   useEffect(() => {
     if (
@@ -62,7 +65,8 @@ const GuestAddressForm = ({
   };
 
   const setAddressState = (address: Partial<AccountAPI.Address>) => {
-    if(sameAsShipping && formType === "shipping") setBillingAddressState(address);
+    if (sameAsShipping && formType === "shipping")
+      setBillingAddressState(address);
     if (formType === "shipping") setShippingAddressState(address);
     else setBillingAddressState(address);
   };
@@ -117,12 +121,11 @@ const GuestAddressForm = ({
         setBillingAddressState({ countryId: shippingAddress.countryId });
       }, 0);
     } else {
-      if(shippingAddress.countryId === ""){
+      if (shippingAddress.countryId === "") {
         setBillingAddressState(defaultShippingAddress);
-      }else {
+      } else {
         setBillingAddressState(shippingAddress);
       }
-      
     }
   }, [sameAsShipping]);
 
