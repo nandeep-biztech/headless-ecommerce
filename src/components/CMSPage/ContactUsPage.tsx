@@ -86,7 +86,7 @@ const ContactUsPage = () => {
   const handleContactUsFormSubmit = async (formData: ContactUsFormData, reset: () => void) => {
     const dataToSubmit = {
       ...formData,
-      reCaptchaToken: await generateRecaptchaToken('contact-us')
+      reCaptchaToken: await generateRecaptchaToken('contactUs')
     };
     const response = await saveContactUsForm(dataToSubmit);
     let message: string;
