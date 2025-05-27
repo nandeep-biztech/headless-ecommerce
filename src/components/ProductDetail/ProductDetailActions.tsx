@@ -131,7 +131,11 @@ const ProductDetailActions = ({
       {isAddToWishlistEnabled && (
         <div className="flex gap-x-10">
           <Button
-            title={productConfigurationLocalization.addToWishlist}
+            title={
+              isUpdateWishlistItem
+                ? productConfigurationLocalization.updateWishlist
+                : productConfigurationLocalization.addToWishlist
+            }
             className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
             spinnerTextColorClassName="*:!text-slate-900"
             onClick={(event) =>
