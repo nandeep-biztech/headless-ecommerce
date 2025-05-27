@@ -27,6 +27,7 @@
     "dotenv-safe": "^9.1.0",
     "headless-api-wrapper": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper.git",
     "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git#upgrade_18_react19",
+    "hoist-non-react-statics": "^3.3.2",
     "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",
     "next": "15.3.2",
@@ -34,7 +35,6 @@
     "postcss-nested": "^7.0.2",
     "react": "19.1.0",
     "react-dom": "19.1.0",
-    "react-google-recaptcha-v3": "^1.10.1",
     "react-hook-form": "^7.54.2",
     "redis": "^4.7.0",
     "schema-dts": "^1.1.5",
@@ -45,6 +45,7 @@
   },
   "devDependencies": {
     "@types/estree": "^1.0.7",
+    "@types/hoist-non-react-statics": "^3.3.6",
     "@types/js-cookie": "^3.0.6",
     "@types/node": "^20.17.50",
     "@types/react": "19.1.6",
@@ -59,9 +60,6 @@
   },
   "overrides": {
     "@types/react": "19.1.6",
-    "@types/react-dom": "19.1.5",
-    "react-google-recaptcha-v3": {
-      "react": "^19.1.0"
-    }
+    "@types/react-dom": "19.1.5"
   }
 }

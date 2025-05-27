@@ -1,4 +1,4 @@
-import { useGoogleReCaptcha } from "react-google-recaptcha-v3";
+import { useGoogleReCaptcha } from "../lib/GoogleRecaptcha";
 
 export const useRecaptcha = () => {
   const { executeRecaptcha } = useGoogleReCaptcha();

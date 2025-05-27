@@ -14,7 +14,7 @@ import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { StoreDetails } from "@/utils/cookies";
-import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
+import { GoogleReCaptchaProvider } from "../lib/GoogleRecaptcha";
 
 const ProviderLayout = ({
   children,
