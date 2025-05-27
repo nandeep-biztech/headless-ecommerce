@@ -79,9 +79,8 @@ interface Props {
     isUpdateWishlistItem: boolean
   ) => Promise<boolean>;
   handleUpdateCartItem: (
-    data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
-    reset: () => void
-  ) => Promise<boolean>;
+    data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">
+  ) => Promise<CartAPI.CartItemUpdateResponse | boolean>;
   isAddToCartLoading: boolean;
   prepareAddToCartPayload: (
     cartFormData: CartWishListFormData,
@@ -108,9 +107,8 @@ interface Props {
     payload: Omit<
       WishlistAPI.UpdateWishlistItemRequest,
       "storeId" | "currencyCode"
-    >,
-    reset?: () => void
-  ) => Promise<boolean>;
+    >
+  ) => Promise<WishlistAPI.UpdateWishlistItemResponse | boolean>;
   handleAddToQuote: (
     data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
     reset: () => void,
@@ -135,6 +133,16 @@ interface Props {
       WishlistAPI.WishlistOptionsResponse["data"] | null | undefined
     >
   >;
+  setCustomOptionsValues: Dispatch<SetStateAction<CartAPI.CartItemOptions[]>>;
+  setAttributeValues: Dispatch<
+    SetStateAction<{
+      [key: string]: AttributeOptions;
+    }>
+  >;
+  attributeValues: {
+    [key: string]: AttributeOptions;
+  };
+  customOptionsValues: CartAPI.CartItemOptions[];
 }
 
 const ProductDetailConfiguration = ({
@@ -165,6 +173,10 @@ const ProductDetailConfiguration = ({
   setQuantity,
   setCartItemResponse,
   setWishlistItemResponse,
+  setCustomOptionsValues,
+  setAttributeValues,
+  attributeValues,
+  customOptionsValues,
 }: Props) => {
   const searchParams = useSearchParams();
   const { desigerSettings } = useSetting();
@@ -182,12 +194,6 @@ const ProductDetailConfiguration = ({
   const [printingMethodFormValues, setPrintingMethodFormValues] = useState<
     PrintingMethodFormData[]
   >([]);
-  const [customOptionsValues, setCustomOptionsValues] = useState(
-    [] as CartAPI.CartItemOptions[]
-  );
-  const [attributeValues, setAttributeValues] = useState(
-    {} as { [key: string]: AttributeOptions }
-  );
   const [variantPrices, setVariantPrices] = useState<
     Record<string, ProductFormattedPrices>
   >({});
@@ -215,13 +221,6 @@ const ProductDetailConfiguration = ({
   );
 
   const isRFQEnabled = desigerSettings.rfqEnable && baseProduct.rfqEnable;
-
-  const urlParams = useMemo(() => {
-    if (searchParams.has("qty")) {
-      return Object.fromEntries(searchParams.entries());
-    }
-    return {};
-  }, [searchParams]);
 
   const quantityEnabledAttribute =
     cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute;
@@ -291,9 +290,7 @@ const ProductDetailConfiguration = ({
     if (currentProductDetails.sku != matchingVariant.sku)
       fetchMatchingVariantDetails(
         matchingVariant,
-        isUpdateCartItem ||
-          isUpdateWishlistItem ||
-          Object.keys(urlParams).length > 1
+        isUpdateCartItem || isUpdateWishlistItem
       );
 
     if (quantityEnabledAttribute) {
@@ -332,92 +329,6 @@ const ProductDetailConfiguration = ({
       setAttributeFormValues(updatedFormValues);
     }
   };
-
-  useEffect(() => {
-    if (
-      !cartItemResponse &&
-      !wishlistItemResponse &&
-      (!Object.keys(urlParams).length || cartItemId)
-    )
-      return;
-
-    // ✅ Handle Cart Item Response
-    if (cartItemResponse) {
-      if (cartItemResponse.attributes.length) {
-        const attributeOptionValues = Object.fromEntries(
-          cartItemResponse.attributes
-            .map((attr) => {
-              const productAttribute = attributes.find(
-                (attribute) => attribute.id === attr.optionId?.toString()
-              );
-              return productAttribute && attr.optionValue && attr.optionId
-                ? ([
-                    productAttribute.attributeCode,
-                    {
-                      id: attr.optionValue.toString(),
-                      label: attr.label,
-                      optionId: attr.optionId.toString(),
-                      optionValue: attr.optionValue.toString(),
-                    },
-                  ] as [string, AttributeOptions])
-                : null;
-            })
-            .filter(
-              (entry): entry is [string, AttributeOptions] => entry !== null
-            )
-        );
-        setAttributeValues(attributeOptionValues);
-      }
-
-      if (cartItemResponse.options.length) {
-        setCustomOptionsValues(cartItemResponse.options);
-      }
-    }
-
-    // ✅ Handle Wishlist Item Response
-    if (wishlistItemResponse?.options) {
-      setCustomOptionsValues(wishlistItemResponse.options);
-    }
-
-    // ✅ Handle URL Params
-    if (Object.keys(urlParams).length && !cartItemId) {
-      const attributeValuesObject = Object.fromEntries(
-        attributes
-          .map((attribute) => {
-            const selectedOptionId = urlParams[attribute.id];
-            const selectedOption = selectedOptionId
-              ? attribute.options.find(
-                  (option) => option.id === selectedOptionId
-                )
-              : null;
-
-            return selectedOption
-              ? ([
-                  attribute.attributeCode,
-                  {
-                    id: selectedOptionId,
-                    label: attribute.label,
-                    optionId: attribute.id.toString(),
-                    optionValue: selectedOptionId,
-                  },
-                ] as [string, AttributeOptions])
-              : null;
-          })
-          .filter(
-            (entry): entry is [string, AttributeOptions] => entry !== null
-          )
-      );
-      setAttributeValues(attributeValuesObject);
-    }
-  }, [
-    cartItemResponse,
-    wishlistItemResponse,
-    urlParams,
-    cartItemId,
-    setValue,
-    setAttributeValues,
-    attributes,
-  ]);
 
   const {
     handleAddToCartAction,
@@ -636,8 +547,9 @@ const ProductDetailConfiguration = ({
           isUpdateWishlistItem={isUpdateWishlistItem}
           isAddToCartLoading={isAddToCartLoading}
           isAddToWishlistEnabled={isAddToWishlistEnabled(
-            baseProduct,
+            currentProductDetails,
             isRFQEnabled,
+            Boolean(cartItemId || wishlistItemId),
             quantityEnabledAttribute
           )}
           isWishlistSubmitting={isWishlistSubmitting}

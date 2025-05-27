@@ -46,7 +46,10 @@ import ImageGallery from "./ImageGallery";
 import { useQuote } from "@/hooks/useQuote";
 import { AddToQuoteRequest } from "headless-api-wrapper-types/src/modules/quote/addToQuote";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
-import { ProductFormattedPrices } from "./ProductDetail.types";
+import {
+  AttributeOptions,
+  ProductFormattedPrices,
+} from "./ProductDetail.types";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -104,6 +107,13 @@ const ProductDetailContainer = ({
     getFormattedProductPrices(getProductPrices(quantity))
   );
   const [isFetchingVariant, setIsFetchingVariant] = useState(false);
+  const [customOptionsValues, setCustomOptionsValues] = useState(
+    [] as CartAPI.CartItemOptions[]
+  );
+  const [attributeValues, setAttributeValues] = useState(
+    {} as { [key: string]: AttributeOptions }
+  );
+
   const cartItemId = useMemo(
     () => searchParams.get("cart_item_id") ?? "",
     [searchParams]
@@ -112,6 +122,19 @@ const ProductDetailContainer = ({
     () => Number(searchParams.get("wishlist_item_id")) ?? 0,
     [searchParams]
   );
+
+  const attributes = useMemo(() => {
+    return processAttributes(
+      baseProduct.attributes ?? [],
+      cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute
+    );
+  }, [
+    processAttributes,
+    baseProduct.attributes,
+    baseProduct.qtyEnabledAttribute,
+    cartItemId,
+    wishlistItemId,
+  ]);
 
   const [cartItemResponse, setCartItemResponse] = useState<
     CartAPI.CartItemEditResponse["data"] | undefined
@@ -133,6 +156,7 @@ const ProductDetailContainer = ({
     clearAlert: clearWishlistAlert,
     fetchWishlistItem,
     updateItemToWishlist,
+    removeItemFromWishlist,
   } = useWishlist();
   const {
     addToCart,
@@ -146,6 +170,8 @@ const ProductDetailContainer = ({
     setIsFetchingCartItem,
     setValidateCartQuantity,
     validateCartQuantity,
+    setIsAddToCartLoading,
+    removeItemFromCart,
   } = useCart();
   const { localization, storeURL } = useLocalization();
   const productConfigurationLocalization =
@@ -185,7 +211,11 @@ const ProductDetailContainer = ({
     setIsFetchingVariant(false);
     if (variantDetails) {
       setProductDetails(variantDetails);
-      if (!baseProduct.qtyEnabledAttribute || isUpdatePrice) {
+      if (
+        !baseProduct.qtyEnabledAttribute ||
+        isUpdatePrice ||
+        Object.keys(urlParams).length > 1
+      ) {
         setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
       }
       setRelatedProductStates((prev) => {
@@ -220,10 +250,38 @@ const ProductDetailContainer = ({
 
         if (cartResponse) {
           setQuantity(cartResponse.qty ?? 1);
+          if (cartResponse.attributes.length) {
+            const attributeOptionValues = Object.fromEntries(
+              cartResponse.attributes
+                .map((attr) => {
+                  const productAttribute = attributes.find(
+                    (attribute) => attribute.id === attr.optionId?.toString()
+                  );
+                  return productAttribute && attr.optionValue && attr.optionId
+                    ? ([
+                        productAttribute.attributeCode,
+                        {
+                          id: attr.optionValue.toString(),
+                          label: attr.label,
+                          optionId: attr.optionId.toString(),
+                          optionValue: attr.optionValue.toString(),
+                        },
+                      ] as [string, AttributeOptions])
+                    : null;
+                })
+                .filter(
+                  (entry): entry is [string, AttributeOptions] => entry !== null
+                )
+            );
+            setAttributeValues(attributeOptionValues);
+          }
+
+          setCustomOptionsValues(cartResponse.options ?? []);
           setCartItemResponse(cartResponse);
         }
+
         if (wishlistResponse) {
-          setQuantity(Number(urlParams.qty));
+          setCustomOptionsValues(wishlistResponse.options ?? []);
           setWishlistItemResponse(wishlistResponse);
         }
       } catch (error) {
@@ -232,6 +290,38 @@ const ProductDetailContainer = ({
         setIsFetchingCartItem(false);
       }
     };
+
+    if (Object.keys(urlParams).length && !cartItemId && attributes.length) {
+      const attributeValuesObject = Object.fromEntries(
+        attributes
+          .map((attribute) => {
+            const selectedOptionId = urlParams[attribute.id];
+            const selectedOption = selectedOptionId
+              ? attribute.options.find(
+                  (option) => option.id === selectedOptionId
+                )
+              : null;
+
+            return selectedOption
+              ? ([
+                  attribute.attributeCode,
+                  {
+                    id: selectedOptionId,
+                    label: attribute.label,
+                    optionId: attribute.id.toString(),
+                    optionValue: selectedOptionId,
+                  },
+                ] as [string, AttributeOptions])
+              : null;
+          })
+          .filter(
+            (entry): entry is [string, AttributeOptions] => entry !== null
+          )
+      );
+      setAttributeValues(attributeValuesObject);
+    }
+
+    if (urlParams.qty && !cartItemId) setQuantity(Number(urlParams.qty));
 
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -272,16 +362,24 @@ const ProductDetailContainer = ({
     isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
-      return await addToCart(data, reset).then((response) => {
-        if (response) {
-          if (isUpdateWishlistItem) {
-            setWishlistItemResponse(null);
+      return await addToCart(data, reset, isUpdateWishlistItem).then(
+        async (response) => {
+          if (response) {
+            if (isUpdateWishlistItem) {
+              setIsAddToCartLoading(true);
+              await removeItemFromWishlist({
+                sku: productDetails.sku,
+                wishlistItemId: wishlistItemId,
+              });
+              setIsAddToCartLoading(false);
+              setWishlistItemResponse(null);
+            }
+            setProductDetails(baseProduct);
           }
-          setProductDetails(baseProduct);
-        }
 
-        return response;
-      });
+          return response;
+        }
+      );
     } catch {
       return false;
     }
@@ -293,33 +391,18 @@ const ProductDetailContainer = ({
     reset?: () => void
   ): Promise<boolean> => {
     try {
-      return await addItemToWishlist(payload, true, reset).then((response) => {
-        if (response) {
-          if (isUpdateCartItem) setCartItemResponse(null);
-          setProductDetails(baseProduct);
+      return await addItemToWishlist(payload, !isUpdateCartItem, reset).then(
+        async (response) => {
+          if (response) {
+            if (isUpdateCartItem) {
+              await removeItemFromCart(Number(cartItemId), true);
+            } else {
+              setProductDetails(baseProduct);
+            }
+          }
+          return response;
         }
-        return response;
-      });
-    } catch {
-      return false;
-    }
-  };
-
-  const handleUpdateItemToWishlist = async (
-    payload: Omit<
-      WishlistAPI.UpdateWishlistItemRequest,
-      "storeId" | "currencyCode"
-    >,
-    reset?: () => void
-  ): Promise<boolean> => {
-    try {
-      return await updateItemToWishlist(payload, reset).then((response) => {
-        if (response) {
-          setWishlistItemResponse(null);
-          setProductDetails(baseProduct);
-        }
-        return response;
-      });
+      );
     } catch {
       return false;
     }
@@ -513,7 +596,7 @@ const ProductDetailContainer = ({
                   prepareAddToCartPayload={prepareAddToCartPayload}
                   cartItemResponse={cartItemResponse}
                   wishlistItemResponse={wishlistItemResponse}
-                  updateItemToWishlist={handleUpdateItemToWishlist}
+                  updateItemToWishlist={updateItemToWishlist}
                   handleAddToQuote={handleAddToQuote}
                   isAddToQuoteLoading={isAddToQuoteLoading}
                   setValidateCartQuantity={setValidateCartQuantity}
@@ -521,6 +604,10 @@ const ProductDetailContainer = ({
                   processFormValues={processFormValues}
                   setCartItemResponse={setCartItemResponse}
                   setWishlistItemResponse={setWishlistItemResponse}
+                  setCustomOptionsValues={setCustomOptionsValues}
+                  setAttributeValues={setAttributeValues}
+                  attributeValues={attributeValues}
+                  customOptionsValues={customOptionsValues}
                 />
               )}
               <SocialMediaSharable

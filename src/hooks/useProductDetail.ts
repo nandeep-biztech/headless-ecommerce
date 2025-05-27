@@ -109,8 +109,12 @@ export const useProductDetail = () => {
   const isAddToWishlistEnabled = (
     product: ProductAPI.ProductDetailsResult,
     isRFQEnabled: boolean,
+    isCartWishlistUpdate: boolean,
     qtyEnabledAttribute?: string
   ) => {
+    if (isCartWishlistUpdate && getSelectedPrintingMethod(product) === null)
+      return true;
+
     return (
       !qtyEnabledAttribute &&
       !isRFQEnabled &&

@@ -5,14 +5,18 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { View } from "@/types/productList.types";
 import ProductListService from "@/services/ProductListService";
 import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
-import { Alert, AlertContainer } from "headless-ui-components/Utilities/Alert";
+import {
+  Alert,
+  AlertContainer,
+  AlertType,
+} from "headless-ui-components/Utilities/Alert";
 import {
   ProductListView,
   ProductListViewSelection,
 } from "headless-ui-components/ProductList";
 import Image from "next/image";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useEffect, useState } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import EmptyWishlist from "./EmptyWishlist";
@@ -33,6 +37,7 @@ import { useProductCard } from "@/hooks/useProductCard";
 import { useCart } from "@/hooks/useCart";
 
 const MyAccountWishlist = () => {
+  const router = useRouter();
   const { shareWishlistSettings } = useSetting();
   const { localization, storeURL } = useLocalization();
   const { setSEODetails } = useSEODetails();
@@ -40,6 +45,7 @@ const MyAccountWishlist = () => {
   const {
     alert,
     clearAlert,
+    showAlert,
     removeItemFromWishlist,
     shareWishlistItems,
     addAllItemsToCart,
@@ -71,6 +77,23 @@ const MyAccountWishlist = () => {
     metaKeywords: localization.customer.account.wishlist,
   });
 
+  const handleAlertFromQuery = useCallback(() => {
+    const alertType = searchParams.get("alert_type");
+    const alertMessage = searchParams.get("alert_message");
+
+    // Remove query parameters from the URL after processing
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete("alert_type");
+    newSearchParams.delete("alert_message");
+    router.replace(`?${newSearchParams.toString()}`);
+
+    if (alertType && alertMessage) {
+      showAlert(decodeURIComponent(alertMessage), alertType as AlertType);
+    }
+  }, [searchParams, showAlert, router]);
+
+  useEffect(() => {}, [handleAlertFromQuery]);
+
   const fetchWishlist = useCallback(async () => {
     setWishlistState((prev) => ({ ...prev, isLoading: true }));
     try {
@@ -99,7 +122,8 @@ const MyAccountWishlist = () => {
     };
 
     fetchData();
-  }, [fetchWishlist]);
+    handleAlertFromQuery();
+  }, [fetchWishlist, handleAlertFromQuery]);
 
   const handleViewChange = useCallback(
     (view: string) =>

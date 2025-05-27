@@ -42,6 +42,7 @@
     "getInTouchWithUs": "Mettiti in Contatto con Noi",
     "sendMessage": "Invia Messaggio",
     "more": "Di più",
+    "yes": "Sì",
     "descriptionTabTitle": "Descrizione",
     "additionalInformationTabTitle": "Informazioni aggiuntive"
   },
@@ -59,6 +60,8 @@
     "shopNow": "Acquista Ora",
     "addToWishlist": "Aggiungi alla Lista dei Desideri",
     "addingToWishlist": "Aggiungendo alla lista dei desideri...",
+    "updateWishlist": "Aggiorna la lista dei desideri",
+    "updatingToWishlist": "Aggiornamento della lista dei desideri...",
     "removeFromWishlist": "Rimuovi dalla Lista dei Desideri",
     "inStock": "Disponibile",
     "outOfStock": "Esaurito",
@@ -206,6 +209,7 @@
     "edit": "Modifica",
     "delete": "Elimina",
     "moveToWishlist": "Sposta nella Lista dei Desideri",
+    "movingToWishlist": "Spostamento nella lista dei desideri",
     "clearShoppingCart": "Svuota il Carrello della Spesa",
     "updateShoppingCart": "Aggiorna il Carrello della Spesa",
     "cartEstimatedShippingTax": "Stima Spedizione e Tassa",
@@ -223,7 +227,8 @@
     "subTotalExclTaxPriceTitle": "Subtotale Escl. Tassa",
     "subTotalInclTaxPriceTitle": "Subtotale Incl. Tassa",
     "shippingExclTaxPriceTitle": "Spedizione Escl. Tassa",
-    "shippingInclTaxPriceTitle": "Spedizione Incl. Tassa"
+    "shippingInclTaxPriceTitle": "Spedizione Incl. Tassa",
+    "viewPrintingLocationData": "Visualizza le posizioni di stampa"
   },
   "checkout": {
     "checkout": "Checkout",
@@ -367,7 +372,8 @@
   },
   "messages": {
     "general": {
-      "unexpectedError": "Si è verificato un errore imprevisto. Riprova più tardi."
+      "unexpectedError": "Si è verificato un errore imprevisto. Riprova più tardi.",
+      "restrictedActionError": "Accedi per continuare. Se hai già effettuato l'accesso, aggiorna la pagina e riprova."
     },
     "newsletter": {
       "success": "Ti sei iscritto con successo alla newsletter.",
