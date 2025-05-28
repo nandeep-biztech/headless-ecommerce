@@ -1,11 +1,11 @@
 'use client';
 
-import { fetchStaticBlock, StaticBlockType } from "@/actions/widget";
+import { getBlock } from "@/actions/widget";
 import RenderHtml from "@/components/RenderHtml";
 import { useEffect, useState } from "react";
 
 interface Props {
-  blockType: StaticBlockType;
+  blockType: string;
 }
 
 const StaticBlock = ({ blockType }: Props) => {
@@ -13,9 +13,11 @@ const StaticBlock = ({ blockType }: Props) => {
 
   useEffect(() => {
     const fetchData = async () => {
-      const blocksResponse = await fetchStaticBlock(blockType);
-      if (blocksResponse && 'htmlData' in blocksResponse) {
-        setHtmlData(blocksResponse.htmlData);
+      const blocksResponse = await getBlock({
+        identifier: blockType
+      });
+      if (blocksResponse?.data?.htmlData) {
+        setHtmlData(blocksResponse.data.htmlData);
       }
     };
     fetchData();

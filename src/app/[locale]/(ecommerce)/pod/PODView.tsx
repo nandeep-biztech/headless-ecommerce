@@ -1,6 +1,5 @@
 import React from "react";
 import dynamic from "next/dynamic";
-import PropositionBlock from "./PropositionBlock";
 import GenericComponent from "./GenericComponent";
 import RenderHtml from "@/components/RenderHtml";
 import { getLocaleDictionary } from "@/utils/dictionaries";
@@ -12,7 +11,8 @@ import Blog from "@/components/Blog";
 import FeaturedCategorySkeleton from "../categories/FeaturedCategorySkeleton";
 import categoryProps from "../categories/categoryProps";
 import BannerSkeleton from "../banner/BannerSkeleton";
-import { StaticBlockType } from "@/actions/widget";
+import { getBlock, StaticBlockType } from "@/actions/widget";
+import { BlockAPI } from "headless-api-wrapper-types";
 
 const Banner = dynamic(() => import("../banner/Banner"), {
   loading: () => <BannerSkeleton />,
@@ -24,17 +24,22 @@ const FeaturedCategories = dynamic(() => import("../categories/FeaturedCategorie
 
 const PODView = async() => {
   const lDic = await getLocaleDictionary();
-  const template = `
-  {{Banner}}
-  {{FeaturedCategories}}
-  {{promotionalBlock}}
-  {{PopularProducts}}
-  {{TrendingProducts}}
-  {{BrandedProducts}}
-  {{NewArrivalProducts}}
-  {{propositionBlock}}
-  {{Blog}}`;
+  const response:BlockAPI.GetBlockResponse = await getBlock({
+    identifier: ""
+  });
+  const defaultTemplate = `
+    {{Banner}}
+    {{FeaturedCategories}}
+    {{promotionalBlock}}
+    {{PopularProducts}}
+    {{TrendingProducts}}
+    {{BrandedProducts}}
+    {{NewArrivalProducts}}
+    {{proposition}}
+    {{Blog}}`;
 
+  const template = response.data?.htmlData || defaultTemplate;
+    
   const knownComponents: Record<string, JSX.Element> = {
     Banner: <Banner />,
     FeaturedCategories: <FeaturedCategories
@@ -70,8 +75,6 @@ const PODView = async() => {
       components[key] = <GenericComponent name={key as StaticBlockType} />;
     }
   }
-
-  console.log(components);
 
   return (
     <RenderHtml htmlContent={template} components={components} />
