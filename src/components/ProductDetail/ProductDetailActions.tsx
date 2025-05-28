@@ -3,13 +3,11 @@ import { CartItemCounter } from "headless-ui-components/Cart";
 import { DesignItButton } from "headless-ui-components/DesignItButton";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
-import { ProductAPI } from "headless-api-wrapper-types";
 import { Dispatch, SetStateAction } from "react";
 import { SubmissionMode } from "headless-ui-components/Cart/CartForm";
 
 interface ProductDetailActionsProps {
   quantityEnabledAttribute?: string;
-  baseProduct: ProductAPI.ProductDetailsResult;
   quantity: number;
   onQuantityChange: (newQuantity: number) => void;
   handleButtonClick: (
@@ -26,12 +24,12 @@ interface ProductDetailActionsProps {
   isWishlistSubmitting: boolean;
   isAddToQuoteLoading: boolean;
   isRFQEnabled: boolean;
+  isPdEnable: boolean;
   validateCartQuantity: boolean;
 }
 
 const ProductDetailActions = ({
   quantityEnabledAttribute,
-  baseProduct,
   quantity,
   onQuantityChange,
   handleButtonClick,
@@ -43,6 +41,7 @@ const ProductDetailActions = ({
   isWishlistSubmitting,
   isAddToQuoteLoading,
   isRFQEnabled,
+  isPdEnable,
   validateCartQuantity,
 }: ProductDetailActionsProps) => {
   const { localization } = useLocalization();
@@ -74,7 +73,7 @@ const ProductDetailActions = ({
           />
         )}
         <div className="flex flex-wrap gap-2.5">
-          {baseProduct.isPdEnable && !isRFQEnabled && (
+          {isPdEnable && (
             <DesignItButton
               localization={{
                 buttonTitle: localization.products.designItButton,
@@ -131,7 +130,11 @@ const ProductDetailActions = ({
       {isAddToWishlistEnabled && (
         <div className="flex gap-x-10">
           <Button
-            title={productConfigurationLocalization.addToWishlist}
+            title={
+              isUpdateWishlistItem
+                ? productConfigurationLocalization.updateWishlist
+                : productConfigurationLocalization.addToWishlist
+            }
             className="text-lightgray hover:text-primary group transition-all duration-300 ease-in"
             spinnerTextColorClassName="*:!text-slate-900"
             onClick={(event) =>

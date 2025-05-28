@@ -241,7 +241,10 @@ export const useCart = () => {
     }
   };
 
-  const removeItemFromCart = async (itemId: number) => {
+  const removeItemFromCart = async (
+    itemId: number,
+    fromEditCartPage: boolean = false
+  ) => {
     clearAlert();
     setIsItemRemoving(true);
     setItemsBeingUpdated((prev) => [...prev, itemId]);
@@ -250,10 +253,11 @@ export const useCart = () => {
         itemId: itemId,
       });
       if (response?.status === "success") {
-        showAlert(
-          response.message || localization.messages.cart.removeItemSuccess,
-          "success"
-        );
+        if (!fromEditCartPage)
+          showAlert(
+            response.message || localization.messages.cart.removeItemSuccess,
+            "success"
+          );
         if (!isCartPage && !isCheckoutPage) {
           await refetchCartDetails();
         }
@@ -416,15 +420,17 @@ export const useCart = () => {
 
   const addToCart = (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
-    reset: () => void
+    reset: () => void,
+    addedFromEditWishlist: boolean = false
   ) => {
-    return handleAddToCart(data, reset);
+    return handleAddToCart(data, reset, "", addedFromEditWishlist);
   };
 
   const handleAddToCart = async (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
     reset?: () => void,
-    productUrlKey?: string
+    productUrlKey?: string,
+    addedFromEditWishlist: boolean = false
   ): Promise<boolean> => {
     clearAlert();
 
@@ -435,12 +441,14 @@ export const useCart = () => {
 
       if (response?.status === "success") {
         await refetchCartDetails();
-        showAlert(
-          response.message || localization.messages.cart.addToCartSuccess,
-          "success"
-        );
+        if (!addedFromEditWishlist) {
+          showAlert(
+            response.message || localization.messages.cart.addToCartSuccess,
+            "success"
+          );
 
-        if (reset) reset();
+          if (reset) reset();
+        }
         return true;
       }
 
@@ -538,9 +546,8 @@ export const useCart = () => {
   };
 
   const updateCartItem = async (
-    data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
-    reset: () => void
-  ): Promise<boolean> => {
+    data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">
+  ): Promise<CartAPI.CartItemUpdateResponse | boolean> => {
     clearAlert();
 
     setIsAddToCartLoading(true);
@@ -555,10 +562,9 @@ export const useCart = () => {
             response.message || localization.messages.cart.updateCartItemSuccess
           )}`
         );
-        reset();
         await refetchCartDetails();
         setIsAddToCartLoading(false);
-        return true;
+        return response;
       } else if (isCartExpired(response)) {
         window.location.href = `${storeURL}${ROUTES.CART}`;
       } else {
@@ -834,5 +840,6 @@ export const useCart = () => {
     hasItemUpdateError,
     validateCartQuantity,
     setValidateCartQuantity,
+    setIsAddToCartLoading,
   };
 };
