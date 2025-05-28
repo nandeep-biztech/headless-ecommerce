@@ -214,6 +214,7 @@
     "edit": "Edit",
     "delete": "Delete",
     "moveToWishlist": "Move to Wishlist",
+    "movingToWishlist": "Moving to Wishlist",
     "clearShoppingCart": "Clear Shopping Cart",
     "updateShoppingCart": "Update Shopping Cart",
     "cartEstimatedShippingTax": "Estimate Shipping and Tax",
@@ -231,7 +232,8 @@
     "subTotalExclTaxPriceTitle": "Subtotal Excl. Tax",
     "subTotalInclTaxPriceTitle": "Subtotal Incl. Tax",
     "shippingExclTaxPriceTitle": "Shipping Excl. Tax",
-    "shippingInclTaxPriceTitle": "Shipping Incl. Tax"
+    "shippingInclTaxPriceTitle": "Shipping Incl. Tax",
+    "viewPrintingLocationData": "View Printing Locations"
   },
   "checkout": {
     "checkout": "Checkout",
@@ -384,7 +386,8 @@
   },
   "messages": {
     "general": {
-      "unexpectedError": "An unexpected error occurred. Please try again later."
+      "unexpectedError": "An unexpected error occurred. Please try again later.",
+      "restrictedActionError": "Please log in to continue. If you're already logged in, refresh the page and try again."
     },
     "newsletter": {
       "success": "You have successfully subscribed to the newsletter.",

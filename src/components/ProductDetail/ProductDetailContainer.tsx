@@ -46,7 +46,10 @@ import ImageGallery from "./ImageGallery";
 import { useQuote } from "@/hooks/useQuote";
 import { AddToQuoteRequest } from "headless-api-wrapper-types/src/modules/quote/addToQuote";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
-import { ProductFormattedPrices } from "./ProductDetail.types";
+import {
+  AttributeOptions,
+  ProductFormattedPrices,
+} from "./ProductDetail.types";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -60,6 +63,13 @@ const ProductDetailContainer = ({
   isBaseProductRelatedProductsLoading,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
+
+  const urlParams = useMemo(() => {
+    if (searchParams.has("qty")) {
+      return Object.fromEntries(searchParams.entries());
+    }
+    return {};
+  }, [searchParams]);
 
   // Getters & States
   const customerGroupId = String(
@@ -97,6 +107,13 @@ const ProductDetailContainer = ({
     getFormattedProductPrices(getProductPrices(quantity))
   );
   const [isFetchingVariant, setIsFetchingVariant] = useState(false);
+  const [customOptionsValues, setCustomOptionsValues] = useState(
+    [] as CartAPI.CartItemOptions[]
+  );
+  const [attributeValues, setAttributeValues] = useState(
+    {} as { [key: string]: AttributeOptions }
+  );
+
   const cartItemId = useMemo(
     () => searchParams.get("cart_item_id") ?? "",
     [searchParams]
@@ -105,6 +122,19 @@ const ProductDetailContainer = ({
     () => Number(searchParams.get("wishlist_item_id")) ?? 0,
     [searchParams]
   );
+
+  const attributes = useMemo(() => {
+    return processAttributes(
+      baseProduct.attributes ?? [],
+      cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute
+    );
+  }, [
+    processAttributes,
+    baseProduct.attributes,
+    baseProduct.qtyEnabledAttribute,
+    cartItemId,
+    wishlistItemId,
+  ]);
 
   const [cartItemResponse, setCartItemResponse] = useState<
     CartAPI.CartItemEditResponse["data"] | undefined
@@ -126,6 +156,7 @@ const ProductDetailContainer = ({
     clearAlert: clearWishlistAlert,
     fetchWishlistItem,
     updateItemToWishlist,
+    removeItemFromWishlist,
   } = useWishlist();
   const {
     addToCart,
@@ -139,6 +170,8 @@ const ProductDetailContainer = ({
     setIsFetchingCartItem,
     setValidateCartQuantity,
     validateCartQuantity,
+    setIsAddToCartLoading,
+    removeItemFromCart,
   } = useCart();
   const { localization, storeURL } = useLocalization();
   const productConfigurationLocalization =
@@ -178,7 +211,11 @@ const ProductDetailContainer = ({
     setIsFetchingVariant(false);
     if (variantDetails) {
       setProductDetails(variantDetails);
-      if (!baseProduct.qtyEnabledAttribute || isUpdatePrice) {
+      if (
+        !baseProduct.qtyEnabledAttribute ||
+        isUpdatePrice ||
+        Object.keys(urlParams).length > 1
+      ) {
         setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
       }
       setRelatedProductStates((prev) => {
@@ -196,6 +233,8 @@ const ProductDetailContainer = ({
 
   useEffect(() => {
     const fetchData = async () => {
+      if (urlParams.qty) setQuantity(Number(urlParams.qty));
+
       if (!cartItemId && !wishlistItemId) {
         setIsFetchingCartItem(false);
         return;
@@ -209,14 +248,80 @@ const ProductDetailContainer = ({
             : Promise.resolve(null),
         ]);
 
-        if (cartResponse) setCartItemResponse(cartResponse);
-        if (wishlistResponse) setWishlistItemResponse(wishlistResponse);
+        if (cartResponse) {
+          setQuantity(cartResponse.qty ?? 1);
+          if (cartResponse.attributes.length) {
+            const attributeOptionValues = Object.fromEntries(
+              cartResponse.attributes
+                .map((attr) => {
+                  const productAttribute = attributes.find(
+                    (attribute) => attribute.id === attr.optionId?.toString()
+                  );
+                  return productAttribute && attr.optionValue && attr.optionId
+                    ? ([
+                        productAttribute.attributeCode,
+                        {
+                          id: attr.optionValue.toString(),
+                          label: attr.label,
+                          optionId: attr.optionId.toString(),
+                          optionValue: attr.optionValue.toString(),
+                        },
+                      ] as [string, AttributeOptions])
+                    : null;
+                })
+                .filter(
+                  (entry): entry is [string, AttributeOptions] => entry !== null
+                )
+            );
+            setAttributeValues(attributeOptionValues);
+          }
+
+          setCustomOptionsValues(cartResponse.options ?? []);
+          setCartItemResponse(cartResponse);
+        }
+
+        if (wishlistResponse) {
+          setCustomOptionsValues(wishlistResponse.options ?? []);
+          setWishlistItemResponse(wishlistResponse);
+        }
       } catch (error) {
         console.error("Error fetching items:", error);
       } finally {
         setIsFetchingCartItem(false);
       }
     };
+
+    if (Object.keys(urlParams).length && !cartItemId && attributes.length) {
+      const attributeValuesObject = Object.fromEntries(
+        attributes
+          .map((attribute) => {
+            const selectedOptionId = urlParams[attribute.id];
+            const selectedOption = selectedOptionId
+              ? attribute.options.find(
+                  (option) => option.id === selectedOptionId
+                )
+              : null;
+
+            return selectedOption
+              ? ([
+                  attribute.attributeCode,
+                  {
+                    id: selectedOptionId,
+                    label: attribute.label,
+                    optionId: attribute.id.toString(),
+                    optionValue: selectedOptionId,
+                  },
+                ] as [string, AttributeOptions])
+              : null;
+          })
+          .filter(
+            (entry): entry is [string, AttributeOptions] => entry !== null
+          )
+      );
+      setAttributeValues(attributeValuesObject);
+    }
+
+    if (urlParams.qty && !cartItemId) setQuantity(Number(urlParams.qty));
 
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -257,16 +362,24 @@ const ProductDetailContainer = ({
     isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
-      return await addToCart(data, reset).then((response) => {
-        if (response) {
-          if (isUpdateWishlistItem) {
-            setWishlistItemResponse(null);
+      return await addToCart(data, reset, isUpdateWishlistItem).then(
+        async (response) => {
+          if (response) {
+            if (isUpdateWishlistItem) {
+              setIsAddToCartLoading(true);
+              await removeItemFromWishlist({
+                sku: productDetails.sku,
+                wishlistItemId: wishlistItemId,
+              });
+              setIsAddToCartLoading(false);
+              setWishlistItemResponse(null);
+            }
+            setProductDetails(baseProduct);
           }
-          setProductDetails(baseProduct);
-        }
 
-        return response;
-      });
+          return response;
+        }
+      );
     } catch {
       return false;
     }
@@ -278,33 +391,18 @@ const ProductDetailContainer = ({
     reset?: () => void
   ): Promise<boolean> => {
     try {
-      return await addItemToWishlist(payload, true, reset).then((response) => {
-        if (response) {
-          if (isUpdateCartItem) setCartItemResponse(null);
-          setProductDetails(baseProduct);
+      return await addItemToWishlist(payload, !isUpdateCartItem, reset).then(
+        async (response) => {
+          if (response) {
+            if (isUpdateCartItem) {
+              await removeItemFromCart(Number(cartItemId), true);
+            } else {
+              setProductDetails(baseProduct);
+            }
+          }
+          return response;
         }
-        return response;
-      });
-    } catch {
-      return false;
-    }
-  };
-
-  const handleUpdateItemToWishlist = async (
-    payload: Omit<
-      WishlistAPI.UpdateWishlistItemRequest,
-      "storeId" | "currencyCode"
-    >,
-    reset?: () => void
-  ): Promise<boolean> => {
-    try {
-      return await updateItemToWishlist(payload, reset).then((response) => {
-        if (response) {
-          setWishlistItemResponse(null);
-          setProductDetails(baseProduct);
-        }
-        return response;
-      });
+      );
     } catch {
       return false;
     }
@@ -370,111 +468,139 @@ const ProductDetailContainer = ({
             <div
               className={`w-full xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 xl:mt-0 xl:ps-16`}
             >
-              <div
-                className={
-                  isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                }
-              >
-                <HeadingElement
-                  type="h1"
-                  titleClass="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3"
-                >
-                  {productDetails?.name}
-                </HeadingElement>
-              </div>
-              <div
-                className={`flex flex-wrap items-center justify-between gap-y-2${
-                  isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
-                  <StockStatus
-                    configureStatus={stockConfigureClasses(productDetails)}
-                    statusName={stockStatusClass(
-                      productDetails?.stock ?? true,
-                      "name"
-                    )}
-                  />
-                  {Boolean(
-                    productDetails?.reviewCount &&
-                      productDetails.reviewCount > 0
-                  ) ? (
-                    <div
-                      className="flex items-center justify-center space-x-1 cursor-pointer"
-                      onClick={() =>
-                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                      }
+              {isFetchingVariant && (
+                <>
+                  <div className="mb-4">
+                    <div className="skeleton rounded-lg h-12 w-3/4"></div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between mb-10">
+                    <div className="flex items-center md:w-1/2">
+                      <div className="skeleton rounded-lg h-9 w-32"></div>
+                    </div>
+                    <div className="md:w-1/2 flex lg:justify-end">
+                      <div className="skeleton rounded-lg h-9 w-52"></div>
+                    </div>
+                  </div>
+                  <div className="mb-4 md:mb-10">
+                    <div className="skeleton rounded-lg h-4 w-full mb-1"></div>
+                    <div className="skeleton rounded-lg h-4 w-5/6 mb-1"></div>
+                    <div className="skeleton rounded-lg h-4 w-full mb-1"></div>
+                  </div>
+                </>
+              )}
+              {!isFetchingVariant && (
+                <>
+                  <div
+                    className={
+                      isFetchingVariant ? "pointer-events-none opacity-30" : ""
+                    }
+                  >
+                    <HeadingElement
+                      type="h1"
+                      titleClass="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3"
                     >
-                      <div className="flex">
-                        <Rating
-                          {...getRatingConfig({
-                            isReadonly: true,
-                            initialRating: productDetails.rating,
-                          })}
-                        />
-                      </div>
-                      {productDetails?.reviewCount &&
-                        productDetails?.reviewCount > 0 && (
-                          <p className="text-sm leading-4 text-lightgray">
-                            ({productDetails.reviewCount ?? 0})
-                          </p>
+                      {productDetails?.name}
+                    </HeadingElement>
+                  </div>
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-y-2${
+                      isFetchingVariant ? "pointer-events-none opacity-30" : ""
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
+                      <StockStatus
+                        configureStatus={stockConfigureClasses(productDetails)}
+                        statusName={stockStatusClass(
+                          productDetails?.stock ?? true,
+                          "name"
                         )}
+                      />
+                      {Boolean(
+                        productDetails?.reviewCount &&
+                          productDetails.reviewCount > 0
+                      ) ? (
+                        <div
+                          className="flex items-center justify-center space-x-1 cursor-pointer"
+                          onClick={() =>
+                            handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                          }
+                        >
+                          <div className="flex">
+                            <Rating
+                              {...getRatingConfig({
+                                isReadonly: true,
+                                initialRating: productDetails.rating,
+                              })}
+                            />
+                          </div>
+                          {productDetails?.reviewCount &&
+                            productDetails?.reviewCount > 0 && (
+                              <p className="text-sm leading-4 text-lightgray">
+                                ({productDetails.reviewCount ?? 0})
+                              </p>
+                            )}
+                        </div>
+                      ) : (
+                        <div
+                          className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
+                          onClick={() =>
+                            handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                          }
+                        >
+                          {localization.products.firstReviewMessage}
+                        </div>
+                      )}
                     </div>
-                  ) : (
-                    <div
-                      className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
-                      onClick={() =>
-                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                      }
-                    >
-                      {localization.products.firstReviewMessage}
-                    </div>
-                  )}
-                </div>
-                <p className="text-lightgray md:text-lg">
-                  SKU: <span>{productDetails?.sku}</span>
-                </p>
-              </div>
-              <ProductPrice
-                basePrice={priceBreakdown.basePriceExclTax}
-                basePriceInclTax={priceBreakdown.basePrice}
-                finalPrice={priceBreakdown.discountedPriceExclTax}
-                finalPriceInclTax={priceBreakdown.discountedPrice}
-                displayPrice={taxPriceDisplaySettings.productCatalog}
-                exclTaxPriceTitle={
-                  productConfigurationLocalization.exclTaxPriceTitle
-                }
-                className={
-                  isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                }
-              />
-              {productDetails?.customAttributes?.shortDescription && (
-                <div
-                  className={`text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3${
-                    isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                  }`}
-                >
-                  <RenderHtml
-                    htmlContent={
-                      productDetails?.customAttributes?.shortDescription
+                    <p className="text-lightgray md:text-lg">
+                      SKU: <span>{productDetails?.sku}</span>
+                    </p>
+                  </div>
+                  <ProductPrice
+                    basePrice={priceBreakdown.basePriceExclTax}
+                    basePriceInclTax={priceBreakdown.basePrice}
+                    finalPrice={priceBreakdown.discountedPriceExclTax}
+                    finalPriceInclTax={priceBreakdown.discountedPrice}
+                    displayPrice={taxPriceDisplaySettings.productCatalog}
+                    exclTaxPriceTitle={
+                      productConfigurationLocalization.exclTaxPriceTitle
+                    }
+                    className={
+                      isFetchingVariant ? "pointer-events-none opacity-30" : ""
                     }
                   />
-                </div>
-              )}
-              {productDetails?.tierPrices && (
-                <TierPrices
-                  tierPrices={formattedTierPrices()}
-                  className={
-                    isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                  }
-                  localization={{
-                    buy: productConfigurationLocalization.buy,
-                    for: productConfigurationLocalization.for,
-                    eachAnd: productConfigurationLocalization.eachAnd,
-                    savePercentage:
-                      productConfigurationLocalization.savePercentage,
-                  }}
-                />
+                  {productDetails?.customAttributes?.shortDescription && (
+                    <div
+                      className={`text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3${
+                        isFetchingVariant
+                          ? "pointer-events-none opacity-30"
+                          : ""
+                      }`}
+                    >
+                      <RenderHtml
+                        htmlContent={
+                          productDetails?.customAttributes?.shortDescription
+                        }
+                      />
+                    </div>
+                  )}
+                  {productDetails?.tierPrices && (
+                    <TierPrices
+                      tierPrices={formattedTierPrices()}
+                      className={
+                        isFetchingVariant
+                          ? "pointer-events-none opacity-30"
+                          : ""
+                      }
+                      localization={{
+                        buy: productConfigurationLocalization.buy,
+                        for: productConfigurationLocalization.for,
+                        eachAnd: productConfigurationLocalization.eachAnd,
+                        savePercentage:
+                          productConfigurationLocalization.savePercentage,
+                      }}
+                    />
+                  )}
+                </>
               )}
               {isFetchingCartItem && <CartFormSkeleton />}
               {!isFetchingCartItem && (
@@ -498,7 +624,7 @@ const ProductDetailContainer = ({
                   prepareAddToCartPayload={prepareAddToCartPayload}
                   cartItemResponse={cartItemResponse}
                   wishlistItemResponse={wishlistItemResponse}
-                  updateItemToWishlist={handleUpdateItemToWishlist}
+                  updateItemToWishlist={updateItemToWishlist}
                   handleAddToQuote={handleAddToQuote}
                   isAddToQuoteLoading={isAddToQuoteLoading}
                   setValidateCartQuantity={setValidateCartQuantity}
@@ -506,6 +632,10 @@ const ProductDetailContainer = ({
                   processFormValues={processFormValues}
                   setCartItemResponse={setCartItemResponse}
                   setWishlistItemResponse={setWishlistItemResponse}
+                  setCustomOptionsValues={setCustomOptionsValues}
+                  setAttributeValues={setAttributeValues}
+                  attributeValues={attributeValues}
+                  customOptionsValues={customOptionsValues}
                 />
               )}
               <SocialMediaSharable

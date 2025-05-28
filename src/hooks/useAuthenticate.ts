@@ -153,7 +153,7 @@ export const useAuthenticate = () => {
       const dataToSubmit = {
         ...data,
         resetPasswordUrl: `${storeURL}${ROUTES.RESET_PASSWORD}`,
-        reCaptchaToken: await generateRecaptchaToken('forgot-password')
+        reCaptchaToken: await generateRecaptchaToken('forgotPassword')
       };
       const response = await forgotPasswordUser(dataToSubmit);
       if (response.status === "success") {
@@ -187,7 +187,7 @@ export const useAuthenticate = () => {
         ...dataToSubmit,
         id,
         resetToken: token,
-        reCaptchaToken: await generateRecaptchaToken('reset-password')
+        reCaptchaToken: await generateRecaptchaToken('resetPassword')
       });
       if (response.status === "success") {
         reset();

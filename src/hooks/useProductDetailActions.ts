@@ -15,6 +15,9 @@ import {
 import { useCallback, useState, useRef, SetStateAction, Dispatch } from "react";
 import { useDesignerTool } from "./useDesignerTool";
 import { AttributeOptions } from "headless-ui-components/ProductDetails";
+import { useRouter } from "next/navigation";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { ROUTES } from "@/constants/route";
 
 interface ProductDetailActionsProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -30,9 +33,8 @@ interface ProductDetailActionsProps {
     isUpdateWishlistItem: boolean
   ) => Promise<boolean>;
   handleUpdateCartItem: (
-    data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">,
-    reset: () => void
-  ) => Promise<boolean>;
+    data: Omit<CartAPI.CartItemUpdateRequest, "storeId" | "cartId">
+  ) => Promise<CartAPI.CartItemUpdateResponse | boolean>;
   isAddToCartLoading: boolean;
   handleAddToWishlist: (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
@@ -75,9 +77,8 @@ interface ProductDetailActionsProps {
     payload: Omit<
       WishlistAPI.UpdateWishlistItemRequest,
       "storeId" | "currencyCode"
-    >,
-    reset?: () => void
-  ) => Promise<boolean>;
+    >
+  ) => Promise<WishlistAPI.UpdateWishlistItemResponse | boolean>;
   setAttributeValues: Dispatch<
     SetStateAction<{
       [key: string]: AttributeOptions;
@@ -127,6 +128,7 @@ interface ProductDetailActionsProps {
       WishlistAPI.WishlistOptionsResponse["data"] | null | undefined
     >
   >;
+  setQuantity: Dispatch<SetStateAction<number>>;
 }
 
 export const useProductDetailActions = ({
@@ -159,7 +161,10 @@ export const useProductDetailActions = ({
   setPrintingMethodFormValues,
   setCartItemResponse,
   setWishlistItemResponse,
+  setQuantity,
 }: ProductDetailActionsProps) => {
+  const router = useRouter();
+  const { storeURL, localization } = useLocalization();
   const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool(
     getPriceByQtyAndAttributes
   );
@@ -169,6 +174,7 @@ export const useProductDetailActions = ({
   } | null>(null);
 
   const resetSelections = useCallback(() => {
+    setQuantity(1);
     setCartItemResponse(null);
     setWishlistItemResponse(null);
     setAttributeValues({});
@@ -185,6 +191,7 @@ export const useProductDetailActions = ({
     setAttributeFormValues,
     setCustomOptionFormValues,
     setPrintingMethodFormValues,
+    setQuantity,
   ]);
 
   const handleAddToCartAction = useCallback(
@@ -218,7 +225,13 @@ export const useProductDetailActions = ({
         ).then((response) => {
           if (response) {
             if (isUpdateWishlistItem) {
-              window.history.pushState(null, "", `?`);
+              router.push(
+                `${storeURL}${
+                  ROUTES.MYACCOUNT_WISHLIST
+                }?alert_type=success&alert_message=${encodeURIComponent(
+                  localization.messages.cart.addToCartSuccess
+                )}`
+              );
             }
 
             resetSelections();
@@ -249,51 +262,37 @@ export const useProductDetailActions = ({
       setPriceBreakdown,
       getFormattedProductPrices,
       getProductPrices,
+      router,
+      storeURL,
+      localization.messages.cart.addToCartSuccess,
     ]
   );
 
   const handleUpdateCartItemAction = useCallback(
-    async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
-      try {
-        if (data.qty === 0) {
-          setValidateCartQuantity(true);
-          return false;
-        }
-
-        return await handleUpdateCartItem(
-          {
-            items: [
-              {
-                sku: baseProduct.sku,
-                itemId: Number(cartItemId),
-                qty: data.qty,
-                productId: baseProduct.id.toString(),
-                attributes: data.attributes,
-              },
-            ],
-            options: data.options,
-          },
-          reset
-        ).then((response) => {
-          if (response) {
-            resetSelections();
-            setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-          }
-          return response;
-        });
-      } catch {
-        return false;
+    async (data: CartWishListFormData) => {
+      if (data.qty === 0) {
+        setValidateCartQuantity(true);
+        return;
       }
+
+      await handleUpdateCartItem({
+        items: [
+          {
+            sku: baseProduct.sku,
+            itemId: Number(cartItemId),
+            qty: data.qty,
+            productId: baseProduct.id.toString(),
+            attributes: data.attributes,
+          },
+        ],
+        options: data.options,
+      });
     },
     [
       handleUpdateCartItem,
       baseProduct.sku,
       baseProduct.id,
       cartItemId,
-      setPriceBreakdown,
-      getFormattedProductPrices,
-      getProductPrices,
-      resetSelections,
       setValidateCartQuantity,
     ]
   );
@@ -312,12 +311,17 @@ export const useProductDetailActions = ({
         ).then((response) => {
           if (response) {
             if (isUpdateCartItem) {
-              window.history.pushState(null, "", `?`);
+              router.push(
+                `${storeURL}${
+                  ROUTES.CART
+                }?alert_type=success&alert_message=${encodeURIComponent(
+                  localization.messages.cart.moveToWishlistSuccess
+                )}`
+              );
+            } else {
+              resetSelections();
+              setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
             }
-
-            resetSelections();
-            setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-            setIsWishlistSubmitting(false);
           }
           return response;
         });
@@ -333,26 +337,38 @@ export const useProductDetailActions = ({
       setPriceBreakdown,
       getFormattedProductPrices,
       getProductPrices,
+      router,
+      storeURL,
+      localization.messages.cart.moveToWishlistSuccess,
     ]
   );
 
   const handleUpdateWishlistItemAction = useCallback(
-    async (data: CartWishListFormData, reset: () => void): Promise<boolean> => {
+    async (
+      data: CartWishListFormData
+    ): Promise<WishlistAPI.UpdateWishlistItemResponse | boolean> => {
       try {
         setIsWishlistSubmitting(true);
-        return await updateItemToWishlist(
-          { wishlistItemId, sku: baseProduct.sku, ...data },
-          reset
-        ).then((response) => {
-          if (response) {
-            window.history.pushState(null, "", `?`);
-            resetSelections();
-            setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-            setIsWishlistSubmitting(false);
+        return await updateItemToWishlist({
+          wishlistItemId,
+          sku: baseProduct.sku,
+          ...data,
+        }).then((response) => {
+          if (typeof response === "object") {
+            router.push(
+              `${storeURL}${
+                ROUTES.MYACCOUNT_WISHLIST
+              }?alert_type=success&alert_message=${encodeURIComponent(
+                response.message ??
+                  localization.messages.wishlist.updateToWishlistSuccess
+              )}`
+            );
           }
+          if (!response) setIsWishlistSubmitting(false);
           return response;
         });
       } catch {
+        setIsWishlistSubmitting(false);
         return false;
       }
     },
@@ -360,10 +376,9 @@ export const useProductDetailActions = ({
       updateItemToWishlist,
       wishlistItemId,
       baseProduct.sku,
-      resetSelections,
-      setPriceBreakdown,
-      getFormattedProductPrices,
-      getProductPrices,
+      router,
+      storeURL,
+      localization.messages.wishlist.updateToWishlistSuccess,
     ]
   );
 
