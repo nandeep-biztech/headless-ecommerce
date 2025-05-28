@@ -37,6 +37,7 @@ const CustomerCartView = () => {
     moveItemToWishlist,
     alert: wishlistAlert,
     clearAlert: clearWishlistAlert,
+    itemsMovingToWishlist,
   } = useWishlist();
   const {
     showAlerts: setReOrderErrors,
@@ -166,7 +167,10 @@ const CustomerCartView = () => {
           </h1>
           {isLoading && <CartPageSkeleton />}
           {!isLoading && !hasItems && (
-            <EmptyCart handleContinueShopping={handleContinueShopping} />
+            <EmptyCart
+              handleContinueShopping={handleContinueShopping}
+              emptyMessage={localization.cart.emptyCart}
+            />
           )}
           {!isLoading && hasItems && (
             <div className="flex flex-wrap">
@@ -184,17 +188,24 @@ const CustomerCartView = () => {
                     edit: localization.cart.edit,
                     delete: localization.cart.delete,
                     moveToWishlist: localization.cart.moveToWishlist,
+                    movingToWishlist: localization.cart.movingToWishlist,
                     exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
                     quantityRequired: localization.errors.general.required,
                     minQuantity: localization.errors.general.minNumber.replace(
                       "{min}",
                       "0"
                     ),
+                    viewPrintingLocationData:
+                      localization.cart.viewPrintingLocationData,
+                    close: localization.customer.label.close,
+                    location: localization.products.printLocation,
+                    printingMethod: localization.products.printingMethod,
                   }}
                   handleQuantityChange={handleQuantityChange}
                   handleCartItemAction={handleCartItemAction}
                   itemsBeingUpdated={itemsBeingUpdated}
                   isItemRemoving={isItemRemoving}
+                  itemsMovingToWishlist={itemsMovingToWishlist}
                   storeURL={storeURL}
                   displayPrice={
                     cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX

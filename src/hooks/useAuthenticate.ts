@@ -10,7 +10,11 @@ import {
   socialLoginUser,
 } from "@/actions/auth";
 import { revalidateProductSlider } from "@/actions/wishlist";
-import { AUTH_BROADHCAST_CHANNEL } from "@/constants/customer";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import {
+  AUTH_BROADHCAST_CHANNEL,
+  LOCAL_STORAGE_KEY,
+} from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
@@ -31,6 +35,7 @@ import {
 } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
+import { useRecaptcha } from "./useRecaptcha";
 export const useAuthenticate = () => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization, storeURL } = useLocalization();
@@ -39,6 +44,7 @@ export const useAuthenticate = () => {
   const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const { tokenExpirySettings } = useSetting();
+  const { generateRecaptchaToken } = useRecaptcha();
 
   const handleAlertFromQuery = useCallback(() => {
     const alertType = searchParams.get("alert_type");
@@ -65,7 +71,13 @@ export const useAuthenticate = () => {
     clearAlert();
     try {
       const dataToSubmit = trimSpaces(omit(data, ["confirmPassword"]));
-      const response = await registerUser(dataToSubmit);
+      const { origin } = new URL(storeURL);
+      
+      const response = await registerUser({
+        ...dataToSubmit,
+        redirectUrl: `${origin}${API_ROUTES.GET_ACCOUNT_VERIFY}`,
+        reCaptchaToken: await generateRecaptchaToken('registration')
+      });
       if (response.status === "success") {
         reset();
         router.push(
@@ -86,10 +98,14 @@ export const useAuthenticate = () => {
 
   const handleLogin = async (data: LoginFormData, reset: () => void) => {
     clearAlert();
+    const dataToSubmit = {
+      ...data,
+      reCaptchaToken: await generateRecaptchaToken('login')
+    };
     try {
-      const dataToSubmit = data;
       const response = await loginUser(dataToSubmit, tokenExpirySettings);
       if (response.status === "success") {
+        localStorage.setItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN, "true");
         reset();
         showAlert(
           response.message || localization.messages.login.success,
@@ -137,6 +153,7 @@ export const useAuthenticate = () => {
       const dataToSubmit = {
         ...data,
         resetPasswordUrl: `${storeURL}${ROUTES.RESET_PASSWORD}`,
+        reCaptchaToken: await generateRecaptchaToken('forgotPassword')
       };
       const response = await forgotPasswordUser(dataToSubmit);
       if (response.status === "success") {
@@ -170,6 +187,7 @@ export const useAuthenticate = () => {
         ...dataToSubmit,
         id,
         resetToken: token,
+        reCaptchaToken: await generateRecaptchaToken('resetPassword')
       });
       if (response.status === "success") {
         reset();
@@ -193,6 +211,7 @@ export const useAuthenticate = () => {
     try {
       const response = await logoutUser();
       if (response.status === "success") {
+        localStorage.removeItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN);
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "logout" });
         broadcast.close();

@@ -9,6 +9,7 @@ import { useWishlistItems } from "@/contexts/WishlistContext";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { Autoplay } from "swiper/modules";
 import { useDesignerTool } from "./useDesignerTool";
+import { useSetting } from "@/contexts/SettingContext";
 
 export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
   const router = useRouter();
@@ -27,6 +28,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
   } = useWishlist();
   const { wishlistItems } = useWishlistItems();
   const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
+	const { desigerSettings } = useSetting();
 
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
@@ -158,11 +160,13 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
       onShopNowClick: handleShopNowClick,
       onWishlistClick: handleWishlistClick,
       onDesignItClick: handleDesignItClick,
+      isDesignerToolEnabled: desigerSettings.isPdEnable,
     }),
     [
       localization.products,
       localization.cart,
       storeURL,
+      desigerSettings,
       handleCardClick,
       handleShopNowClick,
       handleWishlistClick,

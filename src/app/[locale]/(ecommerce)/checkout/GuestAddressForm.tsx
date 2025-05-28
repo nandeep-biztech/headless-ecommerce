@@ -88,7 +88,7 @@ const GuestAddressForm = ({
     if (field === "postcode") {
       debouncedPostcodeUpdate(formData.postcode);
     }
-    if (field !== "countryId" && field !== "region" && field !== "postcode") {
+    if (field !== "countryId" && field !== "regionId" && field !== "postcode") {
       const updatedFormData = {
         ...formData,
         street: Array.isArray(formData.street)

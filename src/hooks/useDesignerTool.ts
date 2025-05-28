@@ -1,11 +1,9 @@
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
+import { CartWishListFormData, PrintingMethodFormData } from "headless-ui-components/Cart/CartForm";
 import { useCallback } from "react";
 import Cookies from "js-cookie";
-import { ProductAPI } from "headless-api-wrapper-types";
-import { useQTYAttributePriceCalculation } from "headless-ui-components/ProductDetails";
-import { COOKIE_STORAGE_KEY, NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
-import { useProductDetail } from "./useProductDetail";
+import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
+import { ProductFormattedPrices, ProductPrices } from "@/components/ProductDetail/ProductDetail.types";
 
 interface DesignerToolData {
   id: string;
@@ -55,21 +53,15 @@ interface ValueObj {
 /**
  * Hook for handling designer tool functionality
  */
-const useDesignerTool = () => {
+const useDesignerTool = (
+  getPriceByQtyAndAttributes?: (
+  enteredQty: number | null,
+  customOptionFormValues: CartAPI.AddToCartOption[],
+  printingMethodFormValues: PrintingMethodFormData[],
+  matchingVariant?: ProductAPI.ConfigurableProductLinks,
+  shouldReturnFormattedPrice?: boolean
+) => ProductPrices | ProductFormattedPrices) => {
   const { storeDetails } = useLocalization();
-  const customerGroupId = String(
-    Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
-      NOT_LOGGED_IN_CUSTOMER_GROUP_ID
-  );
-  const currentLocale = Cookies.get("CURRENT_LOCALE");
-  const {
-    selectedCurrency
-  } = useProductDetail();
-  const { getPriceByQtyAndAttributes } = useQTYAttributePriceCalculation(
-    customerGroupId,
-    selectedCurrency(),
-    currentLocale
-  );
 
   /**
    * Creates and submits a form to redirect to the designer tool
@@ -137,7 +129,7 @@ const useDesignerTool = () => {
       printing_method: {
         PrintingMethodId: method.id,
         PrintingMethodName: method.name,
-        price: method.price.toString()
+        price: (method.price ?? '').toString()
       }
     }));
 
@@ -189,10 +181,11 @@ const useDesignerTool = () => {
             ? configurableProductLinks.find(link => link.productId == String(productId))
             : null;
           let configurableProductPrices = null;
-          if (configurableProductLinksData) {
+          if (configurableProductLinksData && getPriceByQtyAndAttributes) {
             configurableProductPrices = getPriceByQtyAndAttributes(
               variantAttribute.qty?.[optionValue] ?? 0,
-              false,
+              [],
+              [],
               configurableProductLinksData,
               false
             );
@@ -217,7 +210,7 @@ const useDesignerTool = () => {
               id: String(productId),
               price: Number(configurableProductLinksData.basePrice),
               quantity: Number(variantAttribute.qty?.[optionValue] ?? 0),
-              totalprice: Number(configurableProductPrices.price)
+              totalprice: Number(configurableProductPrices.discountedPrice)
             });
           }
         });
