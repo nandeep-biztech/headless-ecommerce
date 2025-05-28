@@ -216,6 +216,8 @@ const ProductDetailConfiguration = ({
 
   const isRFQEnabled = desigerSettings.rfqEnable && baseProduct.rfqEnable;
 
+  const isPdEnable = desigerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
+
   const urlParams = useMemo(() => {
     if (searchParams.has("qty")) {
       return Object.fromEntries(searchParams.entries());
@@ -615,7 +617,6 @@ const ProductDetailConfiguration = ({
         )}
         <ProductDetailActions
           quantityEnabledAttribute={quantityEnabledAttribute}
-          baseProduct={baseProduct}
           quantity={quantity}
           onQuantityChange={onQuantityChange}
           handleButtonClick={handleButtonClick}
@@ -631,6 +632,7 @@ const ProductDetailConfiguration = ({
           isWishlistSubmitting={isWishlistSubmitting}
           isAddToQuoteLoading={isAddToQuoteLoading}
           isRFQEnabled={isRFQEnabled}
+          isPdEnable={isPdEnable}
           validateCartQuantity={validateCartQuantity}
         />
       </form>

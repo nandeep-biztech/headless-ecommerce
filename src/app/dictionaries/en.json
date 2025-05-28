@@ -271,7 +271,12 @@
     "clearQuote": "Clear Quote",
     "submitQuote": "Submit Quote",
     "approveQuote": "Approve",
-    "rejectQuote": "Reject"
+    "rejectQuote": "Reject",
+    "comment": "Comment",
+    "attachment": "Attach Files",
+    "sendMessage": "Send Message",
+    "communicationHistory": "Communication History",
+    "attachments": "Attachments"
   },
   "placeholders": {
     "email": "Enter your Email",
@@ -460,6 +465,7 @@
     "quote": {
       "addToQuoteSuccess": "The item has been successfully added to your quote.",
       "addToQuoteError": "An error occurred while adding the item to your quote.",
+      "addCommentToQuoteError": "An error occurred while adding the comment to your quote.",
       "clearCustomerQuoteSuccess": "Customer quote cleared successfully!",
       "clearCustomerQuoteError": "Failed to clear customer quote."
     }

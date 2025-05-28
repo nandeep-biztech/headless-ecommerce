@@ -9,24 +9,21 @@ import React, { useEffect } from 'react';
 import { formatDate, generateRoute } from '@/utils/helpers';
 import Link, { LinkProps } from 'next/link';
 import { QuoteDetailBody, QuoteDetailHeader } from 'headless-ui-components/Quote';
-import { useSetting } from '@/contexts/SettingContext';
 import QuoteApproveReject from './QuoteApproveReject';
 import QuoteCommentSection from './QuoteCommentSection';
 
 interface QuoteDetailLayoutProps {
-  response: QuoteAPI.QuoteDetailResponse
+  response: QuoteAPI.QuoteDetailResponse;
 }
 
 const LinkComponent = (props: LinkProps) => <Link {...props} />;
 
 const QuoteDetailLayout = ({
-  response
+  response,
 }: QuoteDetailLayoutProps) => {
   const { localization } = useLocalization();
   const { setSEODetails } = useSEODetails();
-  const { orderDetailTaxSettings } = useSetting();
   const quoteDetails = response.data;
-  const quoteDetailsItems = quoteDetails?.items;
 
   if (!quoteDetails) {
     redirect(ROUTES.MYACCOUNT_QUOTES);
@@ -64,27 +61,36 @@ const QuoteDetailLayout = ({
           }
         )}
       />
-      <QuoteDetailBody
-        response={response}
-        localization={{
-          productName: localization.orderDetails.productName,
-          price: localization.orderDetails.price,
-          qty: localization.orderDetails.qty,
-          subtotal: localization.orderDetails.subtotal,
-          tax: localization.orderDetails.tax,
-          grandTotal: localization.orderDetails.grandTotal,
-        }}
-        taxSettings={orderDetailTaxSettings}
-      />
-      <QuoteApproveReject
-        quoteId={quoteDetails.quoteId}
-        localization= {{
-          approveQuote: localization.quote.approveQuote,
-          rejectQuote: localization.quote.rejectQuote,
-        }}
-      />
+      <div className='border rounded-lg p-4 lg:p-7'>
+        <QuoteDetailBody
+          response={response}
+          localization={{
+            productName: localization.orderDetails.productName,
+            price: localization.orderDetails.price,
+            qty: localization.orderDetails.qty,
+            subtotal: localization.orderDetails.subtotal,
+            tax: localization.orderDetails.tax,
+            grandTotal: localization.orderDetails.grandTotal,
+          }}
+        />
+        <QuoteApproveReject
+          quoteId={quoteDetails.quoteId}
+          localization={{
+            approveQuote: localization.quote.approveQuote,
+            rejectQuote: localization.quote.rejectQuote,
+          }}
+        />
+      </div>
       <QuoteCommentSection
         quoteId={quoteDetails.quoteId}
+        localization={{
+          attachment: localization.quote.attachment,
+          comment: localization.quote.comment,
+          chooseFile: localization.general.chooseFile,
+          sendMessage: localization.quote.sendMessage,
+          communicationHistory: localization.quote.communicationHistory,
+          attachments: localization.quote.attachments,
+        }}
       />
     </>
   );

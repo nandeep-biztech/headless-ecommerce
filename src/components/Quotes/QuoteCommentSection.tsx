@@ -1,24 +1,52 @@
-import { QuoteCommentForm, QuoteCommentFormData } from 'headless-ui-components/Quote'
-import React from 'react'
+import { useQuote } from '@/hooks/useQuote';
+import { QuoteCommentForm } from 'headless-ui-components/Quote'
+import { Alert } from 'headless-ui-components/Utilities/Alert';
+import React, { useEffect } from 'react'
+import QuoteCommentListing from './QuoteCommentListing';
 
 interface Props{
-  quoteId: number,
+  quoteId: number;
+  localization: {
+    comment: string;
+    sendMessage: string;
+    chooseFile: string;
+    communicationHistory: string;
+    attachments: string;
+    attachment: string;
+  }
 }
 const QuoteCommentSection = ({
-  quoteId
+  quoteId,
+  localization,
 }: Props) => {
-  const handleQuoteCommentAdd = (data: QuoteCommentFormData, reset: () => void) => {
-    console.log("data", data)
-  }
+  const {
+    quoteComments,
+    alert,
+    clearAlert,
+    addQuoteComment,
+    fetchQuoteComments
+  } = useQuote();
+
+  useEffect(() => {
+    fetchQuoteComments(quoteId);
+  }, [quoteId]);
   return (
-    <div className='bg-zinc-200 p-4 md:p-7 rounded-lg mt-5'>
+    <div className='border rounded-lg p-4 lg:p-7 mt-12'>
+      {alert && (
+        <Alert
+          message={alert.message}
+          type={alert.type}
+          onClose={clearAlert}
+        />
+      )}
       <QuoteCommentForm
         quoteId={quoteId}
-        localization={{
-          comment: "Comment",
-          chooseFile: "Choose File"
-        }}
-        onFormSubmit={handleQuoteCommentAdd}
+        localization={localization}
+        onFormSubmit={addQuoteComment}
+      />
+      <QuoteCommentListing
+        comments={quoteComments}
+        localization={localization}
       />
     </div>
   )

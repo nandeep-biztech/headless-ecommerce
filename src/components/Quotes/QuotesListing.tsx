@@ -10,7 +10,7 @@ import { ProductAPI, QuoteAPI } from 'headless-api-wrapper-types';
 import Link from 'next/link';
 import { generateRoute } from '@/utils/helpers';
 import { ROUTES } from '@/constants/route';
-import { getMyAccountQuotes } from '@/actions/quotes';
+import { getMyAccountQuotes } from '@/actions/quote';
 
 interface QuotesListingProps {
   currentPage: number;

@@ -22,5 +22,5 @@ export const isPrintingRoute = () => {
   const headersList = headers();
   const currentPath = headersList.get("x-current-path") ?? "";
 
-  return currentPath.includes("/print") && currentPath.includes("/orders");
+  return currentPath.includes("/print") && (currentPath.includes("/orders") || currentPath.includes("/quotes"));
 };

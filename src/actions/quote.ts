@@ -149,3 +149,87 @@ export async function getQuoteDetails({
     return {} as QuoteAPI.QuoteDetailResponse;
   }
 }
+
+export async function getMyAccountQuotes(
+  payload: Omit<QuoteAPI.QuoteItemsAccountRequest, "storeId" | "currencyCode">
+): Promise<QuoteAPI.QuoteItemsAccountResponse> {
+  try {
+    const client = await createCustomerClientInstance();
+    let response: QuoteAPI.QuoteItemsAccountResponse =
+      {} as QuoteAPI.QuoteItemsAccountResponse;
+
+    if (client) {
+      response = await client
+        .request("getQuoteItemsAccount")
+        .params(payload)
+        .execute();
+    }
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch order details:", error);
+    return {} as QuoteAPI.QuoteItemsAccountResponse;
+  }
+}
+
+export async function addCommentToQuote(
+  data: Omit<QuoteAPI.QuoteCommentSubmitRequest, "storeId" | "currencyCode">
+): Promise<QuoteAPI.AddToQuoteResponse> {
+  try {
+    const response: QuoteAPI.AddToQuoteResponse = await (
+      await client()
+    )
+      .request("submitQuoteComment")
+      .body(data)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to add product to quote:", error);
+    throw error;
+  }
+}
+
+export async function fetchCommentOfQuote(
+  quoteId: number
+): Promise<QuoteAPI.QuoteCommentListResponse> {
+  try {
+    const client = await createCustomerClientInstance();
+    let response: QuoteAPI.QuoteCommentListResponse =
+      {} as QuoteAPI.QuoteCommentListResponse;
+
+    if (client) {
+      response = await client
+        .request("getQuoteComments")
+        .query({quoteId: Number(quoteId)})
+        .execute();
+    }
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch order details:", error);
+    return {} as QuoteAPI.QuoteCommentListResponse;
+  }
+}
+
+export async function handleQuoteApproveReject(
+  payload: Omit<QuoteAPI.QuoteApproveRequest, "storeId">
+): Promise<QuoteAPI.QuoteApproveResponse> {
+  try {
+    const client = await createCustomerClientInstance();
+    let response: QuoteAPI.QuoteApproveResponse =
+      {} as QuoteAPI.QuoteApproveResponse;
+
+    if (client) {
+      response = await client
+        .request("quoteApprove")
+        .body(payload)
+        .execute();
+    }
+
+    return response;
+  } catch (error) {
+    console.error("Failed to fetch order details:", error);
+    return {} as QuoteAPI.QuoteApproveResponse;
+  }
+}

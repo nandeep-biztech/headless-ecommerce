@@ -24,6 +24,7 @@ const ProviderLayout = ({
   storeDetails,
   logo,
   settings,
+  isPrintingPage,
 }: {
   children: React.ReactNode;
   localization: Dictionary;
@@ -32,6 +33,7 @@ const ProviderLayout = ({
   storeDetails: StoreDetails | null;
   logo: WidgetAPI.Logo | null;
   settings: SettingsAPI.SettingsResponse;
+  isPrintingPage: boolean;
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -85,9 +87,37 @@ const ProviderLayout = ({
       broadcast.close();
     };
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
+
+  const renderProviders = (children: React.ReactNode) => (
+    <LogoProvider logo={logo}>
+      <LocalizationProvider
+        localization={localization}
+        locale={locale}
+        storeURL={storeURL}
+        storeDetails={storeDetails}
+      >
+        <CustomerProvider
+          customerInfo={customerInfo}
+          isLoggedIn={isLoggedIn}
+          isLoading={isLoading}
+          fetchCustomerInfo={fetchCustomerInfo}
+          setCustomerInfo={setCustomerInfo}
+        >
+          <CartProvider>
+            <WishlistProvider>
+              <QuoteProvider>{children}</QuoteProvider>
+            </WishlistProvider>
+          </CartProvider>
+        </CustomerProvider>
+      </LocalizationProvider>
+    </LogoProvider>
+  );
+
+  if (!isReady) return null;
+
   return (
-    isReady && (
-      <SettingProvider settings={settings}>
+    <SettingProvider settings={settings}>
+      {!isPrintingPage ? (
         <GoogleReCaptchaProvider
           reCaptchaKey={settings.data?.captcha?.reCaptchaSiteKey ?? ""}
           scriptProps={{
@@ -97,31 +127,12 @@ const ProviderLayout = ({
             nonce: undefined
           }}
         >
-          <LogoProvider logo={logo}>
-            <LocalizationProvider
-              localization={localization}
-              locale={locale}
-              storeURL={storeURL}
-              storeDetails={storeDetails}
-            >
-              <CustomerProvider
-                customerInfo={customerInfo}
-                isLoggedIn={isLoggedIn}
-                isLoading={isLoading}
-                fetchCustomerInfo={fetchCustomerInfo}
-                setCustomerInfo={setCustomerInfo}
-              >
-                <CartProvider>
-                  <WishlistProvider>
-                    <QuoteProvider>{children}</QuoteProvider>
-                  </WishlistProvider>
-                </CartProvider>
-              </CustomerProvider>
-            </LocalizationProvider>
-          </LogoProvider>
+          {renderProviders(children)}
         </GoogleReCaptchaProvider>
-      </SettingProvider>
-    )
+      ) : (
+        renderProviders(children)
+      )}
+    </SettingProvider>
   );
 };
 
