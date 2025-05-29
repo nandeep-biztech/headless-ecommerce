@@ -389,6 +389,7 @@ export const useQuote = () => {
           response.message || localization.messages.quote.addToQuoteSuccess,
           "success"
         );
+        router.refresh();
 
         return true;
       }

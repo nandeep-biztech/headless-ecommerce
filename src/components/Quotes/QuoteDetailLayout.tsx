@@ -11,6 +11,7 @@ import Link, { LinkProps } from 'next/link';
 import { QuoteDetailBody, QuoteDetailHeader } from 'headless-ui-components/Quote';
 import QuoteApproveReject from './QuoteApproveReject';
 import QuoteCommentSection from './QuoteCommentSection';
+import { QUOTE_STATUS } from '@/constants/quote';
 
 interface QuoteDetailLayoutProps {
   response: QuoteAPI.QuoteDetailResponse;
@@ -73,13 +74,15 @@ const QuoteDetailLayout = ({
             grandTotal: localization.orderDetails.grandTotal,
           }}
         />
-        <QuoteApproveReject
-          quoteId={quoteDetails.quoteId}
-          localization={{
-            approveQuote: localization.quote.approveQuote,
-            rejectQuote: localization.quote.rejectQuote,
-          }}
-        />
+        {quoteDetails.statusId === QUOTE_STATUS.PROPOSAL_READY && (
+          <QuoteApproveReject
+            quoteId={quoteDetails.quoteId}
+            localization={{
+              approveQuote: localization.quote.approveQuote,
+              rejectQuote: localization.quote.rejectQuote,
+            }}
+          />
+        )}
       </div>
       <QuoteCommentSection
         quoteId={quoteDetails.quoteId}

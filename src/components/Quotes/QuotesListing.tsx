@@ -90,6 +90,7 @@ const QuotesListing = ({
   setRowsPerPage,
 }: QuotesListingProps) => {
   const [quotes, setQuotes] = useState<QuoteAPI.QuoteListItem[]>();
+  const [pagination, setPagination] = useState<ProductAPI.Pagination>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { localization } = useLocalization();
   const { handleScrollToTop } = useScrollTop();
@@ -102,6 +103,7 @@ const QuotesListing = ({
     setIsLoading(true);
     const getOrderResponse = await getMyAccountQuotes(payload);
     setQuotes(getOrderResponse.data?.items ?? []);
+    setPagination(getOrderResponse.data?.pagination ?? ({} as ProductAPI.Pagination));
     setIsLoading(false);
   };
 
@@ -145,13 +147,13 @@ const QuotesListing = ({
           <Table<QuoteAPI.QuoteListItem>
             columns={columns}
             data={quotes ?? []}
-            paginationData={({} as ProductAPI.Pagination)}
+            paginationData={pagination ?? {} as ProductAPI.Pagination}
             paginationRowsPerPageOptions={
               DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE
             }
             customPagination={false}
             currentPage={currentPage}
-            paginationServer={false}
+            paginationServer={true}
             localization={{
               prevLabel: localization.pagination.prevLabel,
               nextLabel: localization.pagination.nextLabel,
