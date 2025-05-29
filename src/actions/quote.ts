@@ -23,12 +23,14 @@ export async function addProductToQuote(
 ): Promise<QuoteAPI.AddToQuoteResponse> {
   try {
     const quoteId = cookies().get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
+    console.log({ ...data, quoteId }, 'Request GD');
     const response: QuoteAPI.AddToQuoteResponse = await (
       await client()
     )
       .request("addQuote")
       .body({ ...data, quoteId })
       .execute();
+    console.log(response, "response GD")
 
     if (response.quoteId) {
       await setQuoteCookie(response.quoteId);
