@@ -27,7 +27,9 @@ const FooterStoreDetails = ({ storeDetail }: FooterStoreDetailsProps) => {
           </div>
         )}
         <div className="4xl:max-w-64 flex flex-col">
-          <address className={`text-white not-italic ${hasFooterLogo ? "mt-8" : ""}`}>
+          <address
+            className={`text-white not-italic ${hasFooterLogo ? "mt-8" : ""}`}
+          >
             {[
               storeDetail.streetLine1,
               storeDetail.city,
