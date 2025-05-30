@@ -75,6 +75,9 @@
     "relatedProducts": "Prodotti Correlati",
     "recentlyViewProducts": "Prodotti Visti di Recente",
     "noReview": "Nessuna recensione disponibile.",
+    "productImage": "Immagine Prodotto",
+    "thumbnailImage": "Immagine Miniatura",
+    "noImageAvailable": "Nessuna immagine disponibile",
     "wishlist": "Lista dei Desideri",
     "printingMethods": "Metodi di stampa",
     "printLocation": "Posizione di stampa",
@@ -86,6 +89,8 @@
     "editDesignIt": "Modifica design",
     "deleteDesignIt": "Elimina design",
     "designDeleteTitle": "Sei assolutamente sicuro?",
+    "designDeleteSuccess": "Il tuo design è stato eliminato con successo.",
+    "firstReviewMessage": "Sii il primo a lasciare una recensione",
     "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design.",
     "noAdditionalInformationAvailable": "Nessuna informazione aggiuntiva disponibile.",
     "buy": "Acquista",
@@ -168,7 +173,8 @@
       "pendingStatus": "In Attesa",
       "notApprovedStatus": "Rifiutato",
       "youAreReviewingText": "Stai recensendo",
-      "yourRatingText": "La Tua Valutazione"
+      "yourRatingText": "La Tua Valutazione",
+      "reviewedBy": "Recensito Da"
     },
     "addresses": {
       "title": "Indirizzi",
@@ -274,11 +280,20 @@
   },
   "quote": {
     "quote": "Preventivo",
+    "myQuotes": "I Miei Preventivi",
+    "printQuote": "Stampa Preventivo",
     "quoteCart": "Carrello Preventivi",
     "emptyQuote": "Non hai articoli nel tuo preventivo.",
     "updateQuote": "Aggiorna Preventivo",
     "clearQuote": "Cancella Preventivo",
-    "submitQuote": "Invia Preventivo"
+    "submitQuote": "Invia Preventivo",
+    "approveQuote": "Approva",
+    "rejectQuote": "Rifiuta",
+    "comment": "Commento",
+    "attachment": "Allega File",
+    "sendMessage": "Invia Messaggio",
+    "communicationHistory": "Cronologia Comunicazioni",
+    "attachments": "Allegati"
   },
   "errors": {
     "email": {
@@ -437,6 +452,8 @@
       "toContinue": "per continuare.",
       "addToWishlistError": "Qualcosa è andato storto durante l'aggiunta del prodotto alla tua lista dei desideri.",
       "addToWishlistSuccess": "Il prodotto è stato aggiunto con successo alla tua lista dei desideri.",
+      "updateToWishlistError": "Qualcosa è andato storto durante l'aggiornamento del prodotto nella tua lista dei desideri.",
+      "updateToWishlistSuccess": "Il prodotto è stato aggiornato con successo nella tua lista dei desideri.",
       "removeFromWishlistError": "Qualcosa è andato storto durante la rimozione del prodotto dalla tua lista dei desideri.",
       "emptyWishlist": "Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!",
       "emailRequired": "L'email è obbligatoria.",
@@ -452,6 +469,7 @@
     "quote": {
       "addToQuoteSuccess": "L'articolo è stato aggiunto con successo al tuo preventivo.",
       "addToQuoteError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo.",
+      "addCommentToQuoteError": "Si è verificato un errore durante l'aggiunta del commento al tuo preventivo.",
       "clearCustomerQuoteSuccess": "Preventivo cliente cancellato con successo!",
       "clearCustomerQuoteError": "Impossibile cancellare il preventivo cliente."
     }

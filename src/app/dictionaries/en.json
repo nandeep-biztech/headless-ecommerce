@@ -173,7 +173,8 @@
       "pendingStatus": "Pending",
       "notApprovedStatus": "Rejected",
       "youAreReviewingText": "You're reviewing",
-      "yourRatingText": "Your Rating"
+      "yourRatingText": "Your Rating",
+      "reviewedBy": "Reviewed By"
     },
     "addresses": {
       "title": "Addresses",
