@@ -80,6 +80,9 @@
     "printLocation": "Emplacement d'Impression",
     "printingMethod": "Méthode d'Impression",
     "upload": "Télécharger",
+    "productImage": "Image du Produit",
+    "thumbnailImage": "Image Miniature",
+    "noImageAvailable": "Aucune image disponible",
     "removeImage": "Supprimer l'Image",
     "designItButton": "Personnaliser",
     "quote": "Ajouter au Devis",
@@ -87,7 +90,9 @@
     "deleteDesignIt": "Supprimer le design",
     "designDeleteTitle": "Êtes-vous absolument sûr ?",
     "designDeleteDescription": "Cette action ne peut pas être annulée. Cela supprimera définitivement votre design.",
-    "noAdditionalInformationAvailable": "Aucune information supplémentaire disponible.",
+    "designDeleteSuccess": "Votre design a été supprimé avec succès.",
+    "noAdditionalInformationAvailable": "Aucune Information Supplémentaire Disponible.",
+    "firstReviewMessage": "Soyez le premier à ajouter un avis",
     "buy": "Acheter",
     "for": "pour",
     "eachAnd": "chacun et",
@@ -168,7 +173,8 @@
       "pendingStatus": "En Attente",
       "notApprovedStatus": "Rejeté",
       "youAreReviewingText": "Vous êtes en train de revoir",
-      "yourRatingText": "Votre Évaluation"
+      "yourRatingText": "Votre Évaluation",
+      "reviewedBy": "Évalué Par"
     },
     "addresses": {
       "title": "Adresses",
@@ -182,7 +188,7 @@
       "title": "AJOUTER UNE NOUVELLE ADRESSE",
       "addAddress": "AJOUTER UNE ADRESSE",
       "streetAddress1Label": "Adresse",
-      "streetAddress2Label": "Adresse: Ligne 2",
+      "streetAddress2Label": "Adresse : Ligne 2",
       "cityLabel": "Ville",
       "companyLabel": "Société",
       "phoneNumberLabel": "Numéro de Téléphone",
@@ -260,6 +266,15 @@
   },
   "quote": {
     "quote": "Devis",
+    "myQuotes": "Mes Devis",
+    "printQuote": "Imprimer le Devis",
+    "approveQuote": "Approuver",
+    "rejectQuote": "Rejeter",
+    "comment": "Commentaire",
+    "attachment": "Joindre des Fichiers",
+    "sendMessage": "Envoyer un Message",
+    "communicationHistory": "Historique des Communications",
+    "attachments": "Pièces Jointes",
     "quoteCart": "Panier de devis",
     "emptyQuote": "Vous n'avez aucun article dans votre panier de devis.",
     "updateQuote": "Mettre à jour le devis",
@@ -437,6 +452,8 @@
       "toContinue": "pour continuer.",
       "addToWishlistError": "Une erreur s'est produite lors de l'ajout du produit à votre liste de souhaits.",
       "addToWishlistSuccess": "Le produit a été ajouté avec succès à votre liste de souhaits.",
+      "updateToWishlistError": "Une erreur s'est produite lors de la mise à jour du produit dans votre liste de souhaits.",
+      "updateToWishlistSuccess": "Le produit a été mis à jour avec succès dans votre liste de souhaits.",
       "removeFromWishlistError": "Une erreur s'est produite lors de la suppression du produit de votre liste de souhaits.",
       "emptyWishlist": "Il semble que votre liste de souhaits soit vide. Commencez à ajouter vos favoris !",
       "emailRequired": "L'e-mail est requis.",
@@ -453,7 +470,8 @@
       "addToQuoteSuccess": "L'article a été ajouté avec succès à votre devis.",
       "addToQuoteError": "Une erreur s'est produite lors de l'ajout de l'article à votre devis.",
       "clearCustomerQuoteSuccess": "Devis client vidé avec succès !",
-      "clearCustomerQuoteError": "Échec de la suppression du devis client."
+      "clearCustomerQuoteError": "Échec de la suppression du devis client.",
+      "addCommentToQuoteError": "Une erreur s'est produite lors de l'ajout du commentaire à votre devis."
     }
   },
   "pagination": {

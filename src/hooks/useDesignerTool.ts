@@ -166,7 +166,7 @@ const useDesignerTool = (
         : attribute.optionValue;
       
       if (attribute.productId) {
-        attributeData[`productIds`] = Object.values(attribute.productId).join(',');
+        attributeData[`product_ids`] = Object.values(attribute.productId).join(',');
       }
     });
 

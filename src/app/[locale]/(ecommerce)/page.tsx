@@ -11,7 +11,16 @@ import NewArrivalProducts from "./new-arrival-products/NewArrivalProducts";
 import Blog from "@/components/Blog";
 import GenericComponent from "./pod/GenericComponent";
 import RenderHtml from "@/components/RenderHtml";
+import { Metadata } from "next";
 
+export const generateMetadata = async (): Promise<Metadata> => {
+  const lDic = await getLocaleDictionary();
+
+  return {
+    title: lDic.general.home,
+    description: lDic.general.home,
+  };
+};
 const page = async () => {
   const lDic = await getLocaleDictionary();
   const response:BlockAPI.GetBlockResponse = await getBlock({

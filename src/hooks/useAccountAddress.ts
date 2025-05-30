@@ -30,12 +30,12 @@ export const useAccountAddress = ({isDefault = 0, limit = 10} : Props) => {
   //   fetchCustomerAddress(currentPage);
   // }, []);
 
-  const fetchCustomerAddress = async (pageNumber: number = 1, isDefault: number = 0) => {
+  const fetchCustomerAddress = async (pageNumber: number = 1, isDefault: number = 0, isCheckoutPage: boolean = false) => {
     setIsLoading(true);
     try {
       const response: AccountAPI.GetAllAddressResponse | null = await fetchClient
         .endpoint(API_ROUTES.GET_ACCOUNT_ADDRESS)
-        .get({ pageNumber: pageNumber, isDefault, limit});
+        .get({ pageNumber: pageNumber, isDefault, limit, isCheckoutPage});
       if (response?.status === "success" && response.data) {
         setCustomerAddress(response.data.addresses);
         setPagination(response.data.pagination);
