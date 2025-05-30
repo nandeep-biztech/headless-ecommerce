@@ -10,12 +10,13 @@ export async function GET(request: Request) {
     const pageNumber = searchParams.get("pageNumber");
     const isDefault = searchParams.get("isDefault");
     const limit = searchParams.get("limit");
+    const isCheckoutPage = searchParams.get("isCheckoutPage");
     const client = await createCustomerClientInstance();
 
     if (client) {
       const response = await client
         .request("getAllAddress")
-        .query({ pageNumber, isDefault, limit})
+        .query({ pageNumber, isDefault, limit, fromCheckout: isCheckoutPage})
         .execute();
 
         return NextResponse.json(response);
