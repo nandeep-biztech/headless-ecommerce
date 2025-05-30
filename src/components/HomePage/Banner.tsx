@@ -1,14 +1,25 @@
+"use client";
+
 import BannerSlider from "@/components/BannerSlider";
 import RenderHtml from "@/components/RenderHtml";
-import { WidgetAPI } from "headless-api-wrapper-types";
-import { fetchStaticBlock } from "@/actions/widget";
+import { useEffect } from "react";
+import BannerSkeleton from "./BannerSkeleton";
+import { useBannerAndCategory } from "@/hooks/useBannerAndCategory";
 
-const Banner = async () => {
-  const bannerResponse: WidgetAPI.GetBannerInfoResult | null =
-    await fetchStaticBlock("bannerSlider");
+const Banner = () => {
+  const {
+    bannerDetails,
+    staticDetails,
+    loading,
+    fetchBannerDetails,
+  } = useBannerAndCategory();
 
-  const bannerDetails: WidgetAPI.Banner[] = bannerResponse?.banners || [];
-  const staticDetails: string | null = bannerResponse?.staticDetails || null;
+  useEffect(() => {
+    fetchBannerDetails();
+  }, [fetchBannerDetails]);
+
+  if (loading) return <BannerSkeleton />;
+
   return (
     <>
       {bannerDetails.length > 0 && (

@@ -62,8 +62,40 @@ const CustomerAddressList = ({
   } = useAccountAddress({ isDefault: 0, limit: 5 });
 
   useEffect(() => {
-    fetchCustomerAddress(currentPage, 0);
+    fetchCustomerAddress(currentPage, 0, true);
   }, []);
+
+  useEffect(() => {
+    const hasShippingAddress = Boolean(Number(shippingAddress.addressId));
+    const hasBillingAddress = Boolean(Number(billingAddress.addressId));
+    if (
+      (!hasShippingAddress || !hasBillingAddress) &&
+      customerAddress.length > 0
+    ) {
+      let defaultShipping: AccountAPI.Address | undefined;
+      let defaultBilling: AccountAPI.Address | undefined;
+
+      for (const address of customerAddress) {
+        if (!defaultShipping && address.isDefaultShipping) {
+          defaultShipping = address;
+        }
+        if (!defaultBilling && address.isDefaultBilling) {
+          defaultBilling = address;
+        }
+
+        // Stop early if both found
+        if (defaultShipping && defaultBilling) break;
+      }
+
+      if (!hasShippingAddress && defaultShipping) {
+        setShippingAddressState(defaultShipping);
+      }
+
+      if (!hasBillingAddress && defaultBilling) {
+        setBillingAddressState(defaultBilling);
+      }
+    }
+  }, [customerAddress]);
 
   const saveAddressFormData = (
     formData: AddAddressFormData,

@@ -1,6 +1,9 @@
 import {
+  addCommentToQuote,
   addProductToQuote,
   clearQuote,
+  fetchCommentOfQuote,
+  handleQuoteApproveReject,
   removeQuoteItem,
   submitQuote,
   updateQuoteQuantity,
@@ -19,6 +22,7 @@ import {
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 import { useRouter } from "nextjs-toploader/app";
+import { QuoteCommentFormData } from "headless-ui-components/Quote";
 
 type AddToQuotePayload = QuoteAPI.AddToQuoteRequest & {
   printingMethod: PrintingMethodFormData[];
@@ -33,6 +37,8 @@ export const useQuote = () => {
   const [isAddToQuoteLoading, setIsAddToQuoteLoading] = useState(false);
   const [validateQuoteQuantity, setValidateQuoteQuantity] = useState(false);
   const [isClearQuoteLoading, setIsClearQuoteLoading] = useState(false);
+  const [isApproveRejectLoading, setIsApproveRejectLoading] = useState(false);
+  const [quoteComments, setQuoteComments] = useState<QuoteAPI.QuoteCommentListResult>([]);
   const { alert, showAlert, clearAlert } = useAlert();
   const { refetchQuoteDetails } = useQuoteDetails();
   const { storeURL, localization } = useLocalization();
@@ -331,6 +337,72 @@ export const useQuote = () => {
     };
   };
 
+  const addQuoteComment = async (
+    data: QuoteCommentFormData,
+    reset?: () => void,
+  ) => {
+    clearAlert();
+    try {
+      const response = await addCommentToQuote({
+        ...data,
+        files: data.files || []
+      });
+
+      if (response?.status === "success") {
+        showAlert(
+          response.message || localization.messages.quote.addToQuoteSuccess,
+          "success"
+        );
+
+        if (reset) reset();
+        return true;
+      }
+    } catch (error) {
+      console.error("Error adding comment to quote:", error);
+      showAlert(localization.messages.quote.addCommentToQuoteError, "error");
+    }
+
+    return false;
+  }
+
+  const fetchQuoteComments = async (quoteId: number) => {
+    try {
+      const response = await fetchCommentOfQuote(quoteId);
+      if (response?.status === "success") {
+        setQuoteComments(response?.data || []);
+      }
+    } catch (error) {
+      console.error("Error fetching comment to quote:", error);
+      showAlert(localization.messages.quote.addCommentToQuoteError, "error");
+    }
+  }
+
+  const handleApproveRejectQuote = async (
+    payload: Omit<QuoteAPI.QuoteApproveRequest, "storeId">
+  ) => {
+    setIsApproveRejectLoading(true);
+    try {
+      const response = await handleQuoteApproveReject(payload);
+      if (response?.status === "success") {
+        setIsApproveRejectLoading(false);
+        showAlert(
+          response.message || localization.messages.quote.addToQuoteSuccess,
+          "success"
+        );
+        router.refresh();
+
+        return true;
+      }
+    } catch (error) {
+      console.error("Error approve/reject  action of quote:", error);
+      showAlert(localization.general.error, "error");
+    } finally {
+      setIsApproveRejectLoading(false);
+    }
+
+    return false;
+  }
+
   return {
     isLoading,
     fetchQuoteDetails,
@@ -353,5 +425,10 @@ export const useQuote = () => {
     validateQuoteQuantity,
     clearCustomerQuote,
     isClearQuoteLoading,
+    addQuoteComment,
+    quoteComments,
+    fetchQuoteComments,
+    handleApproveRejectQuote,
+    isApproveRejectLoading,
   };
 };

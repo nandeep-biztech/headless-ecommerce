@@ -36,7 +36,7 @@ export const useWishlist = () => {
   } = useMultipleAlerts();
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn } = useCustomerInfo();
-  const { refetchCartDetails } = useCartDetails();
+  const { refetchCartTotal, refetchCartDetails } = useCartDetails();
   const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
   const [itemsMovingToWishlist, setItemsMovingToWishlist] = useState<number[]>(
     []
@@ -237,7 +237,7 @@ export const useWishlist = () => {
           localization.messages.cart.moveToWishlistSuccess ?? response.message,
           "success"
         );
-        await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
+        await Promise.all([fetchWishlistCount(), refetchCartTotal()]);
       } else if (isCartExpired(response)) {
         showAlert(
           response.message ?? localization.messages.cart.moveToWishlistError,
@@ -271,7 +271,7 @@ export const useWishlist = () => {
         response &&
         (response.data?.success?.length || response?.status === "success")
       ) {
-        await fetchWishlistCount();
+        await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
         return await getWishlist().then((wishlistResponse) => {
           if (response?.status === "success")
             showAlert(response?.message ?? "", "success");

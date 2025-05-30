@@ -129,6 +129,7 @@ export default async function RootLayout({
           storeDetails={storeDetails}
           logo={headerData?.data?.logo ?? null}
           settings={settings}
+          isPrintingPage={isPrintingPage}
         >
           {!isPrintingPage && (
             <Header headerData={headerData} currentLocale={localeToUse} />

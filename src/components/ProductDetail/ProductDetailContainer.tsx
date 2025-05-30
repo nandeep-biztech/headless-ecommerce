@@ -1,6 +1,10 @@
 import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
-import { HeadingElement, Rating, StockStatus } from "headless-ui-components/Utilities";
+import {
+  HeadingElement,
+  Rating,
+  StockStatus,
+} from "headless-ui-components/Utilities";
 import { useEffect, useMemo, useState } from "react";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -464,44 +468,41 @@ const ProductDetailContainer = ({
             <div
               className={`w-full xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 xl:mt-0 xl:ps-16`}
             >
-              <div
-                className={
-                  isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                }
-              >
-                <HeadingElement
-                  type="h1"
-                  titleClass="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3"
-                >
-                  {productDetails?.name}
-                </HeadingElement>
-              </div>
-              <div
-                className={`flex flex-wrap items-center justify-between gap-y-2${
-                  isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
-                  <StockStatus
-                    configureStatus={stockConfigureClasses(productDetails)}
-                    statusName={stockStatusClass(
-                      productDetails?.stock ?? true,
-                      "name"
-                    )}
-                  />
-                  {Boolean(
-                    productDetails?.reviewCount &&
-                      productDetails.reviewCount > 0
-                  ) ? (
-                    <div
-                      className="flex items-center justify-center space-x-1 cursor-pointer"
-                      onClick={() =>
-                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                      }
+              {isFetchingVariant && (
+                <>
+                  <div className="mb-4">
+                    <div className="skeleton rounded-lg h-12 w-3/4"></div>
+                  </div>
+                  <div className="flex flex-wrap items-center justify-between mb-10">
+                    <div className="flex items-center md:w-1/2">
+                      <div className="skeleton rounded-lg h-9 w-32"></div>
+                    </div>
+                    <div className="md:w-1/2 flex lg:justify-end">
+                      <div className="skeleton rounded-lg h-9 w-52"></div>
+                    </div>
+                  </div>
+                  <div className="mb-4 md:mb-10">
+                    <div className="skeleton rounded-lg h-4 w-full mb-1"></div>
+                    <div className="skeleton rounded-lg h-4 w-5/6 mb-1"></div>
+                    <div className="skeleton rounded-lg h-4 w-full mb-1"></div>
+                  </div>
+                </>
+              )}
+              {!isFetchingVariant && (
+                <>
+                  <div
+                    className={
+                      isFetchingVariant ? "pointer-events-none opacity-30" : ""
+                    }
+                  >
+                    <HeadingElement
+                      type="h1"
+                      titleClass="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3"
                     >
-                      <div className="flex">
-                        <Rating value={productDetails.rating} />
-                      </div>
+                      {productDetails?.name}
+                    </HeadingElement>
+                    <div className="flex">
+                      <Rating value={productDetails.rating} />
                       {productDetails?.reviewCount &&
                         productDetails?.reviewCount > 0 && (
                           <p className="text-sm leading-4 text-lightgray">
@@ -509,61 +510,91 @@ const ProductDetailContainer = ({
                           </p>
                         )}
                     </div>
-                  ) : (
-                    <div
-                      className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
-                      onClick={() =>
-                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                      }
-                    >
-                      {localization.products.firstReviewMessage}
-                    </div>
-                  )}
-                </div>
-                <p className="text-lightgray md:text-lg">
-                  SKU: <span>{productDetails?.sku}</span>
-                </p>
-              </div>
-              <ProductPrice
-                basePrice={priceBreakdown.basePriceExclTax}
-                basePriceInclTax={priceBreakdown.basePrice}
-                finalPrice={priceBreakdown.discountedPriceExclTax}
-                finalPriceInclTax={priceBreakdown.discountedPrice}
-                displayPrice={taxPriceDisplaySettings.productCatalog}
-                exclTaxPriceTitle={
-                  productConfigurationLocalization.exclTaxPriceTitle
-                }
-                className={
-                  isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                }
-              />
-              {productDetails?.customAttributes?.shortDescription && (
-                <div
-                  className={`text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3${
-                    isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                  }`}
-                >
-                  <RenderHtml
-                    htmlContent={
-                      productDetails?.customAttributes?.shortDescription
+                    {Boolean(
+                      productDetails?.reviewCount &&
+                        productDetails.reviewCount > 0
+                    ) ? (
+                      <div
+                        className="flex items-center justify-center space-x-1 cursor-pointer"
+                        onClick={() =>
+                          handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                        }
+                      >
+                        <div className="flex">
+                          <Rating
+                            {...getRatingConfig({
+                              isReadonly: true,
+                              initialRating: productDetails.rating,
+                            })}
+                          />
+                        </div>
+                        {productDetails?.reviewCount &&
+                          productDetails?.reviewCount > 0 && (
+                            <p className="text-sm leading-4 text-lightgray">
+                              ({productDetails.reviewCount ?? 0})
+                            </p>
+                          )}
+                      </div>
+                    ) : (
+                      <div
+                        className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
+                        onClick={() =>
+                          handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                        }
+                      >
+                        {localization.products.firstReviewMessage}
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-lightgray md:text-lg">
+                    SKU: <span>{productDetails?.sku}</span>
+                  </p>
+                  <ProductPrice
+                    basePrice={priceBreakdown.basePriceExclTax}
+                    basePriceInclTax={priceBreakdown.basePrice}
+                    finalPrice={priceBreakdown.discountedPriceExclTax}
+                    finalPriceInclTax={priceBreakdown.discountedPrice}
+                    displayPrice={taxPriceDisplaySettings.productCatalog}
+                    exclTaxPriceTitle={
+                      productConfigurationLocalization.exclTaxPriceTitle
+                    }
+                    className={
+                      isFetchingVariant ? "pointer-events-none opacity-30" : ""
                     }
                   />
-                </div>
-              )}
-              {productDetails?.tierPrices && (
-                <TierPrices
-                  tierPrices={formattedTierPrices()}
-                  className={
-                    isFetchingVariant ? "pointer-events-none opacity-30" : ""
-                  }
-                  localization={{
-                    buy: productConfigurationLocalization.buy,
-                    for: productConfigurationLocalization.for,
-                    eachAnd: productConfigurationLocalization.eachAnd,
-                    savePercentage:
-                      productConfigurationLocalization.savePercentage,
-                  }}
-                />
+                  {productDetails?.customAttributes?.shortDescription && (
+                    <div
+                      className={`text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3${
+                        isFetchingVariant
+                          ? "pointer-events-none opacity-30"
+                          : ""
+                      }`}
+                    >
+                      <RenderHtml
+                        htmlContent={
+                          productDetails?.customAttributes?.shortDescription
+                        }
+                      />
+                    </div>
+                  )}
+                  {productDetails?.tierPrices && (
+                    <TierPrices
+                      tierPrices={formattedTierPrices()}
+                      className={
+                        isFetchingVariant
+                          ? "pointer-events-none opacity-30"
+                          : ""
+                      }
+                      localization={{
+                        buy: productConfigurationLocalization.buy,
+                        for: productConfigurationLocalization.for,
+                        eachAnd: productConfigurationLocalization.eachAnd,
+                        savePercentage:
+                          productConfigurationLocalization.savePercentage,
+                      }}
+                    />
+                  )}
+                </>
               )}
               {isFetchingCartItem && <CartFormSkeleton />}
               {!isFetchingCartItem && (

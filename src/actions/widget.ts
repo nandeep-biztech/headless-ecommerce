@@ -4,6 +4,7 @@ import client from "@/lib/apiClient";
 import { fetchWithCache } from "@/utils/cache";
 import { validEmail } from "@/utils/validation";
 import {
+  BlockAPI,
   CmsPageAPI,
   NewsletterAPI,
   WidgetAPI,
@@ -12,21 +13,18 @@ import {
 export type StaticBlockType =
   | "promotionalBlock"
   | "propositionBlock"
-  | "footerBlock"
-  | "bannerSlider";
+  | "footerBlock";
 
 type EndpointReturnType = {
   promotionalBlock: WidgetAPI.HTMLBlock;
   propositionBlock: WidgetAPI.HTMLBlock;
   footerBlock: WidgetAPI.GetFooterInfoResult;
-  bannerSlider: WidgetAPI.GetBannerInfoResult;
 };
 
 const ENDPOINTS: Record<StaticBlockType, string> = {
   promotionalBlock: "getPromotionalBlocks",
   propositionBlock: "getPropositionStaticBlock",
   footerBlock: "getFooter",
-  bannerSlider: "getBannerInfo",
 };
 
 // export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
@@ -92,6 +90,22 @@ export async function saveContactUsForm(
     const response = await (await client())
       .request("submitContactUsForm")
       .body(formData)
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Server-side contact us error:", error);
+    throw error;
+  }
+}
+
+export async function getBlock(
+  payload: Omit<BlockAPI.GetBlockRequest, "storeId">
+): Promise<BlockAPI.GetBlockResponse> {
+  try {
+    const response = await (await client())
+      .request("getBlock")
+      .query(payload)
       .execute();
 
     return response;
