@@ -45,7 +45,7 @@ const OrderStatusPage = async (props: Props) => {
   const searchParams = await props.searchParams;
   const params = await props.params;
   const lDic = await getLocaleDictionary();
-  const storeURL = getCurrentStoreURL();
+  const storeURL = await getCurrentStoreURL();
 
   const image =
     params.status === "success"
@@ -63,7 +63,9 @@ const OrderStatusPage = async (props: Props) => {
       ? lDic.general.error
       : lDic.checkout.orderCancelMessage;
 
-  const isLoggedIn = (await cookies()).get(COOKIE_STORAGE_KEY.AUTH_TOKEN)?.value;
+  const isLoggedIn = (await cookies()).get(
+    COOKIE_STORAGE_KEY.AUTH_TOKEN
+  )?.value;
 
   const decodeBase64 = (value: string) => {
     try {

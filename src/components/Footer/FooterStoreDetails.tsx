@@ -1,15 +1,17 @@
 import { ROUTES } from "@/constants/route";
-import { getCurrentStoreURL } from "@/utils/store";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 interface FooterStoreDetailsProps {
   storeDetail: WidgetAPI.StoreDetail;
+  storeURL: string;
 }
 
-const FooterStoreDetails = ({ storeDetail }: FooterStoreDetailsProps) => {
+const FooterStoreDetails = ({
+  storeDetail,
+  storeURL,
+}: FooterStoreDetailsProps) => {
   const hasFooterLogo = storeDetail.logo && storeDetail.logo !== "";
-  const storeURL = getCurrentStoreURL();
   return (
     <div className="w-full md:w-1/2 4xl:w-[320px]">
       <div className="mb-8 md:mb-0">

@@ -23,7 +23,7 @@ import NextTopLoader from "nextjs-toploader";
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
   const pathname = headersList.get("x-current-path") ?? "";
-  const storeUrl = getCurrentStoreURL();
+  const storeUrl = await getCurrentStoreURL();
   const canonicalUrl = `${storeUrl}${pathname}`;
 
   return {

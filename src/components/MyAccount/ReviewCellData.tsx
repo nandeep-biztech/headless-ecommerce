@@ -46,14 +46,13 @@ const ReviewColumn = (rowData: ReviewAPI.Review, localization: Dictionary) => {
   const ratingConfig = {
     emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-1",
     fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-1",
-    fractions: 1,
     readonly: true,
   };
   return (
     <div>
       <div className="flex gap-x-2.5 items-center flex-wrap">
         <p className="*:!flex">
-          <Rating {...ratingConfig} initialRating={rowData.rating} />
+          <Rating {...ratingConfig} value={rowData.rating} />
         </p>
         <p className="flex items-center gap-x-1 *:italic *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">

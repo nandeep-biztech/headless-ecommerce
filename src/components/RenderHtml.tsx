@@ -1,7 +1,7 @@
-"use client";;
+"use client";
+
 import { DynamicHTMLRenderer } from "headless-ui-components/Utilities";
 import Image from "next/image";
-
 import type { JSX } from "react";
 
 interface Props {

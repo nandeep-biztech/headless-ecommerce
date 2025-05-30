@@ -39,7 +39,7 @@ export async function generateMetadata(props: {
   if (moduleName === "product") {
     const productData = await fetchProductDetail({ urlKey: params.url_key });
     const pathname = (await headers()).get("x-current-path") ?? "";
-    const storeUrl = getCurrentStoreURL();
+    const storeUrl = await getCurrentStoreURL();
 
     return {
       title:

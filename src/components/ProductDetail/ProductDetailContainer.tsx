@@ -1,10 +1,6 @@
 import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
-import {
-  HeadingElement,
-  Rating,
-  StockStatus,
-} from "headless-ui-components/Utilities";
+import { HeadingElement, Rating, StockStatus } from "headless-ui-components/Utilities";
 import { useEffect, useMemo, useState } from "react";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -504,12 +500,7 @@ const ProductDetailContainer = ({
                       }
                     >
                       <div className="flex">
-                        <Rating
-                          {...getRatingConfig({
-                            isReadonly: true,
-                            initialRating: productDetails.rating,
-                          })}
-                        />
+                        <Rating value={productDetails.rating} />
                       </div>
                       {productDetails?.reviewCount &&
                         productDetails?.reviewCount > 0 && (

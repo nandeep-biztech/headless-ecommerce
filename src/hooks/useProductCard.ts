@@ -28,7 +28,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
   } = useWishlist();
   const { wishlistItems } = useWishlistItems();
   const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
-	const { desigerSettings } = useSetting();
+  const { desigerSettings } = useSetting();
 
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
@@ -58,34 +58,34 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
     [router, storeURL, categoryId, setNavbarOpen]
   );
 
-  const handleDesignItClick = useCallback(
-    (product: ProductAPI.Product) => {
-      if (product.typeId === 'configurable') {
-        router.push(
-          getProductDetailUrl(
-            storeURL,
-            product.customAttributes.urlKey,
-            categoryId ?? undefined
-          )
-        );
-      } else {
-        const requiredDesignerData = {
-          productDetails: {
-            id: product.id.toString(),
-            designLink: product.designLink ?? "",
-            configurableProductLinks: [],
-            customOptions: []
-          },
-          formData: {
-            qty: 1,
-            options: [],
-            attributes: [],
-            printingMethod: []
-          }
-        };
-        const { designerLink, designerToolData } = setUpDesignerData(requiredDesignerData);
-        redirectToDesignerTool(designerLink, designerToolData);
-      }
+  const handleDesignItClick = useCallback((product: ProductAPI.Product) => {
+    if (product.typeId === "configurable") {
+      router.push(
+        getProductDetailUrl(
+          storeURL,
+          product.customAttributes.urlKey,
+          categoryId ?? undefined
+        )
+      );
+    } else {
+      const requiredDesignerData = {
+        productDetails: {
+          id: product.id.toString(),
+          designLink: product.designLink ?? "",
+          configurableProductLinks: [],
+          customOptions: [],
+        },
+        formData: {
+          qty: 1,
+          options: [],
+          attributes: [],
+          printingMethod: [],
+        },
+      };
+      const { designerLink, designerToolData } =
+        setUpDesignerData(requiredDesignerData);
+      redirectToDesignerTool(designerLink, designerToolData);
+    }
   }, []);
 
   const handleWishlistClick = useCallback(
@@ -127,9 +127,8 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
       },
       ratingConfig: {
         emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-        fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-        fractions: 0.1,
-        readonly: true,
+        filledSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+        readOnly: true,
       },
       productDetailURL: getProductDetailUrl(
         storeURL,

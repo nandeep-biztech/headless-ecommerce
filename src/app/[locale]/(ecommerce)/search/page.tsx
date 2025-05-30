@@ -36,7 +36,7 @@ const Blog = dynamic(() => import("@/components/Blog"), {
 const CatalogSearchPage = async (props: SearchPageProps) => {
   const searchParams = await props.searchParams;
   const lDic = await getLocaleDictionary();
-  const storeURL = getCurrentStoreURL();
+  const storeURL = await getCurrentStoreURL();
 
   if (!searchParams.searchText) {
     redirect(`/${storeURL}`);

@@ -11,7 +11,7 @@ export async function GET(request: Request) {
   const customerId = searchParams.get("customer_id");
   const confirmationKey = searchParams.get("confirmation_key");
 
-  const storeURL = getCurrentStoreURL();
+  const storeURL = await getCurrentStoreURL();
   const lDic = await getLocaleDictionary();
 
   const protocol = request.headers.get("x-forwarded-proto") || "http";

@@ -21,7 +21,7 @@ export async function GET(
 
   const error = url.searchParams.get("error");
   const errorDescription = url.searchParams.get("error_description");
-  const storeURL = getCurrentStoreURL();
+  const storeURL = await getCurrentStoreURL();
 
   const protocol = req.headers.get("x-forwarded-proto") || "http";
   const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
@@ -69,7 +69,9 @@ export async function GET(
       const expiryDate = new Date();
       expiryDate.setHours(expiryDate.getHours() + hours);
       await createAuthTokenCookie(response.data.customerToken, expiryDate);
-      return NextResponse.redirect(`${storeURL}${ROUTES.HOME}?socialLogin=true`);
+      return NextResponse.redirect(
+        `${storeURL}${ROUTES.HOME}?socialLogin=true`
+      );
     } else {
       return NextResponse.redirect(
         `${storeURL}${
