@@ -353,6 +353,7 @@ export const useQuote = () => {
           response.message || localization.messages.quote.addToQuoteSuccess,
           "success"
         );
+        fetchQuoteComments(data.quoteId);
 
         if (reset) reset();
         return true;

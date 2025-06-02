@@ -18,7 +18,6 @@ import Cookies from "js-cookie";
 import ProductDetailConfiguration from "./ProductDetailConfiguration";
 import {
   fetchProductDetail,
-  fetchRelatedProducts,
 } from "@/actions/productDetails";
 import { useCart } from "@/hooks/useCart";
 import { useSearchParams } from "next/navigation";
@@ -218,16 +217,6 @@ const ProductDetailContainer = ({
       ) {
         setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
       }
-      setRelatedProductStates((prev) => {
-        return { ...prev, isLoading: true };
-      });
-      const relatedProductsData = await fetchRelatedProducts({
-        sku: variantDetails.sku,
-      });
-      setRelatedProductStates({
-        relatedProducts: relatedProductsData,
-        isLoading: false,
-      });
     }
   };
 

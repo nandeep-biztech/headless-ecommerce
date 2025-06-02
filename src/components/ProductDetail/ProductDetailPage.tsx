@@ -130,7 +130,7 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
         });
 
         await fetchRelatedProducts({
-          sku: productSku,
+          sku: productData.sku,
         }).then((relatedProductsResponse) => {
           setBaseProductRelatedProductStates({
             baseProductRelatedProducts: relatedProductsResponse,

@@ -127,6 +127,8 @@ const ProductDetailTabs = ({
                   noReview: localization.products.noReview,
                   prevLabel: localization.pagination.prevLabel,
                   nextLabel: localization.pagination.nextLabel,
+                  reviewedBy: localization.customer.reviews.reviewedBy,
+                  postedOn: localization.customer.reviews.postedOn
                 }}
                 productReviews={productReviews}
                 onLoadMore={handlePageChange}

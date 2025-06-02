@@ -29,7 +29,6 @@ export async function addProductToQuote(
       .request("addQuote")
       .body({ ...data, quoteId })
       .execute();
-    console.log(response, "response GD")
 
     if (response.quoteId) {
       await setQuoteCookie(response.quoteId);
@@ -131,21 +130,21 @@ export async function submitQuote(
 export async function getQuoteDetails({
   quoteId,
 }: {
-  quoteId:number
+  quoteId: number;
 }): Promise<QuoteAPI.QuoteDetailResponse> {
-  try{
+  try {
     const client = await createCustomerClientInstance();
     let response: QuoteAPI.QuoteDetailResponse =
-      {} as QuoteAPI.QuoteDetailResponse; 
+      {} as QuoteAPI.QuoteDetailResponse;
     if (client) {
       response = await client
         .request("getQuoteDetail")
         .query({ quoteId })
         .execute();
-      }
+    }
 
     return response;
-  } catch(error) {
+  } catch (error) {
     console.error("Failed to fetch quote details:", error);
     return {} as QuoteAPI.QuoteDetailResponse;
   }
@@ -177,9 +176,7 @@ export async function addCommentToQuote(
   data: Omit<QuoteAPI.QuoteCommentSubmitRequest, "storeId" | "currencyCode">
 ): Promise<QuoteAPI.AddToQuoteResponse> {
   try {
-    const response: QuoteAPI.AddToQuoteResponse = await (
-      await client()
-    )
+    const response: QuoteAPI.AddToQuoteResponse = await (await client())
       .request("submitQuoteComment")
       .body(data)
       .execute();
@@ -202,7 +199,7 @@ export async function fetchCommentOfQuote(
     if (client) {
       response = await client
         .request("getQuoteComments")
-        .query({quoteId: Number(quoteId)})
+        .query({ quoteId: Number(quoteId) })
         .execute();
     }
 
@@ -222,10 +219,7 @@ export async function handleQuoteApproveReject(
       {} as QuoteAPI.QuoteApproveResponse;
 
     if (client) {
-      response = await client
-        .request("quoteApprove")
-        .body(payload)
-        .execute();
+      response = await client.request("quoteApprove").body(payload).execute();
     }
 
     return response;

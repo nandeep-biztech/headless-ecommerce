@@ -18,7 +18,7 @@ export const useBannerAndCategory = () => {
       setCategoryList(featuredCategoriesList);
       setLoadingFeaturedCategories(false);
     } catch (error) {
-      console.log(`Failed to fetch featured categories:`, error);
+      console.error(`Failed to fetch featured categories:`, error);
       setLoadingFeaturedCategories(false);
     }
   }, []);
@@ -33,7 +33,7 @@ export const useBannerAndCategory = () => {
       setStaticDetails(bannerResponse?.staticDetails || null);
       setLoading(false);
     } catch (error) {
-      console.log(`Failed to fetch bannerDetails:`, error);
+      console.error(`Failed to fetch bannerDetails:`, error);
       setLoading(false);
     }
   }, []);
