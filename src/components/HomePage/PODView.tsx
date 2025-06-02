@@ -1,31 +1,34 @@
-import React from "react";
+import React, { JSX } from "react";
 import dynamic from "next/dynamic";
 import GenericComponent from "./GenericComponent";
 import RenderHtml from "@/components/RenderHtml";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import PopularProducts from "../popular-products/PopularProducts";
-import TrendingProducts from "../trending-products/TrendingProducts";
-import BrandedProducts from "../products/BrandedProducts";
-import NewArrivalProducts from "../new-arrival-products/NewArrivalProducts";
 import Blog from "@/components/Blog";
-import FeaturedCategorySkeleton from "../categories/FeaturedCategorySkeleton";
-import categoryProps from "../categories/categoryProps";
-import BannerSkeleton from "../banner/BannerSkeleton";
 import { getBlock, StaticBlockType } from "@/actions/widget";
 import { BlockAPI } from "headless-api-wrapper-types";
+import BannerSkeleton from "./BannerSkeleton";
+import FeaturedCategorySkeleton from "./FeaturedCategorySkeleton";
+import categoryProps from "./categoryProps";
+import PopularProducts from "./PopularProducts";
+import TrendingProducts from "./TrendingProducts";
+import BrandedProducts from "./BrandedProducts";
+import NewArrivalProducts from "./NewArrivalProducts";
 
-const Banner = dynamic(() => import("../banner/Banner"), {
+const Banner = dynamic(() => import("@/components/HomePage/Banner"), {
   loading: () => <BannerSkeleton />,
 });
 
-const FeaturedCategories = dynamic(() => import("../categories/FeaturedCategories"), {
-  loading: () => <FeaturedCategorySkeleton length={6} {...categoryProps} />,
-});
+const FeaturedCategories = dynamic(
+  () => import("@/components/HomePage/FeaturedCategories"),
+  {
+    loading: () => <FeaturedCategorySkeleton length={6} {...categoryProps} />,
+  }
+);
 
-const PODView = async() => {
+const PODView = async () => {
   const lDic = await getLocaleDictionary();
-  const response:BlockAPI.GetBlockResponse = await getBlock({
-    identifier: ""
+  const response: BlockAPI.GetBlockResponse = await getBlock({
+    identifier: "",
   });
   const defaultTemplate = `
     {{Banner}}
@@ -39,23 +42,27 @@ const PODView = async() => {
     {{Blog}}`;
 
   const template = response.data?.htmlData || defaultTemplate;
-    
+
   const knownComponents: Record<string, JSX.Element> = {
     Banner: <Banner />,
-    FeaturedCategories: <FeaturedCategories
-      localization={{
-        categories: lDic.general.categories,
-      }}
-    />,
+    FeaturedCategories: (
+      <FeaturedCategories
+        localization={{
+          categories: lDic.general.categories,
+        }}
+      />
+    ),
     PopularProducts: <PopularProducts productType="popular" />,
     TrendingProducts: <TrendingProducts productType="trending" />,
-    BrandedProducts: <BrandedProducts
-      localization={{
-        brandedProductsTitle: lDic.general.brandedProducts,
-      }}
-    />,
+    BrandedProducts: (
+      <BrandedProducts
+        localization={{
+          brandedProductsTitle: lDic.general.brandedProducts,
+        }}
+      />
+    ),
     NewArrivalProducts: <NewArrivalProducts productType="newArrivals" />,
-    Blog: <Blog />
+    Blog: <Blog />,
   };
 
   const regex = /{{\s*(\w+)\s*}}/g;
@@ -76,9 +83,7 @@ const PODView = async() => {
     }
   }
 
-  return (
-    <RenderHtml htmlContent={template} components={components} />
-  );
+  return <RenderHtml htmlContent={template} components={components} />;
 };
 
 export default PODView;

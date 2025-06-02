@@ -501,54 +501,55 @@ const ProductDetailContainer = ({
                     >
                       {productDetails?.name}
                     </HeadingElement>
-                    <div className="flex">
-                      <Rating value={productDetails.rating} />
-                      {productDetails?.reviewCount &&
-                        productDetails?.reviewCount > 0 && (
-                          <p className="text-sm leading-4 text-lightgray">
-                            ({productDetails.reviewCount ?? 0})
-                          </p>
-                        )}
-                    </div>
-                    {Boolean(
-                      productDetails?.reviewCount &&
-                        productDetails.reviewCount > 0
-                    ) ? (
-                      <div
-                        className="flex items-center justify-center space-x-1 cursor-pointer"
-                        onClick={() =>
-                          handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                        }
-                      >
-                        <div className="flex">
-                          <Rating
-                            {...getRatingConfig({
-                              isReadonly: true,
-                              initialRating: productDetails.rating,
-                            })}
-                          />
-                        </div>
-                        {productDetails?.reviewCount &&
-                          productDetails?.reviewCount > 0 && (
-                            <p className="text-sm leading-4 text-lightgray">
-                              ({productDetails.reviewCount ?? 0})
-                            </p>
-                          )}
-                      </div>
-                    ) : (
-                      <div
-                        className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
-                        onClick={() =>
-                          handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                        }
-                      >
-                        {localization.products.firstReviewMessage}
-                      </div>
-                    )}
                   </div>
-                  <p className="text-lightgray md:text-lg">
-                    SKU: <span>{productDetails?.sku}</span>
-                  </p>
+                  <div
+                    className={`flex flex-wrap items-center justify-between gap-y-2${
+                      isFetchingVariant ? "pointer-events-none opacity-30" : ""
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
+                      <StockStatus
+                        configureStatus={stockConfigureClasses(productDetails)}
+                        statusName={stockStatusClass(
+                          productDetails?.stock ?? true,
+                          "name"
+                        )}
+                      />
+                      {Boolean(
+                        productDetails?.reviewCount &&
+                          productDetails.reviewCount > 0
+                      ) ? (
+                        <div
+                          className="flex items-center justify-center space-x-1 cursor-pointer"
+                          onClick={() =>
+                            handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                          }
+                        >
+                          <div className="flex">
+                            <Rating value={productDetails.rating} />
+                          </div>
+                          {productDetails?.reviewCount &&
+                            productDetails?.reviewCount > 0 && (
+                              <p className="text-sm leading-4 text-lightgray">
+                                ({productDetails.reviewCount ?? 0})
+                              </p>
+                            )}
+                        </div>
+                      ) : (
+                        <div
+                          className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
+                          onClick={() =>
+                            handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                          }
+                        >
+                          {localization.products.firstReviewMessage}
+                        </div>
+                      )}
+                    </div>
+                    <p className="text-lightgray md:text-lg">
+                      SKU: <span>{productDetails?.sku}</span>
+                    </p>
+                  </div>
                   <ProductPrice
                     basePrice={priceBreakdown.basePriceExclTax}
                     basePriceInclTax={priceBreakdown.basePrice}

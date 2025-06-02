@@ -3,7 +3,6 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 import { BlockAPI } from "headless-api-wrapper-types";
 import React, { JSX } from "react";
 import Blog from "@/components/Blog";
-import GenericComponent from "./pod/GenericComponent";
 import RenderHtml from "@/components/RenderHtml";
 import Banner from "@/components/HomePage/Banner";
 import FeaturedCategories from "@/components/HomePage/FeaturedCategories";
@@ -11,6 +10,7 @@ import PopularProducts from "@/components/HomePage/PopularProducts";
 import TrendingProducts from "@/components/HomePage/TrendingProducts";
 import BrandedProducts from "@/components/HomePage/BrandedProducts";
 import NewArrivalProducts from "@/components/HomePage/NewArrivalProducts";
+import GenericComponent from "@/components/HomePage/GenericComponent";
 
 const page = async () => {
   const lDic = await getLocaleDictionary();

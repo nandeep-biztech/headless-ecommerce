@@ -1,6 +1,6 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
-import { HeadingElement } from "headless-ui-components/Utilities";
+import { HeadingElement, RatingProps } from "headless-ui-components/Utilities";
 import RenderHtml from "../RenderHtml";
 import {
   AdditionalInformation,
@@ -26,13 +26,7 @@ interface ProductDetailTabsProps {
   isReviewsLoading: boolean;
   alert: AlertProps | null;
   clearAlert: () => void;
-  ratingConfig: {
-    readonly?: boolean | undefined;
-    initialRating?: number | undefined;
-    emptySymbol: string;
-    fullSymbol: string;
-    fractions: number;
-  };
+  ratingConfig: RatingProps;
   handleReviewFormSubmit: (
     data: ReviewFormData,
     reset: () => void

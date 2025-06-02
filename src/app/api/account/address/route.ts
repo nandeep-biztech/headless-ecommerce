@@ -14,7 +14,7 @@ export async function GET(request: Request) {
     if (client) {
       const response = await client
         .request("getAllAddress")
-        .query({ pageNumber, isDefault, limit, fromCheckout: isCheckoutPage})
+        .query({ pageNumber, isDefault, limit, fromCheckout: isCheckoutPage })
         .execute();
 
       return NextResponse.json(response);
