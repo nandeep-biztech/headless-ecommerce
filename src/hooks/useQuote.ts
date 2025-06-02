@@ -345,7 +345,7 @@ export const useQuote = () => {
     try {
       const response = await addCommentToQuote({
         ...data,
-        files: data.files || []
+        files: (data.files || []).filter(file => file.fileContent) as { fileName: string; type: string; fileContent: string }[]
       });
 
       if (response?.status === "success") {
