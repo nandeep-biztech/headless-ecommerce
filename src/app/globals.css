@@ -400,6 +400,37 @@ input::file-selector-button {
     }
   }
 }
+
+.quotes-table {
+  .rdt_Table {
+    .rdt_TableHead {
+      .rdt_TableHeadRow {
+        .rdt_TableCol {
+          &:nth-child(1) {
+            @apply max-w-[100px];
+          }
+          &:nth-child(3) {
+            @apply min-w-[50%];
+          }
+        }
+      }
+    }
+    .rdt_TableBody {
+      .rdt_TableRow {
+        .rdt_TableCell {
+          @apply min-w-[100px];
+          &:nth-child(1) {
+            @apply max-w-[100px];
+          }
+          &:nth-child(3) {
+            @apply min-w-[50%];
+          }
+        }
+      }
+    }
+  }
+}
+
 .editor {
   * {
     all: revert;

@@ -222,7 +222,8 @@ const ProductDetailConfiguration = ({
 
   const isRFQEnabled = desigerSettings.rfqEnable && baseProduct.rfqEnable;
 
-  const isPdEnable = desigerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
+  const isPdEnable =
+    desigerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
 
   const quantityEnabledAttribute =
     cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute;
@@ -502,6 +503,7 @@ const ProductDetailConfiguration = ({
             displayPrice={taxPriceDisplaySettings.productCatalog}
             formatPrice={formatPrice}
             variantPrices={variantPrices}
+            isRFQEnabled={isRFQEnabled}
           />
         )}
         <CustomOptions

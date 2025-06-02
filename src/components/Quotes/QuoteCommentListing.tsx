@@ -21,7 +21,7 @@ const QuoteCommentListing = ({ comments, localization }: Props) => {
               {comments.map((comment) => (
                 <li key={comment.createdAt}>
                   <p className='font-medium'>{comment.commentBy} <span className='text-lightgray text-sm font-normal'>({comment.createdAt})</span></p>
-                  <p>{comment.comment}</p>
+                  <p dangerouslySetInnerHTML={{ __html: comment.comment }} />
                   {comment.attachments?.length > 0 && (
                     <>
                       <p className='font-medium mt-1'>{localization.attachments} :</p>

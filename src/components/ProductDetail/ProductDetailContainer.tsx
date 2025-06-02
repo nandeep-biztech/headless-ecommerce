@@ -16,9 +16,7 @@ import {
 } from "@/constants/customer";
 import Cookies from "js-cookie";
 import ProductDetailConfiguration from "./ProductDetailConfiguration";
-import {
-  fetchProductDetail,
-} from "@/actions/productDetails";
+import { fetchProductDetail } from "@/actions/productDetails";
 import { useCart } from "@/hooks/useCart";
 import { useSearchParams } from "next/navigation";
 import ProductDetailTabs from "./ProductDetailTabs";
@@ -49,6 +47,7 @@ import {
   AttributeOptions,
   ProductFormattedPrices,
 } from "./ProductDetail.types";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -62,6 +61,9 @@ const ProductDetailContainer = ({
   isBaseProductRelatedProductsLoading,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
+
+  const { desigerSettings } = useSetting();
+  const isRFQEnabled = desigerSettings.rfqEnable && baseProduct.rfqEnable;
 
   const urlParams = useMemo(() => {
     if (searchParams.has("qty")) {
@@ -545,10 +547,26 @@ const ProductDetailContainer = ({
                     </p>
                   </div>
                   <ProductPrice
-                    basePrice={priceBreakdown.basePriceExclTax}
-                    basePriceInclTax={priceBreakdown.basePrice}
-                    finalPrice={priceBreakdown.discountedPriceExclTax}
-                    finalPriceInclTax={priceBreakdown.discountedPrice}
+                    basePrice={
+                      isRFQEnabled
+                        ? formatPrice(baseProduct.discountedPrice)
+                        : priceBreakdown.basePriceExclTax
+                    }
+                    basePriceInclTax={
+                      isRFQEnabled
+                        ? formatPrice(baseProduct.discountedPrice)
+                        : priceBreakdown.basePrice
+                    }
+                    finalPrice={
+                      isRFQEnabled
+                        ? formatPrice(baseProduct.discountedPrice)
+                        : priceBreakdown.discountedPriceExclTax
+                    }
+                    finalPriceInclTax={
+                      isRFQEnabled
+                        ? formatPrice(baseProduct.discountedPrice)
+                        : priceBreakdown.discountedPrice
+                    }
                     displayPrice={taxPriceDisplaySettings.productCatalog}
                     exclTaxPriceTitle={
                       productConfigurationLocalization.exclTaxPriceTitle
