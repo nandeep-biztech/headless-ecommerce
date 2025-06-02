@@ -37,7 +37,7 @@ const useColumns = () => {
       name: localization.customer.account.date,
       selector: (row: QuoteAPI.QuoteListItem) => row.date,
       cell: (row: QuoteAPI.QuoteListItem) => (
-        <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
+        <p className="flex items-center *:text-base">
           <span className="text-lightgray">{row.date}</span>
         </p>
       ),
@@ -54,7 +54,7 @@ const useColumns = () => {
                   row.status
                 ).toLowerCase() as keyof typeof STATUS_COLORS
               ]
-            } text-sm font-semibold rounded-full w-fit px-3 py-1 capitalize text-nowrap`}
+            } text-sm font-semibold rounded-full`}
           >
             {row.status}
           </span>
@@ -140,7 +140,7 @@ const QuotesListing = ({
           {title}
         </h3>
       </div>
-      <div>
+      <div className="quotes-table">
         {isLoading ? (
           <QuotesListSkeletonLoader />
         ) : quotes.length > 0 ? (

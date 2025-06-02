@@ -94,6 +94,11 @@ const QuoteDetailLayout = ({
           communicationHistory: localization.quote.communicationHistory,
           attachments: localization.quote.attachments,
         }}
+        errorLocalization={{
+          allowedFiles: localization.errors.general.allowedFiles,
+          maxLength: localization.errors.general.maxLength,
+          required: localization.errors.general.required,
+        }}
       />
     </>
   );

@@ -14,10 +14,16 @@ interface Props{
     attachments: string;
     attachment: string;
   }
+  errorLocalization: {
+    allowedFiles: string;
+    maxLength: string;
+    required: string;
+  }
 }
 const QuoteCommentSection = ({
   quoteId,
   localization,
+  errorLocalization,
 }: Props) => {
   const {
     quoteComments,
@@ -42,6 +48,7 @@ const QuoteCommentSection = ({
       <QuoteCommentForm
         quoteId={quoteId}
         localization={localization}
+        errorLocalization={errorLocalization}
         onFormSubmit={addQuoteComment}
       />
       <QuoteCommentListing
