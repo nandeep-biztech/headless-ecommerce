@@ -89,7 +89,7 @@ const QuotesListing = ({
   setCurrentPage,
   setRowsPerPage,
 }: QuotesListingProps) => {
-  const [quotes, setQuotes] = useState<QuoteAPI.QuoteListItem[]>();
+  const [quotes, setQuotes] = useState<QuoteAPI.QuoteListItem[] | []>([]);
   const [pagination, setPagination] = useState<ProductAPI.Pagination>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { localization } = useLocalization();
@@ -143,7 +143,7 @@ const QuotesListing = ({
       <div>
         {isLoading ? (
           <QuotesListSkeletonLoader />
-        ) : (
+        ) : quotes.length > 0 ? (
           <Table<QuoteAPI.QuoteListItem>
             columns={columns}
             data={quotes ?? []}
@@ -162,6 +162,10 @@ const QuotesListing = ({
             handleChangeRowsPerPage={handleChangeRowsPerPage}
             paginationPerPage={rowsPerPage}
           />
+        ): (
+          <div className="text-center text-gray-500 py-8">
+            {localization.quote.noQuotesFound}
+          </div>
         )}
       </div>
     </div>

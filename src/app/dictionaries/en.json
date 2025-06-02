@@ -96,7 +96,8 @@
     "buy": "Buy",
     "for": "for",
     "eachAnd": "each and",
-    "savePercentage": "save {{save}}%"
+    "savePercentage": "save {{save}}%",
+    "noDesignFound": "No design found"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -279,7 +280,8 @@
     "attachment": "Attach Files",
     "sendMessage": "Send Message",
     "communicationHistory": "Communication History",
-    "attachments": "Attachments"
+    "attachments": "Attachments",
+    "noQuotesFound": "No quotes found"
   },
   "placeholders": {
     "email": "Enter your Email",

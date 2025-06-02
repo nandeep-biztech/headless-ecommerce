@@ -96,7 +96,8 @@
     "buy": "Acquista",
     "for": "per",
     "eachAnd": "ciascuno e",
-    "savePercentage": "risparmia {{save}}%"
+    "savePercentage": "risparmia {{save}}%",
+    "noDesignFound": "Nessun design trovato"
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",
@@ -293,7 +294,8 @@
     "attachment": "Allega File",
     "sendMessage": "Invia Messaggio",
     "communicationHistory": "Cronologia Comunicazioni",
-    "attachments": "Allegati"
+    "attachments": "Allegati",
+    "noQuotesFound": "Nessun preventivo trovato"
   },
   "errors": {
     "email": {
