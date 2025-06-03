@@ -33,7 +33,7 @@ const QuoteCommentListing = ({ comments, localization }: Props) => {
                       <ul className='list-disc ps-10'>
                         {comment.attachments.map((attachment, index) => (
                           <li key={index}>
-                              <Link href={attachment} className='underline underline-offset-2 decoration-from-font'>
+                              <Link href={attachment} className='decoration-from-font'>
                                 {getFileName(attachment)}
                               </Link>
                           </li>
