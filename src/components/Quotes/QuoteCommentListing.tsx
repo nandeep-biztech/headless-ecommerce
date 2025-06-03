@@ -10,7 +10,12 @@ interface Props {
     attachment: string;
   }
 }
+
 const QuoteCommentListing = ({ comments, localization }: Props) => {
+  const getFileName = (url: string) => {
+    return url.split('/').pop() || '';
+  }
+
   return (
     <>
       {comments?.length > 0 ? (
@@ -28,7 +33,9 @@ const QuoteCommentListing = ({ comments, localization }: Props) => {
                       <ul className='list-disc ps-10'>
                         {comment.attachments.map((attachment, index) => (
                           <li key={index}>
-                              <Link href={attachment} className='underline underline-offset-2 decoration-from-font'>{localization.attachment} {index + 1}</Link>
+                              <Link href={attachment} className='underline underline-offset-2 decoration-from-font'>
+                                {getFileName(attachment)}
+                              </Link>
                           </li>
                         ))}
                       </ul>
