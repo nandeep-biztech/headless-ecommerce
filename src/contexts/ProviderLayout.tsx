@@ -11,8 +11,10 @@ import { CartProvider } from "./CartContext";
 import { LogoProvider } from "./LogoContext";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
+import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { StoreDetails } from "@/utils/cookies";
+import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
 
 const ProviderLayout = ({
   children,
@@ -22,6 +24,7 @@ const ProviderLayout = ({
   storeDetails,
   logo,
   settings,
+  isPrintingPage,
 }: {
   children: React.ReactNode;
   localization: Dictionary;
@@ -30,6 +33,7 @@ const ProviderLayout = ({
   storeDetails: StoreDetails | null;
   logo: WidgetAPI.Logo | null;
   settings: SettingsAPI.SettingsResponse;
+  isPrintingPage: boolean;
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -83,31 +87,52 @@ const ProviderLayout = ({
       broadcast.close();
     };
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
+
+  const renderProviders = (children: React.ReactNode) => (
+    <LogoProvider logo={logo}>
+      <LocalizationProvider
+        localization={localization}
+        locale={locale}
+        storeURL={storeURL}
+        storeDetails={storeDetails}
+      >
+        <CustomerProvider
+          customerInfo={customerInfo}
+          isLoggedIn={isLoggedIn}
+          isLoading={isLoading}
+          fetchCustomerInfo={fetchCustomerInfo}
+          setCustomerInfo={setCustomerInfo}
+        >
+          <CartProvider>
+            <WishlistProvider>
+              <QuoteProvider>{children}</QuoteProvider>
+            </WishlistProvider>
+          </CartProvider>
+        </CustomerProvider>
+      </LocalizationProvider>
+    </LogoProvider>
+  );
+
+  if (!isReady) return null;
+
   return (
-    isReady && (
-      <SettingProvider settings={settings}>
-        <LogoProvider logo={logo}>
-          <LocalizationProvider
-            localization={localization}
-            locale={locale}
-            storeURL={storeURL}
-            storeDetails={storeDetails}
-          >
-            <CustomerProvider
-              customerInfo={customerInfo}
-              isLoggedIn={isLoggedIn}
-              isLoading={isLoading}
-              fetchCustomerInfo={fetchCustomerInfo}
-              setCustomerInfo={setCustomerInfo}
-            >
-              <CartProvider>
-                <WishlistProvider>{children}</WishlistProvider>
-              </CartProvider>
-            </CustomerProvider>
-          </LocalizationProvider>
-        </LogoProvider>
-      </SettingProvider>
-    )
+    <SettingProvider settings={settings}>
+      {!isPrintingPage ? (
+        <GoogleReCaptchaProvider
+          reCaptchaKey={settings.data?.captcha?.reCaptchaSiteKey ?? ""}
+          scriptProps={{
+            async: false,
+            defer: false,
+            appendTo: "head",
+            nonce: undefined
+          }}
+        >
+          {renderProviders(children)}
+        </GoogleReCaptchaProvider>
+      ) : (
+        renderProviders(children)
+      )}
+    </SettingProvider>
   );
 };
 

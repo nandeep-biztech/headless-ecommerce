@@ -78,6 +78,14 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
           className: commonTabClassName,
         }
       ] : []),
+      ...(desigerSettings.rfqEnable ? [
+        {
+          value: "my-quotes",
+          href: ROUTES.MYACCOUNT_QUOTES,
+          label: localization.quote.myQuotes,
+          className: commonTabClassName,
+        },
+      ] : []),
       {
         value: "subscription",
         href: ROUTES.MYACCOUNT_SUBSCRIPTION,

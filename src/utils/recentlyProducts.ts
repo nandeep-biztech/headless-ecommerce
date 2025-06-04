@@ -19,7 +19,7 @@ export const addProductToCookie = (id: number, sku: string, expiry: number = 600
     // If cookie is blank, set current product details
     currentRecentlyViewProduct.push(values);
   } else {
-    const existingProductIndex = currentRecentlyViewProduct.findIndex((product: { id: string; sku: string; timeExpires: number }) => product.id === id.toString());
+    const existingProductIndex = currentRecentlyViewProduct.findIndex((product: { id: string; sku: string; timeExpires: number }) => product.sku === sku);
     if (existingProductIndex === -1) {
       // If product ID is not present, push new product
       currentRecentlyViewProduct.push(values);
@@ -31,12 +31,12 @@ export const addProductToCookie = (id: number, sku: string, expiry: number = 600
   Cookies.set("RECENTLY_VIEW_PRODUCTS", JSON.stringify(currentRecentlyViewProduct), { path: "/", expires: 365 });
 }
 
-export const getRecentlyViewProductData = (id: number, maxProduct: number) => {
+export const getRecentlyViewProductData = (sku: string, maxProduct: number) => {
   const currentRecentlyViewProduct = getRecentlyViewProduct();
   // Filter out products that do not match the passed id and have expired
   const nonMatchingProducts = currentRecentlyViewProduct
     .filter((product: { id: string; sku: string; timeExpires: number }) => 
-      product.id !== id.toString() && product.timeExpires > Date.now()
+      product.sku !== sku && product.timeExpires > Date.now()
     )
     .sort((a: { timeExpires: number }, b: { timeExpires: number }) => b.timeExpires - a.timeExpires)
     .map(({ id, sku }: { id: string; sku: string }) => ({ id, sku }))

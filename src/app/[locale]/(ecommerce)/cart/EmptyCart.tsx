@@ -4,8 +4,10 @@ import React from "react";
 
 const EmptyCart = ({
   handleContinueShopping,
+  emptyMessage,
 }: {
   handleContinueShopping?: () => void;
+  emptyMessage: string;
 }) => {
   const { localization } = useLocalization();
   return (
@@ -13,14 +15,14 @@ const EmptyCart = ({
       <div className="flex-1">
         <Image
           src="/images/empty-cart.svg"
-          alt={localization.cart.emptyCart}
+          alt={emptyMessage}
           width={300}
           height={300}
           priority={false}
           loading="lazy"
           className="mx-auto mb-5"
         />
-        <p className="text-lightgray mt-1">{localization.cart.emptyCart}</p>
+        <p className="text-lightgray mt-1">{emptyMessage}</p>
         {handleContinueShopping && (
           <div className="max-[767px]:w-full mt-5">
             <button

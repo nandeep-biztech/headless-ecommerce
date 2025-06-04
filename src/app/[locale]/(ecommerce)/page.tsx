@@ -1,84 +1,83 @@
+import { getBlock } from "@/actions/widget";
 import { getLocaleDictionary } from "@/utils/dictionaries";
-import dynamic from "next/dynamic";
+import { BlockAPI } from "headless-api-wrapper-types";
+import React from "react";
+import Banner from "./banner/Banner";
+import FeaturedCategories from "./categories/FeaturedCategories";
+import PopularProducts from "./popular-products/PopularProducts";
+import TrendingProducts from "./trending-products/TrendingProducts";
+import BrandedProducts from "./products/BrandedProducts";
+import NewArrivalProducts from "./new-arrival-products/NewArrivalProducts";
+import Blog from "@/components/Blog";
+import GenericComponent from "./pod/GenericComponent";
+import RenderHtml from "@/components/RenderHtml";
+import { Metadata } from "next";
 
-import BlogSkeleton from "@/components/BlogSkeleton";
-import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
-import PromotionalBlockSkeleton from "./blocks/PromotionalBlockSkeleton";
-import PropositionBlockSkeleton from "./blocks/PropositionBlockSkeleton";
-import FeaturedCategorySkeleton from "./categories/FeaturedCategorySkeleton";
-import categoryProps from "./categories/categoryProps";
-import BrandedSkeleton from "./products/BrandedSkeleton";
-import BannerSkeleton from "./banner/BannerSkeleton";
-import { Suspense } from "react";
-
-import PropositionBlock from "./blocks/StaticBlock";
-import PromotionalBlock from "./blocks/StaticBlock";
-import type { Metadata } from "next";
-
-const FeaturedCategories = dynamic(
-  () => import("./categories/FeaturedCategories"),
-  {
-    ssr: false,
-    loading: () => <FeaturedCategorySkeleton length={6} {...categoryProps} />,
-  }
-);
-const Banner = dynamic(() => import("./banner/Banner"), {
-  loading: () => <BannerSkeleton />,
-});
-
-const PopularProducts = dynamic(
-  () => import("./popular-products/PopularProducts"),
-  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
-);
-const TrendingProducts = dynamic(
-  () => import("./trending-products/TrendingProducts"),
-  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
-);
-const BrandedProducts = dynamic(() => import("./products/BrandedProducts"), {
-  ssr: false,
-  loading: () => <BrandedSkeleton />,
-});
-const NewArrivalProducts = dynamic(
-  () => import("./new-arrival-products/NewArrivalProducts"),
-  { ssr: false, loading: () => <ProductSliderSkeleton length={6} /> }
-);
-const Blog = dynamic(() => import("@/components/Blog"), {
-  ssr: false,
-  loading: () => <BlogSkeleton />,
-});
-
-export const metadata: Metadata = {
-  title: "Home",
-  description: "Home",
-};
-
-const HomePage = async () => {
+export const generateMetadata = async (): Promise<Metadata> => {
   const lDic = await getLocaleDictionary();
+
+  return {
+    title: lDic.general.home,
+    description: lDic.general.home,
+  };
+};
+const page = async () => {
+  const lDic = await getLocaleDictionary();
+  const response:BlockAPI.GetBlockResponse = await getBlock({
+    identifier: ""
+  });
+  const defaultTemplate = `
+    {{Banner}}
+    {{FeaturedCategories}}
+    {{promotionalBlock}}
+    {{PopularProducts}}
+    {{TrendingProducts}}
+    {{BrandedProducts}}
+    {{NewArrivalProducts}}
+    {{proposition}}
+    {{Blog}}`;
+
+  const template = response.data?.htmlData || defaultTemplate;
+    
+  const knownComponents: Record<string, JSX.Element> = {
+    Banner: <Banner />,
+    FeaturedCategories: <FeaturedCategories
+      localization={{
+        categories: lDic.general.categories,
+      }}
+    />,
+    PopularProducts: <PopularProducts productType="popular" />,
+    TrendingProducts: <TrendingProducts productType="trending" />,
+    BrandedProducts: <BrandedProducts
+      localization={{
+        brandedProductsTitle: lDic.general.brandedProducts,
+      }}
+    />,
+    NewArrivalProducts: <NewArrivalProducts productType="newArrivals" />,
+    Blog: <Blog />
+  };
+
+  const regex = /{{\s*(\w+)\s*}}/g;
+  const componentKeys: string[] = [];
+  let match: RegExpExecArray | null;
+
+  while ((match = regex.exec(template)) !== null) {
+    componentKeys.push(match[1]);
+  }
+
+  const components: Record<string, JSX.Element | string> = {};
+
+  for (const key of componentKeys) {
+    if (knownComponents[key]) {
+      components[key] = knownComponents[key];
+    } else {
+      components[key] = <GenericComponent name={key} />;
+    }
+  }
+
   return (
-    <>
-      <Banner />
-      <FeaturedCategories
-        localization={{
-          categories: lDic.general.categories,
-        }}
-      />
-      <Suspense fallback={<PromotionalBlockSkeleton />}>
-        <PromotionalBlock blockType="promotionalBlock" />
-      </Suspense>
-      <PopularProducts productType="popular" />
-      <TrendingProducts productType="trending" />
-      <BrandedProducts
-        localization={{
-          brandedProductsTitle: lDic.general.brandedProducts,
-        }}
-      />
-      <NewArrivalProducts productType="newArrivals" />
-      <Suspense fallback={<PropositionBlockSkeleton />}>
-        <PropositionBlock blockType="propositionBlock" />
-      </Suspense>
-      <Blog />
-    </>
+    <RenderHtml htmlContent={template} components={components} />
   );
 };
 
-export default HomePage;
+export default page;

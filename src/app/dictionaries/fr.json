@@ -41,7 +41,10 @@
     "sendEmail": "Envoyer un Email",
     "getInTouchWithUs": "Contactez-Nous",
     "sendMessage": "Envoyer un Message",
-    "more": "Plus"
+    "more": "Plus",
+    "yes": "Oui",
+    "descriptionTabTitle": "Description",
+    "additionalInformationTabTitle": "Informations supplémentaires"
   },
   "products": {
     "cart": "Ajouter au Panier",
@@ -57,6 +60,8 @@
     "shopNow": "Achetez Maintenant",
     "addToWishlist": "Ajouter à la Liste de Souhaits",
     "addingToWishlist": "Ajout à la liste de souhaits...",
+    "updateWishlist": "Mettre à jour la liste de souhaits",
+    "updatingToWishlist": "Mise à jour de la liste de souhaits...",
     "removeFromWishlist": "Retirer de la Liste de Souhaits",
     "inStock": "En Stock",
     "outOfStock": "Rupture de Stock",
@@ -75,12 +80,24 @@
     "printLocation": "Emplacement d'Impression",
     "printingMethod": "Méthode d'Impression",
     "upload": "Télécharger",
+    "productImage": "Image du Produit",
+    "thumbnailImage": "Image Miniature",
+    "noImageAvailable": "Aucune image disponible",
     "removeImage": "Supprimer l'Image",
     "designItButton": "Personnaliser",
+    "quote": "Ajouter au Devis",
     "editDesignIt": "Modifier le design",
     "deleteDesignIt": "Supprimer le design",
     "designDeleteTitle": "Êtes-vous absolument sûr ?",
-    "designDeleteDescription": "Cette action ne peut pas être annulée. Cela supprimera définitivement votre design."
+    "designDeleteDescription": "Cette action ne peut pas être annulée. Cela supprimera définitivement votre design.",
+    "designDeleteSuccess": "Votre design a été supprimé avec succès.",
+    "noAdditionalInformationAvailable": "Aucune Information Supplémentaire Disponible.",
+    "firstReviewMessage": "Soyez le premier à ajouter un avis",
+    "buy": "Acheter",
+    "for": "pour",
+    "eachAnd": "chacun et",
+    "savePercentage": "économisez {{save}}%",
+    "noDesignFound": "Aucun design trouvé"
   },
   "registration": {
     "createAccount": "Créer un Nouveau Compte",
@@ -157,7 +174,8 @@
       "pendingStatus": "En Attente",
       "notApprovedStatus": "Rejeté",
       "youAreReviewingText": "Vous êtes en train de revoir",
-      "yourRatingText": "Votre Évaluation"
+      "yourRatingText": "Votre Évaluation",
+      "reviewedBy": "Évalué Par"
     },
     "addresses": {
       "title": "Adresses",
@@ -171,7 +189,7 @@
       "title": "AJOUTER UNE NOUVELLE ADRESSE",
       "addAddress": "AJOUTER UNE ADRESSE",
       "streetAddress1Label": "Adresse",
-      "streetAddress2Label": "Adresse: Ligne 2",
+      "streetAddress2Label": "Adresse : Ligne 2",
       "cityLabel": "Ville",
       "companyLabel": "Société",
       "phoneNumberLabel": "Numéro de Téléphone",
@@ -198,6 +216,7 @@
     "edit": "Modifier",
     "delete": "Supprimer",
     "moveToWishlist": "Déplacer vers la Liste de Souhaits",
+    "movingToWishlist": "Déplacement vers la liste de souhaits",
     "clearShoppingCart": "Vider le Panier",
     "updateShoppingCart": "Mettre à Jour le Panier",
     "cartEstimatedShippingTax": "Estimer l'Expédition et la Taxe",
@@ -215,7 +234,8 @@
     "subTotalExclTaxPriceTitle": "Sous-Total Hors Taxe",
     "subTotalInclTaxPriceTitle": "Sous-Total TTC",
     "shippingExclTaxPriceTitle": "Expédition Hors Taxe",
-    "shippingInclTaxPriceTitle": "Expédition TTC"
+    "shippingInclTaxPriceTitle": "Expédition TTC",
+    "viewPrintingLocationData": "Voir les emplacements d'impression"
   },
   "checkout": {
     "checkout": "Paiement",
@@ -244,6 +264,24 @@
     "sendCheckTo": "Envoyer le Chèque à :",
     "orderNotFoundMessage": "Commande non trouvée.",
     "poNumberLabel": "Numéro de Bon de Commande"
+  },
+  "quote": {
+    "quote": "Devis",
+    "myQuotes": "Mes Devis",
+    "printQuote": "Imprimer le Devis",
+    "approveQuote": "Approuver",
+    "rejectQuote": "Rejeter",
+    "comment": "Commentaire",
+    "attachment": "Joindre des Fichiers",
+    "sendMessage": "Envoyer un Message",
+    "communicationHistory": "Historique des Communications",
+    "attachments": "Pièces Jointes",
+    "quoteCart": "Panier de devis",
+    "emptyQuote": "Vous n'avez aucun article dans votre panier de devis.",
+    "updateQuote": "Mettre à jour le devis",
+    "clearQuote": "Vider le devis",
+    "submitQuote": "Soumettre le devis",
+    "noQuotesFound": "Aucun devis trouvé"
   },
   "placeholders": {
     "email": "Entrez votre E-mail",
@@ -351,7 +389,8 @@
   },
   "messages": {
     "general": {
-      "unexpectedError": "Une erreur inattendue est survenue. Veuillez réessayer plus tard."
+      "unexpectedError": "Une erreur inattendue est survenue. Veuillez réessayer plus tard.",
+      "restrictedActionError": "Veuillez vous connecter pour continuer. Si vous êtes déjà connecté, actualisez la page et réessayez."
     },
     "newsletter": {
       "success": "Vous vous êtes abonné avec succès à la newsletter.",
@@ -406,7 +445,7 @@
       "maxQuantityExceeded": "Vous ne pouvez pas commander plus de {max} unité(s).",
       "minQuantityRequired": "Un minimum de {min} unité(s) est requis pour continuer.",
       "minimumQuantityToAddToCart": "Veuillez saisir une quantité pour au moins une option avant d'ajouter au panier.",
-      "printingRequired": "Au moins une méthode d'impression est requise.",
+      "printingRequired": "Au moins une méthode et un emplacement d'impression sont requis.",
       "stockAvailable": "Seulement {qty} articles disponibles en stock."
     },
     "wishlist": {
@@ -415,6 +454,8 @@
       "toContinue": "pour continuer.",
       "addToWishlistError": "Une erreur s'est produite lors de l'ajout du produit à votre liste de souhaits.",
       "addToWishlistSuccess": "Le produit a été ajouté avec succès à votre liste de souhaits.",
+      "updateToWishlistError": "Une erreur s'est produite lors de la mise à jour du produit dans votre liste de souhaits.",
+      "updateToWishlistSuccess": "Le produit a été mis à jour avec succès dans votre liste de souhaits.",
       "removeFromWishlistError": "Une erreur s'est produite lors de la suppression du produit de votre liste de souhaits.",
       "emptyWishlist": "Il semble que votre liste de souhaits soit vide. Commencez à ajouter vos favoris !",
       "emailRequired": "L'e-mail est requis.",
@@ -426,6 +467,13 @@
     },
     "checkout": {
       "formError": "Veuillez remplir tous les champs obligatoires pour continuer."
+    },
+    "quote": {
+      "addToQuoteSuccess": "L'article a été ajouté avec succès à votre devis.",
+      "addToQuoteError": "Une erreur s'est produite lors de l'ajout de l'article à votre devis.",
+      "clearCustomerQuoteSuccess": "Devis client vidé avec succès !",
+      "clearCustomerQuoteError": "Échec de la suppression du devis client.",
+      "addCommentToQuoteError": "Une erreur s'est produite lors de l'ajout du commentaire à votre devis."
     }
   },
   "pagination": {
