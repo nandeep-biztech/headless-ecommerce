@@ -1,4 +1,5 @@
 "use client";
+
 import React, { useState } from "react";
 import { CustomerProfile } from "headless-ui-components/Account";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
@@ -8,17 +9,18 @@ import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useRouter } from "nextjs-toploader/app";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import AddressLayout from "../address/AddressLayout";
 import OrdersListing from "@/components/Order/OrdersListing";
 import { getStartEndDate } from "@/components/Order/helper";
-import ProfileSkeleton from "./ProfileSkeleton";
 import { useSEODetails } from "@/hooks/useSEODetails";
+import ProfileSkeleton from "@/components/MyAccount/ProfileSkeleton";
+import AddressLayout from "@/components/Address/AddressLayout";
 
 const MyAccountDashboard = () => {
   const { localization } = useLocalization();
   const router = useRouter();
   const { customerInfo } = useCustomerInfo();
-  const { isProfileImageUploading, handleProfileUpload, alert, clearAlert } = useCustomer();
+  const { isProfileImageUploading, handleProfileUpload, alert, clearAlert } =
+    useCustomer();
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [rowsPerPage, setRowsPerPage] = useState<number>(5);
   const [searchTerm, setSearchTerm] = useState<string>("");
@@ -51,27 +53,25 @@ const MyAccountDashboard = () => {
           />
         )}
         <div className="border rounded-lg p-5 mb-7 md:mb-10 xl:mb-12">
-          {isProfileImageUploading ?
+          {isProfileImageUploading ? (
             <ProfileSkeleton />
-          :
+          ) : (
             <CustomerProfile
               localization={{
                 userProfile: localization.placeholders.userProfile,
                 uploadProfile: localization.placeholders.uploadProfile,
                 editLabel: localization.cart.edit,
-                saveLabel: localization.general.save
+                saveLabel: localization.general.save,
               }}
               customerInfo={customerInfo}
               ImageComponent={Image}
               onFormSubmit={handleProfileUpload}
               handleEdit={() => router.push(ROUTES.MYACCOUNT_INFORMATION)}
             />
-          }
+          )}
         </div>
         <div className="mb-7 md:mb-10 xl:mb-12">
-          <AddressLayout
-            isDefault={1}
-          />
+          <AddressLayout isDefault={1} />
         </div>
         <OrdersListing
           currentPage={currentPage}

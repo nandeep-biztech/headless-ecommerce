@@ -31,7 +31,7 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   if (username === validUsername && password === validPassword) {
-    const storeDetails = fetchStoreDetailsFromCookies();
+    const storeDetails = await fetchStoreDetailsFromCookies();
     const settings = await fetchSettings();
     const customerGroups =
       settings.data?.customerGroups ?? customerGroupsConfig;

@@ -517,12 +517,7 @@ const ProductDetailContainer = ({
                           }
                         >
                           <div className="flex">
-                            <Rating
-                              {...getRatingConfig({
-                                isReadonly: true,
-                                initialRating: productDetails.rating,
-                              })}
-                            />
+                            <Rating value={productDetails.rating} />
                           </div>
                           {productDetails?.reviewCount &&
                             productDetails?.reviewCount > 0 && (

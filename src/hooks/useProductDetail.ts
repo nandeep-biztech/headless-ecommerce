@@ -10,6 +10,7 @@ import {
   CartWishListFormData,
   SelectedPrintingMethod,
 } from "headless-ui-components/Cart/CartForm";
+import { RatingProps } from "headless-ui-components/Utilities";
 
 export interface ProcessResult {
   updatedFormValues: CartWishListFormData["attributes"];
@@ -142,11 +143,11 @@ export const useProductDetail = () => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
   };
 
-  const getRatingConfig = ({ isReadonly = false, initialRating = 0 } = {}) => ({
+  const getRatingConfig = ({ isReadonly = false, initialRating = 0 } = {}): RatingProps => ({
     emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
-    fullSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
-    fractions: isReadonly ? 0.1 : 1,
-    ...(isReadonly && { readonly: true, initialRating }),
+    filledSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+    readOnly: isReadonly,
+    ...(isReadonly && { readonly: true, value: initialRating }),
   });
 
   const stockStatusClass = (stockStatus: boolean, getType: string) => {

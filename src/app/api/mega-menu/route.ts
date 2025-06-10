@@ -3,8 +3,6 @@ import client from "@/lib/apiClient";
 import { apiErrorResponse } from "@/utils/apiResponse";
 import { fetchWithCache } from "@/utils/cache";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
     const clientApi = await client();

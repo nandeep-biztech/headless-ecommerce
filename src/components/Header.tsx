@@ -29,12 +29,9 @@ const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
   loading: () => <MegaMenuSkeleton />,
 });
-const MiniCart = dynamic(
-  () => import("@/app/[locale]/(ecommerce)/cart/Minicart"),
-  {
-    ssr: false,
-  }
-);
+const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
+  ssr: false,
+});
 const Help = dynamic(
   () => import("headless-ui-components/Header").then((mod) => mod.Help),
   {
@@ -43,13 +40,19 @@ const Help = dynamic(
   }
 );
 const CurrencySelection = dynamic(
-  () => import("headless-ui-components/Header").then((mod) => mod.CurrencySelection),
+  () =>
+    import("headless-ui-components/Header").then(
+      (mod) => mod.CurrencySelection
+    ),
   {
     ssr: false,
   }
 );
 const LanguageSelection = dynamic(
-  () => import("headless-ui-components/Header").then((mod) => mod.LanguageSelection),
+  () =>
+    import("headless-ui-components/Header").then(
+      (mod) => mod.LanguageSelection
+    ),
   {
     ssr: false,
     loading: () => <CurrencyLanguageSkeleton />,
@@ -92,8 +95,10 @@ const Header = ({ headerData, currentLocale }: Props) => {
   }, []);
 
   useEffect(() => {
-    const storageLoggedIn = localStorage.getItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN);
-    if(storageLoggedIn === 'true' && !isLoggedIn && !isLoading) {
+    const storageLoggedIn = localStorage.getItem(
+      LOCAL_STORAGE_KEY.IS_LOGGED_IN
+    );
+    if (storageLoggedIn === "true" && !isLoggedIn && !isLoading) {
       refetchCartDetails();
       localStorage.removeItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN);
     }
@@ -105,8 +110,8 @@ const Header = ({ headerData, currentLocale }: Props) => {
         const response: WishlistAPI.WishlistCountResponse = await fetchClient
           .endpoint(API_ROUTES.GET_WISHLIST_COUNT)
           .get();
-          setWishlistCount(response.data?.count ?? null);
-          setWishlistItems(response.data?.sku ?? []);
+        setWishlistCount(response.data?.count ?? null);
+        setWishlistItems(response.data?.sku ?? []);
       } catch (error) {
         console.error("Failed to fetch wishlist count:", error);
       }
@@ -133,23 +138,30 @@ const Header = ({ headerData, currentLocale }: Props) => {
       : `/${languageCode}${currentPath}`;
   };
 
-  const handleCurrencySelection = (currencyCode: string, reloadPage: boolean = true, refetchCart: boolean = false) => {
+  const handleCurrencySelection = (
+    currencyCode: string,
+    reloadPage: boolean = true,
+    refetchCart: boolean = false
+  ) => {
     startTransition(() => {
-      Cookies.set("CURRENT_CURRENCY", currencyCode, { path: "/", expires: 365 });
+      Cookies.set("CURRENT_CURRENCY", currencyCode, {
+        path: "/",
+        expires: 365,
+      });
       setSelectedCurrency(currencyCode);
     });
-  
+
     (async () => {
       try {
         await fetchClient
           .endpoint(API_ROUTES.CHANGE_CURRENCY)
           .post({ currencyCode });
-          
-          if (reloadPage) {
-            window.location.reload();
-          } else if (refetchCart) {
-            await refetchCartDetails();
-          }
+
+        if (reloadPage) {
+          window.location.reload();
+        } else if (refetchCart) {
+          await refetchCartDetails();
+        }
       } catch (error) {
         console.error(error);
       }

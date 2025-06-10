@@ -19,7 +19,6 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useMemo, useEffect, useState } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
-import EmptyWishlist from "./EmptyWishlist";
 import { useWishlist } from "@/hooks/useWishlist";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
@@ -35,6 +34,7 @@ import { useSEODetails } from "@/hooks/useSEODetails";
 import { isMobile } from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useCart } from "@/hooks/useCart";
+import EmptyWishlist from "@/components/MyAccount/EmptyWishlist";
 
 const MyAccountWishlist = () => {
   const router = useRouter();

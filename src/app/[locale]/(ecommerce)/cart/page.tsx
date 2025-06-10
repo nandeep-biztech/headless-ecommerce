@@ -1,4 +1,3 @@
-
 import CartPageSkeleton from "@/components/CartPageSkeleton";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
@@ -14,10 +13,12 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-const CustomerCartView = dynamic(() => import("./CustomerCartView"), {
-  ssr: false,
-  loading: () => <CartPageSkeleton />,
-});
+const CustomerCartView = dynamic(
+  () => import("@/components/Cart/CustomerCartView"),
+  {
+    loading: () => <CartPageSkeleton />,
+  }
+);
 
 const CustomerCart = () => {
   return <CustomerCartView />;

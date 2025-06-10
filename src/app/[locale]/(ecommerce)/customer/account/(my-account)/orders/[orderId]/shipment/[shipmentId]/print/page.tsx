@@ -7,11 +7,17 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 import { OrderAPI } from "headless-api-wrapper-types";
 import { redirect } from "next/navigation";
 
-const PrintShipmentPage = async ({
-  params: { shipmentId },
-}: {
-  params: { shipmentId: number };
-}) => {
+const PrintShipmentPage = async (
+  props: {
+    params: Promise<{ shipmentId: number }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    shipmentId
+  } = params;
+
   const response: OrderAPI.ShipmentDetailsResponse = await getOrderShipment({
     shipmentId,
   });

@@ -11,10 +11,15 @@ interface CacheConfig {
   tagsTitle?: string;
 }
 
-export const getCacheConfig = ({ cacheTitle, tagsTitle }: CacheConfig = {}) => {
-  const storeDetails = fetchStoreDetailsFromCookies() ?? { storeId: "default" };
-  const customerGroupId = fetchCurrentCustomerGroupIdFromCookies();
-  const currencyCode = fetchCurrentCurrencyFromCookies();
+export const getCacheConfig = async ({
+  cacheTitle,
+  tagsTitle,
+}: CacheConfig = {}) => {
+  const storeDetails = (await fetchStoreDetailsFromCookies()) ?? {
+    storeId: "default",
+  };
+  const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
+  const currencyCode = await fetchCurrentCurrencyFromCookies();
 
   const storeIdentifier = `${storeDetails.storeId}-${customerGroupId}-${currencyCode}`;
 
@@ -43,7 +48,7 @@ export async function fetchWithCache<T>(
   const { cacheTitle, tagsTitle, revalidate } = cacheOptions;
 
   // Generate cache configuration
-  const { cacheKey, tags, storeId } = getCacheConfig({
+  const { cacheKey, tags, storeId } = await getCacheConfig({
     cacheTitle,
     tagsTitle,
   });

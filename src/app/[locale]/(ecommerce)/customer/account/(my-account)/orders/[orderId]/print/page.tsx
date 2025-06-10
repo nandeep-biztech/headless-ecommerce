@@ -5,11 +5,17 @@ import { OrderAPI } from "headless-api-wrapper-types";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import PrintOrderDetails from "@/components/OrderDetail/PrintOrderDetails";
 
-const PrintOrderDetailPage = async ({
-  params: { orderId },
-}: {
-  params: { orderId: number };
-}) => {
+const PrintOrderDetailPage = async (
+  props: {
+    params: Promise<{ orderId: number }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    orderId
+  } = params;
+
   const response: OrderAPI.OrderedItemResponse = await getOrderDetails({
     orderId,
   });

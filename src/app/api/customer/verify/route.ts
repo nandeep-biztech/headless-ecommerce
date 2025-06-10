@@ -5,14 +5,13 @@ import { getCurrentStoreURL } from "@/utils/store";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { NextResponse } from "next/server";
 
-export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url);
 
   const customerId = searchParams.get("customer_id");
   const confirmationKey = searchParams.get("confirmation_key");
 
-  const storeURL = getCurrentStoreURL();
+  const storeURL = await getCurrentStoreURL();
   const lDic = await getLocaleDictionary();
 
   const protocol = request.headers.get("x-forwarded-proto") || "http";
