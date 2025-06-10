@@ -9,7 +9,7 @@ const securityHeaders = [
   {
     key: "Content-Security-Policy",
     value: (
-      process.env.NEXT_PUBLIC_CONTENT_SECURITY_POLICY || "default-src 'self'"
+      process.env.CONTENT_SECURITY_POLICY || "default-src 'self'"
     ).replace(/\s{2,}/g, " "),
   },
   {

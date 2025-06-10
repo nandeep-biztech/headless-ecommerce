@@ -38,7 +38,7 @@ export const useQuote = () => {
   const [validateQuoteQuantity, setValidateQuoteQuantity] = useState(false);
   const [isClearQuoteLoading, setIsClearQuoteLoading] = useState(false);
   const [isApproveRejectLoading, setIsApproveRejectLoading] = useState(false);
-  const [quoteComments, setQuoteComments] = useState<QuoteAPI.QuoteCommentListResult>([]);
+  const [quoteComments, setQuoteComments] = useState<QuoteAPI.QuoteCommentListResult | []>([]);
   const { alert, showAlert, clearAlert } = useAlert();
   const { refetchQuoteDetails } = useQuoteDetails();
   const { storeURL, localization } = useLocalization();
@@ -345,7 +345,7 @@ export const useQuote = () => {
     try {
       const response = await addCommentToQuote({
         ...data,
-        files: data.files || []
+        files: (data.files || []).filter(file => file.fileContent) as { fileName: string; type: string; fileContent: string }[]
       });
 
       if (response?.status === "success") {

@@ -78,16 +78,18 @@ const PrintQuoteDetails: React.FC<PrintQuoteDetailProps> = ({ response, quoteCom
           }}
         />
       </div>
-      <div className='border rounded-lg p-4 lg:p-7 mt-12'>
-        <QuoteCommentListing
-          comments={quoteComments}
-          localization={{
-            communicationHistory: localization.quote.communicationHistory,
-            attachments: localization.quote.attachments,
-            attachment: localization.quote.attachment,
-          }}
-        />
-      </div>
+      {quoteComments.length > 0 && (
+        <div className='border rounded-lg p-4 lg:p-7 mt-12'>
+          <QuoteCommentListing
+            comments={quoteComments}
+            localization={{
+              communicationHistory: localization.quote.communicationHistory,
+              attachments: localization.quote.attachments,
+              attachment: localization.quote.attachment,
+            }}
+          />
+        </div>
+      )}
     </>
   )
 }

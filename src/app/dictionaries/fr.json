@@ -96,7 +96,8 @@
     "buy": "Acheter",
     "for": "pour",
     "eachAnd": "chacun et",
-    "savePercentage": "économisez {{save}}%"
+    "savePercentage": "économisez {{save}}%",
+    "noDesignFound": "Aucun design trouvé"
   },
   "registration": {
     "createAccount": "Créer un Nouveau Compte",
@@ -279,7 +280,8 @@
     "emptyQuote": "Vous n'avez aucun article dans votre panier de devis.",
     "updateQuote": "Mettre à jour le devis",
     "clearQuote": "Vider le devis",
-    "submitQuote": "Soumettre le devis"
+    "submitQuote": "Soumettre le devis",
+    "noQuotesFound": "Aucun devis trouvé"
   },
   "placeholders": {
     "email": "Entrez votre E-mail",

@@ -63,7 +63,7 @@ const MyDesignListLayout = ({ isMyOrderDesign }: Props) => {
           />
         ) : (
           <div className="text-center text-gray-500 py-8">
-            No design found
+            {localization.products.noDesignFound}
           </div>
         )
       }

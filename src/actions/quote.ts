@@ -161,7 +161,7 @@ export async function getMyAccountQuotes(
     if (client) {
       response = await client
         .request("getQuoteItemsAccount")
-        .params(payload)
+        .query(payload)
         .execute();
     }
 

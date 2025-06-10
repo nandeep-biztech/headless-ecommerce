@@ -10,7 +10,12 @@ interface Props {
     attachment: string;
   }
 }
+
 const QuoteCommentListing = ({ comments, localization }: Props) => {
+  const getFileName = (url: string) => {
+    return url.split('/').pop() || '';
+  }
+
   return (
     <>
       {comments?.length > 0 ? (
@@ -21,14 +26,16 @@ const QuoteCommentListing = ({ comments, localization }: Props) => {
               {comments.map((comment) => (
                 <li key={comment.createdAt}>
                   <p className='font-medium'>{comment.commentBy} <span className='text-lightgray text-sm font-normal'>({comment.createdAt})</span></p>
-                  <p>{comment.comment}</p>
+                  <p dangerouslySetInnerHTML={{ __html: comment.comment }} />
                   {comment.attachments?.length > 0 && (
                     <>
                       <p className='font-medium mt-1'>{localization.attachments} :</p>
                       <ul className='list-disc ps-10'>
                         {comment.attachments.map((attachment, index) => (
                           <li key={index}>
-                              <Link href={attachment} className='underline underline-offset-2 decoration-from-font'>{localization.attachment} {index + 1}</Link>
+                              <Link href={attachment} className='decoration-from-font'>
+                                {getFileName(attachment)}
+                              </Link>
                           </li>
                         ))}
                       </ul>

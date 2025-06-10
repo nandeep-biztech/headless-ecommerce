@@ -19,7 +19,6 @@ const PrintQuoteDetailPage = async ({
     redirect(ROUTES.MYACCOUNT_QUOTES);
   }
 
-
   return (
     <div className="container container-small py-4 md:py-[22px]">
       {Object.keys(response.data).length > 0 && <PrintTrigger />}
