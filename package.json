@@ -26,7 +26,7 @@
     "dotenv": "^16.5.0",
     "dotenv-safe": "^9.1.0",
     "headless-api-wrapper": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper.git",
-    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git#upgrade_18_react19",
+    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git",
     "hoist-non-react-statics": "^3.3.2",
     "js-cookie": "^3.0.5",
     "lodash": "^4.17.21",
