@@ -91,19 +91,20 @@ const ProductListLayout = ({
     () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
     [searchParams]
   );
-  
+
   const currentRowsPerPage = useMemo(() => {
     const defaultValue =
       currentView === "list"
         ? DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST
         : DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID;
-    
-    const allowedOptions = currentView === "list"
-      ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
-      : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID;
+
+    const allowedOptions =
+      currentView === "list"
+        ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
+        : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID;
 
     const pageSize = Number(searchParams.get("pageSize")) || defaultValue;
-    
+
     // Return defaultValue if pageSize is not in allowed options
     return allowedOptions.includes(pageSize) ? pageSize : defaultValue;
   }, [searchParams, currentView]);
@@ -354,9 +355,7 @@ const ProductListLayout = ({
             )}
             {productState.isLoading ||
             (isFetchingInitialData && filterState.isLoading) ? (
-              <ProductListSectionSkeleton
-                view={currentView as View}
-              />
+              <ProductListSectionSkeleton view={currentView as View} />
             ) : (
               <>
                 {productState.products.length > 0 ? (

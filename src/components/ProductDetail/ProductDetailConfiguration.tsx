@@ -24,12 +24,14 @@ import {
   AttributeSelector,
   CustomOptions,
   PrintingMethods,
+  CanvasResizingOptions,
+  ProductDetailActions,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import Image from "next/image";
-import ProductDetailActions from "./ProductDetailActions";
 import {
+  CanvasResizingOptionFormData,
   CartWishListFormData,
   PrintingMethodFormData,
   SelectedPrintingMethod,
@@ -194,6 +196,8 @@ const ProductDetailConfiguration = ({
   const [printingMethodFormValues, setPrintingMethodFormValues] = useState<
     PrintingMethodFormData[]
   >([]);
+  const [canvasResizingOptionFormValues, setCanvasResizingOptionFormValues] =
+    useState<CanvasResizingOptionFormData>({} as CanvasResizingOptionFormData);
   const [variantPrices, setVariantPrices] = useState<
     Record<string, ProductFormattedPrices>
   >({});
@@ -224,6 +228,11 @@ const ProductDetailConfiguration = ({
 
   const isPdEnable =
     desigerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
+
+  const isCanvasResizingOptionEnabled = Boolean(
+    baseProduct.canvasResizingOptions &&
+      Object.keys(baseProduct.canvasResizingOptions).length
+  );
 
   const quantityEnabledAttribute =
     cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute;
@@ -438,6 +447,12 @@ const ProductDetailConfiguration = ({
     setPrintingMethodFormValues(selectedPrintingMethods);
   };
 
+  const handleCanvasResizeOptionChange = (
+    canvasResizingOption: CanvasResizingOptionFormData
+  ) => {
+    setCanvasResizingOptionFormValues(canvasResizingOption);
+  };
+
   useEffect(() => {
     const mergedCustomOptionValues = [
       ...Object.values(getValues("options")),
@@ -458,7 +473,8 @@ const ProductDetailConfiguration = ({
         calculateProductPrice(
           mergedCustomOptionFormValues,
           quantity,
-          printingMethodFormValues
+          printingMethodFormValues,
+          canvasResizingOptionFormValues
         )
       );
     }
@@ -468,6 +484,7 @@ const ProductDetailConfiguration = ({
         mergedCustomOptionFormValues,
         printingMethodFormValues,
         attributeFormValues,
+        canvasResizingOptionFormValues,
         matchingVariants,
         quantityEnabledAttribute
       );
@@ -486,6 +503,7 @@ const ProductDetailConfiguration = ({
     isRFQEnabled,
     calculateProductPriceForCQD,
     getValues,
+    canvasResizingOptionFormValues,
   ]);
 
   return (
@@ -520,6 +538,23 @@ const ProductDetailConfiguration = ({
           applyCustomOptionPrice={applyCustomOptionPrice}
           applicableTierPriceRule={applicableTierPriceRule}
         />
+        {isCanvasResizingOptionEnabled && (
+          <CanvasResizingOptions
+            canvasResizingOptions={baseProduct.canvasResizingOptions!}
+            formatPrice={formatPrice}
+            localization={{
+              popularSizes: "Popular Sizes",
+              customSize: "Custom Size",
+              width: "Width",
+              height: "Height",
+              unit: "Unit",
+              pleaseSelect: "Please Select",
+              min: "Min",
+              max: "Max",
+            }}
+            onChangeCanvasResizeOption={handleCanvasResizeOptionChange}
+          />
+        )}
         {printingMethodLocations.length > 0 && (
           <PrintingMethods
             ImageComponent={Image}
@@ -553,6 +588,7 @@ const ProductDetailConfiguration = ({
             currentProductDetails,
             isRFQEnabled,
             Boolean(cartItemId || wishlistItemId),
+            isCanvasResizingOptionEnabled,
             quantityEnabledAttribute
           )}
           isWishlistSubmitting={isWishlistSubmitting}
@@ -560,6 +596,8 @@ const ProductDetailConfiguration = ({
           isRFQEnabled={isRFQEnabled}
           isPdEnable={isPdEnable}
           validateCartQuantity={validateCartQuantity}
+          isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
+          productConfigurationLocalization={productConfigurationLocalization}
         />
       </form>
     </FormProvider>

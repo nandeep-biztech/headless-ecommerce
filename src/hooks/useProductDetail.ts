@@ -111,6 +111,7 @@ export const useProductDetail = () => {
     product: ProductAPI.ProductDetailsResult,
     isRFQEnabled: boolean,
     isCartWishlistUpdate: boolean,
+    isCanvasResizingOptionEnabled: boolean,
     qtyEnabledAttribute?: string
   ) => {
     if (isCartWishlistUpdate && getSelectedPrintingMethod(product) === null)
@@ -119,7 +120,8 @@ export const useProductDetail = () => {
     return (
       !qtyEnabledAttribute &&
       !isRFQEnabled &&
-      getSelectedPrintingMethod(product) === null
+      getSelectedPrintingMethod(product) === null &&
+      !isCanvasResizingOptionEnabled
     );
   };
 
@@ -143,7 +145,10 @@ export const useProductDetail = () => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
   };
 
-  const getRatingConfig = ({ isReadonly = false, initialRating = 0 } = {}): RatingProps => ({
+  const getRatingConfig = ({
+    isReadonly = false,
+    initialRating = 0,
+  } = {}): RatingProps => ({
     emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
     filledSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
     readOnly: isReadonly,

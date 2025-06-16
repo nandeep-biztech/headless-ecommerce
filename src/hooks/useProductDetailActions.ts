@@ -9,6 +9,7 @@ import {
   WishlistAPI,
 } from "headless-api-wrapper-types";
 import {
+  CanvasResizingOptionFormData,
   CartWishListFormData,
   PrintingMethodFormData,
 } from "headless-ui-components/Cart/CartForm";
@@ -91,6 +92,7 @@ interface ProductDetailActionsProps {
     enteredQty: number | null,
     customOptionFormValues: CartAPI.AddToCartOption[],
     printingMethodFormValues: PrintingMethodFormData[],
+    canvasResizingOptionFormValues: CanvasResizingOptionFormData,
     matchingVariant?: ProductAPI.ConfigurableProductLinks,
     shouldReturnFormattedPrice?: boolean
   ) => ProductPrices | ProductFormattedPrices;

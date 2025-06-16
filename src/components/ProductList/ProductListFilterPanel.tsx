@@ -5,12 +5,12 @@ import {
   CheckboxFilterSection,
   FilterSectionHeader,
   SwatchFilterSection,
-  RangeSlider
+  RangeSlider,
 } from "headless-ui-components/FilterPanel";
 import { NestedCategoryList } from "headless-ui-components/Category";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
-import { useState, useMemo, useCallback, memo } from "react";
+import { useState, useMemo, useCallback, memo, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import {
   AppliedFilterItem,
@@ -38,10 +38,12 @@ const ProductListFilterPanel = ({
   const pathname = usePathname();
   const isSearchPage = pathname.includes("search");
   const { filterSection, trendingCategories } = filterPanel?.data ?? {};
-  const [selectedValues, setSelectedValues] = useState<Filters>(
-    () => parsedSearchParams.filters ?? {}
-  );
+  const [selectedValues, setSelectedValues] = useState<Filters>({});
   const defaultCurrency = Cookies.get("CURRENT_CURRENCY");
+
+  useEffect(() => {
+    setSelectedValues(parsedSearchParams.filters ?? {});
+  }, [parsedSearchParams]);
 
   const appliedFilters = useMemo(
     () =>
@@ -120,8 +122,8 @@ const ProductListFilterPanel = ({
             <FilterSectionHeader label={section.label} />
             <RangeSlider
               label={section.label}
-              minPrice={section.min ?? 0}
-              maxPrice={section.max ?? 1000}
+              minValue={section.min ?? 0}
+              maxValue={section.max ?? 1000}
               initialValue={[currentMin, currentMax]}
               onChange={(values) =>
                 handleFilterChange(section.code, values.map(String))
