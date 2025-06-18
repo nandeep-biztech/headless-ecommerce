@@ -285,6 +285,7 @@ const ProductDetailConfiguration = ({
     isRFQEnabled,
     selectedPrintingMethod,
     printingMethodLocations,
+    isCanvasResizingOptionEnabled,
     quantityEnabledAttribute
   );
   const { methods } = form;
@@ -398,6 +399,7 @@ const ProductDetailConfiguration = ({
         | React.FormEvent<HTMLButtonElement>,
       action: SubmissionMode
     ) => {
+      console.log("action", action);
       if (action === "designIt") {
         form.handleSubmit(
           "designIt",
@@ -409,11 +411,10 @@ const ProductDetailConfiguration = ({
           isUpdateCartItem ? handleUpdateCartItemAction : handleAddToCartAction
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action == "wishlist") {
+        console.log("isUpdateWishlistItem", isUpdateWishlistItem);
         form.handleSubmit(
-          "cart",
-          isUpdateWishlistItem
-            ? handleUpdateWishlistItemAction
-            : handleAddToWishlistAction
+          "wishlist",
+          handleAddToWishlistAction
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action === "quote") {
         form.handleSubmit(
@@ -543,14 +544,16 @@ const ProductDetailConfiguration = ({
             canvasResizingOptions={baseProduct.canvasResizingOptions!}
             formatPrice={formatPrice}
             localization={{
-              popularSizes: "Popular Sizes",
-              customSize: "Custom Size",
-              width: "Width",
-              height: "Height",
-              unit: "Unit",
-              pleaseSelect: "Please Select",
-              min: "Min",
-              max: "Max",
+              popularSizes: localization.products.popularSizes,
+              customSize: localization.products.customSize,
+              width: localization.products.width,
+              height: localization.products.height,
+              unit: localization.products.unit,
+              pleaseSelect: localization.placeholders.selectPlaceholder,
+              min: localization.products.min,
+              max: localization.products.max,
+              minWidthHeightError: localization.products.minWidthHeightError,
+              maxWidthHeightError: localization.products.maxWidthHeightError,
             }}
             onChangeCanvasResizeOption={handleCanvasResizeOptionChange}
           />

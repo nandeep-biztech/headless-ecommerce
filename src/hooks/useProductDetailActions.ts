@@ -325,6 +325,7 @@ export const useProductDetailActions = ({
               setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
             }
           }
+          setIsWishlistSubmitting(false);
           return response;
         });
       } catch {
