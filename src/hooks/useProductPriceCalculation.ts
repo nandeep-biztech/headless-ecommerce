@@ -405,17 +405,22 @@ export const useProductPriceCalculation = (
         printingMethodFormValues
       );
 
+      console.log(
+        "canvasResizingOptionFormValues",
+        canvasResizingOptionFormValues
+      );
+
       return getFormattedProductPrices({
         basePrice:
           (productPrices.basePrice ?? 0) +
           sumOfCustomOptionBasePrice +
           sumOfPrintingMethodPrice +
-          (canvasResizingOptionFormValues.price ?? 0),
+          (canvasResizingOptionFormValues.basePrice ?? 0),
         basePriceExclTax:
           (productPrices.basePriceExclTax ?? 0) +
           sumOfCustomOptionBasePrice +
           sumOfPrintingMethodPrice +
-          (canvasResizingOptionFormValues.price ?? 0),
+          (canvasResizingOptionFormValues.basePrice ?? 0),
         discountedPrice:
           (productPrices.discountedPrice ?? 0) +
           sumOfCustomOptionDiscountedPrice +
@@ -489,7 +494,7 @@ export const useProductPriceCalculation = (
         (basePrice +
           sumOfCustomOptionBasePrice +
           sumOfPrintingMethodPrice +
-          (canvasResizingOptionFormValues.price ?? 0)) *
+          (canvasResizingOptionFormValues.basePrice ?? 0)) *
         quantity;
       const finalDiscountedPriceWithQTY =
         (finalDiscountedPrice +

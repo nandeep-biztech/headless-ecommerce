@@ -552,8 +552,8 @@ const ProductDetailConfiguration = ({
               pleaseSelect: localization.placeholders.selectPlaceholder,
               min: localization.products.min,
               max: localization.products.max,
-              minWidthHeightError: localization.products.minWidthHeightError,
-              maxWidthHeightError: localization.products.maxWidthHeightError,
+              minWidthHeightError: localization.errors.general.minExceeded,
+              maxWidthHeightError: localization.errors.general.maxExceeded,
             }}
             onChangeCanvasResizeOption={handleCanvasResizeOptionChange}
           />
