@@ -4,6 +4,7 @@ import {
 } from "@/components/ProductDetail/ProductDetail.types";
 import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
+  CanvasResizingOptionFormData,
   CartWishListFormData,
   PrintingMethodFormData,
 } from "headless-ui-components/Cart/CartForm";
@@ -390,7 +391,8 @@ export const useProductPriceCalculation = (
     (
       customOptionFormValues: CartAPI.AddToCartOption[],
       quantity: number,
-      printingMethodFormValues: PrintingMethodFormData[]
+      printingMethodFormValues: PrintingMethodFormData[],
+      canvasResizingOptionFormValues: CanvasResizingOptionFormData
     ) => {
       const productPrices = getProductPrices(quantity);
       const { sumOfCustomOptionBasePrice, sumOfCustomOptionDiscountedPrice } =
@@ -403,23 +405,32 @@ export const useProductPriceCalculation = (
         printingMethodFormValues
       );
 
+      console.log(
+        "canvasResizingOptionFormValues",
+        canvasResizingOptionFormValues
+      );
+
       return getFormattedProductPrices({
         basePrice:
           (productPrices.basePrice ?? 0) +
           sumOfCustomOptionBasePrice +
-          sumOfPrintingMethodPrice,
+          sumOfPrintingMethodPrice +
+          (canvasResizingOptionFormValues.basePrice ?? 0),
         basePriceExclTax:
           (productPrices.basePriceExclTax ?? 0) +
           sumOfCustomOptionBasePrice +
-          sumOfPrintingMethodPrice,
+          sumOfPrintingMethodPrice +
+          (canvasResizingOptionFormValues.basePrice ?? 0),
         discountedPrice:
           (productPrices.discountedPrice ?? 0) +
           sumOfCustomOptionDiscountedPrice +
-          sumOfPrintingMethodPrice,
+          sumOfPrintingMethodPrice +
+          (canvasResizingOptionFormValues.price ?? 0),
         discountedPriceExclTax:
           (productPrices.discountedPriceExclTax ?? 0) +
           sumOfCustomOptionDiscountedPrice +
-          sumOfPrintingMethodPrice,
+          sumOfPrintingMethodPrice +
+          (canvasResizingOptionFormValues.price ?? 0),
       });
     },
     [
@@ -436,6 +447,7 @@ export const useProductPriceCalculation = (
       enteredQty: number | null,
       customOptionFormValues: CartAPI.AddToCartOption[],
       printingMethodFormValues: PrintingMethodFormData[],
+      canvasResizingOptionFormValues: CanvasResizingOptionFormData,
       matchingVariant?: ProductAPI.ConfigurableProductLinks,
       shouldReturnFormattedPrice: boolean = true
     ): ProductPrices | ProductFormattedPrices => {
@@ -479,12 +491,16 @@ export const useProductPriceCalculation = (
       );
 
       const finalBasePriceWithQTY =
-        (basePrice + sumOfCustomOptionBasePrice + sumOfPrintingMethodPrice) *
+        (basePrice +
+          sumOfCustomOptionBasePrice +
+          sumOfPrintingMethodPrice +
+          (canvasResizingOptionFormValues.basePrice ?? 0)) *
         quantity;
       const finalDiscountedPriceWithQTY =
         (finalDiscountedPrice +
           sumOfCustomOptionDiscountedPrice +
-          sumOfPrintingMethodPrice) *
+          sumOfPrintingMethodPrice +
+          (canvasResizingOptionFormValues.price ?? 0)) *
         quantity;
 
       const finalProductPrices = {
@@ -512,6 +528,7 @@ export const useProductPriceCalculation = (
       customOptionFormValues: CartAPI.AddToCartOption[],
       printingMethodFormValues: PrintingMethodFormData[],
       attributeFormValues: CartWishListFormData["attributes"],
+      canvasResizingOptionFormValues: CanvasResizingOptionFormData,
       matchingVariants: ProductAPI.ConfigurableProductLinks[],
       qtyDrivenAttributeID?: string
     ) => {
@@ -544,6 +561,7 @@ export const useProductPriceCalculation = (
               qty,
               customOptionFormValues,
               printingMethodFormValues,
+              canvasResizingOptionFormValues,
               variant,
               false
             );

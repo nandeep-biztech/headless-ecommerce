@@ -97,7 +97,14 @@
     "for": "for",
     "eachAnd": "each and",
     "savePercentage": "save {{save}}%",
-    "noDesignFound": "No design found"
+    "noDesignFound": "No design found",
+    "popularSizes": "Popular Sizes",
+    "customSize": "Custom Size",
+    "width": "Width",
+    "height": "Height",
+    "unit": "Unit",
+    "min": "Min",
+    "max": "Max"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -372,7 +379,9 @@
       "fieldRequired": "{field} is required.",
       "minRequired": "Minimum required: {min}",
       "maxAllowed": "Maximum allowed: {max}",
-      "minNumber": "Please enter a number greater than {min} in this field."
+      "minNumber": "Please enter a number greater than {min} in this field.",
+      "minExceeded": "Minimum must be {min}",
+      "maxExceeded": "Maximum must be {max}"
     },
     "shippingAddress": {
       "required": "Please select a shipping address."

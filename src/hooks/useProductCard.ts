@@ -143,7 +143,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
           : undefined
       ),
       shopNowButtonConfig: {
-        title: localization.products.shopNow,
+        title: localization.products.cart,
       },
       imageSliderConfig: {
         loop: true,

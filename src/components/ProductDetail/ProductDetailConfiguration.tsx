@@ -24,12 +24,14 @@ import {
   AttributeSelector,
   CustomOptions,
   PrintingMethods,
+  CanvasResizingOptions,
+  ProductDetailActions,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import Image from "next/image";
-import ProductDetailActions from "./ProductDetailActions";
 import {
+  CanvasResizingOptionFormData,
   CartWishListFormData,
   PrintingMethodFormData,
   SelectedPrintingMethod,
@@ -194,6 +196,8 @@ const ProductDetailConfiguration = ({
   const [printingMethodFormValues, setPrintingMethodFormValues] = useState<
     PrintingMethodFormData[]
   >([]);
+  const [canvasResizingOptionFormValues, setCanvasResizingOptionFormValues] =
+    useState<CanvasResizingOptionFormData>({} as CanvasResizingOptionFormData);
   const [variantPrices, setVariantPrices] = useState<
     Record<string, ProductFormattedPrices>
   >({});
@@ -224,6 +228,11 @@ const ProductDetailConfiguration = ({
 
   const isPdEnable =
     desigerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
+
+  const isCanvasResizingOptionEnabled = Boolean(
+    baseProduct.canvasResizingOptions &&
+      Object.keys(baseProduct.canvasResizingOptions).length
+  );
 
   const quantityEnabledAttribute =
     cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute;
@@ -276,6 +285,7 @@ const ProductDetailConfiguration = ({
     isRFQEnabled,
     selectedPrintingMethod,
     printingMethodLocations,
+    isCanvasResizingOptionEnabled,
     quantityEnabledAttribute
   );
   const { methods } = form;
@@ -389,6 +399,7 @@ const ProductDetailConfiguration = ({
         | React.FormEvent<HTMLButtonElement>,
       action: SubmissionMode
     ) => {
+      console.log("action", action);
       if (action === "designIt") {
         form.handleSubmit(
           "designIt",
@@ -400,11 +411,10 @@ const ProductDetailConfiguration = ({
           isUpdateCartItem ? handleUpdateCartItemAction : handleAddToCartAction
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action == "wishlist") {
+        console.log("isUpdateWishlistItem", isUpdateWishlistItem);
         form.handleSubmit(
-          "cart",
-          isUpdateWishlistItem
-            ? handleUpdateWishlistItemAction
-            : handleAddToWishlistAction
+          "wishlist",
+          handleAddToWishlistAction
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action === "quote") {
         form.handleSubmit(
@@ -438,6 +448,12 @@ const ProductDetailConfiguration = ({
     setPrintingMethodFormValues(selectedPrintingMethods);
   };
 
+  const handleCanvasResizeOptionChange = (
+    canvasResizingOption: CanvasResizingOptionFormData
+  ) => {
+    setCanvasResizingOptionFormValues(canvasResizingOption);
+  };
+
   useEffect(() => {
     const mergedCustomOptionValues = [
       ...Object.values(getValues("options")),
@@ -458,7 +474,8 @@ const ProductDetailConfiguration = ({
         calculateProductPrice(
           mergedCustomOptionFormValues,
           quantity,
-          printingMethodFormValues
+          printingMethodFormValues,
+          canvasResizingOptionFormValues
         )
       );
     }
@@ -468,6 +485,7 @@ const ProductDetailConfiguration = ({
         mergedCustomOptionFormValues,
         printingMethodFormValues,
         attributeFormValues,
+        canvasResizingOptionFormValues,
         matchingVariants,
         quantityEnabledAttribute
       );
@@ -486,6 +504,7 @@ const ProductDetailConfiguration = ({
     isRFQEnabled,
     calculateProductPriceForCQD,
     getValues,
+    canvasResizingOptionFormValues,
   ]);
 
   return (
@@ -520,6 +539,25 @@ const ProductDetailConfiguration = ({
           applyCustomOptionPrice={applyCustomOptionPrice}
           applicableTierPriceRule={applicableTierPriceRule}
         />
+        {isCanvasResizingOptionEnabled && (
+          <CanvasResizingOptions
+            canvasResizingOptions={baseProduct.canvasResizingOptions!}
+            formatPrice={formatPrice}
+            localization={{
+              popularSizes: localization.products.popularSizes,
+              customSize: localization.products.customSize,
+              width: localization.products.width,
+              height: localization.products.height,
+              unit: localization.products.unit,
+              pleaseSelect: localization.placeholders.selectPlaceholder,
+              min: localization.products.min,
+              max: localization.products.max,
+              minWidthHeightError: localization.errors.general.minExceeded,
+              maxWidthHeightError: localization.errors.general.maxExceeded,
+            }}
+            onChangeCanvasResizeOption={handleCanvasResizeOptionChange}
+          />
+        )}
         {printingMethodLocations.length > 0 && (
           <PrintingMethods
             ImageComponent={Image}
@@ -553,6 +591,7 @@ const ProductDetailConfiguration = ({
             currentProductDetails,
             isRFQEnabled,
             Boolean(cartItemId || wishlistItemId),
+            isCanvasResizingOptionEnabled,
             quantityEnabledAttribute
           )}
           isWishlistSubmitting={isWishlistSubmitting}
@@ -560,6 +599,8 @@ const ProductDetailConfiguration = ({
           isRFQEnabled={isRFQEnabled}
           isPdEnable={isPdEnable}
           validateCartQuantity={validateCartQuantity}
+          isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
+          productConfigurationLocalization={productConfigurationLocalization}
         />
       </form>
     </FormProvider>

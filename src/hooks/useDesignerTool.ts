@@ -1,9 +1,16 @@
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { CartWishListFormData, PrintingMethodFormData } from "headless-ui-components/Cart/CartForm";
+import {
+  CanvasResizingOptionFormData,
+  CartWishListFormData,
+  PrintingMethodFormData,
+} from "headless-ui-components/Cart/CartForm";
 import { useCallback } from "react";
 import Cookies from "js-cookie";
 import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
-import { ProductFormattedPrices, ProductPrices } from "@/components/ProductDetail/ProductDetail.types";
+import {
+  ProductFormattedPrices,
+  ProductPrices,
+} from "@/components/ProductDetail/ProductDetail.types";
 
 interface DesignerToolData {
   id: string;
@@ -55,51 +62,57 @@ interface ValueObj {
  */
 const useDesignerTool = (
   getPriceByQtyAndAttributes?: (
-  enteredQty: number | null,
-  customOptionFormValues: CartAPI.AddToCartOption[],
-  printingMethodFormValues: PrintingMethodFormData[],
-  matchingVariant?: ProductAPI.ConfigurableProductLinks,
-  shouldReturnFormattedPrice?: boolean
-) => ProductPrices | ProductFormattedPrices) => {
+    enteredQty: number | null,
+    customOptionFormValues: CartAPI.AddToCartOption[],
+    printingMethodFormValues: PrintingMethodFormData[],
+    canvasResizingOptionFormValues: CanvasResizingOptionFormData,
+    matchingVariant?: ProductAPI.ConfigurableProductLinks,
+    shouldReturnFormattedPrice?: boolean
+  ) => ProductPrices | ProductFormattedPrices
+) => {
   const { storeDetails } = useLocalization();
 
   /**
    * Creates and submits a form to redirect to the designer tool
    */
-  const redirectToDesignerTool = useCallback((
-    designerLink: string,
-    designerToolData: DesignerToolData
-  ) => {
-    try {
-      const form = document.createElement('form');
-      form.method = 'POST';
-      form.action = designerLink;
+  const redirectToDesignerTool = useCallback(
+    (designerLink: string, designerToolData: DesignerToolData) => {
+      try {
+        const form = document.createElement("form");
+        form.method = "POST";
+        form.action = designerLink;
 
-      Object.entries(designerToolData).forEach(([key, value]) => {
-        const input = document.createElement('input');
-        input.type = 'hidden';
-        input.name = key;
-        input.value = Array.isArray(value) ? value.join(',') : value;
-        form.appendChild(input);
-      });
+        Object.entries(designerToolData).forEach(([key, value]) => {
+          const input = document.createElement("input");
+          input.type = "hidden";
+          input.name = key;
+          input.value = Array.isArray(value) ? value.join(",") : value;
+          form.appendChild(input);
+        });
 
-      document.body.appendChild(form);
-      form.submit();
-    } catch (error) {
-      console.error('Error redirecting to designer tool:', error);
-    }
-  }, []);
+        document.body.appendChild(form);
+        form.submit();
+      } catch (error) {
+        console.error("Error redirecting to designer tool:", error);
+      }
+    },
+    []
+  );
 
   /**
    * Processes custom options data from form data
    */
-  const processCustomOptions = (options: CartWishListFormData['options']): Record<string, string | string[]> => {
+  const processCustomOptions = (
+    options: CartWishListFormData["options"]
+  ): Record<string, string | string[]> => {
     const customOptionsData: Record<string, string | string[]> = {};
     if (!options) return customOptionsData;
 
     Object.entries(options).forEach(([_, option]) => {
-      customOptionsData[`options[${option.optionId}]`] = Array.isArray(option.optionValue) 
-        ? option.optionValue.join(',') 
+      customOptionsData[`options[${option.optionId}]`] = Array.isArray(
+        option.optionValue
+      )
+        ? option.optionValue.join(",")
         : option.optionValue;
     });
 
@@ -109,41 +122,72 @@ const useDesignerTool = (
   /**
    * Process printing method data from form data
    */
-  const processPrintingMethod = (printingMethod: CartWishListFormData['printingMethod']): Record<string, string | string[]> => {
+  const processPrintingMethod = (
+    printingMethod: CartWishListFormData["printingMethod"]
+  ): Record<string, string | string[]> => {
     const printingMethodData: Record<string, string | string[]> = {};
     if (!printingMethod) return printingMethodData;
 
     // Add design-area-select for each enabled printing method
-    printingMethod.forEach((_, index) => printingMethodData[`design-area-select[${index}]`] = "on");
+    printingMethod.forEach(
+      (_, index) => (printingMethodData[`design-area-select[${index}]`] = "on")
+    );
 
     // Add printinglocation
     if (printingMethod[0]?.name) {
-      printingMethodData['printinglocation'] = printingMethod[0]?.name;
+      printingMethodData["printinglocation"] = printingMethod[0]?.name;
     }
 
     // Add selected_data
-    const selectedData = printingMethod.map(method => ({
+    const selectedData = printingMethod.map((method) => ({
       designAreaId: method.designAreaId,
       location_name: method.location,
       fileUpload: null,
       printing_method: {
         PrintingMethodId: method.id,
         PrintingMethodName: method.name,
-        price: (method.price ?? '').toString()
-      }
+        price: (method.price ?? "").toString(),
+      },
     }));
 
     if (selectedData.length > 0) {
-      printingMethodData['selected_data'] = btoa(JSON.stringify(selectedData));
+      printingMethodData["selected_data"] = btoa(JSON.stringify(selectedData));
     }
 
     // Add total_price_pl
-    const totalPrice = printingMethod.reduce((sum, method) => sum + Number(method.price), 0);
+    const totalPrice = printingMethod.reduce(
+      (sum, method) => sum + Number(method.price),
+      0
+    );
     if (totalPrice > 0) {
-      printingMethodData['total_price_pl'] = totalPrice.toString();
+      printingMethodData["total_price_pl"] = totalPrice.toString();
     }
 
     return printingMethodData;
+  };
+
+  /**
+   * Processes canvas resizing option data from form data
+   */
+  const processCanvasResizingOptions = (
+    canvasResizingOption: CartWishListFormData["canvasResizingOption"]
+  ): Record<string, string | string[]> => {
+    const canvasResizingData: Record<string, string | string[]> = {};
+    if (!canvasResizingOption) return canvasResizingData;
+
+    canvasResizingData["canvas_resize_op_id"] =
+      canvasResizingOption.optionId.toString();
+    canvasResizingData["canvas-resize-template"] =
+      canvasResizingOption.template;
+    canvasResizingData["canvas-resize-width"] =
+      canvasResizingOption.width.toString();
+    canvasResizingData["canvas-resize-height"] =
+      canvasResizingOption.height.toString();
+    canvasResizingData["canvas-resize-unit"] = canvasResizingOption.unit;
+    canvasResizingData["custom_size_price"] =
+      canvasResizingOption.price.toString();
+
+    return canvasResizingData;
   };
 
   /**
@@ -161,72 +205,103 @@ const useDesignerTool = (
     if (!attributes || !qtyEnabledAttribute) return attributeData;
 
     Object.entries(attributes).forEach(([_, attribute]) => {
-      attributeData[`super_attribute[${attribute.optionId}]`] = attribute.qty 
-        ? Object.values(attribute.qty).join(',') 
+      attributeData[`super_attribute[${attribute.optionId}]`] = attribute.qty
+        ? Object.values(attribute.qty).join(",")
         : attribute.optionValue;
-      
+
       if (attribute.productId) {
-        attributeData[`product_ids`] = Object.values(attribute.productId).join(',');
+        attributeData[`product_ids`] = Object.values(attribute.productId).join(
+          ","
+        );
       }
     });
 
     if (qtyEnabledAttribute) {
-      const variantWiseQty: Record<string, { qty: number; supper_attribute: Record<string, string> }> = {};
-      const variantWiseQtyDetails: Array<{ id: string; price: number; quantity: number; totalprice: number }> = [];
-      const variantAttribute = Object.values(attributes).find(attr => attr.productId && attr.qty);
-      
-      if (variantAttribute?.productId && variantAttribute.qty && configurableProductLinks) {
-        Object.entries(variantAttribute.productId).forEach(([optionValue, productId]) => {
-          const configurableProductLinksData = Array.isArray(configurableProductLinks)
-            ? configurableProductLinks.find(link => link.productId == String(productId))
-            : null;
-          let configurableProductPrices = null;
-          if (configurableProductLinksData && getPriceByQtyAndAttributes) {
-            configurableProductPrices = getPriceByQtyAndAttributes(
-              variantAttribute.qty?.[optionValue] ?? 0,
-              [],
-              [],
-              configurableProductLinksData,
-              false
-            );
-          }
-          const supperAttribute: Record<string, string> = {};
-          Object.entries(attributes).forEach(([_, attr]) => {
-            supperAttribute[attr.optionId] = attr.optionId === variantAttribute.optionId
-              ? optionValue
-              : Array.isArray(attr.optionValue) 
-                ? attr.optionValue[0] 
-                : attr.optionValue;
-          });
+      const variantWiseQty: Record<
+        string,
+        { qty: number; supper_attribute: Record<string, string> }
+      > = {};
+      const variantWiseQtyDetails: Array<{
+        id: string;
+        price: number;
+        quantity: number;
+        totalprice: number;
+      }> = [];
+      const variantAttribute = Object.values(attributes).find(
+        (attr) => attr.productId && attr.qty
+      );
 
-          variantWiseQty[productId] = {
-            qty: Number(variantAttribute.qty?.[optionValue]) ?? 1,
-            supper_attribute: supperAttribute
-          };
-
-          // Prepare the details array
-          if (configurableProductLinksData && configurableProductPrices) {
-            variantWiseQtyDetails.push({
-              id: String(productId),
-              price: Number(configurableProductLinksData.basePrice),
-              quantity: Number(variantAttribute.qty?.[optionValue] ?? 0),
-              totalprice: Number(configurableProductPrices.discountedPrice)
+      if (
+        variantAttribute?.productId &&
+        variantAttribute.qty &&
+        configurableProductLinks
+      ) {
+        Object.entries(variantAttribute.productId).forEach(
+          ([optionValue, productId]) => {
+            const configurableProductLinksData = Array.isArray(
+              configurableProductLinks
+            )
+              ? configurableProductLinks.find(
+                  (link) => link.productId == String(productId)
+                )
+              : null;
+            let configurableProductPrices = null;
+            if (configurableProductLinksData && getPriceByQtyAndAttributes) {
+              configurableProductPrices = getPriceByQtyAndAttributes(
+                variantAttribute.qty?.[optionValue] ?? 0,
+                [],
+                [],
+                {} as CanvasResizingOptionFormData,
+                configurableProductLinksData,
+                false
+              );
+            }
+            const supperAttribute: Record<string, string> = {};
+            Object.entries(attributes).forEach(([_, attr]) => {
+              supperAttribute[attr.optionId] =
+                attr.optionId === variantAttribute.optionId
+                  ? optionValue
+                  : Array.isArray(attr.optionValue)
+                  ? attr.optionValue[0]
+                  : attr.optionValue;
             });
+
+            variantWiseQty[productId] = {
+              qty: Number(variantAttribute.qty?.[optionValue]) ?? 1,
+              supper_attribute: supperAttribute,
+            };
+
+            // Prepare the details array
+            if (configurableProductLinksData && configurableProductPrices) {
+              variantWiseQtyDetails.push({
+                id: String(productId),
+                price: Number(configurableProductLinksData.basePrice),
+                quantity: Number(variantAttribute.qty?.[optionValue] ?? 0),
+                totalprice: Number(configurableProductPrices.discountedPrice),
+              });
+            }
           }
-        });
+        );
       }
 
       const customoptionprice: Array<{ id: string; price: number }> = [];
       if (customOptions && Array.isArray(customOptions)) {
         Object.entries(selectedCustomOptions).forEach(([_, option]) => {
           const optionId = option.optionId;
-          const optionValue = Array.isArray(option.optionValue) ? option.optionValue[0] : option.optionValue;
-          const optionObj = customOptions.find((opt: ProductAPI.ProductOption) => String(opt.optionId) === String(optionId));
-          const valueObj = optionObj?.values?.find((val: ValueObj) => String(val.optionTypeId) === String(optionValue));
+          const optionValue = Array.isArray(option.optionValue)
+            ? option.optionValue[0]
+            : option.optionValue;
+          const optionObj = customOptions.find(
+            (opt: ProductAPI.ProductOption) =>
+              String(opt.optionId) === String(optionId)
+          );
+          const valueObj = optionObj?.values?.find(
+            (val: ValueObj) => String(val.optionTypeId) === String(optionValue)
+          );
           if (optionObj && valueObj) {
             customoptionprice.push({
               id: `options[${optionId}][]##${optionValue}`,
-              price: Number(valueObj.price)
+              price: Number(valueObj.price),
             });
           }
         });
@@ -234,11 +309,11 @@ const useDesignerTool = (
       const total_price = {
         productprice: variantWiseQtyDetails,
         customoptionprice,
-        printingprice: []
+        printingprice: [],
       };
 
-      attributeData['variant_wise_qty'] = btoa(JSON.stringify(variantWiseQty));
-      attributeData['total_price'] = JSON.stringify(total_price);
+      attributeData["variant_wise_qty"] = btoa(JSON.stringify(variantWiseQty));
+      attributeData["total_price"] = JSON.stringify(total_price);
     }
 
     return attributeData;
@@ -269,7 +344,16 @@ const useDesignerTool = (
       Object.assign(designerToolData, processCustomOptions(formData.options));
 
       // Process printing method
-      Object.assign(designerToolData, processPrintingMethod(formData.printingMethod));
+      Object.assign(
+        designerToolData,
+        processPrintingMethod(formData.printingMethod)
+      );
+
+      // Process canvas resizing options
+      Object.assign(
+        designerToolData,
+        processCanvasResizingOptions(formData.canvasResizingOption)
+      );
 
       // Process attributes if they exist
       if (formData.attributes && configurableProduct) {
@@ -277,23 +361,31 @@ const useDesignerTool = (
         designerToolData.id = configurableProduct.id.toString();
         designerToolData.product = configurableProduct.id.toString();
         designerToolData.item = configurableProduct.id.toString();
-        
-        Object.assign(designerToolData, processAttributeVariantWiseQty(formData, qtyEnabledAttribute, productDetails.configurableProductLinks, productDetails.customOptions));
+
+        Object.assign(
+          designerToolData,
+          processAttributeVariantWiseQty(
+            formData,
+            qtyEnabledAttribute,
+            productDetails.configurableProductLinks,
+            productDetails.customOptions
+          )
+        );
       }
 
       return {
         designerLink,
-        designerToolData
+        designerToolData,
       };
     } catch (error) {
-      console.error('Error setting up designer data:', error);
+      console.error("Error setting up designer data:", error);
       throw error;
     }
   };
 
   return {
     redirectToDesignerTool,
-    setUpDesignerData
+    setUpDesignerData,
   };
 };
 
