@@ -405,11 +405,6 @@ export const useProductPriceCalculation = (
         printingMethodFormValues
       );
 
-      console.log(
-        "canvasResizingOptionFormValues",
-        canvasResizingOptionFormValues
-      );
-
       return getFormattedProductPrices({
         basePrice:
           (productPrices.basePrice ?? 0) +

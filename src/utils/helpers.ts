@@ -151,3 +151,11 @@ export function getCartNotFoundResponse<T>() {
     data: null,
   } as T;
 }
+
+export function getQuoteNotFoundResponse<T>() {
+  return {
+    status: "failure",
+    message: "quote_id_not_found",
+    data: null,
+  } as T;
+}

@@ -179,10 +179,12 @@ const useDesignerTool = (
       canvasResizingOption.optionId.toString();
     canvasResizingData["canvas-resize-template"] =
       canvasResizingOption.template;
-    canvasResizingData["canvas-resize-width"] =
-      canvasResizingOption.width.toString();
-    canvasResizingData["canvas-resize-height"] =
-      canvasResizingOption.height.toString();
+    canvasResizingData["canvas-resize-width"] = (
+      canvasResizingOption.width ?? 0
+    ).toString();
+    canvasResizingData["canvas-resize-height"] = (
+      canvasResizingOption.height ?? 0
+    ).toString();
     canvasResizingData["canvas-resize-unit"] = canvasResizingOption.unit;
     canvasResizingData["custom_size_price"] =
       canvasResizingOption.price.toString();
