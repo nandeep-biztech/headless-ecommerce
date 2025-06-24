@@ -65,8 +65,6 @@ export const useWishlist = () => {
   ): Promise<boolean> => {
     clearAlert();
 
-    console.log("addItemToWishlist");
-
     // Check login status early to avoid unnecessary API calls
     if (!isLoggedIn) {
       return handleEmptyResponse();

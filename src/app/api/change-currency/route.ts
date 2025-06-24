@@ -1,4 +1,4 @@
-import { getCartIdFromCookie } from "@/actions/helper";
+import { getCartIdFromCookie, getQuoteIdFromCookie } from "@/actions/helper";
 import client from "@/lib/apiClient";
 import { apiErrorResponse } from "@/utils/apiResponse";
 import { getCartNotFoundResponse } from "@/utils/helpers";
@@ -14,9 +14,15 @@ export async function POST(request: Request) {
       return apiErrorResponse("Missing required fields", 400);
     }
 
-    const response = await (await client())
+    const quoteId = await getQuoteIdFromCookie();
+
+    const response = await(await client())
       .request("changeCurrency")
-      .body(data)
+      .body({
+        ...data,
+        ...(quoteId && { quoteId }),
+        ...(cartId && { cartId }),
+      })
       .execute();
     return NextResponse.json(response);
   } catch (error) {

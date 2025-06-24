@@ -8,6 +8,10 @@ export async function getCartIdFromCookie(): Promise<string | undefined> {
   return (await cookies()).get(COOKIE_STORAGE_KEY.CART_ID)?.value;
 }
 
+export async function getQuoteIdFromCookie(): Promise<string | undefined> {
+  return (await cookies()).get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
+}
+
 export async function createCartCookie(cartId: string) {
   const headerList = await headers();
   const host = headerList.get("host");

@@ -399,7 +399,6 @@ const ProductDetailConfiguration = ({
         | React.FormEvent<HTMLButtonElement>,
       action: SubmissionMode
     ) => {
-      console.log("action", action);
       if (action === "designIt") {
         form.handleSubmit(
           "designIt",
@@ -411,7 +410,6 @@ const ProductDetailConfiguration = ({
           isUpdateCartItem ? handleUpdateCartItemAction : handleAddToCartAction
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action == "wishlist") {
-        console.log("isUpdateWishlistItem", isUpdateWishlistItem);
         form.handleSubmit(
           "wishlist",
           handleAddToWishlistAction
@@ -552,8 +550,6 @@ const ProductDetailConfiguration = ({
               pleaseSelect: localization.placeholders.selectPlaceholder,
               min: localization.products.min,
               max: localization.products.max,
-              minWidthHeightError: localization.errors.general.minExceeded,
-              maxWidthHeightError: localization.errors.general.maxExceeded,
             }}
             onChangeCanvasResizeOption={handleCanvasResizeOptionChange}
           />
