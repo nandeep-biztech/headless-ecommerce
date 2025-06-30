@@ -125,9 +125,9 @@ const ContactUsPage = () => {
               </div>
               <div className="flex flex-col-reverse lg:flex-row flex-wrap items-start">
                 <div className="w-full lg:w-[445px] border lg:border-t-primary lg:border-t-[6px] rounded-lg px-4 md:px-8 py-8 md:py-14 mt-8 lg:-mt-10 z-10 bg-white">
-                  <p className="text-lightgray md:text-lg mb-4 md:mb-8">
+                  <div className="text-lightgray md:text-lg mb-4 md:mb-8">
                     <DynamicHTMLRenderer htmlContent={contactUsDetail?.storeDetail?.message || ''} />
-                  </p>
+                  </div>
                   <div className="mb-4 md:mb-8">
                     <p className="text-lightgray mb-1.5">{localization.general.callAnytime}</p>
                     <a

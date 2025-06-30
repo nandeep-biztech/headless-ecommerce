@@ -7,7 +7,7 @@ import { ProductListView } from "headless-ui-components/ProductList";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
-import { useCallback, useContext, useEffect, useState } from "react";
+import { useCallback, useContext, useEffect, useState, use } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
@@ -21,11 +21,17 @@ import { useProductCard } from "@/hooks/useProductCard";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useCart } from "@/hooks/useCart";
 
-const SharedWishlistPage = ({
-  params: { code },
-}: {
-  params: { code: string };
-}) => {
+const SharedWishlistPage = (
+  props: {
+    params: Promise<{ code: string }>;
+  }
+) => {
+  const params = use(props.params);
+
+  const {
+    code
+  } = params;
+
   const router = useRouter();
   const { localization, storeURL } = useContext(LocalizationContext);
   const { customerInfo } = useCustomerInfo();

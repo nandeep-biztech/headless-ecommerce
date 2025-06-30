@@ -1,14 +1,18 @@
 import BlogLayout from "@/components/Blog/BlogLayout";
 
 interface CategoryBlogsPageProps {
-  params: {
+  params: Promise<{
     blogUrl: string[];
-  };
+  }>;
 }
 
-const CategoryBlogsPage = async ({
-  params: { blogUrl },
-}: CategoryBlogsPageProps) => {
+const CategoryBlogsPage = async (props: CategoryBlogsPageProps) => {
+  const params = await props.params;
+
+  const {
+    blogUrl
+  } = params;
+
   const [filterKey, filterValue] = blogUrl.slice(-2);
 
   return <BlogLayout filterKey={filterKey} filterValue={filterValue} />;

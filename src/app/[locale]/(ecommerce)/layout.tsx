@@ -9,7 +9,11 @@ import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
 import ProviderLayout from "@/contexts/ProviderLayout";
-import { getCurrentStoreDetails, getCurrentStoreURL, isPrintingRoute } from "@/utils/store";
+import {
+  getCurrentStoreDetails,
+  getCurrentStoreURL,
+  isPrintingRoute,
+} from "@/utils/store";
 import { fetchSettings } from "@/actions/settings";
 import { fetchWithCache } from "@/utils/cache";
 import { Metadata } from "next";
@@ -17,9 +21,9 @@ import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
 
 export const generateMetadata = async (): Promise<Metadata> => {
-  const headersList = headers();
+  const headersList = await headers();
   const pathname = headersList.get("x-current-path") ?? "";
-  const storeUrl = getCurrentStoreURL();
+  const storeUrl = await getCurrentStoreURL();
   const canonicalUrl = `${storeUrl}${pathname}`;
 
   return {
@@ -34,11 +38,9 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const FooterSkeleton = dynamic(
-  () => import("@/components/Footer/FooterSkeleton"),
-  { ssr: false }
+  () => import("@/components/Footer/FooterSkeleton")
 );
 const Footer = dynamic(() => import("@/components/Footer/Footer"), {
-  ssr: false,
   loading: () => <FooterSkeleton />,
 });
 
@@ -107,14 +109,14 @@ export default async function RootLayout({
 }>) {
   const lDic = await getLocaleDictionary();
   const localeToUse =
-    getCookie("CURRENT_LOCALE") ?? process.env.DEFAULT_LOCALE ?? "en";
+    (await getCookie("CURRENT_LOCALE")) ?? process.env.DEFAULT_LOCALE ?? "en";
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
   const settings =
     (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
 
-  const storeURL = getCurrentStoreURL();
-  const storeDetails = getCurrentStoreDetails();
-  const isPrintingPage = isPrintingRoute();
+  const storeURL = await getCurrentStoreURL();
+  const storeDetails = await getCurrentStoreDetails();
+  const isPrintingPage = await isPrintingRoute();
 
   return (
     <html lang="en">

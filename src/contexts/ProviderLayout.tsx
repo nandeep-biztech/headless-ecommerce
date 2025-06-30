@@ -1,10 +1,14 @@
 "use client";
+
 import { Dictionary } from "@/app/dictionaries/types";
 import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useState } from "react";
 import { CustomerProvider } from "./CustomerContext";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AUTH_BROADHCAST_CHANNEL, LOCAL_STORAGE_KEY } from "@/constants/customer";
+import {
+  AUTH_BROADHCAST_CHANNEL,
+  LOCAL_STORAGE_KEY,
+} from "@/constants/customer";
 import { useCustomer } from "@/hooks/useCustomer";
 import { WishlistProvider } from "./WishlistContext";
 import { CartProvider } from "./CartContext";
@@ -14,7 +18,7 @@ import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { StoreDetails } from "@/utils/cookies";
-import { GoogleReCaptchaProvider } from "react-google-recaptcha-v3";
+import { ReCaptchaProvider } from "next-recaptcha-v3";
 
 const ProviderLayout = ({
   children,
@@ -49,7 +53,7 @@ const ProviderLayout = ({
   const handleSocialLoginParam = useCallback(
     (socialLoginParam: string | null) => {
       if (socialLoginParam === "true") {
-        localStorage.setItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN, 'true');
+        localStorage.setItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN, "true");
         const newSearchParams = new URLSearchParams(searchParams);
         newSearchParams.delete("socialLogin");
         router.replace(`?${newSearchParams.toString()}`);
@@ -118,17 +122,14 @@ const ProviderLayout = ({
   return (
     <SettingProvider settings={settings}>
       {!isPrintingPage ? (
-        <GoogleReCaptchaProvider
+        <ReCaptchaProvider
           reCaptchaKey={settings.data?.captcha?.reCaptchaSiteKey ?? ""}
-          scriptProps={{
-            async: false,
-            defer: false,
-            appendTo: "head",
-            nonce: undefined
-          }}
+          async={false}
+          defer={false}
+          nonce={undefined}
         >
           {renderProviders(children)}
-        </GoogleReCaptchaProvider>
+        </ReCaptchaProvider>
       ) : (
         renderProviders(children)
       )}

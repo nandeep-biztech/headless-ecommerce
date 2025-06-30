@@ -1,14 +1,15 @@
 import { createCustomerClientInstance } from "@/lib/apiClient";
 import { WishlistAPI } from "headless-api-wrapper-types";
 
-export const dynamic = 'force-dynamic';
-
 export async function GET() {
   try {
     const client = await createCustomerClientInstance();
-    
+
     if (!client) {
-      return Response.json({ error: "Client instance could not be created" }, { status: 500 });
+      return Response.json(
+        { error: "Client instance could not be created" },
+        { status: 500 }
+      );
     }
 
     const response: WishlistAPI.WishlistCountResponse = await client

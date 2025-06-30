@@ -10,33 +10,25 @@ import { stripHtml } from "@/utils/helpers";
 import NotFound from "../not-found";
 
 const CategoryProductList = dynamic(
-  () => import("@/components/ProductList/CategoryProductList"),
-  { ssr: false }
+  () => import("@/components/ProductList/CategoryProductList")
 );
 
 const ProductDetailPage = dynamic(
-  () => import("@/components/ProductDetail/ProductDetailPage"),
-  { ssr: false }
+  () => import("@/components/ProductDetail/ProductDetailPage")
 );
 
-const CMSPage = dynamic(() => import("@/components/CMSPage/CMSPage"), {
-  ssr: false,
-});
+const CMSPage = dynamic(() => import("@/components/CMSPage/CMSPage"), {});
 
-const BlogSkeleton = dynamic(() => import("@/components/BlogSkeleton"), {
-  ssr: false,
-});
+const BlogSkeleton = dynamic(() => import("@/components/BlogSkeleton"), {});
 
 const Blog = dynamic(() => import("@/components/Blog"), {
-  ssr: false,
   loading: () => <BlogSkeleton containerClass="container-small" />,
 });
 
-export async function generateMetadata({
-  params,
-}: {
-  params: { url_key: string };
+export async function generateMetadata(props: {
+  params: Promise<{ url_key: string }>;
 }) {
+  const params = await props.params;
   let moduleName = "";
   if (`/${params.url_key}` == ROUTES.CONTACT_US) {
     moduleName = ROUTES.CONTACT_US;
@@ -46,8 +38,8 @@ export async function generateMetadata({
 
   if (moduleName === "product") {
     const productData = await fetchProductDetail({ urlKey: params.url_key });
-    const pathname = headers().get("x-current-path") ?? "";
-    const storeUrl = getCurrentStoreURL();
+    const pathname = (await headers()).get("x-current-path") ?? "";
+    const storeUrl = await getCurrentStoreURL();
 
     return {
       title:
@@ -74,7 +66,8 @@ export async function generateMetadata({
   }
 }
 
-const Page = async ({ params }: { params: { url_key: string } }) => {
+const Page = async (props: { params: Promise<{ url_key: string }> }) => {
+  const params = await props.params;
   let moduleName = "";
   if (`/${params.url_key}` == ROUTES.CONTACT_US) {
     moduleName = ROUTES.CONTACT_US;

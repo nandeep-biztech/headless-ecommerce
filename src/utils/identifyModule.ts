@@ -83,11 +83,10 @@ export const identifyModule = async (url_key: string): Promise<string> => {
     }
 
     // Fetch from API
-    const response: SettingsAPI.IdentifyModuleResponse = await (
-      await client()
-    )
+    const storeCode = await getCookie("CURRENT_LOCALE");
+    const response: SettingsAPI.IdentifyModuleResponse = await (await client())
       .request("identifyModule")
-      .query({ urlKey: url_key, storeCode: getCookie("CURRENT_LOCALE") })
+      .query({ urlKey: url_key, storeCode: storeCode })
       .execute();
 
     const moduleName = response.data?.moduleName ?? "notFound";

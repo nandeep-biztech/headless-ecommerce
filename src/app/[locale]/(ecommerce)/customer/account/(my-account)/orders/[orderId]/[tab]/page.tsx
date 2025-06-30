@@ -9,11 +9,18 @@ import { ORDER_DETAIL_TABS } from "@/constants";
 import OrderDetailLayout from "@/components/OrderDetail/OrderDetailLayout";
 import { ROUTES } from "@/constants/route";
 
-const OrderDetailPage = async ({
-  params: { orderId, tab },
-}: {
-  params: { orderId: number; tab: string };
-}) => {
+const OrderDetailPage = async (
+  props: {
+    params: Promise<{ orderId: number; tab: string }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    orderId,
+    tab
+  } = params;
+
   if (
     !Object.values(ORDER_DETAIL_TABS).includes(tab) ||
     tab === ORDER_DETAIL_TABS.ITEMS_ORDERED

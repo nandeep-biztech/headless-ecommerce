@@ -3,8 +3,6 @@ import client from "@/lib/apiClient";
 import { apiErrorResponse } from "@/utils/apiResponse";
 import { getCartIdFromCookie } from "@/actions/helper";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
     const cartId = await getCartIdFromCookie();

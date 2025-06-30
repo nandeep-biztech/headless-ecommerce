@@ -1,7 +1,6 @@
+import ResetPasswordView from "@/components/Auth/ResetPasswordView";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
-
-import ResetPasswordView from "./ResetPasswordView";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const lDic = await getLocaleDictionary();
