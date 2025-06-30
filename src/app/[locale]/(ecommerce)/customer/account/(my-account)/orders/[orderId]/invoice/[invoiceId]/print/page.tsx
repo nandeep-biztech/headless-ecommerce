@@ -7,11 +7,17 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 import { OrderAPI } from "headless-api-wrapper-types";
 import { redirect } from "next/navigation";
 
-const PrintInvoicePage = async ({
-  params: { invoiceId },
-}: {
-  params: { invoiceId: number };
-}) => {
+const PrintInvoicePage = async (
+  props: {
+    params: Promise<{ invoiceId: number }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    invoiceId
+  } = params;
+
   const response: OrderAPI.InvoicePrintResponse = await getOrderInvoice({
     invoiceId,
   });

@@ -1,8 +1,8 @@
 "use client";
 
+import MyDesignListLayout from "@/components/MyAccount/MyDesignListLayout";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
-import MyDesignListLayout from "./MyDesignListLayout";
 
 const MyAccountDesign = () => {
   const { localization } = useLocalization();
@@ -16,9 +16,7 @@ const MyAccountDesign = () => {
   return (
     <div className="border rounded-lg p-4 lg:p-7">
       <div>
-        <MyDesignListLayout
-          isMyOrderDesign={false}
-        />
+        <MyDesignListLayout isMyOrderDesign={false} />
       </div>
     </div>
   );

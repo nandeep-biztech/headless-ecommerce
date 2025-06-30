@@ -1,16 +1,16 @@
 import { getBlock } from "@/actions/widget";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { BlockAPI } from "headless-api-wrapper-types";
-import React from "react";
-import Banner from "./banner/Banner";
-import FeaturedCategories from "./categories/FeaturedCategories";
-import PopularProducts from "./popular-products/PopularProducts";
-import TrendingProducts from "./trending-products/TrendingProducts";
-import BrandedProducts from "./products/BrandedProducts";
-import NewArrivalProducts from "./new-arrival-products/NewArrivalProducts";
+import React, { JSX } from "react";
 import Blog from "@/components/Blog";
-import GenericComponent from "./pod/GenericComponent";
 import RenderHtml from "@/components/RenderHtml";
+import Banner from "@/components/HomePage/Banner";
+import FeaturedCategories from "@/components/HomePage/FeaturedCategories";
+import PopularProducts from "@/components/HomePage/PopularProducts";
+import TrendingProducts from "@/components/HomePage/TrendingProducts";
+import BrandedProducts from "@/components/HomePage/BrandedProducts";
+import NewArrivalProducts from "@/components/HomePage/NewArrivalProducts";
+import GenericComponent from "@/components/HomePage/GenericComponent";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -23,8 +23,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 const page = async () => {
   const lDic = await getLocaleDictionary();
-  const response:BlockAPI.GetBlockResponse = await getBlock({
-    identifier: ""
+  const response: BlockAPI.GetBlockResponse = await getBlock({
+    identifier: "",
   });
   const defaultTemplate = `
     {{Banner}}
@@ -38,23 +38,27 @@ const page = async () => {
     {{Blog}}`;
 
   const template = response.data?.htmlData || defaultTemplate;
-    
+
   const knownComponents: Record<string, JSX.Element> = {
     Banner: <Banner />,
-    FeaturedCategories: <FeaturedCategories
-      localization={{
-        categories: lDic.general.categories,
-      }}
-    />,
+    FeaturedCategories: (
+      <FeaturedCategories
+        localization={{
+          categories: lDic.general.categories,
+        }}
+      />
+    ),
     PopularProducts: <PopularProducts productType="popular" />,
     TrendingProducts: <TrendingProducts productType="trending" />,
-    BrandedProducts: <BrandedProducts
-      localization={{
-        brandedProductsTitle: lDic.general.brandedProducts,
-      }}
-    />,
+    BrandedProducts: (
+      <BrandedProducts
+        localization={{
+          brandedProductsTitle: lDic.general.brandedProducts,
+        }}
+      />
+    ),
     NewArrivalProducts: <NewArrivalProducts productType="newArrivals" />,
-    Blog: <Blog />
+    Blog: <Blog />,
   };
 
   const regex = /{{\s*(\w+)\s*}}/g;
@@ -75,9 +79,7 @@ const page = async () => {
     }
   }
 
-  return (
-    <RenderHtml htmlContent={template} components={components} />
-  );
+  return <RenderHtml htmlContent={template} components={components} />;
 };
 
 export default page;

@@ -22,7 +22,7 @@ export const getDictionary = async (locale: string): Promise<Dictionary> => {
 };
 
 export const getLocaleDictionary = async (): Promise<Dictionary> => {
-  const currentLocale = cookies().get("CURRENT_LOCALE")?.value ?? "en";
+  const currentLocale = (await cookies()).get("CURRENT_LOCALE")?.value ?? "en";
   const dictionary = await getDictionary(currentLocale);
 
   return dictionary;

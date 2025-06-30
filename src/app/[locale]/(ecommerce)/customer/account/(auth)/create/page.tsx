@@ -1,6 +1,6 @@
+import RegisterView from "@/components/Auth/RegisterView";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
-import RegisterView from "./RegisterView";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const lDic = await getLocaleDictionary();

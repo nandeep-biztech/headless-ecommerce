@@ -7,11 +7,17 @@ import { getLocaleDictionary } from "@/utils/dictionaries";
 import { OrderAPI } from "headless-api-wrapper-types";
 import { redirect } from "next/navigation";
 
-const PrintRefundPage = async ({
-  params: { refundId },
-}: {
-  params: { refundId: number };
-}) => {
+const PrintRefundPage = async (
+  props: {
+    params: Promise<{ refundId: number }>;
+  }
+) => {
+  const params = await props.params;
+
+  const {
+    refundId
+  } = params;
+
   const response: OrderAPI.RefundPrintResponse = await getOrderRefund({
     refundId,
   });

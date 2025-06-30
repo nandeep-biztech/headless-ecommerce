@@ -1,7 +1,7 @@
+import ReviewListing from "@/components/MyAccount/ReviewListing";
 import { getLocaleDictionary } from "@/utils/dictionaries";
 import { Metadata } from "next";
 import React from "react";
-import ReviewListing from "./ReviewListing";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const lDic = await getLocaleDictionary();

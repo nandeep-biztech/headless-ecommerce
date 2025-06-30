@@ -4,8 +4,6 @@ import { apiErrorResponse } from "@/utils/apiResponse";
 import { getCartIdFromCookie } from "@/actions/helper";
 import { getCartNotFoundResponse } from "@/utils/helpers";
 
-export const dynamic = "force-dynamic";
-
 export async function GET() {
   try {
     const cartId = await getCartIdFromCookie();

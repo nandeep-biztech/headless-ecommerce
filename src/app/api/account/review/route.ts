@@ -2,8 +2,6 @@ import { NextResponse } from "next/server";
 import client from "@/lib/apiClient";
 import { apiErrorResponse } from "@/utils/apiResponse";
 
-export const dynamic = 'force-dynamic';
-
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
