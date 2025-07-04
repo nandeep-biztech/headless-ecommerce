@@ -596,7 +596,11 @@ const ProductDetailConfiguration = ({
           isPdEnable={isPdEnable}
           validateCartQuantity={validateCartQuantity}
           isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
-          productConfigurationLocalization={productConfigurationLocalization}
+          productConfigurationLocalization={{
+            ...productConfigurationLocalization,
+            updateQuote: localization.quote?.updateQuote || "Update Quote",
+          }}
+          isUpdateQuoteItem={false}
         />
       </form>
     </FormProvider>

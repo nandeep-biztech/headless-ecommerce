@@ -4,7 +4,7 @@ const QuotePageSkeleton = () => {
       <div className="container">
         <div className="flex flex-wrap">
           <QuoteItemsSkeleton />
-          <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
+          <div className="w-full mt-5 xl:mt-0 xl:w-[540px] xl:ps-8">
             <div className="bg-lightbg p-5 rounded-lg">
               <div className="border-b mb-5 pb-5">
                 <div className="skeleton rounded-lg w-40 h-12"></div>
