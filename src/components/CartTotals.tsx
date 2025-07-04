@@ -37,7 +37,7 @@ const CartTotals = ({
         <CartSummaryPrice
           className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
           titleClassName="flex-1 border-r"
-          priceClassName="w-28 text-right break-all"
+          priceClassName="w-[175px] text-right break-all"
           price={orderSummary.subtotal}
           inclTaxPrice={orderSummary.subtotalInclTax}
           displayPrice={cartTaxSettings?.subtotal || TaxOptions.EXCLUDING_TAX}
@@ -51,7 +51,7 @@ const CartTotals = ({
         <CartSummaryPrice
           className="flex *:text-lightgray *:font-medium *:lg:text-lg *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
           titleClassName="flex-1 border-r"
-          priceClassName="w-28 text-right break-all"
+          priceClassName="w-[175px] text-right break-all"
           price={orderSummary.shippingAmount}
           inclTaxPrice={orderSummary.shippingInclTax}
           displayPrice={cartTaxSettings?.shipping || TaxOptions.EXCLUDING_TAX}
@@ -73,7 +73,7 @@ const CartTotals = ({
             <p className="flex-1 border-r">
               {orderSummary.couponTitle || localization.cart.discount}
             </p>
-            <p className="w-28 text-right break-all">
+            <p className="w-[175px] text-right break-all">
               {orderSummary.discountAmount}
             </p>
           </div>
@@ -84,11 +84,13 @@ const CartTotals = ({
           }
           taxDetails={orderSummary.taxDetails}
           taxTitle={localization.cart.tax}
+          taxAmountClassName="w-[175px] text-right break-all"
+          taxItemAmountClassName="w-[175px] text-right break-all"
         />
         <CartSummaryPrice
-          className="flex *:font-bold text-lg *:lg:text-xl *:leading-8 *:p-2.5 *:border-b *:last:border-b-0"
+          className="flex *:font-bold text-lg *:p-2.5 *:border-b *:last:border-b-0"
           titleClassName="flex-1 border-r"
-          priceClassName="w-28 text-right break-all"
+          priceClassName="w-[175px] text-right break-all"
           price={orderSummary.grandTotal}
           inclTaxPrice={orderSummary.grandTotalInclTax}
           displayPrice={

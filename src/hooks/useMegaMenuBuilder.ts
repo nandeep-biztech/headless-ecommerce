@@ -102,6 +102,12 @@ export const useMegaMenuBuilder = (
         usedWidth += width;
       });
 
+      // If only one item overflows, show it instead of putting it in "More"
+      if (newOverflowItems.length === 1) {
+        newVisibleItems.push(newOverflowItems[0]);
+        newOverflowItems.length = 0;
+      }
+
       setVisibleItems(
         newVisibleItems.map((megaMenu) => ({
           ...megaMenu,

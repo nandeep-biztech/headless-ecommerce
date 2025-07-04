@@ -158,8 +158,7 @@ const CustomerQuoteView = () => {
   };
 
   const generateEditQuoteLink = (item: QuoteAPI.QuoteItem) => {
-    let editLink = `${storeURL}/${item.urlKey}?quote_item_id=${item.itemId}`;
-    return editLink;
+    return `${storeURL}/${item.urlKey}?quote_item_id=${item.itemId}`;
   };
 
   const hasItems = quoteDetails?.items?.length > 0;
@@ -260,7 +259,7 @@ const CustomerQuoteView = () => {
               </div>
             )}
             {hasItems && (
-              <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
+              <div className="w-full mt-5 xl:mt-0 xl:w-[540px] xl:ps-8">
                 <div className="p-5 rounded-lg">
                   <h2 className="text-xl 2xl:text-3xl border-b mb-5 pb-5 font-medium">
                     {localization.checkout.shippingAddress}

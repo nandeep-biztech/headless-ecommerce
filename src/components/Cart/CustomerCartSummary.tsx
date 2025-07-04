@@ -162,7 +162,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
   ]);
 
   return (
-    <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
+    <div className="w-full mt-5 xl:mt-0 xl:w-[540px] xl:ps-8">
       <div className="bg-lightbg p-5 rounded-lg">
         <h2 className="text-xl 2xl:text-3xl border-b mb-5 pb-5 font-medium">
           {localization.general.summary}
