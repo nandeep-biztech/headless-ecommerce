@@ -43,7 +43,7 @@ interface ProductDetailActionsProps {
     reset?: () => void
   ) => Promise<boolean>;
   handleAddToQuote: (
-    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
+    data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset: () => void,
     isUpdateWishlistItem: boolean
   ) => Promise<boolean>;
@@ -131,6 +131,7 @@ interface ProductDetailActionsProps {
     >
   >;
   setQuantity: Dispatch<SetStateAction<number>>;
+  quoteItemId: number;
 }
 
 export const useProductDetailActions = ({
@@ -155,6 +156,7 @@ export const useProductDetailActions = ({
   setCustomOptionsValues,
   cartItemId,
   wishlistItemId,
+  quoteItemId,
   getPriceByQtyAndAttributes,
   applyCustomOptionPrice,
   applicableTierPriceRule,
@@ -295,6 +297,35 @@ export const useProductDetailActions = ({
       baseProduct.sku,
       baseProduct.id,
       cartItemId,
+      setValidateCartQuantity,
+    ]
+  );
+
+  const handleUpdateQuoteItemAction = useCallback(
+    async (data: CartWishListFormData) => {
+      if (data.qty === 0) {
+        setValidateCartQuantity(true);
+        return;
+      }
+
+      await handleUpdateQuoteItem({
+        items: [
+          {
+            sku: baseProduct.sku,
+            itemId: Number(quoteItemId),
+            qty: data.qty,
+            productId: baseProduct.id.toString(),
+            attributes: data.attributes,
+          },
+        ],
+        options: data.options,
+      });
+    },
+    [
+      handleUpdateQuoteItem,
+      baseProduct.sku,
+      baseProduct.id,
+      quoteItemId,
       setValidateCartQuantity,
     ]
   );
@@ -485,5 +516,6 @@ export const useProductDetailActions = ({
     handleQuoteClick,
     attributesSelectorRef,
     isWishlistSubmitting,
+    handleUpdateQuoteItemAction,
   };
 };

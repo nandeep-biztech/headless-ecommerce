@@ -1,4 +1,4 @@
-import { ProductAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { ProductAPI, QuoteAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
 import {
   HeadingElement,
@@ -123,22 +123,33 @@ const ProductDetailContainer = ({
     () => Number(searchParams.get("wishlist_item_id")) ?? 0,
     [searchParams]
   );
+  const quoteItemId = useMemo(
+    () => Number(searchParams.get("quote_item_id")) ?? 0,
+    [searchParams]
+  );
 
   const attributes = useMemo(() => {
     return processAttributes(
       baseProduct.attributes ?? [],
-      cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute
+      cartItemId || wishlistItemId || quoteItemId
+        ? undefined
+        : baseProduct.qtyEnabledAttribute
     );
   }, [
     processAttributes,
     baseProduct.attributes,
     baseProduct.qtyEnabledAttribute,
     cartItemId,
+    quoteItemId,
     wishlistItemId,
   ]);
 
   const [cartItemResponse, setCartItemResponse] = useState<
     CartAPI.CartItemEditResponse["data"] | undefined
+  >();
+
+  const [quoteItemResponse, setQuoteItemResponse] = useState<
+    QuoteAPI.QuoteItemEditResponse["data"] | undefined
   >();
 
   const [wishlistItemResponse, setWishlistItemResponse] = useState<
@@ -191,6 +202,7 @@ const ProductDetailContainer = ({
     isAddToQuoteLoading,
     alert: quoteAlert,
     clearAlert: clearQuoteAlert,
+    fetchQuoteItem,
   } = useQuote();
 
   const mergedAlert = wishlistAlert || cartAlert || quoteAlert;
@@ -226,24 +238,27 @@ const ProductDetailContainer = ({
     const fetchData = async () => {
       if (urlParams.qty) setQuantity(Number(urlParams.qty));
 
-      if (!cartItemId && !wishlistItemId) {
+      if (!cartItemId && !wishlistItemId && !quoteItemId) {
         setIsFetchingCartItem(false);
         return;
       }
 
       try {
-        const [cartResponse, wishlistResponse] = await Promise.all([
-          cartItemId ? fetchCartItem(cartItemId) : Promise.resolve(null),
-          wishlistItemId
-            ? fetchWishlistItem(wishlistItemId)
-            : Promise.resolve(null),
-        ]);
-
-        if (cartResponse) {
-          setQuantity(cartResponse.qty ?? 1);
-          if (cartResponse.attributes.length) {
+        const [cartResponse, quoteResponse, wishlistResponse] =
+          await Promise.all([
+            cartItemId ? fetchCartItem(cartItemId) : Promise.resolve(null),
+            quoteItemId ? fetchQuoteItem(quoteItemId) : Promise.resolve(null),
+            wishlistItemId
+              ? fetchWishlistItem(wishlistItemId)
+              : Promise.resolve(null),
+          ]);
+        const editResponse =
+          (cartItemId ? cartResponse : quoteResponse) || null;
+        if (editResponse) {
+          setQuantity(editResponse.qty ?? 1);
+          if (editResponse.attributes.length) {
             const attributeOptionValues = Object.fromEntries(
-              cartResponse.attributes
+              editResponse.attributes
                 .map((attr) => {
                   const productAttribute = attributes.find(
                     (attribute) => attribute.id === attr.optionId?.toString()
@@ -267,8 +282,9 @@ const ProductDetailContainer = ({
             setAttributeValues(attributeOptionValues);
           }
 
-          setCustomOptionsValues(cartResponse.options ?? []);
-          setCartItemResponse(cartResponse);
+          setCustomOptionsValues(editResponse.options ?? []);
+          setCartItemResponse(cartResponse || null);
+          setQuoteItemResponse(quoteResponse || null);
         }
 
         if (wishlistResponse) {
@@ -572,7 +588,7 @@ const ProductDetailContainer = ({
                   />
                   {productDetails?.customAttributes?.shortDescription && (
                     <div
-                      className={`text-lightgray mb-4 md:mb-7 md:text-lg line-clamp-3${
+                      className={`text-lightgray mb-4 md:mb-7 md:text-lg${
                         isFetchingVariant
                           ? "pointer-events-none opacity-30"
                           : ""
@@ -625,6 +641,7 @@ const ProductDetailContainer = ({
                   isAddToCartLoading={isAddToCartLoading}
                   prepareAddToCartPayload={prepareAddToCartPayload}
                   cartItemResponse={cartItemResponse}
+                  quoteItemResponse={quoteItemResponse}
                   wishlistItemResponse={wishlistItemResponse}
                   updateItemToWishlist={updateItemToWishlist}
                   handleAddToQuote={handleAddToQuote}
@@ -633,6 +650,7 @@ const ProductDetailContainer = ({
                   validateCartQuantity={validateCartQuantity}
                   processFormValues={processFormValues}
                   setCartItemResponse={setCartItemResponse}
+                  setQuoteItemResponse={setQuoteItemResponse}
                   setWishlistItemResponse={setWishlistItemResponse}
                   setCustomOptionsValues={setCustomOptionsValues}
                   setAttributeValues={setAttributeValues}

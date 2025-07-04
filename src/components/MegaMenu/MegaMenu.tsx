@@ -40,6 +40,7 @@ const MegaMenu = ({ megaMenuData, setNavbarOpen }: Props) => {
     isOnSale: localization.products.isOnSale,
     addToWishlist: localization.products.addToWishlist,
     removeFromWishlist: localization.products.removeFromWishlist,
+    addToCart: localization.products.cart,
   };
 
   return isCalculating ? (
