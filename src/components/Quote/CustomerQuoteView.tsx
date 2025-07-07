@@ -157,6 +157,10 @@ const CustomerQuoteView = () => {
     }
   };
 
+  const generateEditQuoteLink = (item: QuoteAPI.QuoteItem) => {
+    return `${storeURL}/${item.urlKey}?quote_item_id=${item.itemId}`;
+  };
+
   const hasItems = quoteDetails?.items?.length > 0;
   return (
     <>
@@ -215,6 +219,7 @@ const CustomerQuoteView = () => {
                   storeURL={storeURL}
                   displayPrice={TaxOptions.EXCLUDING_TAX}
                   validateQuoteQuantity={validateQuoteQuantity}
+                  generateEditQuoteLink={generateEditQuoteLink}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
@@ -254,7 +259,7 @@ const CustomerQuoteView = () => {
               </div>
             )}
             {hasItems && (
-              <div className="w-full mt-5 xl:mt-0 xl:w-[440px] xl:ps-8">
+              <div className="w-full mt-5 xl:mt-0 xl:w-[540px] xl:ps-8">
                 <div className="p-5 rounded-lg">
                   <h2 className="text-xl 2xl:text-3xl border-b mb-5 pb-5 font-medium">
                     {localization.checkout.shippingAddress}
