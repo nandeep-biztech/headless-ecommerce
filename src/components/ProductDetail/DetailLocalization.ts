@@ -35,6 +35,7 @@ export const productDetailLocalization = (localization: Dictionary) => ({
   minRequired: localization.messages.cart.minRequired,
   maxAllowed: localization.messages.cart.maxAllowed,
   addToQuote: localization.products.quote,
+  updateQuote: localization.products.updateQuote,
   buy: localization.products.buy,
   for: localization.products.for,
   eachAnd: localization.products.eachAnd,

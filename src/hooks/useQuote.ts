@@ -17,13 +17,15 @@ import { fetchClient } from "@/lib/fetchClient";
 import { generateRoute, getFilteredAddress } from "@/utils/helpers";
 import { AccountAPI, QuoteAPI } from "headless-api-wrapper-types";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
-import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 import { useRouter } from "nextjs-toploader/app";
 import { QuoteCommentFormData } from "headless-ui-components/Quote";
+import { useSearchParams } from "next/navigation";
 
 export const useQuote = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(true);
   const [isItemRemoving, setIsItemRemoving] = useState(false);
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
@@ -49,6 +51,21 @@ export const useQuote = () => {
     quoteCount: 0,
     items: [],
   });
+
+  const handleAlertFromQuery = useCallback(() => {
+    const alertType = searchParams.get("alert_type");
+    const alertMessage = searchParams.get("alert_message");
+
+    // Remove query parameters from the URL after processing
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete("alert_type");
+    newSearchParams.delete("alert_message");
+    router.replace(`?${newSearchParams.toString()}`);
+
+    if (alertType && alertMessage) {
+      showAlert(decodeURIComponent(alertMessage), alertType as AlertType);
+    }
+  }, [searchParams, showAlert, router]);
 
   const fetchQuoteDetails = useCallback(async () => {
     setIsLoading(true);
@@ -224,14 +241,16 @@ export const useQuote = () => {
 
   const addToQuote = (
     data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
-    reset: () => void
+    reset: () => void,
+    isUpdatingQuoteItem: boolean = false
   ) => {
-    return handleAddToQuote(data, reset);
+    return handleAddToQuote(data, reset, isUpdatingQuoteItem);
   };
 
   const handleAddToQuote = async (
     data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset?: () => void,
+    isUpdatingQuoteItem: boolean = false,
     productUrlKey?: string
   ): Promise<boolean> => {
     clearAlert();
@@ -242,11 +261,23 @@ export const useQuote = () => {
       const response = await addProductToQuote(data);
 
       if (response?.status === "success") {
+        if (isUpdatingQuoteItem) {
+          router.push(
+            `${storeURL}${
+              ROUTES.QUOTE
+            }?alert_type=success&alert_message=${encodeURIComponent(
+              response.message ||
+                localization.messages.cart.updateCartItemSuccess
+            )}`
+          );
+        } else {
+          showAlert(
+            response.message || localization.messages.quote.updateQuoteSuccess,
+            "success"
+          );
+        }
+
         await refetchQuoteDetails();
-        showAlert(
-          response.message || localization.messages.quote.addToQuoteSuccess,
-          "success"
-        );
 
         if (reset) reset();
         setIsAddToQuoteLoading(false);
@@ -410,29 +441,44 @@ export const useQuote = () => {
     return false;
   };
 
-  const fetchQuoteItem = async (itemId: number) => {
-    if (isNaN(itemId) || itemId <= 0) {
-      itemId = 0;
-    }
+  const fetchQuoteItem = (itemId: number) => {
+    return new Promise<QuoteAPI.QuoteItemEditResult | null>(
+      async (resolve, reject) => {
+        if (isNaN(itemId) || itemId <= 0) {
+          itemId = 0;
+        }
 
-    try {
-      const response = await getQuoteItem({
-        quoteItemId: itemId,
-      });
-      if (response?.status === "success" && response?.data?.qty) {
-        return response.data;
+        try {
+          const response = await getQuoteItem({
+            quoteItemId: itemId,
+          });
+          if (response?.status === "success" && response?.data?.qty) {
+            resolve(response.data);
+            return;
+          }
+
+          console.log(
+            "storeURL",
+            storeURL,
+            `${storeURL}${
+              ROUTES.QUOTE
+            }?alert_type=error&alert_message=${encodeURIComponent(
+              localization.messages.quote.quoteItemNotFound
+            )}`
+          );
+          router.push(
+            `${storeURL}${
+              ROUTES.QUOTE
+            }?alert_type=error&alert_message=${encodeURIComponent(
+              localization.messages.quote.quoteItemNotFound
+            )}`
+          );
+        } catch (error) {
+          console.error("Failed to fetch cart items:", error);
+          reject(error);
+        }
       }
-      router.push(
-        `${storeURL}${
-          ROUTES.CART
-        }?alert_type=error&alert_message=${encodeURIComponent(
-          localization.messages.cart.cartItemNotFound
-        )}`
-      );
-    } catch (error) {
-      console.error("Failed to fetch cart items:", error);
-      throw error;
-    }
+    );
   };
 
   return {
@@ -463,5 +509,6 @@ export const useQuote = () => {
     handleApproveRejectQuote,
     isApproveRejectLoading,
     fetchQuoteItem,
+    handleAlertFromQuery,
   };
 };

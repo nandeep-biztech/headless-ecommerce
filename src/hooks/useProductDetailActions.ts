@@ -45,7 +45,8 @@ interface ProductDetailActionsProps {
   handleAddToQuote: (
     data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset: () => void,
-    isUpdateWishlistItem: boolean
+    isUpdateWishlistItem: boolean,
+    isUpdateQuoteItem: boolean
   ) => Promise<boolean>;
   setPriceBreakdown: React.Dispatch<
     React.SetStateAction<ProductFormattedPrices>
@@ -72,7 +73,10 @@ interface ProductDetailActionsProps {
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
-  ) => Omit<CartAPI.AddToCartRequest, "cartId" | "storeId">;
+  ) => Omit<
+    CartAPI.AddToCartRequest | QuoteAPI.QuoteItemAddRequest,
+    "cartId" | "storeId"
+  >;
   setValidateCartQuantity: Dispatch<SetStateAction<boolean>>;
   updateItemToWishlist: (
     payload: Omit<
@@ -302,30 +306,53 @@ export const useProductDetailActions = ({
   );
 
   const handleUpdateQuoteItemAction = useCallback(
-    async (data: CartWishListFormData) => {
+    async (data: CartWishListFormData, reset: () => void) => {
       if (data.qty === 0) {
         setValidateCartQuantity(true);
         return;
       }
 
-      await handleUpdateQuoteItem({
-        items: [
-          {
-            sku: baseProduct.sku,
-            itemId: Number(quoteItemId),
-            qty: data.qty,
-            productId: baseProduct.id.toString(),
-            attributes: data.attributes,
-          },
-        ],
-        options: data.options,
-      });
+      const quotePayload = prepareAddToCartPayload(
+        data,
+        {
+          sku: baseProduct.sku,
+          id: baseProduct.id.toString(),
+          associatedProductId: currentProductDetails.id.toString(),
+          associatedProductPrice:
+            currentProductDetails.discountedPrice === 0
+              ? currentProductDetails.basePrice
+              : currentProductDetails.discountedPrice,
+        },
+        matchingVariants,
+        baseProduct.options ?? [],
+        applyCustomOptionPrice,
+        applicableTierPriceRule,
+        quantityEnabledAttribute,
+        isRFQEnabled
+      ) as QuoteAPI.QuoteItemAddRequest;
+
+      await handleAddToQuote(
+        { ...quotePayload, quoteItemId },
+        reset,
+        isUpdateCartItem,
+        true
+      );
     },
     [
-      handleUpdateQuoteItem,
+      handleAddToQuote,
+      prepareAddToCartPayload,
       baseProduct.sku,
       baseProduct.id,
-      quoteItemId,
+      baseProduct.options,
+      currentProductDetails.id,
+      currentProductDetails.discountedPrice,
+      currentProductDetails.basePrice,
+      matchingVariants,
+      applyCustomOptionPrice,
+      applicableTierPriceRule,
+      quantityEnabledAttribute,
+      isRFQEnabled,
+      isUpdateWishlistItem,
       setValidateCartQuantity,
     ]
   );
@@ -470,9 +497,10 @@ export const useProductDetailActions = ({
           applicableTierPriceRule,
           quantityEnabledAttribute,
           isRFQEnabled
-        ),
+        ) as QuoteAPI.QuoteItemAddRequest,
         reset,
-        isUpdateWishlistItem
+        isUpdateWishlistItem,
+        false
       ).then((response) => {
         if (response) {
           if (isUpdateWishlistItem) {

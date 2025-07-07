@@ -22,8 +22,7 @@ import {
 import {
   AttributeOptions,
   AttributeSelector,
-  CustomOptions,
-  PrintingMethods,
+  // PrintingMethods,
   CanvasResizingOptions,
   ProductDetailActions,
 } from "headless-ui-components/ProductDetails";
@@ -42,6 +41,8 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
+import CustomOptions from "./CustomOptions";
+import PrintingMethods from "./PrintingMethods";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -114,6 +115,7 @@ interface Props {
   handleAddToQuote: (
     data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset: () => void,
+    isUpdateQuoteItem: boolean,
     isUpdateWishlistItem: boolean
   ) => Promise<boolean>;
   isAddToQuoteLoading: boolean;
@@ -145,10 +147,8 @@ interface Props {
     [key: string]: AttributeOptions;
   };
   customOptionsValues: CartAPI.CartItemOptions[];
-  setQuoteItemResponse: Dispatch<
-    SetStateAction<QuoteAPI.QuoteItemEditResult | null | undefined>
-  >;
   quoteItemResponse: QuoteAPI.QuoteItemEditResult | null | undefined;
+  printingMethodValues: QuoteAPI.QuoteItemEditResult["locations"];
 }
 
 const ProductDetailConfiguration = ({
@@ -183,8 +183,8 @@ const ProductDetailConfiguration = ({
   setAttributeValues,
   attributeValues,
   customOptionsValues,
-  setQuoteItemResponse,
   quoteItemResponse,
+  printingMethodValues,
 }: Props) => {
   const searchParams = useSearchParams();
   const { desigerSettings } = useSetting();
@@ -592,6 +592,7 @@ const ProductDetailConfiguration = ({
             printingMethod={selectedPrintingMethod}
             onPrintingMethodChange={handlePrintingMethodChange}
             formatPrice={formatPrice}
+            defaultValues={printingMethodValues}
           />
         )}
         <ProductDetailActions
@@ -607,7 +608,7 @@ const ProductDetailConfiguration = ({
           isAddToWishlistEnabled={isAddToWishlistEnabled(
             currentProductDetails,
             isRFQEnabled,
-            Boolean(cartItemId || wishlistItemId || quoteItemId),
+            Boolean(cartItemId || wishlistItemId),
             isCanvasResizingOptionEnabled,
             quantityEnabledAttribute
           )}
@@ -617,11 +618,7 @@ const ProductDetailConfiguration = ({
           isPdEnable={isPdEnable}
           validateCartQuantity={validateCartQuantity}
           isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
-          productConfigurationLocalization={{
-            ...productConfigurationLocalization,
-            updateQuote: localization.quote?.updateQuote || "Update Quote",
-          }}
-          isUpdateQuoteItem={false}
+          productConfigurationLocalization={productConfigurationLocalization}
         />
       </form>
     </FormProvider>

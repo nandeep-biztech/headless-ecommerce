@@ -86,6 +86,7 @@
     "removeImage": "Remove Image",
     "designItButton": "Design It",
     "quote": "Add to Quote",
+    "updateQuote": "Update Quote",
     "editDesignIt": "Edit Design",
     "deleteDesignIt": "Delete Design",
     "designDeleteTitle": "Are you absolutely sure?",
@@ -479,10 +480,12 @@
     },
     "quote": {
       "addToQuoteSuccess": "The item has been successfully added to your quote.",
+      "updateQuoteSuccess": "The item has been successfully updated to your quote.",
       "addToQuoteError": "An error occurred while adding the item to your quote.",
       "addCommentToQuoteError": "An error occurred while adding the comment to your quote.",
       "clearCustomerQuoteSuccess": "Customer quote cleared successfully!",
-      "clearCustomerQuoteError": "Failed to clear customer quote."
+      "clearCustomerQuoteError": "Failed to clear customer quote.",
+      "quoteItemNotFound": "The quote item isn't found. Verify the item and try again."
     }
   },
   "pagination": {

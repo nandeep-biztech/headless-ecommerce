@@ -235,12 +235,9 @@ export async function getQuoteItem(
 ): Promise<QuoteAPI.QuoteItemEditResponse> {
   try {
     const quoteId = await getQuoteIdFromCookie();
-
-    const response = await (
-      await client()
-    )
+    const response = await(await client())
       .request("quoteItemEdit")
-      .query({ ...data, quoteId })
+      .query({ ...data, quoteId: quoteId })
       .execute();
 
     return response;

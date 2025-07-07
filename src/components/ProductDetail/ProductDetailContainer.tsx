@@ -41,13 +41,13 @@ import {
 } from "@/config/swiperConfig";
 import ImageGallery from "./ImageGallery";
 import { useQuote } from "@/hooks/useQuote";
-import { AddToQuoteRequest } from "headless-api-wrapper-types/src/modules/quote/addToQuote";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import {
   AttributeOptions,
   ProductFormattedPrices,
 } from "./ProductDetail.types";
 import { useSetting } from "@/contexts/SettingContext";
+import { ProductFormData } from "headless-ui-components/Cart/CartForm";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -113,6 +113,9 @@ const ProductDetailContainer = ({
   );
   const [attributeValues, setAttributeValues] = useState(
     {} as { [key: string]: AttributeOptions }
+  );
+  const [printingMethodValues, setPrintingMethodValues] = useState(
+    [] as QuoteAPI.QuoteItemEditResult["locations"]
   );
 
   const cartItemId = useMemo(
@@ -236,6 +239,7 @@ const ProductDetailContainer = ({
 
   useEffect(() => {
     const fetchData = async () => {
+      console.log("fetchData");
       if (urlParams.qty) setQuantity(Number(urlParams.qty));
 
       if (!cartItemId && !wishlistItemId && !quoteItemId) {
@@ -252,44 +256,59 @@ const ProductDetailContainer = ({
               ? fetchWishlistItem(wishlistItemId)
               : Promise.resolve(null),
           ]);
+        console.log("quoteResponse", quoteResponse);
+        setCartItemResponse(cartResponse || null);
+        setQuoteItemResponse(quoteResponse || null);
+        setWishlistItemResponse(wishlistResponse || null);
+
         const editResponse =
           (cartItemId ? cartResponse : quoteResponse) || null;
-        if (editResponse) {
-          setQuantity(editResponse.qty ?? 1);
-          if (editResponse.attributes.length) {
-            const attributeOptionValues = Object.fromEntries(
-              editResponse.attributes
-                .map((attr) => {
-                  const productAttribute = attributes.find(
-                    (attribute) => attribute.id === attr.optionId?.toString()
-                  );
-                  return productAttribute && attr.optionValue && attr.optionId
-                    ? ([
-                        productAttribute.attributeCode,
-                        {
-                          id: attr.optionValue.toString(),
-                          label: attr.label,
-                          optionId: attr.optionId.toString(),
-                          optionValue: attr.optionValue.toString(),
-                        },
-                      ] as [string, AttributeOptions])
-                    : null;
-                })
-                .filter(
-                  (entry): entry is [string, AttributeOptions] => entry !== null
-                )
-            );
-            setAttributeValues(attributeOptionValues);
-          }
+        setCustomOptionsValues(editResponse?.options ?? []);
+        setQuantity(editResponse?.qty ?? 1);
 
-          setCustomOptionsValues(editResponse.options ?? []);
-          setCartItemResponse(cartResponse || null);
-          setQuoteItemResponse(quoteResponse || null);
+        if (editResponse?.attributes.length) {
+          const attributeOptionValues = Object.fromEntries(
+            editResponse.attributes
+              .map((attr) => {
+                const productAttribute = attributes.find(
+                  (attribute) => attribute.id === attr.optionId?.toString()
+                );
+                return productAttribute && attr.optionValue && attr.optionId
+                  ? ([
+                      productAttribute.attributeCode,
+                      {
+                        id: attr.optionValue.toString(),
+                        label: attr.label,
+                        optionId: attr.optionId.toString(),
+                        optionValue: attr.optionValue.toString(),
+                      },
+                    ] as [string, AttributeOptions])
+                  : null;
+              })
+              .filter(
+                (entry): entry is [string, AttributeOptions] => entry !== null
+              )
+          );
+          setAttributeValues(attributeOptionValues);
         }
 
-        if (wishlistResponse) {
-          setCustomOptionsValues(wishlistResponse.options ?? []);
-          setWishlistItemResponse(wishlistResponse);
+        if (
+          editResponse &&
+          "locations" in editResponse &&
+          "printingMethods" in editResponse
+        ) {
+          const standardPrintingMethodId = editResponse.printingMethods.length
+            ? editResponse.printingMethods[0]
+            : null;
+
+          // Single state update to avoid multiple setState calls
+          const newLocations = editResponse.locations.map((location) => ({
+            ...location,
+            printingMethodId:
+              standardPrintingMethodId ?? location.printingMethodId,
+          }));
+
+          setPrintingMethodValues(newLocations);
         }
       } catch (error) {
         console.error("Error fetching items:", error);
@@ -332,7 +351,7 @@ const ProductDetailContainer = ({
 
     fetchData();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartItemId, wishlistItemId]);
+  }, [cartItemId, wishlistItemId, quoteItemId]);
 
   const handleTabChange = async (tab: string) => {
     setSelectedTab(tab);
@@ -416,17 +435,20 @@ const ProductDetailContainer = ({
   };
 
   const handleAddToQuote = async (
-    data: Omit<AddToQuoteRequest, "storeId" | "quoteId">,
+    data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset: () => void,
-    isUpdateWishlistItem: boolean
+    isUpdateWishlistItem: boolean,
+    isUpdateQuoteItem: boolean
   ): Promise<boolean> => {
     try {
-      return await addToQuote(data, reset).then((response) => {
-        if (response && !isUpdateWishlistItem) {
-          setProductDetails(baseProduct);
+      return await addToQuote(data, reset, isUpdateQuoteItem).then(
+        (response) => {
+          if (response && !isUpdateWishlistItem) {
+            setProductDetails(baseProduct);
+          }
+          return response;
         }
-        return response;
-      });
+      );
     } catch {
       return false;
     }
@@ -650,12 +672,12 @@ const ProductDetailContainer = ({
                   validateCartQuantity={validateCartQuantity}
                   processFormValues={processFormValues}
                   setCartItemResponse={setCartItemResponse}
-                  setQuoteItemResponse={setQuoteItemResponse}
                   setWishlistItemResponse={setWishlistItemResponse}
                   setCustomOptionsValues={setCustomOptionsValues}
                   setAttributeValues={setAttributeValues}
                   attributeValues={attributeValues}
                   customOptionsValues={customOptionsValues}
+                  printingMethodValues={printingMethodValues}
                 />
               )}
               <SocialMediaSharable

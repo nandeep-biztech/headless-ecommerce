@@ -86,6 +86,7 @@
     "removeImage": "Rimuovi immagine",
     "designItButton": "Personalizza",
     "quote": "Aggiungi al Preventivo",
+    "updateQuote": "Aggiorna preventivo",
     "editDesignIt": "Modifica design",
     "deleteDesignIt": "Elimina design",
     "designDeleteTitle": "Sei assolutamente sicuro?",
@@ -470,6 +471,7 @@
     },
     "quote": {
       "addToQuoteSuccess": "L'articolo è stato aggiunto con successo al tuo preventivo.",
+      "updateQuoteSuccess": "L'articolo è stato aggiornato correttamente nel tuo preventivo.",
       "addToQuoteError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo.",
       "addCommentToQuoteError": "Si è verificato un errore durante l'aggiunta del commento al tuo preventivo.",
       "clearCustomerQuoteSuccess": "Preventivo cliente cancellato con successo!",

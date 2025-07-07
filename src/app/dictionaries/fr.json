@@ -86,6 +86,7 @@
     "removeImage": "Supprimer l'Image",
     "designItButton": "Personnaliser",
     "quote": "Ajouter au Devis",
+    "updateQuote": "Mettre à jour le devis",
     "editDesignIt": "Modifier le design",
     "deleteDesignIt": "Supprimer le design",
     "designDeleteTitle": "Êtes-vous absolument sûr ?",
@@ -470,6 +471,7 @@
     },
     "quote": {
       "addToQuoteSuccess": "L'article a été ajouté avec succès à votre devis.",
+      "updateQuoteSuccess": "L'article a été mis à jour avec succès dans votre devis.",
       "addToQuoteError": "Une erreur s'est produite lors de l'ajout de l'article à votre devis.",
       "clearCustomerQuoteSuccess": "Devis client vidé avec succès !",
       "clearCustomerQuoteError": "Échec de la suppression du devis client.",
