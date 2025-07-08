@@ -73,6 +73,13 @@ export async function GET(
         `${storeURL}${ROUTES.HOME}?socialLogin=true`
       );
     } else {
+      return NextResponse.json(
+        {
+          error: "Unable to login at the moment. Please try again later.",
+          details: response,
+        },
+        { status: 500 }
+      );
       return NextResponse.redirect(
         `${storeURL}${
           ROUTES.LOGIN
@@ -83,6 +90,13 @@ export async function GET(
     }
   } catch (error) {
     console.error("An error occurred", error);
+    return NextResponse.json(
+      {
+        error: "Unable to login at the moment. Please try again later.",
+        details: error,
+      },
+      { status: 500 }
+    );
     return NextResponse.redirect(
       `${storeURL}${
         ROUTES.LOGIN

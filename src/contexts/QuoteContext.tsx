@@ -7,6 +7,7 @@ import {
   useEffect,
   useMemo,
 } from "react";
+import { useSetting } from "./SettingContext";
 
 interface QuoteContextType {
   isLoading: boolean;
@@ -34,6 +35,7 @@ export const useQuoteDetails = () => useContext(QuoteContext);
 
 export const QuoteProvider = ({ children }: QuoteContextProviderProps) => {
   const { quoteDetails, isLoading, fetchQuoteDetails } = useQuote();
+  const { desigerSettings } = useSetting();
 
   const refetchQuoteDetails = useCallback(async () => {
     await fetchQuoteDetails();
@@ -49,6 +51,7 @@ export const QuoteProvider = ({ children }: QuoteContextProviderProps) => {
 
   useEffect(() => {
     (async () => {
+      if(!desigerSettings.rfqEnable) return
       await refetchQuoteDetails();
     })();
   }, [refetchQuoteDetails]);
