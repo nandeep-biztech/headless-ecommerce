@@ -80,23 +80,9 @@ export async function GET(
         },
         { status: 500 }
       );
-      return NextResponse.redirect(
-        `${storeURL}${
-          ROUTES.LOGIN
-        }?alert_type=error&alert_message=${encodeURIComponent(
-          "Unable to login at the moment. Please try again later"
-        )}`
-      );
     }
   } catch (error) {
     console.error("An error occurred", error);
-    return NextResponse.json(
-      {
-        error: "Unable to login at the moment. Please try again later.",
-        details: error,
-      },
-      { status: 500 }
-    );
     return NextResponse.redirect(
       `${storeURL}${
         ROUTES.LOGIN
