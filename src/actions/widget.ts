@@ -1,7 +1,7 @@
 "use server";
 
 import client from "@/lib/apiClient";
-import { fetchWithCache } from "@/utils/cache";
+import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { validEmail } from "@/utils/validation";
 import {
   BlockAPI,

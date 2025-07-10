@@ -2,7 +2,7 @@
 
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
-import { fetchWithCache } from "@/utils/cache";
+import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { CategoryAPI, FaqAPI } from "headless-api-wrapper-types";
 
 export async function getFeaturedCategories(): Promise<

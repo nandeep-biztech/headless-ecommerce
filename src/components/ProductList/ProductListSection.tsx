@@ -28,11 +28,13 @@ const ProductListSection = ({
   pagination,
   sortingMethods,
   categoryId,
+  isProductsLoading,
 }: {
   products: ProductAPI.Product[];
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
   categoryId?: number;
+  isProductsLoading: boolean;
 }) => {
   const { localization } = useContext(LocalizationContext);
   const {
@@ -167,8 +169,14 @@ const ProductListSection = ({
     ]
   );
 
+  if (!isProductsLoading && products.length === 0) return;
+
   return (
-    <div className="flex-1">
+    <div
+      className={`flex-1 ${
+        isProductsLoading ? "pointer-events-none opacity-20" : ""
+      }`}
+    >
       {wishlistAlert && (
         <Alert
           message={wishlistAlert.message}

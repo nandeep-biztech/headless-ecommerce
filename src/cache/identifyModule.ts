@@ -1,53 +1,16 @@
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { CACHE_EXPIRATION_TIME } from "@/constants";
-import { createClient } from "redis";
 import { getBlogSettings } from "@/actions/settings";
 import client from "@/lib/apiClient";
-import { getCookie } from "./cookies";
-
-// Constants
-const URL_KEYS_MAPPING = "url_keys_mapping";
-
-// Initialize Redis Client
-const redisClient = createClient({ url: process.env.REDIS_URL });
-
-const connectRedis = async () => {
-  if (!redisClient.isOpen) {
-    await redisClient
-      .connect()
-      .catch((err) => console.error("Redis connection error:", err.message));
-  }
-};
-
-// Define types for cached data
-type CachedMapping = Record<string, string>;
-
-// Helper function to get and parse cached data
-const getCachedMapping = async (key: string): Promise<CachedMapping> => {
-  await connectRedis();
-  const cachedData = await redisClient.get(key);
-  return cachedData ? (JSON.parse(cachedData) as CachedMapping) : {};
-};
-
-// Helper function to calculate remaining TTL
-const getRemainingTTL = async (
-  key: string,
-  defaultTTL: number
-): Promise<number> => {
-  await connectRedis();
-  const ttl = await redisClient.ttl(key);
-  return ttl > 0 ? ttl : defaultTTL;
-};
-
-// Helper function to update Redis cache
-const updateCache = async (
-  key: string,
-  data: CachedMapping,
-  ttl: number
-): Promise<void> => {
-  await connectRedis();
-  await redisClient.set(key, JSON.stringify(data), { EX: ttl });
-};
+import { getCookie } from "@/utils/cookies";
+import {
+  CachedMapping,
+  connectRedis,
+  getCachedMapping,
+  getRemainingTTL,
+  updateCache,
+} from "@/cache";
+import { URL_KEYS_MAPPING } from "@/cache/cache.keys";
 
 // Utility function to identify module
 export const identifyModule = async (url_key: string): Promise<string> => {

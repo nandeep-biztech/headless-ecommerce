@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
-import { fetchWithCache } from "@/utils/cache";
+import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { getCartIdFromCookie } from "@/actions/helper";
 
 type ProductRequestConfig = {
