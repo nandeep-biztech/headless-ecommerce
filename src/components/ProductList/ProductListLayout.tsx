@@ -366,24 +366,26 @@ const ProductListLayout = ({
                 parsedSearchParams={parsedSearchParams}
               />
             )}
-            {productState.isLoading ? (
+            {isFetchingInitialData ||
+            (productState.isLoading && filterState.isLoading) ? (
               <ProductListSectionSkeleton view={currentView as View} />
             ) : (
               <>
-                {productState.products.length > 0 ? (
-                  <ProductListSection
-                    products={productState.products}
-                    pagination={productState.pagination}
-                    sortingMethods={
-                      filterState.response?.data?.sortingMethods ?? []
-                    }
-                    categoryId={categoryDetail?.id}
-                  />
-                ) : (
-                  <ProductListNotFound />
-                )}
+                <ProductListSection
+                  products={productState.products}
+                  pagination={productState.pagination}
+                  sortingMethods={
+                    filterState.response?.data?.sortingMethods ?? []
+                  }
+                  categoryId={categoryDetail?.id}
+                  isProductsLoading={productState.isLoading}
+                />
               </>
             )}
+
+            {!productState.isLoading &&
+              !isFetchingInitialData &&
+              productState.products.length === 0 && <ProductListNotFound />}
           </div>
           {isFilterSidebarOpen && (
             <div

@@ -66,6 +66,8 @@ export async function GET(request: Request): Promise<Response> {
           );
         });
       });
+      revalidateTag(`${storeDetails.storeId}-cms-page`);
+      revalidateTag(`${storeDetails.storeId}-contact-us-page`);
     }
 
     const responseBody = {
