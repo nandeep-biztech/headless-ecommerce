@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import BlogLayout from "@/components/Blog/BlogLayout";
-import { identifyModule } from "@/utils/identifyModule";
+import { identifyModule } from "@/cache/identifyModule";
 import { ROUTES } from "@/constants/route";
 import ContactUsPage from "@/components/CMSPage/ContactUsPage";
 import { fetchProductDetail } from "@/actions/productDetails";

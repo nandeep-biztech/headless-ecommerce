@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import client from "@/lib/apiClient";
 import { apiErrorResponse } from "@/utils/apiResponse";
-import { fetchWithCache } from "@/utils/cache";
+import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 
 export async function GET() {
   try {
