@@ -31,6 +31,12 @@ import {
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
 } from "@/constants";
 import { isMobile } from "@/utils/helpers";
+import Cookies from "js-cookie";
+import {
+  COOKIE_STORAGE_KEY,
+  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
+} from "@/constants/customer";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -51,7 +57,8 @@ const ProductListLayout = ({
   isCategoryDetailLoading = false,
   isSearchPage = false,
 }: ProductListLayoutProps) => {
-  const { localization } = useLocalization();
+  const { localization, storeDetails } = useLocalization();
+  const { currencySettings } = useSetting();
 
   // URL and Search Parameters
   const searchParams = useSearchParams();
@@ -185,6 +192,13 @@ const ProductListLayout = ({
       const productResponse: ProductAPI.ProductListResponse = await fetchClient
         .endpoint(API_ROUTES.GET_CATEGORY_PRODUCTS)
         .get({
+          urlKey: categoryDetail?.urlKey,
+          storeId: storeDetails?.storeId.toString() ?? "",
+          customerGroupId:
+            Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
+            NOT_LOGGED_IN_CUSTOMER_GROUP_ID.toString(),
+          currencyName:
+            Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default,
           categoryId: categoryDetail?.id,
           pageNumber: parsedSearchParams.pageNumber,
           searchText: parsedSearchParams.searchText,
@@ -342,8 +356,7 @@ const ProductListLayout = ({
             </div>
           )}
           <div className="flex flex-wrap">
-            {filterState.isLoading ||
-            (isFetchingInitialData && productState.isLoading) ? (
+            {filterState.isLoading ? (
               <ProductListFilterPanelSkeleton />
             ) : (
               <ProductListFilterPanel
@@ -353,25 +366,26 @@ const ProductListLayout = ({
                 parsedSearchParams={parsedSearchParams}
               />
             )}
-            {productState.isLoading ||
-            (isFetchingInitialData && filterState.isLoading) ? (
+            {isFetchingInitialData ||
+            (productState.isLoading && filterState.isLoading) ? (
               <ProductListSectionSkeleton view={currentView as View} />
             ) : (
               <>
-                {productState.products.length > 0 ? (
-                  <ProductListSection
-                    products={productState.products}
-                    pagination={productState.pagination}
-                    sortingMethods={
-                      filterState.response?.data?.sortingMethods ?? []
-                    }
-                    categoryId={categoryDetail?.id}
-                  />
-                ) : (
-                  <ProductListNotFound />
-                )}
+                <ProductListSection
+                  products={productState.products}
+                  pagination={productState.pagination}
+                  sortingMethods={
+                    filterState.response?.data?.sortingMethods ?? []
+                  }
+                  categoryId={categoryDetail?.id}
+                  isProductsLoading={productState.isLoading}
+                />
               </>
             )}
+
+            {!productState.isLoading &&
+              !isFetchingInitialData &&
+              productState.products.length === 0 && <ProductListNotFound />}
           </div>
           {isFilterSidebarOpen && (
             <div

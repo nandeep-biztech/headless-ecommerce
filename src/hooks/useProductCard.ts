@@ -160,6 +160,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
       onWishlistClick: handleWishlistClick,
       onDesignItClick: handleDesignItClick,
       isDesignerToolEnabled: desigerSettings.isPdEnable,
+      showShopNowButton: !product.rfqEnable,
     }),
     [
       localization.products,

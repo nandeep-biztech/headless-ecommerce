@@ -15,7 +15,7 @@ import {
   isPrintingRoute,
 } from "@/utils/store";
 import { fetchSettings } from "@/actions/settings";
-import { fetchWithCache } from "@/utils/cache";
+import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";

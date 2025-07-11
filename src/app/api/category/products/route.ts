@@ -1,6 +1,8 @@
 import { NextRequest } from "next/server";
 import client from "@/lib/apiClient";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
+import { generateCacheKey } from "@/cache/product";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -10,25 +12,47 @@ export async function GET(request: NextRequest) {
   const sortableAttribute = searchParams.get("sortableAttribute");
   const sortOrder = searchParams.get("sortOrder");
   const pageSize = parseInt(searchParams.get("pageSize") ?? "");
+  const urlKey = searchParams.get("urlKey") ?? "";
+  const storeId = searchParams.get("storeId");
+  const customerGroupId = searchParams.get("customerGroupId") ?? "";
+  const currencyName = searchParams.get("currencyName");
 
   // Parse filterCriteria if it exists
-  const queryParams = Object.fromEntries(
-    new URL(request.nextUrl).searchParams.entries()
-  );
-
-  // Define type for filter criteria object
+  const queryParams = Object.fromEntries(searchParams.entries());
   const filterCriteria: Record<string, string> = {};
-  const filterRegex = /^filterCriteria\[(.*?)\]$/; // Precompile regex
+  const filterRegex = /^filterCriteria\[(.*?)\]$/;
 
   Object.entries(queryParams).forEach(([key, value]) => {
-    const match = filterRegex.exec(key); // Use `exec()` instead of `match()`
+    const match = filterRegex.exec(key);
     if (match) {
-      const filterKey = match[1];
-      filterCriteria[filterKey] = value;
+      filterCriteria[match[1]] = value;
     }
   });
 
   try {
+    await connectRedis();
+
+    const cacheKey = generateCacheKey("product-listing", {
+      urlKey: urlKey || undefined,
+      storeId: storeId ?? "",
+      customerGroupId,
+      currencyName: currencyName ?? "",
+      pageNumber,
+      searchText,
+      sortableAttribute: sortableAttribute ?? undefined,
+      sortOrder: sortOrder ?? undefined,
+      pageSize,
+      filters: Object.fromEntries(
+        Object.entries(filterCriteria).map(([key, value]) => [key, [value]])
+      ),
+    });
+
+    // Check cache first
+    const cachedResponse = await getDataFromRedis(cacheKey);
+    if (cachedResponse) {
+      return Response.json(cachedResponse);
+    }
+
     const payload: Omit<ProductAPI.ProductListBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       pageNumber,
@@ -36,13 +60,16 @@ export async function GET(request: NextRequest) {
       ...(searchText && { searchText }),
       ...(sortableAttribute && { sortableAttribute }),
       ...(sortOrder && { sortOrder }),
-      ...(Object.keys(filterCriteria).length > 0 && { filterCriteria }), // Avoid sending empty object
+      ...(Object.keys(filterCriteria).length > 0 && { filterCriteria }),
     };
 
-    const response = await (await client())
+    const response: ProductAPI.ProductListResponse = await(await client())
       .request("getProductData")
       .query(payload)
       .execute();
+
+    // Cache the response
+    await setDataInRedis(cacheKey, response);
 
     return Response.json(response);
   } catch (error) {

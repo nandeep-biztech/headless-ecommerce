@@ -73,12 +73,12 @@ export async function GET(
         `${storeURL}${ROUTES.HOME}?socialLogin=true`
       );
     } else {
-      return NextResponse.redirect(
-        `${storeURL}${
-          ROUTES.LOGIN
-        }?alert_type=error&alert_message=${encodeURIComponent(
-          "Unable to login at the moment. Please try again later"
-        )}`
+      return NextResponse.json(
+        {
+          error: "Unable to login at the moment. Please try again later.",
+          details: response,
+        },
+        { status: 500 }
       );
     }
   } catch (error) {

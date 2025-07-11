@@ -4,7 +4,7 @@ import {
   fetchCurrentCurrencyFromCookies,
   fetchCurrentCustomerGroupIdFromCookies,
   fetchStoreDetailsFromCookies,
-} from "./cookies";
+} from "../utils/cookies";
 
 interface CacheConfig {
   cacheTitle?: string;
