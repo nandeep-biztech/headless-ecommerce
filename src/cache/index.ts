@@ -123,4 +123,37 @@ export const decryptCacheKey = (encryptedKey: string): string => {
   }
 };
 
-export { gzipAsync, gunzipAsync };
+async function deleteAllKeysExcept(excludedKeys: string[] = []) {
+  try {
+    // Create a Set for excluded keys for O(1) lookup
+    const excludedSet = new Set(excludedKeys);
+    let cursor = "0";
+    const keysToDelete: string[] = [];
+
+    do {
+      // Scan Redis keys in batches
+      const reply = await redisClient.scan(cursor, { MATCH: "*", COUNT: 100 });
+      cursor = reply.cursor; // Update cursor for next iteration
+      const keys = reply.keys; // Array of keys in this batch
+
+      // Filter out keys to exclude
+      for (const key of keys) {
+        if (!excludedSet.has(key)) {
+          keysToDelete.push(key);
+        }
+      }
+    } while (cursor !== "0"); // Continue until scan is complete
+
+    // Delete all collected keys in one go (if any)
+    if (keysToDelete.length > 0) {
+      await redisClient.del(keysToDelete);
+    }
+
+    return { success: true, deletedCount: keysToDelete.length };
+  } catch (error) {
+    console.error("Error deleting keys:", error);
+    throw new Error("Failed to delete Redis keys");
+  }
+}
+
+export { gzipAsync, gunzipAsync, deleteAllKeysExcept };
