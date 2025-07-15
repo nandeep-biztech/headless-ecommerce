@@ -2,26 +2,22 @@ import { NextRequest } from "next/server";
 import client from "@/lib/apiClient";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
-import { generateCacheKey } from "@/cache/product";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const categoryId = parseInt(searchParams.get("categoryId") ?? "");
   const searchText = searchParams.get("searchText") ?? "";
   const storeId = searchParams.get("storeId");
-  const customerGroupId = searchParams.get("customerGroupId") ?? "";
-  const currencyName = searchParams.get("currencyName");
-  const urlKey = searchParams.get("urlKey") ?? "";
 
   try {
     await connectRedis();
 
-    const cacheKey = generateCacheKey("category-filter-panel", {
-      urlKey: urlKey || undefined,
-      storeId: storeId ?? "",
-      customerGroupId,
-      currencyName: currencyName ?? "",
-    });
+    const cacheKey = (() => {
+      const key = `category-filter-panel:storeId=${storeId}`;
+      if (categoryId) return key + `&categoryId=${categoryId}`;
+      if (searchText) return key + `&searchText=${searchText}`;
+      return key;
+    })();
 
     // Check cache first
     const cachedResponse = await getDataFromRedis(cacheKey);

@@ -2,6 +2,7 @@ import { SearchParams } from "@/types/productList.types";
 
 // Utility to sanitize values
 function sanitizeValue(value: number | string | undefined): string {
+  if (value === undefined) return "";
   // Convert to string, trim whitespace, and remove potentially harmful characters
   return String(value)
     .trim()
@@ -68,7 +69,9 @@ export function generateCacheKey(
   // Generate cache key
   const baseKey = `${tag}:${
     sanitizedUrlKey ? `urlKey=${sanitizedUrlKey}&` : ""
-  }storeId=${storeId}&customerGroupId=${customerGroupId}&currencyName=${currencyName}&${sortedParams}`;
+  }storeId=${storeId}&customerGroupId=${customerGroupId}&currencyName=${currencyName}${
+    sortedParams ? `&${sortedParams}` : ""
+  }`;
 
   // Only add filters section if there are actual filters
   return filterString ? `${baseKey}:filters=${filterString}` : baseKey;

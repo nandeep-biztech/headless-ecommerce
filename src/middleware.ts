@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { setCookies } from "./utils/cookies";
 import { COOKIE_STORAGE_KEY } from "./constants/customer";
 import { AUTH_ROUTES, PROTECTED_ROUTES, ROUTES } from "./constants/route";
-// import createApiClientInstance from "./lib/apiClient";
 
 type Store = {
   localeCode: string;
@@ -39,68 +38,79 @@ export async function middleware(request: NextRequest) {
 
   const storeDetails = (() => {
     try {
-        return process.env.STORE_DETAILS ? JSON.parse(process.env.STORE_DETAILS) : [];
+      return process.env.STORE_DETAILS
+        ? JSON.parse(process.env.STORE_DETAILS)
+        : [];
     } catch (error) {
-        console.error("Invalid JSON in STORE_DETAILS:", error);
-        return [];
+      console.error("Invalid JSON in STORE_DETAILS:", error);
+      return [];
     }
   })();
   let currentStore = {} as Store;
   const store = storeDetails.filter((store: Store) => {
-    return store.url === hostName
+    return store.url === hostName;
   });
 
-  // const client = await createApiClientInstance();
-  // const response2 = client.request("getHeaderInfo").execute();
-  // console.log(response2);
-
-  // const response1 = await fetch('https://dev-headless-magento.biztechcs.fr/rest/V1/headless/header-info?store_id=1', {
-  //   method: 'GET',
-  //   headers: {
-  //     'Content-Type': 'application/json',
-  //     'Authorization': 'Bearer eyJraWQiOiIxIiwiYWxnIjoiSFMyNTYifQ.eyJ1aWQiOjIsInV0eXBpZCI6MiwiaWF0IjoxNzQ1NDkzNzkyLCJleHAiOjE3NDU0OTczOTJ9.aHCwXNPUuC6HsVbmgsBCNdDEy7riI4SThZ3disPO_OE'
-  //   },
-  // });
-  // const data : ApiResponse = await response1.json().then((data: ApiResponse) => data);
-  // console.log('first wait for magento api', data.data.contact_info);
-  
-  // const response = await fetch('http://tenant1.headless.com:3000/api/store-details', {
-  //   method: 'GET',
-  //   headers: {
-  //     'Content-Type': 'application/json',
-  //   },
-  // });
-  // const store = await response.json();
-  // console.log('response of store------', store);
   // Check if store is found
   if (store.length === 0) {
     console.error("No store found for host:", hostName);
     return res; // Return early if no store is found
   }
   currentStore = store[0];
-  
+
   // Remove locale code from pathname if it matches the store's locale
   let currentPath = request.nextUrl.pathname;
   if (currentStore.localeCode === firstPathName) {
-    currentPath = '/' + currentPath.split('/').slice(2).join('/');
+    currentPath = "/" + currentPath.split("/").slice(2).join("/");
   }
   res.headers.set("x-current-path", currentPath);
 
   if (store.length === 1) {
-    res = handleStoreRedirect(res, store[0], pathname + search, protocol, hostName, request, firstPathName);
+    res = handleStoreRedirect(
+      res,
+      store[0],
+      pathname + search,
+      protocol,
+      hostName,
+      request,
+      firstPathName
+    );
   } else {
     const correctStore = store.find((store: Store) => {
       return store.localeCode === firstPathName;
     });
     if (correctStore) {
       currentStore = correctStore;
-      res = handleStoreRedirect(res, correctStore, pathname + search, protocol, hostName, request, firstPathName);
+      res = handleStoreRedirect(
+        res,
+        correctStore,
+        pathname + search,
+        protocol,
+        hostName,
+        request,
+        firstPathName
+      );
     } else {
-      res = handleStoreRedirect(res, store[0], pathname + search, protocol, hostName, request, firstPathName);
+      res = handleStoreRedirect(
+        res,
+        store[0],
+        pathname + search,
+        protocol,
+        hostName,
+        request,
+        firstPathName
+      );
     }
   }
 
-  res = checkAuthentication(res, currentStore, pathname + search, protocol, hostName, request);
+  res = checkAuthentication(
+    res,
+    currentStore,
+    pathname + search,
+    protocol,
+    hostName,
+    request
+  );
 
   return res;
 }

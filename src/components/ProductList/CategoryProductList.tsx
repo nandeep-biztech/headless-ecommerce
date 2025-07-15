@@ -12,12 +12,6 @@ import { generateRoute } from "@/utils/helpers";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { useSEODetails } from "@/hooks/useSEODetails";
-import Cookies from "js-cookie";
-import {
-  COOKIE_STORAGE_KEY,
-  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
-} from "@/constants/customer";
-import { useSetting } from "@/contexts/SettingContext";
 
 const CategoryFAQ = dynamic(
   () => import("@/components/ProductList/CategoryFAQ"),
@@ -29,7 +23,6 @@ const CategoryFAQ = dynamic(
 
 const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
   const { storeURL, localization, storeDetails } = useLocalization();
-  const { currencySettings } = useSetting();
   const { setSEODetails } = useSEODetails();
   const [categoryDetail, setCategoryDetail] =
     useState<CategoryAPI.CategoryDetail>({} as CategoryAPI.CategoryDetail);
@@ -45,13 +38,7 @@ const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
           await fetchClient.endpoint(API_ROUTES.GET_CATEGORY_DETAILS).get({
             urlKey,
             storeId: storeDetails?.storeId.toString() ?? "",
-            customerGroupId:
-              Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
-              NOT_LOGGED_IN_CUSTOMER_GROUP_ID.toString(),
-            currencyName:
-              Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default,
           });
-        console.log("response", response);
         setCategoryDetail(
           response?.data?.categoryDetail ?? ({} as CategoryAPI.CategoryDetail)
         );

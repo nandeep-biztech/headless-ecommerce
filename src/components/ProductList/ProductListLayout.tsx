@@ -168,6 +168,7 @@ const ProductListLayout = ({
         await fetchClient.endpoint(API_ROUTES.GET_CATEGORY_FILTER_PANEL).get({
           ...(categoryDetail?.id && { categoryId: categoryDetail?.id }),
           ...(searchText && { searchText }),
+          storeId: storeDetails?.storeId.toString() ?? "",
         });
 
       const updatedKeys =
