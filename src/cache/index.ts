@@ -1,14 +1,8 @@
 import { CACHE_EXPIRATION_TIME } from "@/constants";
 import { createClient } from "redis";
-import { gzip, gunzip, gzipSync } from "zlib";
-import { promisify } from "util";
-import { createCipheriv, createDecipheriv, randomBytes } from "crypto";
 
 // Initialize Redis Client
 export const redisClient = createClient({ url: process.env.REDIS_URL });
-
-const gzipAsync = promisify(gzip);
-const gunzipAsync = promisify(gunzip);
 
 export const connectRedis = async () => {
   if (!redisClient.isOpen) {
@@ -49,14 +43,7 @@ export const updateCache = async (
 
 export const getDataFromRedis = async (key: string) => {
   const cachedData = await redisClient.get(key);
-
-  // Check Redis cache
-  if (cachedData && Buffer.isBuffer(cachedData)) {
-    const decompressed = await gunzipAsync(cachedData);
-    return decompressed;
-  }
-
-  return null;
+  return cachedData ? JSON.parse(cachedData) : null;
 };
 
 export const setDataInRedis = async (
@@ -69,61 +56,13 @@ export const setDataInRedis = async (
 ) => {
   // Compress with Gzip
   const jsonString = JSON.stringify(data, null, 0); // No whitespace
-  const compressed = await gzipAsync(jsonString, { level: 6 }); // Balanced compression
 
-  await redisClient.set(key, compressed, {
+  await redisClient.set(key, jsonString, {
     EX: CACHE_EXPIRATION_TIME,
   });
 };
 
-// Encode cache key to Base64
-export const encodeCacheKey = (key: string): string => {
-  return Buffer.from(key).toString("base64");
-};
-
-// Decode cache key from Base64 (for debugging or logging)
-export const decodeCacheKey = (encodedKey: string): string => {
-  return Buffer.from(encodedKey, "base64").toString();
-};
-
-const ENCRYPTION_KEY =
-  process.env.CACHE_ENCRYPTION_KEY || randomBytes(32).toString("hex");
-const IV_LENGTH = 16;
-
-export const encryptCacheKey = (key: string): string => {
-  const compressed = gzipSync(key, { level: 6 }); // Compress key
-  const iv = randomBytes(IV_LENGTH);
-  const cipher = createCipheriv(
-    "aes-256-ctr",
-    Buffer.from(ENCRYPTION_KEY, "hex"),
-    iv
-  );
-  const encrypted = Buffer.concat([cipher.update(compressed), cipher.final()]);
-  return Buffer.concat([iv, encrypted]).toString("base64");
-};
-
-export const decryptCacheKey = (encryptedKey: string): string => {
-  try {
-    const buffer = Buffer.from(encryptedKey, "base64");
-    const iv = buffer.subarray(0, IV_LENGTH);
-    const encrypted = buffer.subarray(IV_LENGTH);
-    const decipher = createDecipheriv(
-      "aes-256-ctr",
-      Buffer.from(ENCRYPTION_KEY, "hex"),
-      iv
-    );
-    const decrypted = Buffer.concat([
-      decipher.update(encrypted),
-      decipher.final(),
-    ]);
-    return decrypted.toString();
-  } catch (error) {
-    console.error("Error decrypting cache key:", error);
-    return "";
-  }
-};
-
-async function deleteAllKeysExcept(excludedKeys: string[] = []) {
+export async function deleteAllKeysExcept(excludedKeys: string[] = []) {
   try {
     // Create a Set for excluded keys for O(1) lookup
     const excludedSet = new Set(excludedKeys);
@@ -156,4 +95,3 @@ async function deleteAllKeysExcept(excludedKeys: string[] = []) {
   }
 }
 
-export { gzipAsync, gunzipAsync, deleteAllKeysExcept };
