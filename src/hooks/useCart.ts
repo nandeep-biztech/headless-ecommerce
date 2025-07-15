@@ -521,7 +521,7 @@ export const useCart = () => {
   };
 
   const fetchCartItem = (itemId: string) => {
-    return new Promise<CartAPI.CartItemEditResult | null>(
+    return new Promise<CartAPI.CartItemEditResponse["data"] | null>(
       async (resolve, reject) => {
         let parsedCartItemId = parseInt(itemId, 10);
 

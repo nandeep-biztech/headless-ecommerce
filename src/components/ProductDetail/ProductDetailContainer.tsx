@@ -47,7 +47,6 @@ import {
   ProductFormattedPrices,
 } from "./ProductDetail.types";
 import { useSetting } from "@/contexts/SettingContext";
-import { ProductFormData } from "headless-ui-components/Cart/CartForm";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -256,59 +255,72 @@ const ProductDetailContainer = ({
               ? fetchWishlistItem(wishlistItemId)
               : Promise.resolve(null),
           ]);
-        console.log("quoteResponse", quoteResponse);
+
+        let prioritizedResponse:
+          | CartAPI.CartItemEditResponse["data"]
+          | QuoteAPI.QuoteItemEditResult
+          | WishlistAPI.WishlistOptionsResponse["data"]
+          | null = null;
+        if (cartItemId && cartResponse) {
+          prioritizedResponse = cartResponse;
+        } else if (quoteItemId && quoteResponse) {
+          prioritizedResponse = quoteResponse;
+        } else if (wishlistItemId && wishlistResponse) {
+          prioritizedResponse = wishlistResponse;
+        }
+
         setCartItemResponse(cartResponse || null);
         setQuoteItemResponse(quoteResponse || null);
         setWishlistItemResponse(wishlistResponse || null);
 
-        const editResponse =
-          (cartItemId ? cartResponse : quoteResponse) || null;
-        setCustomOptionsValues(editResponse?.options ?? []);
-        setQuantity(editResponse?.qty ?? 1);
+        if (prioritizedResponse) {
+          const editResponse = prioritizedResponse;
+          setCustomOptionsValues(editResponse?.options ?? []);
+          if ("qty" in editResponse) setQuantity(editResponse?.qty ?? 1);
 
-        if (editResponse?.attributes.length) {
-          const attributeOptionValues = Object.fromEntries(
-            editResponse.attributes
-              .map((attr) => {
-                const productAttribute = attributes.find(
-                  (attribute) => attribute.id === attr.optionId?.toString()
-                );
-                return productAttribute && attr.optionValue && attr.optionId
-                  ? ([
-                      productAttribute.attributeCode,
-                      {
-                        id: attr.optionValue.toString(),
-                        label: attr.label,
-                        optionId: attr.optionId.toString(),
-                        optionValue: attr.optionValue.toString(),
-                      },
-                    ] as [string, AttributeOptions])
-                  : null;
-              })
-              .filter(
-                (entry): entry is [string, AttributeOptions] => entry !== null
-              )
-          );
-          setAttributeValues(attributeOptionValues);
-        }
+          if ("attributes" in editResponse && editResponse?.attributes.length) {
+            const attributeOptionValues = Object.fromEntries(
+              editResponse.attributes
+                .map((attr) => {
+                  const productAttribute = attributes.find(
+                    (attribute) => attribute.id === attr.optionId?.toString()
+                  );
+                  return productAttribute && attr.optionValue && attr.optionId
+                    ? ([
+                        productAttribute.attributeCode,
+                        {
+                          id: attr.optionValue.toString(),
+                          label: attr.label,
+                          optionId: attr.optionId.toString(),
+                          optionValue: attr.optionValue.toString(),
+                        },
+                      ] as [string, AttributeOptions])
+                    : null;
+                })
+                .filter(
+                  (entry): entry is [string, AttributeOptions] => entry !== null
+                )
+            );
+            setAttributeValues(attributeOptionValues);
+          }
 
-        if (
-          editResponse &&
-          "locations" in editResponse &&
-          "printingMethods" in editResponse
-        ) {
-          const standardPrintingMethodId = editResponse.printingMethods.length
-            ? editResponse.printingMethods[0]
-            : null;
+          if (
+            editResponse &&
+            "locations" in editResponse &&
+            "printingMethods" in editResponse
+          ) {
+            const standardPrintingMethodId = editResponse.printingMethods.length
+              ? editResponse.printingMethods[0]
+              : null;
 
-          // Single state update to avoid multiple setState calls
-          const newLocations = editResponse.locations.map((location) => ({
-            ...location,
-            printingMethodId:
-              standardPrintingMethodId ?? location.printingMethodId,
-          }));
+            const newLocations = editResponse.locations.map((location) => ({
+              ...location,
+              printingMethodId:
+                standardPrintingMethodId ?? location.printingMethodId,
+            }));
 
-          setPrintingMethodValues(newLocations);
+            setPrintingMethodValues(newLocations);
+          }
         }
       } catch (error) {
         console.error("Error fetching items:", error);

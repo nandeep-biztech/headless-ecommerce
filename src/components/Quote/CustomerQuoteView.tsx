@@ -27,7 +27,6 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { CheckUserAccount } from "headless-ui-components/Checkout";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useCart } from "@/hooks/useCart";
-import { useAuthenticate } from "@/hooks/useAuthenticate";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />

@@ -22,9 +22,10 @@ import {
 import {
   AttributeOptions,
   AttributeSelector,
-  // PrintingMethods,
+  PrintingMethods,
   CanvasResizingOptions,
   ProductDetailActions,
+  CustomOptions,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -41,8 +42,6 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
-import CustomOptions from "./CustomOptions";
-import PrintingMethods from "./PrintingMethods";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -431,7 +430,9 @@ const ProductDetailConfiguration = ({
       } else if (action == "wishlist") {
         form.handleSubmit(
           "wishlist",
-          handleAddToWishlistAction
+          isUpdateWishlistItem
+            ? handleUpdateWishlistItemAction
+            : handleAddToWishlistAction
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action === "quote") {
         form.handleSubmit(
