@@ -204,8 +204,7 @@ const useDesignerTool = (
     const attributes = userSelectedData.attributes;
     const selectedCustomOptions = userSelectedData.options;
     const attributeData: Record<string, string | string[]> = {};
-    if (!attributes || !qtyEnabledAttribute) return attributeData;
-
+    if (!attributes) return attributeData;
     Object.entries(attributes).forEach(([_, attribute]) => {
       attributeData[`super_attribute[${attribute.optionId}]`] = attribute.qty
         ? Object.values(attribute.qty).join(",")
