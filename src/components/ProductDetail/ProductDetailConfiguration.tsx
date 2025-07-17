@@ -186,7 +186,7 @@ const ProductDetailConfiguration = ({
   printingMethodValues,
 }: Props) => {
   const searchParams = useSearchParams();
-  const { desigerSettings } = useSetting();
+  const { designerSettings } = useSetting();
   const { taxPriceDisplaySettings, isAddToWishlistEnabled } =
     useProductDetail();
   const [matchingVariants, setMatchingVariants] = useState<
@@ -238,10 +238,10 @@ const ProductDetailConfiguration = ({
     wishlistItemResponse && Object.keys(wishlistItemResponse).length
   );
 
-  const isRFQEnabled = desigerSettings.rfqEnable && baseProduct.rfqEnable;
+  const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
 
   const isPdEnable =
-    desigerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
+    designerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
 
   const isCanvasResizingOptionEnabled = Boolean(
     baseProduct.canvasResizingOptions &&

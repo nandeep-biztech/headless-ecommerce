@@ -28,7 +28,7 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
   } = useWishlist();
   const { wishlistItems } = useWishlistItems();
   const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
-  const { desigerSettings } = useSetting();
+  const { designerSettings } = useSetting();
 
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
@@ -159,14 +159,14 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
       onShopNowClick: handleShopNowClick,
       onWishlistClick: handleWishlistClick,
       onDesignItClick: handleDesignItClick,
-      isDesignerToolEnabled: desigerSettings.isPdEnable,
+      isDesignerToolEnabled: designerSettings.isPdEnable,
       showShopNowButton: !product.rfqEnable,
     }),
     [
       localization.products,
       localization.cart,
       storeURL,
-      desigerSettings,
+      designerSettings,
       handleCardClick,
       handleShopNowClick,
       handleWishlistClick,

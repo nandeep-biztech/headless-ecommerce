@@ -17,7 +17,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
   const { isLoggedIn } = useCustomerInfo();
   const { storeURL, localization } = useLocalization();
   const { wishlistCount } = useWishlistItems();
-  const { desigerSettings } = useSetting();
+  const { designerSettings } = useSetting();
 
   const wishlistRedirectionURL = () => {
     return isLoggedIn
@@ -62,7 +62,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
           </span>
         </button>
       </div>
-      {desigerSettings.rfqEnable && (
+      {designerSettings.rfqEnable && (
         <div className="relative flex">
           <Link href={`${storeURL}${ROUTES.QUOTE}`}>
             <Image

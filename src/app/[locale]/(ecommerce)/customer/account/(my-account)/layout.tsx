@@ -21,7 +21,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const isPrintingPage = pathname.includes("/print");
   const [selectedTab, setSelectedTab] = useState("");
   const { handleLogout } = useAuthenticate();
-  const { desigerSettings } = useSetting();
+  const { designerSettings } = useSetting();
   const commonTabClassName =
     "data-[state=active]:bg-primary/[.08] data-[state=active]:text-primary last:border-b-0";
 
@@ -64,28 +64,32 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
         label: localization.customer.reviews.title,
         className: commonTabClassName,
       },
-      ...(desigerSettings.isPdEnable ? [
-        {
-          value: "my-designs",
-          href: ROUTES.MYACCOUNT_MYDESIGN,
-          label: localization.customer.account.myDesigns,
-          className: commonTabClassName,
-        },
-        {
-          value: "my-designed-order",
-          href: ROUTES.MYACCOUNT_MYDESIGNORDERS,
-          label: localization.customer.account.myDesignOrders,
-          className: commonTabClassName,
-        }
-      ] : []),
-      ...(desigerSettings.rfqEnable ? [
-        {
-          value: "my-quotes",
-          href: ROUTES.MYACCOUNT_QUOTES,
-          label: localization.quote.myQuotes,
-          className: commonTabClassName,
-        },
-      ] : []),
+      ...(designerSettings.isPdEnable
+        ? [
+            {
+              value: "my-designs",
+              href: ROUTES.MYACCOUNT_MYDESIGN,
+              label: localization.customer.account.myDesigns,
+              className: commonTabClassName,
+            },
+            {
+              value: "my-designed-order",
+              href: ROUTES.MYACCOUNT_MYDESIGNORDERS,
+              label: localization.customer.account.myDesignOrders,
+              className: commonTabClassName,
+            },
+          ]
+        : []),
+      ...(designerSettings.rfqEnable
+        ? [
+            {
+              value: "my-quotes",
+              href: ROUTES.MYACCOUNT_QUOTES,
+              label: localization.quote.myQuotes,
+              className: commonTabClassName,
+            },
+          ]
+        : []),
       {
         value: "subscription",
         href: ROUTES.MYACCOUNT_SUBSCRIPTION,

@@ -2,6 +2,7 @@ import { ProductAPI, QuoteAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
 import {
   HeadingElement,
+  ImageGallery,
   Rating,
   StockStatus,
 } from "headless-ui-components/Utilities";
@@ -38,7 +39,6 @@ import {
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
 } from "@/config/swiperConfig";
-import ImageGallery from "./ImageGallery";
 import { useQuote } from "@/hooks/useQuote";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import {
@@ -46,6 +46,7 @@ import {
   ProductFormattedPrices,
 } from "./ProductDetail.types";
 import { useSetting } from "@/contexts/SettingContext";
+import Image from "next/image";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -56,8 +57,8 @@ const ProductDetailContainer = ({
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
 
-  const { desigerSettings } = useSetting();
-  const isRFQEnabled = desigerSettings.rfqEnable && baseProduct.rfqEnable;
+  const { designerSettings } = useSetting();
+  const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
 
   const urlParams = useMemo(() => {
     if (searchParams.has("qty")) {
@@ -488,6 +489,7 @@ const ProductDetailContainer = ({
                 productDetailMainGalleryConfig={productDetailMainGalleryConfig}
                 productDetailThumbnailConfig={productDetailThumbnailConfig}
                 defaultImagePath={DEFAULT_IMAGE_PATH}
+                ImageComponent={Image}
               />
             </div>
             <div
