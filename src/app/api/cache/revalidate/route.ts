@@ -184,13 +184,7 @@ export async function GET(request: NextRequest): Promise<Response> {
         currencyCodes.available.forEach((currency) => {
           const tags = [
             `product-sliders-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
-            `featured-categories-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
-            `static-blocks-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
             `mega-menu-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
-            `settings-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
-            `category-details-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
-            `category-filter-panel-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
-            `header-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
           ];
 
           tags.forEach((tag) => {
@@ -207,8 +201,13 @@ export async function GET(request: NextRequest): Promise<Response> {
 
       // Revalidate additional tags
       const additionalTags = [
-        `${currentStore.storeId}-cms-page`,
-        `${currentStore.storeId}-contact-us-page`,
+        `cms-page-${currentStore.storeId}`,
+        `contact-us-page-${currentStore.storeId}`,
+        `featured-categories-${currentStore.storeId}`,
+        `static-blocks-${currentStore.storeId}`,
+        `settings-${currentStore.storeId}`,
+        `header-${currentStore.storeId}`,
+        `home-page-blogs-${currentStore.storeId}`,
       ];
 
       additionalTags.forEach((tag) => {

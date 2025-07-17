@@ -20,6 +20,7 @@ export async function fetchSettings(): Promise<SettingsAPI.SettingsResponse> {
       {
         cacheTitle: "settings",
         tagsTitle: "settings",
+        additionalParamsList: ["storeId"],
       }
     );
 

@@ -34,7 +34,6 @@ import {
 import { generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { DEFAULT_IMAGE_PATH, PRODUCT_DETAIL_TABS } from "@/constants";
-import RelatedProducts from "./RelatedProducts";
 import {
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
@@ -50,14 +49,10 @@ import { useSetting } from "@/contexts/SettingContext";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
-  baseProductRelatedProducts: ProductAPI.Product[];
-  isBaseProductRelatedProductsLoading: boolean;
 }
 
 const ProductDetailContainer = ({
   baseProduct,
-  baseProductRelatedProducts,
-  isBaseProductRelatedProductsLoading,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
 
@@ -238,7 +233,6 @@ const ProductDetailContainer = ({
 
   useEffect(() => {
     const fetchData = async () => {
-      console.log("fetchData");
       if (urlParams.qty) setQuantity(Number(urlParams.qty));
 
       if (!cartItemId && !wishlistItemId && !quoteItemId) {
@@ -272,15 +266,17 @@ const ProductDetailContainer = ({
         setCartItemResponse(cartResponse || null);
         setQuoteItemResponse(quoteResponse || null);
         setWishlistItemResponse(wishlistResponse || null);
-
         if (prioritizedResponse) {
-          const editResponse = prioritizedResponse;
-          setCustomOptionsValues(editResponse?.options ?? []);
-          if ("qty" in editResponse) setQuantity(editResponse?.qty ?? 1);
+          setCustomOptionsValues(prioritizedResponse?.options ?? []);
+          if ("qty" in prioritizedResponse)
+            setQuantity(prioritizedResponse?.qty ?? 1);
 
-          if ("attributes" in editResponse && editResponse?.attributes.length) {
+          if (
+            "attributes" in prioritizedResponse &&
+            prioritizedResponse?.attributes.length
+          ) {
             const attributeOptionValues = Object.fromEntries(
-              editResponse.attributes
+              prioritizedResponse.attributes
                 .map((attr) => {
                   const productAttribute = attributes.find(
                     (attribute) => attribute.id === attr.optionId?.toString()
@@ -305,19 +301,22 @@ const ProductDetailContainer = ({
           }
 
           if (
-            editResponse &&
-            "locations" in editResponse &&
-            "printingMethods" in editResponse
+            prioritizedResponse &&
+            "locations" in prioritizedResponse &&
+            "printingMethods" in prioritizedResponse
           ) {
-            const standardPrintingMethodId = editResponse.printingMethods.length
-              ? editResponse.printingMethods[0]
+            const standardPrintingMethodId = prioritizedResponse.printingMethods
+              .length
+              ? prioritizedResponse.printingMethods[0]
               : null;
 
-            const newLocations = editResponse.locations.map((location) => ({
-              ...location,
-              printingMethodId:
-                standardPrintingMethodId ?? location.printingMethodId,
-            }));
+            const newLocations = prioritizedResponse.locations.map(
+              (location) => ({
+                ...location,
+                printingMethodId:
+                  standardPrintingMethodId ?? location.printingMethodId,
+              })
+            );
 
             setPrintingMethodValues(newLocations);
           }
@@ -378,21 +377,6 @@ const ProductDetailContainer = ({
     setCurrentPageNumber(pageNumber);
     await fetchReviews();
   };
-
-  const [relatedProductStates, setRelatedProductStates] = useState<{
-    relatedProducts: ProductAPI.Product[] | null;
-    isLoading: boolean;
-  }>({
-    relatedProducts: null,
-    isLoading: false,
-  });
-
-  useEffect(() => {
-    setRelatedProductStates({
-      relatedProducts: baseProductRelatedProducts,
-      isLoading: isBaseProductRelatedProductsLoading,
-    });
-  }, [baseProductRelatedProducts, isBaseProductRelatedProductsLoading]);
 
   const handleAddToCart = async (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
@@ -691,11 +675,6 @@ const ProductDetailContainer = ({
         clearAlert={clearAlert}
         ratingConfig={getRatingConfig()}
         handleReviewFormSubmit={handleReviewFormSubmit}
-      />
-      <RelatedProducts
-        relatedProductsTitle={localization.products.relatedProducts}
-        relatedProducts={relatedProductStates.relatedProducts ?? []}
-        isRelatedProductsLoading={relatedProductStates.isLoading}
       />
     </>
   );

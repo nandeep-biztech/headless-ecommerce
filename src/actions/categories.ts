@@ -17,6 +17,7 @@ export async function getFeaturedCategories(): Promise<
       {
         cacheTitle: "featured-categories",
         tagsTitle: "featured-categories",
+        additionalParamsList: ["storeId"],
       }
     );
 

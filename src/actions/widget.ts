@@ -27,17 +27,6 @@ const ENDPOINTS: Record<StaticBlockType, string> = {
   footerBlock: "getFooter",
 };
 
-// export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
-//   try {
-//     const response = await (await client()).request(endpoint).execute();
-
-//     return response.data;
-//   } catch (error) {
-//     console.error("Failed to fetch block: " + endpoint, error);
-//     return null;
-//   }
-// }
-
 export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
   try {
     const clientApi = await client();
@@ -48,6 +37,7 @@ export async function fetchBlock<T>(endpoint: string): Promise<T | null> {
       {
         cacheTitle: `static-blocks-${endpoint}`,
         tagsTitle: "static-blocks",
+        additionalParamsList: ["storeId"],
       }
     );
 
@@ -103,10 +93,17 @@ export async function getBlock(
   payload: Omit<BlockAPI.GetBlockRequest, "storeId">
 ): Promise<BlockAPI.GetBlockResponse> {
   try {
-    const response = await (await client())
-      .request("getBlock")
-      .query(payload)
-      .execute();
+    const clientApi = await client();
+    const response = await fetchWithCache(
+      async () => {
+        return clientApi.request("getBlock").query(payload).execute();
+      },
+      {
+        cacheTitle: `static-blocks-${payload.identifier || "home-layout"}`,
+        tagsTitle: "static-blocks",
+        additionalParamsList: ["storeId"],
+      }
+    );
 
     return response;
   } catch (error) {
