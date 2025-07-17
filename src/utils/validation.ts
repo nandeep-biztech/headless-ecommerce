@@ -94,11 +94,11 @@ export const taxPriceDisplayConfig: SettingsAPI.TaxPriceDisplaySettings = {
   shipping: 1
 }
 
-export const desigerSettingConfig: SettingsAPI.DesigerSettings = {
+export const designerSettingConfig: SettingsAPI.DesigerSettings = {
   isPdEnable: false,
   enabledDesignBtnCategory: false,
   rfqEnable: false,
-}
+};
 
 export const captchaConfig: SettingsAPI.CaptchaSettings = {
   reCaptchaSiteKey: "",

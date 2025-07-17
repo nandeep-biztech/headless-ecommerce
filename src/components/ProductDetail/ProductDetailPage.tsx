@@ -116,11 +116,14 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
           setRecentlyProductStates((prev) => ({ ...prev, isLoading: false }));
           return;
         }
+
         addProductToCookie(
           productData.id,
           productData.sku,
           recentlyProductsSettings.lifetime
         );
+
+        // Fetch breadcrumbs
         if (categoryId) {
           await fetchProductBreadcrumbDetail({
             categoryId: Number(categoryId),
@@ -146,20 +149,22 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
           });
         }
 
+        // Fetch related products
         if (!hasFetchedRelatedProducts.current) {
           hasFetchedRelatedProducts.current = true;
-          await fetchRelatedProducts({
-            sku: productData.sku,
-          }).then((relatedProductsResponse) => {
-            setRelatedProductStates({
-              relatedProducts: relatedProductsResponse ?? [],
-              isLoading: false,
-            });
-          });
+          await fetchRelatedProducts({ sku: productData.sku }).then(
+            (relatedProductsResponse) => {
+              setRelatedProductStates({
+                relatedProducts: relatedProductsResponse ?? [],
+                isLoading: false,
+              });
+            }
+          );
         } else {
           setRelatedProductStates((prev) => ({ ...prev, isLoading: false }));
         }
 
+        // Fetch recently viewed products
         const retrieveProductData = getRecentlyViewProductData(
           productData.sku,
           recentlyProductsSettings.maxProducts
@@ -179,22 +184,31 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
             });
           });
         } else {
-          setRecentlyProductStates((prev) => ({ ...prev, isLoading: false }));
+          // Always set loading to false, even if no recently viewed products
+          setRecentlyProductStates((prev) => ({
+            ...prev,
+            isLoading: false,
+            recentlyProducts:
+              retrieveProductData.length === 0 ? [] : prev.recentlyProducts,
+          }));
         }
       } catch (error) {
         console.error("Error fetching Product Details:", error);
-      } finally {
+        // Ensure all loading states are set to false on error
         setBaseProductStates((prev) => ({ ...prev, isLoading: false }));
-        setRelatedProductStates((prev) => ({
-          ...prev,
-          isLoading: false,
-        }));
+        setRelatedProductStates((prev) => ({ ...prev, isLoading: false }));
         setRecentlyProductStates((prev) => ({ ...prev, isLoading: false }));
       }
     };
 
     fetchProductData();
-  }, [categoryId, productSku]);
+  }, [
+    categoryId,
+    productSku,
+    getBreadcrumbItems,
+    recentlyProductsSettings.lifetime,
+    recentlyProductsSettings.maxProducts,
+  ]);
 
   if (
     !baseProductStates.isLoading &&

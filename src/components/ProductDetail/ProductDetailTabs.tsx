@@ -16,6 +16,7 @@ import {
 } from "../ProductDetail/DetailLocalization";
 import { ReviewFormData } from "headless-ui-components/ProductDetails/Review";
 import { PRODUCT_DETAIL_TABS } from "../../constants/product";
+import { useEffect } from "react";
 
 interface ProductDetailTabsProps {
   productDetails: ProductAPI.ProductDetailsResult;
@@ -49,19 +50,43 @@ const ProductDetailTabs = ({
   const reviewFormTranslation = reviewFormLocalization(localization);
 
   const tabs = [
-    {
-      id: PRODUCT_DETAIL_TABS.DESCRIPTION,
-      title: reviewFormTranslation.descriptionTabTitle,
-    },
-    {
-      id: PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION,
-      title: reviewFormTranslation.additionalInformationTabTitle,
-    },
+    ...(productDetails?.customAttributes?.description
+      ? [
+          {
+            id: PRODUCT_DETAIL_TABS.DESCRIPTION,
+            title: reviewFormTranslation.descriptionTabTitle,
+          },
+        ]
+      : []),
+    ...(Object.keys(productDetails?.additionalInformation ?? {}).length > 0
+      ? [
+          {
+            id: PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION,
+            title: reviewFormTranslation.additionalInformationTabTitle,
+          },
+        ]
+      : []),
     {
       id: PRODUCT_DETAIL_TABS.REVIEWS,
       title: reviewFormTranslation.reviewsTabTitle,
     },
   ];
+
+  // If only reviews tab exists, automatically select it
+  const currentTab = tabs.find((tab) => tab.id === selectedTab)
+    ? selectedTab
+    : tabs[0]?.id || PRODUCT_DETAIL_TABS.REVIEWS;
+
+  // Auto-select reviews tab if it's the only tab available
+  useEffect(() => {
+    if (
+      tabs.length === 1 &&
+      tabs[0].id === PRODUCT_DETAIL_TABS.REVIEWS &&
+      selectedTab !== PRODUCT_DETAIL_TABS.REVIEWS
+    ) {
+      handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS);
+    }
+  }, [tabs.length, selectedTab, handleTabChange]);
 
   const reviewTabTitle = () => {
     return productDetails &&
@@ -77,7 +102,7 @@ const ProductDetailTabs = ({
         <Tabs.Root
           className="w-full"
           defaultValue="tab1"
-          value={selectedTab}
+          value={currentTab}
           onValueChange={handleTabChange}
         >
           <Tabs.List className="flex border-b mb-5 overflow-x-auto">
@@ -100,23 +125,23 @@ const ProductDetailTabs = ({
               </Tabs.Trigger>
             ))}
           </Tabs.List>
-          <Tabs.Content value={PRODUCT_DETAIL_TABS.DESCRIPTION}>
-            <RenderHtml
-              htmlContent={productDetails?.customAttributes?.description ?? ""}
-            />
-          </Tabs.Content>
-          <Tabs.Content value={PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION}>
-            {Object.keys(productDetails?.additionalInformation ?? {}).length >
-            0 ? (
+          {productDetails?.customAttributes?.description && (
+            <Tabs.Content value={PRODUCT_DETAIL_TABS.DESCRIPTION}>
+              <RenderHtml
+                htmlContent={
+                  productDetails?.customAttributes?.description ?? ""
+                }
+              />
+            </Tabs.Content>
+          )}
+          {Object.keys(productDetails?.additionalInformation ?? {}).length >
+            0 && (
+            <Tabs.Content value={PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION}>
               <AdditionalInformation
                 information={productDetails?.additionalInformation ?? {}}
               />
-            ) : (
-              <span>
-                {reviewFormTranslation.noAdditionalInformationAvailable}
-              </span>
-            )}
-          </Tabs.Content>
+            </Tabs.Content>
+          )}
           <Tabs.Content value={PRODUCT_DETAIL_TABS.REVIEWS}>
             {isReviewsLoading ? (
               <ReviewSectionSkeleton />
@@ -128,7 +153,7 @@ const ProductDetailTabs = ({
                   prevLabel: localization.pagination.prevLabel,
                   nextLabel: localization.pagination.nextLabel,
                   reviewedBy: localization.customer.reviews.reviewedBy,
-                  postedOn: localization.customer.reviews.postedOn
+                  postedOn: localization.customer.reviews.postedOn,
                 }}
                 productReviews={productReviews}
                 onLoadMore={handlePageChange}

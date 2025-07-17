@@ -11,7 +11,7 @@ import {
   currencyConfig,
   recentlyProductsConfig,
   taxPriceDisplayConfig,
-  desigerSettingConfig,
+  designerSettingConfig,
   captchaConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
@@ -31,7 +31,7 @@ interface SettingContextType {
   currencySettings: WidgetAPI.Currency;
   recentlyProductsSettings: SettingsAPI.RecentlyProductSettings;
   taxPriceDisplaySettings: SettingsAPI.TaxPriceDisplaySettings;
-  desigerSettings: SettingsAPI.DesigerSettings;
+  designerSettings: SettingsAPI.DesigerSettings;
   captchaSettings: SettingsAPI.CaptchaSettings;
 }
 
@@ -49,7 +49,7 @@ const SettingContext = createContext<SettingContextType>({
   currencySettings: currencyConfig,
   recentlyProductsSettings: recentlyProductsConfig,
   taxPriceDisplaySettings: taxPriceDisplayConfig,
-  desigerSettings: desigerSettingConfig,
+  designerSettings: designerSettingConfig,
   captchaSettings: captchaConfig,
 });
 
@@ -110,8 +110,8 @@ export const SettingProvider = ({
     return settings.data?.currency ?? currencyConfig;
   }, [settings]);
 
-  const desigerSettings = useMemo(() => {
-    return settings.data?.desigerSettings ?? desigerSettingConfig;
+  const designerSettings = useMemo(() => {
+    return settings.data?.desigerSettings ?? designerSettingConfig;
   }, [settings]);
 
   const captchaSettings = useMemo(() => {
@@ -133,7 +133,7 @@ export const SettingProvider = ({
       currencySettings,
       recentlyProductsSettings,
       taxPriceDisplaySettings,
-      desigerSettings,
+      designerSettings,
       captchaSettings,
     }),
     [
@@ -150,7 +150,7 @@ export const SettingProvider = ({
       currencySettings,
       recentlyProductsSettings,
       taxPriceDisplaySettings,
-      desigerSettings,
+      designerSettings,
       captchaSettings,
     ]
   );
