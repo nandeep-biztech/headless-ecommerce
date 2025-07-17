@@ -13,6 +13,7 @@ export async function GET() {
       {
         cacheTitle: "mega-menu",
         tagsTitle: "mega-menu",
+        additionalParamsList: ["storeId", "customerGroupId", "currencyCode"],
       }
     );
 

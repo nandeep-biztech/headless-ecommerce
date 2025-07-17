@@ -65,6 +65,7 @@ const CustomerQuoteView = () => {
     validateQuoteQuantity,
     clearCustomerQuote,
     isClearQuoteLoading,
+    handleAlertFromQuery,
   } = useQuote();
 
   const {
@@ -98,6 +99,7 @@ const CustomerQuoteView = () => {
   }, [fetchStates, selectedCountry]);
 
   useEffect(() => {
+    handleAlertFromQuery();
     refetchQuoteDetails();
   }, []);
 

@@ -92,6 +92,7 @@ const fetchHeaderData = async (): Promise<HeaderInfoResponse | null> => {
       {
         cacheTitle: "header",
         tagsTitle: "header",
+        additionalParamsList: ["storeId"],
       }
     );
 

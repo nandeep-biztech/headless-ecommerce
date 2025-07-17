@@ -24,7 +24,10 @@ const Blog = ({ containerClass }: Props) => {
   useEffect(() => {
     const fetchBlogs = async () => {
       const blogs = (
-        await getBlogs({ pageSize: BLOG_PAGE_SIZE_FOR_LISTING_AND_HOME_PAGE })
+        await getBlogs(
+          { pageSize: BLOG_PAGE_SIZE_FOR_LISTING_AND_HOME_PAGE },
+          true
+        )
       ).data?.blogs;
       if (blogs) {
         setBlogs(

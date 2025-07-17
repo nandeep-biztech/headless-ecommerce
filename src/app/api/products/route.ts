@@ -73,6 +73,7 @@ const fetchProducts = async <T>(
         {
           cacheTitle: `products-${config.payloadType}`,
           tagsTitle: "product-sliders",
+          additionalParamsList: ["storeId", "customerGroupId", "currencyCode"],
         }
       );
     } else {

@@ -14,7 +14,7 @@ import { BreadcrumbItem } from "@/types/productList.types";
 import { generateRoute } from "@/utils/helpers";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import ProductDetailsSkeleton from "../ProductDetail/ProductDetailsSkeleton";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import Link from "next/link";
@@ -26,6 +26,7 @@ import {
 } from "@/utils/recentlyProducts";
 import { useSetting } from "@/contexts/SettingContext";
 import RecentlyViewProducts from "../ProductList/RecentlyViewProducts";
+import RelatedProducts from "./RelatedProducts";
 
 interface ProductDetailPageProps {
   productSku: string;
@@ -48,16 +49,21 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
     isLoading: true,
   });
 
-  const [baseProductRelatedProductStates, setBaseProductRelatedProductStates] =
-    useState<{
-      baseProductRelatedProducts: ProductAPI.Product[] | null;
-      isLoading: boolean;
-    }>({ baseProductRelatedProducts: [], isLoading: true });
+  const [relatedProductStates, setRelatedProductStates] = useState<{
+    relatedProducts: ProductAPI.Product[] | null;
+    isLoading: boolean;
+  }>({ relatedProducts: [], isLoading: true });
 
   const [recentlyProductStates, setRecentlyProductStates] = useState<{
     recentlyProducts: ProductAPI.Product[] | null;
     isLoading: boolean;
-  }>({ recentlyProducts: null, isLoading: true });
+  }>({
+    recentlyProducts: null,
+    isLoading: true,
+  });
+
+  const hasFetchedRecentlyProducts = useRef(false);
+  const hasFetchedRelatedProducts = useRef(false);
 
   // Getters
   const categoryId = useMemo(
@@ -83,14 +89,14 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
                     }
                   ),
           }))
-        : [{ label: baseProductStates.baseProduct?.name ?? productName }];
+        : [{ label: productName }];
 
       return [
         { label: localization.general.home, href: `${storeURL}` },
         ...productBreadcrumbItems,
       ];
     },
-    [storeURL, baseProductStates.baseProduct?.name, localization.general.home]
+    [storeURL, localization.general.home]
   );
 
   const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -103,7 +109,7 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
         const productData = await fetchProductDetail({ urlKey: productSku });
         if (!productData) {
           setBaseProductStates((prev) => ({ ...prev, isLoading: false }));
-          setBaseProductRelatedProductStates((prev) => ({
+          setRelatedProductStates((prev) => ({
             ...prev,
             isLoading: false,
           }));
@@ -115,49 +121,71 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
           productData.sku,
           recentlyProductsSettings.lifetime
         );
-        await fetchProductBreadcrumbDetail({
-          categoryId: Number(categoryId),
-          sku: productData.sku,
-        }).then((breadcrumbResponse) => {
+        if (categoryId) {
+          await fetchProductBreadcrumbDetail({
+            categoryId: Number(categoryId),
+            sku: productData.sku,
+          }).then((breadcrumbResponse) => {
+            setBaseProductStates({
+              baseProduct: productData,
+              breadcrumbs: getBreadcrumbItems(
+                breadcrumbResponse?.data ?? null,
+                productData.name ?? productSku
+              ),
+              isLoading: false,
+            });
+          });
+        } else {
           setBaseProductStates({
             baseProduct: productData,
             breadcrumbs: getBreadcrumbItems(
-              breadcrumbResponse?.data ?? null,
+              null,
               productData.name ?? productSku
             ),
             isLoading: false,
           });
-        });
+        }
 
-        await fetchRelatedProducts({
-          sku: productData.sku,
-        }).then((relatedProductsResponse) => {
-          setBaseProductRelatedProductStates({
-            baseProductRelatedProducts: relatedProductsResponse,
-            isLoading: false,
+        if (!hasFetchedRelatedProducts.current) {
+          hasFetchedRelatedProducts.current = true;
+          await fetchRelatedProducts({
+            sku: productData.sku,
+          }).then((relatedProductsResponse) => {
+            setRelatedProductStates({
+              relatedProducts: relatedProductsResponse ?? [],
+              isLoading: false,
+            });
           });
-        });
+        } else {
+          setRelatedProductStates((prev) => ({ ...prev, isLoading: false }));
+        }
 
         const retrieveProductData = getRecentlyViewProductData(
           productData.sku,
           recentlyProductsSettings.maxProducts
         );
 
-        if (retrieveProductData.length > 0) {
+        if (
+          retrieveProductData.length > 0 &&
+          !hasFetchedRecentlyProducts.current
+        ) {
+          hasFetchedRecentlyProducts.current = true;
           await fetchRecentlyViewProducts({
             productData: retrieveProductData,
           }).then((recentlyProductResponse) => {
             setRecentlyProductStates({
               isLoading: false,
-              recentlyProducts: recentlyProductResponse,
+              recentlyProducts: recentlyProductResponse ?? [],
             });
           });
+        } else {
+          setRecentlyProductStates((prev) => ({ ...prev, isLoading: false }));
         }
       } catch (error) {
         console.error("Error fetching Product Details:", error);
       } finally {
         setBaseProductStates((prev) => ({ ...prev, isLoading: false }));
-        setBaseProductRelatedProductStates((prev) => ({
+        setRelatedProductStates((prev) => ({
           ...prev,
           isLoading: false,
         }));
@@ -166,13 +194,7 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
     };
 
     fetchProductData();
-  }, [
-    categoryId,
-    getBreadcrumbItems,
-    productSku,
-    recentlyProductsSettings.lifetime,
-    recentlyProductsSettings.maxProducts,
-  ]);
+  }, [categoryId, productSku]);
 
   if (
     !baseProductStates.isLoading &&
@@ -193,17 +215,14 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
             LinkComponent={BreadcrumbLink}
             items={baseProductStates.breadcrumbs}
           />
-          <ProductDetailContainer
-            baseProduct={baseProductStates.baseProduct}
-            baseProductRelatedProducts={
-              baseProductRelatedProductStates.baseProductRelatedProducts ?? []
-            }
-            isBaseProductRelatedProductsLoading={
-              baseProductRelatedProductStates.isLoading
-            }
-          />
+          <ProductDetailContainer baseProduct={baseProductStates.baseProduct} />
         </>
       )}
+      <RelatedProducts
+        relatedProductsTitle={localization.products.relatedProducts}
+        relatedProducts={relatedProductStates.relatedProducts ?? []}
+        isRelatedProductsLoading={relatedProductStates.isLoading}
+      />
       <RecentlyViewProducts
         recentlyViewProducts={recentlyProductStates.recentlyProducts ?? []}
         isRecentlyViewProductsLoading={recentlyProductStates.isLoading}

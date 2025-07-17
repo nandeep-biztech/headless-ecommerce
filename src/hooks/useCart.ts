@@ -23,7 +23,12 @@ import {
   getFilteredAddress,
   isCartExpired,
 } from "@/utils/helpers";
-import { AccountAPI, CartAPI, ProductAPI } from "headless-api-wrapper-types";
+import {
+  AccountAPI,
+  CartAPI,
+  ProductAPI,
+  QuoteAPI,
+} from "headless-api-wrapper-types";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import {
   useAlert,
@@ -515,34 +520,40 @@ export const useCart = () => {
     return handleAddToCart(data, () => {}, productUrlKey);
   };
 
-  const fetchCartItem = async (itemId: string) => {
-    let parsedCartItemId = parseInt(itemId, 10);
+  const fetchCartItem = (itemId: string) => {
+    return new Promise<CartAPI.CartItemEditResponse["data"] | null>(
+      async (resolve, reject) => {
+        let parsedCartItemId = parseInt(itemId, 10);
 
-    if (isNaN(parsedCartItemId) || parsedCartItemId <= 0) {
-      parsedCartItemId = 0;
-    }
-    try {
-      const response = await getCartItem({
-        itemId: parsedCartItemId,
-      });
-      if (response?.status === "success" && response?.data?.qty) {
-        return response.data;
-      } else if (isCartExpired(response)) {
-        window.location.href = `${storeURL}${ROUTES.CART}`;
+        if (isNaN(parsedCartItemId) || parsedCartItemId <= 0) {
+          parsedCartItemId = 0;
+        }
+        try {
+          const response = await getCartItem({
+            itemId: parsedCartItemId,
+          });
+          if (response?.status === "success" && response?.data?.qty) {
+            resolve(response.data);
+            return;
+          } else if (isCartExpired(response)) {
+            window.location.href = `${storeURL}${ROUTES.CART}`;
+            return;
+          }
+          router.push(
+            `${storeURL}${
+              ROUTES.CART
+            }?alert_type=error&alert_message=${encodeURIComponent(
+              localization.messages.cart.cartItemNotFound
+            )}`
+          );
+        } catch (error) {
+          console.error("Failed to fetch cart items:", error);
+          reject(error);
+        } finally {
+          setIsFetchingCartItem(false);
+        }
       }
-      router.push(
-        `${storeURL}${
-          ROUTES.CART
-        }?alert_type=error&alert_message=${encodeURIComponent(
-          localization.messages.cart.cartItemNotFound
-        )}`
-      );
-    } catch (error) {
-      console.error("Failed to fetch cart items:", error);
-      throw error;
-    } finally {
-      setIsFetchingCartItem(false);
-    }
+    );
   };
 
   const updateCartItem = async (
@@ -714,7 +725,10 @@ export const useCart = () => {
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
-  ): Omit<CartAPI.AddToCartRequest, "cartId" | "storeId"> => {
+  ): Omit<
+    CartAPI.AddToCartRequest | QuoteAPI.QuoteItemAddRequest,
+    "cartId" | "storeId"
+  > => {
     // If qtyEnabledAttribute is not defined, return a simple payload
     if (!qtyEnabledAttribute) {
       return {

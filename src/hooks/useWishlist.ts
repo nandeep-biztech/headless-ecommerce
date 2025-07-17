@@ -300,18 +300,24 @@ export const useWishlist = () => {
     }
   };
 
-  const fetchWishlistItem = async (itemId: number) => {
-    try {
-      const response = await getWishlistItem({
-        wishlistItemId: itemId,
-      });
-      if (response?.status === "success") {
-        return response.data;
+  const fetchWishlistItem = (itemId: number) => {
+    return new Promise<WishlistAPI.WishlistOptionsResponse["data"] | null>(
+      async (resolve, reject) => {
+        try {
+          const response = await getWishlistItem({
+            wishlistItemId: itemId,
+          });
+          if (response?.status === "success") {
+            resolve(response.data);
+            return;
+          }
+          resolve(null);
+        } catch (error) {
+          console.error("Failed to fetch wishlist items:", error);
+          reject(error);
+        }
       }
-    } catch (error) {
-      console.error("Failed to fetch wishlist items:", error);
-      throw error;
-    }
+    );
   };
 
   return {

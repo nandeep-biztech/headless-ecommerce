@@ -22,10 +22,10 @@ import {
 import {
   AttributeOptions,
   AttributeSelector,
-  CustomOptions,
   PrintingMethods,
   CanvasResizingOptions,
   ProductDetailActions,
+  CustomOptions,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -112,8 +112,9 @@ interface Props {
     >
   ) => Promise<WishlistAPI.UpdateWishlistItemResponse | boolean>;
   handleAddToQuote: (
-    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
+    data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset: () => void,
+    isUpdateQuoteItem: boolean,
     isUpdateWishlistItem: boolean
   ) => Promise<boolean>;
   isAddToQuoteLoading: boolean;
@@ -145,6 +146,8 @@ interface Props {
     [key: string]: AttributeOptions;
   };
   customOptionsValues: CartAPI.CartItemOptions[];
+  quoteItemResponse: QuoteAPI.QuoteItemEditResult | null | undefined;
+  printingMethodValues: QuoteAPI.QuoteItemEditResult["locations"];
 }
 
 const ProductDetailConfiguration = ({
@@ -179,6 +182,8 @@ const ProductDetailConfiguration = ({
   setAttributeValues,
   attributeValues,
   customOptionsValues,
+  quoteItemResponse,
+  printingMethodValues,
 }: Props) => {
   const searchParams = useSearchParams();
   const { desigerSettings } = useSetting();
@@ -211,8 +216,17 @@ const ProductDetailConfiguration = ({
     [searchParams]
   );
 
+  const quoteItemId = useMemo(
+    () => Number(searchParams.get("quote_item_id")) ?? 0,
+    [searchParams]
+  );
+
   const isUpdateCartItem = Boolean(
     cartItemResponse && Object.keys(cartItemResponse).length
+  );
+
+  const isUpdateQuoteItem = Boolean(
+    quoteItemResponse && Object.keys(quoteItemResponse).length
   );
 
   const wishlistItemId = useMemo(
@@ -235,7 +249,9 @@ const ProductDetailConfiguration = ({
   );
 
   const quantityEnabledAttribute =
-    cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute;
+    cartItemId || wishlistItemId || quoteItemId
+      ? undefined
+      : baseProduct.qtyEnabledAttribute;
   const selectedPrintingMethod = getSelectedPrintingMethod(baseProduct);
   const printingMethodLocations = getPrintingMethods(currentProductDetails);
   const attributes = useMemo(() => {
@@ -303,7 +319,7 @@ const ProductDetailConfiguration = ({
     if (currentProductDetails.sku != matchingVariant.sku)
       fetchMatchingVariantDetails(
         matchingVariant,
-        isUpdateCartItem || isUpdateWishlistItem
+        isUpdateCartItem || isUpdateWishlistItem || isUpdateQuoteItem
       );
 
     if (quantityEnabledAttribute) {
@@ -352,6 +368,7 @@ const ProductDetailConfiguration = ({
     handleQuoteClick,
     attributesSelectorRef,
     isWishlistSubmitting,
+    handleUpdateQuoteItemAction,
   } = useProductDetailActions({
     baseProduct,
     currentProductDetails,
@@ -375,6 +392,7 @@ const ProductDetailConfiguration = ({
     setCustomOptionsValues,
     cartItemId,
     wishlistItemId,
+    quoteItemId,
     getPriceByQtyAndAttributes,
     applyCustomOptionPrice,
     applicableTierPriceRule,
@@ -412,18 +430,21 @@ const ProductDetailConfiguration = ({
       } else if (action == "wishlist") {
         form.handleSubmit(
           "wishlist",
-          handleAddToWishlistAction
+          isUpdateWishlistItem
+            ? handleUpdateWishlistItemAction
+            : handleAddToWishlistAction
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action === "quote") {
         form.handleSubmit(
           "quote",
-          handleQuoteClick
+          isUpdateQuoteItem ? handleUpdateQuoteItemAction : handleQuoteClick
         )(event as React.FormEvent<HTMLButtonElement>);
       }
     },
     [
       form,
       isUpdateCartItem,
+      isUpdateQuoteItem,
       isUpdateWishlistItem,
       handleAddToCartAction,
       handleUpdateCartItemAction,
@@ -572,6 +593,7 @@ const ProductDetailConfiguration = ({
             printingMethod={selectedPrintingMethod}
             onPrintingMethodChange={handlePrintingMethodChange}
             formatPrice={formatPrice}
+            defaultValues={printingMethodValues}
           />
         )}
         <ProductDetailActions
@@ -580,6 +602,7 @@ const ProductDetailConfiguration = ({
           onQuantityChange={onQuantityChange}
           handleButtonClick={handleButtonClick}
           isUpdateCartItem={isUpdateCartItem}
+          isUpdateQuoteItem={isUpdateQuoteItem}
           setValidateCartQuantity={setValidateCartQuantity}
           isUpdateWishlistItem={isUpdateWishlistItem}
           isAddToCartLoading={isAddToCartLoading}
@@ -596,11 +619,7 @@ const ProductDetailConfiguration = ({
           isPdEnable={isPdEnable}
           validateCartQuantity={validateCartQuantity}
           isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
-          productConfigurationLocalization={{
-            ...productConfigurationLocalization,
-            updateQuote: localization.quote?.updateQuote || "Update Quote",
-          }}
-          isUpdateQuoteItem={false}
+          productConfigurationLocalization={productConfigurationLocalization}
         />
       </form>
     </FormProvider>

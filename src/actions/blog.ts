@@ -2,22 +2,40 @@
 
 import { BlogAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
+import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 
-export async function getBlogs({
-  pageNumber,
-  pageSize,
-  searchText,
-  category,
-  month,
-  tag,
-}: Omit<
-  BlogAPI.BlogListingRequest,
-  "storeId"
->): Promise<BlogAPI.BlogListingResponse> {
+export async function getBlogs(
+  {
+    pageNumber,
+    pageSize,
+    searchText,
+    category,
+    month,
+    tag,
+  }: Omit<BlogAPI.BlogListingRequest, "storeId">,
+  cacheResponse: boolean = false
+): Promise<BlogAPI.BlogListingResponse> {
   try {
-    const response = await (
-      await client()
-    )
+    const clientApi = await client();
+    if (cacheResponse) {
+      const response = await fetchWithCache(
+        async () => {
+          return clientApi
+            .request("getBlogs")
+            .query({ ...(pageSize && { pageSize }) })
+            .execute();
+        },
+        {
+          cacheTitle: `home-page-blogs`,
+          tagsTitle: "home-page-blogs",
+          additionalParamsList: ["storeId"],
+        }
+      );
+
+      return response;
+    }
+
+    const response = clientApi
       .request("getBlogs")
       .query({
         ...(pageNumber && { pageNumber }),
