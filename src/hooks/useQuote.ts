@@ -457,15 +457,6 @@ export const useQuote = () => {
             return;
           }
 
-          console.log(
-            "storeURL",
-            storeURL,
-            `${storeURL}${
-              ROUTES.QUOTE
-            }?alert_type=error&alert_message=${encodeURIComponent(
-              localization.messages.quote.quoteItemNotFound
-            )}`
-          );
           router.push(
             `${storeURL}${
               ROUTES.QUOTE

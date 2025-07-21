@@ -148,6 +148,7 @@ interface Props {
   customOptionsValues: CartAPI.CartItemOptions[];
   quoteItemResponse: QuoteAPI.QuoteItemEditResult | null | undefined;
   printingMethodValues: QuoteAPI.QuoteItemEditResult["locations"];
+  className?: string;
 }
 
 const ProductDetailConfiguration = ({
@@ -184,6 +185,7 @@ const ProductDetailConfiguration = ({
   customOptionsValues,
   quoteItemResponse,
   printingMethodValues,
+  className,
 }: Props) => {
   const searchParams = useSearchParams();
   const { designerSettings } = useSetting();
@@ -528,7 +530,7 @@ const ProductDetailConfiguration = ({
 
   return (
     <FormProvider {...methods}>
-      <form>
+      <form className={className}>
         {baseProduct.attributes && (
           <AttributeSelector
             ref={attributesSelectorRef}

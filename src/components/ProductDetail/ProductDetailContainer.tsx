@@ -6,7 +6,7 @@ import {
   Rating,
   StockStatus,
 } from "headless-ui-components/Utilities";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import RenderHtml from "../RenderHtml";
@@ -24,7 +24,6 @@ import ProductDetailTabs from "./ProductDetailTabs";
 import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import Link from "next/link";
-import CartFormSkeleton from "../ProductDetail/CartFormSkeleton";
 import { useScrollTop } from "@/hooks/useScrollTop";
 import { useProductReviews } from "@/hooks/useProductReviews";
 import {
@@ -158,6 +157,9 @@ const ProductDetailContainer = ({
     PRODUCT_DETAIL_TABS.DESCRIPTION
   );
 
+  // Track if edit data has already been fetched to prevent duplicate calls
+  const hasFetchedEditDataRef = useRef(false);
+
   // hooks initialization
   const { handleScrollToTop } = useScrollTop();
   const {
@@ -214,6 +216,7 @@ const ProductDetailContainer = ({
     matchingVariant: ProductAPI.ConfigurableProductLinks,
     isUpdatePrice: boolean
   ) => {
+    if (isFetchingCartItem || isFetchingVariant) return;
     setIsFetchingVariant(true);
     const variantDetails = await fetchProductDetail({
       sku: matchingVariant.sku,
@@ -236,8 +239,15 @@ const ProductDetailContainer = ({
     const fetchData = async () => {
       if (urlParams.qty) setQuantity(Number(urlParams.qty));
 
+      // If no cart/wishlist/quote item IDs, set loading to false immediately
       if (!cartItemId && !wishlistItemId && !quoteItemId) {
         setIsFetchingCartItem(false);
+        hasFetchedEditDataRef.current = false; // Reset flag when no items
+        return;
+      }
+
+      // If we've already fetched the edit data, don't fetch again
+      if (hasFetchedEditDataRef.current) {
         return;
       }
 
@@ -267,6 +277,10 @@ const ProductDetailContainer = ({
         setCartItemResponse(cartResponse || null);
         setQuoteItemResponse(quoteResponse || null);
         setWishlistItemResponse(wishlistResponse || null);
+
+        // Mark that we've successfully fetched the edit data
+        hasFetchedEditDataRef.current = true;
+
         if (prioritizedResponse) {
           setCustomOptionsValues(prioritizedResponse?.options ?? []);
           if ("qty" in prioritizedResponse)
@@ -329,6 +343,7 @@ const ProductDetailContainer = ({
       }
     };
 
+    // Handle URL parameters for attributes when no cart item is being edited
     if (Object.keys(urlParams).length && !cartItemId && attributes.length) {
       const attributeValuesObject = Object.fromEntries(
         attributes
@@ -359,11 +374,11 @@ const ProductDetailContainer = ({
       setAttributeValues(attributeValuesObject);
     }
 
+    // Handle quantity from URL parameters when no cart item is being edited
     if (urlParams.qty && !cartItemId) setQuantity(Number(urlParams.qty));
 
     fetchData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cartItemId, wishlistItemId, quoteItemId]);
+  }, [cartItemId, wishlistItemId, quoteItemId, urlParams, attributes]);
 
   const handleTabChange = async (tab: string) => {
     setSelectedTab(tab);
@@ -612,44 +627,46 @@ const ProductDetailContainer = ({
                   }}
                 />
               )}
-              {isFetchingCartItem && <CartFormSkeleton />}
-              {!isFetchingCartItem && (
-                <ProductDetailConfiguration
-                  baseProduct={baseProduct}
-                  processAttributes={processAttributes}
-                  currentProductDetails={productDetails}
-                  getSelectedPrintingMethod={getSelectedPrintingMethod}
-                  getPrintingMethods={getPrintingMethods}
-                  customerGroupId={customerGroupId}
-                  currentLocale={currentLocale}
-                  currentCurrency={selectedCurrency}
-                  quantity={quantity}
-                  setQuantity={setQuantity}
-                  setPriceBreakdown={setPriceBreakdown}
-                  fetchMatchingVariantDetails={fetchMatchingVariantDetails}
-                  handleAddToWishlist={handleAddToWishlist}
-                  handleAddToCart={handleAddToCart}
-                  handleUpdateCartItem={updateCartItem}
-                  isAddToCartLoading={isAddToCartLoading}
-                  prepareAddToCartPayload={prepareAddToCartPayload}
-                  cartItemResponse={cartItemResponse}
-                  quoteItemResponse={quoteItemResponse}
-                  wishlistItemResponse={wishlistItemResponse}
-                  updateItemToWishlist={updateItemToWishlist}
-                  handleAddToQuote={handleAddToQuote}
-                  isAddToQuoteLoading={isAddToQuoteLoading}
-                  setValidateCartQuantity={setValidateCartQuantity}
-                  validateCartQuantity={validateCartQuantity}
-                  processFormValues={processFormValues}
-                  setCartItemResponse={setCartItemResponse}
-                  setWishlistItemResponse={setWishlistItemResponse}
-                  setCustomOptionsValues={setCustomOptionsValues}
-                  setAttributeValues={setAttributeValues}
-                  attributeValues={attributeValues}
-                  customOptionsValues={customOptionsValues}
-                  printingMethodValues={printingMethodValues}
-                />
-              )}
+              <ProductDetailConfiguration
+                className={
+                  isFetchingCartItem || isFetchingVariant
+                    ? "pointer-events-none opacity-20"
+                    : ""
+                }
+                baseProduct={baseProduct}
+                processAttributes={processAttributes}
+                currentProductDetails={productDetails}
+                getSelectedPrintingMethod={getSelectedPrintingMethod}
+                getPrintingMethods={getPrintingMethods}
+                customerGroupId={customerGroupId}
+                currentLocale={currentLocale}
+                currentCurrency={selectedCurrency}
+                quantity={quantity}
+                setQuantity={setQuantity}
+                setPriceBreakdown={setPriceBreakdown}
+                fetchMatchingVariantDetails={fetchMatchingVariantDetails}
+                handleAddToWishlist={handleAddToWishlist}
+                handleAddToCart={handleAddToCart}
+                handleUpdateCartItem={updateCartItem}
+                isAddToCartLoading={isAddToCartLoading}
+                prepareAddToCartPayload={prepareAddToCartPayload}
+                cartItemResponse={cartItemResponse}
+                quoteItemResponse={quoteItemResponse}
+                wishlistItemResponse={wishlistItemResponse}
+                updateItemToWishlist={updateItemToWishlist}
+                handleAddToQuote={handleAddToQuote}
+                isAddToQuoteLoading={isAddToQuoteLoading}
+                setValidateCartQuantity={setValidateCartQuantity}
+                validateCartQuantity={validateCartQuantity}
+                processFormValues={processFormValues}
+                setCartItemResponse={setCartItemResponse}
+                setWishlistItemResponse={setWishlistItemResponse}
+                setCustomOptionsValues={setCustomOptionsValues}
+                setAttributeValues={setAttributeValues}
+                attributeValues={attributeValues}
+                customOptionsValues={customOptionsValues}
+                printingMethodValues={printingMethodValues}
+              />
               <SocialMediaSharable
                 LinkComponent={Link}
                 url={`${storeURL}${generateRoute(

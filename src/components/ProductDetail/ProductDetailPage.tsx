@@ -1,11 +1,6 @@
 "use client";
 
-import {
-  fetchProductBreadcrumbDetail,
-  fetchProductDetail,
-  fetchRecentlyViewProducts,
-  fetchRelatedProducts,
-} from "@/actions/productDetails";
+import { fetchProductDetailWithDependencies } from "@/actions/productDetails";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
@@ -14,7 +9,7 @@ import { BreadcrumbItem } from "@/types/productList.types";
 import { generateRoute } from "@/utils/helpers";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState, useRef } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import ProductDetailsSkeleton from "../ProductDetail/ProductDetailsSkeleton";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import Link from "next/link";
@@ -62,9 +57,6 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
     isLoading: true,
   });
 
-  const hasFetchedRecentlyProducts = useRef(false);
-  const hasFetchedRelatedProducts = useRef(false);
-
   // Getters
   const categoryId = useMemo(
     () => searchParams.get("category_id") ?? "",
@@ -106,8 +98,20 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
   useEffect(() => {
     const fetchProductData = async () => {
       try {
-        const productData = await fetchProductDetail({ urlKey: productSku });
-        if (!productData) {
+        // Get recently viewed product data for the API call
+        const retrieveProductData = getRecentlyViewProductData(
+          productSku,
+          recentlyProductsSettings.maxProducts
+        );
+
+        // Use the consolidated API call
+        const result = await fetchProductDetailWithDependencies(
+          productSku,
+          categoryId || undefined,
+          retrieveProductData.length > 0 ? retrieveProductData : undefined
+        );
+
+        if (!result.productDetails) {
           setBaseProductStates((prev) => ({ ...prev, isLoading: false }));
           setRelatedProductStates((prev) => ({
             ...prev,
@@ -117,81 +121,34 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
           return;
         }
 
+        // Add product to cookie for recently viewed tracking
         addProductToCookie(
-          productData.id,
-          productData.sku,
+          result.productDetails.id,
+          result.productDetails.sku,
           recentlyProductsSettings.lifetime
         );
 
-        // Fetch breadcrumbs
-        if (categoryId) {
-          await fetchProductBreadcrumbDetail({
-            categoryId: Number(categoryId),
-            sku: productData.sku,
-          }).then((breadcrumbResponse) => {
-            setBaseProductStates({
-              baseProduct: productData,
-              breadcrumbs: getBreadcrumbItems(
-                breadcrumbResponse?.data ?? null,
-                productData.name ?? productSku
-              ),
-              isLoading: false,
-            });
-          });
-        } else {
-          setBaseProductStates({
-            baseProduct: productData,
-            breadcrumbs: getBreadcrumbItems(
-              null,
-              productData.name ?? productSku
-            ),
-            isLoading: false,
-          });
-        }
+        // Update base product states
+        setBaseProductStates({
+          baseProduct: result.productDetails,
+          breadcrumbs: getBreadcrumbItems(
+            result.breadcrumbs?.data ?? null,
+            result.productDetails.name ?? productSku
+          ),
+          isLoading: false,
+        });
 
-        // Fetch related products
-        if (!hasFetchedRelatedProducts.current) {
-          hasFetchedRelatedProducts.current = true;
-          await fetchRelatedProducts({ sku: productData.sku }).then(
-            (relatedProductsResponse) => {
-              setRelatedProductStates({
-                relatedProducts: relatedProductsResponse ?? [],
-                isLoading: false,
-              });
-            }
-          );
-        } else {
-          setRelatedProductStates((prev) => ({ ...prev, isLoading: false }));
-        }
+        // Update related products states
+        setRelatedProductStates({
+          relatedProducts: result.relatedProducts ?? [],
+          isLoading: false,
+        });
 
-        // Fetch recently viewed products
-        const retrieveProductData = getRecentlyViewProductData(
-          productData.sku,
-          recentlyProductsSettings.maxProducts
-        );
-
-        if (
-          retrieveProductData.length > 0 &&
-          !hasFetchedRecentlyProducts.current
-        ) {
-          hasFetchedRecentlyProducts.current = true;
-          await fetchRecentlyViewProducts({
-            productData: retrieveProductData,
-          }).then((recentlyProductResponse) => {
-            setRecentlyProductStates({
-              isLoading: false,
-              recentlyProducts: recentlyProductResponse ?? [],
-            });
-          });
-        } else {
-          // Always set loading to false, even if no recently viewed products
-          setRecentlyProductStates((prev) => ({
-            ...prev,
-            isLoading: false,
-            recentlyProducts:
-              retrieveProductData.length === 0 ? [] : prev.recentlyProducts,
-          }));
-        }
+        // Update recently viewed products states
+        setRecentlyProductStates({
+          recentlyProducts: result.recentlyViewedProducts ?? [],
+          isLoading: false,
+        });
       } catch (error) {
         console.error("Error fetching Product Details:", error);
         // Ensure all loading states are set to false on error
