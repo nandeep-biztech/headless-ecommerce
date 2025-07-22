@@ -151,7 +151,7 @@
       "wishlist": "La Mia Lista dei Desideri",
       "myDesigns": "I Miei Design",
       "myDesignOrders": "I Miei Ordini di Design",
-      "subscription": "Abbonamento",
+      "subscription": "Iscrizione Newsletter",
       "signout": "Disconnetti",
       "login": "Accedi",
       "signup": "Registrati",
@@ -395,7 +395,9 @@
     },
     "newsletter": {
       "success": "Ti sei iscritto con successo alla newsletter.",
-      "error": "L'iscrizione è fallita. Riprova più tardi."
+      "error": "L'iscrizione è fallita. Riprova più tardi.",
+      "updateSuccess": "Iscrizione alla newsletter aggiornata con successo.",
+      "updateError": "Impossibile aggiornare l'iscrizione alla newsletter."
     },
     "contactUs": {
       "success": "Grazie per averci contattato con i tuoi commenti e domande. Ti risponderemo molto presto."

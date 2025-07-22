@@ -158,7 +158,7 @@
       "wishlist": "My Wishlist",
       "myDesigns": "My Designs",
       "myDesignOrders": "My Design Orders",
-      "subscription": "Subscription",
+      "subscription": "Newsletter Subscription",
       "signout": "Signout",
       "login": "Login",
       "signup": "Signup",
@@ -404,7 +404,9 @@
     },
     "newsletter": {
       "success": "You have successfully subscribed to the newsletter.",
-      "error": "Subscription failed. Please try again later."
+      "error": "Subscription failed. Please try again later.",
+      "updateSuccess": "Newsletter subscription updated successfully.",
+      "updateError": "Failed to update newsletter subscription."
     },
     "contactUs": {
       "success": "Thanks for contacting us with your comments and questions. We will respond to you very soon."

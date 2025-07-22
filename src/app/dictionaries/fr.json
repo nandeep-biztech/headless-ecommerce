@@ -151,7 +151,7 @@
       "wishlist": "Ma Liste de Souhaits",
       "myDesigns": "Mes Designs",
       "myDesignOrders": "Mes Commandes de Design",
-      "subscription": "Abonnement",
+      "subscription": "Abonnement à la Newsletter",
       "signout": "Se Déconnecter",
       "login": "Connexion",
       "signup": "S'inscrire",
@@ -395,7 +395,9 @@
     },
     "newsletter": {
       "success": "Vous vous êtes abonné avec succès à la newsletter.",
-      "error": "L'abonnement a échoué. Veuillez réessayer plus tard."
+      "error": "L'abonnement a échoué. Veuillez réessayer plus tard.",
+      "updateSuccess": "Abonnement à la newsletter mis à jour avec succès.",
+      "updateError": "Échec de la mise à jour de l'abonnement à la newsletter."
     },
     "contactUs": {
       "success": "Merci de nous avoir contactés avec vos commentaires et questions. Nous vous répondrons très bientôt."
