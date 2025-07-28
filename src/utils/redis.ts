@@ -14,6 +14,7 @@ export const getTokenFromRedis = async () => {
 // Save token to Redis with expiry
 export const saveTokenToRedis = async (token: string) => {
     const tokenExpiry = parseInt(process.env.REDIS_TOKEN_EXPIRY ?? "3600", 10);
+    console.log(token, "-----------token log from saveTokenRedis GD");
     await redisClient.set(REDIS_TOKEN_KEY, token, {
         EX: tokenExpiry,
     });
@@ -30,6 +31,7 @@ export const getTokenExpiryFromRedis = async () => {
 export const fetchToken = async () => {
     try {
         const token = await generateToken();
+        console.log(token, "-----------token log after API call GD");
         await saveTokenToRedis(token);
 
         return token;
