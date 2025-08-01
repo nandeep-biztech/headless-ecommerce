@@ -1,5 +1,4 @@
 import * as Tabs from "@radix-ui/react-tabs";
-import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 import { HeadingElement, RatingProps } from "headless-ui-components/Utilities";
 import RenderHtml from "../RenderHtml";
 import {
@@ -7,94 +6,148 @@ import {
   ReviewForm,
   ReviewSection,
 } from "headless-ui-components/ProductDetails";
-import { Alert, AlertProps } from "headless-ui-components/Utilities/Alert";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import ReviewSectionSkeleton from "../ProductDetail/ReviewSectionSkeleton";
 import {
   reviewFormErrorLocalization,
   reviewFormLocalization,
 } from "../ProductDetail/DetailLocalization";
-import { ReviewFormData } from "headless-ui-components/ProductDetails/Review";
 import { PRODUCT_DETAIL_TABS } from "../../constants/product";
-import { useEffect } from "react";
+import { useEffect, useMemo, useCallback } from "react";
+import { useScrollTop } from "@/hooks/useScrollTop";
+import { useProductContext } from "@/contexts/ProductContext";
+import { useProductReviews } from "@/hooks/useProductReviews";
 
-interface ProductDetailTabsProps {
-  productDetails: ProductAPI.ProductDetailsResult;
-  selectedTab: string;
-  handleTabChange: (tab: string) => void;
-  productReviews: ReviewAPI.ReviewData | null;
-  handlePageChange: (pageNumber: number) => Promise<void>;
-  isReviewsLoading: boolean;
-  alert: AlertProps | null;
-  clearAlert: () => void;
-  ratingConfig: RatingProps;
-  handleReviewFormSubmit: (
-    data: ReviewFormData,
-    reset: () => void
-  ) => Promise<void>;
-}
-
-const ProductDetailTabs = ({
-  productDetails,
-  selectedTab,
-  handleTabChange,
-  productReviews,
-  handlePageChange,
-  isReviewsLoading,
-  alert,
-  clearAlert,
-  ratingConfig,
-  handleReviewFormSubmit,
-}: ProductDetailTabsProps) => {
+const ProductDetailTabs = () => {
   const { localization } = useLocalization();
-  const reviewFormTranslation = reviewFormLocalization(localization);
+  const { productDetails, selectedTab, setSelectedTab } = useProductContext();
+  const { handleScrollToTop } = useScrollTop();
 
-  const tabs = [
-    ...(productDetails?.customAttributes?.description
-      ? [
-          {
-            id: PRODUCT_DETAIL_TABS.DESCRIPTION,
-            title: reviewFormTranslation.descriptionTabTitle,
-          },
-        ]
-      : []),
-    ...(Object.keys(productDetails?.additionalInformation ?? {}).length > 0
-      ? [
-          {
-            id: PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION,
-            title: reviewFormTranslation.additionalInformationTabTitle,
-          },
-        ]
-      : []),
-    {
-      id: PRODUCT_DETAIL_TABS.REVIEWS,
-      title: reviewFormTranslation.reviewsTabTitle,
-    },
-  ];
+  const reviewFormTranslation = useMemo(
+    () => reviewFormLocalization(localization),
+    [localization]
+  );
+
+  const tabs = useMemo(() => {
+    const tabsArray = [
+      ...(productDetails?.description
+        ? [
+            {
+              id: PRODUCT_DETAIL_TABS.DESCRIPTION,
+              title: reviewFormTranslation.descriptionTabTitle,
+            },
+          ]
+        : []),
+      ...(Object.keys(productDetails?.additionalInformation ?? {}).length > 0
+        ? [
+            {
+              id: PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION,
+              title: reviewFormTranslation.additionalInformationTabTitle,
+            },
+          ]
+        : []),
+      {
+        id: PRODUCT_DETAIL_TABS.REVIEWS,
+        title: reviewFormTranslation.reviewsTabTitle,
+      },
+    ];
+    return tabsArray;
+  }, [
+    productDetails?.description,
+    productDetails?.additionalInformation,
+    reviewFormTranslation,
+  ]);
 
   // If only reviews tab exists, automatically select it
-  const currentTab = tabs.find((tab) => tab.id === selectedTab)
-    ? selectedTab
-    : tabs[0]?.id || PRODUCT_DETAIL_TABS.REVIEWS;
+  const currentTab = useMemo(() => {
+    return tabs.find((tab) => tab.id === selectedTab)
+      ? selectedTab
+      : tabs[0]?.id || PRODUCT_DETAIL_TABS.REVIEWS;
+  }, [tabs, selectedTab]);
 
-  // Auto-select reviews tab if it's the only tab available
-  useEffect(() => {
-    if (
-      tabs.length === 1 &&
-      tabs[0].id === PRODUCT_DETAIL_TABS.REVIEWS &&
-      selectedTab !== PRODUCT_DETAIL_TABS.REVIEWS
-    ) {
-      handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS);
-    }
-  }, [tabs.length, selectedTab, handleTabChange]);
-
-  const reviewTabTitle = () => {
+  const reviewTabTitle = useCallback(() => {
     return productDetails &&
       productDetails?.reviewCount &&
       productDetails?.reviewCount > 0
       ? `${reviewFormTranslation.reviewsTabTitle} (${productDetails.reviewCount})`
       : `${reviewFormTranslation.reviewsTabTitle}`;
-  };
+  }, [productDetails?.reviewCount, reviewFormTranslation.reviewsTabTitle]);
+
+  const {
+    productReviews,
+    isReviewsLoading,
+    fetchReviews,
+    setCurrentPageNumber,
+    alert,
+    clearAlert,
+    handleReviewFormSubmit,
+  } = useProductReviews(productDetails?.sku || "");
+
+  const handlePageChange = useCallback(
+    async (pageNumber: number) => {
+      handleScrollToTop("productDetailTabSection");
+      setCurrentPageNumber(pageNumber);
+      await fetchReviews();
+    },
+    [handleScrollToTop, setCurrentPageNumber, fetchReviews]
+  );
+
+  // Auto-select reviews tab if it's the only tab available
+  useEffect(() => {
+    if (
+      productDetails &&
+      tabs.length === 1 &&
+      tabs[0].id === PRODUCT_DETAIL_TABS.REVIEWS &&
+      selectedTab !== PRODUCT_DETAIL_TABS.REVIEWS
+    ) {
+      setSelectedTab(PRODUCT_DETAIL_TABS.REVIEWS);
+    }
+  }, [tabs.length, selectedTab, productDetails]);
+
+  // Fetch reviews when tab changes to reviews
+  useEffect(() => {
+    if (selectedTab === PRODUCT_DETAIL_TABS.REVIEWS && productDetails?.sku) {
+      fetchReviews();
+    }
+  }, [selectedTab, productDetails?.sku, fetchReviews]);
+
+  const getRatingConfig = useCallback(
+    ({ isReadonly = false, initialRating = 0 } = {}): RatingProps => ({
+      emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+      filledSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+      readOnly: isReadonly,
+      ...(isReadonly && { readonly: true, value: initialRating }),
+    }),
+    []
+  );
+
+  const reviewSectionLocalization = useMemo(
+    () => ({
+      headingText: localization.general.customerReviews,
+      noReview: localization.products.noReview,
+      prevLabel: localization.pagination.prevLabel,
+      nextLabel: localization.pagination.nextLabel,
+      reviewedBy: localization.customer.reviews.reviewedBy,
+      postedOn: localization.customer.reviews.postedOn,
+    }),
+    [localization]
+  );
+
+  const reviewFormLocalizationData = useMemo(
+    () => reviewFormLocalization(localization),
+    [localization]
+  );
+
+  const reviewFormErrorLocalizationData = useMemo(
+    () => reviewFormErrorLocalization(localization),
+    [localization]
+  );
+
+  // Early return if productDetails are not found
+  if (!productDetails) {
+    return null;
+  }
 
   return (
     <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
@@ -103,7 +156,7 @@ const ProductDetailTabs = ({
           className="w-full"
           defaultValue="tab1"
           value={currentTab}
-          onValueChange={handleTabChange}
+          onValueChange={setSelectedTab}
         >
           <Tabs.List className="flex border-b mb-5 overflow-x-auto">
             {tabs.map((tab) => (
@@ -125,13 +178,9 @@ const ProductDetailTabs = ({
               </Tabs.Trigger>
             ))}
           </Tabs.List>
-          {productDetails?.customAttributes?.description && (
+          {productDetails?.description && (
             <Tabs.Content value={PRODUCT_DETAIL_TABS.DESCRIPTION}>
-              <RenderHtml
-                htmlContent={
-                  productDetails?.customAttributes?.description ?? ""
-                }
-              />
+              <RenderHtml htmlContent={productDetails?.description ?? ""} />
             </Tabs.Content>
           )}
           {Object.keys(productDetails?.additionalInformation ?? {}).length >
@@ -147,14 +196,7 @@ const ProductDetailTabs = ({
               <ReviewSectionSkeleton />
             ) : (
               <ReviewSection
-                localization={{
-                  headingText: localization.general.customerReviews,
-                  noReview: localization.products.noReview,
-                  prevLabel: localization.pagination.prevLabel,
-                  nextLabel: localization.pagination.nextLabel,
-                  reviewedBy: localization.customer.reviews.reviewedBy,
-                  postedOn: localization.customer.reviews.postedOn,
-                }}
+                localization={reviewSectionLocalization}
                 productReviews={productReviews}
                 onLoadMore={handlePageChange}
               />
@@ -169,12 +211,12 @@ const ProductDetailTabs = ({
               )}
               {productDetails && productReviews && (
                 <ReviewForm
-                  sku={productDetails.sku}
-                  title={productDetails.name}
-                  ratingConfig={ratingConfig}
-                  localization={reviewFormLocalization(localization)}
+                  sku={productDetails.sku || ""}
+                  title={productDetails.name || ""}
+                  ratingConfig={getRatingConfig()}
+                  localization={reviewFormLocalizationData}
                   ratingDetail={productReviews.reviewAttributes}
-                  errorsLocalization={reviewFormErrorLocalization(localization)}
+                  errorsLocalization={reviewFormErrorLocalizationData}
                   onFormSubmit={handleReviewFormSubmit}
                 />
               )}

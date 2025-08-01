@@ -3,22 +3,70 @@
 import ProductSlider from "@/components/ProductSlider";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { useContext } from "react";
+import { useContext, useState, useEffect, memo } from "react";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { getRecentlyViewProductData } from "@/utils/recentlyProducts";
+import { useProductContext } from "@/contexts/ProductContext";
+import { useSetting } from "@/contexts/SettingContext";
+import { fetchRecentlyViewProducts } from "@/actions/productDetails";
 
-interface RecentlyViewProductsProps {
-  recentlyViewProducts: ProductAPI.Product[];
-  isRecentlyViewProductsLoading: boolean;
-}
-
-const RecentlyViewProducts = ({
-  recentlyViewProducts,
-  isRecentlyViewProductsLoading,
-}: RecentlyViewProductsProps) => {
+const RecentlyViewProducts = memo(() => {
   const { localization } = useContext(LocalizationContext);
+  const { productDetails } = useProductContext();
+  const { recentlyProductsSettings } = useSetting();
+  const [recentlyViewProducts, setRecentlyViewProducts] = useState<
+    ProductAPI.Product[]
+  >([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [lastFetchedSku, setLastFetchedSku] = useState<string | undefined>(
+    undefined
+  );
 
-  if (isRecentlyViewProductsLoading)
-    return <ProductSliderSkeleton length={6} />;
+  useEffect(() => {
+    const fetchRecentlyViewProductsData = async () => {
+      // Only fetch if we have a productSku and it's different from last fetch
+      if (!productDetails?.sku) {
+        setIsLoading(false);
+        setRecentlyViewProducts([]);
+        setLastFetchedSku(undefined);
+        return;
+      }
+
+      // Prevent duplicate API calls for the same SKU
+      if (lastFetchedSku === productDetails?.sku) {
+        return;
+      }
+
+      try {
+        setIsLoading(true);
+
+        // Get recently viewed product data for the API call
+        const retrieveProductData = getRecentlyViewProductData(
+          productDetails?.sku,
+          recentlyProductsSettings.maxProducts
+        );
+
+        const response = await fetchRecentlyViewProducts({
+          productData: retrieveProductData,
+        });
+        setRecentlyViewProducts(response || []);
+        setLastFetchedSku(productDetails?.sku);
+      } catch (error) {
+        console.error("Error fetching recently viewed products:", error);
+        setRecentlyViewProducts([]);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchRecentlyViewProductsData();
+  }, [
+    productDetails?.sku,
+    recentlyProductsSettings.maxProducts,
+    lastFetchedSku,
+  ]);
+
+  if (isLoading) return <ProductSliderSkeleton length={6} />;
 
   if (!recentlyViewProducts.length) return null;
 
@@ -34,6 +82,8 @@ const RecentlyViewProducts = ({
       </div>
     </section>
   );
-};
+});
+
+RecentlyViewProducts.displayName = "RecentlyViewProducts";
 
 export default RecentlyViewProducts;

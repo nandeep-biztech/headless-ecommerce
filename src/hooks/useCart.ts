@@ -67,7 +67,7 @@ export const useCart = () => {
   const [isClearCartLoading, setIsClearCartLoading] = useState(false);
   const [isAddToCartLoading, setIsAddToCartLoading] = useState(false);
   const [isFetchingCartSummary, setIsFetchingCartSummary] = useState(false);
-  const [isFetchingCartItem, setIsFetchingCartItem] = useState(true);
+  const [isFetchingCartItem, setIsFetchingCartItem] = useState(false);
   const [isFetchingShippingRates, setIsFetchingShippingRates] = useState(false);
   const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
   const {
