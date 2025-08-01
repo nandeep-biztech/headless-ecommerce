@@ -16,7 +16,7 @@ import {
 import { useProductDetail } from "@/hooks/useProductDetail";
 import {
   AttributeSelector,
-  // PrintingMethods,
+  PrintingMethods,
   CanvasResizingOptions,
   ProductDetailActions,
   CustomOptions,
@@ -36,7 +36,6 @@ import { useProductContext } from "@/contexts/ProductContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
-import PrintingMethods from "./PrintingMethods";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult;
