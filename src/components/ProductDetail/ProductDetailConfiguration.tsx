@@ -501,7 +501,7 @@ const ProductDetailConfiguration = ({
       );
     }
 
-    if (quantityEnabledAttribute && attributeFormValues.length !== 0) {
+    if (quantityEnabledAttribute) {
       const { variantPrices, productPrices } = calculateProductPriceForCQD(
         mergedCustomOptionFormValues,
         printingMethodFormValues,

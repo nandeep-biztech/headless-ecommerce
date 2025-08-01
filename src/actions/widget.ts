@@ -9,7 +9,6 @@ import {
   NewsletterAPI,
   WidgetAPI,
 } from "headless-api-wrapper-types";
-import { NEWSLETTER_SUBSCRIPTION_STATUS } from "@/constants/customer";
 
 export type StaticBlockType =
   | "promotionalBlock"
@@ -75,7 +74,6 @@ export async function subscribeToNewsletter(
 }
 
 export async function getNewsletterSubscriptionStatus(): Promise<NewsletterAPI.GetNewsletterSubscriptionStatusResult> {
-  return { subscriberStatus: NEWSLETTER_SUBSCRIPTION_STATUS.UNSUBSCRIBED };
   try {
     const response = await (await client())
       .request("getNewsletterSubscriptionStatus")
@@ -94,11 +92,6 @@ export async function setNewsletterSubscription({
   NewsletterAPI.SetNewsletterSubscriptionRequest,
   "storeId"
 >): Promise<NewsletterAPI.SetNewsletterSubscriptionResponse> {
-  return {
-    status: "success",
-    data: { subscriberStatus: NEWSLETTER_SUBSCRIPTION_STATUS.SUBSCRIBED },
-    message: "Newsletter subscription updated successfully",
-  };
   try {
     const response = await (await client())
       .request("setNewsletterSubscription")

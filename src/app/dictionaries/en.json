@@ -173,7 +173,9 @@
       "last3Months": "Last 3 Months",
       "last6Months": "Last 6 Months",
       "last1Year": "Last 1 Year",
-      "view": "View"
+      "view": "View",
+      "generalSubscriptionLabel": "General Subscription",
+      "subscriptionOption": "Subscription Option"
     },
     "reviews": {
       "title": "Reviews",
@@ -191,7 +193,9 @@
       "addNewAddress": "Add New Address",
       "editAddress": "Edit Address",
       "shipping": "Shipping",
-      "setAsDefault": "Set As Default"
+      "setAsDefault": "Set As Default",
+      "noDefaultAddress": "You have not set a default billing or shipping address.",
+      "noAddress": "You have not set any address."
     },
     "addNewAddress": {
       "title": "ADD NEW ADDRESS",

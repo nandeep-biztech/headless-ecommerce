@@ -46,7 +46,9 @@ const NewsletterSubscription = ({
       <NewsletterSubscriptionForm
         onSubmit={handleFormSubmit}
         localization={{
-          generalSubscriptionLabel: localization.customer.account.subscription,
+          generalSubscriptionLabel:
+            localization.customer.account.generalSubscriptionLabel,
+          subscriptionOption: localization.customer.account.subscriptionOption,
           saveAccountInformationLabel: localization.general.save,
         }}
         defaultValues={{

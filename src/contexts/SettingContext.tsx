@@ -13,6 +13,7 @@ import {
   taxPriceDisplayConfig,
   designerSettingConfig,
   captchaConfig,
+  miscellaneousConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -31,8 +32,9 @@ interface SettingContextType {
   currencySettings: WidgetAPI.Currency;
   recentlyProductsSettings: SettingsAPI.RecentlyProductSettings;
   taxPriceDisplaySettings: SettingsAPI.TaxPriceDisplaySettings;
-  designerSettings: SettingsAPI.DesigerSettings;
+  designerSettings: SettingsAPI.DesignerSettings;
   captchaSettings: SettingsAPI.CaptchaSettings;
+  miscellaneousSettings: SettingsAPI.MiscellaneousSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -51,6 +53,7 @@ const SettingContext = createContext<SettingContextType>({
   taxPriceDisplaySettings: taxPriceDisplayConfig,
   designerSettings: designerSettingConfig,
   captchaSettings: captchaConfig,
+  miscellaneousSettings: miscellaneousConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -118,6 +121,10 @@ export const SettingProvider = ({
     return settings.data?.captcha ?? captchaConfig;
   }, [settings]);
 
+  const miscellaneousSettings = useMemo(() => {
+    return settings.data?.miscellaneous ?? miscellaneousConfig;
+  }, [settings]);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -135,6 +142,7 @@ export const SettingProvider = ({
       taxPriceDisplaySettings,
       designerSettings,
       captchaSettings,
+      miscellaneousSettings,
     }),
     [
       settings,
@@ -152,6 +160,7 @@ export const SettingProvider = ({
       taxPriceDisplaySettings,
       designerSettings,
       captchaSettings,
+      miscellaneousSettings,
     ]
   );
 

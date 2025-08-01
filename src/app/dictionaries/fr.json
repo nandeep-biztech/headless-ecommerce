@@ -166,7 +166,9 @@
       "last3Months": "Derniers 3 Mois",
       "last6Months": "Derniers 6 Mois",
       "last1Year": "Dernière Année",
-      "view": "Voir"
+      "view": "Voir",
+      "generalSubscriptionLabel": "Abonnement Général",
+      "subscriptionOption": "Option d'Abonnement"
     },
     "reviews": {
       "title": "Avis",

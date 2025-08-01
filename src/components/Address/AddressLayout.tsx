@@ -46,11 +46,7 @@ const AddressLayout = ({ isDefault } : Props) => {
         handleCountrySelection={handleCountrySelection}
       />
       {alert && (
-        <Alert
-          message={alert.message}
-          type={alert.type}
-          onClose={clearAlert}
-        />
+        <Alert message={alert.message} type={alert.type} onClose={clearAlert} />
       )}
       <AddressCardListing
         currentPage={currentPage}
@@ -67,9 +63,10 @@ const AddressLayout = ({ isDefault } : Props) => {
         states={states}
         defaultCountry={defaultCountry}
         handleCountrySelection={handleCountrySelection}
+        isDefault={isDefault}
       />
     </>
-  )
+  );
 }
 
 export default AddressLayout
