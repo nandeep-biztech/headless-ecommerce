@@ -10,6 +10,8 @@ import { Breadcrumb } from "headless-ui-components/Utilities";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useSetting } from "@/contexts/SettingContext";
+import RecentlyOrderItems from "@/components/ProductList/RecentlyOrderItems";
+import RecentlyWishlistItems from "@/components/ProductList/RecentlyWishlistItems";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -176,6 +178,8 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
               {children}
             </div>
           </Tabs.Root>
+          <RecentlyOrderItems className="w-80 mt-10" />
+          <RecentlyWishlistItems className="w-80 pt-10" />
         </div>
       </section>
     </>

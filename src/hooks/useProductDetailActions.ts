@@ -126,14 +126,6 @@ interface ProductDetailActionsProps {
   setPrintingMethodFormValues: Dispatch<
     SetStateAction<PrintingMethodFormData[]>
   >;
-  setCartItemResponse: Dispatch<
-    SetStateAction<CartAPI.CartItemEditResponse["data"] | null | undefined>
-  >;
-  setWishlistItemResponse: Dispatch<
-    SetStateAction<
-      WishlistAPI.WishlistOptionsResponse["data"] | null | undefined
-    >
-  >;
   setQuantity: Dispatch<SetStateAction<number>>;
   quoteItemId: number;
 }
@@ -167,8 +159,7 @@ export const useProductDetailActions = ({
   setAttributeFormValues,
   setCustomOptionFormValues,
   setPrintingMethodFormValues,
-  setCartItemResponse,
-  setWishlistItemResponse,
+
   setQuantity,
 }: ProductDetailActionsProps) => {
   const router = useRouter();
@@ -183,8 +174,6 @@ export const useProductDetailActions = ({
 
   const resetSelections = useCallback(() => {
     setQuantity(1);
-    setCartItemResponse(null);
-    setWishlistItemResponse(null);
     setAttributeValues({});
     setCustomOptionsValues([]);
     setAttributeFormValues([]);
@@ -192,8 +181,6 @@ export const useProductDetailActions = ({
     setPrintingMethodFormValues([]);
     attributesSelectorRef.current?.resetSelectedValues();
   }, [
-    setCartItemResponse,
-    setWishlistItemResponse,
     setAttributeValues,
     setCustomOptionsValues,
     setAttributeFormValues,

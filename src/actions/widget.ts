@@ -73,6 +73,37 @@ export async function subscribeToNewsletter(
   }
 }
 
+export async function getNewsletterSubscriptionStatus(): Promise<NewsletterAPI.GetNewsletterSubscriptionStatusResult> {
+  try {
+    const response = await (await client())
+      .request("getNewsletterSubscriptionStatus")
+      .execute();
+    return response.data;
+  } catch (error) {
+    console.error("Server-side newsletter subscription status error:", error);
+    throw error;
+  }
+}
+
+export async function setNewsletterSubscription({
+  email,
+  subscriberStatus,
+}: Omit<
+  NewsletterAPI.SetNewsletterSubscriptionRequest,
+  "storeId"
+>): Promise<NewsletterAPI.SetNewsletterSubscriptionResponse> {
+  try {
+    const response = await (await client())
+      .request("setNewsletterSubscription")
+      .body({ email, subscriberStatus })
+      .execute();
+    return response;
+  } catch (error) {
+    console.error("Server-side newsletter subscription error:", error);
+    throw error;
+  }
+}
+
 export async function saveContactUsForm(
   formData: Omit<CmsPageAPI.ContactUsFormRequest, "storeId">
 ): Promise<CmsPageAPI.ContactUsFormResponse | null> {

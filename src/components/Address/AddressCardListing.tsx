@@ -35,6 +35,7 @@ interface Props {
   states: [] | AccountAPI.Region[];
   handleCountrySelection: (value: string | number) => Promise<void>;
   defaultCountry: string;
+  isDefault: number;
 }
 const AddressCardListing = ({
   className = "grid grid-cols-1 xl:grid-cols-2 gap-8",
@@ -52,6 +53,7 @@ const AddressCardListing = ({
   fetchStates,
   handleCountrySelection,
   defaultCountry,
+  isDefault,
 }: Props) => {
   const { localization } = useLocalization();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -94,43 +96,54 @@ const AddressCardListing = ({
         <AddressListingSkeleton className={className} />
       ) : (
         <>
-          <div className={className}>
-            {customerAddress.map((address) => (
-              <AddressCard
-                key={address.addressId}
-                address={address}
-                localization={addressCardLocalization(localization)}
-                isButtonDisplay={true}
-                onEdit={handleOnEdit}
-                onDelete={handleOnDelete}
-                onSetAsDefault={handleOnEdit}
-              />
-            ))}
-            <AddressDialog
-              isDialogOpen={isDialogOpen}
-              buttonTitle=""
-              dialogTitle={localization.customer.addresses.editAddress}
-              localization={{
-                close: localization.customer.label.close,
+          {customerAddress.length === 0 ? (
+            <div className="text-center py-8">
+              <p>
+                {isDefault
+                  ? localization.customer.addresses.noDefaultAddress
+                  : localization.customer.addresses.noAddress}
+              </p>
+            </div>
+          ) : (
+            <div className={className}>
+              {customerAddress.map((address) => (
+                <AddressCard
+                  key={address.addressId}
+                  address={address}
+                  localization={addressCardLocalization(localization)}
+                  isButtonDisplay={true}
+                  onEdit={handleOnEdit}
+                  onDelete={handleOnDelete}
+                  onSetAsDefault={handleOnEdit}
+                />
+              ))}
+            </div>
+          )}
+
+          <AddressDialog
+            isDialogOpen={isDialogOpen}
+            buttonTitle=""
+            dialogTitle={localization.customer.addresses.editAddress}
+            localization={{
+              close: localization.customer.label.close,
+            }}
+            setIsDialogOpen={setIsDialogOpen}
+          >
+            <AddNewAddressForm
+              addressDetails={selectedAddress}
+              countries={countries}
+              states={states}
+              defaultCountry={defaultCountry}
+              localization={addNewAddressFormLocalization(localization)}
+              errorLocalization={addNewAddressErrorLocalization(localization)}
+              onCountrySelection={handleCountrySelection}
+              onFormSubmit={saveAddressFormData}
+              onClose={() => {
+                setIsDialogOpen(false);
+                clearAlert();
               }}
-              setIsDialogOpen={setIsDialogOpen}
-            >
-              <AddNewAddressForm
-                addressDetails={selectedAddress}
-                countries={countries}
-                states={states}
-                defaultCountry={defaultCountry}
-                localization={addNewAddressFormLocalization(localization)}
-                errorLocalization={addNewAddressErrorLocalization(localization)}
-                onCountrySelection={handleCountrySelection}
-                onFormSubmit={saveAddressFormData}
-                onClose={() => {
-                  setIsDialogOpen(false);
-                  clearAlert();
-                }}
-              />
-            </AddressDialog>
-          </div>
+            />
+          </AddressDialog>
 
           {totalPages > 1 && (
             <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">

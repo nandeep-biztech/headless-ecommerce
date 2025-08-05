@@ -98,7 +98,17 @@
     "for": "per",
     "eachAnd": "ciascuno e",
     "savePercentage": "risparmia {{save}}%",
-    "noDesignFound": "Nessun design trovato"
+    "noDesignFound": "Nessun design trovato",
+    "popularSizes": "Dimensioni Popolari",
+    "customSize": "Dimensione Personalizzata",
+    "width": "Larghezza",
+    "height": "Altezza",
+    "unit": "Unità",
+    "min": "Min",
+    "max": "Max",
+    "recentlyOrderedItems": "Ordini Recenti",
+    "recentlyWishlistItems": "Lista dei Desideri Recente",
+    "goToWishlist": "Vai alla Lista dei Desideri"
   },
   "registration": {
     "createAccount": "Crea Nuovo Account",
@@ -151,7 +161,7 @@
       "wishlist": "La Mia Lista dei Desideri",
       "myDesigns": "I Miei Design",
       "myDesignOrders": "I Miei Ordini di Design",
-      "subscription": "Abbonamento",
+      "subscription": "Iscrizione Newsletter",
       "signout": "Disconnetti",
       "login": "Accedi",
       "signup": "Registrati",
@@ -166,7 +176,9 @@
       "last3Months": "Ultimi 3 Mesi",
       "last6Months": "Ultimi 6 Mesi",
       "last1Year": "Ultimo Anno",
-      "view": "Visualizza"
+      "view": "Visualizza",
+      "generalSubscriptionLabel": "Iscrizione Generale",
+      "subscriptionOption": "Opzione di Iscrizione"
     },
     "reviews": {
       "title": "Recensioni",
@@ -395,7 +407,9 @@
     },
     "newsletter": {
       "success": "Ti sei iscritto con successo alla newsletter.",
-      "error": "L'iscrizione è fallita. Riprova più tardi."
+      "error": "L'iscrizione è fallita. Riprova più tardi.",
+      "updateSuccess": "Iscrizione alla newsletter aggiornata con successo.",
+      "updateError": "Impossibile aggiornare l'iscrizione alla newsletter."
     },
     "contactUs": {
       "success": "Grazie per averci contattato con i tuoi commenti e domande. Ti risponderemo molto presto."

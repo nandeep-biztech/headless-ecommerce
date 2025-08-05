@@ -115,48 +115,35 @@ export const fetchRecentlyViewProducts = async (
 // Consolidated function to fetch all product detail related data in a single call
 export const fetchProductDetailWithDependencies = async (
   productSku: string,
-  categoryId?: string,
-  recentlyViewedProductData?: Array<{ id: string; sku: string }>
+  categoryId?: string
 ): Promise<{
   productDetails: ProductAPI.ProductDetailsResult | null;
   breadcrumbs: ProductAPI.ProductBreadcrumbsResult | null;
-  relatedProducts: ProductAPI.Product[] | null;
-  recentlyViewedProducts: ProductAPI.Product[] | null;
 }> => {
   try {
     // Fetch all data in parallel
-    const [productDetails, breadcrumbs, relatedProducts, recentlyViewedProducts] = await Promise.all([
+    const [productDetails, breadcrumbs] = await Promise.all([
       // Fetch product details
       fetchProductDetail({ urlKey: productSku }),
-      
+
       // Fetch breadcrumbs if categoryId is provided
-      categoryId ? fetchProductBreadcrumbDetail({
-        categoryId: Number(categoryId),
-        sku: productSku,
-      }) : Promise.resolve(null),
-      
-      // Fetch related products
-      fetchRelatedProducts({ sku: productSku }),
-      
-      // Fetch recently viewed products if data is provided
-      recentlyViewedProductData && recentlyViewedProductData.length > 0 
-        ? fetchRecentlyViewProducts({ productData: recentlyViewedProductData })
+      categoryId
+        ? fetchProductBreadcrumbDetail({
+            categoryId: Number(categoryId),
+            sku: productSku,
+          })
         : Promise.resolve(null),
     ]);
 
     return {
       productDetails,
       breadcrumbs,
-      relatedProducts,
-      recentlyViewedProducts,
     };
   } catch (error) {
     console.error("Failed to fetch product detail with dependencies:", error);
     return {
       productDetails: null,
       breadcrumbs: null,
-      relatedProducts: null,
-      recentlyViewedProducts: null,
     };
   }
 };
