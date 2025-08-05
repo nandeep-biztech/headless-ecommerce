@@ -78,7 +78,7 @@ export async function getNewsletterSubscriptionStatus(): Promise<NewsletterAPI.G
     const response = await (await client())
       .request("getNewsletterSubscriptionStatus")
       .execute();
-    return response;
+    return response.data;
   } catch (error) {
     console.error("Server-side newsletter subscription status error:", error);
     throw error;

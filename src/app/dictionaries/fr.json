@@ -98,7 +98,17 @@
     "for": "pour",
     "eachAnd": "chacun et",
     "savePercentage": "économisez {{save}}%",
-    "noDesignFound": "Aucun design trouvé"
+    "noDesignFound": "Aucun design trouvé",
+    "popularSizes": "Tailles Populaires",
+    "customSize": "Taille Personnalisée",
+    "width": "Largeur",
+    "height": "Hauteur",
+    "unit": "Unité",
+    "min": "Min",
+    "max": "Max",
+    "recentlyOrderedItems": "Commandes Récentes",
+    "recentlyWishlistItems": "Liste de Souhaits Récente",
+    "goToWishlist": "Aller à la Liste de Souhaits"
   },
   "registration": {
     "createAccount": "Créer un Nouveau Compte",

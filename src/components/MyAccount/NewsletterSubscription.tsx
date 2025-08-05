@@ -2,19 +2,19 @@
 
 import { setNewsletterSubscription } from "@/actions/widget";
 import { NEWSLETTER_SUBSCRIPTION_STATUS } from "@/constants/customer";
-import { useCustomer } from "@/hooks/useCustomer";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { NewsletterAPI } from "headless-api-wrapper-types";
 import { NewsletterSubscriptionForm } from "headless-ui-components/Account";
 import { Alert, useAlert } from "headless-ui-components/Utilities/Alert";
 import React from "react";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 const NewsletterSubscription = ({
   newsletterSubscriptionStatus,
 }: {
   newsletterSubscriptionStatus: NewsletterAPI.GetNewsletterSubscriptionStatusResult;
 }) => {
-  const { customerInfo } = useCustomer();
+  const { customerInfo } = useCustomerInfo();
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
 

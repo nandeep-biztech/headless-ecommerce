@@ -21,6 +21,9 @@ import ProductListService from "@/services/ProductListService";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
 import Cookies from "js-cookie";
+import RecentlyOrderItems from "./RecentlyOrderItems";
+import RecentlyWishlistItems from "./RecentlyWishlistItems";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 const ProductListFilterPanel = ({
   filterPanel,
@@ -33,6 +36,7 @@ const ProductListFilterPanel = ({
   setIsFilterSidebarOpen: (isFilterSidebarOpen: boolean) => void;
   parsedSearchParams: SearchParams;
 }) => {
+  const { customerInfo } = useCustomerInfo();
   const { currencySettings } = useSetting();
   const { locale, localization } = useLocalization();
   const pathname = usePathname();
@@ -259,6 +263,12 @@ const ProductListFilterPanel = ({
             );
           })}
         </div>
+      )}
+      {customerInfo && (
+        <>
+          <RecentlyOrderItems />
+          <RecentlyWishlistItems />
+        </>
       )}
     </div>
   );

@@ -112,7 +112,7 @@ const ProductListSection = ({
   const header = useMemo(
     () => (
       <div className="flex flex-wrap items-center justify-between mb-7">
-        <div className="flex items-center md:w-1/2">
+        <div className="flex items-center w-full md:w-fit">
           {!isMobile() && (
             <ProductListViewSelection
               view={currentView}
@@ -129,7 +129,7 @@ const ProductListSection = ({
             {localization.pagination.results}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 md:flex-1 md:justify-end">
           <PerPageOptions
             options={
               currentView === "list"

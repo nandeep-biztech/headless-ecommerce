@@ -272,7 +272,7 @@ export const useWishlist = () => {
         (response.data?.success?.length || response?.status === "success")
       ) {
         await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
-        return await getWishlist().then((wishlistResponse) => {
+        return await getWishlist({}).then((wishlistResponse) => {
           if (response?.status === "success")
             showAlert(response?.message ?? "", "success");
 

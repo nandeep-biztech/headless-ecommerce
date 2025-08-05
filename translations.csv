@@ -1,0 +1,444 @@
+key,en,fr,it
+general.categories,Categories,Catégories,Categorie
+general.brandedProducts,Branded Products,Produits de Marque,Prodotti di Marca
+general.subscribe,Subscribe,S'abonner,Iscriviti
+general.home,Home,Accueil,Home
+general.noResultsFound,No results found.,Aucun résultat trouvé.,Nessun risultato trovato.
+general.viewAll,View All,Voir Tout,Visualizza Tutto
+general.loading,Loading...,Chargement...,Caricamento...
+general.blogs,Blogs,Blogs,Blog
+general.readMore,Read More,Lire la Suite,Leggi di più
+general.viewAllBlogs,View All Blogs,Voir Tous les Blogs,Visualizza Tutti i Blog
+general.comingSoon,Coming Soon !!,Bientôt Disponible !!,In Arrivo !!
+general.customerReviews,Customer Reviews,Avis des Clients,Recensioni dei Clienti
+general.error,An error occurred.,Une erreur est survenue.,Si è verificato un errore.
+general.pageNotFound,Page Not Found,Page Non Trouvée,Pagina Non Trovata
+general.pageNotFoundDescription,"Sorry, the page you are looking for does not exist or has been moved.","Désolé, la page que vous recherchez n'existe pas ou a été déplacée.","Ci dispiace, la pagina che stai cercando non esiste o è stata spostata."
+general.backToHome,Go to Home,Retour à l'Accueil,Torna alla Home
+general.clearAll,Clear All,Tout Effacer,Cancella Tutto
+general.remove,Remove,Supprimer,Rimuovi
+general.save,Save,Enregistrer,Salva
+general.greetingMsg,Hi,Bonjour,Ciao
+general.frequentlyAskedQuestions,Frequently Asked Questions,Questions Fréquemment Posées,Domande Frequenti
+general.continueShopping,Continue Shopping,Continuer vos Achats,Continua a Fare Shopping
+general.summary,Summary,Résumé,Riepilogo
+general.add,Add,Ajouter,Aggiungi
+general.subtract,Subtract,Soustraire,Sottrai
+general.chooseFile,Choose File,Choisir un Fichier,Scegli File
+general.cancel,Cancel,Annuler,Annulla
+general.change,Change,Changer,Cambia
+general.recentPosts,Recent Posts,Articles Récents,Post Recenti
+general.archive,Archive,Archives,Archivio
+general.tags,Tags,Étiquettes,Tag
+general.by,By,Par,Di
+general.enterToSearchBlogs,Enter to search blogs...,Entrez pour rechercher des blogs...,Inserisci per cercare blog...
+general.stayTuned,Stay Tuned!,Restez à l'Écoute !,Resta Sintonizzato!
+general.noBlogsAvailable,No blogs are available at the moment. Check back soon!,Aucun blog disponible pour le moment. Revenez bientôt !,Non ci sono blog disponibili al momento. Torna presto!
+general.noBlogsFound,No blogs found,Aucun blog trouvé,Nessun blog trovato
+general.contactUs,Contact Us,Contactez-Nous,Contattaci
+general.callAnytime,Call Anytime,Appelez à Tout Moment,Chiama in Qualsiasi Momento
+general.sendEmail,Send Email,Envoyer un Email,Invia Email
+general.getInTouchWithUs,Get In Touch with Us,Contactez-Nous,Mettiti in Contatto con Noi
+general.sendMessage,Send Message,Envoyer un Message,Invia Messaggio
+general.more,More,Plus,Di più
+general.yes,Yes,Oui,Sì
+general.descriptionTabTitle,Description,Description,Descrizione
+general.additionalInformationTabTitle,Additional Information,Informations supplémentaires,Informazioni aggiuntive
+products.cart,Add to Cart,Ajouter au Panier,Aggiungi al Carrello
+products.updateCart,Update Cart,Mettre à Jour le Panier,Aggiorna Carrello
+products.productList,Product List,Liste des Produits,Elenco Prodotti
+products.categoryList,Category List,Liste des Catégories,Elenco Categorie
+products.quickView,Quick View,Aperçu Rapide,Visualizzazione Rapida
+products.featuredProducts,Featured Products,Produits en Vedette,Prodotti in Evidenza
+products.popularProducts,Popular Products,Produits Populaires,Prodotti Popolari
+products.newArrivalProducts,New Arrivals,Nouveaux Arrivages,Nuove Arrivi
+products.trendingProducts,Trending Products,Produits Tendance,Prodotti di Tendenza
+products.crossSellProducts,Cross Selling Products That You May Like,Produits Complémentaires Que Vous Pourriez Aimer,Prodotti Correlati che Potresti Apprezzare
+products.shopNow,Shop Now,Achetez Maintenant,Acquista Ora
+products.addToWishlist,Add to Wishlist,Ajouter à la Liste de Souhaits,Aggiungi alla Lista dei Desideri
+products.updateWishlist,Update to Wishlist,Mettre à jour la liste de souhaits,Aggiorna la lista dei desideri
+products.addingToWishlist,Adding to wishlist...,Ajout à la liste de souhaits...,Aggiungendo alla lista dei desideri...
+products.updatingToWishlist,Updating to wishlist...,Mise à jour de la liste de souhaits...,Aggiornamento della lista dei desideri...
+products.removeFromWishlist,Remove from Wishlist,Retirer de la Liste de Souhaits,Rimuovi dalla Lista dei Desideri
+products.inStock,In Stock,En Stock,Disponibile
+products.outOfStock,Out of Stock,Rupture de Stock,Esaurito
+products.gridView,Grid View,Vue en Grille,Visualizzazione a Griglia
+products.listView,List View,Vue en Liste,Visualizzazione a Lista
+products.filter,Filter,Filtrer,Filtra
+products.nowShoppingBy,Now Shopping By,Maintenant en Train d'Acheter par,Ora Stai Comprando Per
+products.trendingCategories,Trending Categories,Catégories Tendance,Categorie di Tendenza
+products.isNew,New,Nouveau,Nuovo
+products.isOnSale,Sale,En Vente,In Offerta
+products.relatedProducts,Related Products,Produits Associés,Prodotti Correlati
+products.recentlyViewProducts,Recently Viewed Products,Produits Récemment Consultés,Prodotti Visti di Recente
+products.noReview,No reviews available.,Aucun avis disponible.,Nessuna recensione disponibile.
+products.wishlist,Wishlist,Liste de Souhaits,Lista dei Desideri
+products.printingMethods,Printing Methods,Méthodes d'Impression,Metodi di stampa
+products.printLocation,Print Location,Emplacement d'Impression,Posizione di stampa
+products.printingMethod,Printing Method,Méthode d'Impression,Metodo di stampa
+products.upload,Upload,Télécharger,Caricare
+products.productImage,Product Image,Image du Produit,Immagine Prodotto
+products.thumbnailImage,Thumbnail Image,Image Miniature,Immagine Miniatura
+products.noImageAvailable,No image available,Aucune image disponible,Nessuna immagine disponibile
+products.removeImage,Remove Image,Supprimer l'Image,Rimuovi immagine
+products.designItButton,Design It,Personnaliser,Personalizza
+products.quote,Add to Quote,Ajouter au Devis,Aggiungi al Preventivo
+products.updateQuote,Update Quote,Mettre à jour le devis,Aggiorna preventivo
+products.editDesignIt,Edit Design,Modifier le design,Modifica design
+products.deleteDesignIt,Delete Design,Supprimer le design,Elimina design
+products.designDeleteTitle,Are you absolutely sure?,Êtes-vous absolument sûr ?,Sei assolutamente sicuro?
+products.designDeleteDescription,This action cannot be undone. This will permanently delete your design.,Cette action ne peut pas être annulée. Cela supprimera définitivement votre design.,Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design.
+products.designDeleteSuccess,Your design deleted successfully.,Votre design a été supprimé avec succès.,Il tuo design è stato eliminato con successo.
+products.noAdditionalInformationAvailable,No Additional Information Available.,Aucune Information Supplémentaire Disponible.,Nessuna informazione aggiuntiva disponibile.
+products.firstReviewMessage,Be the first to add a review,Soyez le premier à ajouter un avis,Sii il primo a lasciare una recensione
+products.buy,Buy,Acheter,Acquista
+products.for,for,pour,per
+products.eachAnd,each and,chacun et,ciascuno e
+products.savePercentage,save {{save}}%,économisez {{save}}%,risparmia {{save}}%
+products.noDesignFound,No design found,Aucun design trouvé,Nessun design trovato
+products.popularSizes,Popular Sizes,Tailles Populaires,Dimensioni Popolari
+products.customSize,Custom Size,Taille Personnalisée,Dimensione Personalizzata
+products.width,Width,Largeur,Larghezza
+products.height,Height,Hauteur,Altezza
+products.unit,Unit,Unité,Unità
+products.min,Min,Min,Min
+products.max,Max,Max,Max
+products.recentlyOrderedItems,Recently Ordered,Commandes Récentes,Ordini Recenti
+products.recentlyWishlistItems,Recently Wishlist,Liste de Souhaits Récente,Lista dei Desideri Recente
+products.goToWishlist,Go to Wishlist,Aller à la Liste de Souhaits,Vai alla Lista dei Desideri
+registration.createAccount,Create New Account,Créer un Nouveau Compte,Crea Nuovo Account
+registration.newCustomers,New Customers,Nouveaux Clients,Nuovi Clienti
+registration.ifYouHaveAnAccount,"If you have an account, sign in with your email address.","Si vous avez un compte, connectez-vous avec votre adresse e-mail.","Se hai un account, accedi con il tuo indirizzo email."
+registration.benefits,"Creating an account has many benefits: check out faster, keep more than one address, track orders and more.","Créer un compte présente de nombreux avantages : passez à la caisse plus rapidement, conservez plusieurs adresses, suivez vos commandes et plus encore.","Creare un account ha molti vantaggi: procedi più velocemente, conserva più di un indirizzo, traccia gli ordini e altro."
+login.customerLogin,Customer Login,Connexion Client,Accesso Cliente
+login.registeredCustomers,Registered Customers,Clients Enregistrés,Clienti Registrati
+login.ifYouHaveAnAccount,"If you have an account, sign in with your email address.","Si vous avez un compte, connectez-vous avec votre adresse e-mail.","Se hai un account, accedi con il tuo indirizzo email."
+forgotPassword.forgotYourPassword,Forgot Your Password?,Mot de Passe Oublié ?,Hai Dimenticato la Tua Password?
+forgotPassword.instruction,Please enter your email address below to receive a password reset link.,Veuillez entrer votre adresse e-mail ci-dessous pour recevoir un lien de réinitialisation du mot de passe.,Inserisci il tuo indirizzo email qui sotto per ricevere un link per reimpostare la password.
+customer.label.firstName,First Name,Prénom,Nome
+customer.label.lastName,Last Name,Nom,Cognome
+customer.label.name,Name,Nom,Nome
+customer.label.email,Email,E-mail,Email
+customer.label.password,Password,Mot de Passe,Password
+customer.label.newPassword,New Password,Nouveau Mot de Passe,Nuova Password
+customer.label.confirmPassword,Confirm Password,Confirmer le Mot de Passe,Conferma Password
+customer.label.showPassword,Show Password,Afficher le Mot de Passe,Mostra Password
+customer.label.createAccount,Create An Account,Créer un Compte,Crea un Account
+customer.label.signIn,Sign In,Se Connecter,Accedi
+customer.label.resetMyPassword,Reset My Password,Réinitialiser Mon Mot de Passe,Reimposta la Mia Password
+customer.label.setANewPassword,Set a New Password,Définir un Nouveau Mot de Passe,Imposta una Nuova Password
+customer.label.currentPassword,Current Password,Mot de Passe Actuel,Password Corrente
+customer.label.changeEmail,Change Email,Changer d'E-mail,Cambia Email
+customer.label.changePassword,Change Password,Changer de Mot de Passe,Cambia Password
+customer.label.phoneNumber,Phone,Téléphone,Telefono
+customer.label.companyName,Company,Société,Azienda
+customer.label.addAllToCart,Add All to Cart,Tout Ajouter au Panier,Aggiungi Tutto al Carrello
+customer.label.shareWishlist,Share Wishlist,Partager la Liste de Souhaits,Condividi Lista dei Desideri
+customer.label.close,Close,Fermer,Chiudi
+customer.label.share,Share,Partager,Condividi
+customer.label.emails,"Email addresses, separated by commas","Adresses e-mail, séparées par des virgules","Indirizzi email, separati da virgole"
+customer.label.message,Message,Message,Messaggio
+customer.account.myAccount,My Account,Mon Compte,Il Mio Account
+customer.account.dashboard,Dashboard,Tableau de Bord,Cruscotto
+customer.account.accountInformation,Account Information,Informations sur le Compte,Informazioni Account
+customer.account.address,Address Book,Carnet d'Adresses,Rubrica Indirizzi
+customer.account.orders,My Orders,Mes Commandes,I Miei Ordini
+customer.account.recentOrders,Recent Orders,Commandes Récentes,Ordini Recenti
+customer.account.wishlist,My Wishlist,Ma Liste de Souhaits,La Mia Lista dei Desideri
+customer.account.myDesigns,My Designs,Mes Designs,I Miei Design
+customer.account.myDesignOrders,My Design Orders,Mes Commandes de Design,I Miei Ordini di Design
+customer.account.subscription,Newsletter Subscription,Abonnement à la Newsletter,Iscrizione Newsletter
+customer.account.signout,Signout,Se Déconnecter,Disconnetti
+customer.account.login,Login,Connexion,Accedi
+customer.account.signup,Signup,S'inscrire,Registrati
+customer.account.search,Search,Recherche,Cerca
+customer.account.date,Date,Date,Data
+customer.account.shipTo,Ship to,Expédier à,Spedisci a
+customer.account.status,Status,Statut,Stato
+customer.account.actions,Actions,Actions,Azioni
+customer.account.last7Days,Last 7 Days,Derniers 7 Jours,Ultimi 7 Giorni
+customer.account.last30Days,Last 30 Days,Derniers 30 Jours,Ultimi 30 Giorni
+customer.account.lastMonth,Last Month,Dernier Mois,Ultimo Mese
+customer.account.last3Months,Last 3 Months,Derniers 3 Mois,Ultimi 3 Mesi
+customer.account.last6Months,Last 6 Months,Derniers 6 Mois,Ultimi 6 Mesi
+customer.account.last1Year,Last 1 Year,Dernière Année,Ultimo Anno
+customer.account.view,View,Voir,Visualizza
+customer.account.generalSubscriptionLabel,General Subscription,Abonnement Général,Iscrizione Generale
+customer.account.subscriptionOption,Subscription Option,Option d'Abonnement,Opzione di Iscrizione
+customer.reviews.title,Reviews,Avis,Recensioni
+customer.reviews.postedOn, Posted On , Publié Le , Pubblicato Il 
+customer.reviews.approvedStatus,Approved,Approuvé,Approvato
+customer.reviews.pendingStatus,Pending,En Attente,In Attesa
+customer.reviews.notApprovedStatus,Rejected,Rejeté,Rifiutato
+customer.reviews.youAreReviewingText,You're reviewing,Vous êtes en train de revoir,Stai recensendo
+customer.reviews.yourRatingText,Your Rating,Votre Évaluation,La Tua Valutazione
+customer.reviews.reviewedBy,Reviewed By,Évalué Par,Recensito Da
+customer.addresses.title,Addresses,Adresses,Indirizzi
+customer.addresses.addAddress,ADD ADDRESS,AJOUTER UNE ADRESSE,AGGIUNGI INDIRIZZO
+customer.addresses.addNewAddress,Add New Address,Ajouter une Nouvelle Adresse,Aggiungi Nuovo Indirizzo
+customer.addresses.editAddress,Edit Address,Modifier l'Adresse,Modifica Indirizzo
+customer.addresses.shipping,Shipping,Expédition,Spedizione
+customer.addresses.setAsDefault,Set As Default,Définir Comme Par Défaut,Imposta come Predefinito
+customer.addresses.noDefaultAddress,You have not set a default billing or shipping address.,You have not set a default billing or shipping address.,You have not set a default billing or shipping address.
+customer.addresses.noAddress,You have not set any address.,You have not set any address.,You have not set any address.
+customer.addNewAddress.title,ADD NEW ADDRESS,AJOUTER UNE NOUVELLE ADRESSE,AGGIUNGI NUOVO INDIRIZZO
+customer.addNewAddress.addAddress,ADD ADDRESS,AJOUTER UNE ADRESSE,AGGIUNGI INDIRIZZO
+customer.addNewAddress.streetAddress1Label,Street Address,Adresse,Indirizzo
+customer.addNewAddress.streetAddress2Label,Street Address: Line 2,Adresse : Ligne 2,Indirizzo: Linea 2
+customer.addNewAddress.cityLabel,City,Ville,Città
+customer.addNewAddress.companyLabel,Company,Société,Azienda
+customer.addNewAddress.phoneNumberLabel,Phone Number,Numéro de Téléphone,Numero di Telefono
+customer.addNewAddress.defaultBillingLabel,Use as my default billing address,Utiliser comme mon adresse de facturation par défaut,Usa come mio indirizzo di fatturazione predefinito
+customer.addNewAddress.defaultShippingLabel,Use as my default shipping address,Utiliser comme mon adresse d'expédition par défaut,Usa come mio indirizzo di spedizione predefinito
+cart.cart,Cart,Panier,Carrello
+cart.shoppingCart,Shopping Cart,Panier d'Achats,Carrello della Spesa
+cart.checkout,Proceed to Checkout,Procéder au Paiement,Procedi al Checkout
+cart.emptyCart,You have no items in your shopping cart.,Vous n'avez aucun article dans votre panier.,Non hai articoli nel tuo carrello della spesa.
+cart.item,Item,Article,Articolo
+cart.price,Price,Prix,Prezzo
+cart.quantity,Quantity,Quantité,Quantità
+cart.subtotal,Subtotal,Sous-Total,Subtotale
+cart.shipping,Shipping,Expédition,Spedizione
+cart.billing,Billing,Facturation,Fatturazione
+cart.tax,Tax,Taxe,Tassa
+cart.discount,Discount,Remise,Sconto
+cart.orderTotal,Order Total,Total de la Commande,Totale Ordine
+cart.cartTotal,Cart Total,Total du Panier,Totale Carrello
+cart.viewCart,View Cart,Voir le Panier,Visualizza Carrello
+cart.edit,Edit,Modifier,Modifica
+cart.delete,Delete,Supprimer,Elimina
+cart.moveToWishlist,Move to Wishlist,Déplacer vers la Liste de Souhaits,Sposta nella Lista dei Desideri
+cart.movingToWishlist,Moving to Wishlist,Déplacement vers la liste de souhaits,Spostamento nella lista dei desideri
+cart.clearShoppingCart,Clear Shopping Cart,Vider le Panier,Svuota il Carrello della Spesa
+cart.updateShoppingCart,Update Shopping Cart,Mettre à Jour le Panier,Aggiorna il Carrello della Spesa
+cart.cartEstimatedShippingTax,Estimate Shipping and Tax,Estimer l'Expédition et la Taxe,Stima Spedizione e Tassa
+cart.cartEstimatedShippingTaxDescription,Enter your destination to get a shipping estimate.,Entrez votre destination pour obtenir une estimation des frais d'expédition.,Inserisci la tua destinazione per ottenere una stima della spedizione.
+cart.countryLabel,Country,Pays,Paese
+cart.regionLabel,State/Province,État/Province,Stato/Provincia
+cart.postalCodeLabel,Zip/Postal Code,Code Postal,Codice Postale
+cart.applyDiscountCode,Apply Discount Code,Appliquer le Code de Remise,Applica Codice Sconto
+cart.applyDiscount,Apply Discount,Appliquer la Remise,Applica Sconto
+cart.cancelCoupon,Cancel Coupon,Annuler le Coupon,Annulla Coupon
+cart.discountCodeLabel,Enter Discount Code,Entrer le Code de Remise,Inserisci Codice Sconto
+cart.exclTaxPriceTitle,Excl. Tax,Hors Taxe,Escl. Tassa
+cart.orderTotalExclTaxPriceTitle,Order Total Excl. Tax,Total de la Commande Hors Taxe,Totale Ordine Escl. Tassa
+cart.orderTotalInclTaxPriceTitle,Order Total Incl. Tax,Total de la Commande TTC,Totale Ordine Incl. Tassa
+cart.subTotalExclTaxPriceTitle,Subtotal Excl. Tax,Sous-Total Hors Taxe,Subtotale Escl. Tassa
+cart.subTotalInclTaxPriceTitle,Subtotal Incl. Tax,Sous-Total TTC,Subtotale Incl. Tassa
+cart.shippingExclTaxPriceTitle,Shipping Excl. Tax,Expédition Hors Taxe,Spedizione Escl. Tassa
+cart.shippingInclTaxPriceTitle,Shipping Incl. Tax,Expédition TTC,Spedizione Incl. Tassa
+cart.viewPrintingLocationData,View Printing Locations,Voir les emplacements d'impression,Visualizza le posizioni di stampa
+checkout.checkout,Checkout,Paiement,Checkout
+checkout.emailNotice,We'll send your order confirmation here.,Nous enverrons votre confirmation de commande ici.,Invieremo qui la conferma del tuo ordine.
+checkout.accountAfterCheckout,You can create an account after checkout.,Vous pouvez créer un compte après le paiement.,Puoi creare un account dopo il checkout.
+checkout.emailExists,This email is already registered. Please log in to continue.,Cet e-mail est déjà enregistré. Veuillez vous connecter pour continuer.,Questa email è già registrata. Accedi per continuare.
+checkout.shippingMethod,Shipping Method,Méthode d'Expédition,Metodo di Spedizione
+checkout.paymentMethod,Payment Method,Méthode de Paiement,Metodo di Pagamento
+checkout.shippingAddress,Shipping Address,Adresse d'Expédition,Indirizzo di Spedizione
+checkout.shippingAndBillingAddress,Shipping & Billing Address,Adresse d'Expédition et de Facturation,Indirizzo di Spedizione e Fatturazione
+checkout.shippingRequired,Please select a shipping method.,Veuillez sélectionner une méthode d'expédition.,Seleziona un metodo di spedizione.
+checkout.paymentMethodRequired,Please select a payment method.,Veuillez sélectionner une méthode de paiement.,Seleziona un metodo di pagamento.
+checkout.billingAndShippingAddressSame,My billing and shipping address are the same,Mon adresse de facturation et d'expédition sont les mêmes,Il mio indirizzo di fatturazione e di spedizione sono gli stessi
+checkout.itemsInCart,{items} Item(s) in Cart,{items} Article(s) dans le Panier,{items} Articolo(i) nel Carrello
+checkout.orderCommentLabel,Order Comment,Commentaire de Commande,Commento Ordine
+checkout.placeOrder,Place Order,Passer la Commande,Effettua Ordine
+checkout.orderSuccess,Order Success,Commande Réussie,Ordine Riuscito
+checkout.orderCancel,Order Cancel,Commande Annulée,Ordine Annullato
+checkout.orderSuccessMessage,Your order has been successfully placed,Votre commande a été passée avec succès,Il tuo ordine è stato effettuato con successo
+checkout.orderCancelMessage,Payment Canceled,Paiement Annulé,Pagamento Annullato
+checkout.orderCancelInfo,"Unfortunately, your payment could not be completed and has been canceled.","Malheureusement, votre paiement n'a pas pu être complété et a été annulé.","Sfortunatamente, il tuo pagamento non è stato completato ed è stato annullato."
+checkout.viewOrder,View Order,Voir la Commande,Visualizza Ordine
+checkout.orderNumberInfo,Your order number is,Votre numéro de commande est,Il tuo numero d'ordine è
+checkout.orderEmailTrackingInfo,We'll email you an order confirmation with details and tracking info.,Nous vous enverrons un e-mail de confirmation de commande avec les détails et les informations de suivi.,Ti invieremo un'email di conferma dell'ordine con dettagli e informazioni di tracciamento.
+checkout.makeCheckPayable,Make check payable to:,Faire le chèque payable à :,Fai il check intestato a:
+checkout.sendCheckTo,Send Check to:,Envoyer le Chèque à :,Invia il Check a:
+checkout.orderNotFoundMessage,Order not found.,Commande non trouvée.,Ordine non trovato.
+checkout.poNumberLabel,Purchase Order Number,Numéro de Bon de Commande,Numero d'Ordine di Acquisto
+quote.quote,Quote,Devis,Preventivo
+quote.myQuotes,My Quotes,Mes Devis,I Miei Preventivi
+quote.printQuote,Print Quote,Imprimer le Devis,Stampa Preventivo
+quote.quoteCart,Quote Cart,Panier de devis,Carrello Preventivi
+quote.emptyQuote,You have no items in your quote.,Vous n'avez aucun article dans votre panier de devis.,Non hai articoli nel tuo preventivo.
+quote.updateQuote,Update Quote,Mettre à jour le devis,Aggiorna Preventivo
+quote.clearQuote,Clear Quote,Vider le devis,Cancella Preventivo
+quote.submitQuote,Submit Quote,Soumettre le devis,Invia Preventivo
+quote.approveQuote,Approve,Approuver,Approva
+quote.rejectQuote,Reject,Rejeter,Rifiuta
+quote.comment,Comment,Commentaire,Commento
+quote.attachment,Attach Files,Joindre des Fichiers,Allega File
+quote.sendMessage,Send Message,Envoyer un Message,Invia Messaggio
+quote.communicationHistory,Communication History,Historique des Communications,Cronologia Comunicazioni
+quote.attachments,Attachments,Pièces Jointes,Allegati
+quote.noQuotesFound,No quotes found,Aucun devis trouvé,Nessun preventivo trovato
+placeholders.email,Enter your Email,Entrez votre E-mail,Inserisci la tua Email
+placeholders.password,Enter your Password,Entrez votre Mot de Passe,Inserisci la tua Password
+placeholders.productSearchPlaceHolder,Search for products...,Rechercher des produits...,Cerca prodotti...
+placeholders.country,Select Country,Sélectionnez le Pays,Seleziona Paese
+placeholders.region,Select State/Province,Sélectionnez l'État/Province,Seleziona Stato/Provincia
+placeholders.regionTextField,Enter State/Province,Entrez l'État/Province,Inserisci Stato/Provincia
+placeholders.postalCode,Enter Zip/Postal Code,Entrez le Code Postal,Inserisci Codice Postale
+placeholders.emptyDropdown,No results found,Aucun résultat trouvé,Nessun risultato trovato
+placeholders.userProfile,User Profile,Profil Utilisateur,Profilo Utente
+placeholders.uploadProfile,Upload Profile,Télécharger le Profil,Carica Profilo
+placeholders.generalPlaceholder,Enter {fieldName},Entrez {fieldName},Inserisci {fieldName}
+placeholders.selectPlaceholder,Select {fieldName},Sélectionnez {fieldName},Seleziona {fieldName}
+errors.email.required,Email is required.,L'e-mail est requis.,L'email è obbligatoria.
+errors.email.invalid,Invalid email address.,Adresse e-mail invalide.,Indirizzo email non valido.
+errors.password.required,Password is required.,Le mot de passe est requis.,La password è obbligatoria.
+errors.password.minLength,Password must be at least {min} characters.,Le mot de passe doit comporter au moins {min} caractères.,La password deve contenere almeno {min} caratteri.
+errors.password.strength,"Password must contain at least {strength} of the following: lowercase letters, uppercase letters, numbers, and special characters.","Le mot de passe doit contenir au moins {strength} des éléments suivants : lettres minuscules, lettres majuscules, chiffres et caractères spéciaux.","La password deve contenere almeno {strength} dei seguenti: lettere minuscole, lettere maiuscole, numeri e caratteri speciali."
+errors.password.mismatch,Passwords do not match.,Les mots de passe ne correspondent pas.,Le password non corrispondono.
+errors.firstName.required,First name is required.,Le prénom est requis.,Il nome è obbligatorio.
+errors.lastName.required,Last name is required.,Le nom est requis.,Il cognome è obbligatorio.
+errors.name.required,Name is required.,Le nom est requis.,Il nome è obbligatorio.
+errors.message.required,Message is required.,Le message est requis.,Il messaggio è obbligatorio.
+errors.street.required,Street Address is required.,L'adresse est requise.,L'indirizzo è obbligatorio.
+errors.city.required,City is required.,La ville est requise.,La città è obbligatoria.
+errors.region.required,Please Select Region.,Veuillez sélectionner une région.,Seleziona la regione.
+errors.postcode.required,Zip/Postal Code is required.,Le code postal est requis.,Il codice postale è obbligatorio.
+errors.company.required,Company is required.,La société est requise.,L'azienda è obbligatoria.
+errors.country.required,Please Select Country.,Veuillez sélectionner un pays.,Seleziona il paese.
+errors.phoneNumber.required,Phone Number is required,Le numéro de téléphone est requis,Il numero di telefono è obbligatorio
+errors.phoneNumber.invalid,Invalid phone number.,Numéro de téléphone invalide.,Numero di telefono non valido.
+errors.summary.required,Summary is required.,Le résumé est requis.,Il riepilogo è obbligatorio.
+errors.reviewDetail.required,Review Description is required.,La description de l'avis est requise.,La descrizione della recensione è obbligatoria.
+errors.rating.required,Please select one of each of the ratings above.,Veuillez sélectionner l'une des évaluations ci-dessus.,Seleziona uno di ciascuno dei punteggi sopra.
+errors.nickname.required,Nickname is required.,Le surnom est requis.,Il soprannome è obbligatorio.
+errors.title.required,Title is required.,Le titre est requis.,Il titolo è obbligatorio.
+errors.detail.required,Detail is required.,Le détail est requis.,Il dettaglio è obbligatorio.
+errors.couponCode.required,Coupon code is required.,Le code de coupon est requis.,Il codice coupon è obbligatorio.
+errors.general.required,This field is required.,Ce champ est requis.,Questo campo è obbligatorio.
+errors.general.maxLength,Maximum length is {max} characters.,La longueur maximale est de {max} caractères.,La lunghezza massima è {max} caratteri.
+errors.general.allowedFiles,Allowed file types: {types},Types de fichiers autorisés : {types},Tipi di file consentiti: {types}
+errors.general.invalidImageDimensions,"Invalid image dimensions. Required: {requiredWidth}x{requiredHeight}, but got: {receivedWidth}x{receivedHeight}.","Dimensions d'image invalides. Requis : {requiredWidth}x{requiredHeight}, mais obtenu : {receivedWidth}x{receivedHeight}.","Dimensioni immagine non valide. Richiesto: {requiredWidth}x{requiredHeight}, ma ricevuto: {receivedWidth}x{receivedHeight}."
+errors.general.invalidImage,Invalid image.,Image invalide.,Immagine non valida.
+errors.general.fieldRequired,{field} is required.,{field} est requis.,{field} è obbligatorio.
+errors.general.minRequired,Minimum required: {min},Minimum requis : {min},Minimo richiesto: {min}
+errors.general.maxAllowed,Maximum allowed: {max},Maximum autorisé : {max},Massimo consentito: {max}
+errors.general.minNumber,Please enter a number greater than {min} in this field.,Veuillez entrer un nombre supérieur à {min} dans ce champ.,Inserisci un numero maggiore di {min} in questo campo.
+errors.general.minExceeded,Minimum must be {min},Minimum must be {min},Minimum must be {min}
+errors.general.maxExceeded,Maximum must be {max},Maximum must be {max},Maximum must be {max}
+errors.shippingAddress.required,Please select a shipping address.,Veuillez sélectionner une adresse d'expédition.,Seleziona un indirizzo di spedizione.
+errors.billingAddress.required,Please select a billing address.,Veuillez sélectionner une adresse de facturation.,Seleziona un indirizzo di fatturazione.
+errors.billingAndShipping.required,Please select shipping and billing addresses.,Veuillez sélectionner les adresses d'expédition et de facturation.,Seleziona indirizzi di spedizione e fatturazione.
+errors.poNumber.required,Purchase order number is required.,Le numéro de bon de commande est requis.,Il numero d'ordine di acquisto è obbligatorio.
+messages.general.unexpectedError,An unexpected error occurred. Please try again later.,Une erreur inattendue est survenue. Veuillez réessayer plus tard.,Si è verificato un errore imprevisto. Riprova più tardi.
+messages.general.restrictedActionError,"Please log in to continue. If you're already logged in, refresh the page and try again.","Veuillez vous connecter pour continuer. Si vous êtes déjà connecté, actualisez la page et réessayez.","Accedi per continuare. Se hai già effettuato l'accesso, aggiorna la pagina e riprova."
+messages.newsletter.success,You have successfully subscribed to the newsletter.,Vous vous êtes abonné avec succès à la newsletter.,Ti sei iscritto con successo alla newsletter.
+messages.newsletter.error,Subscription failed. Please try again later.,L'abonnement a échoué. Veuillez réessayer plus tard.,L'iscrizione è fallita. Riprova più tardi.
+messages.newsletter.updateSuccess,Newsletter subscription updated successfully.,Abonnement à la newsletter mis à jour avec succès.,Iscrizione alla newsletter aggiornata con successo.
+messages.newsletter.updateError,Failed to update newsletter subscription.,Échec de la mise à jour de l'abonnement à la newsletter.,Impossibile aggiornare l'iscrizione alla newsletter.
+messages.contactUs.success,Thanks for contacting us with your comments and questions. We will respond to you very soon.,Merci de nous avoir contactés avec vos commentaires et questions. Nous vous répondrons très bientôt.,Grazie per averci contattato con i tuoi commenti e domande. Ti risponderemo molto presto.
+messages.search.searchResults,Search Results,Résultats de Recherche,Risultati di Ricerca
+messages.search.searchResultsFor,Search Results for,Résultats de Recherche pour,Risultati di Ricerca per
+messages.search.searchNoResults,Stay connected to discover our exciting range of products.,Restez connecté pour découvrir notre gamme de produits passionnants.,Rimani connesso per scoprire la nostra entusiasmante gamma di prodotti.
+messages.register.success,Registration successful,Inscription réussie,Registrazione avvenuta con successo
+messages.login.success,Logged in successfully!,Connecté avec succès !,Accesso avvenuto con successo!
+messages.accountVerify.success,"Account verified successfully, Please login to continue!","Compte vérifié avec succès, veuillez vous connecter pour continuer !","Account verificato con successo, Esegui l'accesso per continuare!"
+messages.accountVerify.error,Unable to verify account. Please try again later.,Impossible de vérifier le compte. Veuillez réessayer plus tard.,Impossibile verificare l'account. Riprova più tardi.
+messages.forgotPassword.success,Password reset link has been sent to your email.,Le lien de réinitialisation du mot de passe a été envoyé à votre e-mail.,Il link per reimpostare la password è stato inviato alla tua email.
+messages.resetPassword.success,Password reset successful!,Réinitialisation du mot de passe réussie !,Reimpostazione della password avvenuta con successo!
+messages.accountInformation.success,Account information updated successfully!,Informations sur le compte mises à jour avec succès !,Informazioni sull'account aggiornate con successo!
+messages.cart.updateQuantitySuccess,Quantity updated successfully!,Quantité mise à jour avec succès !,Quantità aggiornata con successo!
+messages.cart.updateQuantityError,Failed to update quantity.,Échec de la mise à jour de la quantité.,Impossibile aggiornare la quantità.
+messages.cart.clearCustomerCartSuccess,Customer cart cleared successfully!,Panier client vidé avec succès !,Carrello del cliente svuotato con successo!
+messages.cart.clearCustomerCartError,Failed to clear customer cart.,Échec de la vidange du panier client.,Impossibile svuotare il carrello del cliente.
+messages.cart.removeItemSuccess,Item removed from successfully!,Article supprimé du panier avec succès !,Articolo rimosso dal carrello con successo!
+messages.cart.removeItemError,Failed to remove item.,Échec de la suppression de l'article du panier.,Impossibile rimuovere l'articolo dal carrello.
+messages.cart.couponSuccess,Coupon applied successfully!,Coupon appliqué avec succès !,Coupon applicato con successo!
+messages.cart.couponError,Failed to apply coupon.,Échec de l'application du coupon.,Impossibile applicare il coupon.
+messages.cart.removeCouponSuccess,Coupon removed successfully!,Coupon supprimé avec succès !,Coupon rimosso con successo!
+messages.cart.removeCouponError,Failed to remove coupon.,Échec de la suppression du coupon.,Impossibile rimuovere il coupon.
+messages.cart.moveToWishlistSuccess,The item has been successfully moved to your wishlist.,L'article a été déplacé avec succès vers votre liste de souhaits.,L'articolo è stato spostato con successo nella tua lista dei desideri.
+messages.cart.moveToWishlistError,An error occurred while moving the item to your wishlist.,Une erreur est survenue lors du déplacement de l'article vers votre liste de souhaits.,Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri.
+messages.cart.addToCartSuccess,The item has been successfully added to your cart.,L'article a été ajouté avec succès à votre panier.,L'articolo è stato aggiunto con successo al tuo carrello.
+messages.cart.addToCartError,An error occurred while adding the item to your cart.,Une erreur s'est produite lors de l'ajout de l'article à votre panier.,Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello.
+messages.cart.cartItemNotFound,The cart item isn't found. Verify the item and try again.,L'élément du panier n'a pas été trouvé. Veuillez vérifier l'élément et réessayer.,L'articolo del carrello non è stato trovato. Verificare l'articolo e riprovare.
+messages.cart.noQuotesAvailable,No shipping options available for this address.,Aucune option d'expédition disponible pour cette adresse.,Nessuna opzione di spedizione disponibile per questo indirizzo.
+messages.cart.selectOptionToViewPrice,Please select other required option(s) to view the price based on your entered quantity.,Veuillez sélectionner les autres options requises pour voir le prix en fonction de la quantité saisie.,Seleziona le altre opzioni richieste per visualizzare il prezzo in base alla quantità inserita.
+messages.cart.invalidQuantityFormat,Please enter a valid number for quantity.,Veuillez entrer un nombre valide pour la quantité.,Inserisci un numero valido per la quantità.
+messages.cart.maxQuantityExceeded,You can’t order more than {max} unit(s).,Vous ne pouvez pas commander plus de {max} unité(s).,Non puoi ordinare più di {max} unità.
+messages.cart.minQuantityRequired,A minimum of {min} unit(s) is required to proceed.,Un minimum de {min} unité(s) est requis pour continuer.,È necessario un minimo di {min} unità per procedere.
+messages.cart.minimumQuantityToAddToCart,Please enter a quantity for at least one option before adding to cart.,Veuillez saisir une quantité pour au moins une option avant d'ajouter au panier.,Inserisci una quantità per almeno un'opzione prima di aggiungere al carrello.
+messages.cart.printingRequired,At least one printing method and location is required.,Au moins une méthode et un emplacement d'impression sont requis.,È richiesto almeno un metodo e una posizione di stampa.
+messages.cart.stockAvailable,Only {qty} items available in stock.,Seulement {qty} articles disponibles en stock.,Solo {qty} articoli disponibili in magazzino.
+messages.wishlist.notLoggedIn,You must be logged in to add products to your wishlist.,Vous devez être connecté pour ajouter des produits à votre liste de souhaits.,Devi accedere per aggiungere prodotti alla tua lista dei desideri.
+messages.wishlist.loginNow,Log in now,Connectez-vous maintenant,Accedi ora
+messages.wishlist.toContinue,to continue.,pour continuer.,per continuare.
+messages.wishlist.addToWishlistError,Something went wrong while adding the product to your wishlist.,Une erreur s'est produite lors de l'ajout du produit à votre liste de souhaits.,Qualcosa è andato storto durante l'aggiunta del prodotto alla tua lista dei desideri.
+messages.wishlist.addToWishlistSuccess,The product has been successfully added to your wishlist.,Le produit a été ajouté avec succès à votre liste de souhaits.,Il prodotto è stato aggiunto con successo alla tua lista dei desideri.
+messages.wishlist.updateToWishlistError,Something went wrong while updating the product to your wishlist.,Une erreur s'est produite lors de la mise à jour du produit dans votre liste de souhaits.,Qualcosa è andato storto durante l'aggiornamento del prodotto nella tua lista dei desideri.
+messages.wishlist.updateToWishlistSuccess,The product has been successfully updated to your wishlist.,Le produit a été mis à jour avec succès dans votre liste de souhaits.,Il prodotto è stato aggiornato con successo nella tua lista dei desideri.
+messages.wishlist.removeFromWishlistError,Something went wrong while removing the product from your wishlist.,Une erreur s'est produite lors de la suppression du produit de votre liste de souhaits.,Qualcosa è andato storto durante la rimozione del prodotto dalla tua lista dei desideri.
+messages.wishlist.emptyWishlist,Looks like your wishlist is empty. Start adding your favorites!,Il semble que votre liste de souhaits soit vide. Commencez à ajouter vos favoris !,Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!
+messages.wishlist.emailRequired,Email is required.,L'e-mail est requis.,L'email è obbligatoria.
+messages.wishlist.emailInvalid,Invalid email(s):,E-mail(s) invalide(s) :,Email non valide:
+messages.wishlist.emailLimitExceeded,You have exceeded the allowed number of email addresses.,Vous avez dépassé le nombre d'adresses e-mail autorisées.,Hai superato il numero consentito di indirizzi email.
+messages.wishlist.textLimitExceeded,The text exceeds the allowed character limit.,Le texte dépasse la limite de caractères autorisée.,Il testo supera il limite di caratteri consentito.
+messages.wishlist.shareWishlistSuccess,Your wishlist has been successfully shared via email!,Votre liste de souhaits a été partagée avec succès par e-mail !,La tua lista dei desideri è stata condivisa con successo via email!
+messages.wishlist.shareWishlistFailure,Something went wrong. Unable to send the email. Please try again later.,Une erreur s'est produite. Impossible d'envoyer l'e-mail. Veuillez réessayer plus tard.,Qualcosa è andato storto. Impossibile inviare l'email. Riprova più tardi.
+messages.checkout.formError,Please fill in all required fields to proceed.,Veuillez remplir tous les champs obligatoires pour continuer.,Compila tutti i campi obbligatori per procedere.
+messages.quote.addToQuoteSuccess,The item has been successfully added to your quote.,L'article a été ajouté avec succès à votre devis.,L'articolo è stato aggiunto con successo al tuo preventivo.
+messages.quote.updateQuoteSuccess,The item has been successfully updated to your quote.,L'article a été mis à jour avec succès dans votre devis.,L'articolo è stato aggiornato correttamente nel tuo preventivo.
+messages.quote.addToQuoteError,An error occurred while adding the item to your quote.,Une erreur s'est produite lors de l'ajout de l'article à votre devis.,Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo.
+messages.quote.addCommentToQuoteError,An error occurred while adding the comment to your quote.,Une erreur s'est produite lors de l'ajout du commentaire à votre devis.,Si è verificato un errore durante l'aggiunta del commento al tuo preventivo.
+messages.quote.clearCustomerQuoteSuccess,Customer quote cleared successfully!,Devis client vidé avec succès !,Preventivo cliente cancellato con successo!
+messages.quote.clearCustomerQuoteError,Failed to clear customer quote.,Échec de la suppression du devis client.,Impossibile cancellare il preventivo cliente.
+messages.quote.quoteItemNotFound,The quote item isn't found. Verify the item and try again.,The quote item isn't found. Verify the item and try again.,The quote item isn't found. Verify the item and try again.
+pagination.prevLabel,Previous,Précédent,Precedente
+pagination.nextLabel,Next,Suivant,Successivo
+pagination.showing,Showing,Affichage,Mostrando
+pagination.of,of,de,di
+pagination.results,results,résultats,risultati
+pagination.for,for,pour,per
+pagination.resultsPerPage,Results per page,Résultats par page,Risultati per pagina
+orderDetails.order,Order,Commande,Ordine
+orderDetails.reorder,Reorder,Commander à Nouveau,Riordina
+orderDetails.printOrder,Print Order,Imprimer la Commande,Stampa Ordine
+orderDetails.productName,Product Name,Nom du Produit,Nome Prodotto
+orderDetails.sku,SKU,SKU,SKU
+orderDetails.price,Price,Prix,Prezzo
+orderDetails.qty,Qty,Qté,Qtà
+orderDetails.subtotal,Subtotal,Sous-Total,Subtotale
+orderDetails.ordered,Ordered,Commandé,Ordinato
+orderDetails.shipped,Shipped,Expédié,Spedito
+orderDetails.refunded,Refunded,Remboursé,Rimborsato
+orderDetails.exclTax,Excl. Tax,Hors Taxe,Escl. Tassa
+orderDetails.inclTax,Incl. Tax,TTC,Incl. Tassa
+orderDetails.shippingHandling,Shipping & Handling,Expédition & Manutention,Spedizione e Gestione
+orderDetails.grandTotal,Grand Total,Total Général,Totale Generale
+orderDetails.tax,Tax,Taxe,Tassa
+orderDetails.orderInformation,Order Information,Informations sur la Commande,Informazioni Ordine
+orderDetails.shipping,Shipping,Expédition,Spedizione
+orderDetails.address,Address,Adresse,Indirizzo
+orderDetails.billing,Billing,Facturation,Fatturazione
+orderDetails.methodInformation,Method Information,Informations sur la Méthode,Informazioni Metodo
+orderDetails.payment,Payment,Paiement,Pagamento
+orderDetails.itemsOrdered,Items Ordered,Articles Commandés,Articoli Ordinati
+orderDetails.invoice,Invoice,Facture,Fattura
+orderDetails.invoices,Invoices,Factures,Fatture
+orderDetails.shipments,Shipments,Expéditions,Spedizioni
+orderDetails.shipment,Shipment,Expédition,Spedizione
+orderDetails.refunds,Refunds,Remboursements,Rimborsi
+orderDetails.qtyShipped,Qty Shipped,Qté Expédiée,Qtà Spedita
+orderDetails.printInvoice,Print Invoice,Imprimer la Facture,Stampa Fattura
+orderDetails.printAllInvoices,Print All Invoices,Imprimer Toutes les Factures,Stampa Tutte le Fatture
+orderDetails.qtyInvoiced,Qty Invoiced,Qté Facturée,Qtà Fatturata
+orderDetails.printShipment,Print Shipment,Imprimer l'Expédition,Stampa Spedizione
+orderDetails.printAllShipments,Print All Shipments,Imprimer Toutes les Expéditions,Stampa Tutte le Spedizioni
+orderDetails.trackThisShipment,Track This Shipment,Suivre Cette Expédition,Traccia Questa Spedizione
+orderDetails.refund,Refund,Remboursement,Rimborso
+orderDetails.printRefund,Print Refund,Imprimer le Remboursement,Stampa Rimborso
+orderDetails.printAllRefunds,Print All Refunds,Imprimer Tous les Remboursements,Stampa Tutti i Rimborsi
+orderDetails.discountAmount,Discount,Remise,Sconto
+orderDetails.rowTotal,Row Total,Total de la Ligne,Totale Riga
+orderDetails.aboutYourOrder,About Your Order,À Propos de Votre Commande,Informazioni sul Tuo Ordine
+orderDetails.allInvoices,All Invoices,Toutes les Factures,Tutte le Fatture
+orderDetails.allShipments,All Shipments,Toutes les Expéditions,Tutte le Spedizioni
+orderDetails.allRefunds,All Refunds,Tous les Remboursements,Tutti i Rimborsi
+socialMediaShare.facebook.title,Share on Facebook,Partager sur Facebook,Condividi su Facebook
+socialMediaShare.twitter.title,Share on Twitter,Partager sur Twitter,Condividi su Twitter
+socialMediaShare.linkedin.title,Share on LinkedIn,Partager sur LinkedIn,Condividi su LinkedIn
+socialMediaShare.whatsapp.title,Share on WhatsApp,Partager sur WhatsApp,Condividi su WhatsApp
+socialMediaShare.whatsapp.message,Check out this product:,Découvrez ce produit :,Dai un'occhiata a questo prodotto:
+socialMediaShare.email.title,Share via Email,Partager par E-mail,Condividi via Email
