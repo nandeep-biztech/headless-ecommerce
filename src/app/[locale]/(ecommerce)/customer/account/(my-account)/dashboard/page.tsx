@@ -67,7 +67,7 @@ const MyAccountDashboard = () => {
               ImageComponent={Image}
               onFormSubmit={handleProfileUpload}
               handleEdit={() => router.push(ROUTES.MYACCOUNT_INFORMATION)}
-              defaultImage={"/images/user.jpg"}
+              defaultImage={"/images/user.svg"}
             />
           )}
         </div>
