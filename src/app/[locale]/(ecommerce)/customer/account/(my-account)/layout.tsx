@@ -155,22 +155,26 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
             }}
             orientation="vertical"
           >
-            <Tabs.List className="flex lg:flex-col overflow-x-auto w-full lg:w-80 bg-lightbg rounded-lg overflow-hidde *:border-b *:text-left *:text-nowrap *:xl:leading-8 *:p-3 lg:*:p-5 *:md:text-lg *:xl:text-xl *:font-medium *:transition-all *:duration-300 *:ease-in *:bg-transparent">
-              {tabList.map((tab) => (
-                <Tabs.Trigger
-                  key={tab.value}
-                  value={tab.value}
-                  className={tab.className}
-                  onClick={() => router.push(`${storeURL}${tab.href}`)}
-                >
-                  {tab.href ? (
-                    <Link href={`${storeURL}${tab.href}`}>{tab.label}</Link>
-                  ) : (
-                    tab.label
-                  )}
-                </Tabs.Trigger>
-              ))}
-            </Tabs.List>
+            <div className="max-lg:overflow-x-auto max-lg:bg-lightbg max-lg:rounded-lg">
+              <Tabs.List className="flex lg:flex-col w-full lg:w-80 lg:bg-lightbg lg:rounded-lg  *:border-b *:text-left *:text-nowrap *:xl:leading-8 *:p-3 lg:*:p-5 *:md:text-lg *:xl:text-xl *:font-medium *:transition-all *:duration-300 *:ease-in *:bg-transparent">
+                {tabList.map((tab) => (
+                  <Tabs.Trigger
+                    key={tab.value}
+                    value={tab.value}
+                    className={tab.className}
+                    onClick={() => router.push(`${storeURL}${tab.href}`)}
+                  >
+                    {tab.href ? (
+                      <Link href={`${storeURL}${tab.href}`}>{tab.label}</Link>
+                    ) : (
+                      tab.label
+                    )}
+                  </Tabs.Trigger>
+                ))}
+              </Tabs.List>
+              <RecentlyOrderItems className="w-80 mt-10 hidden lg:block" />
+              <RecentlyWishlistItems className="w-80 pt-10 hidden lg:block" />
+            </div>
             <div
               className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7"
               id="accountTop"
@@ -178,8 +182,8 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
               {children}
             </div>
           </Tabs.Root>
-          <RecentlyOrderItems className="w-80 mt-10" />
-          <RecentlyWishlistItems className="w-80 pt-10" />
+          <RecentlyOrderItems className="w-full mt-10 block lg:hidden" />
+          <RecentlyWishlistItems className="w-full pt-10 block lg:hidden" />
         </div>
       </section>
     </>

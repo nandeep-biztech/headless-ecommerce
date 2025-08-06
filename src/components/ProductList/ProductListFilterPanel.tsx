@@ -266,8 +266,8 @@ const ProductListFilterPanel = ({
       )}
       {customerInfo && (
         <>
-          <RecentlyOrderItems />
-          <RecentlyWishlistItems />
+          <RecentlyOrderItems className="hidden md:block" />
+          <RecentlyWishlistItems className="hidden md:block" />
         </>
       )}
     </div>

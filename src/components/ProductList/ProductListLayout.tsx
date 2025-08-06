@@ -37,6 +37,9 @@ import {
   NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
 } from "@/constants/customer";
 import { useSetting } from "@/contexts/SettingContext";
+import RecentlyOrderItems from "./RecentlyOrderItems";
+import RecentlyWishlistItems from "./RecentlyWishlistItems";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -57,6 +60,7 @@ const ProductListLayout = ({
   isCategoryDetailLoading = false,
   isSearchPage = false,
 }: ProductListLayoutProps) => {
+  const { customerInfo } = useCustomerInfo();
   const { localization, storeDetails } = useLocalization();
   const { currencySettings } = useSetting();
 
@@ -381,6 +385,12 @@ const ProductListLayout = ({
                   categoryId={categoryDetail?.id}
                   isProductsLoading={productState.isLoading}
                 />
+                {customerInfo && (
+                  <>
+                    <RecentlyOrderItems className="block md:hidden mt-10 w-full" />
+                    <RecentlyWishlistItems className="block md:hidden pt-10 w-full" />
+                  </>
+                )}
               </>
             )}
 
