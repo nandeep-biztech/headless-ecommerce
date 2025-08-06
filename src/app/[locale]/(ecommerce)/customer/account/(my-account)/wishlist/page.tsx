@@ -209,8 +209,28 @@ const MyAccountWishlist = () => {
       const cartResult = await addToCartFromCard(
         {
           items: [
-            { sku: product.sku, qty: 1, productId: product.id.toString() },
+            {
+              sku: product.sku,
+              qty: product.qty ?? 1,
+              productId: product.productId?.toString() ?? "",
+              attributes:
+                "configurableOptions" in product
+                  ? (
+                      product.configurableOptions as WishlistAPI.WishlistItem["configurableOptions"]
+                    )?.map((item) => ({
+                      optionId: item.optionId,
+                      optionValue: item.optionValue,
+                    }))
+                  : [],
+            },
           ],
+          options:
+            product.customOptions?.map((item) => ({
+              optionId: item.optionId,
+              optionValue: item.optionValue,
+              ...(item.fileContent ? { fileContent: item.fileContent } : {}),
+              ...(item.type ? { type: item.type } : {}),
+            })) ?? [],
         },
         product.customAttributes.urlKey ?? ""
       );

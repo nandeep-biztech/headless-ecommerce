@@ -8,7 +8,7 @@ import {
   RangeSlider,
 } from "headless-ui-components/FilterPanel";
 import { NestedCategoryList } from "headless-ui-components/Category";
-import { CategoryAPI } from "headless-api-wrapper-types";
+import { CategoryAPI, OrderAPI, WishlistAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import { useState, useMemo, useCallback, memo, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -30,11 +30,35 @@ const ProductListFilterPanel = ({
   isFilterSidebarOpen,
   setIsFilterSidebarOpen,
   parsedSearchParams,
+  recentlyOrderedItems,
+  isRecentlyOrderedItemsLoading,
+  isRecentlyOrderedItemsAddToCartExecuting,
+  selectedItems,
+  handleItemSelection,
+  handleAddSelectedToCart,
+  recentlyWishlistItems,
+  isWishlistItemsLoading,
+  isWishlistItemsAddToCartExecuting,
+  handleAddWishlistItemToCart,
+  handleRemoveWishlistItem,
 }: {
   filterPanel: CategoryAPI.ListingFilterSectionResponse;
   isFilterSidebarOpen: boolean;
   setIsFilterSidebarOpen: (isFilterSidebarOpen: boolean) => void;
   parsedSearchParams: SearchParams;
+  recentlyOrderedItems: OrderAPI.RecentlyOrderedItem[];
+  isRecentlyOrderedItemsLoading: boolean;
+  isRecentlyOrderedItemsAddToCartExecuting: boolean;
+  selectedItems: Set<string>;
+  handleItemSelection: (index: number, checked: boolean) => void;
+  handleAddSelectedToCart: () => Promise<void>;
+  recentlyWishlistItems: WishlistAPI.WishlistItem[];
+  isWishlistItemsLoading: boolean;
+  isWishlistItemsAddToCartExecuting: boolean;
+  handleAddWishlistItemToCart: (
+    item: WishlistAPI.WishlistItem
+  ) => Promise<void>;
+  handleRemoveWishlistItem: (wishlistItemId: number) => void;
 }) => {
   const { customerInfo } = useCustomerInfo();
   const { currencySettings } = useSetting();
@@ -266,8 +290,23 @@ const ProductListFilterPanel = ({
       )}
       {customerInfo && (
         <>
-          <RecentlyOrderItems className="hidden md:block" />
-          <RecentlyWishlistItems className="hidden md:block" />
+          <RecentlyOrderItems
+            className="hidden md:block"
+            recentlyOrderedItems={recentlyOrderedItems}
+            isLoading={isRecentlyOrderedItemsLoading}
+            isAddToCartExecuting={isRecentlyOrderedItemsAddToCartExecuting}
+            selectedItems={selectedItems}
+            onItemSelection={handleItemSelection}
+            onAddSelectedToCart={handleAddSelectedToCart}
+          />
+          <RecentlyWishlistItems
+            className="hidden md:block"
+            wishlistItems={recentlyWishlistItems}
+            isLoading={isWishlistItemsLoading}
+            isAddToCartExecuting={isWishlistItemsAddToCartExecuting}
+            onAddWishlistItemToCart={handleAddWishlistItemToCart}
+            onRemoveWishlistItem={handleRemoveWishlistItem}
+          />
         </>
       )}
     </div>

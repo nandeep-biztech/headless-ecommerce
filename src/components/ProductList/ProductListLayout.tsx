@@ -40,6 +40,9 @@ import { useSetting } from "@/contexts/SettingContext";
 import RecentlyOrderItems from "./RecentlyOrderItems";
 import RecentlyWishlistItems from "./RecentlyWishlistItems";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { useRecentlyOrderedItems } from "@/hooks/useRecentlyOrderedItems";
+import { useRecentlyWishlistItems } from "@/hooks/useRecentlyWishlistItems";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -71,6 +74,31 @@ const ProductListLayout = ({
   const hasFetchedInitialData = useRef<boolean>(false);
   const [isFetchingInitialData, setIsFetchingInitialData] =
     useState<boolean>(false);
+
+  const {
+    recentlyOrderedItems,
+    isLoading: isRecentlyOrderedItemsLoading,
+    isAddToCartExecuting: isRecentlyOrderedItemsAddToCartExecuting,
+    selectedItems,
+    handleItemSelection,
+    handleAddSelectedToCart,
+    alert: recentlyOrderedAlert,
+    clearAlert: recentlyOrderedClearAlert,
+  } = useRecentlyOrderedItems();
+  const {
+    wishlistItems,
+    isLoading: isWishlistItemsLoading,
+    isAddToCartExecuting: isWishlistItemsAddToCartExecuting,
+    handleAddWishlistItemToCart,
+    handleRemoveWishlistItem,
+    alert: recentlyWishlistAlert,
+    clearAlert: recentlyWishlistClearAlert,
+  } = useRecentlyWishlistItems();
+
+  const mergedAlert = recentlyOrderedAlert || recentlyWishlistAlert;
+  const mergedClearAlert = recentlyOrderedAlert
+    ? recentlyOrderedClearAlert
+    : recentlyWishlistClearAlert;
 
   // UI State
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
@@ -341,6 +369,13 @@ const ProductListLayout = ({
       )}
       <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
+          {mergedAlert && (
+            <Alert
+              message={mergedAlert.message}
+              type={mergedAlert.type}
+              onClose={mergedClearAlert}
+            />
+          )}
           {isCategoryDetailLoading ? (
             <div className="mb-6 xl:mb-10 max-[767px]:justify-center">
               <div className="bg-gray-300 skeleton h-10 md:h-14 rounded-md w-full md:w-96 mt-2"></div>
@@ -369,6 +404,21 @@ const ProductListLayout = ({
                 isFilterSidebarOpen={isFilterSidebarOpen}
                 setIsFilterSidebarOpen={setIsFilterSidebarOpen}
                 parsedSearchParams={parsedSearchParams}
+                recentlyOrderedItems={recentlyOrderedItems}
+                isRecentlyOrderedItemsLoading={isRecentlyOrderedItemsLoading}
+                isRecentlyOrderedItemsAddToCartExecuting={
+                  isRecentlyOrderedItemsAddToCartExecuting
+                }
+                selectedItems={selectedItems}
+                handleItemSelection={handleItemSelection}
+                handleAddSelectedToCart={handleAddSelectedToCart}
+                recentlyWishlistItems={wishlistItems}
+                isWishlistItemsLoading={isWishlistItemsLoading}
+                isWishlistItemsAddToCartExecuting={
+                  isWishlistItemsAddToCartExecuting
+                }
+                handleAddWishlistItemToCart={handleAddWishlistItemToCart}
+                handleRemoveWishlistItem={handleRemoveWishlistItem}
               />
             )}
             {isFetchingInitialData ||
@@ -387,8 +437,25 @@ const ProductListLayout = ({
                 />
                 {customerInfo && (
                   <>
-                    <RecentlyOrderItems className="block md:hidden mt-10 w-full" />
-                    <RecentlyWishlistItems className="block md:hidden pt-10 w-full" />
+                    <RecentlyOrderItems
+                      className="block md:hidden mt-10 w-full"
+                      recentlyOrderedItems={recentlyOrderedItems}
+                      isLoading={isRecentlyOrderedItemsLoading}
+                      isAddToCartExecuting={
+                        isRecentlyOrderedItemsAddToCartExecuting
+                      }
+                      selectedItems={selectedItems}
+                      onItemSelection={handleItemSelection}
+                      onAddSelectedToCart={handleAddSelectedToCart}
+                    />
+                    <RecentlyWishlistItems
+                      className="block md:hidden pt-10 w-full"
+                      wishlistItems={wishlistItems}
+                      isLoading={isWishlistItemsLoading}
+                      isAddToCartExecuting={isWishlistItemsAddToCartExecuting}
+                      onAddWishlistItemToCart={handleAddWishlistItemToCart}
+                      onRemoveWishlistItem={handleRemoveWishlistItem}
+                    />
                   </>
                 )}
               </>

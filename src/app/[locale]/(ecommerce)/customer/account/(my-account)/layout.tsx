@@ -12,6 +12,9 @@ import { BreadcrumbItem } from "@/types/productList.types";
 import { useSetting } from "@/contexts/SettingContext";
 import RecentlyOrderItems from "@/components/ProductList/RecentlyOrderItems";
 import RecentlyWishlistItems from "@/components/ProductList/RecentlyWishlistItems";
+import { useRecentlyOrderedItems } from "@/hooks/useRecentlyOrderedItems";
+import { useRecentlyWishlistItems } from "@/hooks/useRecentlyWishlistItems";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -26,6 +29,30 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const { designerSettings } = useSetting();
   const commonTabClassName =
     "data-[state=active]:bg-primary/[.08] data-[state=active]:text-primary last:border-b-0";
+  const {
+    recentlyOrderedItems,
+    isLoading: isRecentlyOrderedItemsLoading,
+    isAddToCartExecuting: isRecentlyOrderedItemsAddToCartExecuting,
+    selectedItems,
+    handleItemSelection,
+    handleAddSelectedToCart,
+    alert: recentlyOrderedAlert,
+    clearAlert: recentlyOrderedClearAlert,
+  } = useRecentlyOrderedItems();
+  const {
+    wishlistItems,
+    isLoading: isWishlistItemsLoading,
+    isAddingCartItem,
+    isRemovingWishlistItem,
+    handleAddWishlistItemToCart,
+    handleRemoveWishlistItem,
+    cartAlert: recentlyWishlistCartAlert,
+    clearCartAlert: recentlyWishlistCartClearAlert,
+  } = useRecentlyWishlistItems();
+
+  const mergedAlert = recentlyOrderedAlert || recentlyWishlistCartAlert;
+  const mergedClearAlert =
+    recentlyOrderedClearAlert || recentlyWishlistCartClearAlert;
 
   const { storeURL, localization } = useLocalization();
   const tabList = useMemo(
@@ -143,6 +170,13 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="">
         <div className="container container-small">
+          {mergedAlert && (
+            <Alert
+              message={mergedAlert.message}
+              type={mergedAlert.type}
+              onClose={mergedClearAlert}
+            />
+          )}
           <Tabs.Root
             className="w-full flex flex-wrap lg:items-start"
             value={selectedTab}
@@ -172,8 +206,24 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                   </Tabs.Trigger>
                 ))}
               </Tabs.List>
-              <RecentlyOrderItems className="w-80 mt-10 hidden lg:block" />
-              <RecentlyWishlistItems className="w-80 pt-10 hidden lg:block" />
+              <RecentlyOrderItems
+                className="w-80 mt-10 hidden lg:block"
+                recentlyOrderedItems={recentlyOrderedItems}
+                isLoading={isRecentlyOrderedItemsLoading}
+                isAddToCartExecuting={isRecentlyOrderedItemsAddToCartExecuting}
+                selectedItems={selectedItems}
+                onItemSelection={handleItemSelection}
+                onAddSelectedToCart={handleAddSelectedToCart}
+              />
+              <RecentlyWishlistItems
+                className="w-80 pt-10 hidden lg:block"
+                wishlistItems={wishlistItems}
+                isLoading={isWishlistItemsLoading}
+                addingCartItems={isAddingCartItem}
+                onAddWishlistItemToCart={handleAddWishlistItemToCart}
+                onRemoveWishlistItem={handleRemoveWishlistItem}
+                isRemovingWishlistItem={isRemovingWishlistItem}
+              />
             </div>
             <div
               className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7"
@@ -182,8 +232,24 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
               {children}
             </div>
           </Tabs.Root>
-          <RecentlyOrderItems className="w-full mt-10 block lg:hidden" />
-          <RecentlyWishlistItems className="w-full pt-10 block lg:hidden" />
+          <RecentlyOrderItems
+            className="w-full mt-10 block lg:hidden"
+            recentlyOrderedItems={recentlyOrderedItems}
+            isLoading={isRecentlyOrderedItemsLoading}
+            isAddToCartExecuting={isRecentlyOrderedItemsAddToCartExecuting}
+            selectedItems={selectedItems}
+            onItemSelection={handleItemSelection}
+            onAddSelectedToCart={handleAddSelectedToCart}
+          />
+          <RecentlyWishlistItems
+            className="w-full pt-10 block lg:hidden"
+            wishlistItems={wishlistItems}
+            isLoading={isWishlistItemsLoading}
+            addingCartItems={isAddingCartItem}
+            onAddWishlistItemToCart={handleAddWishlistItemToCart}
+            onRemoveWishlistItem={handleRemoveWishlistItem}
+            isRemovingWishlistItem={isRemovingWishlistItem}
+          />
         </div>
       </section>
     </>
