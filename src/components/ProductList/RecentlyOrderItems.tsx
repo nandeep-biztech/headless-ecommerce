@@ -100,7 +100,7 @@ const RecentlyOrderItems = ({
       <div className="mt-4 pt-3 flex items-center justify-between">
         <Button
           title={localization.products.cart}
-          className="btn-common btn-primary transition-all duration-300 ease-in w-fit block leading-8 lg:leading-loose lg:inline-block px-6 py-2 min-h-[auto]"
+          className="flex items-center justify-center btn-primary transition-all duration-300 ease-in text-sm px-4 py-2 min-h-[auto] min-w-[130px]"
           onClick={onAddSelectedToCart}
           disabled={isAddToCartExecuting || !someItemsSelected}
           loading={isAddToCartExecuting}

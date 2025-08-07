@@ -95,7 +95,7 @@ const RecentlyWishlistItems = ({
               <p className="text-sm text-gray-600 mb-2">{item.finalPrice}</p>
               <Button
                 title={localization.products.cart}
-                className="btn-primary transition-all duration-300 ease-in text-sm px-4 py-2 min-h-[auto]"
+                className="flex items-center justify-center btn-primary transition-all duration-300 ease-in text-sm px-4 py-2 min-h-[auto] min-w-[130px]"
                 onClick={() => onAddWishlistItemToCart(item)}
                 disabled={addingCartItems(item.wishlistItemId)}
                 loading={addingCartItems(item.wishlistItemId)}
