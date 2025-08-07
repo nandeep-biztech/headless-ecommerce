@@ -159,3 +159,72 @@ export function getQuoteNotFoundResponse<T>() {
     data: null,
   } as T;
 }
+
+// Enhanced function to parse and extract all attributes from script and link tags
+export const parseTags = (htmlString: string) => {
+  const scriptRegex = /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi;
+  const linkRegex = /<link\b[^>]*>/gi;
+
+  const scripts = htmlString.match(scriptRegex) || [];
+  const links = htmlString.match(linkRegex) || [];
+
+  return { scripts, links };
+};
+
+// Valid HTML attributes for script and link tags
+const VALID_SCRIPT_ATTRIBUTES = new Set([
+  'src', 'type', 'async', 'defer', 'crossorigin', 'integrity', 'nonce', 'referrerpolicy', 'id', 'class'
+]);
+
+const VALID_LINK_ATTRIBUTES = new Set([
+  'href', 'rel', 'type', 'media', 'sizes', 'integrity', 'crossorigin', 'hreflang', 'id', 'class'
+]);
+
+// Extract and validate attributes from an HTML tag
+export const extractAttributes = (tag: string, tagType: 'script' | 'link' = 'script') => {
+  const attributes: Record<string, string> = {};
+  const validAttributes = tagType === 'script' ? VALID_SCRIPT_ATTRIBUTES : VALID_LINK_ATTRIBUTES;
+  
+  // Enhanced regex to match all attribute patterns: key="value", key='value', key=value, or standalone attributes
+  const attributeRegex = /(\w+)\s*=\s*["']([^"']*)["']|(\w+)\s*=\s*([^\s>]+)|(\w+)(?=\s|>)/g;
+  let match;
+  
+  while ((match = attributeRegex.exec(tag)) !== null) {
+    const key = match[1] || match[3] || match[5];
+    const value = match[2] || match[4] || "";
+    
+    if (key && validAttributes.has(key.toLowerCase())) {
+      // Keep the original value as is, only filter valid attributes
+      if (value || key === 'async' || key === 'defer') {
+        attributes[key.toLowerCase()] = value || "true";
+      }
+    }
+  }
+  
+  return attributes;
+};
+
+// Parse script tag and extract all attributes and content
+export const parseScriptTag = (scriptTag: string) => {
+  const attributes = extractAttributes(scriptTag, 'script');
+  
+  // Extract script content (text between <script> and </script>)
+  const contentMatch = scriptTag.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
+  const content = contentMatch ? contentMatch[1].trim() : "";
+  
+  return {
+    attributes,
+    content,
+    originalTag: scriptTag
+  };
+};
+
+// Parse link tag and extract all attributes
+export const parseLinkTag = (linkTag: string) => {
+  const attributes = extractAttributes(linkTag, 'link');
+  
+  return {
+    attributes,
+    originalTag: linkTag
+  };
+};

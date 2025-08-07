@@ -382,6 +382,11 @@ const ProductDetailContainer = ({
     fetchData();
   }, [cartItemId, wishlistItemId, quoteItemId, urlParams, attributes]);
 
+  const loadReviewTab = async () => {
+    setSelectedTab(PRODUCT_DETAIL_TABS.REVIEWS);
+    await fetchReviews();
+  };
+
   const handleTabChange = async (tab: string) => {
     setSelectedTab(tab);
     if (tab === "reviews") {
@@ -536,9 +541,7 @@ const ProductDetailContainer = ({
                   ) ? (
                     <div
                       className="flex items-center justify-center space-x-1 cursor-pointer"
-                      onClick={() =>
-                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                      }
+                      onClick={loadReviewTab}
                     >
                       <div className="flex">
                         <Rating value={baseProduct.rating} />
@@ -553,9 +556,7 @@ const ProductDetailContainer = ({
                   ) : (
                     <div
                       className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
-                      onClick={() =>
-                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                      }
+                      onClick={loadReviewTab}
                     >
                       {localization.products.firstReviewMessage}
                     </div>

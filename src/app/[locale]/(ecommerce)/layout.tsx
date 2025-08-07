@@ -23,6 +23,7 @@ import {
   getTranslationData,
   updateLocaleDictionaries,
 } from "@/utils/translationUpdater";
+import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -133,8 +134,37 @@ export default async function RootLayout({
   const storeDetails = await getCurrentStoreDetails();
   const isPrintingPage = await isPrintingRoute();
 
+  const { scripts: headerScripts, links: headerLinks } = parseTags(
+    settings.data?.miscellaneous?.header ?? ""
+  );
+
   return (
     <html lang="en">
+      <head>
+        {headerLinks.map((link, index) => {
+          const parsedLink = parseLinkTag(link);
+          const { attributes } = parsedLink;
+
+          return <link key={`header-link-${index}`} {...attributes} />;
+        })}
+        {headerScripts.map((script, index) => {
+          const parsedScript = parseScriptTag(script);
+          const { attributes, content } = parsedScript;
+
+          if (attributes.src) {
+            return <script key={`header-script-${index}`} {...attributes} />;
+          } else if (content) {
+            return (
+              <script
+                key={`header-script-${index}`}
+                {...attributes}
+                dangerouslySetInnerHTML={{ __html: content }}
+              />
+            );
+          }
+          return null;
+        })}
+      </head>
       <body className={`${dmSans.className} antialiased`}>
         <NextTopLoader showSpinner={false} color="#000000" height={5} />
         <ProviderLayout
@@ -150,7 +180,7 @@ export default async function RootLayout({
             <Header headerData={headerData} currentLocale={localeToUse} />
           )}
           {children}
-          {!isPrintingPage && <Footer />}
+          {!isPrintingPage && <Footer settings={settings} />}
         </ProviderLayout>
       </body>
     </html>
