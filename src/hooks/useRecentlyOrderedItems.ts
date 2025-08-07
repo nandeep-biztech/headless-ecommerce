@@ -57,7 +57,6 @@ export const useRecentlyOrderedItems = () => {
           return selectedItems.has(index.toString());
         }) || [];
 
-      console.log("Selected items data:", selectedItemsData);
 
       const payload: Omit<CartAPI.AddToCartRequest, "cartId" | "storeId"> = {
         flag: "recently-order",
@@ -69,8 +68,6 @@ export const useRecentlyOrderedItems = () => {
           productId: item.productId,
         })),
       };
-
-      console.log("Adding selected items to cart:", payload);
 
       await addToCart(payload, () => {});
 

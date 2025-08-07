@@ -35,9 +35,11 @@ import { isMobile } from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useCart } from "@/hooks/useCart";
 import EmptyWishlist from "@/components/MyAccount/EmptyWishlist";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 
 const MyAccountWishlist = () => {
   const router = useRouter();
+  const { wishlistCount } = useWishlistItems();
   const { shareWishlistSettings } = useSetting();
   const { localization, storeURL } = useLocalization();
   const { setSEODetails } = useSEODetails();
@@ -123,7 +125,7 @@ const MyAccountWishlist = () => {
 
     fetchData();
     handleAlertFromQuery();
-  }, [fetchWishlist, handleAlertFromQuery]);
+  }, [fetchWishlist, handleAlertFromQuery, wishlistCount]);
 
   const handleViewChange = useCallback(
     (view: string) =>

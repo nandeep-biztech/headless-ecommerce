@@ -1,6 +1,6 @@
 import { getWishlist } from "@/actions/wishlist";
 import { useCart } from "@/hooks/useCart";
-import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { WishlistAPI } from "headless-api-wrapper-types";
 import { useCallback, useState, useEffect } from "react";
 import { useWishlist } from "./useWishlist";
 

@@ -88,17 +88,17 @@ const ProductListLayout = ({
   const {
     wishlistItems,
     isLoading: isWishlistItemsLoading,
-    isAddToCartExecuting: isWishlistItemsAddToCartExecuting,
+    isAddingCartItem,
+    isRemovingWishlistItem,
     handleAddWishlistItemToCart,
     handleRemoveWishlistItem,
-    alert: recentlyWishlistAlert,
-    clearAlert: recentlyWishlistClearAlert,
+    cartAlert: recentlyWishlistCartAlert,
+    clearCartAlert: recentlyWishlistCartClearAlert,
   } = useRecentlyWishlistItems();
 
-  const mergedAlert = recentlyOrderedAlert || recentlyWishlistAlert;
-  const mergedClearAlert = recentlyOrderedAlert
-    ? recentlyOrderedClearAlert
-    : recentlyWishlistClearAlert;
+  const mergedAlert = recentlyOrderedAlert || recentlyWishlistCartAlert;
+  const mergedClearAlert =
+    recentlyOrderedClearAlert || recentlyWishlistCartClearAlert;
 
   // UI State
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
@@ -410,15 +410,14 @@ const ProductListLayout = ({
                   isRecentlyOrderedItemsAddToCartExecuting
                 }
                 selectedItems={selectedItems}
-                handleItemSelection={handleItemSelection}
-                handleAddSelectedToCart={handleAddSelectedToCart}
-                recentlyWishlistItems={wishlistItems}
+                onItemSelection={handleItemSelection}
+                onAddSelectedToCart={handleAddSelectedToCart}
+                wishlistItems={wishlistItems}
                 isWishlistItemsLoading={isWishlistItemsLoading}
-                isWishlistItemsAddToCartExecuting={
-                  isWishlistItemsAddToCartExecuting
-                }
-                handleAddWishlistItemToCart={handleAddWishlistItemToCart}
-                handleRemoveWishlistItem={handleRemoveWishlistItem}
+                addingCartItems={isAddingCartItem}
+                onAddWishlistItemToCart={handleAddWishlistItemToCart}
+                onRemoveWishlistItem={handleRemoveWishlistItem}
+                isRemovingWishlistItem={isRemovingWishlistItem}
               />
             )}
             {isFetchingInitialData ||
@@ -452,9 +451,10 @@ const ProductListLayout = ({
                       className="block md:hidden pt-10 w-full"
                       wishlistItems={wishlistItems}
                       isLoading={isWishlistItemsLoading}
-                      isAddToCartExecuting={isWishlistItemsAddToCartExecuting}
+                      addingCartItems={isAddingCartItem}
                       onAddWishlistItemToCart={handleAddWishlistItemToCart}
                       onRemoveWishlistItem={handleRemoveWishlistItem}
+                      isRemovingWishlistItem={isRemovingWishlistItem}
                     />
                   </>
                 )}

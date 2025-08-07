@@ -34,13 +34,14 @@ const ProductListFilterPanel = ({
   isRecentlyOrderedItemsLoading,
   isRecentlyOrderedItemsAddToCartExecuting,
   selectedItems,
-  handleItemSelection,
-  handleAddSelectedToCart,
-  recentlyWishlistItems,
+  onItemSelection,
+  onAddSelectedToCart,
+  wishlistItems,
   isWishlistItemsLoading,
-  isWishlistItemsAddToCartExecuting,
-  handleAddWishlistItemToCart,
-  handleRemoveWishlistItem,
+  addingCartItems,
+  isRemovingWishlistItem,
+  onAddWishlistItemToCart,
+  onRemoveWishlistItem,
 }: {
   filterPanel: CategoryAPI.ListingFilterSectionResponse;
   isFilterSidebarOpen: boolean;
@@ -50,15 +51,14 @@ const ProductListFilterPanel = ({
   isRecentlyOrderedItemsLoading: boolean;
   isRecentlyOrderedItemsAddToCartExecuting: boolean;
   selectedItems: Set<string>;
-  handleItemSelection: (index: number, checked: boolean) => void;
-  handleAddSelectedToCart: () => Promise<void>;
-  recentlyWishlistItems: WishlistAPI.WishlistItem[];
+  onItemSelection: (index: number, checked: boolean) => void;
+  onAddSelectedToCart: () => Promise<void>;
+  wishlistItems: WishlistAPI.WishlistItem[];
   isWishlistItemsLoading: boolean;
-  isWishlistItemsAddToCartExecuting: boolean;
-  handleAddWishlistItemToCart: (
-    item: WishlistAPI.WishlistItem
-  ) => Promise<void>;
-  handleRemoveWishlistItem: (wishlistItemId: number) => void;
+  addingCartItems: (wishlistItemId: number) => boolean;
+  isRemovingWishlistItem: (wishlistItemId: number) => boolean;
+  onAddWishlistItemToCart: (item: WishlistAPI.WishlistItem) => Promise<void>;
+  onRemoveWishlistItem: (wishlistItem: WishlistAPI.WishlistItem) => void;
 }) => {
   const { customerInfo } = useCustomerInfo();
   const { currencySettings } = useSetting();
@@ -296,16 +296,17 @@ const ProductListFilterPanel = ({
             isLoading={isRecentlyOrderedItemsLoading}
             isAddToCartExecuting={isRecentlyOrderedItemsAddToCartExecuting}
             selectedItems={selectedItems}
-            onItemSelection={handleItemSelection}
-            onAddSelectedToCart={handleAddSelectedToCart}
+            onItemSelection={onItemSelection}
+            onAddSelectedToCart={onAddSelectedToCart}
           />
           <RecentlyWishlistItems
             className="hidden md:block"
-            wishlistItems={recentlyWishlistItems}
+            wishlistItems={wishlistItems}
             isLoading={isWishlistItemsLoading}
-            isAddToCartExecuting={isWishlistItemsAddToCartExecuting}
-            onAddWishlistItemToCart={handleAddWishlistItemToCart}
-            onRemoveWishlistItem={handleRemoveWishlistItem}
+            addingCartItems={addingCartItems}
+            onAddWishlistItemToCart={onAddWishlistItemToCart}
+            onRemoveWishlistItem={onRemoveWishlistItem}
+            isRemovingWishlistItem={isRemovingWishlistItem}
           />
         </>
       )}

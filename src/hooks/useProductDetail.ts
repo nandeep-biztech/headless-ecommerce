@@ -10,10 +10,7 @@ import {
   CartWishListFormData,
   SelectedPrintingMethod,
 } from "headless-ui-components/Cart/CartForm";
-import {
-  COOKIE_STORAGE_KEY,
-  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
-} from "@/constants/customer";
+import { RatingProps } from "headless-ui-components/Utilities";
 
 export interface ProcessResult {
   updatedFormValues: CartWishListFormData["attributes"];
@@ -36,12 +33,6 @@ export const useProductDetail = () => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { currencySettings, taxPriceDisplaySettings } = useSetting();
-
-  // Getters & States
-  const customerGroupId = String(
-    Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
-      NOT_LOGGED_IN_CUSTOMER_GROUP_ID
-  );
 
   const handleAlertFromQuery = useCallback(() => {
     const alertType = searchParams.get("alert_type");
@@ -157,6 +148,16 @@ export const useProductDetail = () => {
   const hasValidQuantity = (optionQuantities: Record<string, number>) => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
   };
+
+  const getRatingConfig = ({
+    isReadonly = false,
+    initialRating = 0,
+  } = {}): RatingProps => ({
+    emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",
+    filledSymbol: "fa-solid fa-star text-[#F5BF0F] text-sm me-0.5",
+    readOnly: isReadonly,
+    ...(isReadonly && { readonly: true, value: initialRating }),
+  });
 
   const stockStatusClass = (stockStatus: boolean, getType: string) => {
     const statusClass = stockStatus ? "bg-green-600" : "bg-error";
@@ -285,9 +286,9 @@ export const useProductDetail = () => {
     isAddToWishlistEnabled,
     processAttributes,
     hasValidQuantity,
+    getRatingConfig,
     stockConfigureClasses,
     stockStatusClass,
     processFormValues,
-    customerGroupId,
   };
 };
