@@ -96,10 +96,6 @@ const ProductListLayout = ({
     clearCartAlert: recentlyWishlistCartClearAlert,
   } = useRecentlyWishlistItems();
 
-  const mergedAlert = recentlyOrderedAlert || recentlyWishlistCartAlert;
-  const mergedClearAlert =
-    recentlyOrderedClearAlert || recentlyWishlistCartClearAlert;
-
   // UI State
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
 
@@ -369,11 +365,18 @@ const ProductListLayout = ({
       )}
       <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
-          {mergedAlert && (
+          {recentlyOrderedAlert && (
             <Alert
-              message={mergedAlert.message}
-              type={mergedAlert.type}
-              onClose={mergedClearAlert}
+              message={recentlyOrderedAlert.message}
+              type={recentlyOrderedAlert.type}
+              onClose={recentlyOrderedClearAlert}
+            />
+          )}
+          {recentlyWishlistCartAlert && (
+            <Alert
+              message={recentlyWishlistCartAlert.message}
+              type={recentlyWishlistCartAlert.type}
+              onClose={recentlyWishlistCartClearAlert}
             />
           )}
           {isCategoryDetailLoading ? (

@@ -50,10 +50,6 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
     clearCartAlert: recentlyWishlistCartClearAlert,
   } = useRecentlyWishlistItems();
 
-  const mergedAlert = recentlyOrderedAlert || recentlyWishlistCartAlert;
-  const mergedClearAlert =
-    recentlyOrderedClearAlert || recentlyWishlistCartClearAlert;
-
   const { storeURL, localization } = useLocalization();
   const tabList = useMemo(
     () => [
@@ -170,11 +166,19 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="">
         <div className="container container-small">
-          {mergedAlert && (
+          {recentlyOrderedAlert && (
             <Alert
-              message={mergedAlert.message}
-              type={mergedAlert.type}
-              onClose={mergedClearAlert}
+              message={recentlyOrderedAlert.message}
+              type={recentlyOrderedAlert.type}
+              onClose={recentlyOrderedClearAlert}
+            />
+          )}
+
+          {recentlyWishlistCartAlert && (
+            <Alert
+              message={recentlyWishlistCartAlert.message}
+              type={recentlyWishlistCartAlert.type}
+              onClose={recentlyWishlistCartClearAlert}
             />
           )}
           <Tabs.Root
