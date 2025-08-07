@@ -131,7 +131,7 @@ const SharedWishlistPage = (
 
   const handleSharedAddAllToCart = () => {
     addAllToCartSharedWishlist(code);
-  }
+  };
 
   return (
     <>

@@ -1,6 +1,9 @@
 "use client";
 
-import { fetchProductDetailWithDependencies } from "@/actions/productDetails";
+import {
+  fetchProductBreadcrumbDetail,
+  fetchProductDetail,
+} from "@/actions/productDetails";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
@@ -17,7 +20,8 @@ import ProductDetailContainer from "./ProductDetailContainer";
 import NotFound from "@/app/[locale]/(ecommerce)/not-found";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import { useSetting } from "@/contexts/SettingContext";
-import { useProductContext } from "@/contexts/ProductContext";
+import ProductDetailTabsSkeleton from "./ProductDetailTabsSkeleton";
+import ProductSliderSkeleton from "../ProductSliderSkeleton";
 
 interface ProductDetailPageProps {
   productSku: string;
@@ -28,7 +32,6 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
   const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
   const { recentlyProductsSettings } = useSetting();
-  const { setProductDetails } = useProductContext();
 
   // state initialization
   const [baseProductStates, setBaseProductStates] = useState<{
@@ -82,49 +85,47 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
   useEffect(() => {
     const fetchProductData = async () => {
       try {
-        // Use the consolidated API call
-        const result = await fetchProductDetailWithDependencies(
-          productSku,
-          categoryId || undefined
-        );
+        const productDetails = await fetchProductDetail({ urlKey: productSku });
 
-        if (!result.productDetails) {
+        if (!productDetails) {
           setBaseProductStates((prev) => ({ ...prev, isLoading: false }));
           return;
         }
 
+        const breadcrumbs = await fetchProductBreadcrumbDetail({
+          categoryId: Number(categoryId),
+          sku: productSku,
+        });
+
         // Add product to cookie for recently viewed tracking
         addProductToCookie(
-          result.productDetails.id,
-          result.productDetails.sku,
+          productDetails.id,
+          productDetails.sku,
           recentlyProductsSettings.lifetime
         );
 
         // Update base product states
         setBaseProductStates({
-          baseProduct: result.productDetails,
+          baseProduct: productDetails,
           breadcrumbs: getBreadcrumbItems(
-            result.breadcrumbs?.data ?? null,
-            result.productDetails.name ?? productSku
+            breadcrumbs?.data ?? null,
+            productDetails.name ?? productSku
           ),
           isLoading: false,
         });
-
-        setProductDetails({
-          sku: result.productDetails.sku,
-          name: result.productDetails.name,
-          description: result.productDetails.customAttributes?.shortDescription,
-          reviewCount: result.productDetails.reviewCount,
-          additionalInformation: result.productDetails.additionalInformation,
-        });
       } catch (error) {
         console.error("Error fetching Product Details:", error);
-        setBaseProductStates((prev) => ({ ...prev, isLoading: false }));
       }
     };
 
     fetchProductData();
-  }, [categoryId, recentlyProductsSettings.lifetime]);
+  }, [
+    categoryId,
+    productSku,
+    getBreadcrumbItems,
+    recentlyProductsSettings.lifetime,
+    recentlyProductsSettings.maxProducts,
+  ]);
 
   if (
     !baseProductStates.isLoading &&
@@ -138,7 +139,12 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
       <BreadCrumbSchema breadcrumbs={baseProductStates.breadcrumbs} />
       <ProductSchema productDetails={baseProductStates.baseProduct} />
       {baseProductStates.isLoading ? (
-        <ProductDetailsSkeleton />
+        <>
+          <ProductDetailsSkeleton />
+          <ProductDetailTabsSkeleton />
+          <ProductSliderSkeleton length={6} />
+          <ProductSliderSkeleton length={6} />
+        </>
       ) : (
         <>
           <Breadcrumb

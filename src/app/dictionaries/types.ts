@@ -24,15 +24,6 @@ type Pagination = {
   resultsPerPage: string;
 };
 
-// type CartTypes = Record<string, string>;
-
-// type CartLabel = {
-//   label: {
-//     country: string;
-//     region: string;
-//   }
-// };
-
 export type SocialMediaShareType = {
   facebook: { title: string };
   twitter: { title: string };

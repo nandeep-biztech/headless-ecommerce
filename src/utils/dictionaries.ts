@@ -1,21 +1,61 @@
 import { Dictionaries, Dictionary } from "@/app/dictionaries/types";
 import { cookies } from "next/headers";
 
-const dictionaries: Dictionaries = {
-  en: () =>
-    import("../app/dictionaries/en.json").then((module) => module.default),
-  fr: () =>
-    import("../app/dictionaries/fr.json").then((module) => module.default),
-  it: () =>
-    import("../app/dictionaries/it.json").then((module) => module.default),
+type Store = {
+  localeCode: string;
+  url: string;
+  storeId: number;
+  withCode: boolean;
 };
+
+// Parse STORE_DETAILS to get available locales
+const getAvailableLocales = (): string[] => {
+  try {
+    const storeDetails = process.env.STORE_DETAILS;
+    if (!storeDetails) {
+      console.error("STORE_DETAILS not found");
+      return [];
+    }
+
+    const stores = JSON.parse(storeDetails);
+    const locales = stores.map((store: Store) => store.localeCode as string);
+
+    // Remove duplicates and ensure we have at least one locale
+    const uniqueLocales = [...new Set(locales)] as string[];
+    return uniqueLocales;
+  } catch (error) {
+    console.error("Error parsing STORE_DETAILS:", error);
+    return [];
+  }
+};
+
+// Generate dynamic dictionaries object
+const generateDictionaries = (): Dictionaries => {
+  const locales = getAvailableLocales();
+  const dictionaries: Dictionaries = {};
+
+  locales.forEach((locale) => {
+    dictionaries[locale] = () =>
+      import(`../app/dictionaries/${locale}.json`)
+        .then((module) => module.default)
+        .catch(async () => {
+          // If locale file doesn't exist, try fallback
+          const fallback = await import(`../app/dictionaries/fallback.json`);
+          return fallback.default as Dictionary;
+        });
+  });
+
+  return dictionaries;
+};
+
+const dictionaries = generateDictionaries();
 
 export const getDictionary = async (locale: string): Promise<Dictionary> => {
   const dictionary = dictionaries[locale];
   if (!dictionary) {
-    console.warn(`Dictionary for locale "${locale}" not found`);
-
-    return dictionaries["en"]();
+    console.error(`Dictionary for locale "${locale}" not found`);
+    const fallback = await import(`../app/dictionaries/fallback.json`);
+    return fallback.default as Dictionary;
   }
 
   return dictionary();

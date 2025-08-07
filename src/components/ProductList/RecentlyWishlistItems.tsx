@@ -2,56 +2,41 @@
 
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";
-import React, { useEffect, useState } from "react";
+import React from "react";
 import { Button } from "headless-ui-components/Utilities/Button";
-import { getWishlist } from "@/actions/wishlist";
-import { WishlistAPI } from "headless-api-wrapper-types";
 import RecentlyWishlistItemsSkeleton from "./RecentlyWishlistItemsSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { generateRoute } from "@/utils/helpers";
+import { WishlistAPI } from "headless-api-wrapper-types";
 
-const RecentlyWishlistItems = ({ className }: { className?: string }) => {
+interface RecentlyWishlistItemsProps {
+  className?: string;
+  wishlistItems: WishlistAPI.WishlistItem[];
+  isLoading: boolean;
+  addingCartItems: (wishlistItemId: number) => boolean;
+  isRemovingWishlistItem: (wishlistItemId: number) => boolean;
+  onAddWishlistItemToCart: (item: WishlistAPI.WishlistItem) => Promise<void>;
+  onRemoveWishlistItem: (wishlistItem: WishlistAPI.WishlistItem) => void;
+}
+
+const RecentlyWishlistItems = ({
+  className,
+  wishlistItems,
+  isLoading,
+  addingCartItems,
+  isRemovingWishlistItem,
+  onAddWishlistItemToCart,
+  onRemoveWishlistItem,
+}: RecentlyWishlistItemsProps) => {
   const { localization } = useLocalization();
-  const [wishlistItems, setWishlistItems] = useState<
-    WishlistAPI.WishlistItem[]
-  >([]);
-  const [error, setError] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-
-  useEffect(() => {
-    const fetchWishlistItems = async () => {
-      try {
-        setIsLoading(true);
-        const response = await getWishlist({ limit: 3 });
-        setWishlistItems(response.data?.items || []);
-      } catch (err) {
-        console.error("Error fetching wishlist items:", err);
-        setError("Failed to load wishlist items.");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchWishlistItems();
-  }, []);
-
-  const handleRemoveItem = (wishlistItemId: number) => {
-    // TODO: Implement remove from wishlist functionality
-    console.log("Remove wishlist item:", wishlistItemId);
-  };
-
-  const handleAddToCart = (item: WishlistAPI.WishlistItem) => {
-    // TODO: Implement add to cart functionality
-    console.log("Adding wishlist item to cart:", item);
-  };
 
   // Show skeleton while loading
   if (isLoading) {
     return <RecentlyWishlistItemsSkeleton className={className} />;
   }
 
-  // Hide component if there's an error or no data
-  if (error || !wishlistItems || wishlistItems.length === 0) {
+  // Hide component if no data
+  if (!wishlistItems || wishlistItems.length === 0) {
     return null;
   }
 
@@ -88,15 +73,16 @@ const RecentlyWishlistItems = ({ className }: { className?: string }) => {
               </a>
             </div>
             <div className="flex-1 ps-3 relative">
-              <button
+              <Button
                 className="absolute top-0 right-0 bg-transparent rounded-md w-8 h-8 flex items-center justify-center transition-all duration-300 ease-in hover:bg-lightgray/15"
                 title={localization.cart.delete}
-                type="button"
-                onClick={() => handleRemoveItem(item.wishlistItemId)}
+                onClick={() => onRemoveWishlistItem(item)}
                 aria-label={localization.cart.delete}
+                loading={isRemovingWishlistItem(item.wishlistItemId)}
+                spinnerTextColorClassName="*:!text-slate-900"
               >
                 <i className="fa-regular fa-trash-can text-lightgray"></i>
-              </button>
+              </Button>
               <a
                 className="font-medium mb-2 line-clamp-2 block pe-8"
                 title={item.name}
@@ -106,11 +92,13 @@ const RecentlyWishlistItems = ({ className }: { className?: string }) => {
               >
                 {item.name}
               </a>
-              <p className="text-sm text-gray-600 mb-2">{item.price}</p>
+              <p className="text-sm text-gray-600 mb-2">{item.finalPrice}</p>
               <Button
                 title={localization.products.cart}
-                className="btn-primary transition-all duration-300 ease-in text-sm px-4 py-2 min-h-[auto]"
-                onClick={() => handleAddToCart(item)}
+                className="flex items-center justify-center btn-primary transition-all duration-300 ease-in text-sm px-4 py-2 min-h-[auto] min-w-[130px]"
+                onClick={() => onAddWishlistItemToCart(item)}
+                disabled={addingCartItems(item.wishlistItemId)}
+                loading={addingCartItems(item.wishlistItemId)}
               >
                 <i className="fa-solid fa-cart-shopping me-1 text-xs" />
                 <span>{localization.products.cart}</span>
