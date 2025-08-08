@@ -1,11 +1,11 @@
 "use client";
+
 import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { HeaderBanner, Logo } from "headless-ui-components/Header";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "nextjs-toploader/app";
 import { useContext, useEffect, useState, useTransition } from "react";
 import { Autoplay } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
@@ -24,6 +24,8 @@ import { fetchClient } from "@/lib/fetchClient";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { currencyConfig } from "@/utils/validation";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
+import { generateLanguageHref } from "@/utils/helpers";
+import { usePathname } from "next/navigation";
 
 const NavBar = dynamic(() => import("./Header/NavBar"), {
   ssr: false,
@@ -61,16 +63,14 @@ const LanguageSelection = dynamic(
 
 interface Props {
   headerData: WidgetAPI.GetHeaderInfoResponse;
-  currentLocale: string;
 }
 
-const Header = ({ headerData, currentLocale }: Props) => {
-  const router = useRouter();
+const Header = ({ headerData }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
-  const { storeURL } = useContext(LocalizationContext);
+  const { storeURL, storeDetails } = useContext(LocalizationContext);
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn, isLoading } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
@@ -80,6 +80,12 @@ const Header = ({ headerData, currentLocale }: Props) => {
   const [selectedCurrency, setSelectedCurrency] = useState<string>(
     Cookies.get("CURRENT_CURRENCY") || ""
   );
+  const pathname = usePathname();
+
+  // Generate href for language selection
+  const getLanguageHref = (item: WidgetAPI.LanguageAvailable) => {
+    return generateLanguageHref(item, pathname, storeDetails);
+  };
 
   const handleScroll = () => {
     if (window.innerWidth > 1280) {
@@ -119,24 +125,6 @@ const Header = ({ headerData, currentLocale }: Props) => {
 
     if (isLoggedIn) fetchWishlistCount();
   }, [setWishlistCount, isLoggedIn, setWishlistItems]);
-
-  const handleLanguageSelection = (languageCode: string) => {
-    const currentPath = window.location.pathname + window.location.search;
-    const newPath = updatePathWithLanguage(currentPath, languageCode);
-    router.push(newPath);
-    window.location.href = newPath;
-  };
-
-  const updatePathWithLanguage = (
-    currentPath: string,
-    languageCode: string
-  ) => {
-    const regex = /^\/[a-z]{2}(\/|$)/;
-    const match = regex.exec(currentPath);
-    return match?.[0]
-      ? currentPath.replace(/^\/[a-z]{2}/, `/${languageCode}`)
-      : `/${languageCode}${currentPath}`;
-  };
 
   const handleCurrencySelection = (
     currencyCode: string,
@@ -287,8 +275,8 @@ const Header = ({ headerData, currentLocale }: Props) => {
                       LinkComponent={Link}
                       type="desktop"
                       language={languageData}
-                      currentLocale={currentLocale}
-                      onLanguageSelect={handleLanguageSelection}
+                      currentStoreDetails={storeDetails}
+                      getLanguageHref={getLanguageHref}
                     />
                     <CurrencySelection
                       currency={currencyData}
@@ -310,9 +298,9 @@ const Header = ({ headerData, currentLocale }: Props) => {
           setIsNavbarOpen={setIsNavbarOpen}
           megaMenuData={megaMenuData}
           headerData={headerData}
-          currentLocale={currentLocale}
-          onLanguageSelect={handleLanguageSelection}
+          storeDetails={storeDetails}
           onCurrencySelect={handleCurrencySelection}
+          getLanguageHref={getLanguageHref}
         />
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>

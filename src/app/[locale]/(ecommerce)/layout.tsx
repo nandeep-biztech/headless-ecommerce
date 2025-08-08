@@ -176,9 +176,7 @@ export default async function RootLayout({
           settings={settings}
           isPrintingPage={isPrintingPage}
         >
-          {!isPrintingPage && (
-            <Header headerData={headerData} currentLocale={localeToUse} />
-          )}
+          {!isPrintingPage && <Header headerData={headerData} />}
           {children}
           {!isPrintingPage && <Footer settings={settings} />}
         </ProviderLayout>

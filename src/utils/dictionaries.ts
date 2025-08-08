@@ -1,30 +1,21 @@
 import { Dictionaries, Dictionary } from "@/app/dictionaries/types";
 import { cookies } from "next/headers";
-
-type Store = {
-  localeCode: string;
-  url: string;
-  storeId: number;
-  withCode: boolean;
-};
+import { Store } from "@/types/common.types";
+import { getStoreConfigurations } from "./helpers";
 
 // Parse STORE_DETAILS to get available locales
 const getAvailableLocales = (): string[] => {
   try {
-    const storeDetails = process.env.STORE_DETAILS;
-    if (!storeDetails) {
-      console.error("STORE_DETAILS not found");
-      return [];
-    }
-
-    const stores = JSON.parse(storeDetails);
-    const locales = stores.map((store: Store) => store.localeCode as string);
+    const storeDetails = getStoreConfigurations() ?? [];
+    const locales = storeDetails.map(
+      (store: Store) => store.localeCode as string
+    );
 
     // Remove duplicates and ensure we have at least one locale
     const uniqueLocales = [...new Set(locales)] as string[];
     return uniqueLocales;
   } catch (error) {
-    console.error("Error parsing STORE_DETAILS:", error);
+    console.error("Error parsing NEXT_PUBLIC_STORE_DETAILS:", error);
     return [];
   }
 };

@@ -30,19 +30,24 @@ import {
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
 } from "@/constants";
-import { isMobile } from "@/utils/helpers";
+import { generateRoute, isMobile } from "@/utils/helpers";
 import Cookies from "js-cookie";
 import {
   COOKIE_STORAGE_KEY,
   NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
 } from "@/constants/customer";
 import { useSetting } from "@/contexts/SettingContext";
-import RecentlyOrderItems from "./RecentlyOrderItems";
-import RecentlyWishlistItems from "./RecentlyWishlistItems";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useRecentlyOrderedItems } from "@/hooks/useRecentlyOrderedItems";
 import { useRecentlyWishlistItems } from "@/hooks/useRecentlyWishlistItems";
 import { Alert } from "headless-ui-components/Utilities/Alert";
+import { ROUTES } from "@/constants/route";
+import RecentlyWishlistItemsSkeleton from "./RecentlyWishlistItemsSkeleton";
+import RecentlyOrderItemsSkeleton from "./RecentlyOrderItemsSkeleton";
+import {
+  RecentlyOrderItems,
+  RecentlyWishlistItems,
+} from "headless-ui-components/ProductList";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -64,9 +69,8 @@ const ProductListLayout = ({
   isSearchPage = false,
 }: ProductListLayoutProps) => {
   const { customerInfo } = useCustomerInfo();
-  const { localization, storeDetails } = useLocalization();
+  const { localization, storeDetails, storeURL } = useLocalization();
   const { currencySettings } = useSetting();
-
   // URL and Search Parameters
   const searchParams = useSearchParams();
   const searchText = searchParams.get("searchText") ?? "";
@@ -330,6 +334,12 @@ const ProductListLayout = ({
     };
   }, [isFilterSidebarOpen]);
 
+  const generateProductLink = (urlKey: string) => {
+    return generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+      urlKey: urlKey,
+    });
+  };
+
   if (
     (isCategoryPage &&
       !isCategoryDetailLoading &&
@@ -449,6 +459,15 @@ const ProductListLayout = ({
                       selectedItems={selectedItems}
                       onItemSelection={handleItemSelection}
                       onAddSelectedToCart={handleAddSelectedToCart}
+                      localization={{
+                        recentlyOrderedItems:
+                          localization.products.recentlyOrderedItems,
+                        cart: localization.products.cart,
+                        viewAll: localization.general.viewAll,
+                      }}
+                      LinkComponent={Link}
+                      RecentlyOrderItemsSkeleton={RecentlyOrderItemsSkeleton}
+                      myOrdersLink={`${storeURL}${ROUTES.MYACCOUNT_ORDERS}`}
                     />
                     <RecentlyWishlistItems
                       className="block md:hidden pt-10 w-full"
@@ -458,6 +477,19 @@ const ProductListLayout = ({
                       onAddWishlistItemToCart={handleAddWishlistItemToCart}
                       onRemoveWishlistItem={handleRemoveWishlistItem}
                       isRemovingWishlistItem={isRemovingWishlistItem}
+                      localization={{
+                        recentlyWishlistItems:
+                          localization.products.recentlyWishlistItems,
+                        cart: localization.products.cart,
+                        goToWishlist: localization.general.goToWishlist,
+                        delete: localization.general.delete,
+                      }}
+                      LinkComponent={Link}
+                      RecentlyWishlistItemsSkeleton={
+                        RecentlyWishlistItemsSkeleton
+                      }
+                      myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
+                      generateProductLink={generateProductLink}
                     />
                   </>
                 )}

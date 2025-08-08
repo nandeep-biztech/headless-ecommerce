@@ -82,16 +82,10 @@ const Footer = ({ settings }: FooterProps) => {
         <RenderHtml htmlContent={response.staticLink} components={components} />
       )}
       <CookieConsent
-        onAccept={() => {
-          console.log("Cookies accepted");
-        }}
-        onReject={() => {
-          console.log("Cookies rejected");
-        }}
         acceptButtonText="Accept All"
         rejectButtonText="Reject All"
         showAcceptButton={true}
-        showRejectButton={true}
+        showRejectButton={false}
         showHeading={true}
         headingText="Cookies"
         delayMs={1000}

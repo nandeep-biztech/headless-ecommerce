@@ -27,13 +27,13 @@ Follow these steps to set up the project on your local machine:
 
    Set the values as per the store details
 
-   - If you've single store then set the details for the **STORE_DETAILS** as
+   - If you've single store then set the details for the **NEXT_PUBLIC_STORE_DETAILS** as
      ```
-     STORE_DETAILS=[{"url":{your_store_url},"store_code":{store_code_received_from_backend}}]
+     NEXT_PUBLIC_STORE_DETAILS=[{"url":{your_store_url},"store_code":{store_code_received_from_backend}}]
      ```
-   - If you've multiple store then set the details for the **STORE_DETAILS** as
+   - If you've multiple store then set the details for the **NEXT_PUBLIC_STORE_DETAILS** as
      ```
-     STORE_DETAILS=[{"url":{your_store_url},"store_code":{store_code_received_from_backend}, {"url":{your_store_url},"store_code":{store_code_received_from_backend}}]
+     NEXT_PUBLIC_STORE_DETAILS=[{"url":{your_store_url},"store_code":{store_code_received_from_backend}, {"url":{your_store_url},"store_code":{store_code_received_from_backend}}]
      ```
 
    Also set the all the possible locale values for **LOCALE_VALUES** which is received from the backend
