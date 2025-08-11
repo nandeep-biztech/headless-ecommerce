@@ -2,7 +2,7 @@ import React, { JSX } from "react";
 import dynamic from "next/dynamic";
 import GenericComponent from "./GenericComponent";
 import RenderHtml from "@/components/RenderHtml";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import Blog from "@/components/Blog";
 import { getBlock, StaticBlockType } from "@/actions/widget";
 import { BlockAPI } from "headless-api-wrapper-types";

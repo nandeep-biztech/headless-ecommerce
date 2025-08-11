@@ -1,4 +1,4 @@
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 import { ReviewAPI } from "headless-api-wrapper-types";
 import { Rating } from "headless-ui-components/Utilities";
 import Image from "next/image";

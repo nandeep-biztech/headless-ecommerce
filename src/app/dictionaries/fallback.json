@@ -570,5 +570,10 @@
     "email": {
       "title": "Share via Email"
     }
+  },
+  "cookieConsent": {
+    "acceptAll": "Accept All",
+    "rejectAll": "Reject All",
+    "cookies": "Cookies"
   }
 }

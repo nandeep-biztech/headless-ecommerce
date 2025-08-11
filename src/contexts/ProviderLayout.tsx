@@ -1,6 +1,6 @@
 "use client";
 
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useState } from "react";
 import { CustomerProvider } from "./CustomerContext";

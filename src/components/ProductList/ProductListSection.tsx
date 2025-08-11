@@ -20,9 +20,12 @@ import { useCallback, useContext, useEffect, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { usePagination } from "@/hooks/usePagination";
-import { generateRoute, isDesktop, isMobile } from "@/utils/helpers";
+import {
+  isDesktop,
+  isMobile,
+  generateProductLink as generateProductLinkHelper,
+} from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
-import { ROUTES } from "@/constants/route";
 
 const ProductListSection = ({
   products,
@@ -171,9 +174,7 @@ const ProductListSection = ({
   );
 
   const generateProductLink = (urlKey: string) => {
-    return `${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
-      urlKey: urlKey,
-    })}`;
+    return generateProductLinkHelper(urlKey, storeURL);
   };
 
   if (!isProductsLoading && products.length === 0) return;

@@ -33,7 +33,7 @@ import Link from "next/link";
 import RecentlyOrderItemsSkeleton from "./RecentlyOrderItemsSkeleton";
 import { ROUTES } from "@/constants/route";
 import RecentlyWishlistItemsSkeleton from "./RecentlyWishlistItemsSkeleton";
-import { generateRoute } from "@/utils/helpers";
+import { generateProductLink as generateProductLinkHelper } from "@/utils/helpers";
 import { useWishlistItems } from "@/contexts/WishlistContext";
 
 const ProductListFilterPanel = ({
@@ -229,9 +229,7 @@ const ProductListFilterPanel = ({
   );
 
   const generateProductLink = (urlKey: string) => {
-    return generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
-      urlKey: urlKey,
-    });
+    return generateProductLinkHelper(urlKey, storeURL);
   };
 
   return (

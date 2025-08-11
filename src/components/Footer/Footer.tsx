@@ -22,7 +22,7 @@ const Footer = ({ settings }: FooterProps) => {
     useState<WidgetAPI.GetFooterInfoResult | null>(null);
   const [currentPath, setCurrentPath] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const { storeURL } = useLocalization();
+  const { storeURL, localization } = useLocalization();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -82,12 +82,12 @@ const Footer = ({ settings }: FooterProps) => {
         <RenderHtml htmlContent={response.staticLink} components={components} />
       )}
       <CookieConsent
-        acceptButtonText="Accept All"
-        rejectButtonText="Reject All"
+        acceptButtonText={localization.cookieConsent.acceptAll}
+        rejectButtonText={localization.cookieConsent.rejectAll}
         showAcceptButton={true}
         showRejectButton={false}
         showHeading={true}
-        headingText="Cookies"
+        headingText={localization.cookieConsent.cookies}
         delayMs={1000}
         cookieName="user_allowed_save_cookie"
         cookieExpiryDays={365}

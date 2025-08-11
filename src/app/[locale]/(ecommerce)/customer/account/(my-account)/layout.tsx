@@ -19,7 +19,9 @@ import {
 } from "headless-ui-components/ProductList";
 import RecentlyOrderItemsSkeleton from "@/components/ProductList/RecentlyOrderItemsSkeleton";
 import RecentlyWishlistItemsSkeleton from "@/components/ProductList/RecentlyWishlistItemsSkeleton";
-import { generateRoute } from "@/utils/helpers";
+import { generateProductLink as generateProductLinkHelper } from "@/utils/helpers";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -56,6 +58,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   } = useRecentlyWishlistItems();
 
   const { storeURL, localization } = useLocalization();
+  const { wishlistCount } = useWishlistItems();
   const tabList = useMemo(
     () => [
       {
@@ -165,9 +168,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   }, [pathname, storeURL, localization.general.home, tabList]);
 
   const generateProductLink = (urlKey: string) => {
-    return generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
-      urlKey: urlKey,
-    });
+    return generateProductLinkHelper(urlKey, storeURL);
   };
 
   if (isPrintingPage) return <>{children}</>;
@@ -253,11 +254,15 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                   cart: localization.products.cart,
                   goToWishlist: localization.general.goToWishlist,
                   delete: localization.general.delete,
+                  item: localization.general.item,
+                  items: localization.general.items,
                 }}
                 LinkComponent={Link}
                 RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
                 myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
                 generateProductLink={generateProductLink}
+                wishlistCount={wishlistCount ?? 0}
+                defaultImage={DEFAULT_IMAGE_PATH}
               />
             </div>
             <div
@@ -298,11 +303,15 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
               cart: localization.products.cart,
               goToWishlist: localization.general.goToWishlist,
               delete: localization.general.delete,
+              item: localization.general.item,
+              items: localization.general.items,
             }}
             LinkComponent={Link}
             RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
             myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
             generateProductLink={generateProductLink}
+            wishlistCount={wishlistCount ?? 0}
+            defaultImage={DEFAULT_IMAGE_PATH}
           />
         </div>
       </section>

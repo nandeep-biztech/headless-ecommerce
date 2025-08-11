@@ -1,5 +1,6 @@
 import { AccountAPI, ApiResponse, WidgetAPI } from "headless-api-wrapper-types";
 import { Store } from "@/types/common.types";
+import { ROUTES } from "@/constants/route";
 
 export const delay = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -269,6 +270,12 @@ export const getStoreConfigurations = () => {
 };
 
 // Generate href URL for language selection based on store configuration
+export const generateProductLink = (urlKey: string, storeURL: string) => {
+  return `${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+    urlKey: urlKey,
+  })}`;
+};
+
 export const generateLanguageHref = (
   item: WidgetAPI.LanguageAvailable,
   currentPathname: string = "",

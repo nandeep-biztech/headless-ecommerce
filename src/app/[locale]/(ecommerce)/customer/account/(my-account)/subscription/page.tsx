@@ -1,6 +1,6 @@
 import { getNewsletterSubscriptionStatus } from "@/actions/widget";
 import NewsletterSubscription from "@/components/MyAccount/NewsletterSubscription";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> => {

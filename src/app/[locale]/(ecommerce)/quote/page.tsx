@@ -1,5 +1,5 @@
 import QuotePageSkeleton from "@/components/Quote/QuotePageSkeleton";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { Metadata } from "next";
 
 import dynamic from "next/dynamic";

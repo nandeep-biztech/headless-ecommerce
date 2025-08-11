@@ -29,8 +29,12 @@ import {
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
+  DEFAULT_IMAGE_PATH,
 } from "@/constants";
-import { generateRoute, isMobile } from "@/utils/helpers";
+import {
+  isMobile,
+  generateProductLink as generateProductLinkHelper,
+} from "@/utils/helpers";
 import Cookies from "js-cookie";
 import {
   COOKIE_STORAGE_KEY,
@@ -48,6 +52,7 @@ import {
   RecentlyOrderItems,
   RecentlyWishlistItems,
 } from "headless-ui-components/ProductList";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -99,7 +104,7 @@ const ProductListLayout = ({
     cartAlert: recentlyWishlistCartAlert,
     clearCartAlert: recentlyWishlistCartClearAlert,
   } = useRecentlyWishlistItems();
-
+  const { wishlistCount } = useWishlistItems();
   // UI State
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
 
@@ -335,9 +340,7 @@ const ProductListLayout = ({
   }, [isFilterSidebarOpen]);
 
   const generateProductLink = (urlKey: string) => {
-    return generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
-      urlKey: urlKey,
-    });
+    return generateProductLinkHelper(urlKey, storeURL);
   };
 
   if (
@@ -483,6 +486,8 @@ const ProductListLayout = ({
                         cart: localization.products.cart,
                         goToWishlist: localization.general.goToWishlist,
                         delete: localization.general.delete,
+                        item: localization.general.item,
+                        items: localization.general.items,
                       }}
                       LinkComponent={Link}
                       RecentlyWishlistItemsSkeleton={
@@ -490,6 +495,8 @@ const ProductListLayout = ({
                       }
                       myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
                       generateProductLink={generateProductLink}
+                      wishlistCount={wishlistCount ?? 0}
+                      defaultImage={DEFAULT_IMAGE_PATH}
                     />
                   </>
                 )}

@@ -1,14 +1,12 @@
 import { fetchSettings } from "@/actions/settings";
 import { connectRedis, deleteAllKeysExcept } from "@/cache";
-import {
-  getTranslationData,
-  updateLocaleDictionaries,
-} from "@/utils/translationUpdater";
+import { getTranslationData } from "@/modules/translation";
 import { currencyConfig, customerGroupsConfig } from "@/utils/validation";
 import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
 import { Store } from "@/types/common.types";
 import { getStoreConfigurations } from "@/utils/helpers";
+import { updateLocaleDictionaries } from "@/modules/translation/utils/translationUpdater";
 
 interface ApiResponse {
   success: boolean;

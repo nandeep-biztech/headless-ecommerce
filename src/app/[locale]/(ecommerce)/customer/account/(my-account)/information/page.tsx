@@ -1,5 +1,5 @@
 import MyAccountEditView from "@/components/MyAccount/MyAccountEditView";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> => {

@@ -6,7 +6,7 @@ import React, {
   useMemo,
 } from "react";
 
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 import { Store } from "@/types/common.types";
 
 interface LocalizationContextType {

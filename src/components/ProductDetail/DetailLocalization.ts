@@ -1,4 +1,4 @@
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 
 export const productDetailLocalization = (localization: Dictionary) => ({
   inStock: localization.products.inStock,

@@ -1,7 +1,8 @@
-import { Dictionaries, Dictionary } from "@/app/dictionaries/types";
+import { Dictionaries, Dictionary } from "../types";
 import { cookies } from "next/headers";
 import { Store } from "@/types/common.types";
-import { getStoreConfigurations } from "./helpers";
+import { getStoreConfigurations } from "@/utils/helpers";
+import { TranslationModule } from "../core/TranslationModule";
 
 // Parse STORE_DETAILS to get available locales
 const getAvailableLocales = (): string[] => {
@@ -20,20 +21,13 @@ const getAvailableLocales = (): string[] => {
   }
 };
 
-// Generate dynamic dictionaries object
+// Generate dynamic dictionaries object using translation module
 const generateDictionaries = (): Dictionaries => {
   const locales = getAvailableLocales();
   const dictionaries: Dictionaries = {};
 
   locales.forEach((locale) => {
-    dictionaries[locale] = () =>
-      import(`../app/dictionaries/${locale}.json`)
-        .then((module) => module.default)
-        .catch(async () => {
-          // If locale file doesn't exist, try fallback
-          const fallback = await import(`../app/dictionaries/fallback.json`);
-          return fallback.default as Dictionary;
-        });
+    dictionaries[locale] = () => TranslationModule.getDictionary(locale);
   });
 
   return dictionaries;
@@ -45,8 +39,7 @@ export const getDictionary = async (locale: string): Promise<Dictionary> => {
   const dictionary = dictionaries[locale];
   if (!dictionary) {
     console.error(`Dictionary for locale "${locale}" not found`);
-    const fallback = await import(`../app/dictionaries/fallback.json`);
-    return fallback.default as Dictionary;
+    return TranslationModule.getDictionary("en"); // Fallback to English
   }
 
   return dictionary();

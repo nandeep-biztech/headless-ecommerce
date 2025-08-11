@@ -4,7 +4,7 @@ import "swiper/css/bundle";
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
@@ -19,10 +19,10 @@ import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
-import {
-  getTranslationData,
-  updateLocaleDictionaries,
-} from "@/utils/translationUpdater";
+// import {
+//   getTranslationData,
+//   updateLocaleDictionaries,
+// } from "@/modules/translation";
 import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -121,14 +121,14 @@ export default async function RootLayout({
     (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
 
   // Fetch and update translations
-  try {
-    const translationData = await getTranslationData();
-    if (translationData) {
-      await updateLocaleDictionaries(translationData);
-    }
-  } catch (error) {
-    console.error("Error updating translations:", error);
-  }
+  // try {
+  //   const translationData = await getTranslationData();
+  //   if (translationData) {
+  //     await updateLocaleDictionaries(translationData);
+  //   }
+  // } catch (error) {
+  //   console.error("Error updating translations:", error);
+  // }
 
   const storeURL = await getCurrentStoreURL();
   const storeDetails = await getCurrentStoreDetails();
