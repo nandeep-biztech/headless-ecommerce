@@ -20,17 +20,12 @@ import { useSEODetails } from "@/hooks/useSEODetails";
 import { useProductCard } from "@/hooks/useProductCard";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useCart } from "@/hooks/useCart";
+import { generateProductLink as generateProductLinkHelper } from "@/utils/helpers";
 
-const SharedWishlistPage = (
-  props: {
-    params: Promise<{ code: string }>;
-  }
-) => {
+const SharedWishlistPage = (props: { params: Promise<{ code: string }> }) => {
   const params = use(props.params);
 
-  const {
-    code
-  } = params;
+  const { code } = params;
 
   const router = useRouter();
   const { localization, storeURL } = useContext(LocalizationContext);
@@ -129,6 +124,10 @@ const SharedWishlistPage = (
     return null;
   }
 
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
+
   const handleSharedAddAllToCart = () => {
     addAllToCartSharedWishlist(code);
   };
@@ -202,6 +201,11 @@ const SharedWishlistPage = (
                 LinkComponent: Link,
                 cardTheme: "wishlist",
                 ...getDefaultConfig({} as ProductAPI.Product),
+              }}
+              generateProductLink={generateProductLink}
+              isMobile={false}
+              localization={{
+                socialMediaShare: localization.socialMediaShare,
               }}
             />
           )}

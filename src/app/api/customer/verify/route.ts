@@ -1,6 +1,6 @@
 import { ROUTES } from "@/constants/route";
 import client from "@/lib/apiClient";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { getCurrentStoreURL } from "@/utils/store";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { NextResponse } from "next/server";

@@ -1,5 +1,6 @@
-import { AccountAPI, ApiResponse } from "headless-api-wrapper-types";
-import padStart from "lodash/padStart";
+import { AccountAPI, ApiResponse, WidgetAPI } from "headless-api-wrapper-types";
+import { Store } from "@/types/common.types";
+import { ROUTES } from "@/constants/route";
 
 export const delay = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -13,7 +14,7 @@ export const formatDate = (
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return "N/A";
 
-  const day = padStart(date.getDate().toString(), 2, "0");
+  const day = date.getDate().toString().padStart(2, "0");
   const month = date.toLocaleString("en-US", { month: "short" });
   const fullMonth = date.toLocaleString("en-US", { month: "long" });
   const year = date.getFullYear();
@@ -159,3 +160,152 @@ export function getQuoteNotFoundResponse<T>() {
     data: null,
   } as T;
 }
+
+// Enhanced function to parse and extract all attributes from script and link tags
+export const parseTags = (htmlString: string) => {
+  const scriptRegex = /<script\b[^<]*(?:(?!<\/script>)<[^<]*)*<\/script>/gi;
+  const linkRegex = /<link\b[^>]*>/gi;
+
+  const scripts = htmlString.match(scriptRegex) || [];
+  const links = htmlString.match(linkRegex) || [];
+
+  return { scripts, links };
+};
+
+// Valid HTML attributes for script and link tags
+const VALID_SCRIPT_ATTRIBUTES = new Set([
+  "src",
+  "type",
+  "async",
+  "defer",
+  "crossorigin",
+  "integrity",
+  "nonce",
+  "referrerpolicy",
+  "id",
+  "class",
+]);
+
+const VALID_LINK_ATTRIBUTES = new Set([
+  "href",
+  "rel",
+  "type",
+  "media",
+  "sizes",
+  "integrity",
+  "crossorigin",
+  "hreflang",
+  "id",
+  "class",
+]);
+
+// Extract and validate attributes from an HTML tag
+export const extractAttributes = (
+  tag: string,
+  tagType: "script" | "link" = "script"
+) => {
+  const attributes: Record<string, string> = {};
+  const validAttributes =
+    tagType === "script" ? VALID_SCRIPT_ATTRIBUTES : VALID_LINK_ATTRIBUTES;
+
+  // Enhanced regex to match all attribute patterns: key="value", key='value', key=value, or standalone attributes
+  const attributeRegex =
+    /(\w+)\s*=\s*["']([^"']*)["']|(\w+)\s*=\s*([^\s>]+)|(\w+)(?=\s|>)/g;
+  let match;
+
+  while ((match = attributeRegex.exec(tag)) !== null) {
+    const key = match[1] || match[3] || match[5];
+    const value = match[2] || match[4] || "";
+
+    if (key && validAttributes.has(key.toLowerCase())) {
+      // Keep the original value as is, only filter valid attributes
+      if (value || key === "async" || key === "defer") {
+        attributes[key.toLowerCase()] = value || "true";
+      }
+    }
+  }
+
+  return attributes;
+};
+
+// Parse script tag and extract all attributes and content
+export const parseScriptTag = (scriptTag: string) => {
+  const attributes = extractAttributes(scriptTag, "script");
+
+  // Extract script content (text between <script> and </script>)
+  const contentMatch = scriptTag.match(/<script[^>]*>([\s\S]*?)<\/script>/i);
+  const content = contentMatch ? contentMatch[1].trim() : "";
+
+  return {
+    attributes,
+    content,
+    originalTag: scriptTag,
+  };
+};
+
+// Parse link tag and extract all attributes
+export const parseLinkTag = (linkTag: string) => {
+  const attributes = extractAttributes(linkTag, "link");
+
+  return {
+    attributes,
+    originalTag: linkTag,
+  };
+};
+
+// Get store configurations from environment variables
+export const getStoreConfigurations = () => {
+  try {
+    const storeDetails = process.env.NEXT_PUBLIC_STORE_DETAILS;
+    if (!storeDetails) {
+      console.warn("NEXT_PUBLIC_STORE_DETAILS environment variable is not set");
+      return null;
+    }
+
+    return JSON.parse(storeDetails);
+  } catch (error) {
+    console.error("Error parsing NEXT_PUBLIC_STORE_DETAILS:", error);
+    return null;
+  }
+};
+
+// Generate href URL for language selection based on store configuration
+export const generateProductLink = (urlKey: string, storeURL: string) => {
+  return `${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+    urlKey: urlKey,
+  })}`;
+};
+
+export const generateLanguageHref = (
+  item: WidgetAPI.LanguageAvailable,
+  currentPathname: string = "",
+  currentStoreDetails: Store | null = null
+) => {
+  const storeConfigurations = getStoreConfigurations();
+  const selectedStoreConfig = storeConfigurations?.find(
+    (config: Store) =>
+      config.storeCode === item.storeCode &&
+      config.localeCode === item.localeCode &&
+      config.storeId === item.storeId
+  );
+
+  // Handle case where selectedStoreConfig is not found
+  if (!selectedStoreConfig) {
+    console.warn(`Store configuration not found for item:`, item);
+    return currentPathname || "/";
+  }
+
+  let actualPath = currentPathname;
+  if (currentStoreDetails?.withCode === true) {
+    actualPath = currentPathname.replace(/^\/[a-z]{2}/, "");
+  }
+
+  const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
+  const storeURL = `${protocol}://${selectedStoreConfig.url}`;
+
+  if (selectedStoreConfig?.withCode === true) {
+    return `${storeURL}/${selectedStoreConfig.storeCode}${actualPath}`;
+  } else {
+    return `${storeURL}/${actualPath}`;
+  }
+};

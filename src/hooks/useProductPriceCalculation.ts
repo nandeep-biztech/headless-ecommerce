@@ -77,6 +77,15 @@ export const useProductPriceCalculation = (
       priceExclTax: number;
       savedPercentage: number | null;
     } => {
+      // Handle undefined or null tierPrices
+      if (!tierPrices || !Array.isArray(tierPrices)) {
+        return {
+          price: basePrice,
+          priceExclTax: basePriceExclTax,
+          savedPercentage: null,
+        };
+      }
+
       const applicableTiers = tierPrices.filter(
         (tier) =>
           enteredQty >= tier.qty &&

@@ -1,6 +1,6 @@
 "use client";
 
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useState } from "react";
 import { CustomerProvider } from "./CustomerContext";
@@ -17,7 +17,7 @@ import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
-import { StoreDetails } from "@/utils/cookies";
+import { Store } from "@/types/common.types";
 import { ReCaptchaProvider } from "next-recaptcha-v3";
 
 const ProviderLayout = ({
@@ -34,7 +34,7 @@ const ProviderLayout = ({
   localization: Dictionary;
   locale: string;
   storeURL: string;
-  storeDetails: StoreDetails | null;
+  storeDetails: Store | null;
   logo: WidgetAPI.Logo | null;
   settings: SettingsAPI.SettingsResponse;
   isPrintingPage: boolean;

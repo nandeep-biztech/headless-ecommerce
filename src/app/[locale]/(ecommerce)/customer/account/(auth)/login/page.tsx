@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import LoginView from "@/components/Auth/LoginView";
 
 export const generateMetadata = async (): Promise<Metadata> => {

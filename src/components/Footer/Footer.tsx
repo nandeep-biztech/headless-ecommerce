@@ -8,16 +8,21 @@ import { ROUTES } from "@/constants/route";
 import SiteLinksSearchboxSchema from "@/Schema/SiteLinksSearchboxSchema";
 import RenderHtml from "../RenderHtml";
 import { useEffect, useState } from "react";
-import { WidgetAPI } from "headless-api-wrapper-types";
+import { WidgetAPI, SettingsAPI } from "headless-api-wrapper-types";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { CookieConsent } from "headless-ui-components/Utilities";
+import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
 
-const Footer = () => {
+interface FooterProps {
+  settings?: SettingsAPI.SettingsResponse;
+}
+
+const Footer = ({ settings }: FooterProps) => {
   const [response, setResponse] =
     useState<WidgetAPI.GetFooterInfoResult | null>(null);
   const [currentPath, setCurrentPath] = useState("");
   const [isLoading, setIsLoading] = useState(true);
-  const { storeURL } = useLocalization();
+  const { storeURL, localization } = useLocalization();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -40,6 +45,11 @@ const Footer = () => {
 
   const isValidRouteToShowOrganizationSchema =
     currentPath === ROUTES.HOME || currentPath === ROUTES.CONTACT_US;
+
+  // Parse footer scripts and links from settings
+  const { scripts: footerScripts, links: footerLinks } = parseTags(
+    settings?.data?.miscellaneous?.footer ?? ""
+  );
 
   const components = {
     FooterStoreDetails: response.storeDetail ? (
@@ -72,18 +82,12 @@ const Footer = () => {
         <RenderHtml htmlContent={response.staticLink} components={components} />
       )}
       <CookieConsent
-        onAccept={() => {
-          console.log("Cookies accepted");
-        }}
-        onReject={() => {
-          console.log("Cookies rejected");
-        }}
-        acceptButtonText="Accept All"
-        rejectButtonText="Reject All"
+        acceptButtonText={localization.cookieConsent.acceptAll}
+        rejectButtonText={localization.cookieConsent.rejectAll}
         showAcceptButton={true}
-        showRejectButton={true}
+        showRejectButton={false}
         showHeading={true}
-        headingText="Cookies"
+        headingText={localization.cookieConsent.cookies}
         delayMs={1000}
         cookieName="user_allowed_save_cookie"
         cookieExpiryDays={365}
@@ -91,6 +95,30 @@ const Footer = () => {
         cookieRejected="0"
         bodyText={`<p class="text-white">We use cookies to enhance your experience. In line with the e-Privacy directive, we require your consent to use cookies.</p>`}
       />
+      {/* Footer Scripts and Links */}
+      {footerLinks.map((link, index) => {
+        const parsedLink = parseLinkTag(link);
+        const { attributes } = parsedLink;
+
+        return <link key={`footer-link-${index}`} {...attributes} />;
+      })}
+      {footerScripts.map((script, index) => {
+        const parsedScript = parseScriptTag(script);
+        const { attributes, content } = parsedScript;
+
+        if (attributes.src) {
+          return <script key={`footer-script-${index}`} {...attributes} />;
+        } else if (content) {
+          return (
+            <script
+              key={`footer-script-${index}`}
+              {...attributes}
+              dangerouslySetInnerHTML={{ __html: content }}
+            />
+          );
+        }
+        return null;
+      })}
     </>
   );
 };

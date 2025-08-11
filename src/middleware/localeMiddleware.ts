@@ -1,11 +1,11 @@
 import { setCookies } from '@/utils/cookies';
-import { NextResponse, type NextRequest } from 'next/server';
+import { getStoreConfigurations } from "@/utils/helpers";
+import { NextResponse, type NextRequest } from "next/server";
 
 export function localeMiddleware(request: NextRequest) {
-  const hostName = request.headers.get('host');
-  const storeDetails = process.env.STORE_DETAILS;
-  const localeValues = process.env.LOCALE_VALUES?.split(',') || [];
-  const storeDetailData = storeDetails ? JSON.parse(storeDetails) : [];
+  const hostName = request.headers.get("host");
+  const localeValues = process.env.LOCALE_VALUES?.split(",") || [];
+  const storeDetailData = getStoreConfigurations() ?? [];
   const { pathname } = request.nextUrl;
   let res = NextResponse.next();
 
@@ -19,17 +19,18 @@ export function localeMiddleware(request: NextRequest) {
 
   // Single Store Behavior
   if (isSingleStore) {
-    const localeInUrl = pathname.split('/')[1];
+    const localeInUrl = pathname.split("/")[1];
     const store = storeDetailData[0];
 
     // If locale is not in URL, serve the page based on the default locale
     let localeToUse = localeInUrl;
-    res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
-    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(store));
+    res = setCookies(res, "CURRENT_LOCALE", localeToUse);
+    res = setCookies(res, "CURRENT_STORE_CODE", store.storeCode);
+    res = setCookies(res, "STORE_DETAILS", JSON.stringify(store));
     // Check if the URL already contains the locale
     if (!localeValues.includes(localeInUrl)) {
-      localeToUse = store.locale_code;
-      res = setCookies(res, 'CURRENT_LOCALE', localeToUse);
+      localeToUse = store.storeCode;
+      res = setCookies(res, "CURRENT_LOCALE", localeToUse);
       const rewrittenUrl = new URL(`/${localeToUse}${pathname}`, request.url);
 
       return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
@@ -44,10 +45,11 @@ export function localeMiddleware(request: NextRequest) {
 
   if (currentStore) {
     // Set locale based on store details
-    const locale = currentStore.locale_code;
+    const locale = currentStore.storeCode;
 
-    res = setCookies(res, 'CURRENT_LOCALE', locale);
-    res = setCookies(res, 'STORE_DETAILS', JSON.stringify(currentStore));
+    res = setCookies(res, "CURRENT_LOCALE", locale);
+    res = setCookies(res, "CURRENT_STORE_CODE", currentStore.storeCode);
+    res = setCookies(res, "STORE_DETAILS", JSON.stringify(currentStore));
 
     // Rewrite the request to the correct locale path
     const rewrittenUrl = new URL(`/${locale}${pathname}`, request.url);
@@ -60,8 +62,5 @@ export function localeMiddleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [
-    '/',
-    '/((?!_next).*)',
-  ],
-}
+  matcher: ["/", "/((?!_next).*)"],
+};

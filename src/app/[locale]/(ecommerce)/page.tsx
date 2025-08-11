@@ -1,5 +1,5 @@
 import { getBlock } from "@/actions/widget";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { BlockAPI } from "headless-api-wrapper-types";
 import React, { JSX } from "react";
 import Blog from "@/components/Blog";

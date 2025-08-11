@@ -1,6 +1,5 @@
-import fs from "fs/promises";
 import { WidgetAPI } from "headless-api-wrapper-types";
-import path from "path";
+import { TranslationModule } from "../core/TranslationModule";
 
 let lastUpdateTime = 0;
 const UPDATE_INTERVAL = 24 * 60 * 60 * 1000; // 24 hours
@@ -17,24 +16,9 @@ export const updateLocaleDictionaries = async (
       return;
     }
 
-    // Use the same path as the existing dictionary imports
-    const dictionariesPath = path.join(process.cwd(), "src/app/dictionaries");
-
-    // Ensure the dictionaries directory exists
-    await fs.mkdir(dictionariesPath, { recursive: true });
-
-    // Check if translationData has the expected structure
-    if (!translationData || typeof translationData !== "object") {
-      console.error("Invalid translation data structure");
-      return;
-    }
-
-    // Update each locale file
-    for (const [locale, translations] of Object.entries(translationData)) {
-      if (typeof translations === "object" && translations !== null) {
-        const filePath = path.join(dictionariesPath, `${locale}.json`);
-        await fs.writeFile(filePath, JSON.stringify(translations, null, 2));
-      }
+    // Use the translation module to update dictionaries
+    if (translationData) {
+      await TranslationModule.updateDictionaries(translationData);
     }
 
     lastUpdateTime = now;

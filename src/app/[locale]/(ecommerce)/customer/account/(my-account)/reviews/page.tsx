@@ -1,5 +1,5 @@
 import ReviewListing from "@/components/MyAccount/ReviewListing";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { Metadata } from "next";
 import React from "react";
 

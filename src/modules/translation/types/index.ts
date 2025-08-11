@@ -66,6 +66,11 @@ export type Dictionary = {
   quote: Record<string, string>;
   orderDetails: Record<string, string>;
   socialMediaShare: SocialMediaShareType;
+  cookieConsent: {
+    acceptAll: string;
+    rejectAll: string;
+    cookies: string;
+  };
 };
 
 export type Dictionaries = {

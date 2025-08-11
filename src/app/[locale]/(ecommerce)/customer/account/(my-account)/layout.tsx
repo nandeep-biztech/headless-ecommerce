@@ -10,11 +10,18 @@ import { Breadcrumb } from "headless-ui-components/Utilities";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useSetting } from "@/contexts/SettingContext";
-import RecentlyOrderItems from "@/components/ProductList/RecentlyOrderItems";
-import RecentlyWishlistItems from "@/components/ProductList/RecentlyWishlistItems";
 import { useRecentlyOrderedItems } from "@/hooks/useRecentlyOrderedItems";
 import { useRecentlyWishlistItems } from "@/hooks/useRecentlyWishlistItems";
 import { Alert } from "headless-ui-components/Utilities/Alert";
+import {
+  RecentlyOrderItems,
+  RecentlyWishlistItems,
+} from "headless-ui-components/ProductList";
+import RecentlyOrderItemsSkeleton from "@/components/ProductList/RecentlyOrderItemsSkeleton";
+import RecentlyWishlistItemsSkeleton from "@/components/ProductList/RecentlyWishlistItemsSkeleton";
+import { generateProductLink as generateProductLinkHelper } from "@/utils/helpers";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -51,6 +58,7 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   } = useRecentlyWishlistItems();
 
   const { storeURL, localization } = useLocalization();
+  const { wishlistCount } = useWishlistItems();
   const tabList = useMemo(
     () => [
       {
@@ -159,6 +167,10 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
     setBreadcrumbItems(updatedBreadcrumbItems);
   }, [pathname, storeURL, localization.general.home, tabList]);
 
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
+
   if (isPrintingPage) return <>{children}</>;
 
   return (
@@ -218,6 +230,15 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                 selectedItems={selectedItems}
                 onItemSelection={handleItemSelection}
                 onAddSelectedToCart={handleAddSelectedToCart}
+                localization={{
+                  recentlyOrderedItems:
+                    localization.products.recentlyOrderedItems,
+                  cart: localization.products.cart,
+                  viewAll: localization.general.viewAll,
+                }}
+                LinkComponent={Link}
+                RecentlyOrderItemsSkeleton={RecentlyOrderItemsSkeleton}
+                myOrdersLink={`${storeURL}${ROUTES.MYACCOUNT_ORDERS}`}
               />
               <RecentlyWishlistItems
                 className="w-80 pt-10 hidden lg:block"
@@ -227,6 +248,21 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                 onAddWishlistItemToCart={handleAddWishlistItemToCart}
                 onRemoveWishlistItem={handleRemoveWishlistItem}
                 isRemovingWishlistItem={isRemovingWishlistItem}
+                localization={{
+                  recentlyWishlistItems:
+                    localization.products.recentlyWishlistItems,
+                  cart: localization.products.cart,
+                  goToWishlist: localization.general.goToWishlist,
+                  delete: localization.general.delete,
+                  item: localization.general.item,
+                  items: localization.general.items,
+                }}
+                LinkComponent={Link}
+                RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
+                myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
+                generateProductLink={generateProductLink}
+                wishlistCount={wishlistCount ?? 0}
+                defaultImage={DEFAULT_IMAGE_PATH}
               />
             </div>
             <div
@@ -244,6 +280,14 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
             selectedItems={selectedItems}
             onItemSelection={handleItemSelection}
             onAddSelectedToCart={handleAddSelectedToCart}
+            localization={{
+              recentlyOrderedItems: localization.products.recentlyOrderedItems,
+              cart: localization.products.cart,
+              viewAll: localization.general.viewAll,
+            }}
+            LinkComponent={Link}
+            RecentlyOrderItemsSkeleton={RecentlyOrderItemsSkeleton}
+            myOrdersLink={`${storeURL}${ROUTES.MYACCOUNT_ORDERS}`}
           />
           <RecentlyWishlistItems
             className="w-full pt-10 block lg:hidden"
@@ -253,6 +297,21 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
             onAddWishlistItemToCart={handleAddWishlistItemToCart}
             onRemoveWishlistItem={handleRemoveWishlistItem}
             isRemovingWishlistItem={isRemovingWishlistItem}
+            localization={{
+              recentlyWishlistItems:
+                localization.products.recentlyWishlistItems,
+              cart: localization.products.cart,
+              goToWishlist: localization.general.goToWishlist,
+              delete: localization.general.delete,
+              item: localization.general.item,
+              items: localization.general.items,
+            }}
+            LinkComponent={Link}
+            RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
+            myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
+            generateProductLink={generateProductLink}
+            wishlistCount={wishlistCount ?? 0}
+            defaultImage={DEFAULT_IMAGE_PATH}
           />
         </div>
       </section>

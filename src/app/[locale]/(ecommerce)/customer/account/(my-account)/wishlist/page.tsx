@@ -31,7 +31,10 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
-import { isMobile } from "@/utils/helpers";
+import {
+  isMobile,
+  generateProductLink as generateProductLinkHelper,
+} from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useCart } from "@/hooks/useCart";
 import EmptyWishlist from "@/components/MyAccount/EmptyWishlist";
@@ -244,6 +247,10 @@ const MyAccountWishlist = () => {
     [addToCartFromCard, handleWishlistClick]
   );
 
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
+
   return (
     <div className="border rounded-lg p-4 lg:p-7">
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap md:flex-nowrap max-[767px]:relative">
@@ -380,6 +387,9 @@ const MyAccountWishlist = () => {
                 onShopNowClick: handleShopNowClick,
                 cardTheme: "wishlist",
               }}
+              generateProductLink={generateProductLink}
+              isMobile={isMobile()}
+              localization={localization}
             />
           ) : (
             <EmptyWishlist />

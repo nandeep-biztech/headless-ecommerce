@@ -4,7 +4,7 @@ import "swiper/css/bundle";
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
@@ -19,10 +19,11 @@ import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
-import {
-  getTranslationData,
-  updateLocaleDictionaries,
-} from "@/utils/translationUpdater";
+// import {
+//   getTranslationData,
+//   updateLocaleDictionaries,
+// } from "@/modules/translation";
+import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -120,21 +121,50 @@ export default async function RootLayout({
     (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
 
   // Fetch and update translations
-  try {
-    const translationData = await getTranslationData();
-    if (translationData) {
-      await updateLocaleDictionaries(translationData);
-    }
-  } catch (error) {
-    console.error("Error updating translations:", error);
-  }
+  // try {
+  //   const translationData = await getTranslationData();
+  //   if (translationData) {
+  //     await updateLocaleDictionaries(translationData);
+  //   }
+  // } catch (error) {
+  //   console.error("Error updating translations:", error);
+  // }
 
   const storeURL = await getCurrentStoreURL();
   const storeDetails = await getCurrentStoreDetails();
   const isPrintingPage = await isPrintingRoute();
 
+  const { scripts: headerScripts, links: headerLinks } = parseTags(
+    settings.data?.miscellaneous?.header ?? ""
+  );
+
   return (
     <html lang="en">
+      <head>
+        {headerLinks.map((link, index) => {
+          const parsedLink = parseLinkTag(link);
+          const { attributes } = parsedLink;
+
+          return <link key={`header-link-${index}`} {...attributes} />;
+        })}
+        {headerScripts.map((script, index) => {
+          const parsedScript = parseScriptTag(script);
+          const { attributes, content } = parsedScript;
+
+          if (attributes.src) {
+            return <script key={`header-script-${index}`} {...attributes} />;
+          } else if (content) {
+            return (
+              <script
+                key={`header-script-${index}`}
+                {...attributes}
+                dangerouslySetInnerHTML={{ __html: content }}
+              />
+            );
+          }
+          return null;
+        })}
+      </head>
       <body className={`${dmSans.className} antialiased`}>
         <NextTopLoader showSpinner={false} color="#000000" height={5} />
         <ProviderLayout
@@ -146,11 +176,9 @@ export default async function RootLayout({
           settings={settings}
           isPrintingPage={isPrintingPage}
         >
-          {!isPrintingPage && (
-            <Header headerData={headerData} currentLocale={localeToUse} />
-          )}
+          {!isPrintingPage && <Header headerData={headerData} />}
           {children}
-          {!isPrintingPage && <Footer />}
+          {!isPrintingPage && <Footer settings={settings} />}
         </ProviderLayout>
       </body>
     </html>

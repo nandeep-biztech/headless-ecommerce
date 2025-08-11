@@ -1,0 +1,49 @@
+{
+  "name": "@headless-ecommerce/translation-module",
+  "version": "1.0.0",
+  "description": "A comprehensive translation management system for Next.js applications",
+  "main": "index.ts",
+  "types": "index.ts",
+  "keywords": [
+    "translation",
+    "i18n",
+    "internationalization",
+    "localization",
+    "nextjs",
+    "typescript",
+    "module",
+    "plugin"
+  ],
+  "author": "Headless Ecommerce Team",
+  "license": "MIT",
+  "dependencies": {
+    "next": "^14.0.0",
+    "react": "^18.0.0"
+  },
+  "peerDependencies": {
+    "next": ">=13.0.0",
+    "react": ">=18.0.0"
+  },
+  "files": [
+    "core/",
+    "types/",
+    "utils/",
+    "api/",
+    "config.ts",
+    "index.ts",
+    "README.md"
+  ],
+  "scripts": {
+    "test": "echo \"No tests specified\"",
+    "build": "echo \"No build step required\"",
+    "docs": "echo \"Documentation available in README.md\""
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/headless-ecommerce/translation-module"
+  },
+  "bugs": {
+    "url": "https://github.com/headless-ecommerce/translation-module/issues"
+  },
+  "homepage": "https://github.com/headless-ecommerce/translation-module#readme"
+}

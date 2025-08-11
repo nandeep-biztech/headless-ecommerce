@@ -1,19 +1,12 @@
 import { fetchSettings } from "@/actions/settings";
 import { connectRedis, deleteAllKeysExcept } from "@/cache";
-import {
-  getTranslationData,
-  updateLocaleDictionaries,
-} from "@/utils/translationUpdater";
+import { getTranslationData } from "@/modules/translation";
 import { currencyConfig, customerGroupsConfig } from "@/utils/validation";
 import { revalidateTag } from "next/cache";
 import { NextRequest } from "next/server";
-
-type Store = {
-  localeCode: string;
-  url: string;
-  storeId: number;
-  withCode: boolean;
-};
+import { Store } from "@/types/common.types";
+import { getStoreConfigurations } from "@/utils/helpers";
+import { updateLocaleDictionaries } from "@/modules/translation/utils/translationUpdater";
 
 interface ApiResponse {
   success: boolean;
@@ -134,11 +127,9 @@ export async function GET(request: NextRequest): Promise<Response> {
     // Parse store details
     let storeDetails: Store[] = [];
     try {
-      storeDetails = process.env.STORE_DETAILS
-        ? JSON.parse(process.env.STORE_DETAILS)
-        : [];
+      storeDetails = getStoreConfigurations() ?? [];
     } catch (error) {
-      console.error("Invalid JSON in STORE_DETAILS:", error);
+      console.error("Invalid JSON in NEXT_PUBLIC_STORE_DETAILS:", error);
       const response = createResponse(
         false,
         "Invalid store configuration",

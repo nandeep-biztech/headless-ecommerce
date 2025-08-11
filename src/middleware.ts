@@ -2,32 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { setCookies } from "./utils/cookies";
 import { COOKIE_STORAGE_KEY } from "./constants/customer";
 import { AUTH_ROUTES, PROTECTED_ROUTES, ROUTES } from "./constants/route";
-
-type Store = {
-  localeCode: string;
-  url: string;
-  storeId: number;
-  withCode: boolean;
-};
-
-export interface ContactInfo {
-  number: string;
-  email: string;
-}
-
-export interface LogoData {
-  image: string;
-  image_alt: string;
-}
-
-export interface ApiResponse {
-  status: string;
-  message: string;
-  data: {
-    logo: LogoData;
-    contact_info: ContactInfo;
-  };
-}
+import { Store } from "./types/common.types";
+import { getStoreConfigurations } from "./utils/helpers";
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -36,18 +12,8 @@ export async function middleware(request: NextRequest) {
   const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
 
-  const storeDetails = (() => {
-    try {
-      return process.env.STORE_DETAILS
-        ? JSON.parse(process.env.STORE_DETAILS)
-        : [];
-    } catch (error) {
-      console.error("Invalid JSON in STORE_DETAILS:", error);
-      return [];
-    }
-  })();
   let currentStore = {} as Store;
-  const store = storeDetails.filter((store: Store) => {
+  const store = getStoreConfigurations().filter((store: Store) => {
     return store.url === hostName;
   });
 
@@ -60,7 +26,7 @@ export async function middleware(request: NextRequest) {
 
   // Remove locale code from pathname if it matches the store's locale
   let currentPath = request.nextUrl.pathname;
-  if (currentStore.localeCode === firstPathName) {
+  if (currentStore.storeCode === firstPathName) {
     currentPath = "/" + currentPath.split("/").slice(2).join("/");
   }
   res.headers.set("x-current-path", currentPath);
@@ -73,11 +39,12 @@ export async function middleware(request: NextRequest) {
       protocol,
       hostName,
       request,
-      firstPathName
+      firstPathName,
+      false
     );
   } else {
     const correctStore = store.find((store: Store) => {
-      return store.localeCode === firstPathName;
+      return store.storeCode === firstPathName;
     });
     if (correctStore) {
       currentStore = correctStore;
@@ -98,7 +65,8 @@ export async function middleware(request: NextRequest) {
         protocol,
         hostName,
         request,
-        firstPathName
+        firstPathName,
+        false
       );
     }
   }
@@ -115,16 +83,32 @@ export async function middleware(request: NextRequest) {
   return res;
 }
 
-function handleStoreRedirect(res: NextResponse, currentStore: Store, pathname: string, protocol: string, hostName: string, request: NextRequest, firstPathName: string) {
-  const currentLocale = currentStore.localeCode;
-  res = setCookies(res, 'CURRENT_LOCALE', currentLocale);
-  res = setCookies(res, 'STORE_DETAILS', JSON.stringify(currentStore));
-  if (currentLocale !== firstPathName) {
+function handleStoreRedirect(
+  res: NextResponse,
+  currentStore: Store,
+  pathname: string,
+  protocol: string,
+  hostName: string,
+  request: NextRequest,
+  firstPathName: string,
+  appendPathName: boolean = true
+) {
+  const currentStoreCode = currentStore.storeCode;
+  res = setCookies(res, "CURRENT_STORE_CODE", currentStoreCode);
+  res = setCookies(res, "CURRENT_LOCALE", currentStore.localeCode);
+  res = setCookies(res, "STORE_DETAILS", JSON.stringify(currentStore));
+  if (currentStoreCode !== firstPathName) {
     if (currentStore.withCode) {
-      const rewrittenUrl = new URL(`/${currentLocale}${pathname}`, `${protocol}//${hostName}`);
+      const rewrittenUrl = new URL(
+        `/${currentStoreCode}${appendPathName ? pathname : ""}`,
+        `${protocol}//${hostName}`
+      );
       return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
     } else {
-      const rewrittenUrl = new URL(`/${currentLocale}${pathname}`, request.url);
+      const rewrittenUrl = new URL(
+        `/${currentStoreCode}${appendPathName ? pathname : ""}`,
+        request.url
+      );
       return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
     }
   }
@@ -140,7 +124,7 @@ function checkAuthentication(
   request: NextRequest
 ) {
   const baseUrl = `${protocol}//${hostName}`;
-  const path = currentStore.withCode ? `/${currentStore.localeCode}` : "/";
+  const path = currentStore.withCode ? `/${currentStore.storeCode}` : "/";
   const currentStoreURL = baseUrl + path;
 
   const isLoggedIn = !!request.cookies.get(COOKIE_STORAGE_KEY.AUTH_TOKEN);
@@ -161,7 +145,9 @@ function checkAuthentication(
 
   // Redirect logged-in users to the home page if they try to access auth routes
   if (isLoggedIn && isAuthRoute) {
-    const redirectUrl = request.nextUrl.searchParams.get("redirect") || (currentStoreURL + ROUTES.HOME);
+    const redirectUrl =
+      request.nextUrl.searchParams.get("redirect") ||
+      currentStoreURL + ROUTES.HOME;
     res = NextResponse.redirect(redirectUrl);
   }
 
