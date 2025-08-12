@@ -113,7 +113,7 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
         </>
       );
     case "product":
-      return <ProductDetailPage productSku={urlKey} />;
+      return <ProductDetailPage urlKey={urlKey} />;
     case "page":
       return <CMSPage urlKey={urlKey} />;
     case ROUTES.CONTACT_US:

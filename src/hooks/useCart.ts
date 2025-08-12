@@ -5,7 +5,6 @@ import {
   cartItemUpdate,
   clearCart,
   createCustomerCart,
-  getCartItem,
   getCartTotal,
   getSavedCart,
   removeCartItem,
@@ -529,9 +528,11 @@ export const useCart = () => {
           parsedCartItemId = 0;
         }
         try {
-          const response = await getCartItem({
-            itemId: parsedCartItemId,
-          });
+          const response: CartAPI.CartItemEditResponse = await fetchClient
+            .endpoint(API_ROUTES.GET_CART_ITEM)
+            .get({
+              cartItemId: parsedCartItemId,
+            });
           if (response?.status === "success" && response?.data?.qty) {
             resolve(response.data);
             return;

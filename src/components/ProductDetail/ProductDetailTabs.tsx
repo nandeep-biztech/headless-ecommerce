@@ -34,6 +34,7 @@ interface ProductDetailTabsProps {
     data: ReviewFormData,
     reset: () => void
   ) => Promise<void>;
+  loadReviewTab: () => Promise<void>;
 }
 
 const ProductDetailTabs = ({
@@ -47,6 +48,7 @@ const ProductDetailTabs = ({
   clearAlert,
   ratingConfig,
   handleReviewFormSubmit,
+  loadReviewTab,
 }: ProductDetailTabsProps) => {
   const { localization, storeURL } = useLocalization();
   const reviewFormTranslation = reviewFormLocalization(localization);
@@ -86,7 +88,7 @@ const ProductDetailTabs = ({
       tabs[0].id === PRODUCT_DETAIL_TABS.REVIEWS &&
       selectedTab !== PRODUCT_DETAIL_TABS.REVIEWS
     ) {
-      handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS);
+      loadReviewTab();
     }
   }, [tabs.length, selectedTab, handleTabChange]);
 

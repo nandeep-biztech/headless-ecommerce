@@ -4,7 +4,6 @@ import {
   addAllWishlistItemsToCart,
   addToWishlist,
   updateToWishlist,
-  getWishlistItem,
   moveCartToWishlist,
   removeFromWishlist,
   shareWishlist,
@@ -304,9 +303,10 @@ export const useWishlist = () => {
     return new Promise<WishlistAPI.WishlistOptionsResponse["data"] | null>(
       async (resolve, reject) => {
         try {
-          const response = await getWishlistItem({
-            wishlistItemId: itemId,
-          });
+          const response: WishlistAPI.WishlistOptionsResponse =
+            await fetchClient.endpoint(API_ROUTES.GET_WISHLIST_ITEM).get({
+              wishlistItemId: itemId,
+            });
           if (response?.status === "success") {
             resolve(response.data);
             return;

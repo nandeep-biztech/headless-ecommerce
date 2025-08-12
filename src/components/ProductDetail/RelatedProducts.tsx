@@ -1,11 +1,12 @@
 "use client";
 
-import { fetchRelatedProducts } from "@/actions/productDetails";
 import ProductSlider from "@/components/ProductSlider";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useEffect, useState } from "react";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
 
 interface RelatedProductsProps {
   sku: string;
@@ -21,10 +22,27 @@ const RelatedProducts = ({ sku }: RelatedProductsProps) => {
 
   useEffect(() => {
     const fetchData = async () => {
-      setIsRelatedProductsLoading(true);
-      const response = await fetchRelatedProducts({ sku });
-      setRelatedProducts(response || []);
-      setIsRelatedProductsLoading(false);
+      try {
+        setIsRelatedProductsLoading(true);
+
+        const apiResponse: ProductAPI.Product[] | null = await fetchClient
+          .endpoint(API_ROUTES.GET_PRODUCT_RELATED)
+          .get({
+            sku,
+          });
+
+        if (!apiResponse) {
+          setRelatedProducts([]);
+          return;
+        }
+
+        setRelatedProducts(apiResponse);
+      } catch (error) {
+        console.error("RelatedProducts: Error in fetchData:", error);
+        setRelatedProducts([]);
+      } finally {
+        setIsRelatedProductsLoading(false);
+      }
     };
 
     fetchData();
