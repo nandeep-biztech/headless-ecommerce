@@ -17,6 +17,8 @@ import {
 import { ReviewFormData } from "headless-ui-components/ProductDetails/Review";
 import { PRODUCT_DETAIL_TABS } from "../../constants/product";
 import { useEffect } from "react";
+import Link from "next/link";
+import Image from "next/image";
 
 interface ProductDetailTabsProps {
   productDetails: ProductAPI.ProductDetailsResult;
@@ -46,7 +48,7 @@ const ProductDetailTabs = ({
   ratingConfig,
   handleReviewFormSubmit,
 }: ProductDetailTabsProps) => {
-  const { localization } = useLocalization();
+  const { localization, storeURL } = useLocalization();
   const reviewFormTranslation = reviewFormLocalization(localization);
 
   const tabs = [
@@ -139,6 +141,9 @@ const ProductDetailTabs = ({
             <Tabs.Content value={PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION}>
               <AdditionalInformation
                 information={productDetails?.additionalInformation ?? {}}
+                LinkComponent={Link}
+                ImageComponent={Image}
+                storeURL={storeURL}
               />
             </Tabs.Content>
           )}

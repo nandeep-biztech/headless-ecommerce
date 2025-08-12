@@ -1,4 +1,5 @@
 import { getWishlist } from "@/actions/wishlist";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useCart } from "@/hooks/useCart";
 import { WishlistAPI } from "headless-api-wrapper-types";
 import { useCallback, useState, useEffect } from "react";
@@ -17,6 +18,7 @@ export const useRecentlyWishlistItems = () => {
   );
   const { addToCart, alert: cartAlert, clearAlert: clearCartAlert } = useCart();
   const { removeItemFromWishlist } = useWishlist();
+  const { customerInfo } = useCustomerInfo();
 
   // Fetch wishlist items
   useEffect(() => {
@@ -32,8 +34,10 @@ export const useRecentlyWishlistItems = () => {
       }
     };
 
-    fetchWishlistItems();
-  }, []);
+    if (customerInfo?.id) {
+      fetchWishlistItems();
+    }
+  }, [customerInfo?.id]);
 
   // Handle adding individual wishlist item to cart
   const handleAddWishlistItemToCart = useCallback(

@@ -57,6 +57,7 @@ const ProductDetailContainer = ({
   baseProduct,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
+  const { localization, storeURL, locale: currentLocale } = useLocalization();
 
   const { designerSettings } = useSetting();
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
@@ -73,7 +74,6 @@ const ProductDetailContainer = ({
     Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
       NOT_LOGGED_IN_CUSTOMER_GROUP_ID
   );
-  const currentLocale = Cookies.get("CURRENT_LOCALE");
   const {
     taxPriceDisplaySettings,
     selectedCurrency,
@@ -187,7 +187,6 @@ const ProductDetailContainer = ({
     setIsAddToCartLoading,
     removeItemFromCart,
   } = useCart();
-  const { localization, storeURL } = useLocalization();
   const productConfigurationLocalization =
     productDetailLocalization(localization);
   const {

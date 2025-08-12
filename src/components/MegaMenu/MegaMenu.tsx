@@ -71,6 +71,7 @@ const MegaMenu = ({ megaMenuData, setNavbarOpen }: Props) => {
           cartAlert={cartAlert ?? undefined}
           clearWishlistAlert={clearWishlistAlert}
           clearCartAlert={clearCartAlert}
+          storeURL={storeURL}
         />
       ))}
 
