@@ -218,6 +218,8 @@ const ProductListSection = ({
         localization={{
           socialMediaShare: localization.socialMediaShare,
         }}
+        storeURL={storeURL}
+        ImageComponent={Image}
       />
       {totalPages > 1 && (
         <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">

@@ -207,6 +207,8 @@ const SharedWishlistPage = (props: { params: Promise<{ code: string }> }) => {
               localization={{
                 socialMediaShare: localization.socialMediaShare,
               }}
+              storeURL={storeURL}
+              ImageComponent={Image}
             />
           )}
         </div>

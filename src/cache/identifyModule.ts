@@ -1,6 +1,5 @@
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { CACHE_EXPIRATION_TIME } from "@/constants";
-import { getBlogSettings } from "@/actions/settings";
 import client from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import {
@@ -21,28 +20,6 @@ export const identifyModule = async (url_key: string): Promise<string> => {
     const existingMapping = await getCachedMapping(URL_KEYS_MAPPING);
     if (existingMapping[url_key]) {
       return existingMapping[url_key];
-    }
-
-    // Fetch blog settings
-    const blogSettings = await getBlogSettings();
-    if (!blogSettings.blogUrl) {
-      console.warn("Blog settings not found.");
-      return "notFound";
-    }
-
-    if (blogSettings.blogUrl === url_key) {
-      const remainingTTL = await getRemainingTTL(
-        URL_KEYS_MAPPING,
-        CACHE_EXPIRATION_TIME
-      );
-
-      const newMapping: CachedMapping = {
-        ...existingMapping,
-        [url_key]: "blog",
-      };
-      await updateCache(URL_KEYS_MAPPING, newMapping, remainingTTL);
-
-      return "blog";
     }
 
     // Fetch from API

@@ -4,6 +4,7 @@ import { identifyModule } from "@/cache/identifyModule";
 import { ROUTES } from "@/constants/route";
 import ContactUsPage from "@/components/CMSPage/ContactUsPage";
 import { fetchProductDetail } from "@/actions/productDetails";
+import { getBlogSettings } from "@/actions/settings";
 import { headers } from "next/headers";
 import { getCurrentStoreURL } from "@/utils/store";
 import { stripHtml } from "@/utils/helpers";
@@ -26,18 +27,20 @@ const Blog = dynamic(() => import("@/components/Blog"), {
 });
 
 export async function generateMetadata(props: {
-  params: Promise<{ url_key: string }>;
+  params: Promise<{ url_key: string[] }>;
 }) {
   const params = await props.params;
+  const urlKey = params.url_key[params.url_key.length - 1]; // Get the last segment
   let moduleName = "";
-  if (`/${params.url_key}` == ROUTES.CONTACT_US) {
+
+  if (`/${urlKey}` == ROUTES.CONTACT_US) {
     moduleName = ROUTES.CONTACT_US;
   } else {
-    moduleName = await identifyModule(params.url_key);
+    moduleName = await identifyModule(urlKey);
   }
 
   if (moduleName === "product") {
-    const productData = await fetchProductDetail({ urlKey: params.url_key });
+    const productData = await fetchProductDetail({ urlKey: urlKey });
     const pathname = (await headers()).get("x-current-path") ?? "";
     const storeUrl = await getCurrentStoreURL();
 
@@ -66,13 +69,35 @@ export async function generateMetadata(props: {
   }
 }
 
-const Page = async (props: { params: Promise<{ url_key: string }> }) => {
+const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
   const params = await props.params;
+  const urlKey = params.url_key[params.url_key.length - 1]; // Get the last segment
   let moduleName = "";
-  if (`/${params.url_key}` == ROUTES.CONTACT_US) {
+
+  // Check if this is a blog URL by checking if the blog URL is part of the path
+  const fullPath = `/${params.url_key.join("/")}`;
+  const blogSettings = await getBlogSettings();
+
+  // Helper function to check if URL is a blog URL
+  const isBlogUrl = (path: string, blogUrl: string) => {
+    return path.startsWith(`/${blogUrl}`) || path.includes(`/${blogUrl}/`);
+  };
+
+  if (blogSettings?.blogUrl && isBlogUrl(fullPath, blogSettings.blogUrl)) {
+    // Handle blog URLs with multiple segments
+    if (params.url_key.length > 1) {
+      const [filterKey, filterValue] = params.url_key.slice(-2);
+      return <BlogLayout filterKey={filterKey} filterValue={filterValue} />;
+    } else {
+      // Single blog URL
+      return <BlogLayout filterKey={urlKey} />;
+    }
+  }
+
+  if (`/${urlKey}` == ROUTES.CONTACT_US) {
     moduleName = ROUTES.CONTACT_US;
   } else {
-    moduleName = await identifyModule(params.url_key);
+    moduleName = await identifyModule(urlKey);
 
     if (moduleName === "notFound") {
       return <NotFound />;
@@ -80,19 +105,17 @@ const Page = async (props: { params: Promise<{ url_key: string }> }) => {
   }
 
   switch (moduleName) {
-    case "blog":
-      return <BlogLayout filterKey={params.url_key} />;
     case "category":
       return (
         <>
-          <CategoryProductList urlKey={params.url_key} />
+          <CategoryProductList urlKey={urlKey} />
           <Blog containerClass="container-small" />
         </>
       );
     case "product":
-      return <ProductDetailPage productSku={params.url_key} />;
+      return <ProductDetailPage productSku={urlKey} />;
     case "page":
-      return <CMSPage urlKey={params.url_key} />;
+      return <CMSPage urlKey={urlKey} />;
     case ROUTES.CONTACT_US:
       return <ContactUsPage />;
     default:

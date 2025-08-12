@@ -1,4 +1,5 @@
 import { getRecentlyOrderedItems } from "@/actions/order";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useCart } from "@/hooks/useCart";
 import { CartAPI, OrderAPI } from "headless-api-wrapper-types";
 import { useCallback, useState, useEffect } from "react";
@@ -12,6 +13,7 @@ export const useRecentlyOrderedItems = () => {
     useState<boolean>(false);
   const [selectedItems, setSelectedItems] = useState<Set<string>>(new Set());
   const { addToCart, alert, clearAlert } = useCart();
+  const { customerInfo } = useCustomerInfo();
 
   // Fetch recently ordered items
   useEffect(() => {
@@ -27,8 +29,10 @@ export const useRecentlyOrderedItems = () => {
       }
     };
 
-    fetchRecentlyOrderedItems();
-  }, []);
+    if (customerInfo?.id) {
+      fetchRecentlyOrderedItems();
+    }
+  }, [customerInfo?.id]);
 
   // Handle item selection
   const handleItemSelection = useCallback((index: number, checked: boolean) => {
@@ -56,7 +60,6 @@ export const useRecentlyOrderedItems = () => {
         recentlyOrderedItems?.filter((_, index: number) => {
           return selectedItems.has(index.toString());
         }) || [];
-
 
       const payload: Omit<CartAPI.AddToCartRequest, "cartId" | "storeId"> = {
         flag: "recently-order",

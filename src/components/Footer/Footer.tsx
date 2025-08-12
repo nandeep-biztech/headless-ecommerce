@@ -12,6 +12,8 @@ import { WidgetAPI, SettingsAPI } from "headless-api-wrapper-types";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { CookieConsent } from "headless-ui-components/Utilities";
 import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
+import Link from "next/link";
+import Image from "next/image";
 
 interface FooterProps {
   settings?: SettingsAPI.SettingsResponse;
@@ -94,6 +96,9 @@ const Footer = ({ settings }: FooterProps) => {
         cookieAccepted="1"
         cookieRejected="0"
         bodyText={`<p class="text-white">We use cookies to enhance your experience. In line with the e-Privacy directive, we require your consent to use cookies.</p>`}
+        LinkComponent={Link}
+        ImageComponent={Image}
+        storeURL={storeURL}
       />
       {/* Footer Scripts and Links */}
       {footerLinks.map((link, index) => {
