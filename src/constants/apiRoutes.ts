@@ -24,4 +24,12 @@ export const API_ROUTES = {
   GET_SHARED_WISHLIST_ITEMS: "/api/wishlist/shared-items",
   GET_QUOTE: "/api/quote",
   GET_ACCOUNT_VERIFY: "/api/customer/verify",
+  GET_PRODUCT_DETAILS: "/api/product/details",
+  GET_PRODUCT_BREADCRUMBS: "/api/product/breadcrumbs",
+  GET_PRODUCT_REVIEWS: "/api/product/reviews",
+  GET_PRODUCT_RELATED: "/api/product/related",
+  GET_PRODUCT_RECENTLY_VIEWED: "/api/product/recently-viewed",
+  GET_CART_ITEM: "/api/cart/item",
+  GET_QUOTE_ITEM: "/api/quote/item",
+  GET_WISHLIST_ITEM: "/api/wishlist/item",
 };
