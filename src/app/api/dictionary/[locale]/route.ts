@@ -12,9 +12,7 @@ export async function GET(
 
     // Read from app dictionaries folder
     const dictionariesPath = path.join(process.cwd(), "src/app/dictionaries");
-    console.log("dictionariesPath", dictionariesPath);
     const filePath = path.join(dictionariesPath, `${locale}.json`);
-    console.log("filePath", filePath);
 
     const fileContent = await fs.readFile(filePath, "utf-8");
     const dictionary = JSON.parse(fileContent) as Dictionary;
