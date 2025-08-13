@@ -62,21 +62,33 @@ export const useMegaMenuBuilder = (
   const calculateMenu = useCallback(() => {
     if (!menuRef.current || !moreRef.current) return;
 
+    // If no mega menu data, don't calculate
+    if (!megaMenuData || megaMenuData.length === 0) {
+      setVisibleItems([]);
+      setOverflowItems([]);
+      return;
+    }
+
+    if (isMobile() || isTablet()) {
+      // On mobile, show all items in visibleItems without setting calculating state
+      setVisibleItems(
+        megaMenuData.map((megaMenu) => ({
+          ...megaMenu,
+          subProduct: megaMenu.subProduct?.map((product) => ({
+            ...product,
+            isWishlist: wishlistItems?.includes(product?.sku ?? "") || false,
+          })),
+        }))
+      );
+      setOverflowItems([]);
+      return;
+    }
+
+    // Only set calculating state for desktop
     setIsCalculating(true);
 
     try {
-      if (isMobile() || isTablet()) {
-        // On mobile, show all items in visibleItems
-        setVisibleItems(
-          megaMenuData.map((megaMenu) => ({
-            ...megaMenu,
-            subProduct: megaMenu.subProduct?.map((product) => ({
-              ...product,
-              isWishlist: wishlistItems?.includes(product?.sku ?? "") || false,
-            })),
-          }))
-        );
-        setOverflowItems([]);
+      if (!menuRef.current || !moreRef.current) {
         return;
       }
 

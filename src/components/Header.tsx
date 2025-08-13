@@ -12,7 +12,6 @@ import { SwiperOptions } from "swiper/types";
 import AccountInfo from "./Header/AccountInfo";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
-import MegaMenuSkeleton from "./MegaMenu/MegaMenuSkeleton";
 import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
 import HelpSkeleton from "./Header/HelpSkeleton";
 import { ROUTES } from "@/constants/route";
@@ -26,14 +25,13 @@ import { currencyConfig } from "@/utils/validation";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
+import MegaMenuSkeleton from "./MegaMenu/MegaMenuSkeleton";
+import NavBar from "./Header/NavBar";
 
-const NavBar = dynamic(() => import("./Header/NavBar"), {
-  ssr: false,
-  loading: () => <MegaMenuSkeleton />,
-});
 const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
   ssr: false,
 });
+
 const Help = dynamic(
   () => import("headless-ui-components/Header").then((mod) => mod.Help),
   {
@@ -41,6 +39,7 @@ const Help = dynamic(
     loading: () => <HelpSkeleton />,
   }
 );
+
 const CurrencySelection = dynamic(
   () =>
     import("headless-ui-components/Header").then(
@@ -50,6 +49,7 @@ const CurrencySelection = dynamic(
     ssr: false,
   }
 );
+
 const LanguageSelection = dynamic(
   () =>
     import("headless-ui-components/Header").then(
@@ -76,6 +76,7 @@ const Header = ({ headerData }: Props) => {
   const { refetchCartDetails } = useCartDetails();
   const [megaMenuData, setMegaMenuData] =
     useState<WidgetAPI.MegaMenuResponse | null>(null);
+  const [isLoadingMegaMenu, setIsLoadingMegaMenu] = useState(true);
   const [, startTransition] = useTransition();
   const [selectedCurrency, setSelectedCurrency] = useState<string>(
     Cookies.get("CURRENT_CURRENCY") || ""
@@ -214,11 +215,17 @@ const Header = ({ headerData }: Props) => {
 
   useEffect(() => {
     (async () => {
-      const response: WidgetAPI.MegaMenuResponse = await fetchClient
-        .endpoint(API_ROUTES.GET_MEGA_MENU)
-        .get();
-      if (response?.status === "success") {
-        setMegaMenuData(response);
+      try {
+        const response: WidgetAPI.MegaMenuResponse = await fetchClient
+          .endpoint(API_ROUTES.GET_MEGA_MENU)
+          .get();
+        if (response?.status === "success") {
+          setMegaMenuData(response);
+        }
+      } catch (error) {
+        console.error("Failed to fetch mega menu:", error);
+      } finally {
+        setIsLoadingMegaMenu(false);
       }
     })();
   }, []);
@@ -293,15 +300,20 @@ const Header = ({ headerData }: Props) => {
             </div>
           </div>
         </div>
-        <NavBar
-          isNavbarOpen={isNavbarOpen}
-          setIsNavbarOpen={setIsNavbarOpen}
-          megaMenuData={megaMenuData}
-          headerData={headerData}
-          storeDetails={storeDetails}
-          onCurrencySelect={handleCurrencySelection}
-          getLanguageHref={getLanguageHref}
-        />
+        {isLoadingMegaMenu ? (
+          <MegaMenuSkeleton />
+        ) : (
+          <NavBar
+            isNavbarOpen={isNavbarOpen}
+            setIsNavbarOpen={setIsNavbarOpen}
+            megaMenuData={megaMenuData}
+            isLoadingMegaMenu={isLoadingMegaMenu}
+            headerData={headerData}
+            storeDetails={storeDetails}
+            onCurrencySelect={handleCurrencySelection}
+            getLanguageHref={getLanguageHref}
+          />
+        )}
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
         )}

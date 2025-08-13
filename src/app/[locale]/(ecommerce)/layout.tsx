@@ -19,10 +19,10 @@ import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
-import {
-  getTranslationData,
-  updateLocaleDictionaries,
-} from "@/modules/translation";
+// import {
+//   getTranslationData,
+//   updateLocaleDictionaries,
+// } from "@/modules/translation";
 import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -121,14 +121,14 @@ export default async function RootLayout({
     (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
 
   // Fetch and update translations
-  try {
-    const translationData = await getTranslationData();
-    if (translationData) {
-      await updateLocaleDictionaries(translationData);
-    }
-  } catch (error) {
-    console.error("Error updating translations:", error);
-  }
+  // try {
+  //   const translationData = await getTranslationData();
+  //   if (translationData) {
+  //     await updateLocaleDictionaries(translationData);
+  //   }
+  // } catch (error) {
+  //   console.error("Error updating translations:", error);
+  // }
 
   const storeURL = await getCurrentStoreURL();
   const storeDetails = await getCurrentStoreDetails();

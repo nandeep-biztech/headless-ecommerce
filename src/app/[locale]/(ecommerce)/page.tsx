@@ -14,11 +14,13 @@ import GenericComponent from "@/components/HomePage/GenericComponent";
 import { Metadata } from "next";
 
 export const generateMetadata = async (): Promise<Metadata> => {
-  const lDic = await getLocaleDictionary();
-
   return {
-    title: lDic.general.home,
-    description: lDic.general.home,
+    title:
+      "Headless eCommerce Storefront with PrintXpand | Fast, Flexible & Scalable",
+    description:
+      "Build a lightning-fast, customizable headless storefront with PrintXpand. Enjoy seamless print-on-demand integration, advanced personalization tools, and scalable performance for your online store.",
+    keywords:
+      "Headless eCommerce, PrintXpand, print on demand, customizable storefront, headless commerce platform, fast online store, scalable eCommerce, product personalization, POD integration",
   };
 };
 const page = async () => {

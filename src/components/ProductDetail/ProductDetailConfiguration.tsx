@@ -6,7 +6,6 @@ import {
   useCallback,
   Dispatch,
   SetStateAction,
-  useRef,
 } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -182,7 +181,6 @@ const ProductDetailConfiguration = ({
   const { designerSettings } = useSetting();
   const { taxPriceDisplaySettings, isAddToWishlistEnabled } =
     useProductDetail();
-
   const [matchingVariants, setMatchingVariants] = useState<
     ProductAPI.ConfigurableProductLinks[]
   >([]);
@@ -200,9 +198,6 @@ const ProductDetailConfiguration = ({
   const [variantPrices, setVariantPrices] = useState<
     Record<string, ProductFormattedPrices>
   >({});
-
-  // Ref to track if price calculation has been initialized
-  const isPriceCalculationInitializedRef = useRef(false);
 
   const { localization } = useLocalization();
   const productConfigurationLocalization =
@@ -249,10 +244,8 @@ const ProductDetailConfiguration = ({
     cartItemId || wishlistItemId || quoteItemId
       ? undefined
       : baseProduct.qtyEnabledAttribute;
-
   const selectedPrintingMethod = getSelectedPrintingMethod(baseProduct);
   const printingMethodLocations = getPrintingMethods(currentProductDetails);
-
   const attributes = useMemo(() => {
     return processAttributes(
       baseProduct.attributes ?? [],
@@ -305,83 +298,58 @@ const ProductDetailConfiguration = ({
   );
   const { methods } = form;
   const { setValue, getValues } = methods;
+  setValue("qty", quantity);
 
-  // Set quantity in form
-  useEffect(() => {
-    setValue("qty", quantity);
-  }, [quantity, setValue]);
+  const hasValidQuantity = (optionQuantities: Record<string, number>) => {
+    return Object.values(optionQuantities || {}).some((qty) => qty > 0);
+  };
 
-  const hasValidQuantity = useCallback(
-    (optionQuantities: Record<string, number>) => {
-      return Object.values(optionQuantities || {}).some((qty) => qty > 0);
-    },
-    []
-  );
+  const handleAttributeSelection = (
+    matchingVariant: ProductAPI.ConfigurableProductLinks,
+    newFormValues: CartWishListFormData["attributes"]
+  ) => {
+    if (currentProductDetails.sku != matchingVariant.sku)
+      fetchMatchingVariantDetails(
+        matchingVariant,
+        isUpdateCartItem || isUpdateWishlistItem || isUpdateQuoteItem
+      );
 
-  const handleAttributeSelection = useCallback(
-    (
-      matchingVariant: ProductAPI.ConfigurableProductLinks,
-      newFormValues: CartWishListFormData["attributes"]
-    ) => {
-      if (currentProductDetails.sku != matchingVariant.sku)
-        fetchMatchingVariantDetails(
-          matchingVariant,
-          isUpdateCartItem || isUpdateWishlistItem || isUpdateQuoteItem
-        );
+    if (quantityEnabledAttribute) {
+      const optionQuantities =
+        newFormValues[Number(quantityEnabledAttribute)]?.qty;
 
-      if (quantityEnabledAttribute) {
-        const optionQuantities =
-          newFormValues[Number(quantityEnabledAttribute)]?.qty;
+      const hasAnyQuantity = optionQuantities
+        ? hasValidQuantity(optionQuantities)
+        : false;
 
-        const hasAnyQuantity = optionQuantities
-          ? hasValidQuantity(optionQuantities)
-          : false;
-
-        if (!hasAnyQuantity) {
-          setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-          return;
-        }
-
-        // Call the processing function in your component logic.
-        const { updatedFormValues, selectedVariants, newProductIds } =
-          processFormValues({
-            newFormValues,
-            attributes,
-            quantityEnabledAttribute,
-            configurableProductLinks: baseProduct.configurableProductLinks,
-          });
-
-        setValue(
-          `attributes.${quantityEnabledAttribute}.productId`,
-          newProductIds
-        );
-
-        // Now update state. Note that setMatchingVariants expects an array.
-        setMatchingVariants((prev) => ({
-          ...prev,
-          ...selectedVariants,
-        }));
-
-        setAttributeFormValues(updatedFormValues);
+      if (!hasAnyQuantity) {
+        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
+        return;
       }
-    },
-    [
-      currentProductDetails.sku,
-      fetchMatchingVariantDetails,
-      isUpdateCartItem,
-      isUpdateWishlistItem,
-      isUpdateQuoteItem,
-      quantityEnabledAttribute,
-      hasValidQuantity,
-      setPriceBreakdown,
-      getFormattedProductPrices,
-      getProductPrices,
-      processFormValues,
-      attributes,
-      baseProduct.configurableProductLinks,
-      setValue,
-    ]
-  );
+
+      // Call the processing function in your component logic.
+      const { updatedFormValues, selectedVariants, newProductIds } =
+        processFormValues({
+          newFormValues,
+          attributes,
+          quantityEnabledAttribute,
+          configurableProductLinks: baseProduct.configurableProductLinks,
+        });
+
+      setValue(
+        `attributes.${quantityEnabledAttribute}.productId`,
+        newProductIds
+      );
+
+      // Now update state. Note that setMatchingVariants expects an array.
+      setMatchingVariants((prev) => ({
+        ...prev,
+        ...selectedVariants,
+      }));
+
+      setAttributeFormValues(updatedFormValues);
+    }
+  };
 
   const {
     handleAddToCartAction,
@@ -426,14 +394,11 @@ const ProductDetailConfiguration = ({
     setQuantity,
   });
 
-  const onQuantityChange = useCallback(
-    (newQuantity: number) => {
-      setValidateCartQuantity(false);
-      setValue("qty", newQuantity);
-      setQuantity(newQuantity);
-    },
-    [setValidateCartQuantity, setValue, setQuantity]
-  );
+  const onQuantityChange = (newQuantity: number) => {
+    setValidateCartQuantity(false);
+    setValue("qty", newQuantity);
+    setQuantity(newQuantity);
+  };
 
   const handleButtonClick = useCallback(
     (
@@ -480,35 +445,25 @@ const ProductDetailConfiguration = ({
     ]
   );
 
-  const handleCustomOptionChange = useCallback(
-    (selectedCustomOptionValues: Record<string, CartAPI.AddToCartOption>) => {
-      setCustomOptionFormValues(Object.values(selectedCustomOptionValues));
-    },
-    []
-  );
+  const handleCustomOptionChange = (
+    selectedCustomOptionValues: Record<string, CartAPI.AddToCartOption>
+  ) => {
+    setCustomOptionFormValues(Object.values(selectedCustomOptionValues));
+  };
 
-  const handlePrintingMethodChange = useCallback(
-    (selectedPrintingMethods: PrintingMethodFormData[]) => {
-      setPrintingMethodFormValues(selectedPrintingMethods);
-    },
-    []
-  );
+  const handlePrintingMethodChange = (
+    selectedPrintingMethods: PrintingMethodFormData[]
+  ) => {
+    setPrintingMethodFormValues(selectedPrintingMethods);
+  };
 
-  const handleCanvasResizeOptionChange = useCallback(
-    (canvasResizingOption: CanvasResizingOptionFormData) => {
-      setCanvasResizingOptionFormValues(canvasResizingOption);
-    },
-    []
-  );
+  const handleCanvasResizeOptionChange = (
+    canvasResizingOption: CanvasResizingOptionFormData
+  ) => {
+    setCanvasResizingOptionFormValues(canvasResizingOption);
+  };
 
-  // Optimized price calculation effect with better dependency management
   useEffect(() => {
-    // Skip initial calculation until all data is ready
-    if (!isPriceCalculationInitializedRef.current) {
-      isPriceCalculationInitializedRef.current = true;
-      return;
-    }
-
     const mergedCustomOptionValues = [
       ...Object.values(getValues("options")),
       ...customOptionFormValues,
@@ -555,15 +510,11 @@ const ProductDetailConfiguration = ({
     attributeFormValues,
     quantityEnabledAttribute,
     matchingVariants,
+    isRFQEnabled,
     calculateProductPriceForCQD,
     getValues,
     canvasResizingOptionFormValues,
   ]);
-
-  // Reset price calculation flag when key dependencies change
-  useEffect(() => {
-    isPriceCalculationInitializedRef.current = false;
-  }, [baseProduct.id, currentProductDetails.id]);
 
   return (
     <FormProvider {...methods}>
