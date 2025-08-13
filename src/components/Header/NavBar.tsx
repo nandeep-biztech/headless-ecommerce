@@ -42,6 +42,7 @@ interface Props {
   isNavbarOpen: boolean;
   setIsNavbarOpen: (isNavbarOpen: boolean) => void;
   megaMenuData: WidgetAPI.MegaMenuResponse | null;
+  isLoadingMegaMenu: boolean;
   headerData: WidgetAPI.GetHeaderInfoResponse;
   storeDetails: Store | null;
   onCurrencySelect: (languageCode: string) => void;
@@ -52,6 +53,7 @@ const NavBar = ({
   isNavbarOpen,
   setIsNavbarOpen,
   megaMenuData,
+  isLoadingMegaMenu,
   headerData,
   storeDetails,
   onCurrencySelect,
@@ -69,7 +71,7 @@ const NavBar = ({
     default: "",
   };
   return (
-    <div
+    <nav
       className={`navbar fixed transform ${
         isNavbarOpen ? "translate-x-0" : "-translate-x-full"
       } w-80 top-0 bottom-0 bg-white z-[999] xl:z-[99] transition-all duration-300 ease-in overflow-y-auto xl:overflow-y-visible xl:relative xl:top-auto xl:bottom-auto xl:transform-none xl:w-full`}
@@ -88,10 +90,15 @@ const NavBar = ({
             />
           )}
           {/* Mega Menu STARTS */}
-          <MegaMenu
-            megaMenuData={megaMenuData?.data ?? []}
-            setNavbarOpen={() => setIsNavbarOpen(false)}
-          />
+          {isLoadingMegaMenu ? (
+            <MegaMenuSkeleton />
+          ) : (
+            <MegaMenu
+              megaMenuData={megaMenuData?.data ?? []}
+              isLoadingMegaMenu={isLoadingMegaMenu}
+              setNavbarOpen={() => setIsNavbarOpen(false)}
+            />
+          )}
           {/* Mega Menu ENDS */}
           {isMobile() && (
             <Help
@@ -127,7 +134,7 @@ const NavBar = ({
           )}
         </div>
       )}
-    </div>
+    </nav>
   );
 };
 

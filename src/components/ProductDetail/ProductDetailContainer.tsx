@@ -17,7 +17,6 @@ import {
 } from "@/constants/customer";
 import Cookies from "js-cookie";
 import ProductDetailConfiguration from "./ProductDetailConfiguration";
-
 import { useCart } from "@/hooks/useCart";
 import { useSearchParams } from "next/navigation";
 import ProductDetailTabs from "./ProductDetailTabs";
@@ -46,19 +45,13 @@ import {
 } from "./ProductDetail.types";
 import { useSetting } from "@/contexts/SettingContext";
 import Image from "next/image";
+import { fetchClient } from "@/lib/fetchClient";
+import { API_ROUTES } from "@/constants/apiRoutes";
 import RelatedProducts from "./RelatedProducts";
 import RecentlyViewProducts from "./RecentlyViewProducts";
-import { API_ROUTES } from "@/constants/apiRoutes";
-import { fetchClient } from "@/lib/fetchClient";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
-}
-
-interface EditItemData {
-  cartItemResponse?: CartAPI.CartItemEditResponse["data"];
-  quoteItemResponse?: QuoteAPI.QuoteItemEditResponse["data"];
-  wishlistItemResponse?: WishlistAPI.WishlistOptionsResponse["data"] | null;
 }
 
 const ProductDetailContainer = ({
@@ -70,7 +63,6 @@ const ProductDetailContainer = ({
   const { designerSettings } = useSetting();
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
 
-  // Memoize URL params to prevent unnecessary re-renders
   const urlParams = useMemo(() => {
     if (searchParams.has("qty")) {
       return Object.fromEntries(searchParams.entries());
@@ -83,7 +75,6 @@ const ProductDetailContainer = ({
     Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
       NOT_LOGGED_IN_CUSTOMER_GROUP_ID
   );
-
   const {
     taxPriceDisplaySettings,
     selectedCurrency,
@@ -109,7 +100,6 @@ const ProductDetailContainer = ({
       selectedCurrency(),
       currentLocale
     );
-
   const [quantity, setQuantity] = useState<number>(1);
   const [priceBreakdown, setPriceBreakdown] = useState<ProductFormattedPrices>(
     getFormattedProductPrices(getProductPrices(quantity))
@@ -125,7 +115,6 @@ const ProductDetailContainer = ({
     [] as QuoteAPI.QuoteItemEditResult["locations"]
   );
 
-  // Memoize search params to prevent unnecessary re-renders
   const cartItemId = useMemo(
     () => searchParams.get("cart_item_id") ?? "",
     [searchParams]
@@ -139,7 +128,6 @@ const ProductDetailContainer = ({
     [searchParams]
   );
 
-  // Memoize attributes to prevent unnecessary recalculations
   const attributes = useMemo(() => {
     return processAttributes(
       baseProduct.attributes ?? [],
@@ -156,25 +144,24 @@ const ProductDetailContainer = ({
     wishlistItemId,
   ]);
 
-  const [editItemData, setEditItemData] = useState<EditItemData>({});
+  const [cartItemResponse, setCartItemResponse] = useState<
+    CartAPI.CartItemEditResponse["data"] | undefined
+  >();
+
+  const [quoteItemResponse, setQuoteItemResponse] = useState<
+    QuoteAPI.QuoteItemEditResponse["data"] | undefined
+  >();
+
+  const [wishlistItemResponse, setWishlistItemResponse] = useState<
+    WishlistAPI.WishlistOptionsResponse["data"] | undefined | null
+  >();
+
   const [selectedTab, setSelectedTab] = useState<string>(
     PRODUCT_DETAIL_TABS.DESCRIPTION
   );
 
   // Track if edit data has already been fetched to prevent duplicate calls
   const hasFetchedEditDataRef = useRef(false);
-  const isInitializedRef = useRef(false);
-
-  // Determine update states
-  const isUpdateCartItem = Boolean(
-    editItemData.cartItemResponse &&
-      Object.keys(editItemData.cartItemResponse).length
-  );
-
-  const isUpdateWishlistItem = Boolean(
-    editItemData.wishlistItemResponse &&
-      Object.keys(editItemData.wishlistItemResponse).length
-  );
 
   // hooks initialization
   const { handleScrollToTop } = useScrollTop();
@@ -227,95 +214,63 @@ const ProductDetailContainer = ({
     ? clearCartAlert
     : clearQuoteAlert;
 
-  // Memoize fetchMatchingVariantDetails to prevent unnecessary re-renders
-  const fetchMatchingVariantDetails = useCallback(
-    async (
-      matchingVariant: ProductAPI.ConfigurableProductLinks,
-      isUpdatePrice: boolean
-    ) => {
-      if (isFetchingCartItem || isFetchingVariant) return;
-      setIsFetchingVariant(true);
-      try {
-        const variantDetails: ProductAPI.ProductDetailsResult =
-          await fetchClient.endpoint(API_ROUTES.GET_PRODUCT_DETAILS).get({
-            sku: matchingVariant.sku,
-            configurableProductId: baseProduct.id,
-          });
+  const fetchMatchingVariantDetails = async (
+    matchingVariant: ProductAPI.ConfigurableProductLinks,
+    isUpdatePrice: boolean
+  ) => {
+    if (isFetchingCartItem || isFetchingVariant) return;
+    setIsFetchingVariant(true);
+    const variantDetails: ProductAPI.ProductDetailsResult = await fetchClient
+      .endpoint(API_ROUTES.GET_PRODUCT_DETAILS)
+      .get({
+        sku: matchingVariant.sku,
+        configurableProductId: baseProduct.id,
+      });
 
-        if (!variantDetails) {
-          throw new Error(`Variant API failed.`);
-        }
-
-        setProductDetails(variantDetails);
-        if (
-          !baseProduct.qtyEnabledAttribute ||
-          isUpdatePrice ||
-          Object.keys(urlParams).length > 1
-        ) {
-          setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
-        }
-      } catch (error) {
-        console.error("Error fetching variant details:", error);
-      } finally {
-        setIsFetchingVariant(false);
+    setIsFetchingVariant(false);
+    if (variantDetails) {
+      setProductDetails(variantDetails);
+      if (
+        !baseProduct.qtyEnabledAttribute ||
+        isUpdatePrice ||
+        Object.keys(urlParams).length > 1
+      ) {
+        setPriceBreakdown(getFormattedProductPrices(getProductPrices()));
       }
-    },
-    [
-      isFetchingCartItem,
-      isFetchingVariant,
-      baseProduct.id,
-      baseProduct.qtyEnabledAttribute,
-      urlParams,
-      getFormattedProductPrices,
-      getProductPrices,
-    ]
-  );
+    }
+  };
 
-  // Optimized data fetching with better state management
   useEffect(() => {
-    // Initialize quantity from URL params
-    if (urlParams.qty && !isInitializedRef.current) {
-      setQuantity(Number(urlParams.qty));
-    }
+    const fetchData = async () => {
+      if (urlParams.qty) setQuantity(Number(urlParams.qty));
 
-    // If no cart/wishlist/quote item IDs, set loading to false immediately
-    if (!cartItemId && !wishlistItemId && !quoteItemId) {
-      setIsFetchingCartItem(false);
-      hasFetchedEditDataRef.current = false;
-      isInitializedRef.current = true;
-      return;
-    }
+      // If no cart/wishlist/quote item IDs, set loading to false immediately
+      if (!cartItemId && !wishlistItemId && !quoteItemId) {
+        setIsFetchingCartItem(false);
+        hasFetchedEditDataRef.current = false; // Reset flag when no items
+        return;
+      }
 
-    // If we've already fetched the edit data, don't fetch again
-    if (hasFetchedEditDataRef.current) {
-      return;
-    }
+      // If we've already fetched the edit data, don't fetch again
+      if (hasFetchedEditDataRef.current) {
+        return;
+      }
 
-    const fetchEditData = async () => {
       try {
-        hasFetchedEditDataRef.current = true;
+        const [cartResponse, quoteResponse, wishlistResponse] =
+          await Promise.all([
+            cartItemId ? fetchCartItem(cartItemId) : Promise.resolve(null),
+            quoteItemId ? fetchQuoteItem(quoteItemId) : Promise.resolve(null),
+            wishlistItemId
+              ? fetchWishlistItem(wishlistItemId)
+              : Promise.resolve(null),
+          ]);
 
-        // Fetch all edit data in parallel using Next.js API routes
-
-        const [cartResponse, quoteResponse, wishlistResponse]: [
-          CartAPI.CartItemEditResponse["data"] | null,
-          QuoteAPI.QuoteItemEditResult | null,
-          WishlistAPI.WishlistOptionsResponse["data"] | null
-        ] = await Promise.all([
-          cartItemId ? fetchCartItem(cartItemId) : Promise.resolve(null),
-          quoteItemId ? fetchQuoteItem(quoteItemId) : Promise.resolve(null),
-          wishlistItemId
-            ? fetchWishlistItem(wishlistItemId)
-            : Promise.resolve(null),
-        ]);
-
-        // Determine prioritized response
         let prioritizedResponse:
           | CartAPI.CartItemEditResponse["data"]
           | QuoteAPI.QuoteItemEditResult
           | WishlistAPI.WishlistOptionsResponse["data"]
           | null = null;
-
         if (cartItemId && cartResponse) {
           prioritizedResponse = cartResponse;
         } else if (quoteItemId && quoteResponse) {
@@ -324,20 +279,18 @@ const ProductDetailContainer = ({
           prioritizedResponse = wishlistResponse;
         }
 
-        // Update edit item data in one batch
-        setEditItemData({
-          cartItemResponse: cartResponse || undefined,
-          quoteItemResponse: quoteResponse || undefined,
-          wishlistItemResponse: wishlistResponse || null,
-        });
+        setCartItemResponse(cartResponse || null);
+        setQuoteItemResponse(quoteResponse || null);
+        setWishlistItemResponse(wishlistResponse || null);
 
-        // Process prioritized response
+        // Mark that we've successfully fetched the edit data
+        hasFetchedEditDataRef.current = true;
+
         if (prioritizedResponse) {
           setCustomOptionsValues(prioritizedResponse?.options ?? []);
 
-          if ("qty" in prioritizedResponse) {
+          if ("qty" in prioritizedResponse)
             setQuantity(prioritizedResponse?.qty ?? 1);
-          }
 
           if (
             "attributes" in prioritizedResponse &&
@@ -390,36 +343,18 @@ const ProductDetailContainer = ({
           }
         }
       } catch (error) {
-        console.error("Error fetching edit items:", error);
+        console.error("Error fetching items:", error);
       } finally {
         setIsFetchingCartItem(false);
-        isInitializedRef.current = true;
       }
     };
 
-    fetchEditData();
-  }, [
-    cartItemId,
-    wishlistItemId,
-    quoteItemId,
-    attributes,
-    setIsFetchingCartItem,
-  ]);
-
-  // Start loading reviews data early for better performance
-  useEffect(() => {
-    if (baseProduct.sku) {
-      fetchReviews();
-    }
-  }, [baseProduct.sku, fetchReviews]);
-
-  // Handle URL parameters for attributes when no cart item is being edited
-  useEffect(() => {
+    // Handle URL parameters for attributes when no cart item is being edited
     if (
       Object.keys(urlParams).length &&
       !cartItemId &&
       attributes.length &&
-      isInitializedRef.current
+      !quoteItemId
     ) {
       const attributeValuesObject = Object.fromEntries(
         attributes
@@ -449,136 +384,104 @@ const ProductDetailContainer = ({
       );
       setAttributeValues(attributeValuesObject);
     }
-  }, [urlParams, cartItemId, attributes]);
 
-  // Reset fetch flags when item IDs change
-  useEffect(() => {
-    hasFetchedEditDataRef.current = false;
-    isInitializedRef.current = false;
-  }, [cartItemId, wishlistItemId, quoteItemId]);
+    // Handle quantity from URL parameters when no cart item is being edited
+    if (urlParams.qty && !cartItemId && !quoteItemId)
+      setQuantity(Number(urlParams.qty));
+
+    fetchData();
+  }, [cartItemId, wishlistItemId, quoteItemId, urlParams]);
 
   const loadReviewTab = useCallback(async () => {
     setSelectedTab(PRODUCT_DETAIL_TABS.REVIEWS);
     await fetchReviews();
   }, [fetchReviews]);
 
-  const handleTabChange = useCallback(
-    async (tab: string) => {
-      setSelectedTab(tab);
-      if (tab === "reviews") {
-        handleScrollToTop("productDetailTabSection");
-        await fetchReviews();
-      }
-    },
-    [handleScrollToTop, fetchReviews]
-  );
-
-  const handlePageChange = useCallback(
-    async (pageNumber: number) => {
+  const handleTabChange = async (tab: string) => {
+    setSelectedTab(tab);
+    if (tab === PRODUCT_DETAIL_TABS.REVIEWS) {
       handleScrollToTop("productDetailTabSection");
-      setCurrentPageNumber(pageNumber);
-      await fetchReviews();
-    },
-    [handleScrollToTop, setCurrentPageNumber, fetchReviews]
-  );
+      await loadReviewTab();
+    }
+  };
 
-  const handleAddToCart = useCallback(
-    async (
-      data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
-      reset: () => void,
-      isUpdateWishlistItem: boolean
-    ): Promise<boolean> => {
-      try {
-        return await addToCart(data, reset, isUpdateWishlistItem).then(
-          async (response) => {
-            if (response) {
-              if (isUpdateWishlistItem) {
-                setIsAddToCartLoading(true);
-                await removeItemFromWishlist({
-                  sku: baseProduct.sku,
-                  wishlistItemId: wishlistItemId,
-                });
-                setIsAddToCartLoading(false);
-                setEditItemData((prev) => ({
-                  ...prev,
-                  wishlistItemResponse: null,
-                }));
-              }
+  const handlePageChange = async (pageNumber: number) => {
+    handleScrollToTop("productDetailTabSection");
+    setCurrentPageNumber(pageNumber);
+    await fetchReviews();
+  };
+
+  const handleAddToCart = async (
+    data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
+    reset: () => void,
+    isUpdateWishlistItem: boolean
+  ): Promise<boolean> => {
+    try {
+      return await addToCart(data, reset, isUpdateWishlistItem).then(
+        async (response) => {
+          if (response) {
+            if (isUpdateWishlistItem) {
+              setIsAddToCartLoading(true);
+              await removeItemFromWishlist({
+                sku: productDetails.sku,
+                wishlistItemId: wishlistItemId,
+              });
+              setIsAddToCartLoading(false);
+              setWishlistItemResponse(null);
+            }
+            setProductDetails(baseProduct);
+          }
+
+          return response;
+        }
+      );
+    } catch {
+      return false;
+    }
+  };
+
+  const handleAddToWishlist = async (
+    payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+    isUpdateCartItem: boolean,
+    reset?: () => void
+  ): Promise<boolean> => {
+    try {
+      return await addItemToWishlist(payload, !isUpdateCartItem, reset).then(
+        async (response) => {
+          if (response) {
+            if (isUpdateCartItem) {
+              await removeItemFromCart(Number(cartItemId), true);
+            } else {
               setProductDetails(baseProduct);
             }
-
-            return response;
           }
-        );
-      } catch {
-        return false;
-      }
-    },
-    [
-      addToCart,
-      isUpdateWishlistItem,
-      setIsAddToCartLoading,
-      removeItemFromWishlist,
-      baseProduct.sku,
-      wishlistItemId,
-      baseProduct,
-    ]
-  );
+          return response;
+        }
+      );
+    } catch {
+      return false;
+    }
+  };
 
-  const handleAddToWishlist = useCallback(
-    async (
-      payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
-      isUpdateCartItem: boolean,
-      reset?: () => void
-    ): Promise<boolean> => {
-      try {
-        return await addItemToWishlist(payload, !isUpdateCartItem, reset).then(
-          async (response) => {
-            if (response) {
-              if (isUpdateCartItem) {
-                await removeItemFromCart(Number(cartItemId), true);
-              } else {
-                setProductDetails(baseProduct);
-              }
-            }
-            return response;
+  const handleAddToQuote = async (
+    data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
+    reset: () => void,
+    isUpdateWishlistItem: boolean,
+    isUpdateQuoteItem: boolean
+  ): Promise<boolean> => {
+    try {
+      return await addToQuote(data, reset, isUpdateQuoteItem).then(
+        (response) => {
+          if (response && !isUpdateWishlistItem) {
+            setProductDetails(baseProduct);
           }
-        );
-      } catch {
-        return false;
-      }
-    },
-    [
-      addItemToWishlist,
-      isUpdateCartItem,
-      removeItemFromCart,
-      cartItemId,
-      baseProduct,
-    ]
-  );
-
-  const handleAddToQuote = useCallback(
-    async (
-      data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
-      reset: () => void,
-      isUpdateWishlistItem: boolean,
-      isUpdateQuoteItem: boolean
-    ): Promise<boolean> => {
-      try {
-        return await addToQuote(data, reset, isUpdateQuoteItem).then(
-          (response) => {
-            if (response && !isUpdateWishlistItem) {
-              setProductDetails(baseProduct);
-            }
-            return response;
-          }
-        );
-      } catch {
-        return false;
-      }
-    },
-    [addToQuote, isUpdateWishlistItem, baseProduct]
-  );
+          return response;
+        }
+      );
+    } catch {
+      return false;
+    }
+  };
 
   const formattedTierPrices = useMemo(() => {
     return (
@@ -648,7 +551,9 @@ const ProductDetailContainer = ({
                   ) ? (
                     <div
                       className="flex items-center justify-center space-x-1 cursor-pointer"
-                      onClick={loadReviewTab}
+                      onClick={() =>
+                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                      }
                     >
                       <div className="flex">
                         <Rating value={baseProduct.rating} />
@@ -663,7 +568,9 @@ const ProductDetailContainer = ({
                   ) : (
                     <div
                       className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
-                      onClick={loadReviewTab}
+                      onClick={() =>
+                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                      }
                     >
                       {localization.products.firstReviewMessage}
                     </div>
@@ -754,9 +661,9 @@ const ProductDetailContainer = ({
                 handleUpdateCartItem={updateCartItem}
                 isAddToCartLoading={isAddToCartLoading}
                 prepareAddToCartPayload={prepareAddToCartPayload}
-                cartItemResponse={editItemData.cartItemResponse}
-                quoteItemResponse={editItemData.quoteItemResponse}
-                wishlistItemResponse={editItemData.wishlistItemResponse}
+                cartItemResponse={cartItemResponse}
+                quoteItemResponse={quoteItemResponse}
+                wishlistItemResponse={wishlistItemResponse}
                 updateItemToWishlist={updateItemToWishlist}
                 handleAddToQuote={handleAddToQuote}
                 isAddToQuoteLoading={isAddToQuoteLoading}

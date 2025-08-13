@@ -11,10 +11,15 @@ import MegaMenuSkeleton from "./MegaMenuSkeleton";
 
 interface Props {
   megaMenuData: WidgetAPI.MegaMenuResult[];
+  isLoadingMegaMenu: boolean;
   setNavbarOpen: () => void;
 }
 
-const MegaMenu = ({ megaMenuData, setNavbarOpen }: Props) => {
+const MegaMenu = ({
+  megaMenuData,
+  isLoadingMegaMenu,
+  setNavbarOpen,
+}: Props) => {
   const { storeURL, localization } = useLocalization();
   const {
     handleCardClick,
@@ -43,7 +48,7 @@ const MegaMenu = ({ megaMenuData, setNavbarOpen }: Props) => {
     addToCart: localization.products.cart,
   };
 
-  return isCalculating ? (
+  return isLoadingMegaMenu || isCalculating ? (
     <MegaMenuSkeleton />
   ) : (
     <ul

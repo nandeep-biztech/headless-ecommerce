@@ -7,7 +7,7 @@ interface Props extends Pick<CategoryProps, "shape" | "showTitle"> {
 
 const FeaturedCategorySkeleton = ({
   length,
-  className = "grid grid-cols-2 gap-4 lg:grid-cols-3 xl:grid-cols-4 min-[1400px]:grid-cols-5 3xl:grid-cols-6",
+  className = "grid grid-cols-1 gap-4 lg:grid-cols-3 xl:grid-cols-4 min-[1400px]:grid-cols-5 3xl:grid-cols-6",
   shape = "square",
   showTitle = true,
 }: Props) => {
@@ -26,7 +26,7 @@ const FeaturedCategorySkeleton = ({
           {skeletonItems.map((id, index) => (
             <div
               key={id}
-              className={`relative cursor-pointer aspect-square flex justify-center h-full
+              className={`max-md:flex-col max-md:justify-center max-md:items-center relative cursor-pointer lg:aspect-square flex justify-center h-full
                 ${index < 1 ? "block" : "hidden"}
                 ${index < 2 ? "md:block" : "md:hidden"}
                 ${index < 3 ? "lg:block" : "lg:hidden"}
@@ -36,7 +36,7 @@ const FeaturedCategorySkeleton = ({
               `}
             >
               <div
-                className={`skeleton ${
+                className={`max-md:size-64 skeleton ${
                   shape === "round"
                     ? "rounded-full overflow-hidden"
                     : "aspect-square"

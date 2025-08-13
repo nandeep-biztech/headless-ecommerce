@@ -140,9 +140,42 @@ export async function GET(request: NextRequest): Promise<Response> {
     }
 
     const hostName = request.headers.get("host") ?? request.nextUrl.hostname;
-    const currentStore = storeDetails.find(
-      (store: Store) => store.url === hostName
+    const currentStores = storeDetails.filter((store: Store) =>
+      store.url.includes(hostName)
     );
+
+    if (currentStores.length === 0) {
+      const response = createResponse(
+        false,
+        `No store configuration found for host: ${hostName}`,
+        null,
+        "STORE_NOT_FOUND"
+      );
+      return sendJsonResponse(response, 404);
+    }
+
+    const pathname = request.nextUrl.pathname;
+    const storeCode = pathname.split("/")[1];
+    let currentStore: Store | null = null;
+    if (currentStores.length === 1) {
+      currentStore = currentStores[0];
+    } else {
+      currentStore =
+        storeDetails.find((store: Store) => store.storeCode === storeCode) ??
+        null;
+    }
+
+    if (currentStore && currentStore.withCode) {
+      if (storeCode !== currentStore.storeCode) {
+        const response = createResponse(
+          false,
+          `No store configuration found for host: ${hostName}`,
+          null,
+          "STORE_NOT_FOUND"
+        );
+        return sendJsonResponse(response, 404);
+      }
+    }
 
     if (!currentStore) {
       const response = createResponse(
