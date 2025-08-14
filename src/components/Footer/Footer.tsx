@@ -14,6 +14,7 @@ import { CookieConsent } from "headless-ui-components/Utilities";
 import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
 import Link from "next/link";
 import Image from "next/image";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface FooterProps {
   settings?: SettingsAPI.SettingsResponse;
@@ -25,6 +26,7 @@ const Footer = ({ settings }: FooterProps) => {
   const [currentPath, setCurrentPath] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const { storeURL, localization } = useLocalization();
+  const { cookieConsentSettings } = useSetting();
 
   useEffect(() => {
     const fetchData = async () => {
@@ -83,23 +85,22 @@ const Footer = ({ settings }: FooterProps) => {
       {response.staticLink && (
         <RenderHtml htmlContent={response.staticLink} components={components} />
       )}
-      <CookieConsent
-        acceptButtonText={localization.cookieConsent.acceptAll}
-        rejectButtonText={localization.cookieConsent.rejectAll}
-        showAcceptButton={true}
-        showRejectButton={false}
-        showHeading={true}
-        headingText={localization.cookieConsent.cookies}
-        delayMs={1000}
-        cookieName="user_allowed_save_cookie"
-        cookieExpiryDays={365}
-        cookieAccepted="1"
-        cookieRejected="0"
-        bodyText={`<p class="text-white">We use cookies to enhance your experience. In line with the e-Privacy directive, we require your consent to use cookies.</p>`}
-        LinkComponent={Link}
-        ImageComponent={Image}
-        storeURL={storeURL}
-      />
+      {Boolean(cookieConsentSettings.cookieRestrictionMode) && (
+        <CookieConsent
+          acceptButtonText={localization.cookieConsent.acceptAll}
+          rejectButtonText={localization.cookieConsent.rejectAll}
+          showRejectButton={false}
+          cookieName="user_allowed_save_cookie"
+          bodyText={response.cookieBlock ?? ""}
+          LinkComponent={Link}
+          ImageComponent={Image}
+          storeURL={storeURL}
+          cookieConsentSettings={cookieConsentSettings}
+          delayMs={5000}
+          cookieAccepted="1"
+          cookieRejected="0"
+        />
+      )}
       {/* Footer Scripts and Links */}
       {footerLinks.map((link, index) => {
         const parsedLink = parseLinkTag(link);

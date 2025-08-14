@@ -108,3 +108,11 @@ export const miscellaneousConfig: SettingsAPI.MiscellaneousSettings = {
   header: "",
   footer: "",
 };
+
+export const cookieConfig: SettingsAPI.CookieSettings = {
+  cookieLifetime: 365,
+  cookiePath: "/",
+  cookieDomain: ".localhost.com",
+  cookieHttpOnly: true,
+  cookieRestrictionMode: true,
+};
