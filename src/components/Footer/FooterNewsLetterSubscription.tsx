@@ -30,6 +30,17 @@ const FooterNewsletterSubscription = () => {
     }
   }, [successMessage]);
 
+  // Auto-hide error message after 3 seconds
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError(null);
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
+
   const handleSubscribe = async () => {
     setError(null);
     setSuccessMessage(null);

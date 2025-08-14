@@ -254,8 +254,8 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                   cart: localization.products.cart,
                   goToWishlist: localization.general.goToWishlist,
                   delete: localization.general.delete,
-                  item: localization.general.item,
-                  items: localization.general.items,
+                  item: localization.cart.item,
+                  items: localization.cart.items,
                 }}
                 LinkComponent={Link}
                 RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
@@ -303,8 +303,8 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
               cart: localization.products.cart,
               goToWishlist: localization.general.goToWishlist,
               delete: localization.general.delete,
-              item: localization.general.item,
-              items: localization.general.items,
+              item: localization.cart.item,
+              items: localization.cart.items,
             }}
             LinkComponent={Link}
             RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
