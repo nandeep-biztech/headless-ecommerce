@@ -141,6 +141,9 @@ interface Props {
   quoteItemResponse: QuoteAPI.QuoteItemEditResult | null | undefined;
   printingMethodValues: QuoteAPI.QuoteItemEditResult["locations"];
   className?: string;
+  handleReplaceMainGalleryImagesChange: (
+    images: ProductAPI.MageworxImage[]
+  ) => void;
 }
 
 const ProductDetailConfiguration = ({
@@ -176,6 +179,7 @@ const ProductDetailConfiguration = ({
   quoteItemResponse,
   printingMethodValues,
   className,
+  handleReplaceMainGalleryImagesChange,
 }: Props) => {
   const searchParams = useSearchParams();
   const { designerSettings } = useSetting();
@@ -547,6 +551,9 @@ const ProductDetailConfiguration = ({
           handleCustomOptionChange={handleCustomOptionChange}
           applyCustomOptionPrice={applyCustomOptionPrice}
           applicableTierPriceRule={applicableTierPriceRule}
+          onReplaceMainGalleryImagesChange={
+            handleReplaceMainGalleryImagesChange
+          }
         />
         {isCanvasResizingOptionEnabled && (
           <CanvasResizingOptions

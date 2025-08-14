@@ -160,6 +160,11 @@ const ProductDetailContainer = ({
     PRODUCT_DETAIL_TABS.DESCRIPTION
   );
 
+  // State for Mageworx replace main gallery images
+  const [replaceMainGalleryImages, setReplaceMainGalleryImages] = useState<
+    ProductAPI.MageworxImage[]
+  >([]);
+
   // Track if edit data has already been fetched to prevent duplicate calls
   const hasFetchedEditDataRef = useRef(false);
 
@@ -492,6 +497,51 @@ const ProductDetailContainer = ({
     );
   }, [productDetails?.tierPrices, formatPrice]);
 
+  const handleReplaceMainGalleryImagesChange = (
+    images: ProductAPI.MageworxImage[]
+  ) => {
+    setReplaceMainGalleryImages(images);
+  };
+
+  // Convert MageworxImage to MediaGalleryEntry format - memoized
+  const convertMageworxImageToMediaGalleryEntry = useCallback(
+    (
+      mageworxImage: ProductAPI.MageworxImage
+    ): ProductAPI.MediaGalleryEntry => ({
+      id: mageworxImage.optionTypeImageId,
+      mediaType: mageworxImage.customMediaType,
+      label: mageworxImage.titleText,
+      position: mageworxImage.sortOrder,
+      disabled: mageworxImage.disabled,
+      types: ["image"],
+      file: mageworxImage.value,
+      url: mageworxImage.value,
+    }),
+    []
+  );
+
+  // Convert Mageworx images to MediaGalleryEntry format - memoized
+  const mageworxImages = useMemo(() => {
+    if (replaceMainGalleryImages.length === 0) {
+      return [];
+    }
+    return replaceMainGalleryImages.map(
+      convertMageworxImageToMediaGalleryEntry
+    );
+  }, [replaceMainGalleryImages, convertMageworxImageToMediaGalleryEntry]);
+
+  // Merge original product images with Mageworx replace images
+  const mergedProductImages = useMemo(() => {
+    const originalImages = productDetails?.mediaGalleryEntries || [];
+
+    if (mageworxImages.length === 0) {
+      return originalImages;
+    }
+
+    // Merge with Mageworx images first, then original images
+    return [...mageworxImages, ...originalImages];
+  }, [mageworxImages, productDetails?.mediaGalleryEntries]);
+
   return (
     <>
       <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
@@ -517,7 +567,7 @@ const ProductDetailContainer = ({
           <div className="flex flex-wrap">
             <div className="w-full xl:w-[640px] 2xl:w-[760px]">
               <ImageGallery
-                productImages={productDetails?.mediaGalleryEntries || []}
+                productImages={mergedProductImages}
                 productDetailMainGalleryConfig={productDetailMainGalleryConfig}
                 productDetailThumbnailConfig={productDetailThumbnailConfig}
                 defaultImagePath={DEFAULT_IMAGE_PATH}
@@ -675,6 +725,9 @@ const ProductDetailContainer = ({
                 attributeValues={attributeValues}
                 customOptionsValues={customOptionsValues}
                 printingMethodValues={printingMethodValues}
+                handleReplaceMainGalleryImagesChange={
+                  handleReplaceMainGalleryImagesChange
+                }
               />
               <SocialMediaSharable
                 LinkComponent={Link}
