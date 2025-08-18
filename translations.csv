@@ -195,6 +195,7 @@ cart.shoppingCart,Shopping Cart,Panier d'Achats,Carrello della Spesa
 cart.checkout,Proceed to Checkout,Procéder au Paiement,Procedi al Checkout
 cart.emptyCart,You have no items in your shopping cart.,Vous n'avez aucun article dans votre panier.,Non hai articoli nel tuo carrello della spesa.
 cart.item,Item,Article,Articolo
+cart.items,Items,Articles,Articoli
 cart.price,Price,Prix,Prezzo
 cart.quantity,Quantity,Quantité,Quantità
 cart.subtotal,Subtotal,Sous-Total,Subtotale
