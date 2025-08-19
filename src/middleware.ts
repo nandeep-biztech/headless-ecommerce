@@ -20,7 +20,20 @@ export async function middleware(request: NextRequest) {
   // Check if store is found
   if (stores.length === 0) {
     console.error("No store found for host:", hostName);
-    return res; // Return early if no store is found
+    // Return a 404 response to prevent the page from being rendered
+    return new NextResponse(
+      JSON.stringify({
+        error: "Store not found",
+        message: `No store configuration found for host: ${hostName}`,
+        status: 404,
+      }),
+      {
+        status: 404,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
   }
 
   if (firstPathName) {

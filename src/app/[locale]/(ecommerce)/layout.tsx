@@ -20,6 +20,7 @@ import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
 import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
+import ScrollPreserver from "@/components/ScrollPreserver";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -125,48 +126,50 @@ export default async function RootLayout({
   );
 
   return (
-    <html lang="en">
-      <head>
-        {headerLinks.map((link, index) => {
-          const parsedLink = parseLinkTag(link);
-          const { attributes } = parsedLink;
+    <ScrollPreserver>
+      <html lang="en">
+        <head>
+          {headerLinks.map((link, index) => {
+            const parsedLink = parseLinkTag(link);
+            const { attributes } = parsedLink;
 
-          return <link key={`header-link-${index}`} {...attributes} />;
-        })}
-        {headerScripts.map((script, index) => {
-          const parsedScript = parseScriptTag(script);
-          const { attributes, content } = parsedScript;
+            return <link key={`header-link-${index}`} {...attributes} />;
+          })}
+          {headerScripts.map((script, index) => {
+            const parsedScript = parseScriptTag(script);
+            const { attributes, content } = parsedScript;
 
-          if (attributes.src) {
-            return <script key={`header-script-${index}`} {...attributes} />;
-          } else if (content) {
-            return (
-              <script
-                key={`header-script-${index}`}
-                {...attributes}
-                dangerouslySetInnerHTML={{ __html: content }}
-              />
-            );
-          }
-          return null;
-        })}
-      </head>
-      <body className={`${dmSans.className} antialiased`}>
-        <NextTopLoader showSpinner={false} color="#000000" height={5} />
-        <ProviderLayout
-          localization={lDic}
-          locale={localeToUse}
-          storeURL={storeURL}
-          storeDetails={storeDetails}
-          logo={headerData?.data?.logo ?? null}
-          settings={settings}
-          isPrintingPage={isPrintingPage}
-        >
-          {!isPrintingPage && <Header headerData={headerData} />}
-          {children}
-          {!isPrintingPage && <Footer settings={settings} />}
-        </ProviderLayout>
-      </body>
-    </html>
+            if (attributes.src) {
+              return <script key={`header-script-${index}`} {...attributes} />;
+            } else if (content) {
+              return (
+                <script
+                  key={`header-script-${index}`}
+                  {...attributes}
+                  dangerouslySetInnerHTML={{ __html: content }}
+                />
+              );
+            }
+            return null;
+          })}
+        </head>
+        <body className={`${dmSans.className} antialiased`}>
+          <NextTopLoader showSpinner={false} color="#000000" height={5} />
+          <ProviderLayout
+            localization={lDic}
+            locale={localeToUse}
+            storeURL={storeURL}
+            storeDetails={storeDetails}
+            logo={headerData?.data?.logo ?? null}
+            settings={settings}
+            isPrintingPage={isPrintingPage}
+          >
+            {!isPrintingPage && <Header headerData={headerData} />}
+            {children}
+            {!isPrintingPage && <Footer settings={settings} />}
+          </ProviderLayout>
+        </body>
+      </html>
+    </ScrollPreserver>
   );
 }
