@@ -10,6 +10,28 @@ import {
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 
+export async function fetchWebSiteSettings(): Promise<SettingsAPI.VerifyActivationKeyResult> {
+  try {
+    const clientApi = await client();
+    // const response = clientApi.request("verifyActivationKey").execute();
+    const response = {
+      "status": "failure",
+      "data": null,
+      "message": "Flare Theme is not enabled. Please enable it from Theme Flare > Global Settings > Theme Options > Theme Activation"
+    };
+
+    // return response;
+    return response;
+  } catch (error) {
+    console.error("Error fetching webSite settings:", error);
+    return {
+      status: "error",
+      message: "Something want wrong!!",
+      data: null,
+    };
+  }
+}
+
 export async function fetchSettings(): Promise<SettingsAPI.SettingsResponse> {
   try {
     const clientApi = await client();

@@ -18,7 +18,7 @@ import {
   AttributeSelector,
   PrintingMethods,
   CanvasResizingOptions,
-  ProductDetailActions,
+  // ProductDetailActions,
   CustomOptions,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
@@ -28,7 +28,7 @@ import {
   CanvasResizingOptionFormData,
   CartWishListFormData,
   PrintingMethodFormData,
-  SubmissionMode,
+  // SubmissionMode,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
 import { useSetting } from "@/contexts/SettingContext";
@@ -36,9 +36,10 @@ import { useProductContext } from "@/contexts/ProductContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
+import ProductDetailActions from "./ProductDetailActions";
 
 interface Props {
-  baseProduct: ProductAPI.ProductDetailsResult;
+  baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean; };
   currentProductDetails: ProductAPI.ProductDetailsResult;
   setPriceBreakdown: React.Dispatch<
     React.SetStateAction<ProductFormattedPrices>
@@ -177,6 +178,8 @@ const ProductDetailConfiguration = ({
   );
 
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
+
+  const isEnableFormBased = baseProduct?.enableFormBased ?? true;
 
   const isPdEnable =
     designerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
@@ -351,12 +354,12 @@ const ProductDetailConfiguration = ({
       event:
         | React.MouseEvent<HTMLButtonElement>
         | React.FormEvent<HTMLButtonElement>,
-      action: SubmissionMode
+      action: "cart" | "wishlist" | "designIt" | "quote" | "formBased"
     ) => {
       if (action === "designIt") {
         form.handleSubmit(
           "designIt",
-          designItButtonHandler
+          designItButtonHandler("designIt")
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action == "cart") {
         form.handleSubmit(
@@ -374,6 +377,11 @@ const ProductDetailConfiguration = ({
         form.handleSubmit(
           "quote",
           isUpdateQuoteItem ? handleUpdateQuoteItemAction : handleQuoteClick
+        )(event as React.FormEvent<HTMLButtonElement>);
+      } else if (action == "formBased") {
+        form.handleSubmit(
+          "formBased",
+          designItButtonHandler("formBased")
         )(event as React.FormEvent<HTMLButtonElement>);
       }
     },
@@ -537,6 +545,7 @@ const ProductDetailConfiguration = ({
           quantity={quantity}
           onQuantityChange={onQuantityChange}
           handleButtonClick={handleButtonClick}
+          isEnableFormBased={isEnableFormBased}
           isUpdateCartItem={isUpdateCartItem}
           isUpdateQuoteItem={isUpdateQuoteItem}
           setValidateCartQuantity={setValidateCartQuantity}

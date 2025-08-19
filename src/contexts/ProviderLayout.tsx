@@ -19,6 +19,7 @@ import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { StoreDetails } from "@/utils/cookies";
 import { ReCaptchaProvider } from "next-recaptcha-v3";
+import { DesignerOverlayProvider } from "./DesignerOverlayContext";
 
 const ProviderLayout = ({
   children,
@@ -109,7 +110,9 @@ const ProviderLayout = ({
         >
           <CartProvider>
             <WishlistProvider>
-              <QuoteProvider>{children}</QuoteProvider>
+              <QuoteProvider>
+                <DesignerOverlayProvider>{children}</DesignerOverlayProvider>
+              </QuoteProvider>
             </WishlistProvider>
           </CartProvider>
         </CustomerProvider>

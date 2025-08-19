@@ -42,6 +42,7 @@ export const productDetailLocalization = (localization: Dictionary) => ({
   savePercentage: localization.products.savePercentage,
   minNumber: localization.errors.general.minNumber,
   designItButton: localization.products.designItButton,
+  personalizeItButton: localization.products.personalizeItButton,
 });
 
 export const reviewFormLocalization = (localization: Dictionary) => ({

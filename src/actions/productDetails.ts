@@ -12,7 +12,7 @@ export const fetchProductDetail = async (
       .query(payload)
       .execute();
 
-    return response.data;
+    return { ...response.data, enableFormBased:true };
   } catch (error) {
     console.error("Failed to fetch product details:", error);
     return null;

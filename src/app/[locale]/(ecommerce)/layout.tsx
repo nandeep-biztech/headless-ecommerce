@@ -14,11 +14,12 @@ import {
   getCurrentStoreURL,
   isPrintingRoute,
 } from "@/utils/store";
-import { fetchSettings } from "@/actions/settings";
+import { fetchWebSiteSettings, fetchSettings } from "@/actions/settings";
 import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
+import WarningPage from "@/components/WarningPage";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -114,6 +115,7 @@ export default async function RootLayout({
   const headerData = (await fetchHeaderData()) ?? ({} as HeaderInfoResponse);
   const settings =
     (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
+  const webSiteSettings = await fetchWebSiteSettings();
 
   const storeURL = await getCurrentStoreURL();
   const storeDetails = await getCurrentStoreDetails();
@@ -123,21 +125,26 @@ export default async function RootLayout({
     <html lang="en">
       <body className={`${dmSans.className} antialiased`}>
         <NextTopLoader showSpinner={false} color="#000000" height={5} />
-        <ProviderLayout
-          localization={lDic}
-          locale={localeToUse}
-          storeURL={storeURL}
-          storeDetails={storeDetails}
-          logo={headerData?.data?.logo ?? null}
-          settings={settings}
-          isPrintingPage={isPrintingPage}
-        >
-          {!isPrintingPage && (
-            <Header headerData={headerData} currentLocale={localeToUse} />
-          )}
-          {children}
-          {!isPrintingPage && <Footer />}
-        </ProviderLayout>
+        { webSiteSettings.status === "success" ?
+          (
+            <ProviderLayout
+              localization={lDic}
+              locale={localeToUse}
+              storeURL={storeURL}
+              storeDetails={storeDetails}
+              logo={headerData?.data?.logo ?? null}
+              settings={settings}
+              isPrintingPage={isPrintingPage}
+            >
+              {!isPrintingPage && (
+                <Header headerData={headerData} currentLocale={localeToUse} />
+              )}
+              {children}
+              {!isPrintingPage && <Footer />}
+            </ProviderLayout>
+          ) :
+          <WarningPage message={webSiteSettings.message ?? lDic.messages.general.unexpectedError}/>
+        }
       </body>
     </html>
   );

@@ -19,6 +19,7 @@ import { AttributeOptions } from "headless-ui-components/ProductDetails";
 import { useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
+import { useDesignerOverlay } from "@/contexts/DesignerOverlayContext";
 
 interface ProductDetailActionsProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -168,6 +169,8 @@ export const useProductDetailActions = ({
     getPriceByQtyAndAttributes
   );
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
+
+  const { openDesignerOverlay } = useDesignerOverlay();
   const attributesSelectorRef = useRef<{
     resetSelectedValues: () => void;
   } | null>(null);
@@ -431,7 +434,8 @@ export const useProductDetailActions = ({
   );
 
   const designItButtonHandler = useCallback(
-    (data: CartWishListFormData, reset: () => void) => {
+    (customParam: string) => (data: CartWishListFormData, reset: () => void) => {
+      console.log(data, customParam, "data designer GD");
       if (currentProductDetails) {
         const requiredDesignerData = {
           productDetails: {
@@ -451,7 +455,11 @@ export const useProductDetailActions = ({
         };
         const { designerLink, designerToolData } =
           setUpDesignerData(requiredDesignerData);
-        redirectToDesignerTool(designerLink, designerToolData);
+        if (customParam === "formBased") {
+          openDesignerOverlay({ action: 'https://httpbin.org/post', data: designerToolData });
+        } else {
+          redirectToDesignerTool(designerLink, designerToolData);
+        }
       }
       reset();
     },
