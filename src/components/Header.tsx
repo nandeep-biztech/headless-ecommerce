@@ -277,22 +277,26 @@ const Header = ({ headerData }: Props) => {
                 />
                 <div className="flex items-center">
                   <div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
-                    <LanguageSelection
-                      ImageComponent={Image}
-                      LinkComponent={Link}
-                      type="desktop"
-                      language={languageData}
-                      currentStoreDetails={storeDetails}
-                      getLanguageHref={getLanguageHref}
-                    />
-                    <CurrencySelection
-                      currency={currencyData}
-                      LinkComponent={Link}
-                      type="desktop"
-                      onCurrencySelect={handleCurrencySelection}
-                      selectedCurrency={selectedCurrency}
-                      homeLink={`${storeURL}${ROUTES.HOME}`}
-                    />
+                    {languageData.available.length > 1 && (
+                      <LanguageSelection
+                        ImageComponent={Image}
+                        LinkComponent={Link}
+                        type="desktop"
+                        language={languageData}
+                        currentStoreDetails={storeDetails}
+                        getLanguageHref={getLanguageHref}
+                      />
+                    )}
+                    {currencyData.available.length > 1 && (
+                      <CurrencySelection
+                        currency={currencyData}
+                        LinkComponent={Link}
+                        type="desktop"
+                        onCurrencySelect={handleCurrencySelection}
+                        selectedCurrency={selectedCurrency}
+                        homeLink={`${storeURL}${ROUTES.HOME}`}
+                      />
+                    )}
                   </div>
                   <AccountInfo setIsDrawerOpen={setIsDrawerOpen} />
                 </div>

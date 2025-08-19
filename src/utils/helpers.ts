@@ -306,6 +306,6 @@ export const generateLanguageHref = (
   if (selectedStoreConfig?.withCode === true) {
     return `${storeURL}/${selectedStoreConfig.storeCode}${actualPath}`;
   } else {
-    return `${storeURL}/${actualPath}`;
+    return `${storeURL}${actualPath}`;
   }
 };
