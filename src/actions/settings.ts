@@ -67,3 +67,19 @@ export const getAvailableCurrency = async (): Promise<WidgetAPI.Currency> => {
 
   return currencyConfig;
 };
+
+export async function fetchWebSiteSettings(): Promise<SettingsAPI.VerifyActivationKeyResult> {
+  try {
+    const clientApi = await client();
+    const response = clientApi.request("verifyActivationKey").execute();
+
+    return response;
+  } catch (error) {
+    console.error("Error fetching webSite settings:", error);
+    return {
+      status: "error",
+      message: "Something want wrong!!",
+      data: null,
+    };
+  }
+}
