@@ -256,15 +256,15 @@ export const parseLinkTag = (linkTag: string) => {
 // Get store configurations from environment variables
 export const getStoreConfigurations = () => {
   try {
-    const storeDetails = process.env.NEXT_PUBLIC_STORE_DETAILS;
+    const storeDetails = process.env.STORE_DETAILS;
     if (!storeDetails) {
-      console.warn("NEXT_PUBLIC_STORE_DETAILS environment variable is not set");
+      console.warn("STORE_DETAILS environment variable is not set");
       return null;
     }
 
     return JSON.parse(storeDetails);
   } catch (error) {
-    console.error("Error parsing NEXT_PUBLIC_STORE_DETAILS:", error);
+    console.error("Error parsing STORE_DETAILS:", error);
     return null;
   }
 };
@@ -279,9 +279,9 @@ export const generateProductLink = (urlKey: string, storeURL: string) => {
 export const generateLanguageHref = (
   item: WidgetAPI.LanguageAvailable,
   currentPathname: string = "",
-  currentStoreDetails: Store | null = null
+  currentStoreDetails: Store | null = null,
+  storeConfigurations: Store[] = []
 ) => {
-  const storeConfigurations = getStoreConfigurations();
   const selectedStoreConfig = storeConfigurations?.find(
     (config: Store) =>
       config.storeCode === item.storeCode &&

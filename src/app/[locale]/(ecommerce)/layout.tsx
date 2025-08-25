@@ -19,7 +19,12 @@ import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
-import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
+import {
+  parseTags,
+  parseScriptTag,
+  parseLinkTag,
+  getStoreConfigurations,
+} from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
 import WarningPage from "@/components/WarningPage";
 
@@ -167,7 +172,12 @@ export default async function RootLayout({
               settings={settings}
               isPrintingPage={isPrintingPage}
             >
-              {!isPrintingPage && <Header headerData={headerData} />}
+              {!isPrintingPage && (
+                <Header
+                  headerData={headerData}
+                  storeConfigurations={getStoreConfigurations()}
+                />
+              )}
               {children}
               {!isPrintingPage && <Footer settings={settings} />}
             </ProviderLayout>
