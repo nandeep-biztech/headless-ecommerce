@@ -16,7 +16,7 @@ const getAvailableLocales = (): string[] => {
     const uniqueLocales = [...new Set(locales)] as string[];
     return uniqueLocales;
   } catch (error) {
-    console.error("Error parsing NEXT_PUBLIC_STORE_DETAILS:", error);
+    console.error("Error parsing STORE_DETAILS:", error);
     return [];
   }
 };

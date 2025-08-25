@@ -129,7 +129,7 @@ export async function GET(request: NextRequest): Promise<Response> {
     try {
       storeDetails = getStoreConfigurations() ?? [];
     } catch (error) {
-      console.error("Invalid JSON in NEXT_PUBLIC_STORE_DETAILS:", error);
+      console.error("Invalid JSON in STORE_DETAILS:", error);
       const response = createResponse(
         false,
         "Invalid store configuration",

@@ -27,6 +27,7 @@ import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
 import MegaMenuSkeleton from "./MegaMenu/MegaMenuSkeleton";
 import NavBar from "./Header/NavBar";
+import { Store } from "@/types/common.types";
 
 const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
   ssr: false,
@@ -63,9 +64,10 @@ const LanguageSelection = dynamic(
 
 interface Props {
   headerData: WidgetAPI.GetHeaderInfoResponse;
+  storeConfigurations: Store[];
 }
 
-const Header = ({ headerData }: Props) => {
+const Header = ({ headerData, storeConfigurations }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -85,7 +87,12 @@ const Header = ({ headerData }: Props) => {
 
   // Generate href for language selection
   const getLanguageHref = (item: WidgetAPI.LanguageAvailable) => {
-    return generateLanguageHref(item, pathname, storeDetails);
+    return generateLanguageHref(
+      item,
+      pathname,
+      storeDetails,
+      storeConfigurations
+    );
   };
 
   const handleScroll = () => {
