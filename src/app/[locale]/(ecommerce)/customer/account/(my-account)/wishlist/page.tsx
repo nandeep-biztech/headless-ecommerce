@@ -328,8 +328,16 @@ const MyAccountWishlist = () => {
                 disabled={isAddingAllItemsToCart}
                 spinnerTextColorClassName="*:!text-primary mx-auto"
               >
-                <i className="fa-solid fa-plus me-2"></i>
-                <span className="md:overflow-hidden md:text-ellipsis">
+                <i
+                  className={`fa-solid fa-plus me-2 ${
+                    isAddingAllItemsToCart ? "opacity-0" : ""
+                  }`}
+                />
+                <span
+                  className={`md:overflow-hidden md:text-ellipsis ${
+                    isAddingAllItemsToCart ? "opacity-0" : ""
+                  }`}
+                >
                   {localization.customer.label.addAllToCart}
                 </span>
               </Button>

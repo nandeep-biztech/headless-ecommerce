@@ -456,7 +456,7 @@ export const useProductDetailActions = ({
         const { designerLink, designerToolData } =
           setUpDesignerData(requiredDesignerData);
         if (customParam === "formBased") {
-          openDesignerOverlay({ action: 'https://httpbin.org/post', data: designerToolData });
+          openDesignerOverlay({ action: designerLink, data: designerToolData });
         } else {
           redirectToDesignerTool(designerLink, designerToolData);
         }

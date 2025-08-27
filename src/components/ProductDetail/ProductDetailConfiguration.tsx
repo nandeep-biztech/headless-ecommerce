@@ -24,7 +24,7 @@ import {
   AttributeSelector,
   PrintingMethods,
   CanvasResizingOptions,
-  // ProductDetailActions,
+  ProductDetailActions,
   CustomOptions,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
@@ -34,7 +34,6 @@ import {
   CanvasResizingOptionFormData,
   CartWishListFormData,
   PrintingMethodFormData,
-  // SubmissionMode,
   SelectedPrintingMethod,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
@@ -42,7 +41,7 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
-import ProductDetailActions from "./ProductDetailActions";
+import { SubmissionMode } from "headless-ui-components/Cart";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean };
@@ -237,7 +236,8 @@ const ProductDetailConfiguration = ({
 
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
 
-  const isEnableFormBased = baseProduct?.enableFormBased ?? true;
+  const isFormBasedEnabled = baseProduct?.enableFormBased ?? true;
+  console.log("isFormBasedEnabled", isFormBasedEnabled);
 
   const isPdEnable =
     designerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
@@ -412,7 +412,7 @@ const ProductDetailConfiguration = ({
       event:
         | React.MouseEvent<HTMLButtonElement>
         | React.FormEvent<HTMLButtonElement>,
-      action: "cart" | "wishlist" | "designIt" | "quote" | "formBased"
+      action: SubmissionMode
     ) => {
       if (action === "designIt") {
         form.handleSubmit(
@@ -437,6 +437,7 @@ const ProductDetailConfiguration = ({
           isUpdateQuoteItem ? handleUpdateQuoteItemAction : handleQuoteClick
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action == "formBased") {
+        console.log("formBased");
         form.handleSubmit(
           "formBased",
           designItButtonHandler("formBased")
@@ -606,7 +607,7 @@ const ProductDetailConfiguration = ({
           quantity={quantity}
           onQuantityChange={onQuantityChange}
           handleButtonClick={handleButtonClick}
-          isEnableFormBased={isEnableFormBased}
+          isFormBasedEnabled={isFormBasedEnabled}
           isUpdateCartItem={isUpdateCartItem}
           isUpdateQuoteItem={isUpdateQuoteItem}
           setValidateCartQuantity={setValidateCartQuantity}
@@ -622,7 +623,7 @@ const ProductDetailConfiguration = ({
           isWishlistSubmitting={isWishlistSubmitting}
           isAddToQuoteLoading={isAddToQuoteLoading}
           isRFQEnabled={isRFQEnabled}
-          isPdEnable={isPdEnable}
+          isPdEnable={isPdEnable && !isFormBasedEnabled}
           validateCartQuantity={validateCartQuantity}
           isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
           productConfigurationLocalization={productConfigurationLocalization}
