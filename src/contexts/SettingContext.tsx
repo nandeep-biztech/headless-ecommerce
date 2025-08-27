@@ -14,6 +14,7 @@ import {
   designerSettingConfig,
   captchaConfig,
   miscellaneousConfig,
+  cookieConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -35,6 +36,7 @@ interface SettingContextType {
   designerSettings: SettingsAPI.DesignerSettings;
   captchaSettings: SettingsAPI.CaptchaSettings;
   miscellaneousSettings: SettingsAPI.MiscellaneousSettings;
+  cookieConsentSettings: SettingsAPI.CookieSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -54,6 +56,7 @@ const SettingContext = createContext<SettingContextType>({
   designerSettings: designerSettingConfig,
   captchaSettings: captchaConfig,
   miscellaneousSettings: miscellaneousConfig,
+  cookieConsentSettings: cookieConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -125,6 +128,10 @@ export const SettingProvider = ({
     return settings.data?.miscellaneous ?? miscellaneousConfig;
   }, [settings]);
 
+  const cookieConsentSettings = useMemo(() => {
+    return settings.data?.cookie ?? cookieConfig;
+  }, [settings]);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -143,6 +150,7 @@ export const SettingProvider = ({
       designerSettings,
       captchaSettings,
       miscellaneousSettings,
+      cookieConsentSettings,
     }),
     [
       settings,
@@ -161,6 +169,7 @@ export const SettingProvider = ({
       designerSettings,
       captchaSettings,
       miscellaneousSettings,
+      cookieConsentSettings,
     ]
   );
 

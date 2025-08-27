@@ -1,4 +1,4 @@
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 
 export const designerCardLocalization = (localization: Dictionary) => ({
   editDesignerButton: localization.products.editDesignIt,

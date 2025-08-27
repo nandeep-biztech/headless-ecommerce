@@ -1,4 +1,4 @@
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import Image from "next/image";
 import { Metadata } from "next";
 import Link from "next/link";

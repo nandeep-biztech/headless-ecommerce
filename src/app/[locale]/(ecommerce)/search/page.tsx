@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import ProductListLayout from "@/components/ProductList/ProductListLayout";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SearchParams } from "@/types/productList.types";

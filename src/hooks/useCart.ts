@@ -5,7 +5,6 @@ import {
   cartItemUpdate,
   clearCart,
   createCustomerCart,
-  getCartItem,
   getCartTotal,
   getSavedCart,
   removeCartItem,
@@ -67,7 +66,7 @@ export const useCart = () => {
   const [isClearCartLoading, setIsClearCartLoading] = useState(false);
   const [isAddToCartLoading, setIsAddToCartLoading] = useState(false);
   const [isFetchingCartSummary, setIsFetchingCartSummary] = useState(false);
-  const [isFetchingCartItem, setIsFetchingCartItem] = useState(false);
+  const [isFetchingCartItem, setIsFetchingCartItem] = useState(true);
   const [isFetchingShippingRates, setIsFetchingShippingRates] = useState(false);
   const [isAddingAllItemsToCart, setIsAddingAllItemsToCart] = useState(false);
   const {
@@ -529,9 +528,11 @@ export const useCart = () => {
           parsedCartItemId = 0;
         }
         try {
-          const response = await getCartItem({
-            itemId: parsedCartItemId,
-          });
+          const response: CartAPI.CartItemEditResponse = await fetchClient
+            .endpoint(API_ROUTES.GET_CART_ITEM)
+            .get({
+              cartItemId: parsedCartItemId,
+            });
           if (response?.status === "success" && response?.data?.qty) {
             resolve(response.data);
             return;
@@ -654,55 +655,65 @@ export const useCart = () => {
         checkbox: "multipleSelection",
       };
 
-      return customOptionFormValues.flatMap(({ optionId, optionValue }) => {
-        const option = customOptions?.find(
-          (opt) => opt.optionId.toString() === optionId
-        );
-        if (!option || !optionValue) return [];
+      return customOptionFormValues.flatMap(
+        ({ optionId, optionValue, fileContent, type }) => {
+          const option = customOptions?.find(
+            (opt) => opt.optionId.toString() === optionId
+          );
+          if (!option || !optionValue) return [];
 
-        const optionCategory = optionTypeGroups[option.type ?? ""];
-        const optionValueMap = new Map(
-          option.values?.map((v) => [v.optionTypeId, v])
-        );
+          const optionCategory = optionTypeGroups[option.type ?? ""];
+          const optionValueMap = new Map(
+            option.values?.map((v) => [v.optionTypeId, v])
+          );
 
-        if (optionCategory === "singleSelection") {
-          const selectedOption = optionValueMap.get(Number(optionValue));
+          if (optionCategory === "singleSelection") {
+            const selectedOption = optionValueMap.get(Number(optionValue));
+            return [
+              {
+                optionId,
+                optionValue,
+                price: applyCustomOptionPrice(
+                  selectedOption?.priceType ?? "fixed",
+                  Number(selectedOption?.price ?? 0),
+                  Number(applicableTierPriceRule?.savePercentage) || null
+                ),
+              },
+            ];
+          }
+
+          if (
+            optionCategory === "multipleSelection" &&
+            Array.isArray(optionValue)
+          ) {
+            let sumOfAllOptionPrice = 0;
+            optionValue.map((value) => {
+              const selectedOption = optionValueMap.get(Number(value));
+              sumOfAllOptionPrice += applyCustomOptionPrice(
+                selectedOption?.priceType ?? "fixed",
+                Number(selectedOption?.price ?? 0),
+                Number(applicableTierPriceRule?.savePercentage) || null
+              );
+            });
+
+            return {
+              optionId,
+              optionValue: optionValue,
+              price: sumOfAllOptionPrice,
+            };
+          }
+
           return [
             {
               optionId,
               optionValue,
-              price: applyCustomOptionPrice(
-                selectedOption?.priceType ?? "fixed",
-                Number(selectedOption?.price ?? 0),
-                Number(applicableTierPriceRule?.savePercentage) || null
-              ),
+              price: option.price ?? 0,
+              ...(fileContent ? { fileContent: fileContent } : {}),
+              ...(type ? { type: type } : {}),
             },
           ];
         }
-
-        if (
-          optionCategory === "multipleSelection" &&
-          Array.isArray(optionValue)
-        ) {
-          let sumOfAllOptionPrice = 0;
-          optionValue.map((value) => {
-            const selectedOption = optionValueMap.get(Number(value));
-            sumOfAllOptionPrice += applyCustomOptionPrice(
-              selectedOption?.priceType ?? "fixed",
-              Number(selectedOption?.price ?? 0),
-              Number(applicableTierPriceRule?.savePercentage) || null
-            );
-          });
-
-          return {
-            optionId,
-            optionValue: optionValue,
-            price: sumOfAllOptionPrice,
-          };
-        }
-
-        return [{ optionId, optionValue, price: option.price ?? 0 }];
-      });
+      );
     },
     []
   );

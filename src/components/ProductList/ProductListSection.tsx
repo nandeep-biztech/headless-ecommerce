@@ -20,7 +20,11 @@ import { useCallback, useContext, useEffect, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { usePagination } from "@/hooks/usePagination";
-import { isMobile } from "@/utils/helpers";
+import {
+  isDesktop,
+  isMobile,
+  generateProductLink as generateProductLinkHelper,
+} from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
 
 const ProductListSection = ({
@@ -36,7 +40,7 @@ const ProductListSection = ({
   categoryId?: number;
   isProductsLoading: boolean;
 }) => {
-  const { localization } = useContext(LocalizationContext);
+  const { localization, storeURL } = useContext(LocalizationContext);
   const {
     cartAlert,
     clearCartAlert,
@@ -169,6 +173,10 @@ const ProductListSection = ({
     ]
   );
 
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
+
   if (!isProductsLoading && products.length === 0) return;
 
   return (
@@ -205,6 +213,13 @@ const ProductListSection = ({
           LinkComponent: Link,
           ...getDefaultConfig({} as ProductAPI.Product),
         }}
+        generateProductLink={generateProductLink}
+        isMobile={!isDesktop()}
+        localization={{
+          socialMediaShare: localization.socialMediaShare,
+        }}
+        storeURL={storeURL}
+        ImageComponent={Image}
       />
       {totalPages > 1 && (
         <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">

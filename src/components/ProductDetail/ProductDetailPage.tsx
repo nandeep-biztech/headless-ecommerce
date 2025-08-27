@@ -1,7 +1,7 @@
 "use client";
 
-import { fetchProductDetailWithDependencies } from "@/actions/productDetails";
 import { ROUTES } from "@/constants/route";
+import { API_ROUTES } from "@/constants/apiRoutes";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 import ProductSchema from "@/Schema/ProductSchema";
@@ -9,7 +9,7 @@ import { BreadcrumbItem } from "@/types/productList.types";
 import { generateRoute } from "@/utils/helpers";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import ProductDetailsSkeleton from "../ProductDetail/ProductDetailsSkeleton";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import Link from "next/link";
@@ -17,29 +17,38 @@ import ProductDetailContainer from "./ProductDetailContainer";
 import NotFound from "@/app/[locale]/(ecommerce)/not-found";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import { useSetting } from "@/contexts/SettingContext";
-import { useProductContext } from "@/contexts/ProductContext";
+import ProductDetailTabsSkeleton from "./ProductDetailTabsSkeleton";
+import ProductSliderSkeleton from "../ProductSliderSkeleton";
+import { fetchClient } from "@/lib/fetchClient";
 
 interface ProductDetailPageProps {
-  productSku: string;
+  urlKey: string;
 }
 
-const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
+interface ProductDetailState {
+  baseProduct: ProductAPI.ProductDetailsResult;
+  breadcrumbs: BreadcrumbItem[];
+  isLoading: boolean;
+  error: string | null;
+}
+
+const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
   // hooks initialization
   const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
   const { recentlyProductsSettings } = useSetting();
-  const { setProductDetails } = useProductContext();
+
+  // Ref to track if data has been fetched to prevent duplicate calls
+  const hasFetchedDataRef = useRef(false);
 
   // state initialization
-  const [baseProductStates, setBaseProductStates] = useState<{
-    baseProduct: ProductAPI.ProductDetailsResult;
-    breadcrumbs: BreadcrumbItem[];
-    isLoading: boolean;
-  }>({
-    baseProduct: {} as ProductAPI.ProductDetailsResult,
-    breadcrumbs: [],
-    isLoading: true,
-  });
+  const [productDetailState, setProductDetailState] =
+    useState<ProductDetailState>({
+      baseProduct: {} as ProductAPI.ProductDetailsResult,
+      breadcrumbs: [],
+      isLoading: true,
+      error: null,
+    });
 
   // Getters
   const categoryId = useMemo(
@@ -47,6 +56,7 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
     [searchParams]
   );
 
+  // Memoize breadcrumb generation to prevent infinite loops
   const getBreadcrumbItems = useCallback(
     (breadcrumbs: ProductAPI.BreadcrumbItem[] | null, productName: string) => {
       const lastBreadcrumbIndex = breadcrumbs?.length
@@ -75,79 +85,112 @@ const ProductDetailPage = ({ productSku }: ProductDetailPageProps) => {
     [storeURL, localization.general.home]
   );
 
-  const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
-    <Link {...props} />
+  const BreadcrumbLink = useCallback(
+    (props: React.ComponentProps<typeof Link>) => <Link {...props} />,
+    []
   );
 
+  // Optimized data fetching with sequential loading using Next.js API routes
   useEffect(() => {
+    // Prevent duplicate fetches
+    if (hasFetchedDataRef.current) {
+      return;
+    }
+
     const fetchProductData = async () => {
       try {
-        // Use the consolidated API call
-        const result = await fetchProductDetailWithDependencies(
-          productSku,
-          categoryId || undefined
-        );
+        hasFetchedDataRef.current = true;
 
-        if (!result.productDetails) {
-          setBaseProductStates((prev) => ({ ...prev, isLoading: false }));
+        // First fetch product details using Next.js API route
+        const productDetails: ProductAPI.ProductDetailsResult =
+          await fetchClient.endpoint(API_ROUTES.GET_PRODUCT_DETAILS).get({
+            urlKey,
+          });
+
+        if (!productDetails) {
+          setProductDetailState((prev) => ({
+            ...prev,
+            isLoading: false,
+            error: "Product not found",
+          }));
           return;
         }
 
+        // Then fetch breadcrumbs using Next.js API route
+        const breadcrumbsData: ProductAPI.ProductBreadcrumbsResult =
+          await fetchClient.endpoint(API_ROUTES.GET_PRODUCT_BREADCRUMBS).get({
+            categoryId,
+            sku: productDetails.sku,
+          });
+
         // Add product to cookie for recently viewed tracking
         addProductToCookie(
-          result.productDetails.id,
-          result.productDetails.sku,
+          productDetails.id,
+          productDetails.sku,
           recentlyProductsSettings.lifetime
         );
 
-        // Update base product states
-        setBaseProductStates({
-          baseProduct: result.productDetails,
+        // Update state once with all data
+        setProductDetailState({
+          baseProduct: productDetails,
           breadcrumbs: getBreadcrumbItems(
-            result.breadcrumbs?.data ?? null,
-            result.productDetails.name ?? productSku
+            breadcrumbsData?.data ?? null,
+            productDetails.name ?? urlKey
           ),
           isLoading: false,
-        });
-
-        setProductDetails({
-          sku: result.productDetails.sku,
-          name: result.productDetails.name,
-          description: result.productDetails.customAttributes?.shortDescription,
-          reviewCount: result.productDetails.reviewCount,
-          additionalInformation: result.productDetails.additionalInformation,
+          error: null,
         });
       } catch (error) {
-        console.error("Error fetching Product Details:", error);
-        setBaseProductStates((prev) => ({ ...prev, isLoading: false }));
+        setProductDetailState((prev) => ({
+          ...prev,
+          isLoading: false,
+          error: `Failed to load product details: ${error}`,
+        }));
       }
     };
 
     fetchProductData();
-  }, [categoryId, recentlyProductsSettings.lifetime]);
+  }, [
+    urlKey,
+    categoryId,
+    getBreadcrumbItems,
+    recentlyProductsSettings.lifetime,
+  ]);
 
+  // Reset fetch flag when urlKey changes
+  useEffect(() => {
+    hasFetchedDataRef.current = false;
+  }, [urlKey]);
+
+  // Handle loading state
+  if (productDetailState.isLoading) {
+    return (
+      <>
+        <ProductDetailsSkeleton />
+        <ProductDetailTabsSkeleton />
+        <ProductSliderSkeleton length={6} />
+        <ProductSliderSkeleton length={6} />
+      </>
+    );
+  }
+
+  // Handle error state
   if (
-    !baseProductStates.isLoading &&
-    !Object.keys(baseProductStates.baseProduct).length
+    productDetailState.error ||
+    !Object.keys(productDetailState.baseProduct).length
   ) {
     return <NotFound />;
   }
 
   return (
     <>
-      <BreadCrumbSchema breadcrumbs={baseProductStates.breadcrumbs} />
-      <ProductSchema productDetails={baseProductStates.baseProduct} />
-      {baseProductStates.isLoading ? (
-        <ProductDetailsSkeleton />
-      ) : (
-        <>
-          <Breadcrumb
-            LinkComponent={BreadcrumbLink}
-            items={baseProductStates.breadcrumbs}
-          />
-          <ProductDetailContainer baseProduct={baseProductStates.baseProduct} />
-        </>
-      )}
+      <BreadCrumbSchema breadcrumbs={productDetailState.breadcrumbs} />
+      <ProductSchema productDetails={productDetailState.baseProduct} />
+      <Breadcrumb
+        LinkComponent={BreadcrumbLink}
+        items={productDetailState.breadcrumbs}
+      />
+      <ProductDetailContainer baseProduct={productDetailState.baseProduct} />
     </>
   );
 };

@@ -2,32 +2,8 @@ import { NextResponse, type NextRequest } from "next/server";
 import { setCookies } from "./utils/cookies";
 import { COOKIE_STORAGE_KEY } from "./constants/customer";
 import { AUTH_ROUTES, PROTECTED_ROUTES, ROUTES } from "./constants/route";
-
-type Store = {
-  localeCode: string;
-  url: string;
-  storeId: number;
-  withCode: boolean;
-};
-
-export interface ContactInfo {
-  number: string;
-  email: string;
-}
-
-export interface LogoData {
-  image: string;
-  image_alt: string;
-}
-
-export interface ApiResponse {
-  status: string;
-  message: string;
-  data: {
-    logo: LogoData;
-    contact_info: ContactInfo;
-  };
-}
+import { Store } from "./types/common.types";
+import { getStoreConfigurations } from "./utils/helpers";
 
 export async function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
@@ -36,72 +12,59 @@ export async function middleware(request: NextRequest) {
   const protocol = request.nextUrl.protocol;
   let res = NextResponse.next();
 
-  const storeDetails = (() => {
-    try {
-      return process.env.STORE_DETAILS
-        ? JSON.parse(process.env.STORE_DETAILS)
-        : [];
-    } catch (error) {
-      console.error("Invalid JSON in STORE_DETAILS:", error);
-      return [];
-    }
-  })();
   let currentStore = {} as Store;
-  const store = storeDetails.filter((store: Store) => {
+  const stores = getStoreConfigurations().filter((store: Store) => {
     return store.url === hostName;
   });
 
   // Check if store is found
-  if (store.length === 0) {
+  if (stores.length === 0) {
     console.error("No store found for host:", hostName);
-    return res; // Return early if no store is found
+    // Return a 404 response to prevent the page from being rendered
+    return new NextResponse(
+      JSON.stringify({
+        error: "Store not found",
+        message: `No store configuration found for host: ${hostName}`,
+        status: 404,
+      }),
+      {
+        status: 404,
+        headers: {
+          "Content-Type": "application/json",
+        },
+      }
+    );
   }
-  currentStore = store[0];
+
+  if (firstPathName) {
+    const correctStore = stores.find((store: Store) => {
+      return store.storeCode === firstPathName;
+    });
+    if (correctStore) {
+      currentStore = correctStore;
+    } else {
+      currentStore = stores[0];
+    }
+  } else {
+    currentStore = stores[0];
+  }
 
   // Remove locale code from pathname if it matches the store's locale
   let currentPath = request.nextUrl.pathname;
-  if (currentStore.localeCode === firstPathName) {
+  if (currentStore.storeCode === firstPathName) {
     currentPath = "/" + currentPath.split("/").slice(2).join("/");
   }
   res.headers.set("x-current-path", currentPath);
 
-  if (store.length === 1) {
-    res = handleStoreRedirect(
-      res,
-      store[0],
-      pathname + search,
-      protocol,
-      hostName,
-      request,
-      firstPathName
-    );
-  } else {
-    const correctStore = store.find((store: Store) => {
-      return store.localeCode === firstPathName;
-    });
-    if (correctStore) {
-      currentStore = correctStore;
-      res = handleStoreRedirect(
-        res,
-        correctStore,
-        pathname + search,
-        protocol,
-        hostName,
-        request,
-        firstPathName
-      );
-    } else {
-      res = handleStoreRedirect(
-        res,
-        store[0],
-        pathname + search,
-        protocol,
-        hostName,
-        request,
-        firstPathName
-      );
-    }
-  }
+  res = handleStoreRedirect(
+    res,
+    currentStore,
+    pathname + search,
+    protocol,
+    hostName,
+    firstPathName,
+    request
+  );
 
   res = checkAuthentication(
     res,
@@ -115,19 +78,44 @@ export async function middleware(request: NextRequest) {
   return res;
 }
 
-function handleStoreRedirect(res: NextResponse, currentStore: Store, pathname: string, protocol: string, hostName: string, request: NextRequest, firstPathName: string) {
-  const currentLocale = currentStore.localeCode;
-  res = setCookies(res, 'CURRENT_LOCALE', currentLocale);
-  res = setCookies(res, 'STORE_DETAILS', JSON.stringify(currentStore));
-  if (currentLocale !== firstPathName) {
+function handleStoreRedirect(
+  res: NextResponse,
+  currentStore: Store,
+  pathname: string,
+  protocol: string,
+  hostName: string,
+  firstPathName: string,
+  request: NextRequest
+) {
+  const currentStoreCode = currentStore.storeCode;
+  res = setCookies(res, "CURRENT_STORE_CODE", currentStoreCode);
+  res = setCookies(res, "CURRENT_LOCALE", currentStore.localeCode);
+  res = setCookies(res, "STORE_DETAILS", JSON.stringify(currentStore));
+
+  if (currentStoreCode !== firstPathName) {
     if (currentStore.withCode) {
-      const rewrittenUrl = new URL(`/${currentLocale}${pathname}`, `${protocol}//${hostName}`);
+      const rewrittenUrl = new URL(
+        `/${currentStoreCode}${pathname}`,
+        `${protocol}//${hostName}`
+      );
       return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
     } else {
-      const rewrittenUrl = new URL(`/${currentLocale}${pathname}`, request.url);
+      const rewrittenUrl = new URL(
+        `/${currentStoreCode}${pathname}`,
+        request.url
+      );
       return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
     }
   }
+
+  if (currentStoreCode === firstPathName && !currentStore.withCode) {
+    const rewrittenUrl = new URL(
+      `/${currentStoreCode}${pathname}`,
+      request.url
+    );
+    return NextResponse.rewrite(rewrittenUrl, { headers: res.headers });
+  }
+
   return res;
 }
 
@@ -140,7 +128,7 @@ function checkAuthentication(
   request: NextRequest
 ) {
   const baseUrl = `${protocol}//${hostName}`;
-  const path = currentStore.withCode ? `/${currentStore.localeCode}` : "/";
+  const path = currentStore.withCode ? `/${currentStore.storeCode}` : "/";
   const currentStoreURL = baseUrl + path;
 
   const isLoggedIn = !!request.cookies.get(COOKIE_STORAGE_KEY.AUTH_TOKEN);
@@ -161,7 +149,9 @@ function checkAuthentication(
 
   // Redirect logged-in users to the home page if they try to access auth routes
   if (isLoggedIn && isAuthRoute) {
-    const redirectUrl = request.nextUrl.searchParams.get("redirect") || (currentStoreURL + ROUTES.HOME);
+    const redirectUrl =
+      request.nextUrl.searchParams.get("redirect") ||
+      currentStoreURL + ROUTES.HOME;
     res = NextResponse.redirect(redirectUrl);
   }
 

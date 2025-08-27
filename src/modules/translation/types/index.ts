@@ -24,15 +24,6 @@ type Pagination = {
   resultsPerPage: string;
 };
 
-// type CartTypes = Record<string, string>;
-
-// type CartLabel = {
-//   label: {
-//     country: string;
-//     region: string;
-//   }
-// };
-
 export type SocialMediaShareType = {
   facebook: { title: string };
   twitter: { title: string };
@@ -75,6 +66,11 @@ export type Dictionary = {
   quote: Record<string, string>;
   orderDetails: Record<string, string>;
   socialMediaShare: SocialMediaShareType;
+  cookieConsent: {
+    acceptAll: string;
+    rejectAll: string;
+    cookies: string;
+  };
 };
 
 export type Dictionaries = {

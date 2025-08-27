@@ -219,6 +219,7 @@
     "checkout": "Proceed to Checkout",
     "emptyCart": "You have no items in your shopping cart.",
     "item": "Item",
+    "items": "Items",
     "price": "Price",
     "quantity": "Quantity",
     "subtotal": "Subtotal",
@@ -570,5 +571,10 @@
     "email": {
       "title": "Share via Email"
     }
+  },
+  "cookieConsent": {
+    "acceptAll": "Accept All",
+    "rejectAll": "Reject All",
+    "cookies": "Cookies"
   }
 }

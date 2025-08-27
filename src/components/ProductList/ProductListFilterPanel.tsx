@@ -1,4 +1,7 @@
-import { PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN } from "@/constants";
+import {
+  DEFAULT_IMAGE_PATH,
+  PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN,
+} from "@/constants";
 
 import {
   AppliedFilterSection,
@@ -8,7 +11,7 @@ import {
   RangeSlider,
 } from "headless-ui-components/FilterPanel";
 import { NestedCategoryList } from "headless-ui-components/Category";
-import { CategoryAPI } from "headless-api-wrapper-types";
+import { CategoryAPI, OrderAPI, WishlistAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import { useState, useMemo, useCallback, memo, useEffect } from "react";
 import { usePathname } from "next/navigation";
@@ -21,29 +24,62 @@ import ProductListService from "@/services/ProductListService";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
 import Cookies from "js-cookie";
-import RecentlyOrderItems from "./RecentlyOrderItems";
-import RecentlyWishlistItems from "./RecentlyWishlistItems";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
+import {
+  RecentlyOrderItems,
+  RecentlyWishlistItems,
+} from "headless-ui-components/ProductList";
+import Link from "next/link";
+import RecentlyOrderItemsSkeleton from "./RecentlyOrderItemsSkeleton";
+import { ROUTES } from "@/constants/route";
+import RecentlyWishlistItemsSkeleton from "./RecentlyWishlistItemsSkeleton";
+import { generateProductLink as generateProductLinkHelper } from "@/utils/helpers";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 
 const ProductListFilterPanel = ({
   filterPanel,
   isFilterSidebarOpen,
   setIsFilterSidebarOpen,
   parsedSearchParams,
+  recentlyOrderedItems,
+  isRecentlyOrderedItemsLoading,
+  isRecentlyOrderedItemsAddToCartExecuting,
+  selectedItems,
+  onItemSelection,
+  onAddSelectedToCart,
+  wishlistItems,
+  isWishlistItemsLoading,
+  addingCartItems,
+  isRemovingWishlistItem,
+  onAddWishlistItemToCart,
+  onRemoveWishlistItem,
 }: {
   filterPanel: CategoryAPI.ListingFilterSectionResponse;
   isFilterSidebarOpen: boolean;
   setIsFilterSidebarOpen: (isFilterSidebarOpen: boolean) => void;
   parsedSearchParams: SearchParams;
+  recentlyOrderedItems: OrderAPI.RecentlyOrderedItem[];
+  isRecentlyOrderedItemsLoading: boolean;
+  isRecentlyOrderedItemsAddToCartExecuting: boolean;
+  selectedItems: Set<string>;
+  onItemSelection: (index: number, checked: boolean) => void;
+  onAddSelectedToCart: () => Promise<void>;
+  wishlistItems: WishlistAPI.WishlistItem[];
+  isWishlistItemsLoading: boolean;
+  addingCartItems: (wishlistItemId: number) => boolean;
+  isRemovingWishlistItem: (wishlistItemId: number) => boolean;
+  onAddWishlistItemToCart: (item: WishlistAPI.WishlistItem) => Promise<void>;
+  onRemoveWishlistItem: (wishlistItem: WishlistAPI.WishlistItem) => void;
 }) => {
   const { customerInfo } = useCustomerInfo();
   const { currencySettings } = useSetting();
-  const { locale, localization } = useLocalization();
+  const { locale, localization, storeURL } = useLocalization();
   const pathname = usePathname();
   const isSearchPage = pathname.includes("search");
   const { filterSection, trendingCategories } = filterPanel?.data ?? {};
   const [selectedValues, setSelectedValues] = useState<Filters>({});
   const defaultCurrency = Cookies.get("CURRENT_CURRENCY");
+  const { wishlistCount } = useWishlistItems();
 
   useEffect(() => {
     setSelectedValues(parsedSearchParams.filters ?? {});
@@ -192,6 +228,10 @@ const ProductListFilterPanel = ({
     ]
   );
 
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
+
   return (
     <div
       className={`w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
@@ -266,8 +306,47 @@ const ProductListFilterPanel = ({
       )}
       {customerInfo && (
         <>
-          <RecentlyOrderItems />
-          <RecentlyWishlistItems />
+          <RecentlyOrderItems
+            className="hidden md:block"
+            recentlyOrderedItems={recentlyOrderedItems}
+            isLoading={isRecentlyOrderedItemsLoading}
+            isAddToCartExecuting={isRecentlyOrderedItemsAddToCartExecuting}
+            selectedItems={selectedItems}
+            onItemSelection={onItemSelection}
+            onAddSelectedToCart={onAddSelectedToCart}
+            localization={{
+              recentlyOrderedItems: localization.products.recentlyOrderedItems,
+              cart: localization.products.cart,
+              viewAll: localization.general.viewAll,
+            }}
+            LinkComponent={Link}
+            RecentlyOrderItemsSkeleton={RecentlyOrderItemsSkeleton}
+            myOrdersLink={`${storeURL}${ROUTES.MYACCOUNT_ORDERS}`}
+          />
+          <RecentlyWishlistItems
+            className="hidden md:block"
+            wishlistItems={wishlistItems}
+            isLoading={isWishlistItemsLoading}
+            addingCartItems={addingCartItems}
+            onAddWishlistItemToCart={onAddWishlistItemToCart}
+            onRemoveWishlistItem={onRemoveWishlistItem}
+            isRemovingWishlistItem={isRemovingWishlistItem}
+            localization={{
+              recentlyWishlistItems:
+                localization.products.recentlyWishlistItems,
+              cart: localization.products.cart,
+              goToWishlist: localization.general.goToWishlist,
+              delete: localization.products.removeFromWishlist,
+              item: localization.cart.item,
+              items: localization.cart.items,
+            }}
+            LinkComponent={Link}
+            RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
+            myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
+            generateProductLink={generateProductLink}
+            wishlistCount={wishlistCount ?? 0}
+            defaultImage={DEFAULT_IMAGE_PATH}
+          />
         </>
       )}
     </div>

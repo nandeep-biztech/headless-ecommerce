@@ -9,6 +9,7 @@ import {
   PrintingMethodFormData,
 } from "headless-ui-components/Cart/CartForm";
 import { useCallback, useMemo } from "react";
+import { validateLocale } from "@/utils/currency";
 
 export const useProductPriceCalculation = (
   baseProduct: ProductAPI.ProductDetailsResult,
@@ -22,9 +23,7 @@ export const useProductPriceCalculation = (
   currentLocale = "en"
 ) => {
   const validLocale = useMemo(() => {
-    return Intl.NumberFormat.supportedLocalesOf(currentLocale).length > 0
-      ? currentLocale
-      : "en";
+    return validateLocale(currentLocale);
   }, [currentLocale]);
 
   const formatPrice = useCallback(
@@ -77,6 +76,15 @@ export const useProductPriceCalculation = (
       priceExclTax: number;
       savedPercentage: number | null;
     } => {
+      // Handle undefined or null tierPrices
+      if (!tierPrices || !Array.isArray(tierPrices)) {
+        return {
+          price: basePrice,
+          priceExclTax: basePriceExclTax,
+          savedPercentage: null,
+        };
+      }
+
       const applicableTiers = tierPrices.filter(
         (tier) =>
           enteredQty >= tier.qty &&

@@ -2,59 +2,53 @@
 
 import ProductSlider from "@/components/ProductSlider";
 import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
-import { useProductContext } from "@/contexts/ProductContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { fetchRelatedProducts } from "@/actions/productDetails";
 import { ProductAPI } from "headless-api-wrapper-types";
-import React, { memo, useState, useEffect } from "react";
+import { useEffect, useState } from "react";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
 
-const RelatedProducts = memo(() => {
-  const { productDetails } = useProductContext();
+interface RelatedProductsProps {
+  sku: string;
+}
+
+const RelatedProducts = ({ sku }: RelatedProductsProps) => {
   const { localization } = useLocalization();
-
   const [relatedProducts, setRelatedProducts] = useState<ProductAPI.Product[]>(
     []
   );
-  const [isLoading, setIsLoading] = useState(true);
-  const [lastFetchedSku, setLastFetchedSku] = useState<string | undefined>(
-    undefined
-  );
+  const [isRelatedProductsLoading, setIsRelatedProductsLoading] =
+    useState<boolean>(false);
 
   useEffect(() => {
-    const fetchRelatedProductsData = async () => {
-      // Only fetch if we have a productSku and it's different from last fetch
-      if (!productDetails?.sku) {
-        setIsLoading(false);
-        setRelatedProducts([]);
-        setLastFetchedSku(undefined);
-        return;
-      }
-
-      // Prevent duplicate API calls for the same SKU
-      if (lastFetchedSku === productDetails?.sku) {
-        return;
-      }
-
+    const fetchData = async () => {
       try {
-        setIsLoading(true);
-        const response = await fetchRelatedProducts({
-          sku: productDetails?.sku,
-        });
+        setIsRelatedProductsLoading(true);
 
-        setRelatedProducts(response || []);
-        setLastFetchedSku(productDetails?.sku);
+        const apiResponse: ProductAPI.Product[] | null = await fetchClient
+          .endpoint(API_ROUTES.GET_PRODUCT_RELATED)
+          .get({
+            sku,
+          });
+
+        if (!apiResponse) {
+          setRelatedProducts([]);
+          return;
+        }
+
+        setRelatedProducts(apiResponse);
       } catch (error) {
-        console.error("Error fetching related products:", error);
+        console.error("RelatedProducts: Error in fetchData:", error);
         setRelatedProducts([]);
       } finally {
-        setIsLoading(false);
+        setIsRelatedProductsLoading(false);
       }
     };
 
-    fetchRelatedProductsData();
-  }, [productDetails?.sku, lastFetchedSku]);
+    fetchData();
+  }, [sku]);
 
-  if (isLoading) return <ProductSliderSkeleton length={6} />;
+  if (isRelatedProductsLoading) return <ProductSliderSkeleton length={6} />;
 
   if (!relatedProducts?.length) return null;
 
@@ -70,8 +64,6 @@ const RelatedProducts = memo(() => {
       </div>
     </section>
   );
-});
-
-RelatedProducts.displayName = "RelatedProducts";
+};
 
 export default RelatedProducts;

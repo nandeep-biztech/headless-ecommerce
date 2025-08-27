@@ -8,7 +8,7 @@ export const getCurrentStoreURL = async () => {
     const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
     storeURL = `${protocol}://${currentStoreDetails.url}`;
     storeURL += currentStoreDetails.withCode
-      ? `/${currentStoreDetails.localeCode}`
+      ? `/${currentStoreDetails.storeCode}`
       : "";
   }
 

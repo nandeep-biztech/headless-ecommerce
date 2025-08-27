@@ -31,13 +31,18 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { Button } from "headless-ui-components/Utilities/Button";
 import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
-import { isMobile } from "@/utils/helpers";
+import {
+  isMobile,
+  generateProductLink as generateProductLinkHelper,
+} from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useCart } from "@/hooks/useCart";
 import EmptyWishlist from "@/components/MyAccount/EmptyWishlist";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 
 const MyAccountWishlist = () => {
   const router = useRouter();
+  const { wishlistCount } = useWishlistItems();
   const { shareWishlistSettings } = useSetting();
   const { localization, storeURL } = useLocalization();
   const { setSEODetails } = useSEODetails();
@@ -123,7 +128,7 @@ const MyAccountWishlist = () => {
 
     fetchData();
     handleAlertFromQuery();
-  }, [fetchWishlist, handleAlertFromQuery]);
+  }, [fetchWishlist, handleAlertFromQuery, wishlistCount]);
 
   const handleViewChange = useCallback(
     (view: string) =>
@@ -209,8 +214,28 @@ const MyAccountWishlist = () => {
       const cartResult = await addToCartFromCard(
         {
           items: [
-            { sku: product.sku, qty: 1, productId: product.id.toString() },
+            {
+              sku: product.sku,
+              qty: product.qty ?? 1,
+              productId: product.productId?.toString() ?? "",
+              attributes:
+                "configurableOptions" in product
+                  ? (
+                      product.configurableOptions as WishlistAPI.WishlistItem["configurableOptions"]
+                    )?.map((item) => ({
+                      optionId: item.optionId,
+                      optionValue: item.optionValue,
+                    }))
+                  : [],
+            },
           ],
+          options:
+            product.customOptions?.map((item) => ({
+              optionId: item.optionId,
+              optionValue: item.optionValue,
+              ...(item.fileContent ? { fileContent: item.fileContent } : {}),
+              ...(item.type ? { type: item.type } : {}),
+            })) ?? [],
         },
         product.customAttributes.urlKey ?? ""
       );
@@ -221,6 +246,10 @@ const MyAccountWishlist = () => {
     },
     [addToCartFromCard, handleWishlistClick]
   );
+
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
 
   return (
     <div className="border rounded-lg p-4 lg:p-7">
@@ -358,6 +387,11 @@ const MyAccountWishlist = () => {
                 onShopNowClick: handleShopNowClick,
                 cardTheme: "wishlist",
               }}
+              generateProductLink={generateProductLink}
+              isMobile={isMobile()}
+              localization={localization}
+              storeURL={storeURL}
+              ImageComponent={Image}
             />
           ) : (
             <EmptyWishlist />

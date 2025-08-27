@@ -3,7 +3,6 @@ import {
   addProductToQuote,
   clearQuote,
   fetchCommentOfQuote,
-  getQuoteItem,
   handleQuoteApproveReject,
   removeQuoteItem,
   submitQuote,
@@ -449,9 +448,11 @@ export const useQuote = () => {
         }
 
         try {
-          const response = await getQuoteItem({
-            quoteItemId: itemId,
-          });
+          const response: QuoteAPI.QuoteItemEditResponse = await fetchClient
+            .endpoint(API_ROUTES.GET_QUOTE_ITEM)
+            .get({
+              quoteItemId: itemId,
+            });
           if (response?.status === "success" && response?.data?.qty) {
             resolve(response.data);
             return;

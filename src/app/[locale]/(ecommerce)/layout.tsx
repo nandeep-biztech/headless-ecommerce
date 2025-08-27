@@ -4,7 +4,7 @@ import "swiper/css/bundle";
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import dynamic from "next/dynamic";
 import Header from "@/components/Header";
@@ -14,11 +14,18 @@ import {
   getCurrentStoreURL,
   isPrintingRoute,
 } from "@/utils/store";
-import { fetchWebSiteSettings, fetchSettings } from "@/actions/settings";
+import { fetchSettings, fetchWebSiteSettings } from "@/actions/settings";
 import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
+import {
+  parseTags,
+  parseScriptTag,
+  parseLinkTag,
+  getStoreConfigurations,
+} from "@/utils/helpers";
+import ScrollPreserver from "@/components/ScrollPreserver";
 import WarningPage from "@/components/WarningPage";
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -121,12 +128,41 @@ export default async function RootLayout({
   const storeDetails = await getCurrentStoreDetails();
   const isPrintingPage = await isPrintingRoute();
 
+  const { scripts: headerScripts, links: headerLinks } = parseTags(
+    settings.data?.miscellaneous?.header ?? ""
+  );
+
   return (
-    <html lang="en">
-      <body className={`${dmSans.className} antialiased`}>
-        <NextTopLoader showSpinner={false} color="#000000" height={5} />
-        { webSiteSettings.status === "success" ?
-          (
+    <ScrollPreserver>
+      <html lang="en">
+        <head>
+          {headerLinks.map((link, index) => {
+            const parsedLink = parseLinkTag(link);
+            const { attributes } = parsedLink;
+
+            return <link key={`header-link-${index}`} {...attributes} />;
+          })}
+          {headerScripts.map((script, index) => {
+            const parsedScript = parseScriptTag(script);
+            const { attributes, content } = parsedScript;
+
+            if (attributes.src) {
+              return <script key={`header-script-${index}`} {...attributes} />;
+            } else if (content) {
+              return (
+                <script
+                  key={`header-script-${index}`}
+                  {...attributes}
+                  dangerouslySetInnerHTML={{ __html: content }}
+                />
+              );
+            }
+            return null;
+          })}
+        </head>
+        <body className={`${dmSans.className} antialiased`}>
+          <NextTopLoader showSpinner={false} color="#000000" height={5} />
+          {webSiteSettings.status === "success" ? (
             <ProviderLayout
               localization={lDic}
               locale={localeToUse}
@@ -137,15 +173,23 @@ export default async function RootLayout({
               isPrintingPage={isPrintingPage}
             >
               {!isPrintingPage && (
-                <Header headerData={headerData} currentLocale={localeToUse} />
+                <Header
+                  headerData={headerData}
+                  storeConfigurations={getStoreConfigurations()}
+                />
               )}
               {children}
-              {!isPrintingPage && <Footer />}
+              {!isPrintingPage && <Footer settings={settings} />}
             </ProviderLayout>
-          ) :
-          <WarningPage message={webSiteSettings.message ?? lDic.messages.general.unexpectedError}/>
-        }
-      </body>
-    </html>
+          ) : (
+            <WarningPage
+              message={
+                webSiteSettings.message ?? lDic.messages.general.comingSoon
+              }
+            />
+          )}
+        </body>
+      </html>
+    </ScrollPreserver>
   );
 }

@@ -29,7 +29,6 @@ import { useRouter } from "nextjs-toploader/app";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { useSEODetails } from "@/hooks/useSEODetails";
-import { useScrollTop } from "@/hooks/useScrollTop";
 import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
 
 interface BlogLayoutProps {
@@ -47,7 +46,6 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const pathname = usePathname();
   const { blogSettings } = useSetting();
   const { setSEODetails } = useSEODetails();
-  const { handleScrollToTop } = useScrollTop();
 
   useEffect(() => {
     if (!pathname.includes(blogSettings.blogUrl)) {
@@ -66,15 +64,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
     ) {
       notFound();
     }
-
-    handleScrollToTop("headerTop", 0);
-  }, [
-    pathname,
-    blogSettings.blogUrl,
-    filterKey,
-    filterValue,
-    handleScrollToTop,
-  ]);
+  }, [pathname, blogSettings.blogUrl, filterKey, filterValue]);
 
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
   const searchParams = useSearchParams();

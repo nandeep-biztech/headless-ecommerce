@@ -7,14 +7,20 @@ import {
   Dispatch,
   SetStateAction,
 } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   CartAPI,
   ProductAPI,
   QuoteAPI,
   WishlistAPI,
 } from "headless-api-wrapper-types";
-import { useProductDetail } from "@/hooks/useProductDetail";
 import {
+  ProcessParams,
+  ProcessResult,
+  useProductDetail,
+} from "@/hooks/useProductDetail";
+import {
+  AttributeOptions,
   AttributeSelector,
   PrintingMethods,
   CanvasResizingOptions,
@@ -29,18 +35,35 @@ import {
   CartWishListFormData,
   PrintingMethodFormData,
   // SubmissionMode,
+  SelectedPrintingMethod,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
 import { useSetting } from "@/contexts/SettingContext";
-import { useProductContext } from "@/contexts/ProductContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
 import ProductDetailActions from "./ProductDetailActions";
 
 interface Props {
-  baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean; };
+  baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean };
   currentProductDetails: ProductAPI.ProductDetailsResult;
+  getSelectedPrintingMethod: (
+    product: ProductAPI.ProductDetailsResult
+  ) => SelectedPrintingMethod;
+  getPrintingMethods: (
+    product: ProductAPI.ProductDetailsResult
+  ) => ProductAPI.LocationWisePrintingMethod[];
+  processAttributes: (
+    attributes: ProductAPI.ProductAttribute[],
+    qtyEnabledAttribute?: string
+  ) => ProductAPI.ProductAttribute[];
+  customerGroupId: string;
+  currentLocale?: string;
+  currentCurrency: () => {
+    currencyName: string;
+    currencySymbol: string;
+    currencyRate: string;
+  };
   setPriceBreakdown: React.Dispatch<
     React.SetStateAction<ProductFormattedPrices>
   >;
@@ -81,6 +104,8 @@ interface Props {
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
   ) => Omit<CartAPI.AddToCartRequest, "cartId" | "storeId">;
+  cartItemResponse?: CartAPI.CartItemEditResponse["data"];
+  wishlistItemResponse?: WishlistAPI.WishlistOptionsResponse["data"] | null;
   updateItemToWishlist: (
     payload: Omit<
       WishlistAPI.UpdateWishlistItemRequest,
@@ -96,12 +121,41 @@ interface Props {
   isAddToQuoteLoading: boolean;
   setValidateCartQuantity: Dispatch<SetStateAction<boolean>>;
   validateCartQuantity: boolean;
+  processFormValues: ({
+    newFormValues,
+    attributes,
+    quantityEnabledAttribute,
+    configurableProductLinks,
+  }: ProcessParams) => ProcessResult;
+  quantity: number;
+  setQuantity: Dispatch<SetStateAction<number>>;
+  setCustomOptionsValues: Dispatch<SetStateAction<CartAPI.CartItemOptions[]>>;
+  setAttributeValues: Dispatch<
+    SetStateAction<{
+      [key: string]: AttributeOptions;
+    }>
+  >;
+  attributeValues: {
+    [key: string]: AttributeOptions;
+  };
+  customOptionsValues: CartAPI.CartItemOptions[];
+  quoteItemResponse: QuoteAPI.QuoteItemEditResult | null | undefined;
+  printingMethodValues: QuoteAPI.QuoteItemEditResult["locations"];
   className?: string;
+  handleReplaceMainGalleryImagesChange: (
+    images: ProductAPI.MageworxImage[]
+  ) => void;
 }
 
 const ProductDetailConfiguration = ({
   baseProduct,
   currentProductDetails,
+  getSelectedPrintingMethod,
+  getPrintingMethods,
+  processAttributes,
+  customerGroupId,
+  currentLocale,
+  currentCurrency,
   setPriceBreakdown,
   fetchMatchingVariantDetails,
   handleAddToWishlist,
@@ -109,40 +163,29 @@ const ProductDetailConfiguration = ({
   handleUpdateCartItem,
   prepareAddToCartPayload,
   isAddToCartLoading,
+  cartItemResponse,
+  wishlistItemResponse,
   updateItemToWishlist,
   handleAddToQuote,
   isAddToQuoteLoading,
   setValidateCartQuantity,
   validateCartQuantity,
+  processFormValues,
+  quantity,
+  setQuantity,
+  setCustomOptionsValues,
+  setAttributeValues,
+  attributeValues,
+  customOptionsValues,
+  quoteItemResponse,
+  printingMethodValues,
   className,
+  handleReplaceMainGalleryImagesChange,
 }: Props) => {
-  // Get data from ProductContext
-  const {
-    cartItemResponse,
-    quoteItemResponse,
-    wishlistItemResponse,
-    quantity,
-    setQuantity,
-    customOptionsValues,
-    setCustomOptionsValues,
-    attributeValues,
-    setAttributeValues,
-    printingMethodValues,
-    cartItemId,
-    wishlistItemId,
-    quoteItemId,
-  } = useProductContext();
+  const searchParams = useSearchParams();
   const { designerSettings } = useSetting();
-  const {
-    taxPriceDisplaySettings,
-    isAddToWishlistEnabled,
-    getSelectedPrintingMethod,
-    getPrintingMethods,
-    processAttributes,
-    customerGroupId,
-    selectedCurrency: currentCurrency,
-    processFormValues,
-  } = useProductDetail();
+  const { taxPriceDisplaySettings, isAddToWishlistEnabled } =
+    useProductDetail();
   const [matchingVariants, setMatchingVariants] = useState<
     ProductAPI.ConfigurableProductLinks[]
   >([]);
@@ -161,9 +204,19 @@ const ProductDetailConfiguration = ({
     Record<string, ProductFormattedPrices>
   >({});
 
-  const { localization, locale: currentLocale } = useLocalization();
+  const { localization } = useLocalization();
   const productConfigurationLocalization =
     productDetailLocalization(localization);
+
+  const cartItemId = useMemo(
+    () => searchParams.get("cart_item_id") ?? "",
+    [searchParams]
+  );
+
+  const quoteItemId = useMemo(
+    () => Number(searchParams.get("quote_item_id")) ?? 0,
+    [searchParams]
+  );
 
   const isUpdateCartItem = Boolean(
     cartItemResponse && Object.keys(cartItemResponse).length
@@ -171,6 +224,11 @@ const ProductDetailConfiguration = ({
 
   const isUpdateQuoteItem = Boolean(
     quoteItemResponse && Object.keys(quoteItemResponse).length
+  );
+
+  const wishlistItemId = useMemo(
+    () => Number(searchParams.get("wishlist_item_id")) ?? 0,
+    [searchParams]
   );
 
   const isUpdateWishlistItem = Boolean(
@@ -443,7 +501,7 @@ const ProductDetailConfiguration = ({
       );
     }
 
-    if (quantityEnabledAttribute) {
+    if (quantityEnabledAttribute && attributeFormValues.length !== 0) {
       const { variantPrices, productPrices } = calculateProductPriceForCQD(
         mergedCustomOptionFormValues,
         printingMethodFormValues,
@@ -501,6 +559,9 @@ const ProductDetailConfiguration = ({
           handleCustomOptionChange={handleCustomOptionChange}
           applyCustomOptionPrice={applyCustomOptionPrice}
           applicableTierPriceRule={applicableTierPriceRule}
+          onReplaceMainGalleryImagesChange={
+            handleReplaceMainGalleryImagesChange
+          }
         />
         {isCanvasResizingOptionEnabled && (
           <CanvasResizingOptions
