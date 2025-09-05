@@ -87,6 +87,16 @@ const dmSans = localFont({
     },
   ],
   display: "swap",
+  preload: true,
+  fallback: [
+    "system-ui",
+    "-apple-system",
+    "BlinkMacSystemFont",
+    "Segoe UI",
+    "Roboto",
+    "sans-serif",
+  ],
+  adjustFontFallback: false,
 });
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;

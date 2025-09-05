@@ -5,9 +5,16 @@ export const useRecaptcha = () => {
 
   const generateRecaptchaToken = async (action: string) => {
     if (!executeRecaptcha) {
+      console.warn("reCAPTCHA not ready, skipping token generation");
       return "";
     }
-    return await executeRecaptcha(action);
+
+    try {
+      return await executeRecaptcha(action);
+    } catch (error) {
+      console.error("reCAPTCHA token generation failed:", error);
+      return "";
+    }
   };
 
   return {
