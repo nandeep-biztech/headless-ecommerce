@@ -1,11 +1,12 @@
 import { headers } from "next/headers";
 import { fetchStoreDetailsFromCookies } from "./cookies";
+import { isProduction } from "./helpers";
 
 export const getCurrentStoreURL = async () => {
   const currentStoreDetails = await fetchStoreDetailsFromCookies();
   let storeURL = "/";
   if (currentStoreDetails) {
-    const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
+    const protocol = isProduction() ? "https" : "http";
     storeURL = `${protocol}://${currentStoreDetails.url}`;
     storeURL += currentStoreDetails.withCode
       ? `/${currentStoreDetails.storeCode}`

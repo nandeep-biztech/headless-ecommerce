@@ -19,6 +19,7 @@ import { AttributeOptions } from "headless-ui-components/ProductDetails";
 import { useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
+import { useDesignerOverlay } from "@/contexts/DesignerOverlayContext";
 
 interface ProductDetailActionsProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -168,6 +169,8 @@ export const useProductDetailActions = ({
     getPriceByQtyAndAttributes
   );
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
+
+  const { openDesignerOverlay } = useDesignerOverlay();
   const attributesSelectorRef = useRef<{
     resetSelectedValues: () => void;
   } | null>(null);
@@ -431,30 +434,41 @@ export const useProductDetailActions = ({
   );
 
   const designItButtonHandler = useCallback(
-    (data: CartWishListFormData, reset: () => void) => {
-      if (currentProductDetails) {
-        const requiredDesignerData = {
-          productDetails: {
-            id: currentProductDetails.id.toString(),
-            designLink: currentProductDetails.designLink,
-            configurableProductLinks: baseProduct.configurableProductLinks,
-            customOptions: baseProduct.options ?? [],
-          },
-          formData: data,
-          configurableProduct: {
-            id: baseProduct.id.toString(),
-            sku: baseProduct.sku,
-            isPdEnable: baseProduct.isPdEnable,
-            designLink: baseProduct.designLink,
-          },
-          qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
-        };
-        const { designerLink, designerToolData } =
-          setUpDesignerData(requiredDesignerData);
-        redirectToDesignerTool(designerLink, designerToolData);
-      }
-      reset();
-    },
+    (customParam: string) =>
+      (data: CartWishListFormData, reset: () => void) => {
+        if (currentProductDetails) {
+          const requiredDesignerData = {
+            productDetails: {
+              id: currentProductDetails.id.toString(),
+              designLink: currentProductDetails.designLink,
+              configurableProductLinks: baseProduct.configurableProductLinks,
+              customOptions: baseProduct.options ?? [],
+              ...(baseProduct.templateId
+                ? { templateId: baseProduct.templateId }
+                : {}),
+            },
+            formData: data,
+            configurableProduct: {
+              id: baseProduct.id.toString(),
+              sku: baseProduct.sku,
+              isPdEnable: baseProduct.isPdEnable,
+              designLink: baseProduct.designLink,
+            },
+            qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
+          };
+          const { designerLink, designerToolData } =
+            setUpDesignerData(requiredDesignerData);
+          if (customParam === "formBased") {
+            openDesignerOverlay({
+              action: designerLink,
+              data: designerToolData,
+            });
+          } else {
+            redirectToDesignerTool(designerLink, designerToolData);
+            reset();
+          }
+        }
+      },
     [
       currentProductDetails,
       baseProduct,

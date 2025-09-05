@@ -33,7 +33,7 @@ const QuoteApproveReject = ({
       {alert && (
         <Alert
           message={alert.message}
-          containerClassName='p-3 my-4 text-sm rounded-md flex items-center justify-between'
+          containerClassName="p-3 my-4 text-sm rounded-md flex items-center justify-between"
           type={alert.type}
           onClose={clearAlert}
         />
@@ -47,21 +47,27 @@ const QuoteApproveReject = ({
           loading={isApproveRejectLoading}
           disabled={isApproveRejectLoading}
         >
-          <span>{localization.approveQuote}</span>
+          <span className={`${isApproveRejectLoading ? "opacity-0" : ""}`}>
+            {localization.approveQuote}
+          </span>
         </Button>
         <Button
           title={localization.rejectQuote}
           className="min-w-32 flex justify-center items-center !px-6 text-nowrap btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
-          onClick={() => handleQuoteApproveReject(QUOTE_STATUS.REJECTED_BY_CUSTOMER)}
+          onClick={() =>
+            handleQuoteApproveReject(QUOTE_STATUS.REJECTED_BY_CUSTOMER)
+          }
           spinnerTextColorClassName="*:!text-slate-900"
           loading={isApproveRejectLoading}
           disabled={isApproveRejectLoading}
         >
-          <span>{localization.rejectQuote}</span>
+          <span className={`${isApproveRejectLoading ? "opacity-0" : ""}`}>
+            {localization.rejectQuote}
+          </span>
         </Button>
       </div>
     </>
-  )
+  );
 }
 
 export default QuoteApproveReject

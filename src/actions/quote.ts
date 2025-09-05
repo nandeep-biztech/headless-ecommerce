@@ -5,6 +5,7 @@ import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { QuoteAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
 import { getQuoteIdFromCookie } from "./helper";
+import { isProduction } from "@/utils/helpers";
 
 export async function setQuoteCookie(id: string) {
   const hours = 8;
@@ -14,7 +15,7 @@ export async function setQuoteCookie(id: string) {
     name: COOKIE_STORAGE_KEY.QUOTE_ID,
     value: id,
     httpOnly: true,
-    secure: process.env.NODE_ENV == "production" ? true : false,
+    secure: isProduction(),
     expires: expiryDate,
   });
 }

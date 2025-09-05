@@ -59,7 +59,7 @@ const nextConfig = {
       ? [{ source: "/(.*)", headers: securityHeaders }]
       : [];
   },
-  allowedDevOrigins: process.env.NEXT_ALLOWED_DEV_ORIGINS.split(","),
+  allowedDevOrigins: process.env.NEXT_PUBLIC_ALLOWED_DEV_ORIGINS.split(","),
 };
 
 export default nextConfig;

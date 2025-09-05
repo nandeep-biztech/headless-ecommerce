@@ -93,7 +93,9 @@ const FooterNewsletterSubscription = () => {
         disabled={isDisabled}
         title={localization.general.subscribe}
       >
-        {localization.general.subscribe}
+        <span className={`${loading ? "opacity-0" : ""}`}>
+          {localization.general.subscribe}
+        </span>
       </Button>
       {error && <p className="text-error mt-2">{error}</p>}
       {successMessage && (

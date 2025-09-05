@@ -35,6 +35,7 @@ interface ProductDetails {
   designLink: string;
   configurableProductLinks: ProductAPI.ConfigurableProductLinks[] | [];
   customOptions: ProductAPI.ProductOption[] | [];
+  templateId?: number;
 }
 
 interface DesignerDataInput {
@@ -339,6 +340,11 @@ const useDesignerTool = (
         store_id: btoa(storeDetails?.storeId?.toString() ?? ""),
         currency_code: btoa(Cookies.get("CURRENT_CURRENCY") ?? ""),
         referral_url: window.location.href,
+        ...(productDetails.templateId
+          ? {
+              template: btoa(productDetails.templateId.toString()),
+            }
+          : {}),
       };
 
       // Process custom options

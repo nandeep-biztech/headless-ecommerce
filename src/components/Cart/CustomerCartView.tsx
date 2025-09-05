@@ -232,7 +232,11 @@ const CustomerCartView = () => {
                       loading={isClearCartLoading}
                       disabled={isClearCartLoading || isQuantityUpdating}
                     >
-                      <span>{localization.cart.clearShoppingCart}</span>
+                      <span
+                        className={`${isClearCartLoading ? "opacity-0" : ""}`}
+                      >
+                        {localization.cart.clearShoppingCart}
+                      </span>
                     </Button>
 
                     <Button
@@ -247,8 +251,16 @@ const CustomerCartView = () => {
                         itemQuantities === null
                       }
                     >
-                      <i className="fa fa-refresh mr-2 text-sm"></i>
-                      <span>{localization.cart.updateShoppingCart}</span>
+                      <i
+                        className={`fa fa-refresh mr-2 text-sm ${
+                          isQuantityUpdating ? "opacity-0" : ""
+                        }`}
+                      ></i>
+                      <span
+                        className={`${isQuantityUpdating ? "opacity-0" : ""}`}
+                      >
+                        {localization.cart.updateShoppingCart}
+                      </span>
                     </Button>
                   </div>
                 </div>

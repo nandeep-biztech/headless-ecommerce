@@ -4,6 +4,9 @@ const config: Config = {
   presets: [
     {
       content: ["./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}"],
+      safelist: [
+        'left-20',
+      ],
       theme: {
         extend: {},
       },

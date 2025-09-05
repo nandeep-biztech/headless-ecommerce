@@ -243,7 +243,11 @@ const CustomerQuoteView = () => {
                       loading={isClearQuoteLoading}
                       disabled={isClearQuoteLoading || isQuantityUpdating}
                     >
-                      <span>{localization.quote.clearQuote}</span>
+                      <span
+                        className={`${isClearQuoteLoading ? "opacity-0" : ""}`}
+                      >
+                        {localization.quote.clearQuote}
+                      </span>
                     </Button>
                     <Button
                       title={localization.quote.updateQuote}
@@ -253,8 +257,16 @@ const CustomerQuoteView = () => {
                       loading={isQuantityUpdating}
                       disabled={isQuantityUpdating || itemQuantities === null}
                     >
-                      <i className="fa fa-refresh mr-2 text-sm"></i>
-                      <span>{localization.quote.updateQuote}</span>
+                      <i
+                        className={`fa fa-refresh mr-2 text-sm ${
+                          isQuantityUpdating ? "opacity-0" : ""
+                        }`}
+                      ></i>
+                      <span
+                        className={`${isQuantityUpdating ? "opacity-0" : ""}`}
+                      >
+                        {localization.quote.updateQuote}
+                      </span>
                     </Button>
                   </div>
                 </div>
@@ -312,7 +324,11 @@ const CustomerQuoteView = () => {
                       title={localization.quote.submitQuote}
                       onClick={handleSubmitQuote}
                     >
-                      <span>{localization.quote.submitQuote}</span>
+                      <span
+                        className={`${isQuoteSubmitting ? "opacity-0" : ""}`}
+                      >
+                        {localization.quote.submitQuote}
+                      </span>
                     </Button>
                   </div>
                 </div>

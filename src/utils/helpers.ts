@@ -2,6 +2,30 @@ import { AccountAPI, ApiResponse, WidgetAPI } from "headless-api-wrapper-types";
 import { Store } from "@/types/common.types";
 import { ROUTES } from "@/constants/route";
 
+/**
+ * Get the current Node.js environment
+ * @returns The current environment ('development', 'production', 'test', etc.)
+ */
+export const getEnvironment = (): string => {
+  return process.env.NODE_ENV || "development";
+};
+
+/**
+ * Check if the current environment is development
+ * @returns True if the environment is development
+ */
+export const isDevelopment = (): boolean => {
+  return getEnvironment() === "development";
+};
+
+/**
+ * Check if the current environment is production
+ * @returns True if the environment is production
+ */
+export const isProduction = (): boolean => {
+  return getEnvironment() === "production";
+};
+
 export const delay = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
 

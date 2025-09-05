@@ -24,6 +24,7 @@ import {
   parseScriptTag,
   parseLinkTag,
   getStoreConfigurations,
+  isDevelopment,
 } from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
 import WarningPage from "@/components/WarningPage";
@@ -179,7 +180,18 @@ export default async function RootLayout({
                 />
               )}
               {children}
-              {!isPrintingPage && <Footer settings={settings} />}
+              {!isPrintingPage && (
+                <Footer
+                  settings={settings}
+                  localDomains={
+                    isDevelopment()
+                      ? process.env.NEXT_PUBLIC_ALLOWED_DEV_ORIGINS?.split(
+                          ","
+                        ) ?? []
+                      : []
+                  }
+                />
+              )}
             </ProviderLayout>
           ) : (
             <WarningPage

@@ -6,6 +6,7 @@ import {
 } from "@/constants/customer";
 import { currencyConfig } from "./validation";
 import { Store } from "@/types/common.types";
+import { isProduction } from "./helpers";
 
 interface CookieOptions {
   path?: string;
@@ -23,7 +24,7 @@ export function setCookies(response: NextResponse, key: string, value: string) {
   response.cookies.set(key, value, {
     httpOnly: true,
     path: "/",
-    secure: process.env.NODE_ENV == "production" ? true : false,
+    secure: isProduction(),
   });
   setClientCookies(response, key, value);
 

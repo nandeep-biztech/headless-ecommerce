@@ -135,7 +135,9 @@ const CustomerCheckoutSummary = ({
           title={localization.checkout.placeOrder}
           onClick={handleProceedToCheckout}
         >
-          <span>{localization.checkout.placeOrder}</span>
+          <span className={`${isProceedToCheckout ? "opacity-0" : ""}`}>
+            {localization.checkout.placeOrder}
+          </span>
         </Button>
       </div>
     </div>

@@ -35,16 +35,16 @@ import {
   CartWishListFormData,
   PrintingMethodFormData,
   SelectedPrintingMethod,
-  SubmissionMode,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
 import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
+import { SubmissionMode } from "headless-ui-components/Cart";
 
 interface Props {
-  baseProduct: ProductAPI.ProductDetailsResult;
+  baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean };
   currentProductDetails: ProductAPI.ProductDetailsResult;
   getSelectedPrintingMethod: (
     product: ProductAPI.ProductDetailsResult
@@ -236,6 +236,14 @@ const ProductDetailConfiguration = ({
 
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
 
+  const isFormBasedEnabled = baseProduct?.enableFormBased ?? false;
+
+  const isUpdateFormBasedItem = Boolean(
+    cartItemResponse &&
+      Object.keys(cartItemResponse).length &&
+      isFormBasedEnabled
+  );
+
   const isPdEnable =
     designerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
 
@@ -414,7 +422,7 @@ const ProductDetailConfiguration = ({
       if (action === "designIt") {
         form.handleSubmit(
           "designIt",
-          designItButtonHandler
+          designItButtonHandler("designIt")
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action == "cart") {
         form.handleSubmit(
@@ -432,6 +440,11 @@ const ProductDetailConfiguration = ({
         form.handleSubmit(
           "quote",
           isUpdateQuoteItem ? handleUpdateQuoteItemAction : handleQuoteClick
+        )(event as React.FormEvent<HTMLButtonElement>);
+      } else if (action == "formBased") {
+        form.handleSubmit(
+          "formBased",
+          designItButtonHandler("formBased")
         )(event as React.FormEvent<HTMLButtonElement>);
       }
     },
@@ -598,8 +611,10 @@ const ProductDetailConfiguration = ({
           quantity={quantity}
           onQuantityChange={onQuantityChange}
           handleButtonClick={handleButtonClick}
+          isFormBasedEnabled={isFormBasedEnabled}
           isUpdateCartItem={isUpdateCartItem}
           isUpdateQuoteItem={isUpdateQuoteItem}
+          isUpdateFormBasedItem={isUpdateFormBasedItem}
           setValidateCartQuantity={setValidateCartQuantity}
           isUpdateWishlistItem={isUpdateWishlistItem}
           isAddToCartLoading={isAddToCartLoading}
@@ -612,11 +627,15 @@ const ProductDetailConfiguration = ({
           )}
           isWishlistSubmitting={isWishlistSubmitting}
           isAddToQuoteLoading={isAddToQuoteLoading}
-          isRFQEnabled={isRFQEnabled}
-          isPdEnable={isPdEnable}
+          isRFQEnabled={isRFQEnabled && !isUpdateFormBasedItem}
+          isPdEnable={isPdEnable && !isFormBasedEnabled}
           validateCartQuantity={validateCartQuantity}
-          isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
           productConfigurationLocalization={productConfigurationLocalization}
+          isAddToCartEnabled={
+            !isRFQEnabled &&
+            !isCanvasResizingOptionEnabled &&
+            !isUpdateFormBasedItem
+          }
         />
       </form>
     </FormProvider>

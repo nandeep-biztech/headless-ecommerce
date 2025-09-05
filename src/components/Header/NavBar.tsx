@@ -90,12 +90,12 @@ const NavBar = ({
             />
           )}
           {/* Mega Menu STARTS */}
-          {isLoadingMegaMenu ? (
+          {!isMobile() && isLoadingMegaMenu ? (
             <MegaMenuSkeleton />
           ) : (
             <MegaMenu
               megaMenuData={megaMenuData?.data ?? []}
-              isLoadingMegaMenu={isLoadingMegaMenu}
+              isLoadingMegaMenu={isMobile() ? false : isLoadingMegaMenu}
               setNavbarOpen={() => setIsNavbarOpen(false)}
             />
           )}
