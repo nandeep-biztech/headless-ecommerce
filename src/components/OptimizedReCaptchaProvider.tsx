@@ -3,13 +3,6 @@
 import { ReCaptchaProvider } from "next-recaptcha-v3";
 import { useState, useEffect, ReactNode } from "react";
 
-// Extend Window interface for grecaptcha
-declare global {
-  interface Window {
-    grecaptcha?: any;
-  }
-}
-
 interface OptimizedReCaptchaProviderProps {
   reCaptchaKey: string;
   children: ReactNode;
@@ -20,7 +13,6 @@ const OptimizedReCaptchaProvider = ({
   children,
 }: OptimizedReCaptchaProviderProps) => {
   const [shouldLoadReCaptcha, setShouldLoadReCaptcha] = useState(false);
-  const [isRecaptchaReady, setIsRecaptchaReady] = useState(false);
 
   useEffect(() => {
     // Only load reCAPTCHA when forms are actually interacted with
@@ -59,22 +51,6 @@ const OptimizedReCaptchaProvider = ({
       });
     };
   }, []);
-
-  // Check if reCAPTCHA is ready when it should be loaded
-  useEffect(() => {
-    if (!shouldLoadReCaptcha) return;
-
-    const checkRecaptchaReady = () => {
-      if (typeof window !== "undefined" && window.grecaptcha) {
-        setIsRecaptchaReady(true);
-      } else {
-        // Retry after a short delay
-        setTimeout(checkRecaptchaReady, 100);
-      }
-    };
-
-    checkRecaptchaReady();
-  }, [shouldLoadReCaptcha]);
 
   // If reCAPTCHA key is not provided, render children without provider
   if (!reCaptchaKey) {
