@@ -53,7 +53,16 @@ const ContactUsPage = () => {
             return;
           }
           const address = encodeURIComponent(
-            `${storeDetail.streetLine1}, ${storeDetail.streetLine2}, ${storeDetail.city}, ${storeDetail.postcode}, ${storeDetail.countryId}`
+            [
+              storeDetail.storeName,
+              storeDetail.streetLine1,
+              storeDetail.streetLine2,
+              storeDetail.city,
+              storeDetail.postcode,
+              storeDetail.countryId,
+            ]
+              .filter(Boolean)
+              .join(", ")
           );
           setMapSrc(
             `https://www.google.com/maps/embed/v1/place?key=${googleMap}&q=${address}&zoom=15&maptype=roadmap`

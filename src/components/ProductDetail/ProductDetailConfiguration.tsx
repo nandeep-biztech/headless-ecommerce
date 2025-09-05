@@ -236,8 +236,13 @@ const ProductDetailConfiguration = ({
 
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
 
-  const isFormBasedEnabled = baseProduct?.enableFormBased ?? true;
-  console.log("isFormBasedEnabled", isFormBasedEnabled);
+  const isFormBasedEnabled = baseProduct?.enableFormBased ?? false;
+
+  const isUpdateFormBasedItem = Boolean(
+    cartItemResponse &&
+      Object.keys(cartItemResponse).length &&
+      isFormBasedEnabled
+  );
 
   const isPdEnable =
     designerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
@@ -437,7 +442,6 @@ const ProductDetailConfiguration = ({
           isUpdateQuoteItem ? handleUpdateQuoteItemAction : handleQuoteClick
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action == "formBased") {
-        console.log("formBased");
         form.handleSubmit(
           "formBased",
           designItButtonHandler("formBased")
@@ -610,6 +614,7 @@ const ProductDetailConfiguration = ({
           isFormBasedEnabled={isFormBasedEnabled}
           isUpdateCartItem={isUpdateCartItem}
           isUpdateQuoteItem={isUpdateQuoteItem}
+          isUpdateFormBasedItem={isUpdateFormBasedItem}
           setValidateCartQuantity={setValidateCartQuantity}
           isUpdateWishlistItem={isUpdateWishlistItem}
           isAddToCartLoading={isAddToCartLoading}
@@ -622,11 +627,15 @@ const ProductDetailConfiguration = ({
           )}
           isWishlistSubmitting={isWishlistSubmitting}
           isAddToQuoteLoading={isAddToQuoteLoading}
-          isRFQEnabled={isRFQEnabled}
+          isRFQEnabled={isRFQEnabled && !isUpdateFormBasedItem}
           isPdEnable={isPdEnable && !isFormBasedEnabled}
           validateCartQuantity={validateCartQuantity}
-          isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
           productConfigurationLocalization={productConfigurationLocalization}
+          isAddToCartEnabled={
+            !isRFQEnabled &&
+            !isCanvasResizingOptionEnabled &&
+            !isUpdateFormBasedItem
+          }
         />
       </form>
     </FormProvider>

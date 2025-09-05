@@ -434,35 +434,41 @@ export const useProductDetailActions = ({
   );
 
   const designItButtonHandler = useCallback(
-    (customParam: string) => (data: CartWishListFormData, reset: () => void) => {
-      console.log(data, customParam, "data designer GD");
-      if (currentProductDetails) {
-        const requiredDesignerData = {
-          productDetails: {
-            id: currentProductDetails.id.toString(),
-            designLink: currentProductDetails.designLink,
-            configurableProductLinks: baseProduct.configurableProductLinks,
-            customOptions: baseProduct.options ?? [],
-          },
-          formData: data,
-          configurableProduct: {
-            id: baseProduct.id.toString(),
-            sku: baseProduct.sku,
-            isPdEnable: baseProduct.isPdEnable,
-            designLink: baseProduct.designLink,
-          },
-          qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
-        };
-        const { designerLink, designerToolData } =
-          setUpDesignerData(requiredDesignerData);
-        if (customParam === "formBased") {
-          openDesignerOverlay({ action: designerLink, data: designerToolData });
-        } else {
-          redirectToDesignerTool(designerLink, designerToolData);
+    (customParam: string) =>
+      (data: CartWishListFormData, reset: () => void) => {
+        if (currentProductDetails) {
+          const requiredDesignerData = {
+            productDetails: {
+              id: currentProductDetails.id.toString(),
+              designLink: currentProductDetails.designLink,
+              configurableProductLinks: baseProduct.configurableProductLinks,
+              customOptions: baseProduct.options ?? [],
+              ...(baseProduct.templateId
+                ? { templateId: baseProduct.templateId }
+                : {}),
+            },
+            formData: data,
+            configurableProduct: {
+              id: baseProduct.id.toString(),
+              sku: baseProduct.sku,
+              isPdEnable: baseProduct.isPdEnable,
+              designLink: baseProduct.designLink,
+            },
+            qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
+          };
+          const { designerLink, designerToolData } =
+            setUpDesignerData(requiredDesignerData);
+          if (customParam === "formBased") {
+            openDesignerOverlay({
+              action: designerLink,
+              data: designerToolData,
+            });
+          } else {
+            redirectToDesignerTool(designerLink, designerToolData);
+            reset();
+          }
         }
-      }
-      reset();
-    },
+      },
     [
       currentProductDetails,
       baseProduct,

@@ -106,6 +106,8 @@ products.max,Max,Max,Max
 products.recentlyOrderedItems,Recently Ordered,Commandes Récentes,Ordini Recenti
 products.recentlyWishlistItems,Recently Wishlist,Liste de Souhaits Récente,Lista dei Desideri Recente
 products.goToWishlist,Go to Wishlist,Aller à la Liste de Souhaits,Vai alla Lista dei Desideri
+products.personalizeItButton,Personalize It,Personnaliser,Personalizza
+products.updatePersonalizeItButton,Edit Personalize It,Modifier la Personnalisation,Modifica la Personalizzazione
 registration.createAccount,Create New Account,Créer un Nouveau Compte,Crea Nuovo Account
 registration.newCustomers,New Customers,Nouveaux Clients,Nuovi Clienti
 registration.ifYouHaveAnAccount,"If you have an account, sign in with your email address.","Si vous avez un compte, connectez-vous avec votre adresse e-mail.","Se hai un account, accedi con il tuo indirizzo email."
@@ -166,13 +168,16 @@ customer.account.view,View,Voir,Visualizza
 customer.account.generalSubscriptionLabel,General Subscription,Abonnement Général,Iscrizione Generale
 customer.account.subscriptionOption,Subscription Option,Option d'Abonnement,Opzione di Iscrizione
 customer.reviews.title,Reviews,Avis,Recensioni
-customer.reviews.postedOn, Posted On , Publié Le , Pubblicato Il 
+customer.reviews.postedOn,Posted On,Publié Le,Pubblicato Il
 customer.reviews.approvedStatus,Approved,Approuvé,Approvato
 customer.reviews.pendingStatus,Pending,En Attente,In Attesa
 customer.reviews.notApprovedStatus,Rejected,Rejeté,Rifiutato
 customer.reviews.youAreReviewingText,You're reviewing,Vous êtes en train de revoir,Stai recensendo
 customer.reviews.yourRatingText,Your Rating,Votre Évaluation,La Tua Valutazione
 customer.reviews.reviewedBy,Reviewed By,Évalué Par,Recensito Da
+customer.reviews.submitReview,Submit Review,Soumettre un Avis,Invia Recensione
+customer.reviews.summary,Summary,Résumé,Riepilogo
+customer.reviews.review,Review,Avis,Recensione
 customer.addresses.title,Addresses,Adresses,Indirizzi
 customer.addresses.addAddress,ADD ADDRESS,AJOUTER UNE ADRESSE,AGGIUNGI INDIRIZZO
 customer.addresses.addNewAddress,Add New Address,Ajouter une Nouvelle Adresse,Aggiungi Nuovo Indirizzo

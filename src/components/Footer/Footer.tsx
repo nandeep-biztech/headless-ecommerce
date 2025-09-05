@@ -18,9 +18,10 @@ import { useSetting } from "@/contexts/SettingContext";
 
 interface FooterProps {
   settings?: SettingsAPI.SettingsResponse;
+  localDomains?: string[];
 }
 
-const Footer = ({ settings }: FooterProps) => {
+const Footer = ({ settings, localDomains }: FooterProps) => {
   const [response, setResponse] =
     useState<WidgetAPI.GetFooterInfoResult | null>(null);
   const [currentPath, setCurrentPath] = useState("");
@@ -99,6 +100,7 @@ const Footer = ({ settings }: FooterProps) => {
           delayMs={5000}
           cookieAccepted="1"
           cookieRejected="0"
+          localDomains={localDomains}
         />
       )}
       {/* Footer Scripts and Links */}

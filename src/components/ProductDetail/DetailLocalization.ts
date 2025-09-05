@@ -42,12 +42,17 @@ export const productDetailLocalization = (localization: Dictionary) => ({
   savePercentage: localization.products.savePercentage,
   minNumber: localization.errors.general.minNumber,
   designItButton: localization.products.designItButton,
-  personalizeItButton: "Personalize It",
+  personalizeItButton: localization.products.personalizeItButton,
+  updatePersonalizeItButton: localization.products.updatePersonalizeItButton,
 });
 
 export const reviewFormLocalization = (localization: Dictionary) => ({
   youAreReviewingText: localization.customer.reviews.youAreReviewingText,
   yourRatingText: localization.customer.reviews.yourRatingText,
+  submitReview: localization.customer.reviews.submitReview,
+  firstName: localization.customer.label.firstName,
+  summary: localization.customer.reviews.summary,
+  review: localization.customer.reviews.review,
   reviewsTabTitle: localization.customer.reviews.title,
   headingText: localization.general.customerReviews,
   noReview: localization.products.noReview,
@@ -58,10 +63,6 @@ export const reviewFormLocalization = (localization: Dictionary) => ({
     localization.general.additionalInformationTabTitle,
   noAdditionalInformationAvailable:
     localization.products.noAdditionalInformationAvailable,
-  submitReview: "Submit Review",
-  firstName: "First Name",
-  summary: "Summary",
-  review: "Review",
 });
 
 export const reviewFormErrorLocalization = (localization: Dictionary) => ({

@@ -25,7 +25,6 @@ import { currencyConfig } from "@/utils/validation";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
-import MegaMenuSkeleton from "./MegaMenu/MegaMenuSkeleton";
 import NavBar from "./Header/NavBar";
 import { Store } from "@/types/common.types";
 
@@ -311,20 +310,16 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
             </div>
           </div>
         </div>
-        {isLoadingMegaMenu ? (
-          <MegaMenuSkeleton />
-        ) : (
-          <NavBar
-            isNavbarOpen={isNavbarOpen}
-            setIsNavbarOpen={setIsNavbarOpen}
-            megaMenuData={megaMenuData}
-            isLoadingMegaMenu={isLoadingMegaMenu}
-            headerData={headerData}
-            storeDetails={storeDetails}
-            onCurrencySelect={handleCurrencySelection}
-            getLanguageHref={getLanguageHref}
-          />
-        )}
+        <NavBar
+          isNavbarOpen={isNavbarOpen}
+          setIsNavbarOpen={setIsNavbarOpen}
+          megaMenuData={megaMenuData}
+          isLoadingMegaMenu={isLoadingMegaMenu}
+          headerData={headerData}
+          storeDetails={storeDetails}
+          onCurrencySelect={handleCurrencySelection}
+          getLanguageHref={getLanguageHref}
+        />
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
         )}

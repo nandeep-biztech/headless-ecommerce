@@ -85,7 +85,6 @@
     "noImageAvailable": "No image available",
     "removeImage": "Remove Image",
     "designItButton": "Design It",
-    "personalizeItButton": "Personalize It",
     "quote": "Add to Quote",
     "updateQuote": "Update Quote",
     "editDesignIt": "Edit Design",
@@ -109,7 +108,9 @@
     "max": "Max",
     "recentlyOrderedItems": "Recently Ordered",
     "recentlyWishlistItems": "Recently Wishlist",
-    "goToWishlist": "Go to Wishlist"
+    "goToWishlist": "Go to Wishlist",
+    "personalizeItButton": "Personalize It",
+    "updatePersonalizeItButton": "Edit Personalize It"
   },
   "registration": {
     "createAccount": "Create New Account",
@@ -183,13 +184,16 @@
     },
     "reviews": {
       "title": "Reviews",
-      "postedOn": " Posted On ",
+      "postedOn": "Posted On",
       "approvedStatus": "Approved",
       "pendingStatus": "Pending",
       "notApprovedStatus": "Rejected",
       "youAreReviewingText": "You're reviewing",
       "yourRatingText": "Your Rating",
-      "reviewedBy": "Reviewed By"
+      "reviewedBy": "Reviewed By",
+      "submitReview": "Submit Review",
+      "summary": "Summary",
+      "review": "Review"
     },
     "addresses": {
       "title": "Addresses",
