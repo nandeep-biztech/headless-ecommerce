@@ -18,8 +18,8 @@ import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { Store } from "@/types/common.types";
-import OptimizedReCaptchaProvider from "@/components/OptimizedReCaptchaProvider";
 import { DesignerOverlayProvider } from "./DesignerOverlayContext";
+import { ReCaptchaProvider } from "next-recaptcha-v3";
 
 const ProviderLayout = ({
   children,
@@ -125,11 +125,12 @@ const ProviderLayout = ({
   return (
     <SettingProvider settings={settings}>
       {!isPrintingPage ? (
-        <OptimizedReCaptchaProvider
+        <ReCaptchaProvider
           reCaptchaKey={settings.data?.captcha?.reCaptchaSiteKey ?? ""}
+          strategy="lazyOnload"
         >
           {renderProviders(children)}
-        </OptimizedReCaptchaProvider>
+        </ReCaptchaProvider>
       ) : (
         renderProviders(children)
       )}
