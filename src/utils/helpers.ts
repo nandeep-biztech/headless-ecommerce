@@ -3,6 +3,55 @@ import { Store } from "@/types/common.types";
 import { ROUTES } from "@/constants/route";
 
 /**
+ * Parse various date formats and convert to ISO 8601 string
+ * @param dateString - The date string to parse
+ * @returns ISO 8601 formatted date string or current date if parsing fails
+ */
+export const parseDateToISO = (dateString: string | null | undefined): string => {
+  if (!dateString) return new Date().toISOString();
+  
+  try {
+    // Handle common date formats
+    let parsedDate: Date;
+
+    // Try direct parsing first
+    parsedDate = new Date(dateString);
+
+    // If invalid, try to clean and parse common formats
+    if (isNaN(parsedDate.getTime())) {
+      // Handle formats like "14 july 2025", "14 July 2025", etc.
+      const cleanedDate = dateString
+        .toLowerCase()
+        .replace(/\b(jan|january)\b/g, "01")
+        .replace(/\b(feb|february)\b/g, "02")
+        .replace(/\b(mar|march)\b/g, "03")
+        .replace(/\b(apr|april)\b/g, "04")
+        .replace(/\b(may)\b/g, "05")
+        .replace(/\b(jun|june)\b/g, "06")
+        .replace(/\b(jul|july)\b/g, "07")
+        .replace(/\b(aug|august)\b/g, "08")
+        .replace(/\b(sep|september)\b/g, "09")
+        .replace(/\b(oct|october)\b/g, "10")
+        .replace(/\b(nov|november)\b/g, "11")
+        .replace(/\b(dec|december)\b/g, "12")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      parsedDate = new Date(cleanedDate);
+    }
+
+    // If still invalid, return current date
+    if (isNaN(parsedDate.getTime())) {
+      return new Date().toISOString();
+    }
+
+    return parsedDate.toISOString();
+  } catch {
+    return new Date().toISOString();
+  }
+};
+
+/**
  * Get the current Node.js environment
  * @returns The current environment ('development', 'production', 'test', etc.)
  */

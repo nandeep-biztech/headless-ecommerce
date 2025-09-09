@@ -403,15 +403,10 @@ const ProductDetailContainer = ({
 
   const loadReviewTab = useCallback(async () => {
     setSelectedTab(PRODUCT_DETAIL_TABS.REVIEWS);
-    await fetchReviews();
-  }, [fetchReviews]);
+  }, []);
 
   const handleTabChange = async (tab: string) => {
     setSelectedTab(tab);
-    if (tab === PRODUCT_DETAIL_TABS.REVIEWS) {
-      handleScrollToTop("productDetailTabSection");
-      await loadReviewTab();
-    }
   };
 
   const handlePageChange = async (pageNumber: number) => {
@@ -546,33 +541,54 @@ const ProductDetailContainer = ({
     return [...mageworxImages, ...originalImages];
   }, [mageworxImages, productDetails?.mediaGalleryEntries]);
 
+  useEffect(() => {
+    fetchReviews();
+  }, [baseProduct]);
+
   return (
     <>
       {/* Product Schema */}
-      <ProductSchema
-        productDetails={{
-          name: baseProduct.name || "",
-          mediaGalleryEntries:
-            baseProduct.mediaGalleryEntries?.map((entry) => ({
-              url: entry.url || "",
-            })) || [],
-          customAttributes: {
+      {!isReviewsLoading && (
+        <ProductSchema
+          productDetails={{
+            name: baseProduct.name || "",
+            mediaGalleryEntries:
+              baseProduct.mediaGalleryEntries?.map((entry) => ({
+                url: entry.url || "",
+              })) || [],
             shortDescription: baseProduct.customAttributes?.shortDescription,
-            urlKey: baseProduct.customAttributes?.urlKey,
-          },
-          sku: baseProduct.sku || "",
-          price: Number(priceBreakdown.basePrice) || 0,
-          discountPrice: Number(priceBreakdown.discountedPrice) || null,
-          stock: baseProduct.stock || false,
-          rating: baseProduct.rating || 0,
-          reviewCount: baseProduct.reviewCount || 0,
-          currency: selectedCurrency().currencyName,
-          url: generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
-            urlKey: baseProduct.customAttributes?.urlKey ?? "",
-          }),
-        }}
-        breadcrumbs={breadcrumbs || []}
-      />
+            sku: baseProduct.sku || "",
+            ...(() => {
+              const productPrices = getProductPrices(quantity);
+              const basePrice = Number(productPrices.basePrice) || 0;
+              const discountedPrice =
+                Number(productPrices.discountedPrice) || 0;
+
+              return {
+                price: basePrice,
+                discountPrice:
+                  discountedPrice < basePrice ? discountedPrice : null,
+              };
+            })(),
+            stock: baseProduct.stock || false,
+            rating: baseProduct.rating || 0,
+            reviewCount: baseProduct.reviewCount || 0,
+            currency: selectedCurrency().currencyName,
+            url: generateRoute(
+              `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
+              {
+                urlKey: baseProduct.customAttributes?.urlKey ?? "",
+              }
+            ),
+          }}
+          breadcrumbs={breadcrumbs?.slice(1, -1) || []}
+          reviews={productReviews?.reviews?.map((review) => ({
+            rating: review.rating,
+            name: review.nickname,
+            review: review.detail,
+          }))}
+        />
+      )}
       <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
           {mergedAlert && (
