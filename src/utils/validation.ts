@@ -81,18 +81,18 @@ export const currencyConfig: WidgetAPI.Currency = {
 };
 
 export const customerAddressConfig: SettingsAPI.CustomerAddress = {
-  country: "IN"
+  country: "IN",
 };
 
 export const recentlyProductsConfig: SettingsAPI.RecentlyProductSettings = {
   maxProducts: 5,
-  lifetime: 600000
-}
+  lifetime: 600000,
+};
 
 export const taxPriceDisplayConfig: SettingsAPI.TaxPriceDisplaySettings = {
   productCatalog: 1,
-  shipping: 1
-}
+  shipping: 1,
+};
 
 export const designerSettingConfig: SettingsAPI.DesignerSettings = {
   isPdEnable: false,
@@ -107,6 +107,22 @@ export const captchaConfig: SettingsAPI.CaptchaSettings = {
 export const miscellaneousConfig: SettingsAPI.MiscellaneousSettings = {
   header: "",
   footer: "",
+  googleTagManager: {
+    googleAnalytics: {
+      enabled: false,
+      measurementId: "",
+      events: [],
+    },
+    googleAdWords: {
+      enabled: false,
+      conversionId: "",
+      conversionLabel: "",
+    },
+  },
+  metaPixel: {
+    enabled: false,
+    metaPixelId: "",
+  },
 };
 
 export const cookieConfig: SettingsAPI.CookieSettings = {
@@ -116,3 +132,5 @@ export const cookieConfig: SettingsAPI.CookieSettings = {
   cookieHttpOnly: true,
   cookieRestrictionMode: true,
 };
+
+export const homePageIdentifierConfig = "home";
