@@ -23,7 +23,7 @@ import ProductListService from "@/services/ProductListService";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
-import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
+import { BreadcrumbSchema } from "headless-analytics-scripts";
 import {
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
@@ -370,7 +370,10 @@ const ProductListLayout = ({
 
   return (
     <>
-      {!isSearchPage && <BreadCrumbSchema breadcrumbs={breadcrumbItems} />}
+      {!isSearchPage && (
+        // Breadcrumb Schema
+        <BreadcrumbSchema breadcrumbs={breadcrumbItems} />
+      )}
       {isCategoryDetailLoading ? (
         <ProductListBreadcrumbsSkeleton />
       ) : (

@@ -49,13 +49,17 @@ import { fetchClient } from "@/lib/fetchClient";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import RelatedProducts from "./RelatedProducts";
 import RecentlyViewProducts from "./RecentlyViewProducts";
+import { ProductSchema } from "headless-analytics-scripts";
+import { BreadcrumbItem } from "@/types/productList.types";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
+  breadcrumbs: BreadcrumbItem[];
 }
 
 const ProductDetailContainer = ({
   baseProduct,
+  breadcrumbs,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
   const { localization, storeURL, locale: currentLocale } = useLocalization();
@@ -544,6 +548,31 @@ const ProductDetailContainer = ({
 
   return (
     <>
+      {/* Product Schema */}
+      <ProductSchema
+        productDetails={{
+          name: baseProduct.name || "",
+          mediaGalleryEntries:
+            baseProduct.mediaGalleryEntries?.map((entry) => ({
+              url: entry.url || "",
+            })) || [],
+          customAttributes: {
+            shortDescription: baseProduct.customAttributes?.shortDescription,
+            urlKey: baseProduct.customAttributes?.urlKey,
+          },
+          sku: baseProduct.sku || "",
+          price: Number(priceBreakdown.basePrice) || 0,
+          discountPrice: Number(priceBreakdown.discountedPrice) || null,
+          stock: baseProduct.stock || false,
+          rating: baseProduct.rating || 0,
+          reviewCount: baseProduct.reviewCount || 0,
+          currency: selectedCurrency().currencyName,
+          url: generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+            urlKey: baseProduct.customAttributes?.urlKey ?? "",
+          }),
+        }}
+        breadcrumbs={breadcrumbs || []}
+      />
       <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
           {mergedAlert && (

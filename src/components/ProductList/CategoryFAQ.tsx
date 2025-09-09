@@ -5,8 +5,7 @@ import { FrequentlyAskedQuestions } from "headless-ui-components/Utilities";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
-import FAQSchema from "@/Schema/FAQSchema";
-
+import { FAQSchema } from "headless-analytics-scripts";
 const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
   const { localization } = useContext(LocalizationContext);
   const [{ faqs, isLoading }, setState] = useState<{
@@ -45,6 +44,7 @@ const CategoryFAQ = ({ categoryId }: { categoryId: number }) => {
 
   return (
     <>
+      {/* FAQ Schema */}
       <FAQSchema faqs={faqs} />
       <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
