@@ -29,7 +29,7 @@ import { useRouter } from "nextjs-toploader/app";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { useSEODetails } from "@/hooks/useSEODetails";
-import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
+import { ArticleSchema, BreadcrumbSchema } from "headless-analytics-scripts";
 
 interface BlogLayoutProps {
   filterKey: string;
@@ -474,7 +474,25 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   return (
     <>
       {filterKey !== BLOG_URL_PREFIX.SEARCH && (
-        <BreadCrumbSchema breadcrumbs={breadcrumbItems} />
+        // Breadcrumb Schema
+        <BreadcrumbSchema breadcrumbs={breadcrumbItems} />
+      )}
+      {filterKey !== BLOG_URL_PREFIX.SEARCH && (
+        // Blog Schema
+        <ArticleSchema
+          articles={blogs.map((blog) => ({
+            type: "BlogPosting",
+            headline: blog.name,
+            description: blog.shortDescription,
+            image: blog.image ? [blog.image] : [],
+            datePublished: blog.date,
+            author: [], // TODO: Add author
+            url: `${storeURL}${generateRoute(ROUTES.POST_BLOGS, {
+              blogUrl: blogSettings.blogUrl,
+              urlKey: blog.urlKey,
+            })}`,
+          }))}
+        />
       )}
       {isFilterLoading || isLoading ? (
         <ProductListBreadcrumbsSkeleton />

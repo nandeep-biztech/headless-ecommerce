@@ -3,8 +3,7 @@
 import { ROUTES } from "@/constants/route";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
-import ProductSchema from "@/Schema/ProductSchema";
+import { BreadcrumbSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { generateRoute } from "@/utils/helpers";
 import { ProductAPI } from "headless-api-wrapper-types";
@@ -184,13 +183,16 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
 
   return (
     <>
-      <BreadCrumbSchema breadcrumbs={productDetailState.breadcrumbs} />
-      <ProductSchema productDetails={productDetailState.baseProduct} />
+      {/* Breadcrumb Schema */}
+      <BreadcrumbSchema breadcrumbs={productDetailState.breadcrumbs} />
       <Breadcrumb
         LinkComponent={BreadcrumbLink}
         items={productDetailState.breadcrumbs}
       />
-      <ProductDetailContainer baseProduct={productDetailState.baseProduct} />
+      <ProductDetailContainer
+        baseProduct={productDetailState.baseProduct}
+        breadcrumbs={productDetailState.breadcrumbs}
+      />
     </>
   );
 };

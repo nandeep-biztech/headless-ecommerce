@@ -1,98 +1,190 @@
 "use client";
 
+import { useEffect, useState, useMemo, useCallback } from "react";
+import { usePathname } from "next/navigation";
+import Link from "next/link";
+import Image from "next/image";
 import { fetchStaticBlock } from "@/actions/widget";
 import FooterStoreDetails from "./FooterStoreDetails";
 import FooterNewsLetterSubscription from "./FooterNewsLetterSubscription";
-import OrganizationSchema from "@/Schema/OrganizationSchema";
-import { ROUTES } from "@/constants/route";
-import SiteLinksSearchboxSchema from "@/Schema/SiteLinksSearchboxSchema";
 import RenderHtml from "../RenderHtml";
-import { useEffect, useState } from "react";
-import { WidgetAPI, SettingsAPI } from "headless-api-wrapper-types";
+import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { CookieConsent } from "headless-ui-components/Utilities";
-import { parseTags, parseScriptTag, parseLinkTag } from "@/utils/helpers";
-import Link from "next/link";
-import Image from "next/image";
 import { useSetting } from "@/contexts/SettingContext";
+import {
+  OrganizationSchema,
+  SiteLinksSearchboxSchema,
+  LocalBusinessSchema,
+  FooterScripts,
+} from "headless-analytics-scripts";
+import { CookieConsent } from "headless-ui-components/Utilities";
+import { WidgetAPI, SettingsAPI } from "headless-api-wrapper-types";
+import FooterSkeleton from "./FooterSkeleton";
 
 interface FooterProps {
   settings?: SettingsAPI.SettingsResponse;
   localDomains?: string[];
 }
 
+interface FooterState {
+  response: WidgetAPI.GetFooterInfoResult | null;
+  isLoading: boolean;
+  error: string | null;
+}
+
 const Footer = ({ settings, localDomains }: FooterProps) => {
-  const [response, setResponse] =
-    useState<WidgetAPI.GetFooterInfoResult | null>(null);
-  const [currentPath, setCurrentPath] = useState("");
-  const [isLoading, setIsLoading] = useState(true);
+  const [state, setState] = useState<FooterState>({
+    response: null,
+    isLoading: true,
+    error: null,
+  });
+
   const { storeURL, localization } = useLocalization();
   const { cookieConsentSettings } = useSetting();
+  const pathname = usePathname();
 
-  useEffect(() => {
-    const fetchData = async () => {
-      try {
-        const footerResponse = await fetchStaticBlock("footerBlock");
-
-        setResponse(footerResponse);
-        setCurrentPath(window.location.pathname);
-      } catch (error) {
-        console.error("Error fetching footer data:", error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    fetchData();
+  const fetchFooterData = useCallback(async () => {
+    try {
+      setState((prev) => ({ ...prev, isLoading: true, error: null }));
+      const footerResponse = await fetchStaticBlock("footerBlock");
+      setState((prev) => ({
+        ...prev,
+        response: footerResponse,
+        isLoading: false,
+      }));
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "Failed to fetch footer data";
+      setState((prev) => ({
+        ...prev,
+        error: errorMessage,
+        isLoading: false,
+      }));
+    }
   }, []);
 
-  if (isLoading || !response) return null;
+  useEffect(() => {
+    fetchFooterData();
+  }, [fetchFooterData]);
 
-  const isValidRouteToShowOrganizationSchema =
-    currentPath === ROUTES.HOME || currentPath === ROUTES.CONTACT_US;
+  const isValidRouteToShowOrganizationSchema = useMemo(() => {
+    // Handle locale prefixes (e.g., /en, /fr, etc.)
+    // Remove locale prefix to get the actual route
+    const pathWithoutLocale =
+      pathname.replace(/^\/[a-z]{2}(?=\/|$)/, "") || "/";
 
-  // Parse footer scripts and links from settings
-  const { scripts: footerScripts, links: footerLinks } = parseTags(
-    settings?.data?.miscellaneous?.footer ?? ""
+    const isHomePage = pathWithoutLocale === "/" || pathWithoutLocale === "";
+    const isContactPage = pathWithoutLocale === ROUTES.CONTACT_US;
+
+    return isHomePage || isContactPage;
+  }, [pathname]);
+
+  const components = useMemo(
+    () => ({
+      FooterStoreDetails: state.response?.storeDetail ? (
+        <FooterStoreDetails
+          storeDetail={state.response.storeDetail}
+          storeURL={storeURL}
+        />
+      ) : (
+        <></>
+      ),
+      FooterNewsLetterSubscription: <FooterNewsLetterSubscription />,
+      FooterCopyRightText: state.response?.copyrightDetails ?? "",
+    }),
+    [state.response?.storeDetail, state.response?.copyrightDetails, storeURL]
   );
 
-  const components = {
-    FooterStoreDetails: response.storeDetail ? (
-      <FooterStoreDetails
-        storeDetail={response.storeDetail}
-        storeURL={storeURL}
-      />
-    ) : (
-      <></>
-    ),
-    FooterNewsLetterSubscription: <FooterNewsLetterSubscription />,
-    FooterCopyRightText: response.copyrightDetails ?? "",
-  };
+  const organizationSchemaData = useMemo(() => {
+    if (!state.response?.storeDetail) return null;
+
+    return {
+      name: state.response.storeDetail.storeName || "",
+      url: storeURL,
+      logo: state.response.storeDetail.logo,
+      email: state.response.storeDetail.contactInfo.email,
+      telephone: state.response.storeDetail.contactInfo.number,
+      address: {
+        streetAddress: state.response.storeDetail.streetLine1 || "",
+        postalCode: state.response.storeDetail.postcode || "",
+        addressCountry: state.response.storeDetail.countryId || "",
+        addressLocality: state.response.storeDetail.city || "",
+      },
+      socialProfiles: [],
+    };
+  }, [state.response?.storeDetail, storeURL]);
+
+  const localBusinessSchemaData = useMemo(() => {
+    if (
+      state.response?.storeDetail &&
+      "openingHours" in state.response.storeDetail
+    ) {
+      return {
+        name: state.response.storeDetail.storeName || "",
+        image: state.response.storeDetail.logo,
+        url: storeURL,
+        telephone: state.response.storeDetail.contactInfo.number,
+        address: {
+          streetAddress: state.response.storeDetail.streetLine1 || "",
+          postalCode: state.response.storeDetail.postcode || "",
+          addressCountry: state.response.storeDetail.countryId || "",
+          addressLocality: state.response.storeDetail.city || "",
+        },
+        openingHours: state.response.storeDetail.openingHours as
+          | string
+          | string[],
+      };
+    }
+
+    return null;
+  }, [state.response?.storeDetail, storeURL]);
+
+  // Early return after ALL hooks have been called
+  if (state.isLoading) {
+    return <FooterSkeleton />;
+  }
+
+  if (state.error) {
+    return null;
+  }
+
+  if (!state.response) {
+    return null;
+  }
 
   return (
     <>
-      {response.storeDetail && (
+      {state.response?.storeDetail && (
         <SiteLinksSearchboxSchema
-          storeDetails={response.storeDetail}
-          searchPath={ROUTES.CATEGORY_SEARCH}
+          siteUrl={storeURL}
+          searchUrl={ROUTES.CATEGORY_SEARCH}
         />
       )}
-      {response.storeDetail && isValidRouteToShowOrganizationSchema && (
-        <OrganizationSchema
-          storeDetail={response.storeDetail}
-          socialProfiles={[]} // TODO: Add social profiles
+
+      {state.response?.storeDetail &&
+        isValidRouteToShowOrganizationSchema &&
+        organizationSchemaData && (
+          <OrganizationSchema storeDetail={organizationSchemaData} />
+        )}
+
+      {localBusinessSchemaData && (
+        <LocalBusinessSchema business={localBusinessSchemaData} />
+      )}
+
+      {state.response?.staticLink && (
+        <RenderHtml
+          htmlContent={state.response.staticLink}
+          components={components}
         />
       )}
-      {response.staticLink && (
-        <RenderHtml htmlContent={response.staticLink} components={components} />
-      )}
+
       {Boolean(cookieConsentSettings.cookieRestrictionMode) && (
         <CookieConsent
           acceptButtonText={localization.cookieConsent.acceptAll}
           rejectButtonText={localization.cookieConsent.rejectAll}
           showRejectButton={false}
           cookieName="user_allowed_save_cookie"
-          bodyText={response.cookieBlock ?? ""}
+          bodyText={state.response?.cookieBlock ?? ""}
           LinkComponent={Link}
           ImageComponent={Image}
           storeURL={storeURL}
@@ -103,30 +195,8 @@ const Footer = ({ settings, localDomains }: FooterProps) => {
           localDomains={localDomains}
         />
       )}
-      {/* Footer Scripts and Links */}
-      {footerLinks.map((link, index) => {
-        const parsedLink = parseLinkTag(link);
-        const { attributes } = parsedLink;
 
-        return <link key={`footer-link-${index}`} {...attributes} />;
-      })}
-      {footerScripts.map((script, index) => {
-        const parsedScript = parseScriptTag(script);
-        const { attributes, content } = parsedScript;
-
-        if (attributes.src) {
-          return <script key={`footer-script-${index}`} {...attributes} />;
-        } else if (content) {
-          return (
-            <script
-              key={`footer-script-${index}`}
-              {...attributes}
-              dangerouslySetInnerHTML={{ __html: content }}
-            />
-          );
-        }
-        return null;
-      })}
+      <FooterScripts html={settings?.data?.miscellaneous?.footer ?? ""} />
     </>
   );
 };
