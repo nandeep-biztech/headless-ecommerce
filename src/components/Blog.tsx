@@ -50,7 +50,7 @@ const Blog = ({ containerClass }: Props) => {
             headline: blog.name,
             description: blog.shortDescription,
             image: blog.image ? [blog.image] : [],
-            datePublished: blog.date,
+            datePublished: new Date(blog.date).toISOString(),
             author: [], // TODO: Add author
             url: `${storeURL}${generateRoute(ROUTES.POST_BLOGS, {
               blogUrl: blogSettings.blogUrl,

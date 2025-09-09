@@ -167,7 +167,7 @@ const Footer = ({ settings, localDomains }: FooterProps) => {
           <OrganizationSchema storeDetail={organizationSchemaData} />
         )}
 
-      {localBusinessSchemaData && (
+      {localBusinessSchemaData && isValidRouteToShowOrganizationSchema && (
         <LocalBusinessSchema business={localBusinessSchemaData} />
       )}
 

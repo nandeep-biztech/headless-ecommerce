@@ -1,11 +1,12 @@
 "use client";
 
-import { ROUTES } from "@/constants/route";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { BreadcrumbSchema } from "headless-analytics-scripts";
+import {
+  BreadcrumbSchema,
+  addUrlToLastBreadcrumb,
+} from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
-import { generateRoute } from "@/utils/helpers";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
@@ -19,6 +20,7 @@ import { useSetting } from "@/contexts/SettingContext";
 import ProductDetailTabsSkeleton from "./ProductDetailTabsSkeleton";
 import ProductSliderSkeleton from "../ProductSliderSkeleton";
 import { fetchClient } from "@/lib/fetchClient";
+import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
 
 interface ProductDetailPageProps {
   urlKey: string;
@@ -58,28 +60,18 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
   // Memoize breadcrumb generation to prevent infinite loops
   const getBreadcrumbItems = useCallback(
     (breadcrumbs: ProductAPI.BreadcrumbItem[] | null, productName: string) => {
-      const lastBreadcrumbIndex = breadcrumbs?.length
-        ? breadcrumbs.length - 1
-        : -1;
-      const productBreadcrumbItems: BreadcrumbItem[] = breadcrumbs?.length
-        ? breadcrumbs.map(({ name, urlKey }, index) => ({
-            label: name,
-            href:
-              index === lastBreadcrumbIndex
-                ? undefined
-                : generateRoute(
-                    `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
-                    {
-                      urlKey,
-                    }
-                  ),
-          }))
-        : [{ label: productName }];
+      const { home } = localization.general;
 
-      return [
-        { label: localization.general.home, href: `${storeURL}` },
-        ...productBreadcrumbItems,
-      ];
+      const productBreadcrumbItems: BreadcrumbItem[] = breadcrumbs?.length
+        ? breadcrumbs.map(({ name }) => ({
+            label: name,
+          }))
+        : [{ label: productName || urlKey }];
+
+      const allBreadcrumbs = [{ label: home }, ...productBreadcrumbItems];
+
+      // Build hierarchical URLs progressively
+      return buildHierarchicalBreadcrumbUrls(allBreadcrumbs, storeURL);
     },
     [storeURL, localization.general.home]
   );
@@ -184,7 +176,16 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
   return (
     <>
       {/* Breadcrumb Schema */}
-      <BreadcrumbSchema breadcrumbs={productDetailState.breadcrumbs} />
+      <BreadcrumbSchema
+        breadcrumbs={addUrlToLastBreadcrumb(
+          productDetailState.breadcrumbs,
+          `${
+            productDetailState.breadcrumbs[
+              productDetailState.breadcrumbs.length - 2
+            ]?.href
+          }/${urlKey}`
+        )}
+      />
       <Breadcrumb
         LinkComponent={BreadcrumbLink}
         items={productDetailState.breadcrumbs}

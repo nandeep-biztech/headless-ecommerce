@@ -28,12 +28,12 @@ export const ROUTES = {
   MONTH_BLOGS: "/{blogUrl}/month/{urlKey}",
   TAG_BLOGS: "/{blogUrl}/tag/{urlKey}",
   SEARCH_BLOGS: "/{blogUrl}/search/{searchQuery}",
-  POST_BLOGS: "/{blogUrl}/{urlKey}",
+  POST_BLOGS: "/{blogUrl}/post/{urlKey}",
   ORDER_SUCCESS: "/checkout/success",
   ORDER_CANCEL: "/checkout/cancel",
   CONTACT_US: "/contact",
   CATEGORY_SEARCH: "/search",
-  QUOTE: "/quote"
+  QUOTE: "/quote",
 };
 
 export const PRINTING_ROUTES = {
