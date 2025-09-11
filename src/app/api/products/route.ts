@@ -82,7 +82,7 @@ const fetchProducts = async <T>(
         .query(payload)
         .execute();
     }
-    
+
     if (config.responseKey && response.data) {
       const data = response.data as Record<string, T>;
       return data[config.responseKey] || ([] as T);
@@ -101,16 +101,19 @@ export async function GET(req: Request) {
   const cartId = await getCartIdFromCookie();
 
   try {
-    let data;
+    let response;
     switch (type) {
       case "popular":
       case "trending":
       case "newArrivals":
       case "crossSell":
-        data = await fetchProducts<ProductAPI.Product[]>(type, cartId ?? "");
+        response = await fetchProducts<ProductAPI.Product[]>(
+          type,
+          cartId ?? ""
+        );
         break;
       case "branded":
-        data = await fetchProducts<ProductAPI.BrandedProductResponse>(
+        response = await fetchProducts<ProductAPI.BrandedProductResponse>(
           type,
           cartId ?? ""
         );
@@ -121,7 +124,8 @@ export async function GET(req: Request) {
           { status: 400 }
         );
     }
-    return NextResponse.json(data);
+
+    return NextResponse.json(response);
   } catch (error) {
     console.error(`Failed to fetch products:`, error);
     return NextResponse.json(

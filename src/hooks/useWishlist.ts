@@ -23,6 +23,7 @@ import {
 } from "headless-ui-components/Utilities/Alert";
 import { useState } from "react";
 import { isCartExpired } from "@/utils/helpers";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
@@ -40,6 +41,7 @@ export const useWishlist = () => {
   const [itemsMovingToWishlist, setItemsMovingToWishlist] = useState<number[]>(
     []
   );
+  const { trackRemoveFromCartEvent } = useGTMEvents();
 
   const handleEmptyResponse = (): boolean => {
     showAlert(
@@ -232,6 +234,7 @@ export const useWishlist = () => {
       }
 
       if (response?.status === "success") {
+        trackRemoveFromCartEvent([item]);
         showAlert(
           localization.messages.cart.moveToWishlistSuccess ?? response.message,
           "success"

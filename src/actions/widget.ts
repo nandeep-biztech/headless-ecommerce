@@ -142,3 +142,26 @@ export async function getBlock(
     throw error;
   }
 }
+
+export async function getCMSPage(
+  payload: Omit<CmsPageAPI.CmsPageRequest, "storeId">
+): Promise<CmsPageAPI.CmsPageResponse> {
+  try {
+    const clientApi = await client();
+    const response: CmsPageAPI.CmsPageResponse = await fetchWithCache(
+      async () => {
+        return clientApi.request("getCmsPage").query(payload).execute();
+      },
+      {
+        cacheTitle: `cms-page-${payload.urlKey}`,
+        tagsTitle: `cms-page`,
+        additionalParamsList: ["storeId"],
+      }
+    );
+
+    return response;
+  } catch (error) {
+    console.error("Server-side cms page error:", error);
+    throw error;
+  }
+}

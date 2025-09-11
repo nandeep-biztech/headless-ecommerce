@@ -27,6 +27,7 @@ import {
   BreadcrumbSchema,
   addUrlToLastBreadcrumb,
 } from "headless-analytics-scripts";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 import {
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
@@ -79,11 +80,13 @@ const ProductListLayout = ({
   const { customerInfo } = useCustomerInfo();
   const { localization, storeDetails, storeURL } = useLocalization();
   const { currencySettings } = useSetting();
+  const { trackViewItemListEvent } = useGTMEvents();
   // URL and Search Parameters
   const searchParams = useSearchParams();
   const searchText = searchParams.get("searchText") ?? "";
   const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
   const hasFetchedInitialData = useRef<boolean>(false);
+  const lastTrackedSearchRef = useRef<string>("");
   const [isFetchingInitialData, setIsFetchingInitialData] =
     useState<boolean>(false);
 
@@ -342,6 +345,39 @@ const ProductListLayout = ({
     };
   }, [isFilterSidebarOpen]);
 
+  // Track view item list when products are loaded
+  useEffect(() => {
+    if (
+      productState.products.length > 0 &&
+      !productState.isLoading &&
+      !isFetchingInitialData
+    ) {
+      // Create a unique key for this tracking session to prevent duplicates
+      const trackingKey = `${isSearchPage ? "search" : "category"}_${
+        searchText || categoryDetail?.name || "default"
+      }_${productState.products.length}`;
+
+      // Only track if we haven't already tracked this exact combination
+      if (lastTrackedSearchRef.current !== trackingKey) {
+        lastTrackedSearchRef.current = trackingKey;
+
+        // Track view item list using the common hook
+        trackViewItemListEvent(productState.products, {
+          productListTitle: categoryDetail?.name,
+          isSearchPage,
+          searchText,
+        });
+      }
+    }
+  }, [
+    productState.products,
+    productState.isLoading,
+    isFetchingInitialData,
+    categoryDetail,
+    isSearchPage,
+    searchText,
+  ]);
+
   const generateProductLink = (urlKey: string) => {
     return generateProductLinkHelper(urlKey, storeURL);
   };
@@ -462,6 +498,9 @@ const ProductListLayout = ({
                   }
                   categoryId={categoryDetail?.id}
                   isProductsLoading={productState.isLoading}
+                  categoryName={categoryDetail?.name}
+                  isSearchPage={isSearchPage}
+                  searchText={searchText}
                 />
                 {customerInfo && (
                   <>

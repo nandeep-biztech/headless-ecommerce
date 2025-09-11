@@ -28,7 +28,7 @@ const PopularProducts = ({ productType }: Props) => {
           {localization.products.popularProducts}
         </h2>
         <div className="product-slider relative">
-          <ProductSlider products={products} />
+          <ProductSlider products={products} title={"Popular Products"} />
         </div>
       </div>
     </section>

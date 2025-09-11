@@ -21,7 +21,7 @@ const BrandedProductSlider = ({ products }: Props) => {
     clearWishlistAlert,
     checkProductInWishlist,
     getDefaultConfig,
-  } = useProductCard("product-sliders");
+  } = useProductCard("product-sliders", "Branded Products");
 
   const productsWithWishlist = checkProductInWishlist(products);
   const slides = productsWithWishlist.map((product) => ({

@@ -51,6 +51,7 @@ import RelatedProducts from "./RelatedProducts";
 import RecentlyViewProducts from "./RecentlyViewProducts";
 import { ProductSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -62,6 +63,7 @@ const ProductDetailContainer = ({
   breadcrumbs,
 }: ProductDetailContainerProps) => {
   const searchParams = useSearchParams();
+  const { trackViewItemEvent } = useGTMEvents();
   const { localization, storeURL, locale: currentLocale } = useLocalization();
 
   const { designerSettings } = useSetting();
@@ -171,6 +173,8 @@ const ProductDetailContainer = ({
 
   // Track if edit data has already been fetched to prevent duplicate calls
   const hasFetchedEditDataRef = useRef(false);
+  // Track if view item event has already been tracked for this product
+  const lastTrackedProductIdRef = useRef<number | null>(null);
 
   // hooks initialization
   const { handleScrollToTop } = useScrollTop();
@@ -454,7 +458,10 @@ const ProductDetailContainer = ({
         async (response) => {
           if (response) {
             if (isUpdateCartItem) {
-              await removeItemFromCart(Number(cartItemId), true);
+              await removeItemFromCart(
+                { itemId: Number(cartItemId) } as CartAPI.Item,
+                true
+              );
             } else {
               setProductDetails(baseProduct);
             }
@@ -541,9 +548,31 @@ const ProductDetailContainer = ({
     return [...mageworxImages, ...originalImages];
   }, [mageworxImages, productDetails?.mediaGalleryEntries]);
 
+  const productDetailsForAnalytics = useMemo(() => {
+    const productPrices = getProductPrices(quantity);
+    const basePrice = Number(productPrices.basePrice) || 0;
+    const discountedPrice = Number(productPrices.discountedPrice) || 0;
+
+    return {
+      ...baseProduct,
+      ...productDetails,
+      basePrice,
+      discountPrice: discountedPrice < basePrice ? discountedPrice : null,
+      quantity,
+    };
+  }, [baseProduct, productDetails, getProductPrices, quantity]);
+
   useEffect(() => {
     fetchReviews();
-  }, [baseProduct]);
+  }, [baseProduct, productDetails]);
+
+  useEffect(() => {
+    // Only track if we haven't already tracked this product
+    if (lastTrackedProductIdRef.current !== baseProduct.id) {
+      lastTrackedProductIdRef.current = baseProduct.id;
+      trackViewItemEvent(productDetailsForAnalytics);
+    }
+  }, [baseProduct.id, trackViewItemEvent, productDetailsForAnalytics]);
 
   return (
     <>

@@ -29,7 +29,7 @@ const MegaMenu = ({
     clearCartAlert,
     wishlistAlert,
     clearWishlistAlert,
-  } = useProductCard("mega-menu", setNavbarOpen);
+  } = useProductCard("mega-menu", "Mega Menu", setNavbarOpen);
   const {
     menuRef,
     moreRef,

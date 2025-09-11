@@ -60,7 +60,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   };
 
   const handleRemoveItem = async (item: CartAPI.Item) => {
-    await removeItemFromCart(item.itemId);
+    await removeItemFromCart(item);
   };
 
   const debouncedHandleQuantityChange = useCallback(
