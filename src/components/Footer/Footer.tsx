@@ -102,13 +102,18 @@ const Footer = ({ settings, localDomains }: FooterProps) => {
       name: state.response.storeDetail.storeName || "",
       url: storeURL,
       logo: state.response.storeDetail.logo,
-      email: state.response.storeDetail.contactInfo.email,
-      telephone: state.response.storeDetail.contactInfo.number,
+      contactInfo: {
+        general: {
+          name: "General",
+          email: state.response.storeDetail.contactInfo.email,
+        },
+        number: state.response.storeDetail.contactInfo.number,
+      },
       address: {
-        streetAddress: state.response.storeDetail.streetLine1 || "",
-        postalCode: state.response.storeDetail.postcode || "",
-        addressCountry: state.response.storeDetail.countryId || "",
-        addressLocality: state.response.storeDetail.city || "",
+        streetLine1: state.response.storeDetail.streetLine1 || "",
+        postcode: state.response.storeDetail.postcode || "",
+        countryCode: state.response.storeDetail.countryId || "",
+        city: state.response.storeDetail.city || "",
       },
       socialProfiles: [],
     };
@@ -121,15 +126,15 @@ const Footer = ({ settings, localDomains }: FooterProps) => {
     ) {
       return {
         name: state.response.storeDetail.storeName || "",
+        address: {
+          streetLine1: state.response.storeDetail.streetLine1 || "",
+          postcode: state.response.storeDetail.postcode || "",
+          countryCode: state.response.storeDetail.countryId || "",
+          city: state.response.storeDetail.city || "",
+        },
         image: state.response.storeDetail.logo,
         url: storeURL,
         telephone: state.response.storeDetail.contactInfo.number,
-        address: {
-          streetAddress: state.response.storeDetail.streetLine1 || "",
-          postalCode: state.response.storeDetail.postcode || "",
-          addressCountry: state.response.storeDetail.countryId || "",
-          addressLocality: state.response.storeDetail.city || "",
-        },
         openingHours: state.response.storeDetail.openingHours as
           | string
           | string[],

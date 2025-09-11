@@ -24,6 +24,7 @@ import { Alert } from "headless-ui-components/Utilities/Alert";
 import CustomerAddressList from "./CustomerAddressList";
 import GuestAddressForm from "./GuestAddressForm";
 import { useCheckout } from "@/hooks/useCheckout";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 import { CartAPI } from "headless-api-wrapper-types";
 import CheckoutPageSkeleton, {
   PaymentMethodSkeleton,
@@ -68,6 +69,8 @@ const CustomerCheckoutView = () => {
     useState(false);
   const [guestEmail, setGuestEmail] = useState("");
 
+  const checkoutTrackedRef = useRef(false);
+
   const { storeURL, localization } = useLocalization();
 
   const {
@@ -110,6 +113,12 @@ const CustomerCheckoutView = () => {
     alert: cartAlert,
     clearAlert: clearCartAlert,
   } = useCart();
+
+  const {
+    trackBeginCheckoutEvent,
+    trackAddShippingInfoEvent,
+    trackAddPaymentInfoEvent,
+  } = useGTMEvents();
 
   const {
     isLoggedIn,
@@ -218,6 +227,24 @@ const CustomerCheckoutView = () => {
     }
   }, [checkoutAlert, showAlert]);
 
+  // Track begin checkout event
+  useEffect(() => {
+    if (
+      !checkoutTrackedRef.current &&
+      isCheckoutPageValid &&
+      isCheckoutPageInitialized &&
+      cartDetails.items.length > 0
+    ) {
+      trackBeginCheckoutEvent(cartDetails.items);
+      checkoutTrackedRef.current = true;
+    }
+  }, [
+    isCheckoutPageValid,
+    isCheckoutPageInitialized,
+    cartDetails.items,
+    trackBeginCheckoutEvent,
+  ]);
+
   const handleCountrySelection = async (value: string | number) => {
     if (value) setSelectedCountry(String(value));
   };
@@ -269,7 +296,11 @@ const CustomerCheckoutView = () => {
     const isValid = await isFormValid();
     if (isValid) {
       const customerEmail = isLoggedIn ? customerInfo?.email || "" : guestEmail;
-      const response = await createOrder(customerEmail, sameAsShipping);
+      const response = await createOrder(
+        customerEmail,
+        sameAsShipping,
+        cartDetails.items
+      );
       if (response) {
         if (isPaymentMethodRedirect(paymentMethodCode)) {
           const redirectUrl = generateRedirectUrl(paymentMethodCode, response);
@@ -298,6 +329,25 @@ const CustomerCheckoutView = () => {
     shippingMethod: CartAPI.ShippingMethod
   ) => {
     setShippingMethodState({ ...shippingMethod });
+
+    // Only fire event if selected method is different from default
+    const defaultCarrierCode = defaultFormValues?.shippingCarrierCode || "";
+    const defaultMethodCode = defaultFormValues?.shippingMethodCode || "";
+
+    if (
+      shippingMethod.shippingCarrierCode !== defaultCarrierCode ||
+      shippingMethod.shippingMethodCode !== defaultMethodCode
+    ) {
+      const selectedRate = shippingRates.find(
+        (rate) => rate.carrierCode === shippingMethod.shippingCarrierCode
+      );
+
+      if (selectedRate) {
+        const carrierTitle =
+          selectedRate.carrierTitle || shippingMethod.shippingCarrierCode;
+        trackAddShippingInfoEvent(cartDetails.items, carrierTitle);
+      }
+    }
   };
 
   const handlePaymentMethodChange = (
@@ -306,6 +356,18 @@ const CustomerCheckoutView = () => {
   ) => {
     setPaymentMethodCode(paymentMethodCode);
     setPoNumber(poNumber || "");
+
+    // Track payment info event when user selects a payment method
+    if (paymentMethodCode) {
+      // Find payment method title from paymentMethods array
+      const selectedPaymentMethod = paymentMethods.find(
+        (method) => method.code === paymentMethodCode
+      );
+      const paymentMethodTitle =
+        selectedPaymentMethod?.title || paymentMethodCode;
+
+      trackAddPaymentInfoEvent(cartDetails.items, paymentMethodTitle);
+    }
   };
 
   const initializeCheckout = async () => {

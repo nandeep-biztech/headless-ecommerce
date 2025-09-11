@@ -10,8 +10,14 @@ import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { Autoplay } from "swiper/modules";
 import { useDesignerTool } from "./useDesignerTool";
 import { useSetting } from "@/contexts/SettingContext";
+import { useGTMEvents } from "./useGTMEvents";
+import { getGTMPriceData } from "@/utils/gtmEvents";
 
-export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
+export const useProductCard = (
+  theme: string,
+  title?: string,
+  setNavbarOpen?: () => void
+) => {
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
   const {
@@ -29,13 +35,21 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
   const { wishlistItems } = useWishlistItems();
   const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
   const { designerSettings } = useSetting();
+  const { trackSelectItemEvent } = useGTMEvents();
 
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
+      const priceData = getGTMPriceData(product.price, product.finalPrice);
+
       return await addToCartFromCard(
         {
           items: [
-            { sku: product.sku, qty: 1, productId: product.id.toString() },
+            {
+              sku: product.sku,
+              qty: 1,
+              productId: product.id.toString(),
+              price: priceData.price,
+            },
           ],
         },
         product.customAttributes.urlKey ?? ""
@@ -47,6 +61,11 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
   const handleCardClick = useCallback(
     (product: ProductAPI.Product) => {
       if (setNavbarOpen) setNavbarOpen();
+      if (theme === "product-sliders" || theme === "mega-menu") {
+        trackSelectItemEvent(product, {
+          productListTitle: title ?? "",
+        });
+      }
       router.push(
         getProductDetailUrl(
           storeURL,
@@ -55,7 +74,15 @@ export const useProductCard = (theme: string, setNavbarOpen?: () => void) => {
         )
       );
     },
-    [router, storeURL, categoryId, setNavbarOpen]
+    [
+      router,
+      storeURL,
+      categoryId,
+      setNavbarOpen,
+      title,
+      trackSelectItemEvent,
+      theme,
+    ]
   );
 
   const handleDesignItClick = useCallback((product: ProductAPI.Product) => {

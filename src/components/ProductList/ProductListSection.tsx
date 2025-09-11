@@ -26,6 +26,8 @@ import {
   generateProductLink as generateProductLinkHelper,
 } from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
+import { getProductDetailUrl } from "@/utils/category";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 
 const ProductListSection = ({
   products,
@@ -33,13 +35,20 @@ const ProductListSection = ({
   sortingMethods,
   categoryId,
   isProductsLoading,
+  categoryName,
+  isSearchPage,
+  searchText,
 }: {
   products: ProductAPI.Product[];
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
   categoryId?: number;
   isProductsLoading: boolean;
+  categoryName?: string;
+  isSearchPage?: boolean;
+  searchText?: string;
 }) => {
+  const { trackSelectItemEvent } = useGTMEvents();
   const { localization, storeURL } = useContext(LocalizationContext);
   const {
     cartAlert,
@@ -112,6 +121,33 @@ const ProductListSection = ({
     },
     [router, searchParams]
   );
+
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      trackSelectItemEvent(product, {
+        productListTitle: categoryName ?? "",
+        isSearchPage: isSearchPage ?? false,
+        searchText: searchText ?? "",
+      });
+      router.push(
+        getProductDetailUrl(
+          storeURL,
+          product.customAttributes.urlKey,
+          categoryId ?? undefined
+        )
+      );
+    },
+    [
+      router,
+      storeURL,
+      categoryId,
+      categoryName,
+      isSearchPage,
+      searchText,
+      trackSelectItemEvent,
+    ]
+  );
+
   // Memoized header component
   const header = useMemo(
     () => (
@@ -212,6 +248,7 @@ const ProductListSection = ({
           ImageComponent: Image,
           LinkComponent: Link,
           ...getDefaultConfig({} as ProductAPI.Product),
+          onCardClick: handleCardClick,
         }}
         generateProductLink={generateProductLink}
         isMobile={!isDesktop()}

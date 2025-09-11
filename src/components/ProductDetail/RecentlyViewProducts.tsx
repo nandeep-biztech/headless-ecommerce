@@ -77,7 +77,10 @@ const RecentlyViewProducts = ({ sku }: RecentlyViewProductsProps) => {
           {localization.products.recentlyViewProducts}
         </h2>
         <div className="product-slider relative">
-          <ProductSlider products={recentlyViewProducts} />
+          <ProductSlider
+            products={recentlyViewProducts}
+            title={"Recently Viewed Products"}
+          />
         </div>
       </div>
     </section>

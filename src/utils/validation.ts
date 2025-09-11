@@ -109,19 +109,19 @@ export const miscellaneousConfig: SettingsAPI.MiscellaneousSettings = {
   footer: "",
   googleTagManager: {
     googleAnalytics: {
-      enabled: false,
-      measurementId: "",
-      events: [],
+      enabled: true,
+      measurementId: "G-978LEQZRPZ",
+      events: ["page_view", "purchase", "add_to_cart", "view_item"],
     },
     googleAdWords: {
-      enabled: false,
-      conversionId: "",
-      conversionLabel: "",
+      enabled: true,
+      conversionId: "AW-XXXXXXXXXX",
+      conversionLabel: "XXXXXXXXXX",
     },
   },
   metaPixel: {
-    enabled: false,
-    metaPixelId: "",
+    enabled: true,
+    metaPixelId: "123456789012345",
   },
 };
 

@@ -59,7 +59,10 @@ const RelatedProducts = ({ sku }: RelatedProductsProps) => {
           {localization.products.relatedProducts}
         </h2>
         <div className="product-slider relative">
-          <ProductSlider products={relatedProducts} />
+          <ProductSlider
+            products={relatedProducts}
+            title={"Related Products"}
+          />
         </div>
       </div>
     </section>

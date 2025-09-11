@@ -36,6 +36,7 @@ import {
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
+import { useGTMEvents } from "./useGTMEvents";
 
 export const emptyAddress: AccountAPI.Address = {
   addressId: "",
@@ -79,6 +80,7 @@ export const useCart = () => {
   const { refetchCartDetails, refetchCartTotal, isProceedToCheckout } =
     useCartDetails();
   const { storeURL, localization } = useLocalization();
+  const { trackAddToCartEvent, trackRemoveFromCartEvent } = useGTMEvents();
 
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
@@ -246,17 +248,18 @@ export const useCart = () => {
   };
 
   const removeItemFromCart = async (
-    itemId: number,
+    item: CartAPI.Item,
     fromEditCartPage: boolean = false
   ) => {
     clearAlert();
     setIsItemRemoving(true);
-    setItemsBeingUpdated((prev) => [...prev, itemId]);
+    setItemsBeingUpdated((prev) => [...prev, item.itemId]);
     try {
       const response = await removeCartItem({
-        itemId: itemId,
+        itemId: item.itemId,
       });
       if (response?.status === "success") {
+        trackRemoveFromCartEvent([item]);
         if (!fromEditCartPage)
           showAlert(
             response.message || localization.messages.cart.removeItemSuccess,
@@ -444,6 +447,7 @@ export const useCart = () => {
       const response = await addProductToCart(data);
 
       if (response?.status === "success") {
+        trackAddToCartEvent(data.items);
         await refetchCartDetails();
         if (!addedFromEditWishlist) {
           showAlert(
@@ -751,11 +755,9 @@ export const useCart = () => {
             productId: configurableProduct.associatedProductId,
             qty: cartFormData.qty,
             attributes: cartFormData.attributes,
-            ...(isRFQEnabled && {
-              price: configurableProduct.associatedProductPrice,
-              totalPrice:
-                configurableProduct.associatedProductPrice * cartFormData.qty,
-            }),
+            price: configurableProduct.associatedProductPrice,
+            totalPrice:
+              configurableProduct.associatedProductPrice * cartFormData.qty,
           },
         ],
         options: prepareCustomOptionPayload(

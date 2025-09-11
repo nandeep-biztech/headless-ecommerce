@@ -22,7 +22,12 @@ import NextTopLoader from "nextjs-toploader";
 import { getStoreConfigurations, isDevelopment } from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
 import WarningPage from "@/components/WarningPage";
-import { HeaderScripts } from "headless-analytics-scripts";
+import {
+  AnalyticsProvider,
+  HeaderScripts,
+  NoScriptProvider,
+} from "headless-analytics-scripts";
+import Script from "next/script";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -139,8 +144,34 @@ export default async function RootLayout({
       <html lang={localeToUse}>
         <head>
           <HeaderScripts html={settings.data?.miscellaneous?.header ?? ""} />
+          <AnalyticsProvider
+            gaId={
+              settings.data?.miscellaneous?.googleTagManager?.googleAnalytics
+                ?.enabled
+                ? settings.data?.miscellaneous?.googleTagManager
+                    ?.googleAnalytics?.measurementId ?? ""
+                : ""
+            }
+            metaPixelId={
+              settings.data?.miscellaneous?.metaPixel?.enabled
+                ? settings.data?.miscellaneous?.metaPixel?.metaPixelId ?? ""
+                : ""
+            }
+            adWordsId={
+              settings.data?.miscellaneous?.googleTagManager?.googleAdWords
+                ?.enabled
+                ? settings.data?.miscellaneous?.googleTagManager?.googleAdWords
+                    ?.conversionId ?? ""
+                : ""
+            }
+            Script={Script}
+            locale={localeToUse}
+          />
         </head>
         <body className={`${dmSans.className} antialiased`}>
+          <NoScriptProvider
+            metaPixelId={settings.data?.miscellaneous?.metaPixel?.metaPixelId}
+          />
           <NextTopLoader showSpinner={false} color="#000000" height={5} />
           {webSiteSettings.status === "success" ? (
             <ProviderLayout
