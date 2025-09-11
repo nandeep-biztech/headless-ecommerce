@@ -48,6 +48,62 @@ const nextConfig = {
   compiler: {
     removeConsole: process.env.NODE_ENV === "production",
   },
+  // Webpack configuration (only for production builds)
+  webpack: (config, { dev, isServer }) => {
+    if (!dev && !isServer) {
+      // Optimize chunk splitting for better performance
+      config.optimization.splitChunks = {
+        chunks: "all",
+        cacheGroups: {
+          default: {
+            minChunks: 2,
+            priority: -20,
+            reuseExistingChunk: true,
+          },
+          vendor: {
+            test: /[\\/]node_modules[\\/]/,
+            name: "vendors",
+            priority: -10,
+            chunks: "all",
+            maxSize: 244000, // 244KB
+          },
+          common: {
+            name: "common",
+            minChunks: 2,
+            priority: -5,
+            reuseExistingChunk: true,
+            maxSize: 244000, // 244KB
+          },
+          // Separate analytics chunks
+          analytics: {
+            test: /[\\/]node_modules[\\/](headless-analytics-scripts|@radix-ui)[\\/]/,
+            name: "analytics",
+            priority: 10,
+            chunks: "all",
+            maxSize: 100000, // 100KB
+          },
+          // Separate UI component chunks
+          ui: {
+            test: /[\\/]src[\\/]components[\\/]/,
+            name: "ui-components",
+            priority: 5,
+            chunks: "all",
+            maxSize: 200000, // 200KB
+          },
+        },
+      };
+    }
+    return config;
+  },
+  // Turbopack configuration (for development)
+  turbopack: {
+    rules: {
+      "*.svg": {
+        loaders: ["@svgr/webpack"],
+        as: "*.js",
+      },
+    },
+  },
   images: {
     dangerouslyAllowSVG: true,
     formats: ["image/webp", "image/avif"],
