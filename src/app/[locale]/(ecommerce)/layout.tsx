@@ -6,8 +6,8 @@ import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/modules/translation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
-import dynamic from "next/dynamic";
 import Header from "@/components/Header";
+import FooterWrapper from "@/components/Footer/FooterWrapper";
 import ProviderLayout from "@/contexts/ProviderLayout";
 import {
   getCurrentStoreDetails,
@@ -22,12 +22,9 @@ import NextTopLoader from "nextjs-toploader";
 import { getStoreConfigurations, isDevelopment } from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
 import WarningPage from "@/components/WarningPage";
-import {
-  AnalyticsProvider,
-  HeaderScripts,
-  NoScriptProvider,
-} from "headless-analytics-scripts";
-import Script from "next/script";
+import AnalyticsWrapper from "@/components/Analytics/AnalyticsWrapper";
+import ChunkPreloader from "@/components/ChunkPreloader";
+import { NoScriptProvider } from "headless-analytics-scripts";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -45,13 +42,6 @@ export const generateMetadata = async (): Promise<Metadata> => {
     },
   };
 };
-
-const FooterSkeleton = dynamic(
-  () => import("@/components/Footer/FooterSkeleton")
-);
-const Footer = dynamic(() => import("@/components/Footer/Footer"), {
-  loading: () => <FooterSkeleton />,
-});
 
 const dmSans = localFont({
   src: [
@@ -143,8 +133,14 @@ export default async function RootLayout({
     <ScrollPreserver>
       <html lang={localeToUse}>
         <head>
-          <HeaderScripts html={settings.data?.miscellaneous?.header ?? ""} />
-          <AnalyticsProvider
+          {/* Preconnect to external analytics domains for better performance */}
+          <link rel="preconnect" href="https://www.googletagmanager.com" />
+          <link rel="preconnect" href="https://connect.facebook.net" />
+          <link rel="dns-prefetch" href="https://www.google-analytics.com" />
+          <link rel="dns-prefetch" href="https://www.facebook.com" />
+
+          <AnalyticsWrapper
+            headerHtml={settings.data?.miscellaneous?.header ?? ""}
             gaId={
               settings.data?.miscellaneous?.googleTagManager?.googleAnalytics
                 ?.enabled
@@ -164,7 +160,6 @@ export default async function RootLayout({
                     ?.conversionId ?? ""
                 : ""
             }
-            Script={Script}
             locale={localeToUse}
           />
         </head>
@@ -172,6 +167,7 @@ export default async function RootLayout({
           <NoScriptProvider
             metaPixelId={settings.data?.miscellaneous?.metaPixel?.metaPixelId}
           />
+          <ChunkPreloader />
           <NextTopLoader showSpinner={false} color="#000000" height={5} />
           {webSiteSettings.status === "success" ? (
             <ProviderLayout
@@ -191,7 +187,7 @@ export default async function RootLayout({
               )}
               {children}
               {!isPrintingPage && (
-                <Footer
+                <FooterWrapper
                   settings={settings}
                   localDomains={
                     isDevelopment()
