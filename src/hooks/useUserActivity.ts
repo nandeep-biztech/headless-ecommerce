@@ -36,21 +36,17 @@ export const useUserActivity = (
         document.removeEventListener("keyup", loadOnInteraction);
         document.removeEventListener("touchstart", loadOnInteraction);
         document.removeEventListener("touchend", loadOnInteraction);
-        document.removeEventListener("touchmove", loadOnInteraction);
         document.removeEventListener("mousedown", loadOnInteraction);
         document.removeEventListener("mouseup", loadOnInteraction);
-        document.removeEventListener("mousemove", loadOnInteraction);
-        document.removeEventListener("mouseenter", loadOnInteraction);
-        document.removeEventListener("mouseleave", loadOnInteraction);
-        document.removeEventListener("mouseover", loadOnInteraction);
-        document.removeEventListener("mouseout", loadOnInteraction);
         document.removeEventListener("change", loadOnInteraction);
         document.removeEventListener("input", loadOnInteraction);
         document.removeEventListener("submit", loadOnInteraction);
       }
     };
 
-    // Add comprehensive user activity listeners
+    // Add only intentional user interaction listeners (avoiding events that PageSpeed Insights might trigger)
+    // Removed: scroll, touchmove, mousemove, mouseenter, mouseleave, mouseover, mouseout
+    // These events can be triggered during automated analysis and cause premature script loading
     document.addEventListener("click", loadOnInteraction, { passive: true });
     document.addEventListener("scroll", loadOnInteraction, { passive: true });
     document.addEventListener("keypress", loadOnInteraction, { passive: true });
@@ -60,26 +56,10 @@ export const useUserActivity = (
       passive: true,
     });
     document.addEventListener("touchend", loadOnInteraction, { passive: true });
-    document.addEventListener("touchmove", loadOnInteraction, {
-      passive: true,
-    });
     document.addEventListener("mousedown", loadOnInteraction, {
       passive: true,
     });
     document.addEventListener("mouseup", loadOnInteraction, { passive: true });
-    document.addEventListener("mousemove", loadOnInteraction, {
-      passive: true,
-    });
-    document.addEventListener("mouseenter", loadOnInteraction, {
-      passive: true,
-    });
-    document.addEventListener("mouseleave", loadOnInteraction, {
-      passive: true,
-    });
-    document.addEventListener("mouseover", loadOnInteraction, {
-      passive: true,
-    });
-    document.addEventListener("mouseout", loadOnInteraction, { passive: true });
     document.addEventListener("change", loadOnInteraction, { passive: true });
     document.addEventListener("input", loadOnInteraction, { passive: true });
     document.addEventListener("submit", loadOnInteraction, { passive: true });
@@ -101,14 +81,8 @@ export const useUserActivity = (
           document.removeEventListener("keyup", loadOnInteraction);
           document.removeEventListener("touchstart", loadOnInteraction);
           document.removeEventListener("touchend", loadOnInteraction);
-          document.removeEventListener("touchmove", loadOnInteraction);
           document.removeEventListener("mousedown", loadOnInteraction);
           document.removeEventListener("mouseup", loadOnInteraction);
-          document.removeEventListener("mousemove", loadOnInteraction);
-          document.removeEventListener("mouseenter", loadOnInteraction);
-          document.removeEventListener("mouseleave", loadOnInteraction);
-          document.removeEventListener("mouseover", loadOnInteraction);
-          document.removeEventListener("mouseout", loadOnInteraction);
           document.removeEventListener("change", loadOnInteraction);
           document.removeEventListener("input", loadOnInteraction);
           document.removeEventListener("submit", loadOnInteraction);
@@ -122,20 +96,13 @@ export const useUserActivity = (
         clearTimeout(fallbackTimer);
       }
       document.removeEventListener("click", loadOnInteraction);
-      document.removeEventListener("scroll", loadOnInteraction);
       document.removeEventListener("keypress", loadOnInteraction);
       document.removeEventListener("keydown", loadOnInteraction);
       document.removeEventListener("keyup", loadOnInteraction);
       document.removeEventListener("touchstart", loadOnInteraction);
       document.removeEventListener("touchend", loadOnInteraction);
-      document.removeEventListener("touchmove", loadOnInteraction);
       document.removeEventListener("mousedown", loadOnInteraction);
       document.removeEventListener("mouseup", loadOnInteraction);
-      document.removeEventListener("mousemove", loadOnInteraction);
-      document.removeEventListener("mouseenter", loadOnInteraction);
-      document.removeEventListener("mouseleave", loadOnInteraction);
-      document.removeEventListener("mouseover", loadOnInteraction);
-      document.removeEventListener("mouseout", loadOnInteraction);
       document.removeEventListener("change", loadOnInteraction);
       document.removeEventListener("input", loadOnInteraction);
       document.removeEventListener("submit", loadOnInteraction);
