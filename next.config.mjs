@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 
 import { config } from "dotenv-safe";
+import withBundleAnalyzer from "@next/bundle-analyzer";
+
 config({
   allowEmptyValues: true,
 });
@@ -40,6 +42,15 @@ const nextConfig = {
     serverActions: {
       bodySizeLimit: "10mb",
     },
+    cssChunking: "strict",
+  },
+  webpack(config) {
+    config.optimization.splitChunks = {
+      chunks: "all",
+      minSize: 20000,
+      maxSize: 70000,
+    };
+    return config;
   },
   images: {
     dangerouslyAllowSVG: true,
@@ -108,4 +119,7 @@ const nextConfig = {
   allowedDevOrigins: process.env.NEXT_PUBLIC_ALLOWED_DEV_ORIGINS.split(","),
 };
 
-export default nextConfig;
+// Wrap with bundle analyzer - enabled by default
+export default withBundleAnalyzer({
+  enabled: process.env.NEXT_PUBLIC_ANALYZE === "true",
+})(nextConfig);
