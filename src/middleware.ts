@@ -10,7 +10,12 @@ export async function middleware(request: NextRequest) {
   const firstPathName = pathname.split("/")[1];
   const hostName = request.headers.get("host") ?? request.nextUrl.hostname;
   const protocol = request.nextUrl.protocol;
+
+  // Add performance headers early
   let res = NextResponse.next();
+  res.headers.set("X-DNS-Prefetch-Control", "on");
+  res.headers.set("X-Content-Type-Options", "nosniff");
+  res.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
 
   let currentStore = {} as Store;
   const stores = getStoreConfigurations().filter((store: Store) => {
@@ -31,6 +36,7 @@ export async function middleware(request: NextRequest) {
         status: 404,
         headers: {
           "Content-Type": "application/json",
+          "Cache-Control": "no-cache, no-store, must-revalidate",
         },
       }
     );
@@ -92,14 +98,20 @@ function handleStoreRedirect(
   res = setCookies(res, "CURRENT_LOCALE", currentStore.localeCode);
   res = setCookies(res, "STORE_DETAILS", JSON.stringify(currentStore));
 
+  // Optimize redirects - prefer rewrites over redirects when possible
   if (currentStoreCode !== firstPathName) {
     if (currentStore.withCode) {
+      // Only redirect if absolutely necessary (when withCode is true)
       const rewrittenUrl = new URL(
         `/${currentStoreCode}${pathname}`,
         `${protocol}//${hostName}`
       );
-      return NextResponse.redirect(rewrittenUrl, { headers: res.headers });
+      return NextResponse.redirect(rewrittenUrl, {
+        headers: res.headers,
+        status: 301, // Use 301 for permanent redirects
+      });
     } else {
+      // Use rewrite instead of redirect for better performance
       const rewrittenUrl = new URL(
         `/${currentStoreCode}${pathname}`,
         request.url
@@ -152,12 +164,14 @@ function checkAuthentication(
     const redirectUrl =
       request.nextUrl.searchParams.get("redirect") ||
       currentStoreURL + ROUTES.HOME;
-    res = NextResponse.redirect(redirectUrl);
+    res = NextResponse.redirect(redirectUrl, { status: 302 }); // Use 302 for temporary redirects
   }
 
   // Redirect users who are not logged in to the login page if they try to access protected pages
   if (!isLoggedIn && isProtectedRoute) {
-    res = NextResponse.redirect(currentStoreURL + ROUTES.LOGIN); // Redirect to login page
+    res = NextResponse.redirect(currentStoreURL + ROUTES.LOGIN, {
+      status: 302,
+    }); // Use 302 for temporary redirects
   }
 
   return res;
