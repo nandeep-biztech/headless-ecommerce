@@ -6,7 +6,8 @@ import {
   NoScriptProvider,
 } from "headless-analytics-scripts";
 import Script from "next/script";
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
+import { useUserActivity } from "@/hooks/useUserActivity";
 
 interface AnalyticsWrapperProps {
   headerHtml: string;
@@ -16,61 +17,17 @@ interface AnalyticsWrapperProps {
   locale: string;
 }
 
-// Shared lazy loading logic
+// Shared lazy loading logic using common hook
 function useAnalyticsLazyLoading() {
   const [shouldLoadAnalytics, setShouldLoadAnalytics] = useState(false);
 
-  useEffect(() => {
-    // Check if we're on client side
-    if (typeof window === "undefined") {
-      return;
-    }
-
-    // Load on first user interaction or after delay
-    let loaded = false;
-    const loadOnInteraction = () => {
-      if (!loaded) {
-        loaded = true;
-        setShouldLoadAnalytics(true);
-        // Remove event listeners after first interaction
-        document.removeEventListener("click", loadOnInteraction);
-        document.removeEventListener("scroll", loadOnInteraction);
-        document.removeEventListener("keypress", loadOnInteraction);
-        document.removeEventListener("touchstart", loadOnInteraction);
-      }
-    };
-
-    // Add interaction listeners
-    document.addEventListener("click", loadOnInteraction, { passive: true });
-    document.addEventListener("scroll", loadOnInteraction, { passive: true });
-    document.addEventListener("keypress", loadOnInteraction, { passive: true });
-    document.addEventListener("touchstart", loadOnInteraction, {
-      passive: true,
-    });
-
-    // Fallback: load after 3 seconds if no interaction
-    // setTimeout(() => {
-    //   if (!loaded) {
-    //     loaded = true;
-    //     setShouldLoadAnalytics(true);
-    //     // Remove event listeners
-    //     document.removeEventListener("click", loadOnInteraction);
-    //     document.removeEventListener("scroll", loadOnInteraction);
-    //     document.removeEventListener("keypress", loadOnInteraction);
-    //     document.removeEventListener("touchstart", loadOnInteraction);
-    //   }
-    // }, 3000);
-
-    // Cleanup function
-    return () => {
-      document.removeEventListener("click", loadOnInteraction);
-      document.removeEventListener("scroll", loadOnInteraction);
-      document.removeEventListener("keypress", loadOnInteraction);
-      document.removeEventListener("touchstart", loadOnInteraction);
-    };
+  const handleUserActivity = useCallback(() => {
+    setShouldLoadAnalytics(true);
   }, []);
 
-  return shouldLoadAnalytics;
+  const hasTriggered = useUserActivity(handleUserActivity);
+
+  return shouldLoadAnalytics || hasTriggered;
 }
 
 // Component for head scripts
