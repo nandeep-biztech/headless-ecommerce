@@ -102,6 +102,7 @@ const ProviderLayout = ({
     }
   }, [settings.data?.captcha?.reCaptchaSiteKey, isPrintingPage, loadRecaptcha]);
 
+
   if (!isReady) return null;
 
   return (

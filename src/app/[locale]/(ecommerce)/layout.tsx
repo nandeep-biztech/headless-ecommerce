@@ -22,8 +22,10 @@ import NextTopLoader from "nextjs-toploader";
 import { getStoreConfigurations, isDevelopment } from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
 import WarningPage from "@/components/WarningPage";
-import AnalyticsWrapper from "@/components/Analytics/AnalyticsWrapper";
-import { NoScriptProvider } from "headless-analytics-scripts";
+import {
+  AnalyticsHeadScripts,
+  AnalyticsBodyScripts,
+} from "@/components/Analytics/AnalyticsLazyLoader";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -122,7 +124,7 @@ export default async function RootLayout({
     <ScrollPreserver>
       <html lang={localeToUse}>
         <head>
-          <AnalyticsWrapper
+          <AnalyticsHeadScripts
             headerHtml={settings.data?.miscellaneous?.header ?? ""}
             gaId={
               settings.data?.miscellaneous?.googleTagManager?.googleAnalytics
@@ -147,8 +149,12 @@ export default async function RootLayout({
           />
         </head>
         <body className={`${dmSans.className} antialiased`}>
-          <NoScriptProvider
-            metaPixelId={settings.data?.miscellaneous?.metaPixel?.metaPixelId}
+          <AnalyticsBodyScripts
+            metaPixelId={
+              settings.data?.miscellaneous?.metaPixel?.enabled
+                ? settings.data?.miscellaneous?.metaPixel?.metaPixelId ?? ""
+                : ""
+            }
           />
           <NextTopLoader showSpinner={false} color="#000000" height={5} />
           {webSiteSettings.status === "success" ? (
