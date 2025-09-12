@@ -50,7 +50,8 @@ const ProviderLayout = ({
     fetchCustomerInfo,
     setCustomerInfo,
   } = useCustomer();
-  const { loadRecaptcha } = useRecaptcha();
+  // Initialize reCAPTCHA (handles lazy loading automatically)
+  useRecaptcha(settings.data?.captcha?.reCaptchaSiteKey, isPrintingPage);
 
   const handleSocialLoginParam = useCallback(
     (socialLoginParam: string | null) => {
@@ -93,15 +94,6 @@ const ProviderLayout = ({
       broadcast.close();
     };
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
-
-  // Initialize reCAPTCHA loading
-  useEffect(() => {
-    const siteKey = settings.data?.captcha?.reCaptchaSiteKey;
-    if (siteKey) {
-      loadRecaptcha(siteKey, isPrintingPage);
-    }
-  }, [settings.data?.captcha?.reCaptchaSiteKey, isPrintingPage, loadRecaptcha]);
-
 
   if (!isReady) return null;
 
