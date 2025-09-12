@@ -19,7 +19,7 @@ import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { Store } from "@/types/common.types";
 import { DesignerOverlayProvider } from "./DesignerOverlayContext";
-import { ReCaptchaProvider } from "next-recaptcha-v3";
+import { useRecaptcha } from "@/hooks/useRecaptcha";
 
 const ProviderLayout = ({
   children,
@@ -50,6 +50,7 @@ const ProviderLayout = ({
     fetchCustomerInfo,
     setCustomerInfo,
   } = useCustomer();
+  const { loadRecaptcha } = useRecaptcha();
 
   const handleSocialLoginParam = useCallback(
     (socialLoginParam: string | null) => {
@@ -93,47 +94,42 @@ const ProviderLayout = ({
     };
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
 
-  const renderProviders = (children: React.ReactNode) => (
-    <LogoProvider logo={logo}>
-      <LocalizationProvider
-        localization={localization}
-        locale={locale}
-        storeURL={storeURL}
-        storeDetails={storeDetails}
-      >
-        <CustomerProvider
-          customerInfo={customerInfo}
-          isLoggedIn={isLoggedIn}
-          isLoading={isLoading}
-          fetchCustomerInfo={fetchCustomerInfo}
-          setCustomerInfo={setCustomerInfo}
-        >
-          <CartProvider>
-            <WishlistProvider>
-              <QuoteProvider>
-                <DesignerOverlayProvider>{children}</DesignerOverlayProvider>
-              </QuoteProvider>
-            </WishlistProvider>
-          </CartProvider>
-        </CustomerProvider>
-      </LocalizationProvider>
-    </LogoProvider>
-  );
+  // Initialize reCAPTCHA loading
+  useEffect(() => {
+    const siteKey = settings.data?.captcha?.reCaptchaSiteKey;
+    if (siteKey) {
+      loadRecaptcha(siteKey, isPrintingPage);
+    }
+  }, [settings.data?.captcha?.reCaptchaSiteKey, isPrintingPage, loadRecaptcha]);
 
   if (!isReady) return null;
 
   return (
     <SettingProvider settings={settings}>
-      {!isPrintingPage ? (
-        <ReCaptchaProvider
-          reCaptchaKey={settings.data?.captcha?.reCaptchaSiteKey ?? ""}
-          strategy="lazyOnload"
+      <LogoProvider logo={logo}>
+        <LocalizationProvider
+          localization={localization}
+          locale={locale}
+          storeURL={storeURL}
+          storeDetails={storeDetails}
         >
-          {renderProviders(children)}
-        </ReCaptchaProvider>
-      ) : (
-        renderProviders(children)
-      )}
+          <CustomerProvider
+            customerInfo={customerInfo}
+            isLoggedIn={isLoggedIn}
+            isLoading={isLoading}
+            fetchCustomerInfo={fetchCustomerInfo}
+            setCustomerInfo={setCustomerInfo}
+          >
+            <CartProvider>
+              <WishlistProvider>
+                <QuoteProvider>
+                  <DesignerOverlayProvider>{children}</DesignerOverlayProvider>
+                </QuoteProvider>
+              </WishlistProvider>
+            </CartProvider>
+          </CustomerProvider>
+        </LocalizationProvider>
+      </LogoProvider>
     </SettingProvider>
   );
 };
