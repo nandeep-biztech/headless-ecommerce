@@ -12,10 +12,8 @@ import { getCartNotFoundResponse, isCartExpired } from "@/utils/helpers";
 export async function createCustomerCart(
   forceCreate: boolean
 ): Promise<CartAPI.CreateEmptyCartResponse> {
-  console.log("createCustomerCart", forceCreate);
   try {
     const cartId = await getCartIdFromCookie();
-    console.log("cartId", cartId);
     if (cartId && !forceCreate) {
       return { status: "success", message: "", cartId };
     }
@@ -23,7 +21,7 @@ export async function createCustomerCart(
     const response = await (await client())
       .request("createEmptyCart")
       .execute();
-    console.log("createCustomerCart response", response);
+
     await createCartCookie(response.cartId);
 
     return response;
