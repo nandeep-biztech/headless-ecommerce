@@ -23,7 +23,6 @@ import { getStoreConfigurations, isDevelopment } from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
 import WarningPage from "@/components/WarningPage";
 import AnalyticsWrapper from "@/components/Analytics/AnalyticsWrapper";
-import ChunkPreloader from "@/components/ChunkPreloader";
 import { NoScriptProvider } from "headless-analytics-scripts";
 
 export const generateMetadata = async (): Promise<Metadata> => {
@@ -77,16 +76,6 @@ const dmSans = localFont({
     },
   ],
   display: "swap",
-  preload: true,
-  fallback: [
-    "system-ui",
-    "-apple-system",
-    "BlinkMacSystemFont",
-    "Segoe UI",
-    "Roboto",
-    "sans-serif",
-  ],
-  adjustFontFallback: false,
 });
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
@@ -133,12 +122,6 @@ export default async function RootLayout({
     <ScrollPreserver>
       <html lang={localeToUse}>
         <head>
-          {/* Preconnect to external analytics domains for better performance */}
-          <link rel="preconnect" href="https://www.googletagmanager.com" />
-          <link rel="preconnect" href="https://connect.facebook.net" />
-          <link rel="dns-prefetch" href="https://www.google-analytics.com" />
-          <link rel="dns-prefetch" href="https://www.facebook.com" />
-
           <AnalyticsWrapper
             headerHtml={settings.data?.miscellaneous?.header ?? ""}
             gaId={
@@ -167,7 +150,6 @@ export default async function RootLayout({
           <NoScriptProvider
             metaPixelId={settings.data?.miscellaneous?.metaPixel?.metaPixelId}
           />
-          <ChunkPreloader />
           <NextTopLoader showSpinner={false} color="#000000" height={5} />
           {webSiteSettings.status === "success" ? (
             <ProviderLayout
