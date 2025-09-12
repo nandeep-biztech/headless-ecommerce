@@ -115,17 +115,17 @@ export const useRecaptcha = () => {
     });
 
     // Fallback: load after 5 seconds if no interaction
-    setTimeout(() => {
-      if (!loaded) {
-        loaded = true;
-        loadScript();
-        // Remove event listeners
-        document.removeEventListener("click", loadOnInteraction);
-        document.removeEventListener("scroll", loadOnInteraction);
-        document.removeEventListener("keypress", loadOnInteraction);
-        document.removeEventListener("touchstart", loadOnInteraction);
-      }
-    }, 5000);
+    // setTimeout(() => {
+    //   if (!loaded) {
+    //     loaded = true;
+    //     loadScript();
+    //     // Remove event listeners
+    //     document.removeEventListener("click", loadOnInteraction);
+    //     document.removeEventListener("scroll", loadOnInteraction);
+    //     document.removeEventListener("keypress", loadOnInteraction);
+    //     document.removeEventListener("touchstart", loadOnInteraction);
+    //   }
+    // }, 5000);
   };
 
   return {
