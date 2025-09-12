@@ -38,6 +38,8 @@ export const useUserActivity = (
         document.removeEventListener("touchend", loadOnInteraction);
         document.removeEventListener("mousedown", loadOnInteraction);
         document.removeEventListener("mouseup", loadOnInteraction);
+        document.removeEventListener("mouseenter", loadOnInteraction);
+        document.removeEventListener("mouseleave", loadOnInteraction);
         document.removeEventListener("change", loadOnInteraction);
         document.removeEventListener("input", loadOnInteraction);
         document.removeEventListener("submit", loadOnInteraction);
@@ -45,7 +47,7 @@ export const useUserActivity = (
     };
 
     // Add only intentional user interaction listeners (avoiding events that PageSpeed Insights might trigger)
-    // Removed: scroll, touchmove, mousemove, mouseenter, mouseleave, mouseover, mouseout
+    // Removed: scroll, touchmove, mousemove, mouseover, mouseout
     // These events can be triggered during automated analysis and cause premature script loading
     document.addEventListener("click", loadOnInteraction, { passive: true });
     document.addEventListener("scroll", loadOnInteraction, { passive: true });
@@ -60,6 +62,8 @@ export const useUserActivity = (
       passive: true,
     });
     document.addEventListener("mouseup", loadOnInteraction, { passive: true });
+    document.addEventListener("mouseenter", loadOnInteraction, { passive: true });
+    document.addEventListener("mouseleave", loadOnInteraction, { passive: true });
     document.addEventListener("change", loadOnInteraction, { passive: true });
     document.addEventListener("input", loadOnInteraction, { passive: true });
     document.addEventListener("submit", loadOnInteraction, { passive: true });
@@ -83,6 +87,8 @@ export const useUserActivity = (
           document.removeEventListener("touchend", loadOnInteraction);
           document.removeEventListener("mousedown", loadOnInteraction);
           document.removeEventListener("mouseup", loadOnInteraction);
+          document.removeEventListener("mouseenter", loadOnInteraction);
+          document.removeEventListener("mouseleave", loadOnInteraction);
           document.removeEventListener("change", loadOnInteraction);
           document.removeEventListener("input", loadOnInteraction);
           document.removeEventListener("submit", loadOnInteraction);
@@ -103,6 +109,8 @@ export const useUserActivity = (
       document.removeEventListener("touchend", loadOnInteraction);
       document.removeEventListener("mousedown", loadOnInteraction);
       document.removeEventListener("mouseup", loadOnInteraction);
+      document.removeEventListener("mouseenter", loadOnInteraction);
+      document.removeEventListener("mouseleave", loadOnInteraction);
       document.removeEventListener("change", loadOnInteraction);
       document.removeEventListener("input", loadOnInteraction);
       document.removeEventListener("submit", loadOnInteraction);
