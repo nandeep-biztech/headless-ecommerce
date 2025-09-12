@@ -38,6 +38,9 @@ const securityHeaders = [
 
 const nextConfig = {
   output: "standalone",
+  compress: true, // Enable gzip compression
+  poweredByHeader: false, // Remove X-Powered-By header for security
+  serverExternalPackages: ["sharp"], // External packages for server components
   experimental: {
     serverActions: {
       bodySizeLimit: "10mb",
@@ -49,6 +52,19 @@ const nextConfig = {
       chunks: "all",
       minSize: 20000,
       maxSize: 70000,
+      cacheGroups: {
+        vendor: {
+          test: /[\\/]node_modules[\\/]/,
+          name: "vendors",
+          chunks: "all",
+        },
+        common: {
+          name: "common",
+          minChunks: 2,
+          chunks: "all",
+          enforce: true,
+        },
+      },
     };
     return config;
   },
@@ -87,6 +103,34 @@ const nextConfig = {
       },
     ];
 
+    // HTML and API response headers for better performance
+    const htmlHeaders = [
+      {
+        key: "Cache-Control",
+        value: "public, max-age=0, must-revalidate",
+      },
+      {
+        key: "X-Content-Type-Options",
+        value: "nosniff",
+      },
+      {
+        key: "X-Frame-Options",
+        value: "SAMEORIGIN",
+      },
+    ];
+
+    // Compression headers
+    const compressionHeaders = [
+      {
+        key: "Content-Encoding",
+        value: "gzip",
+      },
+      {
+        key: "Vary",
+        value: "Accept-Encoding",
+      },
+    ];
+
     const headers = [
       {
         source: "/_next/static/(.*)",
@@ -107,6 +151,36 @@ const nextConfig = {
       {
         source: "/(.*\\.eot)",
         headers: fontHeaders,
+      },
+      {
+        source: "/(.*\\.css)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+          {
+            key: "Content-Type",
+            value: "text/css",
+          },
+        ],
+      },
+      {
+        source: "/(.*\\.js)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+          {
+            key: "Content-Type",
+            value: "application/javascript",
+          },
+        ],
+      },
+      {
+        source: "/(.*)",
+        headers: htmlHeaders,
       },
     ];
 
