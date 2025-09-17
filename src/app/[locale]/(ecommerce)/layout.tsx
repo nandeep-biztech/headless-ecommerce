@@ -1,7 +1,7 @@
-import "@fortawesome/fontawesome-free/css/all.min.css";
 import localFont from "next/font/local";
 import "swiper/css/bundle";
 import "@/app/globals.css";
+import "@/app/fontawesome/all.min.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
 import { getLocaleDictionary } from "@/modules/translation";
@@ -124,6 +124,10 @@ export default async function RootLayout({
     <ScrollPreserver>
       <html lang={localeToUse}>
         <head>
+          {/* Preconnect to external domains for faster resource loading */}
+          <link rel="preconnect" href="https://www.google-analytics.com" />
+          <link rel="preconnect" href="https://www.googletagmanager.com" />
+          <link rel="preconnect" href="https://connect.facebook.net" />
           <AnalyticsHeadScripts
             headerHtml={settings.data?.miscellaneous?.header ?? ""}
             gaId={

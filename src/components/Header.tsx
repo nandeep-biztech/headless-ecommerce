@@ -208,7 +208,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
   };
 
   useEffect(() => {
-    if (isDrawerOpen) {
+    if (isDrawerOpen || isNavbarOpen) {
       document.body.classList.add("overflow-hidden");
     } else {
       document.body.classList.remove("overflow-hidden");
@@ -217,7 +217,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
     return () => {
       document.body.classList.remove("overflow-hidden");
     };
-  }, [isDrawerOpen]);
+  }, [isDrawerOpen, isNavbarOpen]);
 
   useEffect(() => {
     (async () => {
