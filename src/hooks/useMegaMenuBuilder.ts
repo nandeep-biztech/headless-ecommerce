@@ -32,10 +32,14 @@ export const useMegaMenuBuilder = (
     Object.assign(tempEl.style, {
       position: "absolute",
       visibility: "hidden",
+      top: "-9999px",
+      left: "-9999px",
     });
 
     menuRef.current.appendChild(tempEl);
-    const width = tempEl.offsetWidth + 48; // Include gap width
+
+    // Use getBoundingClientRect instead of offsetWidth for better performance
+    const width = tempEl.getBoundingClientRect().width + 48; // Include gap width
     menuRef.current.removeChild(tempEl);
 
     return width;
@@ -92,44 +96,46 @@ export const useMegaMenuBuilder = (
         return;
       }
 
-      // Original desktop calculation logic
-      const moreWidth = moreRef.current.offsetWidth || 63;
-      const containerWidth = Math.max(
-        menuRef.current.offsetWidth - moreWidth,
-        1160
-      );
-      let usedWidth = 0;
-      const newVisibleItems: WidgetAPI.MegaMenuResult[] = [];
-      const newOverflowItems: WidgetAPI.MegaMenuResult[] = [];
+      // Use requestAnimationFrame to batch DOM reads and prevent forced reflows
+      requestAnimationFrame(() => {
+        const moreWidth = moreRef.current!.getBoundingClientRect().width || 63;
+        const containerWidth = Math.max(
+          menuRef.current!.getBoundingClientRect().width - moreWidth,
+          1160
+        );
+        let usedWidth = 0;
+        const newVisibleItems: WidgetAPI.MegaMenuResult[] = [];
+        const newOverflowItems: WidgetAPI.MegaMenuResult[] = [];
 
-      megaMenuData.forEach((item) => {
-        const type = handleType(item);
-        let width = calculateItemWidth(item.categoryName, type);
-        if (type !== "custom_link") width += 20;
+        megaMenuData.forEach((item) => {
+          const type = handleType(item);
+          let width = calculateItemWidth(item.categoryName, type);
+          if (type !== "custom_link") width += 20;
 
-        (usedWidth + width <= containerWidth
-          ? newVisibleItems
-          : newOverflowItems
-        ).push(item);
-        usedWidth += width;
+          (usedWidth + width <= containerWidth
+            ? newVisibleItems
+            : newOverflowItems
+          ).push(item);
+          usedWidth += width;
+        });
+
+        // If only one item overflows, show it instead of putting it in "More"
+        if (newOverflowItems.length === 1) {
+          newVisibleItems.push(newOverflowItems[0]);
+          newOverflowItems.length = 0;
+        }
+
+        setVisibleItems(
+          newVisibleItems.map((megaMenu) => ({
+            ...megaMenu,
+            subProduct: megaMenu.subProduct?.map((product) => ({
+              ...product,
+              isWishlist: wishlistItems?.includes(product?.sku ?? "") || false,
+            })),
+          }))
+        );
+        setOverflowItems(newOverflowItems);
       });
-
-      // If only one item overflows, show it instead of putting it in "More"
-      if (newOverflowItems.length === 1) {
-        newVisibleItems.push(newOverflowItems[0]);
-        newOverflowItems.length = 0;
-      }
-
-      setVisibleItems(
-        newVisibleItems.map((megaMenu) => ({
-          ...megaMenu,
-          subProduct: megaMenu.subProduct?.map((product) => ({
-            ...product,
-            isWishlist: wishlistItems?.includes(product?.sku ?? "") || false,
-          })),
-        }))
-      );
-      setOverflowItems(newOverflowItems);
     } finally {
       setIsCalculating(false);
     }
@@ -137,9 +143,21 @@ export const useMegaMenuBuilder = (
 
   useEffect(() => {
     calculateMenu();
-    const handleResize = () => calculateMenu();
+
+    // Debounce resize handler to prevent excessive calculations
+    let resizeTimeout: NodeJS.Timeout;
+    const handleResize = () => {
+      clearTimeout(resizeTimeout);
+      resizeTimeout = setTimeout(() => {
+        calculateMenu();
+      }, 100); // 100ms debounce
+    };
+
     window.addEventListener("resize", handleResize);
-    return () => window.removeEventListener("resize", handleResize);
+    return () => {
+      window.removeEventListener("resize", handleResize);
+      clearTimeout(resizeTimeout);
+    };
   }, [calculateMenu]);
 
   return {
