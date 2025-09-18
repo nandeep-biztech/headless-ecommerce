@@ -187,7 +187,6 @@ export const useProductCard = (
       onWishlistClick: handleWishlistClick,
       onDesignItClick: handleDesignItClick,
       isDesignerToolEnabled: designerSettings.isPdEnable,
-      showShopNowButton: !product.rfqEnable,
     }),
     [
       localization.products,
