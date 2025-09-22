@@ -2,7 +2,6 @@
 
 import swiperConfig from "@/config/swiperConfig";
 import { ProductAPI } from "headless-api-wrapper-types";
-
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import { ProductCard } from "headless-ui-components/Product";

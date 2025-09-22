@@ -1,12 +1,33 @@
+/**
+ * Next.js Configuration
+ *
+ * This configuration file sets up:
+ * - Environment variable loading with dotenv-safe
+ * - Bundle analysis with @next/bundle-analyzer
+ * - Security headers for production
+ * - Performance optimizations
+ * - Image handling and caching
+ * - Package transpilation for custom modules
+ * - Experimental features for better performance
+ */
+
 /** @type {import('next').NextConfig} */
 
 import { config } from "dotenv-safe";
 import withBundleAnalyzer from "@next/bundle-analyzer";
 
+// Load environment variables with safety checks
 config({
   allowEmptyValues: true,
 });
 
+// ============================================================================
+// SECURITY HEADERS CONFIGURATION
+// ============================================================================
+/**
+ * Security headers to protect against common web vulnerabilities
+ * These headers are applied when ENABLE_SECURITY_HEADERS=true
+ */
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
@@ -36,143 +57,240 @@ const securityHeaders = [
   },
 ];
 
-const nextConfig = {
-  output: "standalone",
-  compress: true, // Enable gzip compression
-  poweredByHeader: false, // Remove X-Powered-By header for security
-  serverExternalPackages: ["sharp"], // External packages for server components
-  experimental: {
-    serverActions: {
-      bodySizeLimit: "10mb",
-    },
-    cssChunking: "strict",
+// ============================================================================
+// CACHE HEADERS CONFIGURATION
+// ============================================================================
+/**
+ * Cache control headers for different asset types
+ * - Static assets: 1 year cache (immutable)
+ * - HTML/API: No cache (must revalidate)
+ * - Fonts: 1 year cache
+ * - Images: 1 year cache
+ */
+const CACHE_HEADERS = {
+  // Static assets that rarely change (JS, CSS, images)
+  STATIC_ASSETS: {
+    key: "Cache-Control",
+    value: "public, max-age=31536000, immutable",
   },
+  // HTML and API responses that need fresh content
+  DYNAMIC_CONTENT: {
+    key: "Cache-Control",
+    value: "public, max-age=0, must-revalidate",
+  },
+  // Content type headers for proper MIME handling
+  CSS_CONTENT_TYPE: {
+    key: "Content-Type",
+    value: "text/css",
+  },
+  JS_CONTENT_TYPE: {
+    key: "Content-Type",
+    value: "application/javascript",
+  },
+};
+
+// ============================================================================
+// PACKAGE CONFIGURATION
+// ============================================================================
+/**
+ * Packages that need transpilation for compatibility
+ * Organized by category for better maintainability
+ */
+const TRANSPILE_PACKAGES = [
+  // Custom internal packages
+  "headless-ui-components",
+  "headless-api-wrapper",
+  "headless-analytics-scripts",
+  "headless-api-wrapper-types",
+
+  // External packages that may need transpilation
+  "nextjs-toploader",
+  "swiper",
+  "lodash",
+];
+
+/**
+ * Packages to optimize for better tree-shaking and bundle size
+ * These packages have many exports and benefit from import optimization
+ */
+const OPTIMIZE_PACKAGES = [
+  // UI Component Libraries
+  "@radix-ui/react-accordion",
+  "@radix-ui/react-alert-dialog",
+  "@radix-ui/react-checkbox",
+  "@radix-ui/react-dialog",
+  "@radix-ui/react-dropdown-menu",
+  "@radix-ui/react-icons",
+  "@radix-ui/react-menubar",
+  "@radix-ui/react-radio-group",
+  "@radix-ui/react-slider",
+  "@radix-ui/react-tabs",
+
+  // Utility Libraries
+  "lodash",
+  "swiper",
+
+  // Form Libraries
+  "react-hook-form",
+  "@hookform/resolvers",
+  "zod",
+
+  // Next.js and React packages
+  "nextjs-toploader",
+  "hoist-non-react-statics",
+
+  // Database and caching
+  "redis",
+
+  // Custom internal packages
+  "headless-ui-components",
+  "headless-api-wrapper",
+  "headless-analytics-scripts",
+  "headless-api-wrapper-types",
+];
+
+// ============================================================================
+// MAIN NEXT.JS CONFIGURATION
+// ============================================================================
+const nextConfig = {
+  // ============================================================================
+  // BUILD CONFIGURATION
+  // ============================================================================
+  output: "standalone", // Enable standalone output for Docker deployments
+  compress: true, // Enable gzip compression for better performance
+  poweredByHeader: false, // Remove X-Powered-By header for security
+
+  // ============================================================================
+  // PACKAGE CONFIGURATION
+  // ============================================================================
+  serverExternalPackages: ["sharp"], // External packages for server components
+  transpilePackages: TRANSPILE_PACKAGES,
+
+  // ============================================================================
+  // EXPERIMENTAL FEATURES
+  // ============================================================================
+  experimental: {
+    // Server Actions configuration
+    serverActions: {
+      bodySizeLimit: "10mb", // Allow larger payloads for file uploads
+    },
+
+    // CSS optimization
+    cssChunking: "strict", // Better CSS code splitting
+
+    // Package import optimization for better tree-shaking
+    optimizePackageImports: OPTIMIZE_PACKAGES,
+
+    // React Compiler for automatic optimizations
+    reactCompiler: true,
+
+    // Use Lightning CSS for faster CSS processing
+    useLightningcss: true,
+
+    // Web Vitals attribution for performance monitoring
+    webVitalsAttribution: ["CLS", "FCP", "FID", "INP", "LCP", "TTFB"],
+  },
+
+  // ============================================================================
+  // IMAGE CONFIGURATION
+  // ============================================================================
   images: {
-    dangerouslyAllowSVG: true,
+    dangerouslyAllowSVG: true, // Allow SVG images (use with caution)
     remotePatterns: [
       {
         protocol: "https",
-        hostname: "**",
+        hostname: "**", // Allow all HTTPS domains
       },
       {
         protocol: "http",
-        hostname: "**",
+        hostname: "**", // Allow all HTTP domains (development only)
       },
     ],
   },
+
+  // ============================================================================
+  // HEADERS CONFIGURATION
+  // ============================================================================
   async headers() {
-    const performanceHeaders = [
-      {
-        key: "Cache-Control",
-        value: "public, max-age=31536000, immutable",
-      },
-    ];
-
-    const imageHeaders = [
-      {
-        key: "Cache-Control",
-        value: "public, max-age=31536000, immutable",
-      },
-    ];
-
-    const fontHeaders = [
-      {
-        key: "Cache-Control",
-        value: "public, max-age=31536000, immutable",
-      },
-    ];
-
-    // HTML and API response headers for better performance
-    const htmlHeaders = [
-      {
-        key: "Cache-Control",
-        value: "public, max-age=0, must-revalidate",
-      },
-      {
-        key: "X-Content-Type-Options",
-        value: "nosniff",
-      },
-      {
-        key: "X-Frame-Options",
-        value: "SAMEORIGIN",
-      },
-    ];
-
-    // Compression headers
-    const compressionHeaders = [
-      {
-        key: "Content-Encoding",
-        value: "gzip",
-      },
-      {
-        key: "Vary",
-        value: "Accept-Encoding",
-      },
-    ];
-
     const headers = [
+      // Static assets - long-term caching
       {
         source: "/_next/static/(.*)",
-        headers: performanceHeaders,
+        headers: [CACHE_HEADERS.STATIC_ASSETS],
       },
       {
         source: "/_next/image(.*)",
-        headers: imageHeaders,
+        headers: [CACHE_HEADERS.STATIC_ASSETS],
       },
+
+      // Font files - long-term caching
       {
         source: "/(.*\\.woff2?)",
-        headers: fontHeaders,
+        headers: [CACHE_HEADERS.STATIC_ASSETS],
       },
       {
         source: "/(.*\\.ttf)",
-        headers: fontHeaders,
+        headers: [CACHE_HEADERS.STATIC_ASSETS],
       },
       {
         source: "/(.*\\.eot)",
-        headers: fontHeaders,
+        headers: [CACHE_HEADERS.STATIC_ASSETS],
       },
+
+      // CSS files - long-term caching with proper content type
       {
         source: "/(.*\\.css)",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-          {
-            key: "Content-Type",
-            value: "text/css",
-          },
-        ],
+        headers: [CACHE_HEADERS.STATIC_ASSETS, CACHE_HEADERS.CSS_CONTENT_TYPE],
       },
+
+      // JavaScript files - long-term caching with proper content type
       {
         source: "/(.*\\.js)",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, max-age=31536000, immutable",
-          },
-          {
-            key: "Content-Type",
-            value: "application/javascript",
-          },
-        ],
+        headers: [CACHE_HEADERS.STATIC_ASSETS, CACHE_HEADERS.JS_CONTENT_TYPE],
       },
+
+      // HTML and API responses - no caching
       {
         source: "/(.*)",
-        headers: htmlHeaders,
+        headers: [
+          CACHE_HEADERS.DYNAMIC_CONTENT,
+          {
+            key: "X-Content-Type-Options",
+            value: "nosniff",
+          },
+          {
+            key: "X-Frame-Options",
+            value: "SAMEORIGIN",
+          },
+        ],
       },
     ];
 
+    // Add security headers if enabled
     if (process.env.ENABLE_SECURITY_HEADERS === "true") {
-      headers.push({ source: "/(.*)", headers: securityHeaders });
+      headers.push({
+        source: "/(.*)",
+        headers: securityHeaders,
+      });
     }
 
     return headers;
   },
-  allowedDevOrigins: process.env.NEXT_PUBLIC_ALLOWED_DEV_ORIGINS.split(","),
+
+  // ============================================================================
+  // DEVELOPMENT CONFIGURATION
+  // ============================================================================
+  allowedDevOrigins:
+    process.env.NEXT_PUBLIC_ALLOWED_DEV_ORIGINS?.split(",") || [],
 };
 
-// Wrap with bundle analyzer - enabled by default
+// ============================================================================
+// BUNDLE ANALYZER CONFIGURATION
+// ============================================================================
+/**
+ * Bundle analyzer integration
+ * Enable with NEXT_PUBLIC_ANALYZE=true environment variable
+ */
 export default withBundleAnalyzer({
   enabled: process.env.NEXT_PUBLIC_ANALYZE === "true",
 })(nextConfig);
