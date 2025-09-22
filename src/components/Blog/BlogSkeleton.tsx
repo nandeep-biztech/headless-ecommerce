@@ -1,7 +1,7 @@
 const BlogSkeleton = ({ containerClass = "" }: { containerClass?: string }) => {
   return (
     <section>
-      <div className={`container mx-auto px-4 skeleton ${containerClass}`}>
+      <div className={`container mx-auto px-4 ${containerClass}`}>
         <div className="h-8 lg:h-10 2xl:h-14 skeleton relative rounded w-1/2 lg:w-1/3 mx-auto mb-8"></div>
         <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-4 gap-8">
           {[...Array(4)].map((_, index) => (

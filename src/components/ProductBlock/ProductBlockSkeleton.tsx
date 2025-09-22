@@ -1,4 +1,4 @@
-interface ProductSliderSkeletonProps {
+interface ProductBlockSkeletonProps {
   length?: number;
   showTitle?: boolean;
   showPrice?: boolean;
@@ -25,11 +25,11 @@ const SkeletonSlide = ({ showTitle, showPrice }: SkeletonSlideProps) => (
   </>
 );
 
-const ProductSliderSkeleton = ({
+const ProductBlockSkeleton = ({
   length = 6,
   showTitle = true,
   showPrice = true,
-}: ProductSliderSkeletonProps) => {
+}: ProductBlockSkeletonProps) => {
   const skeletonItems = Array.from({ length });
 
   return (
@@ -65,4 +65,4 @@ const ProductSliderSkeleton = ({
   );
 };
 
-export default ProductSliderSkeleton;
+export default ProductBlockSkeleton;

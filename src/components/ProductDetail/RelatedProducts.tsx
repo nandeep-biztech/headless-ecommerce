@@ -1,12 +1,12 @@
 "use client";
 
 import ProductSlider from "@/components/ProductSlider";
-import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useEffect, useState } from "react";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import { ProductBlockSkeleton } from "@/components/ProductBlock";
 
 interface RelatedProductsProps {
   sku: string;
@@ -48,7 +48,7 @@ const RelatedProducts = ({ sku }: RelatedProductsProps) => {
     fetchData();
   }, [sku]);
 
-  if (isRelatedProductsLoading) return <ProductSliderSkeleton length={6} />;
+  if (isRelatedProductsLoading) return <ProductBlockSkeleton length={6} />;
 
   if (!relatedProducts?.length) return null;
 

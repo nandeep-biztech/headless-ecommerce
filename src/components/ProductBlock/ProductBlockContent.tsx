@@ -1,8 +1,9 @@
 "use client";
+
 import ProductSlider from "@/components/ProductSlider";
-import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { ProductType, useProductTypes } from "@/hooks/useProductTypes";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
+import ProductBlockSkeleton from "./ProductBlockSkeleton";
 
 interface Props {
   productType: ProductType;
@@ -10,26 +11,39 @@ interface Props {
   headerPositionClassName?: string;
 }
 
-const ProductBlock = ({
+const ProductBlockContent = ({
   productType,
   blockTitle,
   headerPositionClassName = "text-center",
 }: Props) => {
   const { products, loading, fetchProductByType } = useProductTypes();
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    fetchProductByType(productType);
+    const fetchProducts = async () => {
+      try {
+        setError(null);
+        await fetchProductByType(productType);
+      } catch (error) {
+        console.error("Error fetching products:", error);
+        setError("Failed to load products. Please try again later.");
+      }
+    };
+
+    fetchProducts();
   }, [productType, fetchProductByType]);
 
-  if (loading)
-    return (
-      <ProductSliderSkeleton
-        length={6}
-      />
-    );
+  // Loading state
+  if (loading) {
+    return <ProductBlockSkeleton length={6} />;
+  }
 
-  if (!products?.length) return null;
+  // Error state
+  if (error || !products?.length) {
+    return null;
+  }
 
+  // Success state - render products
   return (
     <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
       <div className="container">
@@ -39,11 +53,11 @@ const ProductBlock = ({
           {blockTitle}
         </h2>
         <div className="product-slider relative">
-          <ProductSlider products={products} />
+          <ProductSlider products={products} title={blockTitle} />
         </div>
       </div>
     </section>
   );
 };
 
-export default ProductBlock;
+export default ProductBlockContent;

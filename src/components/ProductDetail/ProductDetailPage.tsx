@@ -18,9 +18,9 @@ import NotFound from "@/app/[locale]/(ecommerce)/not-found";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import { useSetting } from "@/contexts/SettingContext";
 import ProductDetailTabsSkeleton from "./ProductDetailTabsSkeleton";
-import ProductSliderSkeleton from "../ProductSliderSkeleton";
 import { fetchClient } from "@/lib/fetchClient";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
+import { ProductBlockSkeleton } from "@/components/ProductBlock";
 
 interface ProductDetailPageProps {
   urlKey: string;
@@ -159,8 +159,8 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
       <>
         <ProductDetailsSkeleton />
         <ProductDetailTabsSkeleton />
-        <ProductSliderSkeleton length={6} />
-        <ProductSliderSkeleton length={6} />
+        <ProductBlockSkeleton length={6} />
+        <ProductBlockSkeleton length={6} />
       </>
     );
   }

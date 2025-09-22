@@ -1,7 +1,6 @@
 "use client";
 
 import ProductSlider from "@/components/ProductSlider";
-import ProductSliderSkeleton from "@/components/ProductSliderSkeleton";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useContext, useEffect, useState } from "react";
 import { ProductAPI } from "headless-api-wrapper-types";
@@ -9,6 +8,7 @@ import { getRecentlyViewProductData } from "@/utils/recentlyProducts";
 import { useSetting } from "@/contexts/SettingContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import { ProductBlockSkeleton } from "@/components/ProductBlock";
 interface RecentlyViewProductsProps {
   sku: string;
 }
@@ -62,8 +62,7 @@ const RecentlyViewProducts = ({ sku }: RecentlyViewProductsProps) => {
     fetchData();
   }, [sku, recentlyProductsSettings.maxProducts]);
 
-  if (isRecentlyViewProductsLoading)
-    return <ProductSliderSkeleton length={6} />;
+  if (isRecentlyViewProductsLoading) return <ProductBlockSkeleton length={6} />;
 
   // Don't render if there are no products to show
   if (!recentlyViewProducts.length) {

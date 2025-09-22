@@ -9,6 +9,7 @@ import { headers } from "next/headers";
 import { getCurrentStoreURL } from "@/utils/store";
 import { stripHtml } from "@/utils/helpers";
 import NotFound from "../not-found";
+import Blog from "@/components/Blog";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList")
@@ -19,12 +20,6 @@ const ProductDetailPage = dynamic(
 );
 
 const CMSPage = dynamic(() => import("@/components/CMSPage/CMSPage"), {});
-
-const BlogSkeleton = dynamic(() => import("@/components/BlogSkeleton"), {});
-
-const Blog = dynamic(() => import("@/components/Blog"), {
-  loading: () => <BlogSkeleton containerClass="container-small" />,
-});
 
 export async function generateMetadata(props: {
   params: Promise<{ url_key: string[] }>;
