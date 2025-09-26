@@ -26,6 +26,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
     keywords: response.data?.metaKeywords ?? response.data?.title,
   };
 };
+
 const page = async () => {
   const lDic = await getLocaleDictionary();
   const settings =
