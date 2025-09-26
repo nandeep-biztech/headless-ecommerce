@@ -473,22 +473,3 @@ input::file-selector-button {
   z-index: 99999;
   background: white;
 }
-
-/* FontAwesome font metric overrides to prevent layout shifts */
-@font-face {
-  font-family: "Font Awesome 6 Free";
-  font-display: swap;
-  src: url("/fontawesome/webfonts/fa-solid-900.woff2") format("woff2");
-  ascent-override: 100%;
-  descent-override: 0%;
-  line-gap-override: 0%;
-}
-
-@font-face {
-  font-family: "Font Awesome 6 Brands";
-  font-display: swap;
-  src: url("/fontawesome/webfonts/fa-brands-400.woff2") format("woff2");
-  ascent-override: 100%;
-  descent-override: 0%;
-  line-gap-override: 0%;
-}

@@ -7,9 +7,11 @@ import { ROUTES } from "@/constants/route";
  * @param dateString - The date string to parse
  * @returns ISO 8601 formatted date string or current date if parsing fails
  */
-export const parseDateToISO = (dateString: string | null | undefined): string => {
+export const parseDateToISO = (
+  dateString: string | null | undefined
+): string => {
   if (!dateString) return new Date().toISOString();
-  
+
   try {
     // Handle common date formats
     let parsedDate: Date;
@@ -45,7 +47,12 @@ export const parseDateToISO = (dateString: string | null | undefined): string =>
       return new Date().toISOString();
     }
 
-    return parsedDate.toISOString();
+    // Double-check before calling toISOString
+    try {
+      return parsedDate.toISOString();
+    } catch {
+      return new Date().toISOString();
+    }
   } catch {
     return new Date().toISOString();
   }
@@ -248,6 +255,18 @@ export const getStoreConfigurations = () => {
     console.error("Error parsing STORE_DETAILS:", error);
     return null;
   }
+};
+
+/**
+ * Convert locale format from underscore to hyphen for BCP 47 compliance
+ * @param locale - The locale string to convert (e.g., "en_US" -> "en-US")
+ * @returns BCP 47 compliant locale string
+ */
+export const convertLocaleToBCP47 = (locale: string): string => {
+  if (!locale) return "en";
+
+  // Convert underscore to hyphen for BCP 47 compliance
+  return locale.replace(/_/g, "-");
 };
 
 // Generate href URL for language selection based on store configuration
