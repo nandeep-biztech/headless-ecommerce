@@ -70,14 +70,5 @@
   "overrides": {
     "@types/react": "19.1.13",
     "@types/react-dom": "19.1.9"
-  },
-  "browserslist": [
-    "> 0.2%",
-    "not dead",
-    "not op_mini all",
-    "IE 11",
-    "Safari >= 10",
-    "iOS >= 10",
-    "Android >= 5"
-  ]
+  }
 }

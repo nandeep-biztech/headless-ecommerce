@@ -19,7 +19,11 @@ import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { Metadata } from "next";
 import { headers } from "next/headers";
 import NextTopLoader from "nextjs-toploader";
-import { getStoreConfigurations, isDevelopment } from "@/utils/helpers";
+import {
+  getStoreConfigurations,
+  isDevelopment,
+  convertLocaleToBCP47,
+} from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
 import WarningPage from "@/components/WarningPage";
 import {
@@ -47,11 +51,6 @@ export const generateMetadata = async (): Promise<Metadata> => {
 const dmSans = localFont({
   src: [
     {
-      path: "../../fonts/DM-Sans/DMSans-Light.woff2",
-      weight: "300",
-      style: "normal",
-    },
-    {
       path: "../../fonts/DM-Sans/DMSans-Regular.woff2",
       weight: "400",
       style: "normal",
@@ -71,13 +70,11 @@ const dmSans = localFont({
       weight: "700",
       style: "normal",
     },
-    {
-      path: "../../fonts/DM-Sans/DMSans-Black.woff2",
-      weight: "900",
-      style: "normal",
-    },
   ],
   display: "swap",
+  preload: false,
+  fallback: ["system-ui", "arial"],
+  variable: "--font-dm-sans",
 });
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
@@ -122,7 +119,7 @@ export default async function RootLayout({
 
   return (
     <ScrollPreserver>
-      <html lang={localeToUse}>
+      <html lang={convertLocaleToBCP47(localeToUse)}>
         <head>
           {/* Preconnect to external domains for faster resource loading */}
           <link rel="preconnect" href="https://www.google-analytics.com" />
@@ -152,7 +149,7 @@ export default async function RootLayout({
             locale={localeToUse}
           />
         </head>
-        <body className={`${dmSans.className} antialiased`}>
+        <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
           <AnalyticsBodyScripts
             metaPixelId={
               settings.data?.miscellaneous?.metaPixel?.enabled
