@@ -6,6 +6,7 @@ import {
 import { findCategoryById } from "@/utils/category";
 import { CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { ReadonlyURLSearchParams } from "next/navigation";
+import { validateLocale } from "@/utils/currency";
 
 class ProductListService {
   private static readonly DEFAULT_PAGE_NUMBER = 1;
@@ -101,14 +102,7 @@ class ProductListService {
 
     if (!defaultCurrencyData) return [];
 
-    let validLocale = locale;
-    try {
-      validLocale =
-        Intl.NumberFormat.supportedLocalesOf(locale).length > 0 ? locale : "en";
-    } catch (error) {
-      validLocale = "en";
-      console.error(error, "locale checking error");
-    }
+    const validLocale = validateLocale(locale);
 
     return prices.map((price) => {
       return new Intl.NumberFormat(validLocale, {

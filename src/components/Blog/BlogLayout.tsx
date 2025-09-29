@@ -12,7 +12,12 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
 import { usePagination } from "@/hooks/usePagination";
 import { BreadcrumbItem } from "@/types/productList.types";
-import { formatDate, generateRoute, isMobile } from "@/utils/helpers";
+import {
+  formatDate,
+  generateRoute,
+  isMobile,
+  parseDateToISO,
+} from "@/utils/helpers";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { BlogAPI, ProductAPI } from "headless-api-wrapper-types";
 import {
@@ -29,8 +34,11 @@ import { useRouter } from "nextjs-toploader/app";
 import { useEffect, useMemo, useState, useCallback } from "react";
 import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { useSEODetails } from "@/hooks/useSEODetails";
-import { useScrollTop } from "@/hooks/useScrollTop";
-import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
+import {
+  addUrlToLastBreadcrumb,
+  ArticleSchema,
+  BreadcrumbSchema,
+} from "headless-analytics-scripts";
 
 interface BlogLayoutProps {
   filterKey: string;
@@ -47,7 +55,6 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const pathname = usePathname();
   const { blogSettings } = useSetting();
   const { setSEODetails } = useSEODetails();
-  const { handleScrollToTop } = useScrollTop();
 
   useEffect(() => {
     if (!pathname.includes(blogSettings.blogUrl)) {
@@ -66,15 +73,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
     ) {
       notFound();
     }
-
-    handleScrollToTop("headerTop", 0);
-  }, [
-    pathname,
-    blogSettings.blogUrl,
-    filterKey,
-    filterValue,
-    handleScrollToTop,
-  ]);
+  }, [pathname, blogSettings.blogUrl, filterKey, filterValue]);
 
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
   const searchParams = useSearchParams();
@@ -484,7 +483,62 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   return (
     <>
       {filterKey !== BLOG_URL_PREFIX.SEARCH && (
-        <BreadCrumbSchema breadcrumbs={breadcrumbItems} />
+        // Breadcrumb Schema
+        <BreadcrumbSchema
+          breadcrumbs={addUrlToLastBreadcrumb(
+            breadcrumbItems,
+            (() => {
+              const { blogUrl } = blogSettings;
+
+              switch (filterKey) {
+                case BLOG_URL_PREFIX.CATEGORY:
+                  return generateRoute(`${storeURL}${ROUTES.CATEGORY_BLOGS}`, {
+                    blogUrl,
+                    urlKey: filterValue ?? "",
+                  });
+                case BLOG_URL_PREFIX.TAG:
+                  return generateRoute(`${storeURL}${ROUTES.TAG_BLOGS}`, {
+                    blogUrl,
+                    urlKey: filterValue ?? "",
+                  });
+                case BLOG_URL_PREFIX.SEARCH:
+                  return generateRoute(`${storeURL}${ROUTES.SEARCH_BLOGS}`, {
+                    blogUrl,
+                    searchQuery: filterValue ?? "",
+                  });
+                case BLOG_URL_PREFIX.POST:
+                  return generateRoute(`${storeURL}${ROUTES.POST_BLOGS}`, {
+                    blogUrl,
+                    urlKey: filterValue ?? "",
+                  });
+                case BLOG_URL_PREFIX.MONTH:
+                  return generateRoute(`${storeURL}${ROUTES.MONTH_BLOGS}`, {
+                    blogUrl,
+                    urlKey: filterValue ?? "",
+                  });
+                default:
+                  return "";
+              }
+            })()
+          )}
+        />
+      )}
+      {filterKey !== BLOG_URL_PREFIX.SEARCH && (
+        // Blog Schema
+        <ArticleSchema
+          articles={blogs.map((blog) => ({
+            type: "BlogPosting",
+            headline: blog.name,
+            description: blog.shortDescription,
+            image: blog.image ? [blog.image] : [],
+            datePublished: parseDateToISO(blog.date),
+            author: [], // TODO: Add author
+            url: `${storeURL}${generateRoute(ROUTES.POST_BLOGS, {
+              blogUrl: blogSettings.blogUrl,
+              urlKey: blog.urlKey,
+            })}`,
+          }))}
+        />
       )}
       {isFilterLoading || isLoading ? (
         <ProductListBreadcrumbsSkeleton />

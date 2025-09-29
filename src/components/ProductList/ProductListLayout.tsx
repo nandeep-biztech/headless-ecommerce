@@ -23,20 +23,40 @@ import ProductListService from "@/services/ProductListService";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
-import BreadCrumbSchema from "@/Schema/BreadCrumbSchema";
+import {
+  BreadcrumbSchema,
+  addUrlToLastBreadcrumb,
+} from "headless-analytics-scripts";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 import {
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
+  DEFAULT_IMAGE_PATH,
 } from "@/constants";
-import { isMobile } from "@/utils/helpers";
+import {
+  isMobile,
+  generateProductLink as generateProductLinkHelper,
+} from "@/utils/helpers";
 import Cookies from "js-cookie";
 import {
   COOKIE_STORAGE_KEY,
   NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
 } from "@/constants/customer";
 import { useSetting } from "@/contexts/SettingContext";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { useRecentlyOrderedItems } from "@/hooks/useRecentlyOrderedItems";
+import { useRecentlyWishlistItems } from "@/hooks/useRecentlyWishlistItems";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import { ROUTES } from "@/constants/route";
+import RecentlyWishlistItemsSkeleton from "./RecentlyWishlistItemsSkeleton";
+import RecentlyOrderItemsSkeleton from "./RecentlyOrderItemsSkeleton";
+import {
+  RecentlyOrderItems,
+  RecentlyWishlistItems,
+} from "headless-ui-components/ProductList";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -57,17 +77,40 @@ const ProductListLayout = ({
   isCategoryDetailLoading = false,
   isSearchPage = false,
 }: ProductListLayoutProps) => {
-  const { localization, storeDetails } = useLocalization();
+  const { customerInfo } = useCustomerInfo();
+  const { localization, storeDetails, storeURL } = useLocalization();
   const { currencySettings } = useSetting();
-
+  const { trackViewItemListEvent } = useGTMEvents();
   // URL and Search Parameters
   const searchParams = useSearchParams();
   const searchText = searchParams.get("searchText") ?? "";
   const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
   const hasFetchedInitialData = useRef<boolean>(false);
+  const lastTrackedSearchRef = useRef<string>("");
   const [isFetchingInitialData, setIsFetchingInitialData] =
     useState<boolean>(false);
 
+  const {
+    recentlyOrderedItems,
+    isLoading: isRecentlyOrderedItemsLoading,
+    isAddToCartExecuting: isRecentlyOrderedItemsAddToCartExecuting,
+    selectedItems,
+    handleItemSelection,
+    handleAddSelectedToCart,
+    alert: recentlyOrderedAlert,
+    clearAlert: recentlyOrderedClearAlert,
+  } = useRecentlyOrderedItems();
+  const {
+    wishlistItems,
+    isLoading: isWishlistItemsLoading,
+    isAddingCartItem,
+    isRemovingWishlistItem,
+    handleAddWishlistItemToCart,
+    handleRemoveWishlistItem,
+    cartAlert: recentlyWishlistCartAlert,
+    clearCartAlert: recentlyWishlistCartClearAlert,
+  } = useRecentlyWishlistItems();
+  const { wishlistCount } = useWishlistItems();
   // UI State
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
 
@@ -302,6 +345,43 @@ const ProductListLayout = ({
     };
   }, [isFilterSidebarOpen]);
 
+  // Track view item list when products are loaded
+  useEffect(() => {
+    if (
+      productState.products.length > 0 &&
+      !productState.isLoading &&
+      !isFetchingInitialData
+    ) {
+      // Create a unique key for this tracking session to prevent duplicates
+      const trackingKey = `${isSearchPage ? "search" : "category"}_${
+        searchText || categoryDetail?.name || "default"
+      }_${productState.products.length}`;
+
+      // Only track if we haven't already tracked this exact combination
+      if (lastTrackedSearchRef.current !== trackingKey) {
+        lastTrackedSearchRef.current = trackingKey;
+
+        // Track view item list using the common hook
+        trackViewItemListEvent(productState.products, {
+          productListTitle: categoryDetail?.name,
+          isSearchPage,
+          searchText,
+        });
+      }
+    }
+  }, [
+    productState.products,
+    productState.isLoading,
+    isFetchingInitialData,
+    categoryDetail,
+    isSearchPage,
+    searchText,
+  ]);
+
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
+
   if (
     (isCategoryPage &&
       !isCategoryDetailLoading &&
@@ -329,7 +409,17 @@ const ProductListLayout = ({
 
   return (
     <>
-      {!isSearchPage && <BreadCrumbSchema breadcrumbs={breadcrumbItems} />}
+      {!isSearchPage && (
+        // Breadcrumb Schema
+        <BreadcrumbSchema
+          breadcrumbs={addUrlToLastBreadcrumb(
+            breadcrumbItems,
+            `${breadcrumbItems[breadcrumbItems.length - 2]?.href}/${
+              categoryDetail?.urlKey
+            }`
+          )}
+        />
+      )}
       {isCategoryDetailLoading ? (
         <ProductListBreadcrumbsSkeleton />
       ) : (
@@ -337,6 +427,20 @@ const ProductListLayout = ({
       )}
       <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
         <div className="container container-small">
+          {recentlyOrderedAlert && (
+            <Alert
+              message={recentlyOrderedAlert.message}
+              type={recentlyOrderedAlert.type}
+              onClose={recentlyOrderedClearAlert}
+            />
+          )}
+          {recentlyWishlistCartAlert && (
+            <Alert
+              message={recentlyWishlistCartAlert.message}
+              type={recentlyWishlistCartAlert.type}
+              onClose={recentlyWishlistCartClearAlert}
+            />
+          )}
           {isCategoryDetailLoading ? (
             <div className="mb-6 xl:mb-10 max-[767px]:justify-center">
               <div className="bg-gray-300 skeleton h-10 md:h-14 rounded-md w-full md:w-96 mt-2"></div>
@@ -365,6 +469,20 @@ const ProductListLayout = ({
                 isFilterSidebarOpen={isFilterSidebarOpen}
                 setIsFilterSidebarOpen={setIsFilterSidebarOpen}
                 parsedSearchParams={parsedSearchParams}
+                recentlyOrderedItems={recentlyOrderedItems}
+                isRecentlyOrderedItemsLoading={isRecentlyOrderedItemsLoading}
+                isRecentlyOrderedItemsAddToCartExecuting={
+                  isRecentlyOrderedItemsAddToCartExecuting
+                }
+                selectedItems={selectedItems}
+                onItemSelection={handleItemSelection}
+                onAddSelectedToCart={handleAddSelectedToCart}
+                wishlistItems={wishlistItems}
+                isWishlistItemsLoading={isWishlistItemsLoading}
+                addingCartItems={isAddingCartItem}
+                onAddWishlistItemToCart={handleAddWishlistItemToCart}
+                onRemoveWishlistItem={handleRemoveWishlistItem}
+                isRemovingWishlistItem={isRemovingWishlistItem}
               />
             )}
             {isFetchingInitialData ||
@@ -380,7 +498,60 @@ const ProductListLayout = ({
                   }
                   categoryId={categoryDetail?.id}
                   isProductsLoading={productState.isLoading}
+                  categoryName={categoryDetail?.name}
+                  isSearchPage={isSearchPage}
+                  searchText={searchText}
                 />
+                {customerInfo && (
+                  <>
+                    <RecentlyOrderItems
+                      className="block md:hidden mt-10 w-full"
+                      recentlyOrderedItems={recentlyOrderedItems}
+                      isLoading={isRecentlyOrderedItemsLoading}
+                      isAddToCartExecuting={
+                        isRecentlyOrderedItemsAddToCartExecuting
+                      }
+                      selectedItems={selectedItems}
+                      onItemSelection={handleItemSelection}
+                      onAddSelectedToCart={handleAddSelectedToCart}
+                      localization={{
+                        recentlyOrderedItems:
+                          localization.products.recentlyOrderedItems,
+                        cart: localization.products.cart,
+                        viewAll: localization.general.viewAll,
+                      }}
+                      LinkComponent={Link}
+                      RecentlyOrderItemsSkeleton={RecentlyOrderItemsSkeleton}
+                      myOrdersLink={`${storeURL}${ROUTES.MYACCOUNT_ORDERS}`}
+                    />
+                    <RecentlyWishlistItems
+                      className="block md:hidden pt-10 w-full"
+                      wishlistItems={wishlistItems}
+                      isLoading={isWishlistItemsLoading}
+                      addingCartItems={isAddingCartItem}
+                      onAddWishlistItemToCart={handleAddWishlistItemToCart}
+                      onRemoveWishlistItem={handleRemoveWishlistItem}
+                      isRemovingWishlistItem={isRemovingWishlistItem}
+                      localization={{
+                        recentlyWishlistItems:
+                          localization.products.recentlyWishlistItems,
+                        cart: localization.products.cart,
+                        goToWishlist: localization.general.goToWishlist,
+                        delete: localization.general.delete,
+                        item: localization.cart.item,
+                        items: localization.cart.items,
+                      }}
+                      LinkComponent={Link}
+                      RecentlyWishlistItemsSkeleton={
+                        RecentlyWishlistItemsSkeleton
+                      }
+                      myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
+                      generateProductLink={generateProductLink}
+                      wishlistCount={wishlistCount ?? 0}
+                      defaultImage={DEFAULT_IMAGE_PATH}
+                    />
+                  </>
+                )}
               </>
             )}
 

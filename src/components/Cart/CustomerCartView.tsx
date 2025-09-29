@@ -19,12 +19,13 @@ import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useSetting } from "@/contexts/SettingContext";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -62,6 +63,7 @@ const CustomerCartView = () => {
     validateCartQuantity,
   } = useCart();
   const { cartTaxSettings } = useSetting();
+  const { trackViewCartEvent } = useGTMEvents();
 
   const {
     handleAlertFromQuery,
@@ -80,9 +82,12 @@ const CustomerCartView = () => {
     router.push(`${storeURL}${ROUTES.HOME}`);
   };
 
+  const cartViewedRef = useRef(false);
+
   const handleCartAlert = async () => {
     const alertMessages = localStorage.getItem("reOrderMessage");
     await refetchCartDetails();
+
     if (alertMessages != null) {
       const reOrderMessage = JSON.parse(alertMessages);
       const messages = reOrderMessage.map(
@@ -97,13 +102,21 @@ const CustomerCartView = () => {
     handleCartAlert();
   }, []);
 
+  // Track view cart event
+  useEffect(() => {
+    if (!cartViewedRef.current && !isLoading && cartDetails.items.length > 0) {
+      trackViewCartEvent(cartDetails.items);
+      cartViewedRef.current = true;
+    }
+  }, [isLoading, cartDetails.items, trackViewCartEvent]);
+
   const handleCartItemAction = async (
     item: CartAPI.Item,
     actionType: string
   ) => {
     switch (actionType) {
       case "delete":
-        await removeItemFromCart(item.itemId);
+        await removeItemFromCart(item);
         break;
       case "moveToWishlist":
         moveItemToWishlist(item);
@@ -232,7 +245,11 @@ const CustomerCartView = () => {
                       loading={isClearCartLoading}
                       disabled={isClearCartLoading || isQuantityUpdating}
                     >
-                      <span>{localization.cart.clearShoppingCart}</span>
+                      <span
+                        className={`${isClearCartLoading ? "opacity-0" : ""}`}
+                      >
+                        {localization.cart.clearShoppingCart}
+                      </span>
                     </Button>
 
                     <Button
@@ -247,8 +264,16 @@ const CustomerCartView = () => {
                         itemQuantities === null
                       }
                     >
-                      <i className="fa fa-refresh mr-2 text-sm"></i>
-                      <span>{localization.cart.updateShoppingCart}</span>
+                      <i
+                        className={`fa fa-refresh mr-2 text-sm ${
+                          isQuantityUpdating ? "opacity-0" : ""
+                        }`}
+                      ></i>
+                      <span
+                        className={`${isQuantityUpdating ? "opacity-0" : ""}`}
+                      >
+                        {localization.cart.updateShoppingCart}
+                      </span>
                     </Button>
                   </div>
                 </div>

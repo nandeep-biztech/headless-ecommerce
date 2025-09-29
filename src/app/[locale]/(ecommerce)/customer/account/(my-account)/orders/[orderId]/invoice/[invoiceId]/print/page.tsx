@@ -3,7 +3,7 @@ import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import { ORDER_DETAIL_TABS } from "@/constants";
 import { ROUTES } from "@/constants/route";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { OrderAPI } from "headless-api-wrapper-types";
 import { redirect } from "next/navigation";
 

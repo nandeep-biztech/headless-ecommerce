@@ -1,5 +1,5 @@
 import React from "react";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { Metadata } from "next";
 import AddressLayout from "@/components/Address/AddressLayout";
 

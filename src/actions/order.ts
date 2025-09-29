@@ -211,3 +211,19 @@ export async function reOrder(orderId: string): Promise<OrderAPI.ReorderResponse
     throw error;
   }
 }
+
+export async function getRecentlyOrderedItems(): Promise<OrderAPI.GetRecentlyOrderedItemsResponse> {
+  try {
+    const client = await createCustomerClientInstance();
+    if (client) {
+      const response: OrderAPI.GetRecentlyOrderedItemsResponse = await client
+        .request("getRecentlyOrderedItems")
+        .execute();
+      return response;
+    }
+    return {} as OrderAPI.GetRecentlyOrderedItemsResponse;
+  } catch (error) {
+    console.error("Failed to fetch recently ordered items:", error);
+    return {} as OrderAPI.GetRecentlyOrderedItemsResponse;
+  }
+}

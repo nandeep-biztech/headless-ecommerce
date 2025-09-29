@@ -5,6 +5,8 @@ import {
   NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
 } from "@/constants/customer";
 import { currencyConfig } from "./validation";
+import { Store } from "@/types/common.types";
+import { isProduction } from "./helpers";
 
 interface CookieOptions {
   path?: string;
@@ -17,19 +19,12 @@ interface CookieOptions {
   priority?: "Low" | "Medium" | "High";
 }
 
-export type StoreDetails = {
-  url: string;
-  localeCode: string;
-  storeId: number;
-  withCode: boolean;
-};
-
 // Helper function to set cookies
 export function setCookies(response: NextResponse, key: string, value: string) {
   response.cookies.set(key, value, {
     httpOnly: true,
     path: "/",
-    secure: process.env.NODE_ENV == "production" ? true : false,
+    secure: isProduction(),
   });
   setClientCookies(response, key, value);
 
@@ -69,7 +64,7 @@ export function setClientCookies(
   return response;
 }
 
-export async function fetchStoreDetailsFromCookies(): Promise<StoreDetails | null> {
+export async function fetchStoreDetailsFromCookies(): Promise<Store | null> {
   try {
     const storeDetailsCookie = await getCookie("STORE_DETAILS");
     if (!storeDetailsCookie) return null;
@@ -79,7 +74,7 @@ export async function fetchStoreDetailsFromCookies(): Promise<StoreDetails | nul
       parsed !== null &&
       typeof parsed.storeId === "number"
     ) {
-      return parsed as StoreDetails;
+      return parsed as Store;
     }
   } catch (error) {
     console.error("Error parsing STORE_DETAILS cookie:", error);

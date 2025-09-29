@@ -19,6 +19,7 @@ import { AttributeOptions } from "headless-ui-components/ProductDetails";
 import { useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
+import { useDesignerOverlay } from "@/contexts/DesignerOverlayContext";
 
 interface ProductDetailActionsProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -43,9 +44,10 @@ interface ProductDetailActionsProps {
     reset?: () => void
   ) => Promise<boolean>;
   handleAddToQuote: (
-    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
+    data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset: () => void,
-    isUpdateWishlistItem: boolean
+    isUpdateWishlistItem: boolean,
+    isUpdateQuoteItem: boolean
   ) => Promise<boolean>;
   setPriceBreakdown: React.Dispatch<
     React.SetStateAction<ProductFormattedPrices>
@@ -72,7 +74,10 @@ interface ProductDetailActionsProps {
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
-  ) => Omit<CartAPI.AddToCartRequest, "cartId" | "storeId">;
+  ) => Omit<
+    CartAPI.AddToCartRequest | QuoteAPI.QuoteItemAddRequest,
+    "cartId" | "storeId"
+  >;
   setValidateCartQuantity: Dispatch<SetStateAction<boolean>>;
   updateItemToWishlist: (
     payload: Omit<
@@ -122,15 +127,8 @@ interface ProductDetailActionsProps {
   setPrintingMethodFormValues: Dispatch<
     SetStateAction<PrintingMethodFormData[]>
   >;
-  setCartItemResponse: Dispatch<
-    SetStateAction<CartAPI.CartItemEditResponse["data"] | null | undefined>
-  >;
-  setWishlistItemResponse: Dispatch<
-    SetStateAction<
-      WishlistAPI.WishlistOptionsResponse["data"] | null | undefined
-    >
-  >;
   setQuantity: Dispatch<SetStateAction<number>>;
+  quoteItemId: number;
 }
 
 export const useProductDetailActions = ({
@@ -155,14 +153,14 @@ export const useProductDetailActions = ({
   setCustomOptionsValues,
   cartItemId,
   wishlistItemId,
+  quoteItemId,
   getPriceByQtyAndAttributes,
   applyCustomOptionPrice,
   applicableTierPriceRule,
   setAttributeFormValues,
   setCustomOptionFormValues,
   setPrintingMethodFormValues,
-  setCartItemResponse,
-  setWishlistItemResponse,
+
   setQuantity,
 }: ProductDetailActionsProps) => {
   const router = useRouter();
@@ -171,14 +169,14 @@ export const useProductDetailActions = ({
     getPriceByQtyAndAttributes
   );
   const [isWishlistSubmitting, setIsWishlistSubmitting] = useState(false);
+
+  const { openDesignerOverlay } = useDesignerOverlay();
   const attributesSelectorRef = useRef<{
     resetSelectedValues: () => void;
   } | null>(null);
 
   const resetSelections = useCallback(() => {
     setQuantity(1);
-    setCartItemResponse(null);
-    setWishlistItemResponse(null);
     setAttributeValues({});
     setCustomOptionsValues([]);
     setAttributeFormValues([]);
@@ -186,8 +184,6 @@ export const useProductDetailActions = ({
     setPrintingMethodFormValues([]);
     attributesSelectorRef.current?.resetSelectedValues();
   }, [
-    setCartItemResponse,
-    setWishlistItemResponse,
     setAttributeValues,
     setCustomOptionsValues,
     setAttributeFormValues,
@@ -299,6 +295,58 @@ export const useProductDetailActions = ({
     ]
   );
 
+  const handleUpdateQuoteItemAction = useCallback(
+    async (data: CartWishListFormData, reset: () => void) => {
+      if (data.qty === 0) {
+        setValidateCartQuantity(true);
+        return;
+      }
+
+      const quotePayload = prepareAddToCartPayload(
+        data,
+        {
+          sku: baseProduct.sku,
+          id: baseProduct.id.toString(),
+          associatedProductId: currentProductDetails.id.toString(),
+          associatedProductPrice:
+            currentProductDetails.discountedPrice === 0
+              ? currentProductDetails.basePrice
+              : currentProductDetails.discountedPrice,
+        },
+        matchingVariants,
+        baseProduct.options ?? [],
+        applyCustomOptionPrice,
+        applicableTierPriceRule,
+        quantityEnabledAttribute,
+        isRFQEnabled
+      ) as QuoteAPI.QuoteItemAddRequest;
+
+      await handleAddToQuote(
+        { ...quotePayload, quoteItemId },
+        reset,
+        isUpdateCartItem,
+        true
+      );
+    },
+    [
+      handleAddToQuote,
+      prepareAddToCartPayload,
+      baseProduct.sku,
+      baseProduct.id,
+      baseProduct.options,
+      currentProductDetails.id,
+      currentProductDetails.discountedPrice,
+      currentProductDetails.basePrice,
+      matchingVariants,
+      applyCustomOptionPrice,
+      applicableTierPriceRule,
+      quantityEnabledAttribute,
+      isRFQEnabled,
+      isUpdateWishlistItem,
+      setValidateCartQuantity,
+    ]
+  );
+
   const handleAddToWishlistAction = useCallback(
     async (
       data: CartWishListFormData,
@@ -386,30 +434,41 @@ export const useProductDetailActions = ({
   );
 
   const designItButtonHandler = useCallback(
-    (data: CartWishListFormData, reset: () => void) => {
-      if (currentProductDetails) {
-        const requiredDesignerData = {
-          productDetails: {
-            id: currentProductDetails.id.toString(),
-            designLink: currentProductDetails.designLink,
-            configurableProductLinks: baseProduct.configurableProductLinks,
-            customOptions: baseProduct.options ?? [],
-          },
-          formData: data,
-          configurableProduct: {
-            id: baseProduct.id.toString(),
-            sku: baseProduct.sku,
-            isPdEnable: baseProduct.isPdEnable,
-            designLink: baseProduct.designLink,
-          },
-          qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
-        };
-        const { designerLink, designerToolData } =
-          setUpDesignerData(requiredDesignerData);
-        redirectToDesignerTool(designerLink, designerToolData);
-      }
-      reset();
-    },
+    (customParam: string) =>
+      (data: CartWishListFormData, reset: () => void) => {
+        if (currentProductDetails) {
+          const requiredDesignerData = {
+            productDetails: {
+              id: currentProductDetails.id.toString(),
+              designLink: currentProductDetails.designLink,
+              configurableProductLinks: baseProduct.configurableProductLinks,
+              customOptions: baseProduct.options ?? [],
+              ...(baseProduct.templateId
+                ? { templateId: baseProduct.templateId }
+                : {}),
+            },
+            formData: data,
+            configurableProduct: {
+              id: baseProduct.id.toString(),
+              sku: baseProduct.sku,
+              isPdEnable: baseProduct.isPdEnable,
+              designLink: baseProduct.designLink,
+            },
+            qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
+          };
+          const { designerLink, designerToolData } =
+            setUpDesignerData(requiredDesignerData);
+          if (customParam === "formBased") {
+            openDesignerOverlay({
+              action: designerLink,
+              data: designerToolData,
+            });
+          } else {
+            redirectToDesignerTool(designerLink, designerToolData);
+            reset();
+          }
+        }
+      },
     [
       currentProductDetails,
       baseProduct,
@@ -439,9 +498,10 @@ export const useProductDetailActions = ({
           applicableTierPriceRule,
           quantityEnabledAttribute,
           isRFQEnabled
-        ),
+        ) as QuoteAPI.QuoteItemAddRequest,
         reset,
-        isUpdateWishlistItem
+        isUpdateWishlistItem,
+        false
       ).then((response) => {
         if (response) {
           if (isUpdateWishlistItem) {
@@ -485,5 +545,6 @@ export const useProductDetailActions = ({
     handleQuoteClick,
     attributesSelectorRef,
     isWishlistSubmitting,
+    handleUpdateQuoteItemAction,
   };
 };

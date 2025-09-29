@@ -22,10 +22,10 @@ import {
 import {
   AttributeOptions,
   AttributeSelector,
-  CustomOptions,
   PrintingMethods,
   CanvasResizingOptions,
   ProductDetailActions,
+  CustomOptions,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -35,16 +35,16 @@ import {
   CartWishListFormData,
   PrintingMethodFormData,
   SelectedPrintingMethod,
-  SubmissionMode,
   useCartWishlistForm,
 } from "headless-ui-components/Cart/CartForm";
 import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
+import { SubmissionMode } from "headless-ui-components/Cart";
 
 interface Props {
-  baseProduct: ProductAPI.ProductDetailsResult;
+  baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean };
   currentProductDetails: ProductAPI.ProductDetailsResult;
   getSelectedPrintingMethod: (
     product: ProductAPI.ProductDetailsResult
@@ -112,8 +112,9 @@ interface Props {
     >
   ) => Promise<WishlistAPI.UpdateWishlistItemResponse | boolean>;
   handleAddToQuote: (
-    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
+    data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset: () => void,
+    isUpdateQuoteItem: boolean,
     isUpdateWishlistItem: boolean
   ) => Promise<boolean>;
   isAddToQuoteLoading: boolean;
@@ -127,14 +128,6 @@ interface Props {
   }: ProcessParams) => ProcessResult;
   quantity: number;
   setQuantity: Dispatch<SetStateAction<number>>;
-  setCartItemResponse: Dispatch<
-    SetStateAction<CartAPI.CartItemEditResponse["data"] | null | undefined>
-  >;
-  setWishlistItemResponse: Dispatch<
-    SetStateAction<
-      WishlistAPI.WishlistOptionsResponse["data"] | null | undefined
-    >
-  >;
   setCustomOptionsValues: Dispatch<SetStateAction<CartAPI.CartItemOptions[]>>;
   setAttributeValues: Dispatch<
     SetStateAction<{
@@ -145,6 +138,12 @@ interface Props {
     [key: string]: AttributeOptions;
   };
   customOptionsValues: CartAPI.CartItemOptions[];
+  quoteItemResponse: QuoteAPI.QuoteItemEditResult | null | undefined;
+  printingMethodValues: QuoteAPI.QuoteItemEditResult["locations"];
+  className?: string;
+  handleReplaceMainGalleryImagesChange: (
+    images: ProductAPI.MageworxImage[]
+  ) => void;
 }
 
 const ProductDetailConfiguration = ({
@@ -173,15 +172,17 @@ const ProductDetailConfiguration = ({
   processFormValues,
   quantity,
   setQuantity,
-  setCartItemResponse,
-  setWishlistItemResponse,
   setCustomOptionsValues,
   setAttributeValues,
   attributeValues,
   customOptionsValues,
+  quoteItemResponse,
+  printingMethodValues,
+  className,
+  handleReplaceMainGalleryImagesChange,
 }: Props) => {
   const searchParams = useSearchParams();
-  const { desigerSettings } = useSetting();
+  const { designerSettings } = useSetting();
   const { taxPriceDisplaySettings, isAddToWishlistEnabled } =
     useProductDetail();
   const [matchingVariants, setMatchingVariants] = useState<
@@ -211,8 +212,17 @@ const ProductDetailConfiguration = ({
     [searchParams]
   );
 
+  const quoteItemId = useMemo(
+    () => Number(searchParams.get("quote_item_id")) ?? 0,
+    [searchParams]
+  );
+
   const isUpdateCartItem = Boolean(
     cartItemResponse && Object.keys(cartItemResponse).length
+  );
+
+  const isUpdateQuoteItem = Boolean(
+    quoteItemResponse && Object.keys(quoteItemResponse).length
   );
 
   const wishlistItemId = useMemo(
@@ -224,10 +234,18 @@ const ProductDetailConfiguration = ({
     wishlistItemResponse && Object.keys(wishlistItemResponse).length
   );
 
-  const isRFQEnabled = desigerSettings.rfqEnable && baseProduct.rfqEnable;
+  const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
+
+  const isFormBasedEnabled = baseProduct?.enableFormBased ?? false;
+
+  const isUpdateFormBasedItem = Boolean(
+    cartItemResponse &&
+      Object.keys(cartItemResponse).length &&
+      isFormBasedEnabled
+  );
 
   const isPdEnable =
-    desigerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
+    designerSettings.isPdEnable && baseProduct.isPdEnable && !isRFQEnabled;
 
   const isCanvasResizingOptionEnabled = Boolean(
     baseProduct.canvasResizingOptions &&
@@ -235,7 +253,9 @@ const ProductDetailConfiguration = ({
   );
 
   const quantityEnabledAttribute =
-    cartItemId || wishlistItemId ? undefined : baseProduct.qtyEnabledAttribute;
+    cartItemId || wishlistItemId || quoteItemId
+      ? undefined
+      : baseProduct.qtyEnabledAttribute;
   const selectedPrintingMethod = getSelectedPrintingMethod(baseProduct);
   const printingMethodLocations = getPrintingMethods(currentProductDetails);
   const attributes = useMemo(() => {
@@ -303,7 +323,7 @@ const ProductDetailConfiguration = ({
     if (currentProductDetails.sku != matchingVariant.sku)
       fetchMatchingVariantDetails(
         matchingVariant,
-        isUpdateCartItem || isUpdateWishlistItem
+        isUpdateCartItem || isUpdateWishlistItem || isUpdateQuoteItem
       );
 
     if (quantityEnabledAttribute) {
@@ -352,6 +372,7 @@ const ProductDetailConfiguration = ({
     handleQuoteClick,
     attributesSelectorRef,
     isWishlistSubmitting,
+    handleUpdateQuoteItemAction,
   } = useProductDetailActions({
     baseProduct,
     currentProductDetails,
@@ -375,14 +396,13 @@ const ProductDetailConfiguration = ({
     setCustomOptionsValues,
     cartItemId,
     wishlistItemId,
+    quoteItemId,
     getPriceByQtyAndAttributes,
     applyCustomOptionPrice,
     applicableTierPriceRule,
     setAttributeFormValues,
     setCustomOptionFormValues,
     setPrintingMethodFormValues,
-    setCartItemResponse,
-    setWishlistItemResponse,
     setQuantity,
   });
 
@@ -402,7 +422,7 @@ const ProductDetailConfiguration = ({
       if (action === "designIt") {
         form.handleSubmit(
           "designIt",
-          designItButtonHandler
+          designItButtonHandler("designIt")
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action == "cart") {
         form.handleSubmit(
@@ -412,18 +432,26 @@ const ProductDetailConfiguration = ({
       } else if (action == "wishlist") {
         form.handleSubmit(
           "wishlist",
-          handleAddToWishlistAction
+          isUpdateWishlistItem
+            ? handleUpdateWishlistItemAction
+            : handleAddToWishlistAction
         )(event as React.FormEvent<HTMLButtonElement>);
       } else if (action === "quote") {
         form.handleSubmit(
           "quote",
-          handleQuoteClick
+          isUpdateQuoteItem ? handleUpdateQuoteItemAction : handleQuoteClick
+        )(event as React.FormEvent<HTMLButtonElement>);
+      } else if (action == "formBased") {
+        form.handleSubmit(
+          "formBased",
+          designItButtonHandler("formBased")
         )(event as React.FormEvent<HTMLButtonElement>);
       }
     },
     [
       form,
       isUpdateCartItem,
+      isUpdateQuoteItem,
       isUpdateWishlistItem,
       handleAddToCartAction,
       handleUpdateCartItemAction,
@@ -507,7 +535,7 @@ const ProductDetailConfiguration = ({
 
   return (
     <FormProvider {...methods}>
-      <form>
+      <form className={className}>
         {baseProduct.attributes && (
           <AttributeSelector
             ref={attributesSelectorRef}
@@ -536,6 +564,9 @@ const ProductDetailConfiguration = ({
           handleCustomOptionChange={handleCustomOptionChange}
           applyCustomOptionPrice={applyCustomOptionPrice}
           applicableTierPriceRule={applicableTierPriceRule}
+          onReplaceMainGalleryImagesChange={
+            handleReplaceMainGalleryImagesChange
+          }
         />
         {isCanvasResizingOptionEnabled && (
           <CanvasResizingOptions
@@ -572,6 +603,7 @@ const ProductDetailConfiguration = ({
             printingMethod={selectedPrintingMethod}
             onPrintingMethodChange={handlePrintingMethodChange}
             formatPrice={formatPrice}
+            defaultValues={printingMethodValues}
           />
         )}
         <ProductDetailActions
@@ -579,7 +611,10 @@ const ProductDetailConfiguration = ({
           quantity={quantity}
           onQuantityChange={onQuantityChange}
           handleButtonClick={handleButtonClick}
+          isFormBasedEnabled={isFormBasedEnabled}
           isUpdateCartItem={isUpdateCartItem}
+          isUpdateQuoteItem={isUpdateQuoteItem}
+          isUpdateFormBasedItem={isUpdateFormBasedItem}
           setValidateCartQuantity={setValidateCartQuantity}
           isUpdateWishlistItem={isUpdateWishlistItem}
           isAddToCartLoading={isAddToCartLoading}
@@ -592,15 +627,15 @@ const ProductDetailConfiguration = ({
           )}
           isWishlistSubmitting={isWishlistSubmitting}
           isAddToQuoteLoading={isAddToQuoteLoading}
-          isRFQEnabled={isRFQEnabled}
-          isPdEnable={isPdEnable}
+          isRFQEnabled={isRFQEnabled && !isUpdateFormBasedItem}
+          isPdEnable={isPdEnable && !isFormBasedEnabled}
           validateCartQuantity={validateCartQuantity}
-          isCanvasResizingOptionEnabled={isCanvasResizingOptionEnabled}
-          productConfigurationLocalization={{
-            ...productConfigurationLocalization,
-            updateQuote: localization.quote?.updateQuote || "Update Quote",
-          }}
-          isUpdateQuoteItem={false}
+          productConfigurationLocalization={productConfigurationLocalization}
+          isAddToCartEnabled={
+            !isRFQEnabled &&
+            !isCanvasResizingOptionEnabled &&
+            !isUpdateFormBasedItem
+          }
         />
       </form>
     </FormProvider>

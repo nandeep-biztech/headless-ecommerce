@@ -6,14 +6,14 @@ import React, {
   useMemo,
 } from "react";
 
-import { Dictionary } from "@/app/dictionaries/types";
-import { StoreDetails } from "@/utils/cookies";
+import { Dictionary } from "@/modules/translation";
+import { Store } from "@/types/common.types";
 
 interface LocalizationContextType {
   localization: Dictionary;
   locale: string;
   storeURL: string;
-  storeDetails: StoreDetails | null;
+  storeDetails: Store | null;
 }
 
 const contextData: LocalizationContextType = {
@@ -39,7 +39,7 @@ export const LocalizationProvider = ({
   localization: Dictionary;
   locale: string;
   storeURL: string;
-  storeDetails: StoreDetails | null;
+  storeDetails: Store | null;
 }) => {
   const [translation, setTranslation] = useState<Dictionary>(localization);
 

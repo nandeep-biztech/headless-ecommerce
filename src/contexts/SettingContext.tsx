@@ -11,8 +11,11 @@ import {
   currencyConfig,
   recentlyProductsConfig,
   taxPriceDisplayConfig,
-  desigerSettingConfig,
+  designerSettingConfig,
   captchaConfig,
+  miscellaneousConfig,
+  cookieConfig,
+  homePageIdentifierConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -31,8 +34,11 @@ interface SettingContextType {
   currencySettings: WidgetAPI.Currency;
   recentlyProductsSettings: SettingsAPI.RecentlyProductSettings;
   taxPriceDisplaySettings: SettingsAPI.TaxPriceDisplaySettings;
-  desigerSettings: SettingsAPI.DesigerSettings;
+  designerSettings: SettingsAPI.DesignerSettings;
   captchaSettings: SettingsAPI.CaptchaSettings;
+  miscellaneousSettings: SettingsAPI.MiscellaneousSettings;
+  cookieConsentSettings: SettingsAPI.CookieSettings;
+  homePageIdentifier: string;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -49,8 +55,11 @@ const SettingContext = createContext<SettingContextType>({
   currencySettings: currencyConfig,
   recentlyProductsSettings: recentlyProductsConfig,
   taxPriceDisplaySettings: taxPriceDisplayConfig,
-  desigerSettings: desigerSettingConfig,
+  designerSettings: designerSettingConfig,
   captchaSettings: captchaConfig,
+  miscellaneousSettings: miscellaneousConfig,
+  cookieConsentSettings: cookieConfig,
+  homePageIdentifier: homePageIdentifierConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -110,12 +119,24 @@ export const SettingProvider = ({
     return settings.data?.currency ?? currencyConfig;
   }, [settings]);
 
-  const desigerSettings = useMemo(() => {
-    return settings.data?.desigerSettings ?? desigerSettingConfig;
+  const designerSettings = useMemo(() => {
+    return settings.data?.desigerSettings ?? designerSettingConfig;
   }, [settings]);
 
   const captchaSettings = useMemo(() => {
     return settings.data?.captcha ?? captchaConfig;
+  }, [settings]);
+
+  const miscellaneousSettings = useMemo(() => {
+    return settings.data?.miscellaneous ?? miscellaneousConfig;
+  }, [settings]);
+
+  const cookieConsentSettings = useMemo(() => {
+    return settings.data?.cookie ?? cookieConfig;
+  }, [settings]);
+
+  const homePageIdentifier = useMemo(() => {
+    return settings.data?.homePageIdentifier ?? "home";
   }, [settings]);
 
   const contextValue = useMemo(
@@ -133,8 +154,11 @@ export const SettingProvider = ({
       currencySettings,
       recentlyProductsSettings,
       taxPriceDisplaySettings,
-      desigerSettings,
+      designerSettings,
       captchaSettings,
+      miscellaneousSettings,
+      cookieConsentSettings,
+      homePageIdentifier,
     }),
     [
       settings,
@@ -150,8 +174,11 @@ export const SettingProvider = ({
       currencySettings,
       recentlyProductsSettings,
       taxPriceDisplaySettings,
-      desigerSettings,
+      designerSettings,
       captchaSettings,
+      miscellaneousSettings,
+      cookieConsentSettings,
+      homePageIdentifier,
     ]
   );
 

@@ -1,34 +1,40 @@
-import { getBlock } from "@/actions/widget";
-import { getLocaleDictionary } from "@/utils/dictionaries";
-import { BlockAPI } from "headless-api-wrapper-types";
+import { getLocaleDictionary } from "@/modules/translation";
+import { SettingsAPI } from "headless-api-wrapper-types";
 import React, { JSX } from "react";
-import Blog from "@/components/Blog";
 import RenderHtml from "@/components/RenderHtml";
+import { fetchSettings } from "@/actions/settings";
+import { getCMSPage } from "@/actions/widget";
+import { homePageIdentifierConfig } from "@/utils/validation";
+import { Metadata } from "next";
 import Banner from "@/components/HomePage/Banner";
 import FeaturedCategories from "@/components/HomePage/FeaturedCategories";
-import PopularProducts from "@/components/HomePage/PopularProducts";
-import TrendingProducts from "@/components/HomePage/TrendingProducts";
 import BrandedProducts from "@/components/HomePage/BrandedProducts";
-import NewArrivalProducts from "@/components/HomePage/NewArrivalProducts";
+import Blog from "@/components/Blog";
 import GenericComponent from "@/components/HomePage/GenericComponent";
-import { Metadata } from "next";
+import ProductBlock from "@/components/ProductBlock";
 
 export const generateMetadata = async (): Promise<Metadata> => {
+  const settings =
+    (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
+  const response = await getCMSPage({
+    urlKey: settings.data?.homePageIdentifier ?? homePageIdentifierConfig,
+  });
+
   return {
-    title:
-      "Headless eCommerce Storefront with PrintXpand | Fast, Flexible & Scalable",
-    description:
-      "Build a lightning-fast, customizable headless storefront with PrintXpand. Enjoy seamless print-on-demand integration, advanced personalization tools, and scalable performance for your online store.",
-    keywords:
-      "Headless eCommerce, PrintXpand, print on demand, customizable storefront, headless commerce platform, fast online store, scalable eCommerce, product personalization, POD integration",
+    title: response.data?.metaTitle ?? response.data?.title,
+    description: response.data?.metaDescription ?? response.data?.title,
+    keywords: response.data?.metaKeywords ?? response.data?.title,
   };
 };
 
 const page = async () => {
   const lDic = await getLocaleDictionary();
-  const response: BlockAPI.GetBlockResponse = await getBlock({
-    identifier: "",
+  const settings =
+    (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
+  const response = await getCMSPage({
+    urlKey: settings.data?.homePageIdentifier ?? homePageIdentifierConfig,
   });
+
   const defaultTemplate = `
     {{Banner}}
     {{FeaturedCategories}}
@@ -40,7 +46,7 @@ const page = async () => {
     {{proposition}}
     {{Blog}}`;
 
-  const template = response.data?.htmlData || defaultTemplate;
+  const template = response.data?.content || defaultTemplate;
 
   const knownComponents: Record<string, JSX.Element> = {
     Banner: <Banner />,
@@ -51,16 +57,31 @@ const page = async () => {
         }}
       />
     ),
-    PopularProducts: <PopularProducts productType="popular" />,
-    TrendingProducts: <TrendingProducts productType="trending" />,
+    PopularProducts: (
+      <ProductBlock
+        productType="popular"
+        blockTitle={lDic.products.popularProducts}
+      />
+    ),
+    TrendingProducts: (
+      <ProductBlock
+        productType="trending"
+        blockTitle={lDic.products.trendingProducts}
+      />
+    ),
     BrandedProducts: (
       <BrandedProducts
         localization={{
-          brandedProductsTitle: lDic.general.brandedProducts,
+          brandedProductsTitle: lDic.products.brandedProducts,
         }}
       />
     ),
-    NewArrivalProducts: <NewArrivalProducts productType="newArrivals" />,
+    NewArrivalProducts: (
+      <ProductBlock
+        productType="newArrivals"
+        blockTitle={lDic.products.newArrivalProducts}
+      />
+    ),
     Blog: <Blog />,
   };
 

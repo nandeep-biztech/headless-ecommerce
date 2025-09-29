@@ -5,6 +5,7 @@ import { cookies } from "next/headers";
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { deleteAuthTokenCookie } from "@/actions/helper";
 import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "../../../constants/customer";
+import { isProduction } from "@/utils/helpers";
 
 interface AxiosError extends Error {
   response?: {
@@ -22,7 +23,7 @@ export async function GET() {
         name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
         value: response.data.customerGroupId ?? NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
         httpOnly: true,
-        secure: process.env.NODE_ENV == "production" ? true : false,
+        secure: isProduction(),
       });
 
       return NextResponse.json(response);
@@ -32,7 +33,7 @@ export async function GET() {
       name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
       value: String(NOT_LOGGED_IN_CUSTOMER_GROUP_ID),
       httpOnly: true,
-      secure: process.env.NODE_ENV == "production" ? true : false,
+      secure: isProduction(),
     });
 
     return apiResponse();

@@ -1,13 +1,12 @@
 import { useState, useCallback } from "react";
 import { ReviewAPI } from "headless-api-wrapper-types";
-import {
-  fetchProductReviews,
-  saveProductReview,
-} from "@/actions/productDetails";
+import { saveProductReview } from "@/actions/productDetails";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ReviewFormData } from "headless-ui-components/ProductDetails/Review";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
 
 export const useProductReviews = (productSku: string) => {
   const [productReviews, setProductReviews] =
@@ -39,20 +38,27 @@ export const useProductReviews = (productSku: string) => {
   const fetchReviews = useCallback(async () => {
     try {
       setIsReviewsLoading(true);
-      const getReviewListing: ReviewAPI.ReviewData | null =
-        await fetchProductReviews({
+
+      const apiResponse: ReviewAPI.ReviewData | null = await fetchClient
+        .endpoint(API_ROUTES.GET_PRODUCT_REVIEWS)
+        .get({
           sku: productSku,
           pageNumber: currentPageNumber,
         });
-      if (getReviewListing && "reviews" in getReviewListing) {
-        setProductReviews({
-          reviews: getReviewListing.reviews,
-          reviewAttributes: getReviewListing.reviewAttributes,
-          pagination: getReviewListing.pagination,
-        });
+
+      if (!apiResponse) {
+        setProductReviews(null);
+        return;
       }
+
+      setProductReviews({
+        reviews: apiResponse.reviews,
+        reviewAttributes: apiResponse.reviewAttributes,
+        pagination: apiResponse.pagination,
+      });
     } catch (error) {
       console.error("Error fetching Product Reviews:", error);
+      setProductReviews(null);
     } finally {
       setIsReviewsLoading(false);
     }

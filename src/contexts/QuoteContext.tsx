@@ -35,7 +35,7 @@ export const useQuoteDetails = () => useContext(QuoteContext);
 
 export const QuoteProvider = ({ children }: QuoteContextProviderProps) => {
   const { quoteDetails, isLoading, fetchQuoteDetails } = useQuote();
-  const { desigerSettings } = useSetting();
+  const { designerSettings } = useSetting();
 
   const refetchQuoteDetails = useCallback(async () => {
     await fetchQuoteDetails();
@@ -51,7 +51,7 @@ export const QuoteProvider = ({ children }: QuoteContextProviderProps) => {
 
   useEffect(() => {
     (async () => {
-      if(!desigerSettings.rfqEnable) return
+      if (!designerSettings.rfqEnable) return;
       await refetchQuoteDetails();
     })();
   }, [refetchQuoteDetails]);

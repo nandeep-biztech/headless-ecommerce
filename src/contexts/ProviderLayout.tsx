@@ -1,6 +1,6 @@
 "use client";
 
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useState } from "react";
 import { CustomerProvider } from "./CustomerContext";
@@ -17,8 +17,9 @@ import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
-import { StoreDetails } from "@/utils/cookies";
-import { ReCaptchaProvider } from "next-recaptcha-v3";
+import { Store } from "@/types/common.types";
+import { DesignerOverlayProvider } from "./DesignerOverlayContext";
+import { useRecaptcha } from "@/hooks/useRecaptcha";
 
 const ProviderLayout = ({
   children,
@@ -34,7 +35,7 @@ const ProviderLayout = ({
   localization: Dictionary;
   locale: string;
   storeURL: string;
-  storeDetails: StoreDetails | null;
+  storeDetails: Store | null;
   logo: WidgetAPI.Logo | null;
   settings: SettingsAPI.SettingsResponse;
   isPrintingPage: boolean;
@@ -49,6 +50,8 @@ const ProviderLayout = ({
     fetchCustomerInfo,
     setCustomerInfo,
   } = useCustomer();
+  // Initialize reCAPTCHA (handles lazy loading automatically)
+  useRecaptcha(settings.data?.captcha?.reCaptchaSiteKey, isPrintingPage);
 
   const handleSocialLoginParam = useCallback(
     (socialLoginParam: string | null) => {
@@ -92,47 +95,34 @@ const ProviderLayout = ({
     };
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
 
-  const renderProviders = (children: React.ReactNode) => (
-    <LogoProvider logo={logo}>
-      <LocalizationProvider
-        localization={localization}
-        locale={locale}
-        storeURL={storeURL}
-        storeDetails={storeDetails}
-      >
-        <CustomerProvider
-          customerInfo={customerInfo}
-          isLoggedIn={isLoggedIn}
-          isLoading={isLoading}
-          fetchCustomerInfo={fetchCustomerInfo}
-          setCustomerInfo={setCustomerInfo}
-        >
-          <CartProvider>
-            <WishlistProvider>
-              <QuoteProvider>{children}</QuoteProvider>
-            </WishlistProvider>
-          </CartProvider>
-        </CustomerProvider>
-      </LocalizationProvider>
-    </LogoProvider>
-  );
-
   if (!isReady) return null;
 
   return (
     <SettingProvider settings={settings}>
-      {!isPrintingPage ? (
-        <ReCaptchaProvider
-          reCaptchaKey={settings.data?.captcha?.reCaptchaSiteKey ?? ""}
-          async={false}
-          defer={false}
-          nonce={undefined}
+      <LogoProvider logo={logo}>
+        <LocalizationProvider
+          localization={localization}
+          locale={locale}
+          storeURL={storeURL}
+          storeDetails={storeDetails}
         >
-          {renderProviders(children)}
-        </ReCaptchaProvider>
-      ) : (
-        renderProviders(children)
-      )}
+          <CustomerProvider
+            customerInfo={customerInfo}
+            isLoggedIn={isLoggedIn}
+            isLoading={isLoading}
+            fetchCustomerInfo={fetchCustomerInfo}
+            setCustomerInfo={setCustomerInfo}
+          >
+            <CartProvider>
+              <WishlistProvider>
+                <QuoteProvider>
+                  <DesignerOverlayProvider>{children}</DesignerOverlayProvider>
+                </QuoteProvider>
+              </WishlistProvider>
+            </CartProvider>
+          </CustomerProvider>
+        </LocalizationProvider>
+      </LogoProvider>
     </SettingProvider>
   );
 };

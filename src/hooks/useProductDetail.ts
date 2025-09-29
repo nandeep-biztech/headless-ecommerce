@@ -114,7 +114,11 @@ export const useProductDetail = () => {
     isCanvasResizingOptionEnabled: boolean,
     qtyEnabledAttribute?: string
   ) => {
-    if (isCartWishlistUpdate && getSelectedPrintingMethod(product) === null)
+    if (
+      isCartWishlistUpdate &&
+      getSelectedPrintingMethod(product) === null &&
+      !isRFQEnabled
+    )
       return true;
 
     return (

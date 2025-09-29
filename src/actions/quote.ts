@@ -4,6 +4,8 @@ import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { QuoteAPI } from "headless-api-wrapper-types";
 import { cookies } from "next/headers";
+import { getQuoteIdFromCookie } from "./helper";
+import { isProduction } from "@/utils/helpers";
 
 export async function setQuoteCookie(id: string) {
   const hours = 8;
@@ -13,13 +15,13 @@ export async function setQuoteCookie(id: string) {
     name: COOKIE_STORAGE_KEY.QUOTE_ID,
     value: id,
     httpOnly: true,
-    secure: process.env.NODE_ENV == "production" ? true : false,
+    secure: isProduction(),
     expires: expiryDate,
   });
 }
 
 export async function addProductToQuote(
-  data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">
+  data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">
 ): Promise<QuoteAPI.AddToQuoteResponse> {
   try {
     const quoteId = (await cookies()).get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
@@ -226,5 +228,22 @@ export async function handleQuoteApproveReject(
   } catch (error) {
     console.error("Failed to fetch order details:", error);
     return {} as QuoteAPI.QuoteApproveResponse;
+  }
+}
+
+export async function getQuoteItem(
+  data: Omit<QuoteAPI.QuoteItemEditRequest, "storeId" | "quoteId">
+): Promise<QuoteAPI.QuoteItemEditResponse> {
+  try {
+    const quoteId = await getQuoteIdFromCookie();
+    const response = await(await client())
+      .request("quoteItemEdit")
+      .query({ ...data, quoteId: quoteId })
+      .execute();
+
+    return response;
+  } catch (error) {
+    console.error("Failed to get quote item:", error);
+    throw error;
   }
 }

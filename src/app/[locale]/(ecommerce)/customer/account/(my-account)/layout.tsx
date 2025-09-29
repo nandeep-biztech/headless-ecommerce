@@ -10,6 +10,18 @@ import { Breadcrumb } from "headless-ui-components/Utilities";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useSetting } from "@/contexts/SettingContext";
+import { useRecentlyOrderedItems } from "@/hooks/useRecentlyOrderedItems";
+import { useRecentlyWishlistItems } from "@/hooks/useRecentlyWishlistItems";
+import { Alert } from "headless-ui-components/Utilities/Alert";
+import {
+  RecentlyOrderItems,
+  RecentlyWishlistItems,
+} from "headless-ui-components/ProductList";
+import RecentlyOrderItemsSkeleton from "@/components/ProductList/RecentlyOrderItemsSkeleton";
+import RecentlyWishlistItemsSkeleton from "@/components/ProductList/RecentlyWishlistItemsSkeleton";
+import { generateProductLink as generateProductLinkHelper } from "@/utils/helpers";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { useWishlistItems } from "@/contexts/WishlistContext";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -21,11 +33,32 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
   const isPrintingPage = pathname.includes("/print");
   const [selectedTab, setSelectedTab] = useState("");
   const { handleLogout } = useAuthenticate();
-  const { desigerSettings } = useSetting();
+  const { designerSettings } = useSetting();
   const commonTabClassName =
     "data-[state=active]:bg-primary/[.08] data-[state=active]:text-primary last:border-b-0";
+  const {
+    recentlyOrderedItems,
+    isLoading: isRecentlyOrderedItemsLoading,
+    isAddToCartExecuting: isRecentlyOrderedItemsAddToCartExecuting,
+    selectedItems,
+    handleItemSelection,
+    handleAddSelectedToCart,
+    alert: recentlyOrderedAlert,
+    clearAlert: recentlyOrderedClearAlert,
+  } = useRecentlyOrderedItems();
+  const {
+    wishlistItems,
+    isLoading: isWishlistItemsLoading,
+    isAddingCartItem,
+    isRemovingWishlistItem,
+    handleAddWishlistItemToCart,
+    handleRemoveWishlistItem,
+    cartAlert: recentlyWishlistCartAlert,
+    clearCartAlert: recentlyWishlistCartClearAlert,
+  } = useRecentlyWishlistItems();
 
   const { storeURL, localization } = useLocalization();
+  const { wishlistCount } = useWishlistItems();
   const tabList = useMemo(
     () => [
       {
@@ -64,28 +97,32 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
         label: localization.customer.reviews.title,
         className: commonTabClassName,
       },
-      ...(desigerSettings.isPdEnable ? [
-        {
-          value: "my-designs",
-          href: ROUTES.MYACCOUNT_MYDESIGN,
-          label: localization.customer.account.myDesigns,
-          className: commonTabClassName,
-        },
-        {
-          value: "my-designed-order",
-          href: ROUTES.MYACCOUNT_MYDESIGNORDERS,
-          label: localization.customer.account.myDesignOrders,
-          className: commonTabClassName,
-        }
-      ] : []),
-      ...(desigerSettings.rfqEnable ? [
-        {
-          value: "my-quotes",
-          href: ROUTES.MYACCOUNT_QUOTES,
-          label: localization.quote.myQuotes,
-          className: commonTabClassName,
-        },
-      ] : []),
+      ...(designerSettings.isPdEnable
+        ? [
+            {
+              value: "my-designs",
+              href: ROUTES.MYACCOUNT_MYDESIGN,
+              label: localization.customer.account.myDesigns,
+              className: commonTabClassName,
+            },
+            {
+              value: "my-designed-order",
+              href: ROUTES.MYACCOUNT_MYDESIGNORDERS,
+              label: localization.customer.account.myDesignOrders,
+              className: commonTabClassName,
+            },
+          ]
+        : []),
+      ...(designerSettings.rfqEnable
+        ? [
+            {
+              value: "my-quotes",
+              href: ROUTES.MYACCOUNT_QUOTES,
+              label: localization.quote.myQuotes,
+              className: commonTabClassName,
+            },
+          ]
+        : []),
       {
         value: "subscription",
         href: ROUTES.MYACCOUNT_SUBSCRIPTION,
@@ -130,6 +167,10 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
     setBreadcrumbItems(updatedBreadcrumbItems);
   }, [pathname, storeURL, localization.general.home, tabList]);
 
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
+
   if (isPrintingPage) return <>{children}</>;
 
   return (
@@ -137,6 +178,21 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
       <section className="">
         <div className="container container-small">
+          {recentlyOrderedAlert && (
+            <Alert
+              message={recentlyOrderedAlert.message}
+              type={recentlyOrderedAlert.type}
+              onClose={recentlyOrderedClearAlert}
+            />
+          )}
+
+          {recentlyWishlistCartAlert && (
+            <Alert
+              message={recentlyWishlistCartAlert.message}
+              type={recentlyWishlistCartAlert.type}
+              onClose={recentlyWishlistCartClearAlert}
+            />
+          )}
           <Tabs.Root
             className="w-full flex flex-wrap lg:items-start"
             value={selectedTab}
@@ -149,22 +205,66 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
             }}
             orientation="vertical"
           >
-            <Tabs.List className="flex lg:flex-col overflow-x-auto w-full lg:w-80 bg-lightbg rounded-lg overflow-hidde *:border-b *:text-left *:text-nowrap *:xl:leading-8 *:p-3 lg:*:p-5 *:md:text-lg *:xl:text-xl *:font-medium *:transition-all *:duration-300 *:ease-in *:bg-transparent">
-              {tabList.map((tab) => (
-                <Tabs.Trigger
-                  key={tab.value}
-                  value={tab.value}
-                  className={tab.className}
-                  onClick={() => router.push(`${storeURL}${tab.href}`)}
-                >
-                  {tab.href ? (
-                    <Link href={`${storeURL}${tab.href}`}>{tab.label}</Link>
-                  ) : (
-                    tab.label
-                  )}
-                </Tabs.Trigger>
-              ))}
-            </Tabs.List>
+            <div className="max-lg:overflow-x-auto max-lg:bg-lightbg max-lg:rounded-lg">
+              <Tabs.List className="flex lg:flex-col w-full lg:w-80 lg:bg-lightbg lg:rounded-lg  *:border-b *:text-left *:text-nowrap *:xl:leading-8 *:p-3 lg:*:p-5 *:md:text-lg *:xl:text-xl *:font-medium *:transition-all *:duration-300 *:ease-in *:bg-transparent">
+                {tabList.map((tab) => (
+                  <Tabs.Trigger
+                    key={tab.value}
+                    value={tab.value}
+                    className={tab.className}
+                    onClick={() => router.push(`${storeURL}${tab.href}`)}
+                  >
+                    {tab.href ? (
+                      <Link href={`${storeURL}${tab.href}`}>{tab.label}</Link>
+                    ) : (
+                      tab.label
+                    )}
+                  </Tabs.Trigger>
+                ))}
+              </Tabs.List>
+              <RecentlyOrderItems
+                className="w-80 mt-10 hidden lg:block"
+                recentlyOrderedItems={recentlyOrderedItems}
+                isLoading={isRecentlyOrderedItemsLoading}
+                isAddToCartExecuting={isRecentlyOrderedItemsAddToCartExecuting}
+                selectedItems={selectedItems}
+                onItemSelection={handleItemSelection}
+                onAddSelectedToCart={handleAddSelectedToCart}
+                localization={{
+                  recentlyOrderedItems:
+                    localization.products.recentlyOrderedItems,
+                  cart: localization.products.cart,
+                  viewAll: localization.general.viewAll,
+                }}
+                LinkComponent={Link}
+                RecentlyOrderItemsSkeleton={RecentlyOrderItemsSkeleton}
+                myOrdersLink={`${storeURL}${ROUTES.MYACCOUNT_ORDERS}`}
+              />
+              <RecentlyWishlistItems
+                className="w-80 pt-10 hidden lg:block"
+                wishlistItems={wishlistItems}
+                isLoading={isWishlistItemsLoading}
+                addingCartItems={isAddingCartItem}
+                onAddWishlistItemToCart={handleAddWishlistItemToCart}
+                onRemoveWishlistItem={handleRemoveWishlistItem}
+                isRemovingWishlistItem={isRemovingWishlistItem}
+                localization={{
+                  recentlyWishlistItems:
+                    localization.products.recentlyWishlistItems,
+                  cart: localization.products.cart,
+                  goToWishlist: localization.general.goToWishlist,
+                  delete: localization.general.delete,
+                  item: localization.cart.item,
+                  items: localization.cart.items,
+                }}
+                LinkComponent={Link}
+                RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
+                myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
+                generateProductLink={generateProductLink}
+                wishlistCount={wishlistCount ?? 0}
+                defaultImage={DEFAULT_IMAGE_PATH}
+              />
+            </div>
             <div
               className="w-full lg:w-[calc(100%-320px)] mt-5 lg:mt-0 lg:ps-7"
               id="accountTop"
@@ -172,6 +272,47 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
               {children}
             </div>
           </Tabs.Root>
+          <RecentlyOrderItems
+            className="w-full mt-10 block lg:hidden"
+            recentlyOrderedItems={recentlyOrderedItems}
+            isLoading={isRecentlyOrderedItemsLoading}
+            isAddToCartExecuting={isRecentlyOrderedItemsAddToCartExecuting}
+            selectedItems={selectedItems}
+            onItemSelection={handleItemSelection}
+            onAddSelectedToCart={handleAddSelectedToCart}
+            localization={{
+              recentlyOrderedItems: localization.products.recentlyOrderedItems,
+              cart: localization.products.cart,
+              viewAll: localization.general.viewAll,
+            }}
+            LinkComponent={Link}
+            RecentlyOrderItemsSkeleton={RecentlyOrderItemsSkeleton}
+            myOrdersLink={`${storeURL}${ROUTES.MYACCOUNT_ORDERS}`}
+          />
+          <RecentlyWishlistItems
+            className="w-full pt-10 block lg:hidden"
+            wishlistItems={wishlistItems}
+            isLoading={isWishlistItemsLoading}
+            addingCartItems={isAddingCartItem}
+            onAddWishlistItemToCart={handleAddWishlistItemToCart}
+            onRemoveWishlistItem={handleRemoveWishlistItem}
+            isRemovingWishlistItem={isRemovingWishlistItem}
+            localization={{
+              recentlyWishlistItems:
+                localization.products.recentlyWishlistItems,
+              cart: localization.products.cart,
+              goToWishlist: localization.general.goToWishlist,
+              delete: localization.general.delete,
+              item: localization.cart.item,
+              items: localization.cart.items,
+            }}
+            LinkComponent={Link}
+            RecentlyWishlistItemsSkeleton={RecentlyWishlistItemsSkeleton}
+            myWishlistLink={`${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`}
+            generateProductLink={generateProductLink}
+            wishlistCount={wishlistCount ?? 0}
+            defaultImage={DEFAULT_IMAGE_PATH}
+          />
         </div>
       </section>
     </>

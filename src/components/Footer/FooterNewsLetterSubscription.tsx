@@ -4,17 +4,42 @@ import { subscribeToNewsletter } from "@/actions/widget";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { validEmail } from "@/utils/validation";
 import { Button } from "headless-ui-components/Utilities/Button";
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { usePathname } from "next/navigation";
+import { ROUTES } from "@/constants/route";
 
 const FooterNewsletterSubscription = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { localization } = useLocalization();
+  const pathname = usePathname();
 
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   const isDisabled = loading || email.trim() === "";
+
+  // Auto-hide success message after 3 seconds
+  useEffect(() => {
+    if (successMessage) {
+      const timer = setTimeout(() => {
+        setSuccessMessage(null);
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [successMessage]);
+
+  // Auto-hide error message after 3 seconds
+  useEffect(() => {
+    if (error) {
+      const timer = setTimeout(() => {
+        setError(null);
+      }, 3000);
+
+      return () => clearTimeout(timer);
+    }
+  }, [error]);
 
   const handleSubscribe = async () => {
     setError(null);
@@ -33,6 +58,11 @@ const FooterNewsletterSubscription = () => {
         setSuccessMessage(
           response.message || localization.messages.newsletter.success
         );
+
+        // Reload page only if current route is MYACCOUNT_SUBSCRIPTION
+        if (pathname.includes(ROUTES.MYACCOUNT_SUBSCRIPTION)) {
+          window.location.reload();
+        }
       } else {
         setError(response.message || localization.messages.newsletter.error);
       }
@@ -63,7 +93,9 @@ const FooterNewsletterSubscription = () => {
         disabled={isDisabled}
         title={localization.general.subscribe}
       >
-        {localization.general.subscribe}
+        <span className={`${loading ? "opacity-0" : ""}`}>
+          {localization.general.subscribe}
+        </span>
       </Button>
       {error && <p className="text-error mt-2">{error}</p>}
       {successMessage && (

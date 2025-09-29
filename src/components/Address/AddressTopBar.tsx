@@ -1,5 +1,6 @@
 "use client";
-import { Dictionary } from '@/app/dictionaries/types';
+
+import { Dictionary } from "@/modules/translation";
 import React, { useState } from 'react';
 import { AddAddressFormData, AddNewAddressForm, AddressDialog } from 'headless-ui-components/Account';
 import { addNewAddressFormLocalization, addNewAddressErrorLocalization } from './addressLocalization';

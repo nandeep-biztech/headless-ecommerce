@@ -81,25 +81,56 @@ export const currencyConfig: WidgetAPI.Currency = {
 };
 
 export const customerAddressConfig: SettingsAPI.CustomerAddress = {
-  country: "IN"
+  country: "IN",
 };
 
 export const recentlyProductsConfig: SettingsAPI.RecentlyProductSettings = {
   maxProducts: 5,
-  lifetime: 600000
-}
+  lifetime: 600000,
+};
 
 export const taxPriceDisplayConfig: SettingsAPI.TaxPriceDisplaySettings = {
   productCatalog: 1,
-  shipping: 1
-}
+  shipping: 1,
+};
 
-export const desigerSettingConfig: SettingsAPI.DesigerSettings = {
+export const designerSettingConfig: SettingsAPI.DesignerSettings = {
   isPdEnable: false,
   enabledDesignBtnCategory: false,
   rfqEnable: false,
-}
+};
 
 export const captchaConfig: SettingsAPI.CaptchaSettings = {
   reCaptchaSiteKey: "",
-}
+};
+
+export const miscellaneousConfig: SettingsAPI.MiscellaneousSettings = {
+  header: "",
+  footer: "",
+  googleTagManager: {
+    googleAnalytics: {
+      enabled: true,
+      measurementId: "G-978LEQZRPZ",
+      events: ["page_view", "purchase", "add_to_cart", "view_item"],
+    },
+    googleAdWords: {
+      enabled: true,
+      conversionId: "AW-XXXXXXXXXX",
+      conversionLabel: "XXXXXXXXXX",
+    },
+  },
+  metaPixel: {
+    enabled: true,
+    metaPixelId: "123456789012345",
+  },
+};
+
+export const cookieConfig: SettingsAPI.CookieSettings = {
+  cookieLifetime: 365,
+  cookiePath: "/",
+  cookieDomain: ".localhost.com",
+  cookieHttpOnly: true,
+  cookieRestrictionMode: true,
+};
+
+export const homePageIdentifierConfig = "home";

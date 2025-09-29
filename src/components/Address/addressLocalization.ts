@@ -1,4 +1,4 @@
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 
 export const addNewAddressFormLocalization = (lDic: Dictionary) => ({
   firstName: lDic.customer.label.firstName,
@@ -18,7 +18,7 @@ export const addNewAddressFormLocalization = (lDic: Dictionary) => ({
   countryPlaceholder: lDic.placeholders.country,
   emptyDropdownPlaceholder: lDic.placeholders.emptyDropdown,
   defaultBillingLabel: lDic.customer.addNewAddress.defaultBillingLabel,
-  defaultShippingLabel: lDic.customer.addNewAddress.defaultShippingLabel
+  defaultShippingLabel: lDic.customer.addNewAddress.defaultShippingLabel,
 });
 
 export const addNewAddressErrorLocalization = (lDic: Dictionary) => ({
@@ -45,5 +45,5 @@ export const addressCardLocalization = (lDic: Dictionary) => ({
   delete: lDic.cart.delete,
   setAsDefault: lDic.customer.addresses.setAsDefault,
   editAddress: lDic.customer.addresses.editAddress,
-  close: lDic.customer.label.close
+  close: lDic.customer.label.close,
 });

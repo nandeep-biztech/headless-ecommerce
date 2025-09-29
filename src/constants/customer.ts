@@ -16,3 +16,8 @@ export const AUTH_BROADHCAST_CHANNEL = "customer-auth-channel";
 export const MIN_SEARCH_LENGTH = 3;
 
 export const NOT_LOGGED_IN_CUSTOMER_GROUP_ID = 0;
+
+export const NEWSLETTER_SUBSCRIPTION_STATUS = {
+  SUBSCRIBED: 1,
+  UNSUBSCRIBED: 3,
+};
