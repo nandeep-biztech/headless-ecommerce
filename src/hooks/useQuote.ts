@@ -15,21 +15,16 @@ import { useQuoteDetails } from "@/contexts/QuoteContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { generateRoute, getFilteredAddress } from "@/utils/helpers";
 import { AccountAPI, QuoteAPI } from "headless-api-wrapper-types";
-import {
-  CartWishListFormData,
-  PrintingMethodFormData,
-} from "headless-ui-components/Cart/CartForm";
-import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
+import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 import { useCallback, useState } from "react";
 import { useRouter } from "nextjs-toploader/app";
 import { QuoteCommentFormData } from "headless-ui-components/Quote";
-
-type AddToQuotePayload = QuoteAPI.AddToQuoteRequest & {
-  printingMethod: PrintingMethodFormData[];
-};
+import { useSearchParams } from "next/navigation";
 
 export const useQuote = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [isLoading, setIsLoading] = useState(true);
   const [isItemRemoving, setIsItemRemoving] = useState(false);
   const [isQuantityUpdating, setIsQuantityUpdating] = useState(false);
@@ -38,7 +33,9 @@ export const useQuote = () => {
   const [validateQuoteQuantity, setValidateQuoteQuantity] = useState(false);
   const [isClearQuoteLoading, setIsClearQuoteLoading] = useState(false);
   const [isApproveRejectLoading, setIsApproveRejectLoading] = useState(false);
-  const [quoteComments, setQuoteComments] = useState<QuoteAPI.QuoteCommentListResult | []>([]);
+  const [quoteComments, setQuoteComments] = useState<
+    QuoteAPI.QuoteCommentListResult | []
+  >([]);
   const { alert, showAlert, clearAlert } = useAlert();
   const { refetchQuoteDetails } = useQuoteDetails();
   const { storeURL, localization } = useLocalization();
@@ -53,6 +50,21 @@ export const useQuote = () => {
     quoteCount: 0,
     items: [],
   });
+
+  const handleAlertFromQuery = useCallback(() => {
+    const alertType = searchParams.get("alert_type");
+    const alertMessage = searchParams.get("alert_message");
+
+    // Remove query parameters from the URL after processing
+    const newSearchParams = new URLSearchParams(searchParams);
+    newSearchParams.delete("alert_type");
+    newSearchParams.delete("alert_message");
+    router.replace(`?${newSearchParams.toString()}`);
+
+    if (alertType && alertMessage) {
+      showAlert(decodeURIComponent(alertMessage), alertType as AlertType);
+    }
+  }, [searchParams, showAlert, router]);
 
   const fetchQuoteDetails = useCallback(async () => {
     setIsLoading(true);
@@ -227,15 +239,17 @@ export const useQuote = () => {
   };
 
   const addToQuote = (
-    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
-    reset: () => void
+    data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
+    reset: () => void,
+    isUpdatingQuoteItem: boolean = false
   ) => {
-    return handleAddToQuote(data, reset);
+    return handleAddToQuote(data, reset, isUpdatingQuoteItem);
   };
 
   const handleAddToQuote = async (
-    data: Omit<QuoteAPI.AddToQuoteRequest, "storeId" | "quoteId">,
+    data: Omit<QuoteAPI.QuoteItemAddRequest, "storeId" | "quoteId">,
     reset?: () => void,
+    isUpdatingQuoteItem: boolean = false,
     productUrlKey?: string
   ): Promise<boolean> => {
     clearAlert();
@@ -246,11 +260,23 @@ export const useQuote = () => {
       const response = await addProductToQuote(data);
 
       if (response?.status === "success") {
+        if (isUpdatingQuoteItem) {
+          router.push(
+            `${storeURL}${
+              ROUTES.QUOTE
+            }?alert_type=success&alert_message=${encodeURIComponent(
+              response.message ||
+                localization.messages.cart.updateCartItemSuccess
+            )}`
+          );
+        } else {
+          showAlert(
+            response.message || localization.messages.quote.updateQuoteSuccess,
+            "success"
+          );
+        }
+
         await refetchQuoteDetails();
-        showAlert(
-          response.message || localization.messages.quote.addToQuoteSuccess,
-          "success"
-        );
 
         if (reset) reset();
         setIsAddToQuoteLoading(false);
@@ -291,7 +317,7 @@ export const useQuote = () => {
     quoteFormData: CartWishListFormData,
     configurableProduct: { sku: string; id: string },
     qtyEnabledAttribute?: string
-  ): Omit<AddToQuotePayload, "quoteId"> => {
+  ): Omit<QuoteAPI.QuoteItemAddRequest, "quoteId" | "storeId"> => {
     if (!qtyEnabledAttribute) {
       return {
         items: [
@@ -303,7 +329,10 @@ export const useQuote = () => {
           },
         ],
         options: quoteFormData.options,
-        printingMethod: quoteFormData.printingMethod,
+        printingMethod: quoteFormData.printingMethod?.map((pm) => ({
+          ...pm,
+          price: Number(pm.price) || 0,
+        })),
       };
     }
 
@@ -321,7 +350,10 @@ export const useQuote = () => {
 
     return {
       options: quoteFormData.options,
-      printingMethod: quoteFormData.printingMethod,
+      printingMethod: quoteFormData.printingMethod?.map((pm) => ({
+        ...pm,
+        price: Number(pm.price) || 0,
+      })),
       items: optionValues.map((optionValueId) => ({
         ...configurableProduct,
         productId: configurableProduct.id,
@@ -339,13 +371,17 @@ export const useQuote = () => {
 
   const addQuoteComment = async (
     data: QuoteCommentFormData,
-    reset?: () => void,
+    reset?: () => void
   ) => {
     clearAlert();
     try {
       const response = await addCommentToQuote({
         ...data,
-        files: (data.files || []).filter(file => file.fileContent) as { fileName: string; type: string; fileContent: string }[]
+        files: (data.files || []).filter((file) => file.fileContent) as {
+          fileName: string;
+          type: string;
+          fileContent: string;
+        }[],
       });
 
       if (response?.status === "success") {
@@ -364,7 +400,7 @@ export const useQuote = () => {
     }
 
     return false;
-  }
+  };
 
   const fetchQuoteComments = async (quoteId: number) => {
     try {
@@ -376,7 +412,7 @@ export const useQuote = () => {
       console.error("Error fetching comment to quote:", error);
       showAlert(localization.messages.quote.addCommentToQuoteError, "error");
     }
-  }
+  };
 
   const handleApproveRejectQuote = async (
     payload: Omit<QuoteAPI.QuoteApproveRequest, "storeId">
@@ -402,7 +438,40 @@ export const useQuote = () => {
     }
 
     return false;
-  }
+  };
+
+  const fetchQuoteItem = (itemId: number) => {
+    return new Promise<QuoteAPI.QuoteItemEditResult | null>(
+      async (resolve, reject) => {
+        if (isNaN(itemId) || itemId <= 0) {
+          itemId = 0;
+        }
+
+        try {
+          const response: QuoteAPI.QuoteItemEditResponse = await fetchClient
+            .endpoint(API_ROUTES.GET_QUOTE_ITEM)
+            .get({
+              quoteItemId: itemId,
+            });
+          if (response?.status === "success" && response?.data?.qty) {
+            resolve(response.data);
+            return;
+          }
+
+          router.push(
+            `${storeURL}${
+              ROUTES.QUOTE
+            }?alert_type=error&alert_message=${encodeURIComponent(
+              localization.messages.quote.quoteItemNotFound
+            )}`
+          );
+        } catch (error) {
+          console.error("Failed to fetch cart items:", error);
+          reject(error);
+        }
+      }
+    );
+  };
 
   return {
     isLoading,
@@ -431,5 +500,7 @@ export const useQuote = () => {
     fetchQuoteComments,
     handleApproveRejectQuote,
     isApproveRejectLoading,
+    fetchQuoteItem,
+    handleAlertFromQuery,
   };
 };

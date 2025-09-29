@@ -3,6 +3,7 @@
 import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { cookies, headers } from "next/headers";
 import { parse } from "tldts";
+import { isProduction } from "@/utils/helpers";
 
 export async function getCartIdFromCookie(): Promise<string | undefined> {
   return (await cookies()).get(COOKIE_STORAGE_KEY.CART_ID)?.value;
@@ -16,7 +17,7 @@ export async function createCartCookie(cartId: string) {
   const headerList = await headers();
   const host = headerList.get("host");
   const options = {
-    secure: process.env.NODE_ENV == "production" ? true : false,
+    secure: isProduction(),
     path: "/",
     name: COOKIE_STORAGE_KEY.CART_ID,
     maxAge: 60 * 60 * 24 * 365,
@@ -44,7 +45,7 @@ export async function createAuthTokenCookie(
   const headerList = await headers();
   const host = headerList.get("host");
   const options = {
-    secure: process.env.NODE_ENV == "production" ? true : false,
+    secure: isProduction(),
     path: "/",
     name: COOKIE_STORAGE_KEY.AUTH_TOKEN,
     expires: expires,

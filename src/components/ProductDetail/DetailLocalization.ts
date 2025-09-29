@@ -1,4 +1,4 @@
-import { Dictionary } from "@/app/dictionaries/types";
+import { Dictionary } from "@/modules/translation";
 
 export const productDetailLocalization = (localization: Dictionary) => ({
   inStock: localization.products.inStock,
@@ -35,17 +35,24 @@ export const productDetailLocalization = (localization: Dictionary) => ({
   minRequired: localization.messages.cart.minRequired,
   maxAllowed: localization.messages.cart.maxAllowed,
   addToQuote: localization.products.quote,
+  updateQuote: localization.products.updateQuote,
   buy: localization.products.buy,
   for: localization.products.for,
   eachAnd: localization.products.eachAnd,
   savePercentage: localization.products.savePercentage,
   minNumber: localization.errors.general.minNumber,
   designItButton: localization.products.designItButton,
+  personalizeItButton: localization.products.personalizeItButton,
+  updatePersonalizeItButton: localization.products.updatePersonalizeItButton,
 });
 
 export const reviewFormLocalization = (localization: Dictionary) => ({
   youAreReviewingText: localization.customer.reviews.youAreReviewingText,
   yourRatingText: localization.customer.reviews.yourRatingText,
+  submitReview: localization.customer.reviews.submitReview,
+  firstName: localization.customer.label.firstName,
+  summary: localization.customer.reviews.summary,
+  review: localization.customer.reviews.review,
   reviewsTabTitle: localization.customer.reviews.title,
   headingText: localization.general.customerReviews,
   noReview: localization.products.noReview,

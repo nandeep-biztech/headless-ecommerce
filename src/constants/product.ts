@@ -6,3 +6,19 @@ export const PRODUCT_DETAIL_TABS = {
   ADDITIONAL_INFORMATION: "additionalInformation",
   REVIEWS: "reviews",
 };
+
+export const PRINTING_METHOD_FILE_ALLOWED_FILE_EXTENSIONS = [
+  "jpg",
+  "png",
+  "svg",
+  "pdf",
+  "eps",
+  "ai",
+  "emb",
+];
+
+export const PRINTING_METHOD_FILE_ALLOWED_FILE_SIZE = {
+  minSize: 0,
+  maxSize: 10,
+};
+

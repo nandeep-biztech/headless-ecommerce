@@ -9,7 +9,7 @@ import { generateRoute } from "@/utils/helpers";
 import { ORDER_DETAIL_TABS } from "@/constants";
 import PrintTrigger from "@/components/OrderDetail/PrintTrigger";
 import PrintAllItems from "@/components/OrderDetail/PrintAllItems";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 
 const PrintPage = async (
   props: {

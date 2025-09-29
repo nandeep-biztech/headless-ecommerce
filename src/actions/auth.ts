@@ -11,6 +11,7 @@ import {
   deleteCartCookie,
   getCartIdFromCookie,
 } from "./helper";
+import { isProduction } from "@/utils/helpers";
 
 export async function registerUser(
   data: Omit<AuthAPI.CustomerRegistrationBody, "storeId">
@@ -62,7 +63,7 @@ export async function loginUser(
         name: COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID,
         value: response.data.customerGroupId,
         httpOnly: true,
-        secure: process.env.NODE_ENV == "production" ? true : false,
+        secure: isProduction(),
         expires: expiryDate,
       });
       if (mergedCartId) {

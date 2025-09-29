@@ -11,11 +11,13 @@ import {
   isPaymentMethodAvailable,
   isPaymentMethodRedirect,
 } from "@/utils/paymentMethods";
-import { AccountAPI, OrderAPI } from "headless-api-wrapper-types";
+import { AccountAPI, CartAPI, OrderAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { useState } from "react";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 
 export const useCheckout = () => {
+  const { trackPurchaseEvent } = useGTMEvents();
   const [isFetchingPaymentMethods, setIsFetchingPaymentMethods] =
     useState(false);
   const [paymentMethods, setPaymentMethods] = useState<
@@ -99,7 +101,11 @@ export const useCheckout = () => {
     };
   };
 
-  const createOrder = async (email: string, sameAsShipping: boolean) => {
+  const createOrder = async (
+    email: string,
+    sameAsShipping: boolean,
+    items: CartAPI.Item[]
+  ) => {
     try {
       setIsProceedToCheckout(true);
 
@@ -116,6 +122,17 @@ export const useCheckout = () => {
         );
 
         if (saveOrderResponse?.status === "success") {
+          // Track purchase event with order data
+          trackPurchaseEvent(items, {
+            transactionId: saveOrderResponse.data?.orderId?.toString() || "",
+            coupon: response.data?.orderSummary?.couponCode,
+            shipping: response.data?.orderSummary?.shippingAmount || 0,
+            tax:
+              response.data?.orderSummary?.taxDetails?.tax?.reduce(
+                (sum, tax) => sum + parseFloat(tax.taxAmount || "0"),
+                0
+              ) || 0,
+          });
           return saveOrderResponse.data;
         } else if (isCartExpired(saveOrderResponse)) {
           showAlert(localization.general.error, "error");

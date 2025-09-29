@@ -1,12 +1,10 @@
-import dynamic from "next/dynamic";
 import ProductListLayout from "@/components/ProductList/ProductListLayout";
-import { getLocaleDictionary } from "@/utils/dictionaries";
+import { getLocaleDictionary } from "@/modules/translation";
 import { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { SearchParams } from "@/types/productList.types";
-import { Suspense } from "react";
-import BlogSkeleton from "@/components/BlogSkeleton";
 import { getCurrentStoreURL } from "@/utils/store";
+import Blog from "@/components/Blog";
 
 type SearchPageProps = {
   searchParams: Promise<SearchParams>;
@@ -28,10 +26,6 @@ export async function generateMetadata(
     keywords: title,
   };
 }
-
-const Blog = dynamic(() => import("@/components/Blog"), {
-  loading: () => <BlogSkeleton containerClass="container-small" />,
-});
 
 const CatalogSearchPage = async (props: SearchPageProps) => {
   const searchParams = await props.searchParams;
@@ -55,9 +49,7 @@ const CatalogSearchPage = async (props: SearchPageProps) => {
         ]}
         isSearchPage={true}
       />
-      <Suspense fallback={<BlogSkeleton containerClass="container-small" />}>
-        <Blog containerClass="container-small" />
-      </Suspense>
+      <Blog containerClass="container-small" />
     </>
   );
 };

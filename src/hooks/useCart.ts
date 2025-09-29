@@ -5,7 +5,6 @@ import {
   cartItemUpdate,
   clearCart,
   createCustomerCart,
-  getCartItem,
   getCartTotal,
   getSavedCart,
   removeCartItem,
@@ -23,7 +22,12 @@ import {
   getFilteredAddress,
   isCartExpired,
 } from "@/utils/helpers";
-import { AccountAPI, CartAPI, ProductAPI } from "headless-api-wrapper-types";
+import {
+  AccountAPI,
+  CartAPI,
+  ProductAPI,
+  QuoteAPI,
+} from "headless-api-wrapper-types";
 import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import {
   useAlert,
@@ -32,6 +36,7 @@ import {
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useState } from "react";
+import { useGTMEvents } from "./useGTMEvents";
 
 export const emptyAddress: AccountAPI.Address = {
   addressId: "",
@@ -75,6 +80,7 @@ export const useCart = () => {
   const { refetchCartDetails, refetchCartTotal, isProceedToCheckout } =
     useCartDetails();
   const { storeURL, localization } = useLocalization();
+  const { trackAddToCartEvent, trackRemoveFromCartEvent } = useGTMEvents();
 
   const [cartDetails, setCartDetails] = useState<CartDetailsType>({
     cartCount: 0,
@@ -242,17 +248,18 @@ export const useCart = () => {
   };
 
   const removeItemFromCart = async (
-    itemId: number,
+    item: CartAPI.Item,
     fromEditCartPage: boolean = false
   ) => {
     clearAlert();
     setIsItemRemoving(true);
-    setItemsBeingUpdated((prev) => [...prev, itemId]);
+    setItemsBeingUpdated((prev) => [...prev, item.itemId]);
     try {
       const response = await removeCartItem({
-        itemId: itemId,
+        itemId: item.itemId,
       });
       if (response?.status === "success") {
+        trackRemoveFromCartEvent([item]);
         if (!fromEditCartPage)
           showAlert(
             response.message || localization.messages.cart.removeItemSuccess,
@@ -440,6 +447,7 @@ export const useCart = () => {
       const response = await addProductToCart(data);
 
       if (response?.status === "success") {
+        trackAddToCartEvent(data.items);
         await refetchCartDetails();
         if (!addedFromEditWishlist) {
           showAlert(
@@ -515,34 +523,42 @@ export const useCart = () => {
     return handleAddToCart(data, () => {}, productUrlKey);
   };
 
-  const fetchCartItem = async (itemId: string) => {
-    let parsedCartItemId = parseInt(itemId, 10);
+  const fetchCartItem = (itemId: string) => {
+    return new Promise<CartAPI.CartItemEditResponse["data"] | null>(
+      async (resolve, reject) => {
+        let parsedCartItemId = parseInt(itemId, 10);
 
-    if (isNaN(parsedCartItemId) || parsedCartItemId <= 0) {
-      parsedCartItemId = 0;
-    }
-    try {
-      const response = await getCartItem({
-        itemId: parsedCartItemId,
-      });
-      if (response?.status === "success" && response?.data?.qty) {
-        return response.data;
-      } else if (isCartExpired(response)) {
-        window.location.href = `${storeURL}${ROUTES.CART}`;
+        if (isNaN(parsedCartItemId) || parsedCartItemId <= 0) {
+          parsedCartItemId = 0;
+        }
+        try {
+          const response: CartAPI.CartItemEditResponse = await fetchClient
+            .endpoint(API_ROUTES.GET_CART_ITEM)
+            .get({
+              cartItemId: parsedCartItemId,
+            });
+          if (response?.status === "success" && response?.data?.qty) {
+            resolve(response.data);
+            return;
+          } else if (isCartExpired(response)) {
+            window.location.href = `${storeURL}${ROUTES.CART}`;
+            return;
+          }
+          router.push(
+            `${storeURL}${
+              ROUTES.CART
+            }?alert_type=error&alert_message=${encodeURIComponent(
+              localization.messages.cart.cartItemNotFound
+            )}`
+          );
+        } catch (error) {
+          console.error("Failed to fetch cart items:", error);
+          reject(error);
+        } finally {
+          setIsFetchingCartItem(false);
+        }
       }
-      router.push(
-        `${storeURL}${
-          ROUTES.CART
-        }?alert_type=error&alert_message=${encodeURIComponent(
-          localization.messages.cart.cartItemNotFound
-        )}`
-      );
-    } catch (error) {
-      console.error("Failed to fetch cart items:", error);
-      throw error;
-    } finally {
-      setIsFetchingCartItem(false);
-    }
+    );
   };
 
   const updateCartItem = async (
@@ -643,55 +659,65 @@ export const useCart = () => {
         checkbox: "multipleSelection",
       };
 
-      return customOptionFormValues.flatMap(({ optionId, optionValue }) => {
-        const option = customOptions?.find(
-          (opt) => opt.optionId.toString() === optionId
-        );
-        if (!option || !optionValue) return [];
+      return customOptionFormValues.flatMap(
+        ({ optionId, optionValue, fileContent, type }) => {
+          const option = customOptions?.find(
+            (opt) => opt.optionId.toString() === optionId
+          );
+          if (!option || !optionValue) return [];
 
-        const optionCategory = optionTypeGroups[option.type ?? ""];
-        const optionValueMap = new Map(
-          option.values?.map((v) => [v.optionTypeId, v])
-        );
+          const optionCategory = optionTypeGroups[option.type ?? ""];
+          const optionValueMap = new Map(
+            option.values?.map((v) => [v.optionTypeId, v])
+          );
 
-        if (optionCategory === "singleSelection") {
-          const selectedOption = optionValueMap.get(Number(optionValue));
+          if (optionCategory === "singleSelection") {
+            const selectedOption = optionValueMap.get(Number(optionValue));
+            return [
+              {
+                optionId,
+                optionValue,
+                price: applyCustomOptionPrice(
+                  selectedOption?.priceType ?? "fixed",
+                  Number(selectedOption?.price ?? 0),
+                  Number(applicableTierPriceRule?.savePercentage) || null
+                ),
+              },
+            ];
+          }
+
+          if (
+            optionCategory === "multipleSelection" &&
+            Array.isArray(optionValue)
+          ) {
+            let sumOfAllOptionPrice = 0;
+            optionValue.map((value) => {
+              const selectedOption = optionValueMap.get(Number(value));
+              sumOfAllOptionPrice += applyCustomOptionPrice(
+                selectedOption?.priceType ?? "fixed",
+                Number(selectedOption?.price ?? 0),
+                Number(applicableTierPriceRule?.savePercentage) || null
+              );
+            });
+
+            return {
+              optionId,
+              optionValue: optionValue,
+              price: sumOfAllOptionPrice,
+            };
+          }
+
           return [
             {
               optionId,
               optionValue,
-              price: applyCustomOptionPrice(
-                selectedOption?.priceType ?? "fixed",
-                Number(selectedOption?.price ?? 0),
-                Number(applicableTierPriceRule?.savePercentage) || null
-              ),
+              price: option.price ?? 0,
+              ...(fileContent ? { fileContent: fileContent } : {}),
+              ...(type ? { type: type } : {}),
             },
           ];
         }
-
-        if (
-          optionCategory === "multipleSelection" &&
-          Array.isArray(optionValue)
-        ) {
-          let sumOfAllOptionPrice = 0;
-          optionValue.map((value) => {
-            const selectedOption = optionValueMap.get(Number(value));
-            sumOfAllOptionPrice += applyCustomOptionPrice(
-              selectedOption?.priceType ?? "fixed",
-              Number(selectedOption?.price ?? 0),
-              Number(applicableTierPriceRule?.savePercentage) || null
-            );
-          });
-
-          return {
-            optionId,
-            optionValue: optionValue,
-            price: sumOfAllOptionPrice,
-          };
-        }
-
-        return [{ optionId, optionValue, price: option.price ?? 0 }];
-      });
+      );
     },
     []
   );
@@ -714,7 +740,10 @@ export const useCart = () => {
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
-  ): Omit<CartAPI.AddToCartRequest, "cartId" | "storeId"> => {
+  ): Omit<
+    CartAPI.AddToCartRequest | QuoteAPI.QuoteItemAddRequest,
+    "cartId" | "storeId"
+  > => {
     // If qtyEnabledAttribute is not defined, return a simple payload
     if (!qtyEnabledAttribute) {
       return {
@@ -726,11 +755,9 @@ export const useCart = () => {
             productId: configurableProduct.associatedProductId,
             qty: cartFormData.qty,
             attributes: cartFormData.attributes,
-            ...(isRFQEnabled && {
-              price: configurableProduct.associatedProductPrice,
-              totalPrice:
-                configurableProduct.associatedProductPrice * cartFormData.qty,
-            }),
+            price: configurableProduct.associatedProductPrice,
+            totalPrice:
+              configurableProduct.associatedProductPrice * cartFormData.qty,
           },
         ],
         options: prepareCustomOptionPayload(

@@ -213,11 +213,19 @@ export async function getWishlistItem(
   }
 }
 
-export async function getWishlist(): Promise<WishlistAPI.GetWishlistResponse> {
+export async function getWishlist({
+  limit,
+}: Omit<
+  WishlistAPI.GetWishlistRequest,
+  "storeId" | "currencyCode"
+>): Promise<WishlistAPI.GetWishlistResponse> {
   try {
     const client = await createCustomerClientInstance();
     if (client) {
-      return await client.request("getWishlist").execute();
+      return await client
+        .request("getWishlist")
+        .query({ ...(limit && { limit }) })
+        .execute();
     }
 
     return {} as WishlistAPI.GetWishlistResponse;

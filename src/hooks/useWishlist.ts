@@ -4,7 +4,6 @@ import {
   addAllWishlistItemsToCart,
   addToWishlist,
   updateToWishlist,
-  getWishlistItem,
   moveCartToWishlist,
   removeFromWishlist,
   shareWishlist,
@@ -24,6 +23,7 @@ import {
 } from "headless-ui-components/Utilities/Alert";
 import { useState } from "react";
 import { isCartExpired } from "@/utils/helpers";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
@@ -41,6 +41,7 @@ export const useWishlist = () => {
   const [itemsMovingToWishlist, setItemsMovingToWishlist] = useState<number[]>(
     []
   );
+  const { trackRemoveFromCartEvent } = useGTMEvents();
 
   const handleEmptyResponse = (): boolean => {
     showAlert(
@@ -233,6 +234,7 @@ export const useWishlist = () => {
       }
 
       if (response?.status === "success") {
+        trackRemoveFromCartEvent([item]);
         showAlert(
           localization.messages.cart.moveToWishlistSuccess ?? response.message,
           "success"
@@ -272,7 +274,7 @@ export const useWishlist = () => {
         (response.data?.success?.length || response?.status === "success")
       ) {
         await Promise.all([fetchWishlistCount(), refetchCartDetails()]);
-        return await getWishlist().then((wishlistResponse) => {
+        return await getWishlist({}).then((wishlistResponse) => {
           if (response?.status === "success")
             showAlert(response?.message ?? "", "success");
 
@@ -300,18 +302,25 @@ export const useWishlist = () => {
     }
   };
 
-  const fetchWishlistItem = async (itemId: number) => {
-    try {
-      const response = await getWishlistItem({
-        wishlistItemId: itemId,
-      });
-      if (response?.status === "success") {
-        return response.data;
+  const fetchWishlistItem = (itemId: number) => {
+    return new Promise<WishlistAPI.WishlistOptionsResponse["data"] | null>(
+      async (resolve, reject) => {
+        try {
+          const response: WishlistAPI.WishlistOptionsResponse =
+            await fetchClient.endpoint(API_ROUTES.GET_WISHLIST_ITEM).get({
+              wishlistItemId: itemId,
+            });
+          if (response?.status === "success") {
+            resolve(response.data);
+            return;
+          }
+          resolve(null);
+        } catch (error) {
+          console.error("Failed to fetch wishlist items:", error);
+          reject(error);
+        }
       }
-    } catch (error) {
-      console.error("Failed to fetch wishlist items:", error);
-      throw error;
-    }
+    );
   };
 
   return {

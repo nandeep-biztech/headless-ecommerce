@@ -1,8 +1,10 @@
 "use client";
 
-import { DynamicHTMLRenderer } from "headless-ui-components/Utilities";
 import Image from "next/image";
 import type { JSX } from "react";
+import Link from "next/link";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { DynamicHTMLRenderer } from "headless-ui-components/Utilities";
 
 interface Props {
   htmlContent: string;
@@ -10,11 +12,15 @@ interface Props {
 }
 
 const RenderHtml = ({ htmlContent, components }: Props) => {
+  const { storeURL } = useLocalization();
+
   return (
     <DynamicHTMLRenderer
       htmlContent={htmlContent}
       components={components ?? {}}
       ImageComponent={Image}
+      LinkComponent={Link}
+      storeURL={storeURL}
     />
   );
 };

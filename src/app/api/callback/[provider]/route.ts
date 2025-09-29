@@ -13,7 +13,7 @@ enum SocialLoginEnum {
 
 export async function GET(
   req: NextRequest,
-  props: { params: Promise<{ provider: AuthAPI.SocialLoginType }> }
+  props: { params: Promise<{ provider: string }> }
 ) {
   const params = await props.params;
   const { provider } = params;
@@ -62,7 +62,11 @@ export async function GET(
   }
 
   try {
-    const response = await handleSocialLogin(provider, code, hostUrl);
+    const response = await handleSocialLogin(
+      provider as AuthAPI.SocialLoginType,
+      code,
+      hostUrl
+    );
     if (response.status === "success" && response.data?.customerToken) {
       const expiryReesponse = await getTokenExpirySettings();
       const hours = expiryReesponse.customer;

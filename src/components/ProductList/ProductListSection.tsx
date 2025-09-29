@@ -20,8 +20,14 @@ import { useCallback, useContext, useEffect, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { usePagination } from "@/hooks/usePagination";
-import { isMobile } from "@/utils/helpers";
+import {
+  isDesktop,
+  isMobile,
+  generateProductLink as generateProductLinkHelper,
+} from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
+import { getProductDetailUrl } from "@/utils/category";
+import { useGTMEvents } from "@/hooks/useGTMEvents";
 
 const ProductListSection = ({
   products,
@@ -29,14 +35,21 @@ const ProductListSection = ({
   sortingMethods,
   categoryId,
   isProductsLoading,
+  categoryName,
+  isSearchPage,
+  searchText,
 }: {
   products: ProductAPI.Product[];
   pagination: ProductAPI.Pagination;
   sortingMethods: CategoryAPI.SortingMethod[];
   categoryId?: number;
   isProductsLoading: boolean;
+  categoryName?: string;
+  isSearchPage?: boolean;
+  searchText?: string;
 }) => {
-  const { localization } = useContext(LocalizationContext);
+  const { trackSelectItemEvent } = useGTMEvents();
+  const { localization, storeURL } = useContext(LocalizationContext);
   const {
     cartAlert,
     clearCartAlert,
@@ -108,11 +121,38 @@ const ProductListSection = ({
     },
     [router, searchParams]
   );
+
+  const handleCardClick = useCallback(
+    (product: ProductAPI.Product) => {
+      trackSelectItemEvent(product, {
+        productListTitle: categoryName ?? "",
+        isSearchPage: isSearchPage ?? false,
+        searchText: searchText ?? "",
+      });
+      router.push(
+        getProductDetailUrl(
+          storeURL,
+          product.customAttributes.urlKey,
+          categoryId ?? undefined
+        )
+      );
+    },
+    [
+      router,
+      storeURL,
+      categoryId,
+      categoryName,
+      isSearchPage,
+      searchText,
+      trackSelectItemEvent,
+    ]
+  );
+
   // Memoized header component
   const header = useMemo(
     () => (
       <div className="flex flex-wrap items-center justify-between mb-7">
-        <div className="flex items-center md:w-1/2">
+        <div className="flex items-center w-full md:w-fit">
           {!isMobile() && (
             <ProductListViewSelection
               view={currentView}
@@ -129,7 +169,7 @@ const ProductListSection = ({
             {localization.pagination.results}
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 md:flex-1 md:justify-end">
           <PerPageOptions
             options={
               currentView === "list"
@@ -169,6 +209,10 @@ const ProductListSection = ({
     ]
   );
 
+  const generateProductLink = (urlKey: string) => {
+    return generateProductLinkHelper(urlKey, storeURL);
+  };
+
   if (!isProductsLoading && products.length === 0) return;
 
   return (
@@ -204,7 +248,15 @@ const ProductListSection = ({
           ImageComponent: Image,
           LinkComponent: Link,
           ...getDefaultConfig({} as ProductAPI.Product),
+          onCardClick: handleCardClick,
         }}
+        generateProductLink={generateProductLink}
+        isMobile={!isDesktop()}
+        localization={{
+          socialMediaShare: localization.socialMediaShare,
+        }}
+        storeURL={storeURL}
+        ImageComponent={Image}
       />
       {totalPages > 1 && (
         <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">

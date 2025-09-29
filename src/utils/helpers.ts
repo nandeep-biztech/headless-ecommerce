@@ -1,5 +1,86 @@
-import { AccountAPI, ApiResponse } from "headless-api-wrapper-types";
-import padStart from "lodash/padStart";
+import { AccountAPI, ApiResponse, WidgetAPI } from "headless-api-wrapper-types";
+import { Store } from "@/types/common.types";
+import { ROUTES } from "@/constants/route";
+
+/**
+ * Parse various date formats and convert to ISO 8601 string
+ * @param dateString - The date string to parse
+ * @returns ISO 8601 formatted date string or current date if parsing fails
+ */
+export const parseDateToISO = (
+  dateString: string | null | undefined
+): string => {
+  if (!dateString) return new Date().toISOString();
+
+  try {
+    // Handle common date formats
+    let parsedDate: Date;
+
+    // Try direct parsing first
+    parsedDate = new Date(dateString);
+
+    // If invalid, try to clean and parse common formats
+    if (isNaN(parsedDate.getTime())) {
+      // Handle formats like "14 july 2025", "14 July 2025", etc.
+      const cleanedDate = dateString
+        .toLowerCase()
+        .replace(/\b(jan|january)\b/g, "01")
+        .replace(/\b(feb|february)\b/g, "02")
+        .replace(/\b(mar|march)\b/g, "03")
+        .replace(/\b(apr|april)\b/g, "04")
+        .replace(/\b(may)\b/g, "05")
+        .replace(/\b(jun|june)\b/g, "06")
+        .replace(/\b(jul|july)\b/g, "07")
+        .replace(/\b(aug|august)\b/g, "08")
+        .replace(/\b(sep|september)\b/g, "09")
+        .replace(/\b(oct|october)\b/g, "10")
+        .replace(/\b(nov|november)\b/g, "11")
+        .replace(/\b(dec|december)\b/g, "12")
+        .replace(/\s+/g, " ")
+        .trim();
+
+      parsedDate = new Date(cleanedDate);
+    }
+
+    // If still invalid, return current date
+    if (isNaN(parsedDate.getTime())) {
+      return new Date().toISOString();
+    }
+
+    // Double-check before calling toISOString
+    try {
+      return parsedDate.toISOString();
+    } catch {
+      return new Date().toISOString();
+    }
+  } catch {
+    return new Date().toISOString();
+  }
+};
+
+/**
+ * Get the current Node.js environment
+ * @returns The current environment ('development', 'production', 'test', etc.)
+ */
+export const getEnvironment = (): string => {
+  return process.env.NODE_ENV || "development";
+};
+
+/**
+ * Check if the current environment is development
+ * @returns True if the environment is development
+ */
+export const isDevelopment = (): boolean => {
+  return getEnvironment() === "development";
+};
+
+/**
+ * Check if the current environment is production
+ * @returns True if the environment is production
+ */
+export const isProduction = (): boolean => {
+  return getEnvironment() === "production";
+};
 
 export const delay = (ms: number) =>
   new Promise((resolve) => setTimeout(resolve, ms));
@@ -13,7 +94,7 @@ export const formatDate = (
   const date = new Date(dateString);
   if (isNaN(date.getTime())) return "N/A";
 
-  const day = padStart(date.getDate().toString(), 2, "0");
+  const day = date.getDate().toString().padStart(2, "0");
   const month = date.toLocaleString("en-US", { month: "short" });
   const fullMonth = date.toLocaleString("en-US", { month: "long" });
   const year = date.getFullYear();
@@ -159,3 +240,72 @@ export function getQuoteNotFoundResponse<T>() {
     data: null,
   } as T;
 }
+
+// Get store configurations from environment variables
+export const getStoreConfigurations = () => {
+  try {
+    const storeDetails = process.env.STORE_DETAILS;
+    if (!storeDetails) {
+      console.warn("STORE_DETAILS environment variable is not set");
+      return null;
+    }
+
+    return JSON.parse(storeDetails);
+  } catch (error) {
+    console.error("Error parsing STORE_DETAILS:", error);
+    return null;
+  }
+};
+
+/**
+ * Convert locale format from underscore to hyphen for BCP 47 compliance
+ * @param locale - The locale string to convert (e.g., "en_US" -> "en-US")
+ * @returns BCP 47 compliant locale string
+ */
+export const convertLocaleToBCP47 = (locale: string): string => {
+  if (!locale) return "en";
+
+  // Convert underscore to hyphen for BCP 47 compliance
+  return locale.replace(/_/g, "-");
+};
+
+// Generate href URL for language selection based on store configuration
+export const generateProductLink = (urlKey: string, storeURL: string) => {
+  return `${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+    urlKey: urlKey,
+  })}`;
+};
+
+export const generateLanguageHref = (
+  item: WidgetAPI.LanguageAvailable,
+  currentPathname: string = "",
+  currentStoreDetails: Store | null = null,
+  storeConfigurations: Store[] = []
+) => {
+  const selectedStoreConfig = storeConfigurations?.find(
+    (config: Store) =>
+      config.storeCode === item.storeCode &&
+      config.localeCode === item.localeCode &&
+      config.storeId === item.storeId
+  );
+
+  // Handle case where selectedStoreConfig is not found
+  if (!selectedStoreConfig) {
+    console.warn(`Store configuration not found for item:`, item);
+    return currentPathname || "/";
+  }
+
+  let actualPath = currentPathname;
+  if (currentStoreDetails?.withCode === true) {
+    actualPath = currentPathname.replace(/^\/[a-z]{2}/, "");
+  }
+
+  const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
+  const storeURL = `${protocol}://${selectedStoreConfig.url}`;
+
+  if (selectedStoreConfig?.withCode === true) {
+    return `${storeURL}/${selectedStoreConfig.storeCode}${actualPath}`;
+  } else {
+    return `${storeURL}${actualPath}`;
+  }
+};

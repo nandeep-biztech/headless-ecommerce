@@ -2,7 +2,6 @@
 
 import swiperConfig from "@/config/swiperConfig";
 import { ProductAPI } from "headless-api-wrapper-types";
-
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import { ProductCard } from "headless-ui-components/Product";
@@ -12,9 +11,10 @@ import { useProductCard } from "@/hooks/useProductCard";
 
 type ProductSliderProps = {
   products: ProductAPI.Product[];
+  title?: string;
 };
 
-const ProductSlider = ({ products }: ProductSliderProps) => {
+const ProductSlider = ({ products, title }: ProductSliderProps) => {
   const {
     cartAlert,
     clearCartAlert,
@@ -22,7 +22,7 @@ const ProductSlider = ({ products }: ProductSliderProps) => {
     clearWishlistAlert,
     checkProductInWishlist,
     getDefaultConfig,
-  } = useProductCard("product-sliders");
+  } = useProductCard("product-sliders", title);
 
   // Map products and check if they exist in wishlist
   const productsWithWishlist = checkProductInWishlist(products);
