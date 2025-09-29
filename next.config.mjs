@@ -27,13 +27,15 @@ config({
 /**
  * Security headers to protect against common web vulnerabilities
  * These headers are applied when ENABLE_SECURITY_HEADERS=true
+ * 
+ * Note: 'unsafe-inline' is added for Next.js compatibility.
+ * For production, consider implementing nonce-based CSP for better security.
  */
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
-    value: (
-      process.env.CONTENT_SECURITY_POLICY || "default-src 'self'"
-    ).replace(/\s{2,}/g, " "),
+    value:
+      "default-src 'self'; img-src 'self' staging-headless-backend.printxpand.tech data:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://www.gstatic.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self' https://dev-headless-backend.printxpand.net https://staging-headless-backend.printxpand.tech https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com;",
   },
   {
     key: "X-Frame-Options",

@@ -236,6 +236,7 @@ export async function GET(request: NextRequest): Promise<Response> {
         `settings-${currentStore.storeId}`,
         `header-${currentStore.storeId}`,
         `home-page-blogs-${currentStore.storeId}`,
+        `homepage`,
         `translation`,
       ];
 

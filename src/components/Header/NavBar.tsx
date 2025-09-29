@@ -111,25 +111,29 @@ const NavBar = ({
           )}
           {isMobile() && (
             <div className="xl:hidden *:py-4 *:border-b">
-              <LanguageSelection
-                ImageComponent={Image}
-                LinkComponent={Link}
-                language={languageData}
-                type="mobile"
-                currentStoreDetails={storeDetails}
-                isOpen={isLanguageOpen}
-                toggleDropdown={() => setIsLanguageOpen((prev) => !prev)}
-                getLanguageHref={getLanguageHref}
-              />
-              <CurrencySelection
-                currency={currencyData}
-                LinkComponent={Link}
-                type="mobile"
-                onCurrencySelect={onCurrencySelect}
-                isOpen={isCurrencyOpen}
-                homeLink={`${storeURL}${ROUTES.HOME}`}
-                toggleDropdown={() => setIsCurrencyOpen((prev) => !prev)}
-              />
+              {languageData.available.length > 1 && (
+                <LanguageSelection
+                  ImageComponent={Image}
+                  LinkComponent={Link}
+                  language={languageData}
+                  type="mobile"
+                  currentStoreDetails={storeDetails}
+                  isOpen={isLanguageOpen}
+                  toggleDropdown={() => setIsLanguageOpen((prev) => !prev)}
+                  getLanguageHref={getLanguageHref}
+                />
+              )}
+              {currencyData.available.length > 1 && (
+                <CurrencySelection
+                  currency={currencyData}
+                  LinkComponent={Link}
+                  type="mobile"
+                  onCurrencySelect={onCurrencySelect}
+                  isOpen={isCurrencyOpen}
+                  homeLink={`${storeURL}${ROUTES.HOME}`}
+                  toggleDropdown={() => setIsCurrencyOpen((prev) => !prev)}
+                />
+              )}
             </div>
           )}
         </div>

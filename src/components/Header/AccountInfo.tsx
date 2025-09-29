@@ -39,6 +39,9 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
             alt="Wishlist items"
             title="Wishlist items"
             className="min-w-6"
+            priority
+            loading="eager"
+            unoptimized
           />
           {Boolean(wishlistCount) && isLoggedIn && (
             <span className="absolute -top-2 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap text-center bg-error">
@@ -56,6 +59,9 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
             alt={localization.cart.cart}
             title={localization.cart.cart}
             className="min-w-6"
+            priority
+            loading="eager"
+            unoptimized
           />
           <span className="absolute -top-1.5 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap font-medium text-center bg-error">
             {cartDetails.cartCount}
@@ -72,6 +78,9 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
               alt={localization.quote.quote}
               title={localization.quote.quote}
               className="min-w-6"
+              priority
+              loading="eager"
+              unoptimized
             />
             <span className="absolute -top-1.5 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap font-medium text-center bg-error">
               {quoteDetails.quoteCount}
