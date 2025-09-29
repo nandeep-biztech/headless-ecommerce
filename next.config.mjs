@@ -189,12 +189,16 @@ const nextConfig = {
 
     // Web Vitals attribution for performance monitoring
     webVitalsAttribution: ["CLS", "FCP", "FID", "INP", "LCP", "TTFB"],
+
+    // Use cache for faster development
+    useCache: true,
   },
 
   // ============================================================================
   // IMAGE CONFIGURATION
   // ============================================================================
   images: {
+    formats: ["image/avif", "image/webp"],
     dangerouslyAllowSVG: true, // Allow SVG images (use with caution)
     remotePatterns: [
       {
