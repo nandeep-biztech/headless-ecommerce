@@ -30,6 +30,7 @@ import {
   AnalyticsHeadScripts,
   AnalyticsBodyScripts,
 } from "@/components/Analytics/AnalyticsLazyLoader";
+import PerformanceOptimizer from "@/components/PerformanceOptimizer";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -72,9 +73,10 @@ const dmSans = localFont({
     },
   ],
   display: "swap",
-  preload: false,
+  preload: true, // Enable preloading for critical fonts
   fallback: ["system-ui", "arial"],
   variable: "--font-dm-sans",
+  adjustFontFallback: false, // Disable font fallback adjustment for better performance
 });
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
@@ -150,6 +152,7 @@ export default async function RootLayout({
           />
         </head>
         <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
+          <PerformanceOptimizer />
           <AnalyticsBodyScripts
             metaPixelId={
               settings.data?.miscellaneous?.metaPixel?.enabled

@@ -20,14 +20,14 @@ const BannerSlider = ({
   type,
   sliderClassName = "rounded-lg static h-full",
 }: Props) => {
-  const slides = bannerDetails.map((banner) => ({
+  const slides = bannerDetails.map((banner, index) => ({
     id: banner.id,
     Component: DynamicHTMLRenderer,
     props: {
       htmlContent: banner.description,
       components: {},
       ImageComponent: Image,
-      imagePriority: true,
+      imagePriority: index === 0, // Only prioritize first image for LCP
       isMobile: isMobile(),
     },
   }));
