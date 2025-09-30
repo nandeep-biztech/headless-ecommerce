@@ -27,13 +27,6 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-// Static generation for optimal performance
-export const dynamic = "force-static";
-export const revalidate = 86400; // Revalidate every day
-
-// Add cache tags for manual revalidation
-export const tags = ["homepage"];
-
 const page = async () => {
   const lDic = await getLocaleDictionary();
   const settings =

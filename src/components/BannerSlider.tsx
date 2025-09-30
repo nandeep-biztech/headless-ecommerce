@@ -1,4 +1,5 @@
 "use client";
+
 import { BannerSwiperKeys, bannerSwiperConfig } from "@/config/swiperConfig";
 import { isMobile } from "@/utils/helpers";
 import { WidgetAPI } from "headless-api-wrapper-types";

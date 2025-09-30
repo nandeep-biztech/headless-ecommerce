@@ -7,6 +7,12 @@ import { NextRequest } from "next/server";
 import { Store } from "@/types/common.types";
 import { getStoreConfigurations } from "@/utils/helpers";
 import { updateLocaleDictionaries } from "@/modules/translation/utils/translationUpdater";
+import client from "@/lib/apiClient";
+import {
+  processBannerImages,
+  cleanupOldBannerImages,
+} from "@/utils/bannerImageProcessor";
+import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 
 interface ApiResponse {
   success: boolean;
@@ -236,7 +242,7 @@ export async function GET(request: NextRequest): Promise<Response> {
         `settings-${currentStore.storeId}`,
         `header-${currentStore.storeId}`,
         `home-page-blogs-${currentStore.storeId}`,
-        `homepage`,
+        `banner-data-${currentStore.storeId}`,
         `translation`,
       ];
 
@@ -316,6 +322,73 @@ export async function GET(request: NextRequest): Promise<Response> {
       };
     }
 
+    // Banner image processing
+    let bannerResult: {
+      success: boolean;
+      processedBanners?: number;
+      errors?: string[];
+    } | null = null;
+    try {
+      const clientApi = await client();
+      const bannerResponse = await clientApi.request("getBannerInfo").execute();
+
+      if (
+        bannerResponse?.data?.banners &&
+        bannerResponse.data.banners.length > 0
+      ) {
+        const imageProcessingResult = await processBannerImages(
+          bannerResponse.data.banners
+        );
+
+        bannerResult = {
+          success: imageProcessingResult.success,
+          processedBanners: imageProcessingResult.processedBanners.length,
+          errors: imageProcessingResult.errors,
+        };
+
+        // Clean up old banner images (older than 7 days)
+        cleanupOldBannerImages();
+
+        // Cache the processed banner data with local URLs
+        if (
+          imageProcessingResult.success &&
+          imageProcessingResult.processedBanners.length > 0
+        ) {
+          try {
+            const processedBannerData = {
+              banners: imageProcessingResult.processedBanners,
+              staticDetails: bannerResponse.data.staticDetails,
+            };
+            console.log("processedBannerData", processedBannerData);
+
+            // Cache the processed banner data using fetchWithCache
+            await fetchWithCache(async () => processedBannerData, {
+              cacheTitle: "banner-data",
+              tagsTitle: "banner-data",
+              additionalParamsList: ["storeId"],
+              revalidate: 60 * 60 * 24, // 24 hours
+            });
+            console.log(
+              `Cached processed banner data for store ${currentStore.storeId}`
+            );
+          } catch (cacheError) {
+            console.error("Failed to cache processed banner data:", cacheError);
+          }
+        }
+      } else {
+        bannerResult = {
+          success: true,
+          processedBanners: 0,
+        };
+      }
+    } catch (error) {
+      console.error("Banner image processing failed:", error);
+      bannerResult = {
+        success: false,
+        errors: [error instanceof Error ? error.message : "Unknown error"],
+      };
+    }
+
     // Log detailed information instead of sending in response
     console.log("Cache Revalidation Summary:", {
       store: {
@@ -341,6 +414,11 @@ export async function GET(request: NextRequest): Promise<Response> {
         }),
         ...(translationResult?.error && { error: translationResult.error }),
       },
+      bannerProcessing: {
+        success: bannerResult?.success ?? false,
+        processedBanners: bannerResult?.processedBanners ?? 0,
+        ...(bannerResult?.errors && { errors: bannerResult.errors }),
+      },
       customerGroups: customerGroups.length,
       currencies: currencyCodes.available.length,
     });
@@ -353,11 +431,16 @@ export async function GET(request: NextRequest): Promise<Response> {
         redisClearResult?.success
           ? `, ${redisClearResult.deletedCount} Redis keys cleared`
           : ""
-      }${translationResult?.success ? `, translations updated` : ""}.`,
+      }${translationResult?.success ? `, translations updated` : ""}${
+        bannerResult?.success && bannerResult.processedBanners
+          ? `, ${bannerResult.processedBanners} banner images processed`
+          : ""
+      }.`,
       undefined, // No responseData
       revalidationErrors.length > 0 ||
         !redisClearResult?.success ||
-        !translationResult?.success
+        !translationResult?.success ||
+        !bannerResult?.success
         ? "PARTIAL_REVALIDATION"
         : undefined
     );
