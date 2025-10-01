@@ -2,11 +2,8 @@
 
 import { ProductType, useProductTypes } from "@/hooks/useProductTypes";
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
-
-const ProductSlider = dynamic(() => import("@/components/ProductSlider"));
-const ProductBlockSkeleton = dynamic(() => import("./ProductBlockSkeleton"));
-
+import ProductSlider from "@/components/ProductSlider";
+import ProductBlockSkeleton from "./ProductBlockSkeleton";
 interface Props {
   productType: ProductType;
   blockTitle: string;

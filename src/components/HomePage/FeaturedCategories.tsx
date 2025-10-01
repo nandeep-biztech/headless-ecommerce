@@ -4,11 +4,7 @@ import { useEffect } from "react";
 import FeaturedCategorySkeleton from "./FeaturedCategorySkeleton";
 import categoryProps from "./categoryProps";
 import { useBannerAndCategory } from "@/hooks/useBannerAndCategory";
-import dynamic from "next/dynamic";
-
-const FeaturedCategorySlider = dynamic(
-  () => import("./FeaturedCategorySlider")
-);
+import FeaturedCategorySlider from "./FeaturedCategorySlider";
 
 interface Props {
   localization: {
