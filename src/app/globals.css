@@ -208,12 +208,12 @@ a {
 }
 .banner-slider {
   .banner-content {
-    @apply h-[calc(100dvh-124px)] lg:h-[calc(100dvh-154px)];
+    @apply h-[350px] lg:h-[calc(100dvh-154px)];
   }
 }
 header:has(.swiper .swiper-slide) ~ .banner-slider {
   .banner-content {
-    @apply h-[calc(100dvh-160px)] lg:h-[calc(100dvh-190px)];
+    @apply h-[350px] lg:h-[calc(100dvh-190px)];
   }
 }
 /* Mega menu Block section options */
@@ -472,4 +472,8 @@ input::file-selector-button {
 .grecaptcha-badge{
   z-index: 99999;
   background: white;
+}
+
+.max-w-32 {
+  max-width: 7rem;
 }

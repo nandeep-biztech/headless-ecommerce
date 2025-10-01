@@ -123,10 +123,6 @@ export default async function RootLayout({
     <ScrollPreserver>
       <html lang={convertLocaleToBCP47(localeToUse)}>
         <head>
-          {/* Preconnect to external domains for faster resource loading */}
-          <link rel="preconnect" href="https://www.google-analytics.com" />
-          <link rel="preconnect" href="https://www.googletagmanager.com" />
-          <link rel="preconnect" href="https://connect.facebook.net" />
           <AnalyticsHeadScripts
             headerHtml={settings.data?.miscellaneous?.header ?? ""}
             gaId={
