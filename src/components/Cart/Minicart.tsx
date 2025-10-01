@@ -8,11 +8,10 @@ import { useCart } from "@/hooks/useCart";
 import { CartAPI } from "headless-api-wrapper-types";
 import { CartSummaryPrice, MiniCartItems } from "headless-ui-components/Cart";
 import { Alert } from "headless-ui-components/Utilities/Alert";
-import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
-import { useCallback, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MiniCartSkeleton";
 import { TaxOptions } from "headless-ui-components/Utilities";
@@ -47,6 +46,10 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     validateCartQuantity,
   } = useCart();
   const { cartTaxSettings } = useSetting();
+  const debouncedHandleQuantityChangeRef = useRef<{
+    (item: CartAPI.Item, quantity: number): void;
+    cancel(): void;
+  } | null>(null); // Ref for the debounced function
 
   const handleViewCart = () => {
     refetchCartTotal();
@@ -63,10 +66,21 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     await removeItemFromCart(item);
   };
 
-  const debouncedHandleQuantityChange = useCallback(
-    debounce(handleQuantityChange, 800),
-    []
-  );
+  const debouncedHandleQuantityChange = async (
+    item: CartAPI.Item,
+    quantity: number
+  ) => {
+    // Initialize debounced function if not already created
+    if (!debouncedHandleQuantityChangeRef.current) {
+      const _ = (await import("lodash")).default;
+      debouncedHandleQuantityChangeRef.current = _.debounce(
+        handleQuantityChange,
+        800
+      );
+    }
+
+    debouncedHandleQuantityChangeRef.current(item, quantity);
+  };
 
   useEffect(() => {
     if (itemQuantities !== null) {
@@ -75,6 +89,15 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
       })();
     }
   }, [itemQuantities, updateQuantity]);
+
+  useEffect(() => {
+    return () => {
+      // Cancel any pending debounced calls
+      if (debouncedHandleQuantityChangeRef.current) {
+        debouncedHandleQuantityChangeRef.current.cancel();
+      }
+    };
+  }, []);
 
   const hasItems = cartDetails?.items?.length > 0;
 

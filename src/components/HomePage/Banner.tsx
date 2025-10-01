@@ -1,10 +1,12 @@
 "use client";
 
-import BannerSlider from "@/components/BannerSlider";
-import RenderHtml from "@/components/RenderHtml";
 import { useEffect } from "react";
 import BannerSkeleton from "./BannerSkeleton";
 import { useBannerAndCategory } from "@/hooks/useBannerAndCategory";
+import dynamic from "next/dynamic";
+
+const BannerSlider = dynamic(() => import("@/components/BannerSlider"));
+const RenderHtml = dynamic(() => import("@/components/RenderHtml"));
 
 const Banner = () => {
   const { bannerDetails, staticDetails, loading, fetchBannerDetails } =

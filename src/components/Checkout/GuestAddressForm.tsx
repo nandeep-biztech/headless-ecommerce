@@ -8,8 +8,7 @@ import {
 } from "headless-ui-components/Account";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import debounce from "lodash/debounce";
-import { useCallback, useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { emptyAddress } from "@/hooks/useCart";
 import { useAddress } from "@/hooks/useAddress";
@@ -44,6 +43,8 @@ const GuestAddressForm = ({
     fetchStates,
     defaultCountry,
   } = useAddress();
+  const debouncedPostcodeUpdateRef = useRef<{ (value: string): void; cancel(): void } | null>(null); // Ref for the debounced function
+  const debouncedRegionUpdateRef = useRef<{ (value: string | number): void; cancel(): void } | null>(null); // Ref for the debounced function
 
   useEffect(() => {
     if (
@@ -71,26 +72,39 @@ const GuestAddressForm = ({
     else setBillingAddressState(address);
   };
 
-  const debouncedPostcodeUpdate = useCallback(
-    debounce((value) => {
-      setAddressState({ postcode: value });
-    }, 500),
-    []
-  );
+  const debouncedPostcodeUpdate = async (value: string) => {
+    // Initialize debounced function if not already created
+    if (!debouncedPostcodeUpdateRef.current) {
+      const _ = (await import("lodash")).default;
+      debouncedPostcodeUpdateRef.current = _.debounce((value) => {
+        setAddressState({ postcode: value });
+      }, 500);
+    }
 
-  const debouncedRegionUpdate = useCallback(
-    debounce((value: string | number) => {
-      setAddressState({ regionId: String(value) });
-    }, 500),
-    []
-  );
+    debouncedPostcodeUpdateRef.current(value);
+  };
+
+  const debouncedRegionUpdate = async (value: string | number) => {
+    // Initialize debounced function if not already created
+    if (!debouncedRegionUpdateRef.current) {
+      const _ = (await import("lodash")).default;
+      debouncedRegionUpdateRef.current = _.debounce(
+        (value: string | number) => {
+          setAddressState({ regionId: String(value) });
+        },
+        500
+      );
+    }
+
+    debouncedRegionUpdateRef.current(value);
+  };
 
   const handleFieldChange = async (
     field: string,
     formData: AddAddressFormData
   ) => {
     if (field === "postcode") {
-      debouncedPostcodeUpdate(formData.postcode);
+      await debouncedPostcodeUpdate(formData.postcode);
     }
     if (field !== "countryId" && field !== "regionId" && field !== "postcode") {
       const updatedFormData = {
@@ -128,6 +142,18 @@ const GuestAddressForm = ({
       }
     }
   }, [sameAsShipping]);
+
+  useEffect(() => {
+    return () => {
+      // Cancel any pending debounced calls
+      if (debouncedPostcodeUpdateRef.current) {
+        debouncedPostcodeUpdateRef.current.cancel();
+      }
+      if (debouncedRegionUpdateRef.current) {
+        debouncedRegionUpdateRef.current.cancel();
+      }
+    };
+  }, []);
 
   return Object.keys(defaultAddress).length === 0 ||
     !defaultAddress?.countryId ? (

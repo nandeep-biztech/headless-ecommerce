@@ -28,7 +28,6 @@ import {
 } from "headless-ui-components/Auth";
 import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 
-import omit from "lodash/omit";
 import {
   useSearchParams,
   useRouter as useNavigationRouter,
@@ -70,13 +69,14 @@ export const useAuthenticate = () => {
   const handleRegister = async (data: RegisterFormData, reset: () => void) => {
     clearAlert();
     try {
-      const dataToSubmit = trimSpaces(omit(data, ["confirmPassword"]));
+      const _ = (await import("lodash")).default;
+      const dataToSubmit = trimSpaces(_.omit(data, ["confirmPassword"]));
       const { origin } = new URL(storeURL);
-      
+
       const response = await registerUser({
         ...dataToSubmit,
         redirectUrl: `${origin}${API_ROUTES.GET_ACCOUNT_VERIFY}`,
-        reCaptchaToken: await generateRecaptchaToken('registration')
+        reCaptchaToken: await generateRecaptchaToken("registration"),
       });
       if (response.status === "success") {
         reset();
@@ -100,7 +100,7 @@ export const useAuthenticate = () => {
     clearAlert();
     const dataToSubmit = {
       ...data,
-      reCaptchaToken: await generateRecaptchaToken('login')
+      reCaptchaToken: await generateRecaptchaToken("login"),
     };
     try {
       const response = await loginUser(dataToSubmit, tokenExpirySettings);
@@ -153,7 +153,7 @@ export const useAuthenticate = () => {
       const dataToSubmit = {
         ...data,
         resetPasswordUrl: `${storeURL}${ROUTES.RESET_PASSWORD}`,
-        reCaptchaToken: await generateRecaptchaToken('forgotPassword')
+        reCaptchaToken: await generateRecaptchaToken("forgotPassword"),
       };
       const response = await forgotPasswordUser(dataToSubmit);
       if (response.status === "success") {
@@ -182,12 +182,13 @@ export const useAuthenticate = () => {
   ) => {
     clearAlert();
     try {
-      const dataToSubmit = omit(data, ["confirmPassword"]);
+      const _ = (await import("lodash")).default;
+      const dataToSubmit = _.omit(data, ["confirmPassword"]);
       const response = await resetPasswordUser({
         ...dataToSubmit,
         id,
         resetToken: token,
-        reCaptchaToken: await generateRecaptchaToken('resetPassword')
+        reCaptchaToken: await generateRecaptchaToken("resetPassword"),
       });
       if (response.status === "success") {
         reset();

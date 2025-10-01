@@ -3,9 +3,7 @@
 import React from "react";
 import dynamic from "next/dynamic";
 
-const StaticBlock = dynamic(() => import("@/components/HomePage/StaticBlock"), {
-  ssr: false,
-});
+const StaticBlock = dynamic(() => import("@/components/HomePage/StaticBlock"));
 
 interface Props {
   name: string;

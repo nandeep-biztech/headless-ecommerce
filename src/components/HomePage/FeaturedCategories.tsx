@@ -1,10 +1,14 @@
 "use client";
 
-import FeaturedCategorySlider from "./FeaturedCategorySlider";
 import { useEffect } from "react";
 import FeaturedCategorySkeleton from "./FeaturedCategorySkeleton";
 import categoryProps from "./categoryProps";
 import { useBannerAndCategory } from "@/hooks/useBannerAndCategory";
+import dynamic from "next/dynamic";
+
+const FeaturedCategorySlider = dynamic(
+  () => import("./FeaturedCategorySlider")
+);
 
 interface Props {
   localization: {
@@ -13,17 +17,15 @@ interface Props {
 }
 
 const FeaturedCategories = ({ localization: { categories } }: Props) => {
-  const {
-    categoryList,
-    loadingFeaturedCategories,
-    fetchCategory
-  } = useBannerAndCategory();
+  const { categoryList, loadingFeaturedCategories, fetchCategory } =
+    useBannerAndCategory();
 
   useEffect(() => {
     fetchCategory();
   }, [fetchCategory]);
 
-  if (loadingFeaturedCategories) return <FeaturedCategorySkeleton length={6} {...categoryProps} />;
+  if (loadingFeaturedCategories)
+    return <FeaturedCategorySkeleton length={6} {...categoryProps} />;
 
   return (
     <>
