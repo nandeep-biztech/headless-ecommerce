@@ -34,8 +34,9 @@ config({
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
-    value:
-      "default-src 'self'; img-src 'self' staging-headless-backend.printxpand.tech data: https://www.facebook.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://www.google-analytics.com https://www.gstatic.com https://www.google.com https://connect.facebook.net https://googleads.g.doubleclick.net; style-src 'self' 'unsafe-inline'; font-src 'self' data:; frame-src 'self' https://dev-headless-backend.printxpand.net https://staging-headless-backend.printxpand.tech https://www.youtube.com https://www.youtube-nocookie.com https://www.google.com https://www.googletagmanager.com; connect-src 'self' https://www.google-analytics.com https://www.googletagmanager.com https://www.google.com https://connect.facebook.net https://googleads.g.doubleclick.net https://www.googleadservices.com;",
+    value: (
+      process.env.CONTENT_SECURITY_POLICY || "default-src 'self'"
+    ).replace(/\s{2,}/g, " "),
   },
   {
     key: "X-Frame-Options",
@@ -200,10 +201,11 @@ const nextConfig = {
   // IMAGE CONFIGURATION
   // ============================================================================
   images: {
-    formats: ["image/webp", "image/avif"], // Add AVIF support for better compression
+    formats: ["image/avif", "image/webp"], // Prioritize AVIF for better compression, fallback to WebP
     dangerouslyAllowSVG: true, // Allow SVG images (use with caution)
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840], // Optimized device sizes for mobile
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384], // Common image sizes
+    minimumCacheTTL: 31536000, // 1 year cache for optimized images
     remotePatterns: [
       {
         protocol: "https",

@@ -7,11 +7,11 @@ import { getCMSPage } from "@/actions/widget";
 import { homePageIdentifierConfig } from "@/utils/validation";
 import { Metadata } from "next";
 import Banner from "@/components/HomePage/Banner";
-import FeaturedCategories from "@/components/HomePage/FeaturedCategories";
-import BrandedProducts from "@/components/HomePage/BrandedProducts";
-import Blog from "@/components/Blog";
-import GenericComponent from "@/components/HomePage/GenericComponent";
-import ProductBlock from "@/components/ProductBlock";
+import FeaturedCategoriesContainer from "@/components/HomePage/FeaturedCategoriesContainer";
+import BrandedProductsContainer from "@/components/HomePage/BrandedProductsContainer";
+import BlogContainer from "@/components/Blog/BlogContainer";
+import GenericComponentContainer from "@/components/HomePage/GenericComponentContainer";
+import ProductBlockContainer from "@/components/ProductBlock/ProductBlockContainer";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const settings =
@@ -51,38 +51,38 @@ const page = async () => {
   const knownComponents: Record<string, JSX.Element> = {
     Banner: <Banner />,
     FeaturedCategories: (
-      <FeaturedCategories
+      <FeaturedCategoriesContainer
         localization={{
           categories: lDic.general.categories,
         }}
       />
     ),
     PopularProducts: (
-      <ProductBlock
+      <ProductBlockContainer
         productType="popular"
         blockTitle={lDic.products.popularProducts}
       />
     ),
     TrendingProducts: (
-      <ProductBlock
+      <ProductBlockContainer
         productType="trending"
         blockTitle={lDic.products.trendingProducts}
       />
     ),
     BrandedProducts: (
-      <BrandedProducts
+      <BrandedProductsContainer
         localization={{
           brandedProductsTitle: lDic.products.brandedProducts,
         }}
       />
     ),
     NewArrivalProducts: (
-      <ProductBlock
+      <ProductBlockContainer
         productType="newArrivals"
         blockTitle={lDic.products.newArrivalProducts}
       />
     ),
-    Blog: <Blog />,
+    Blog: <BlogContainer />,
   };
 
   const regex = /{{\s*(\w+)\s*}}/g;
@@ -99,7 +99,7 @@ const page = async () => {
     if (knownComponents[key]) {
       components[key] = knownComponents[key];
     } else {
-      components[key] = <GenericComponent name={key} />;
+      components[key] = <GenericComponentContainer name={key} />;
     }
   }
 

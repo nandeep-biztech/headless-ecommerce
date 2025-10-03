@@ -1,6 +1,5 @@
 import localFont from "next/font/local";
 import "@/app/fontawesome/all.min.css";
-import "swiper/css/bundle";
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";

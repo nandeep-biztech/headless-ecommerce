@@ -7,8 +7,8 @@ interface Props {
   name: string;
 }
 
-const GenericComponent = ({ name }: Props) => {
+const GenericComponentContent = ({ name }: Props) => {
   return <StaticBlock blockType={name} />;
 };
 
-export default GenericComponent;
+export default GenericComponentContent;

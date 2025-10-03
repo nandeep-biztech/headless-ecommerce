@@ -1,12 +1,13 @@
 import type { Config } from "tailwindcss";
+import { tailwindSafelist } from "./tailwind-safelist";
 
 const config: Config = {
   presets: [
     {
-      content: ["./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}"],
-      safelist: [
-        'left-20',
+      content: [
+        "./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}",
       ],
+      safelist: tailwindSafelist,
       theme: {
         extend: {},
       },
@@ -65,22 +66,22 @@ const config: Config = {
           "100%": { transform: "translateX(100%)" },
         },
         overlayShow: {
-					from: { opacity: "0" },
-					to: { opacity: "1" },
-				},
-				contentShow: {
-					from: {
-						opacity: "0",
-						transform: "translate(-50%, -48%) scale(0.96)",
-					},
-					to: { opacity: "1", transform: "translate(-50%, -50%) scale(1)" },
-				},
+          from: { opacity: "0" },
+          to: { opacity: "1" },
+        },
+        contentShow: {
+          from: {
+            opacity: "0",
+            transform: "translate(-50%, -48%) scale(0.96)",
+          },
+          to: { opacity: "1", transform: "translate(-50%, -50%) scale(1)" },
+        },
       },
       animation: {
         slideDown: "slideDown 300ms ease-in",
         slideUp: "slideUp 300ms ease-in",
         overlayShow: "overlayShow 150ms cubic-bezier(0.16, 1, 0.3, 1)",
-				contentShow: "contentShow 150ms cubic-bezier(0.16, 1, 0.3, 1)",
+        contentShow: "contentShow 150ms cubic-bezier(0.16, 1, 0.3, 1)",
       },
     },
   },
