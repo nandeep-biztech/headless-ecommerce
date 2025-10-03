@@ -3,11 +3,9 @@
 import { BannerSwiperKeys, bannerSwiperConfig } from "@/config/swiperConfig";
 import { isMobile } from "@/utils/helpers";
 import { WidgetAPI } from "headless-api-wrapper-types";
-import {
-  DynamicHTMLRenderer,
-  SwiperContentSlider,
-} from "headless-ui-components/Utilities";
+import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Image from "next/image";
+import DynamicHTMLRenderer from "./DynamicHTMLRenderer";
 
 interface Props {
   bannerDetails: WidgetAPI.Banner[];
