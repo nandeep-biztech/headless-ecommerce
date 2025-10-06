@@ -7,8 +7,6 @@ import {
   tokenExpiryConfig,
   customerGroupsConfig,
   currencyConfig,
-  homePageIdentifierConfig,
-  miscellaneousConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 
@@ -25,12 +23,6 @@ export async function fetchSettings(): Promise<SettingsAPI.SettingsResponse> {
         additionalParamsList: ["storeId"],
       }
     );
-
-    // Add homePageIdentifier statically to the response
-    if (response.status === "success" && response.data) {
-      response.data.homePageIdentifier = homePageIdentifierConfig;
-      response.data.miscellaneous = miscellaneousConfig;
-    }
 
     return response;
   } catch (error) {

@@ -167,14 +167,16 @@ const ProductListLayout = ({
       sortOrder: searchParams.get("sortOrder") ?? "",
       pageSize: Number(searchParams.get("pageSize")) || currentRowsPerPage,
       filters: {
-        ...filterState.keys.reduce((acc, key) => {
-          const values = searchParams.getAll(`filters[${key}]`);
-          if (values.length > 0) acc[key] = values;
-          return acc;
-        }, {} as Filters),
-        ...(searchParams.getAll("filters[category_id]").length > 0 && {
-          category_id: searchParams.getAll("filters[category_id]"),
-        }),
+        // Dynamically extract all filter keys from URL parameters
+        ...Array.from(searchParams.entries())
+          .filter(([key]) => key.startsWith("filters[") && key.endsWith("]"))
+          .reduce((acc, [key]) => {
+            const filterKey = key.slice(8, -1); // Remove 'filters[' and ']'
+            if (!acc[filterKey]) {
+              acc[filterKey] = searchParams.getAll(key);
+            }
+            return acc;
+          }, {} as Filters),
       },
     }),
     [searchParams, filterState.keys, currentRowsPerPage]

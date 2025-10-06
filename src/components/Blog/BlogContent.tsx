@@ -1,7 +1,7 @@
 "use client";
 
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { formatDate, generateRoute } from "@/utils/helpers";
+import { formatDate, generateRoute, parseDateToISO } from "@/utils/helpers";
 import { BlogAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
@@ -21,6 +21,7 @@ interface Props {
 const BlogContent = ({ containerClass }: Props) => {
   const { localization, storeURL } = useContext(LocalizationContext);
   const [blogs, setBlogs] = useState<BlogAPI.Blog[]>([]);
+  const [originalBlogs, setOriginalBlogs] = useState<BlogAPI.Blog[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { blogSettings } = useSetting();
@@ -37,10 +38,12 @@ const BlogContent = ({ containerClass }: Props) => {
         ).data?.blogs;
 
         if (blogs && blogs.length > 0) {
+          setOriginalBlogs(blogs);
           setBlogs(
             blogs.map((blog) => ({ ...blog, date: formatDate(blog.date) }))
           );
         } else {
+          setOriginalBlogs([]);
           setBlogs([]);
         }
       } catch (error) {
@@ -69,12 +72,12 @@ const BlogContent = ({ containerClass }: Props) => {
     <>
       {/* Blog Schema */}
       <ArticleSchema
-        articles={blogs.map((blog) => ({
+        articles={originalBlogs.map((blog) => ({
           type: "BlogPosting",
           headline: blog.name,
           description: blog.shortDescription,
           image: blog.image ? [blog.image] : [],
-          datePublished: new Date(blog.date).toISOString(),
+          datePublished: parseDateToISO(blog.date),
           author: [], // TODO: Add author
           url: `${storeURL}${generateRoute(ROUTES.POST_BLOGS, {
             blogUrl: blogSettings.blogUrl,

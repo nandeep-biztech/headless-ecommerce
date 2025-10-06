@@ -23,13 +23,28 @@ import {
 import { useSetting } from "@/contexts/SettingContext";
 import Cookies from "js-cookie";
 import { TaxOptions } from "@/constants";
+import { GTM_EVENTS } from "@/constants/gtmEvents";
+
+/**
+ * Helper function to check if a GTM event is allowed
+ */
+const isEventAllowed = (
+  eventName: string,
+  allowedEvents: string[]
+): boolean => {
+  return allowedEvents.includes(eventName);
+};
 
 /**
  * Custom hook for GTM e-commerce event tracking
  */
 export const useGTMEvents = () => {
-  const { currencySettings } = useSetting();
-  const { cartTaxSettings } = useSetting();
+  const { currencySettings, miscellaneousSettings, cartTaxSettings } =
+    useSetting();
+
+  // Get allowed events from settings
+  const allowedEvents =
+    miscellaneousSettings?.googleTagManager?.googleAnalytics?.events || [];
 
   // Track view item list (category/search pages)
   const trackViewItemListEvent = useCallback(
@@ -41,6 +56,11 @@ export const useGTMEvents = () => {
         searchText?: string;
       } = {}
     ) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.VIEW_ITEM_LIST, allowedEvents)) {
+        return;
+      }
+
       const {
         productListTitle,
         isSearchPage = false,
@@ -82,7 +102,7 @@ export const useGTMEvents = () => {
         currency,
       });
     },
-    [currencySettings]
+    [currencySettings, allowedEvents]
   );
 
   // Track select item (product clicked from list)
@@ -95,6 +115,11 @@ export const useGTMEvents = () => {
         searchText?: string;
       } = {}
     ) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.SELECT_ITEM, allowedEvents)) {
+        return;
+      }
+
       const {
         productListTitle = "",
         isSearchPage = false,
@@ -130,12 +155,17 @@ export const useGTMEvents = () => {
         item_list_id: itemListId,
       });
     },
-    [currencySettings]
+    [currencySettings, allowedEvents]
   );
 
   // Track view item (product detail page view)
   const trackViewItemEvent = useCallback(
     (product: ProductAPI.ProductDetailsResult) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.VIEW_ITEM, allowedEvents)) {
+        return;
+      }
+
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
@@ -184,12 +214,17 @@ export const useGTMEvents = () => {
         items: [gtmItem],
       });
     },
-    [currencySettings]
+    [currencySettings, allowedEvents]
   );
 
   // Track add to cart (product added to cart)
   const trackAddToCartEvent = useCallback(
     (cartItems: CartAPI.CartItem[]) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.ADD_TO_CART, allowedEvents)) {
+        return;
+      }
+
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
@@ -213,12 +248,17 @@ export const useGTMEvents = () => {
         items: gtmItems,
       });
     },
-    [currencySettings]
+    [currencySettings, allowedEvents]
   );
 
   // Track remove from cart (product removed from cart)
   const trackRemoveFromCartEvent = useCallback(
     (cartItems: CartAPI.Item[]) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.REMOVE_FROM_CART, allowedEvents)) {
+        return;
+      }
+
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
@@ -247,12 +287,17 @@ export const useGTMEvents = () => {
         items: gtmItems,
       });
     },
-    [currencySettings]
+    [currencySettings, allowedEvents]
   );
 
   // Track view cart (user views shopping cart)
   const trackViewCartEvent = useCallback(
     (cartItems: CartAPI.Item[]) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.VIEW_CART, allowedEvents)) {
+        return;
+      }
+
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
@@ -281,12 +326,17 @@ export const useGTMEvents = () => {
         items: gtmItems,
       });
     },
-    [currencySettings, cartTaxSettings]
+    [currencySettings, cartTaxSettings, allowedEvents]
   );
 
   // Track begin checkout (user starts checkout process)
   const trackBeginCheckoutEvent = useCallback(
     (cartItems: CartAPI.Item[]) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.BEGIN_CHECKOUT, allowedEvents)) {
+        return;
+      }
+
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
@@ -315,12 +365,17 @@ export const useGTMEvents = () => {
         items: gtmItems,
       });
     },
-    [currencySettings, cartTaxSettings]
+    [currencySettings, cartTaxSettings, allowedEvents]
   );
 
   // Track add shipping info (user adds shipping information)
   const trackAddShippingInfoEvent = useCallback(
     (cartItems: CartAPI.Item[], carrierTitle?: string) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.ADD_SHIPPING_INFO, allowedEvents)) {
+        return;
+      }
+
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
@@ -352,12 +407,17 @@ export const useGTMEvents = () => {
         }),
       });
     },
-    [currencySettings, cartTaxSettings]
+    [currencySettings, cartTaxSettings, allowedEvents]
   );
 
   // Track add payment info (user adds payment information)
   const trackAddPaymentInfoEvent = useCallback(
     (cartItems: CartAPI.Item[], paymentMethod?: string) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.ADD_PAYMENT_INFO, allowedEvents)) {
+        return;
+      }
+
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
@@ -389,7 +449,7 @@ export const useGTMEvents = () => {
         }),
       });
     },
-    [currencySettings, cartTaxSettings]
+    [currencySettings, cartTaxSettings, allowedEvents]
   );
 
   // Track purchase (order completed successfully)
@@ -403,6 +463,11 @@ export const useGTMEvents = () => {
         tax?: number;
       }
     ) => {
+      // Check if event is allowed
+      if (!isEventAllowed(GTM_EVENTS.PURCHASE, allowedEvents)) {
+        return;
+      }
+
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
@@ -435,7 +500,7 @@ export const useGTMEvents = () => {
         ...(orderData.tax && { tax: orderData.tax }),
       });
     },
-    [currencySettings, cartTaxSettings]
+    [currencySettings, cartTaxSettings, allowedEvents]
   );
 
   return {
