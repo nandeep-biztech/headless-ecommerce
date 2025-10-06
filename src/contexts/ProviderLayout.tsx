@@ -81,7 +81,7 @@ const ProviderLayout = ({
       })();
     }
 
-    broadcast.onmessage = (
+    const handleMessage = (
       messageEvent: MessageEvent<{ type: "login" | "logout" }>
     ) => {
       const { type: eventType } = messageEvent.data;
@@ -90,8 +90,18 @@ const ProviderLayout = ({
       }
     };
 
+    broadcast.onmessage = handleMessage;
+
+    // Add beforeunload event listener to close the channel for bfcache compatibility
+    const handleBeforeUnload = () => {
+      broadcast.close();
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
     return () => {
       broadcast.close();
+      window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
 

@@ -1,18 +1,15 @@
 "use client";
 
-import BannerSlider from "@/components/BannerSlider";
-import RenderHtml from "@/components/RenderHtml";
 import { useEffect } from "react";
 import BannerSkeleton from "./BannerSkeleton";
 import { useBannerAndCategory } from "@/hooks/useBannerAndCategory";
+import BannerSlider from "@/components/BannerSlider";
+import RenderHtml from "@/components/RenderHtml";
+
 
 const Banner = () => {
-  const {
-    bannerDetails,
-    staticDetails,
-    loading,
-    fetchBannerDetails,
-  } = useBannerAndCategory();
+  const { bannerDetails, staticDetails, loading, fetchBannerDetails } =
+    useBannerAndCategory();
 
   useEffect(() => {
     fetchBannerDetails();

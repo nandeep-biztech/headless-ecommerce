@@ -10,10 +10,9 @@ import {
   SearchSuggestions,
   ViewAllButton,
 } from "headless-ui-components/SearchBar";
-import debounce from "lodash/debounce";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -30,6 +29,10 @@ const SearchBar = () => {
   );
   const [loading, setLoading] = useState<boolean>(false);
   const searchBarRef = useRef<HTMLDivElement>(null); // Ref for the search bar container
+  const debouncedFetchRef = useRef<{
+    (query: string): void;
+    cancel(): void;
+  } | null>(null); // Ref for the debounced function
   const [mounted, setMounted] = useState(false);
   const { localization, storeURL } = useLocalization();
 
@@ -61,19 +64,21 @@ const SearchBar = () => {
     }
   };
 
-  const debouncedFetchSuggestions = useCallback(
-    debounce((query: string) => {
-      fetchSuggestions(query);
-    }, 400),
-    []
-  );
-
-  const handleInputChange = (value: string) => {
+  const handleInputChange = async (value: string) => {
     if (value.startsWith(" ")) {
       return;
     }
     setQuery(value);
-    debouncedFetchSuggestions(value);
+
+    // Initialize debounced function if not already created
+    if (!debouncedFetchRef.current) {
+      const _ = (await import("lodash")).default;
+      debouncedFetchRef.current = _.debounce((query: string) => {
+        fetchSuggestions(query);
+      }, 400);
+    }
+
+    debouncedFetchRef.current(value);
   };
 
   const handleClickOutside = (event: MouseEvent) => {
@@ -92,9 +97,12 @@ const SearchBar = () => {
     return () => {
       window.removeEventListener("scroll", handleScroll);
       document.removeEventListener("mousedown", handleClickOutside);
-      debouncedFetchSuggestions.cancel();
+      // Cancel any pending debounced calls
+      if (debouncedFetchRef.current) {
+        debouncedFetchRef.current.cancel();
+      }
     };
-  }, [debouncedFetchSuggestions]);
+  }, []);
 
   useEffect(() => {
     setMounted(true);

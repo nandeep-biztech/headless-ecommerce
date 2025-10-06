@@ -113,33 +113,6 @@ a {
       @apply hover:bg-lightgray/[.08] leading-7 py-1 px-2 rounded-md cursor-pointer outline-none transition-all duration-300 ease-in mb-0.5 last:mb-0;
     }
   }
-  /* Gallery Active Slider */
-  .product-detail-slider {
-    .swiper-slide {
-      div {
-        @apply border border-transparent rounded-lg;
-      }
-      &.swiper-slide-thumb-active {
-        div {
-          @apply border-black;
-        }
-      }
-    }
-    .swiper-thumbs {
-      .swiper-button-prev {
-        @apply top-[calc(50%+8px)] md:top-7 left-3 md:left-1/2 md:-translate-x-1/2 -rotate-90 md:rotate-0;
-        &::after {
-          --tw-content: "\f062";
-        }
-      }
-      .swiper-button-next {
-        @apply top-[calc(50%+8px)] md:top-[calc(100%-28px)] left-[calc(100%-40px)] -rotate-90 md:rotate-0 md:left-1/2 md:-translate-x-1/2;
-        &::after {
-          --tw-content: "\f063";
-        }
-      }
-    }
-  }
   /* Scrollbar handle and thumb Design */
   .scrollbar {
     &::-webkit-scrollbar {
@@ -168,54 +141,6 @@ a {
   }
 }
 
-/* Slider Arrow CSS */
-.swiper-button-next,
-.swiper-button-prev {
-  @apply border flex items-center justify-center transition-all duration-300 ease-in rounded-[50%] top-[calc(263px/2)] bg-white w-8 h-8 md:w-10 md:h-10 hover:border-primary after:content-['\f054'] after:font-black after:text-[12px] md:after:text-base after:transition-all after:duration-300 after:ease-in after:text-slate-900 font-['Font_Awesome_6_Free',sans-serif] after:font-['Font_Awesome_6_Free',sans-serif];
-  &:hover {
-    &::after {
-      @apply text-primary;
-    }
-  }
-  &.swiper-button-lock {
-    @apply hidden;
-  }
-}
-.swiper-button-next {
-  @apply md:-right-5;
-}
-.swiper-button-prev {
-  @apply after:content-['\f053'] md:-left-5;
-}
-.branded-product {
-  .swiper-button-next,
-  .swiper-button-prev {
-    @apply top-[calc(314px/2)] md:top-[calc(412px/2)];
-  }
-}
-.categories-slider-wrapper {
-  .swiper-button-next,
-  .swiper-button-prev {
-    @apply top-1/2;
-  }
-}
-/* Swiper Dots CSS */
-.swiper-pagination-bullet {
-  @apply w-2 h-2 border border-slate-900 border-opacity-30 bg-transparent !mx-0.5 opacity-100 transition-all duration-300 ease-in rounded-lg;
-}
-.swiper-pagination-bullet-active {
-  @apply w-4 bg-slate-900 border-transparent;
-}
-.banner-slider {
-  .banner-content {
-    @apply h-[calc(100dvh-124px)] lg:h-[calc(100dvh-154px)];
-  }
-}
-header:has(.swiper .swiper-slide) ~ .banner-slider {
-  .banner-content {
-    @apply h-[calc(100dvh-160px)] lg:h-[calc(100dvh-190px)];
-  }
-}
 /* Mega menu Block section options */
 .block-right {
   .categories {
@@ -472,4 +397,8 @@ input::file-selector-button {
 .grecaptcha-badge{
   z-index: 99999;
   background: white;
+}
+
+.max-w-32 {
+  max-width: 7rem;
 }

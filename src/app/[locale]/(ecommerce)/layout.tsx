@@ -1,6 +1,5 @@
 import localFont from "next/font/local";
 import "@/app/fontawesome/all.min.css";
-import "swiper/css/bundle";
 import "@/app/globals.css";
 import createApiClientInstance from "@/lib/apiClient";
 import { getCookie } from "@/utils/cookies";
@@ -30,6 +29,7 @@ import {
   AnalyticsHeadScripts,
   AnalyticsBodyScripts,
 } from "@/components/Analytics/AnalyticsLazyLoader";
+import PerformanceOptimizer from "@/components/PerformanceOptimizer";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -72,9 +72,10 @@ const dmSans = localFont({
     },
   ],
   display: "swap",
-  preload: false,
+  preload: true, // Enable preloading for critical fonts
   fallback: ["system-ui", "arial"],
   variable: "--font-dm-sans",
+  adjustFontFallback: false, // Disable font fallback adjustment for better performance
 });
 
 type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
@@ -121,10 +122,6 @@ export default async function RootLayout({
     <ScrollPreserver>
       <html lang={convertLocaleToBCP47(localeToUse)}>
         <head>
-          {/* Preconnect to external domains for faster resource loading */}
-          <link rel="preconnect" href="https://www.google-analytics.com" />
-          <link rel="preconnect" href="https://www.googletagmanager.com" />
-          <link rel="preconnect" href="https://connect.facebook.net" />
           <AnalyticsHeadScripts
             headerHtml={settings.data?.miscellaneous?.header ?? ""}
             gaId={
@@ -150,6 +147,7 @@ export default async function RootLayout({
           />
         </head>
         <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
+          <PerformanceOptimizer />
           <AnalyticsBodyScripts
             metaPixelId={
               settings.data?.miscellaneous?.metaPixel?.enabled

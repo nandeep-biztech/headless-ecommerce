@@ -13,7 +13,9 @@ interface Props {
   };
 }
 
-const BrandedProducts = ({ localization: { brandedProductsTitle } }: Props) => {
+const BrandedProductsContent = ({
+  localization: { brandedProductsTitle },
+}: Props) => {
   const { brandedProducts, loading, fetchProductByType } = useProductTypes();
 
   useEffect(() => {
@@ -24,16 +26,14 @@ const BrandedProducts = ({ localization: { brandedProductsTitle } }: Props) => {
   const backgroundImage = brandedProducts?.data?.backgroundImage ?? "";
   const bannerDetails = brandedProducts?.data?.bannerDetails ?? [];
 
-  if (loading) return <BrandedSkeleton />;
+  if (loading) return <BrandedSkeleton />; // Loading is handled by the container
   if (productList.length === 0 && bannerDetails.length === 0) return null;
 
   return (
     <section
       className="branded-product py-[40px] xl:py-[54px] 2xl:py-[70px] mb-[40px] xl:mb-[54px] 2xl:mb-[70px] bg-cover bg-no-repeat"
       style={{
-        backgroundImage: backgroundImage
-          ? `url(${backgroundImage})`
-          : `url(${BRANDED_PRODUCT_BG_IMAGE})`,
+        backgroundImage: `url(${BRANDED_PRODUCT_BG_IMAGE})`,
         backgroundColor: backgroundImage ? undefined : "#f0f0f0",
       }}
     >
@@ -77,4 +77,4 @@ const BrandedProducts = ({ localization: { brandedProductsTitle } }: Props) => {
   );
 };
 
-export default BrandedProducts;
+export default BrandedProductsContent;

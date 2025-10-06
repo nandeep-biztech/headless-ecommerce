@@ -27,6 +27,9 @@ config({
 /**
  * Security headers to protect against common web vulnerabilities
  * These headers are applied when ENABLE_SECURITY_HEADERS=true
+ *
+ * Note: 'unsafe-inline' is added for Next.js compatibility.
+ * For production, consider implementing nonce-based CSP for better security.
  */
 const securityHeaders = [
   {
@@ -189,13 +192,20 @@ const nextConfig = {
 
     // Web Vitals attribution for performance monitoring
     webVitalsAttribution: ["CLS", "FCP", "FID", "INP", "LCP", "TTFB"],
+
+    // Use cache for faster development
+    useCache: true,
   },
 
   // ============================================================================
   // IMAGE CONFIGURATION
   // ============================================================================
   images: {
+    formats: ["image/avif", "image/webp"], // Prioritize AVIF for better compression, fallback to WebP
     dangerouslyAllowSVG: true, // Allow SVG images (use with caution)
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840], // Optimized device sizes for mobile
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384], // Common image sizes
+    minimumCacheTTL: 31536000, // 1 year cache for optimized images
     remotePatterns: [
       {
         protocol: "https",

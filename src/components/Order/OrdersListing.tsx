@@ -4,7 +4,7 @@ import { OrderAPI, ProductAPI } from "headless-api-wrapper-types";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import Image from "next/image";
 import { Table } from "headless-ui-components/Utilities/Table";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { getOrders, reOrder } from "@/actions/order";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import {
@@ -16,7 +16,6 @@ import Link from "next/link";
 import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { getStartEndDate } from "./helper";
-import { debounce } from "lodash";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { useRouter } from "nextjs-toploader/app";
@@ -104,7 +103,7 @@ const useColumns = ({
             ></i>
           </Link>
 
-          {row.canReorder ?
+          {row.canReorder ? (
             <i
               className={`fa-solid fa-arrows-rotate text-lightgray cursor-pointer transition-all duration-300 ease-in 
               ${
@@ -115,7 +114,9 @@ const useColumns = ({
               title={localization.orderDetails.reorder}
               onClick={() => reOrder(row.orderId)}
             ></i>
-          : ""}
+          ) : (
+            ""
+          )}
         </p>
       ),
       center: true,
@@ -159,6 +160,7 @@ const OrdersListing = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { localization } = useLocalization();
   const { handleScrollToTop } = useScrollTop();
+  const debouncedFetchOrdersRef = useRef<{ (searchTerm: string): void; cancel(): void } | null>(null); // Ref for the debounced function
 
   const router = useRouter();
   const handleReOrder = async (orderId: string) => {
@@ -224,9 +226,11 @@ const OrdersListing = ({
     }
   };
 
-  const debouncedFetchOrders = useMemo(
-    () =>
-      debounce((searchTerm: string) => {
+  const debouncedFetchOrders = async (searchTerm: string) => {
+    // Initialize debounced function if not already created
+    if (!debouncedFetchOrdersRef.current) {
+      const _ = (await import("lodash")).default;
+      debouncedFetchOrdersRef.current = _.debounce((searchTerm: string) => {
         const sanitizedQuery = sanitizeInput(searchTerm);
 
         if (
@@ -243,18 +247,20 @@ const OrdersListing = ({
           ...(date && { filters: date }),
         }).then(() => handleScrollToTop("accountTop"));
         setCurrentPage(1);
-      }, 400),
-    [date, rowsPerPage, setCurrentPage, handleScrollToTop]
-  );
+      }, 400);
+    }
 
-  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
+    debouncedFetchOrdersRef.current(searchTerm);
+  };
+
+  const handleSearch = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const newSearchTerm = event.target.value;
     if (newSearchTerm.startsWith(" ")) {
       return;
     }
 
     setSearchTerm(newSearchTerm);
-    debouncedFetchOrders(newSearchTerm);
+    await debouncedFetchOrders(newSearchTerm);
   };
 
   const handleFilterSelect = (selectedFilter: string) => {
@@ -287,6 +293,15 @@ const OrdersListing = ({
       }).then(() => handleScrollToTop("accountTop"));
     }
   };
+
+  useEffect(() => {
+    return () => {
+      // Cancel any pending debounced calls
+      if (debouncedFetchOrdersRef.current) {
+        debouncedFetchOrdersRef.current.cancel();
+      }
+    };
+  }, []);
 
   return (
     <div className="border rounded-lg p-4 lg:p-7 order-table">

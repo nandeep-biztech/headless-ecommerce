@@ -1,12 +1,11 @@
 "use client";
+
 import { BannerSwiperKeys, bannerSwiperConfig } from "@/config/swiperConfig";
 import { isMobile } from "@/utils/helpers";
 import { WidgetAPI } from "headless-api-wrapper-types";
-import {
-  DynamicHTMLRenderer,
-  SwiperContentSlider,
-} from "headless-ui-components/Utilities";
+import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Image from "next/image";
+import DynamicHTMLRenderer from "./DynamicHTMLRenderer";
 
 interface Props {
   bannerDetails: WidgetAPI.Banner[];
@@ -19,14 +18,14 @@ const BannerSlider = ({
   type,
   sliderClassName = "rounded-lg static h-full",
 }: Props) => {
-  const slides = bannerDetails.map((banner) => ({
+  const slides = bannerDetails.map((banner, index) => ({
     id: banner.id,
     Component: DynamicHTMLRenderer,
     props: {
       htmlContent: banner.description,
       components: {},
       ImageComponent: Image,
-      imagePriority: true,
+      imagePriority: index === 0, // Only prioritize first image for LCP
       isMobile: isMobile(),
     },
   }));

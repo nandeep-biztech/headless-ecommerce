@@ -4,7 +4,6 @@ import { AccountAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { AccountInformationFormData, AddProfileFormData } from "headless-ui-components/Account";
 import { useCallback, useState } from "react";
-import omit from "lodash/omit";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { trimSpaces } from "@/utils/trimSpaces";
@@ -29,7 +28,7 @@ export const useCustomer = () => {
         .get();
       if (response?.status === "success" && response.data) {
         setCustomerInfo(response.data);
-      }else if(response?.status === "success" && !response.data){
+      } else if (response?.status === "success" && !response.data) {
         setCustomerInfo(null);
       }
       setIsLoading(false);
@@ -42,8 +41,9 @@ export const useCustomer = () => {
   const handleCustomerInfoUpdate = async (data: AccountInformationFormData) => {
     clearAlert();
     try {
+      const _ = (await import("lodash")).default;
       const dataToSubmit = trimSpaces(
-        omit(data, [
+        _.omit(data, [
           "confirmPassword",
           "showPassword",
           "changePassword",
@@ -85,7 +85,7 @@ export const useCustomer = () => {
       showAlert(localization.general.error, "error");
       setIsProfileImageUploading(false);
     }
-  }
+  };
 
   return {
     isLoading,
@@ -97,6 +97,6 @@ export const useCustomer = () => {
     handleCustomerInfoUpdate,
     alert,
     clearAlert,
-    handleProfileUpload
+    handleProfileUpload,
   };
 };

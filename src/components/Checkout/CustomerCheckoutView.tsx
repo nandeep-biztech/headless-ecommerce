@@ -13,9 +13,8 @@ import {
   CheckoutPaymentMethod,
   CheckoutShippingMethod,
 } from "headless-ui-components/Checkout";
-import debounce from "lodash/debounce";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useAddress } from "@/hooks/useAddress";
 import { useCart } from "@/hooks/useCart";
 import * as Checkbox from "@radix-ui/react-checkbox";
@@ -70,6 +69,7 @@ const CustomerCheckoutView = () => {
   const [guestEmail, setGuestEmail] = useState("");
 
   const checkoutTrackedRef = useRef(false);
+  const debouncedCheckEmailRef = useRef<{ (email: string): void; cancel(): void } | null>(null); // Ref for the debounced function
 
   const { storeURL, localization } = useLocalization();
 
@@ -249,14 +249,19 @@ const CustomerCheckoutView = () => {
     if (value) setSelectedCountry(String(value));
   };
 
-  const debouncedCheckEmail = useCallback(
-    debounce(async (email: string) => {
-      setGuestEmail(email);
-      const exists = await checkCustomerExists(email);
-      if (exists) setEmail(email);
-    }, 500),
-    []
-  );
+  const debouncedCheckEmail = async (email: string) => {
+    // Initialize debounced function if not already created
+    if (!debouncedCheckEmailRef.current) {
+      const _ = (await import("lodash")).default;
+      debouncedCheckEmailRef.current = _.debounce(async (email: string) => {
+        setGuestEmail(email);
+        const exists = await checkCustomerExists(email);
+        if (exists) setEmail(email);
+      }, 500);
+    }
+
+    debouncedCheckEmailRef.current(email);
+  };
 
   const isFormValid = async () => {
     const validationPromises = [
@@ -379,6 +384,15 @@ const CustomerCheckoutView = () => {
       setIsCheckoutPageInitialized(true);
     });
   };
+
+  useEffect(() => {
+    return () => {
+      // Cancel any pending debounced calls
+      if (debouncedCheckEmailRef.current) {
+        debouncedCheckEmailRef.current.cancel();
+      }
+    };
+  }, []);
 
   const mergedAlert = cartAlert || addressAlert;
   const mergedClearAlert = cartAlert ? clearCartAlert : clearAddressALert;

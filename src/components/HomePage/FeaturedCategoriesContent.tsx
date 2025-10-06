@@ -1,10 +1,10 @@
 "use client";
 
-import FeaturedCategorySlider from "./FeaturedCategorySlider";
 import { useEffect } from "react";
-import FeaturedCategorySkeleton from "./FeaturedCategorySkeleton";
 import categoryProps from "./categoryProps";
 import { useBannerAndCategory } from "@/hooks/useBannerAndCategory";
+import FeaturedCategorySlider from "./FeaturedCategorySlider";
+import FeaturedCategorySkeleton from "./FeaturedCategorySkeleton";
 
 interface Props {
   localization: {
@@ -12,18 +12,16 @@ interface Props {
   };
 }
 
-const FeaturedCategories = ({ localization: { categories } }: Props) => {
-  const {
-    categoryList,
-    loadingFeaturedCategories,
-    fetchCategory
-  } = useBannerAndCategory();
+const FeaturedCategoriesContent = ({ localization: { categories } }: Props) => {
+  const { categoryList, loadingFeaturedCategories, fetchCategory } =
+    useBannerAndCategory();
 
   useEffect(() => {
     fetchCategory();
   }, [fetchCategory]);
 
-  if (loadingFeaturedCategories) return <FeaturedCategorySkeleton length={6} {...categoryProps} />;
+  if (loadingFeaturedCategories)
+    return <FeaturedCategorySkeleton length={6} {...categoryProps} />; // Loading is handled by the container
 
   return (
     <>
@@ -43,4 +41,4 @@ const FeaturedCategories = ({ localization: { categories } }: Props) => {
   );
 };
 
-export default FeaturedCategories;
+export default FeaturedCategoriesContent;

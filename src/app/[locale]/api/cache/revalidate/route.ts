@@ -236,6 +236,7 @@ export async function GET(request: NextRequest): Promise<Response> {
         `settings-${currentStore.storeId}`,
         `header-${currentStore.storeId}`,
         `home-page-blogs-${currentStore.storeId}`,
+        `banner-data-${currentStore.storeId}`,
         `translation`,
       ];
 
@@ -352,7 +353,8 @@ export async function GET(request: NextRequest): Promise<Response> {
         redisClearResult?.success
           ? `, ${redisClearResult.deletedCount} Redis keys cleared`
           : ""
-      }${translationResult?.success ? `, translations updated` : ""}.`,
+      }${translationResult?.success ? `, translations updated` : ""}
+      }.`,
       undefined, // No responseData
       revalidationErrors.length > 0 ||
         !redisClearResult?.success ||

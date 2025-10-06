@@ -30,6 +30,9 @@ const MyAccountDropdown = () => {
             alt={localization.customer.account.myAccount}
             title={localization.customer.account.myAccount}
             className="min-w-[18px] sm:min-w-4"
+            priority
+            loading="eager"
+            unoptimized
           />
         </p>
         {isLoading ? (

@@ -11,7 +11,7 @@
     "type-check": "tsc --noEmit",
     "prepare": "husky",
     "analyze": "ANALYZE=true npm run build",
-    "clean": "rm -rf .next out dist"
+    "clean": "rm -rf ./node_modules .next out dist"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",

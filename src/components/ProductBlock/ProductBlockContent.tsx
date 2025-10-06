@@ -1,10 +1,9 @@
 "use client";
 
-import ProductSlider from "@/components/ProductSlider";
 import { ProductType, useProductTypes } from "@/hooks/useProductTypes";
 import { useEffect, useState } from "react";
+import ProductSlider from "@/components/ProductSlider";
 import ProductBlockSkeleton from "./ProductBlockSkeleton";
-
 interface Props {
   productType: ProductType;
   blockTitle: string;

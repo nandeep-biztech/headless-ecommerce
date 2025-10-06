@@ -1,7 +1,8 @@
 "use client";
+
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -15,7 +16,6 @@ import {
   ApplyDiscount,
 } from "headless-ui-components/Cart";
 
-import debounce from "lodash/debounce";
 import CartSummarySkeleton, {
   FullSummarySkeleton,
 } from "./CartSummarySkeleton";
@@ -59,13 +59,15 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
 
   const { storeURL, localization } = useLocalization();
   const router = useRouter();
-
-  const debouncedUpdate = useCallback(
-    debounce((updatedFormData) => {
-      setShippingAddressState({ ...updatedFormData });
-    }, 500),
-    []
-  );
+  const debouncedUpdateRef = useRef<{
+    (updatedFormData: {
+      countryId: string;
+      regionId: string | number | undefined;
+      region: string;
+      postcode: string;
+    }): void;
+    cancel(): void;
+  } | null>(null); // Ref for the debounced function
 
   const handleProceedToCheckout = () => {
     router.push(`${storeURL}${ROUTES.CHECKOUT}`);
@@ -88,6 +90,14 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     if (selectedCountry !== updatedFormData.countryId)
       setSelectedCountry(updatedFormData.countryId);
 
+    // Initialize debounced function if not already created
+    if (!debouncedUpdateRef.current) {
+      const _ = (await import("lodash")).default;
+      debouncedUpdateRef.current = _.debounce((updatedFormData) => {
+        setShippingAddressState({ ...updatedFormData });
+      }, 500);
+    }
+
     switch (field) {
       case "countryId":
       case "regionId":
@@ -96,10 +106,10 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
         });
         break;
       case "region":
-        debouncedUpdate(newShippingAddressState);
+        debouncedUpdateRef.current(newShippingAddressState);
         break;
       case "postcode":
-        debouncedUpdate(newShippingAddressState);
+        debouncedUpdateRef.current(newShippingAddressState);
         break;
       case "shippingMethodCode":
       case "shippingCarrierCode":
@@ -160,6 +170,15 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     shippingAddress.regionId,
     shippingAddress.postcode,
   ]);
+
+  useEffect(() => {
+    return () => {
+      // Cancel any pending debounced calls
+      if (debouncedUpdateRef.current) {
+        debouncedUpdateRef.current.cancel();
+      }
+    };
+  }, []);
 
   return (
     <div className="w-full mt-5 xl:mt-0 xl:w-[540px] xl:ps-8">

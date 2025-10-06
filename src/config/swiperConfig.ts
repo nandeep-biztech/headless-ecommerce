@@ -1,5 +1,17 @@
-import { Autoplay, FreeMode, EffectFade, Navigation, Thumbs, Pagination, Virtual } from "swiper/modules";
+import {
+  FreeMode,
+  EffectFade,
+  Navigation,
+  Thumbs,
+  Pagination,
+  Virtual,
+} from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
+import "swiper/css";
+import "swiper/css/pagination";
+import "swiper/css/navigation";
+import "swiper/css/effect-fade";
+import "@/app/custom-swiper.css";
 
 export type BannerSwiperKeys = "banner" | "brandedBanner";
 
@@ -44,12 +56,8 @@ const brandedProductSwiperConfig: SwiperOptions = {
 const bannerSwiperConfig: BannerSwiperConfig = {
   banner: {
     slidesPerView: 1,
-    modules: [Pagination, Autoplay, EffectFade],
-    autoplay: {
-      delay: 3000,
-      disableOnInteraction: false,
-    },
-    speed: 2800,
+    modules: [Pagination, EffectFade],
+    speed: 3000,
     effect: "fade",
     fadeEffect: { crossFade: true },
     pagination: { clickable: true },

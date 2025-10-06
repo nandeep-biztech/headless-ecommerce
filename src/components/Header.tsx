@@ -14,6 +14,7 @@ import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
 import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
 import HelpSkeleton from "./Header/HelpSkeleton";
+import ImagePreloader from "./Header/ImagePreloader";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { useWishlistItems } from "@/contexts/WishlistContext";
@@ -325,6 +326,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
         )}
       </header>
       <MiniCart isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+      <ImagePreloader />
     </>
   );
 };
