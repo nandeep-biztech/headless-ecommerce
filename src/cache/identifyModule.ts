@@ -14,6 +14,18 @@ import { URL_KEYS_MAPPING } from "@/cache/cache.keys";
 // Utility function to identify module
 export const identifyModule = async (url_key: string): Promise<string> => {
   try {
+    // Check if caching is enabled
+    if (process.env.NEXT_ENABLE_CACHE !== "true") {
+      // Skip cache and go directly to API
+      const storeCode = await getCookie("CURRENT_STORE_CODE");
+      const response: SettingsAPI.IdentifyModuleResponse = await(await client())
+        .request("identifyModule")
+        .query({ urlKey: url_key, storeCode: storeCode })
+        .execute();
+
+      return response.data?.moduleName ?? "notFound";
+    }
+
     await connectRedis();
 
     // Check Redis cache
@@ -24,7 +36,7 @@ export const identifyModule = async (url_key: string): Promise<string> => {
 
     // Fetch from API
     const storeCode = await getCookie("CURRENT_STORE_CODE");
-    const response: SettingsAPI.IdentifyModuleResponse = await (await client())
+    const response: SettingsAPI.IdentifyModuleResponse = await(await client())
       .request("identifyModule")
       .query({ urlKey: url_key, storeCode: storeCode })
       .execute();
