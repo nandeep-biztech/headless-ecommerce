@@ -1,5 +1,6 @@
 import { DisplayFullTaxSummary, TaxOptions } from "@/constants";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { GTM_EVENT_NAMES } from "@/constants/gtmEvents";
 
 export function validEmail(email: string): boolean {
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -110,8 +111,8 @@ export const miscellaneousConfig: SettingsAPI.MiscellaneousSettings = {
   googleTagManager: {
     googleAnalytics: {
       enabled: true,
-      measurementId: "G-978LEQZRPZ",
-      events: ["page_view", "purchase", "add_to_cart", "view_item"],
+      measurementId: "G-XXXXXXXXXX",
+      events: GTM_EVENT_NAMES,
     },
     googleAdWords: {
       enabled: true,

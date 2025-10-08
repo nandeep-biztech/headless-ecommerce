@@ -2,18 +2,24 @@ import { NextRequest } from "next/server";
 import client from "@/lib/apiClient";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
+import {
+  fetchCurrentCustomerGroupIdFromCookies,
+  fetchCurrentCurrencyFromCookies,
+} from "@/utils/cookies";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const categoryId = parseInt(searchParams.get("categoryId") ?? "");
   const searchText = searchParams.get("searchText") ?? "";
   const storeId = searchParams.get("storeId");
+  const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
+  const currencyCode = await fetchCurrentCurrencyFromCookies();
 
   try {
     await connectRedis();
 
     const cacheKey = (() => {
-      const key = `category-filter-panel:storeId=${storeId}`;
+      const key = `category-filter-panel:storeId=${storeId}&customerGroupId=${customerGroupId}&currencyCode=${currencyCode}`;
       if (categoryId) return key + `&categoryId=${categoryId}`;
       if (searchText) return key + `&searchText=${searchText}`;
       return key;

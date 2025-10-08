@@ -9,12 +9,12 @@ const BrandedSkeleton = () => {
             <div className="relative h-[300px] md:h-full skeleton rounded-lg"></div>
           </div>
           <div className="w-full md:w-[calc(50%-15px)] lg:w-[calc(100%-445px)] lg:ps-10 xl:ps-16 2xl:ps-24">
-            <h4
+            <h2
               className="text-center text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 xl:mb-8 2xl:mb-12 skeleton h-8 rounded-md mx-auto w-1/2"
               aria-label="Loading branded products title"
             >
               <span className="sr-only">Loading...</span>
-            </h4>
+            </h2>
             <div className="product-slider relative grid grid-cols-1 lg:grid-cols-2 gap-x-8">
               <div className="skeleton h-96 rounded-lg"></div>
               <div className="skeleton h-96 rounded-lg hidden lg:block"></div>

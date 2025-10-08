@@ -411,6 +411,9 @@ const ProductDetailContainer = ({
 
   const handleTabChange = async (tab: string) => {
     setSelectedTab(tab);
+    if (tab === PRODUCT_DETAIL_TABS.REVIEWS) {
+      handleScrollToTop("productDetailTabSection");
+    }
   };
 
   const handlePageChange = async (pageNumber: number) => {

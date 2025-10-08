@@ -5,6 +5,11 @@ import { createClient } from "redis";
 export const redisClient = createClient({ url: process.env.REDIS_URL });
 
 export const connectRedis = async () => {
+  // Check if caching is enabled
+  if (process.env.NEXT_ENABLE_CACHE !== "true") {
+    return;
+  }
+
   if (!redisClient.isOpen) {
     await redisClient
       .connect()
@@ -17,6 +22,16 @@ export type CachedMapping = Record<string, string>;
 
 // Helper function to get and parse cached data
 export const getCachedMapping = async (key: string): Promise<CachedMapping> => {
+  // Check if caching is enabled
+  if (process.env.NEXT_ENABLE_CACHE !== "true") {
+    return {};
+  }
+
+  // Check if Redis client is connected
+  if (!redisClient.isOpen) {
+    return {};
+  }
+
   const cachedData = await redisClient.get(key);
   return cachedData ? (JSON.parse(cachedData) as CachedMapping) : {};
 };
@@ -26,6 +41,16 @@ export const getRemainingTTL = async (
   key: string,
   defaultTTL: number
 ): Promise<number> => {
+  // Check if caching is enabled
+  if (process.env.NEXT_ENABLE_CACHE !== "true") {
+    return defaultTTL;
+  }
+
+  // Check if Redis client is connected
+  if (!redisClient.isOpen) {
+    return defaultTTL;
+  }
+
   const ttl = await redisClient.ttl(key);
   return ttl > 0 ? ttl : defaultTTL;
 };
@@ -36,12 +61,32 @@ export const updateCache = async (
   data: CachedMapping,
   ttl?: number
 ): Promise<void> => {
+  // Check if caching is enabled
+  if (process.env.NEXT_ENABLE_CACHE !== "true") {
+    return;
+  }
+
+  // Check if Redis client is connected
+  if (!redisClient.isOpen) {
+    return;
+  }
+
   await redisClient.set(key, JSON.stringify(data), {
     EX: ttl ?? CACHE_EXPIRATION_TIME,
   });
 };
 
 export const getDataFromRedis = async (key: string) => {
+  // Check if caching is enabled
+  if (process.env.NEXT_ENABLE_CACHE !== "true") {
+    return null;
+  }
+
+  // Check if Redis client is connected
+  if (!redisClient.isOpen) {
+    return null;
+  }
+
   const cachedData = await redisClient.get(key);
   return cachedData ? JSON.parse(cachedData) : null;
 };
@@ -54,6 +99,16 @@ export const setDataInRedis = async (
     message?: string;
   }
 ) => {
+  // Check if caching is enabled
+  if (process.env.NEXT_ENABLE_CACHE !== "true") {
+    return;
+  }
+
+  // Check if Redis client is connected
+  if (!redisClient.isOpen) {
+    return;
+  }
+
   // Compress with Gzip
   const jsonString = JSON.stringify(data, null, 0); // No whitespace
 
@@ -64,6 +119,16 @@ export const setDataInRedis = async (
 
 export async function deleteAllKeysExcept(excludedKeys: string[] = []) {
   try {
+    // Check if caching is enabled
+    if (process.env.NEXT_ENABLE_CACHE !== "true") {
+      return { success: true, deletedCount: 0 };
+    }
+
+    // Check if Redis client is connected
+    if (!redisClient.isOpen) {
+      return { success: true, deletedCount: 0 };
+    }
+
     // Create a Set for excluded keys for O(1) lookup
     const excludedSet = new Set(excludedKeys);
     let cursor = "0";

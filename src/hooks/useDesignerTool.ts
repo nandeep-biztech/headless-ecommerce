@@ -342,7 +342,7 @@ const useDesignerTool = (
         referral_url: window.location.href,
         ...(productDetails.templateId
           ? {
-              template: btoa(productDetails.templateId.toString()),
+              template_id: productDetails.templateId.toString(),
             }
           : {}),
       };
