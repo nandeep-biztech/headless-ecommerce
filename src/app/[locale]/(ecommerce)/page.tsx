@@ -72,7 +72,7 @@ const page = async () => {
     BrandedProducts: (
       <BrandedProductsContainer
         localization={{
-          brandedProductsTitle: lDic.products.brandedProducts,
+          brandedProductsTitle: lDic.general.brandedProducts,
         }}
       />
     ),

@@ -41,7 +41,7 @@ const FooterStoreDetails = ({
               .filter(Boolean)
               .join(", ")}
           </address>
-          <h6>
+          <div>
             <Link
               href={`tel:${storeDetail.contactInfo?.number}`}
               title={storeDetail.contactInfo?.number ?? ""}
@@ -49,7 +49,7 @@ const FooterStoreDetails = ({
             >
               {storeDetail.contactInfo?.number}
             </Link>
-          </h6>
+          </div>
           <Link
             href={`mailto:${storeDetail.contactInfo?.email}`}
             title={storeDetail.contactInfo?.email ?? ""}
