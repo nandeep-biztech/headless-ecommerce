@@ -20,6 +20,17 @@ export const STATUS_COLORS = {
   pending_paypal: "bg-blue-200 text-blue-600",
 };
 
+/**
+ * Get status color classes for order status
+ * @param statusCode - The status code from the order
+ * @param status - The fallback status if statusCode is not available
+ * @returns CSS classes for the status color
+ */
+export const getStatusColor = (statusCode?: string, status?: string): string => {
+  const statusKey = (statusCode ?? status)?.toLowerCase() as keyof typeof STATUS_COLORS;
+  return STATUS_COLORS[statusKey] ?? "bg-gray-300 text-gray-700";
+};
+
 export const TaxOptions = {
   EXCLUDING_TAX: 1,
   INCLUDING_TAX: 2,

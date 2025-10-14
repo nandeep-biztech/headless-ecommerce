@@ -12,6 +12,8 @@ import { QuoteDetailBody, QuoteDetailHeader } from 'headless-ui-components/Quote
 import QuoteApproveReject from './QuoteApproveReject';
 import QuoteCommentSection from './QuoteCommentSection';
 import { QUOTE_STATUS } from '@/constants/quote';
+import { useQuote } from "@/hooks/useQuote";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 
 interface QuoteDetailLayoutProps {
   response: QuoteAPI.QuoteDetailResponse;
@@ -19,12 +21,17 @@ interface QuoteDetailLayoutProps {
 
 const LinkComponent = (props: LinkProps) => <Link {...props} />;
 
-const QuoteDetailLayout = ({
-  response,
-}: QuoteDetailLayoutProps) => {
+const QuoteDetailLayout = ({ response }: QuoteDetailLayoutProps) => {
   const { localization } = useLocalization();
   const { setSEODetails } = useSEODetails();
   const quoteDetails = response.data;
+
+  const {
+    isApproveRejectLoading,
+    handleApproveRejectQuote,
+    alert,
+    clearAlert,
+  } = useQuote();
 
   if (!quoteDetails) {
     redirect(ROUTES.MYACCOUNT_QUOTES);
@@ -55,14 +62,14 @@ const QuoteDetailLayout = ({
           printQuote: localization.quote.printQuote,
         }}
         LinkComponent={LinkComponent}
-        printQuoteDetailsRoute={generateRoute(
-          PRINTING_ROUTES.PRINT_QUOTE,
-          {
-            quoteId: quoteDetails.quoteId,
-          }
-        )}
+        printQuoteDetailsRoute={generateRoute(PRINTING_ROUTES.PRINT_QUOTE, {
+          quoteId: quoteDetails.quoteId,
+        })}
       />
-      <div className='border rounded-lg p-4 lg:p-7'>
+      {alert && (
+        <Alert message={alert.message} type={alert.type} onClose={clearAlert} />
+      )}
+      <div className="border rounded-lg p-4 lg:p-7">
         <QuoteDetailBody
           response={response}
           localization={{
@@ -81,6 +88,8 @@ const QuoteDetailLayout = ({
               approveQuote: localization.quote.approveQuote,
               rejectQuote: localization.quote.rejectQuote,
             }}
+            isApproveRejectLoading={isApproveRejectLoading}
+            handleApproveRejectQuote={handleApproveRejectQuote}
           />
         )}
       </div>
@@ -102,6 +111,6 @@ const QuoteDetailLayout = ({
       />
     </>
   );
-}
+};
 
 export default QuoteDetailLayout
