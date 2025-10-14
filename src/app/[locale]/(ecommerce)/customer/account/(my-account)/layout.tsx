@@ -212,7 +212,16 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
                     key={tab.value}
                     value={tab.value}
                     className={tab.className}
-                    onClick={() => router.push(`${storeURL}${tab.href}`)}
+                    onClick={(e) => {
+                      if (tab.value === "signout") {
+                        e.preventDefault();
+                        // Don't navigate for signout, let onValueChange handle it
+                        return;
+                      }
+                      if (tab.href) {
+                        router.push(`${storeURL}${tab.href}`);
+                      }
+                    }}
                   >
                     {tab.href ? (
                       <Link href={`${storeURL}${tab.href}`}>{tab.label}</Link>

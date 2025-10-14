@@ -5,7 +5,10 @@ import { useScrollTop } from '@/hooks/useScrollTop';
 import React, { useEffect, useState } from 'react'
 import QuotesListSkeletonLoader from './QuotesListSkeletonLoader';
 import { Table } from 'headless-ui-components/Utilities/Table';
-import { DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE, STATUS_COLORS } from '@/constants';
+import {
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE,
+  getStatusColor,
+} from "@/constants";
 import { ProductAPI, QuoteAPI } from 'headless-api-wrapper-types';
 import Link from 'next/link';
 import { generateRoute } from '@/utils/helpers';
@@ -48,13 +51,9 @@ const useColumns = () => {
       cell: (row: QuoteAPI.QuoteListItem) => (
         <p>
           <span
-            className={`${
-              STATUS_COLORS[
-                (
-                  row.status
-                ).toLowerCase() as keyof typeof STATUS_COLORS
-              ]
-            } text-sm font-semibold rounded-full`}
+            className={`${getStatusColor(
+              row.status
+            )} text-sm font-semibold rounded-full`}
           >
             {row.status}
           </span>
@@ -66,9 +65,12 @@ const useColumns = () => {
       cell: (row: QuoteAPI.QuoteListItem) => (
         <p className="flex items-center gap-x-3 *:text-base *:text-nowrap w-full lg:w-auto">
           <Link
-            href={`${storeURL}/${generateRoute(ROUTES.MYACCOUNT_QUOTES_DETAILS, {
-              quoteId: row.quoteId,
-            })}`}
+            href={`${storeURL}/${generateRoute(
+              ROUTES.MYACCOUNT_QUOTES_DETAILS,
+              {
+                quoteId: row.quoteId,
+              }
+            )}`}
           >
             <i
               className="fa-regular fa-eye text-lightgray cursor-pointer hover:text-primary transition-all duration-300 ease-in"
