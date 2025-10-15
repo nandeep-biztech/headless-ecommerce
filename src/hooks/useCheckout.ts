@@ -126,12 +126,15 @@ export const useCheckout = () => {
           trackPurchaseEvent(items, {
             transactionId: saveOrderResponse.data?.orderId?.toString() || "",
             coupon: response.data?.orderSummary?.couponCode,
-            shipping: response.data?.orderSummary?.shippingAmount || 0,
+            shipping:
+              response.data?.orderSummary?.shippingAmountWithoutCurrencyCode ||
+              0,
+            shippingWithTax:
+              response.data?.orderSummary?.shippingInclTaxWithoutCurrencyCode ||
+              0,
             tax:
-              response.data?.orderSummary?.taxDetails?.tax?.reduce(
-                (sum, tax) => sum + parseFloat(tax.taxAmount || "0"),
-                0
-              ) || 0,
+              response.data?.orderSummary?.taxDetails
+                ?.valueWithoutCurrencyCode || 0,
           });
           return saveOrderResponse.data;
         } else if (isCartExpired(saveOrderResponse)) {

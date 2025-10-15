@@ -181,14 +181,14 @@ export const useGTMEvents = () => {
         price: product.basePrice || 0,
         websiteIds: product.websiteIds || [],
         typeId: product.typeId || "",
-        ...(product.discountedPrice && {
-          discountAmount: product.basePrice - product.discountedPrice,
-        }),
-        ...(product.categoryLinks.length > 0 && {
-          categories: product.categoryLinks.map(
-            (category) => category.categoryName ?? ""
-          ),
-        }),
+        discountAmount: product.discountedPrice
+          ? product.basePrice - product.discountedPrice
+          : null,
+        categories: product.categoryLinks.map(
+          (category) => category.categoryName ?? ""
+        ),
+        priceWithoutCurrencyCode: product.basePrice || 0,
+        finalPriceWithoutCurrencyCode: product.basePrice || 0,
       };
 
       const priceData = getGTMPriceData(
@@ -460,6 +460,7 @@ export const useGTMEvents = () => {
         transactionId: string;
         coupon?: string;
         shipping?: number;
+        shippingWithTax?: number;
         tax?: number;
       }
     ) => {
@@ -496,7 +497,12 @@ export const useGTMEvents = () => {
         currency,
         items: gtmItems,
         ...(orderData.coupon && { coupon: orderData.coupon }),
-        ...(orderData.shipping && { shipping: orderData.shipping }),
+        ...(orderData.shipping && {
+          shipping:
+            cartTaxSettings?.shipping === TaxOptions.INCLUDING_TAX
+              ? orderData.shippingWithTax
+              : orderData.shipping,
+        }),
         ...(orderData.tax && { tax: orderData.tax }),
       });
     },
