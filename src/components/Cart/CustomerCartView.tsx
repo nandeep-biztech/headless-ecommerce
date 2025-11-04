@@ -158,10 +158,7 @@ const CustomerCartView = () => {
   }, [refetchCartDetails]);
 
   useEffect(() => {
-    if (
-      isCartTotalInitializedRef.current &&
-      cartDetails.orderSummary?.subtotalInclTax
-    ) {
+    if (isCartTotalInitializedRef.current) {
       handleRefetchCartDetails();
     }
   }, [cartDetails.orderSummary?.subtotalInclTax]);
