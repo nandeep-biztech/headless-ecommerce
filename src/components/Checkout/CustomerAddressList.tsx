@@ -125,14 +125,15 @@ const CustomerAddressList = ({
     setIsDialogOpen(true);
     handleCountrySelection(currentAddress.countryId);
   };
-  const handleOnDelete = (addressId: number) => {
-    handleDeleteAddress(addressId);
+  const handleOnDelete = async (addressId: number): Promise<boolean> => {
+    const response = await handleDeleteAddress(addressId);
     if (addressId == parseInt(shippingAddress.addressId)) {
       setShippingAddressState(emptyAddress);
     }
     if (addressId == parseInt(billingAddress.addressId)) {
       setBillingAddressState(emptyAddress);
     }
+    return response?.status === "success";
   };
 
   const onAddressSelect = (

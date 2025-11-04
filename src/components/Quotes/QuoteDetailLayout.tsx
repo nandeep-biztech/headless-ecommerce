@@ -14,6 +14,7 @@ import QuoteCommentSection from './QuoteCommentSection';
 import { QUOTE_STATUS } from '@/constants/quote';
 import { useQuote } from "@/hooks/useQuote";
 import { Alert } from "headless-ui-components/Utilities/Alert";
+import { getStatusColor } from "@/constants/order";
 
 interface QuoteDetailLayoutProps {
   response: QuoteAPI.QuoteDetailResponse;
@@ -65,6 +66,7 @@ const QuoteDetailLayout = ({ response }: QuoteDetailLayoutProps) => {
         printQuoteDetailsRoute={generateRoute(PRINTING_ROUTES.PRINT_QUOTE, {
           quoteId: quoteDetails.quoteId,
         })}
+        statusColor={getStatusColor(quoteDetails.status)}
       />
       {alert && (
         <Alert message={alert.message} type={alert.type} onClose={clearAlert} />

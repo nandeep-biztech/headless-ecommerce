@@ -71,15 +71,14 @@ export const useGTMEvents = () => {
 
       const gtmItems = createGTMItems(
         products.map((product) => {
-          const priceData = getGTMPriceData(product.price, product.finalPrice);
           return {
             sku: product.sku,
             name: product.name,
-            price: priceData.price,
-            discount: priceData.discount,
-            categories: product.categoryLinks?.map(
-              (category) => category.categoryName ?? ""
-            ),
+            price: parseFloat(product.finalPriceWithoutCurrencyCode.toString()),
+            ...(product.discountAmount && {
+              discount: parseFloat(product.discountAmount.toString()),
+            }),
+            categories: product.categories,
             qty: product.qty ?? 1,
           };
         })
@@ -126,16 +125,14 @@ export const useGTMEvents = () => {
         searchText = "",
       } = options;
 
-      const priceData = getGTMPriceData(product.price, product.finalPrice);
       const gtmItem = createSingleGTMItem({
         sku: product.sku,
         name: product.name,
-        price: priceData.price,
-        discount: priceData.discount,
-        categories:
-          product.categoryLinks?.map(
-            (category) => category.categoryName ?? ""
-          ) ?? [],
+        price: parseFloat(product.finalPriceWithoutCurrencyCode.toString()),
+        ...(product.discountAmount && {
+          discount: parseFloat(product.discountAmount.toString()),
+        }),
+        categories: product.categories,
         qty: product.qty ?? 1,
       });
       const itemListName = getItemListName(
@@ -169,42 +166,15 @@ export const useGTMEvents = () => {
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
-      const productDetails: ProductAPI.Product = {
-        id: product.id,
-        sku: product.sku || "",
-        name: product.name || "",
-        mediaGalleryEntries: product.mediaGalleryEntries || [],
-        qty: product.qty || 1,
-        customAttributes:
-          (product.customAttributes as unknown as ProductAPI.Product["customAttributes"]) ||
-          {},
-        price: product.basePrice || 0,
-        websiteIds: product.websiteIds || [],
-        typeId: product.typeId || "",
-        discountAmount: product.discountedPrice
-          ? product.basePrice - product.discountedPrice
-          : null,
-        categories: product.categoryLinks.map(
-          (category) => category.categoryName ?? ""
-        ),
-        priceWithoutCurrencyCode: product.basePrice || 0,
-        finalPriceWithoutCurrencyCode: product.basePrice || 0,
-      };
-
-      const priceData = getGTMPriceData(
-        productDetails.price,
-        product.discountedPrice
-      );
       const gtmItem = createSingleGTMItem({
-        sku: productDetails.sku,
-        name: productDetails.name,
-        price: priceData.price,
-        discount: priceData.discount,
-        categories:
-          productDetails.categoryLinks?.map(
-            (category) => category.categoryName ?? ""
-          ) ?? [],
-        qty: productDetails.qty ?? 1,
+        sku: product.sku,
+        name: product.name,
+        price: parseFloat(product.finalPriceWithoutCurrencyCode.toString()),
+        ...(product.discountAmount && {
+          discount: parseFloat(product.discountAmount.toString()),
+        }),
+        categories: product.categories,
+        qty: product.qty ?? 1,
       });
       const value = calculateTotalValue([gtmItem]);
 
@@ -229,12 +199,15 @@ export const useGTMEvents = () => {
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
       const gtmItems = createGTMItems(
-        cartItems.map((cartItem: CartAPI.CartItem) => {
-          const priceData = getGTMPriceData(cartItem.price);
+        cartItems.map((cartItem) => {
+          const basePrice = cartItem.basePrice ?? cartItem.price;
+          const discountedPrice = cartItem.discountedPrice ?? cartItem.price;
+          const priceData = getGTMPriceData(basePrice, discountedPrice);
+
           return {
             sku: cartItem.sku,
             price: priceData.price,
-            discount: priceData.discount,
+            ...(priceData.discount && { discount: priceData.discount }),
             qty: cartItem.qty || 1,
           };
         })

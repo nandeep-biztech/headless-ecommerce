@@ -11,7 +11,6 @@ import { Autoplay } from "swiper/modules";
 import { useDesignerTool } from "./useDesignerTool";
 import { useSetting } from "@/contexts/SettingContext";
 import { useGTMEvents } from "./useGTMEvents";
-import { getGTMPriceData } from "@/utils/gtmEvents";
 
 export const useProductCard = (
   theme: string,
@@ -39,8 +38,6 @@ export const useProductCard = (
 
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
-      const priceData = getGTMPriceData(product.price, product.finalPrice);
-
       return await addToCartFromCard(
         {
           items: [
@@ -48,7 +45,9 @@ export const useProductCard = (
               sku: product.sku,
               qty: 1,
               productId: product.id.toString(),
-              price: priceData.price,
+              price: product.finalPriceWithoutCurrencyCode,
+              basePrice: product.priceWithoutCurrencyCode,
+              discountedPrice: product.finalPriceWithoutCurrencyCode,
             },
           ],
         },

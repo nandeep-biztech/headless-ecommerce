@@ -53,7 +53,7 @@ const useColumns = () => {
           <span
             className={`${getStatusColor(
               row.status
-            )} text-sm font-semibold rounded-full`}
+            )} text-sm font-semibold rounded-full w-fit px-3 py-1 capitalize text-nowrap`}
           >
             {row.status}
           </span>

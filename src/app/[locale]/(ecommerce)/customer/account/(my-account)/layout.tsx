@@ -74,9 +74,9 @@ const MyAccount = ({ children }: { children: React.ReactNode }) => {
         className: commonTabClassName,
       },
       {
-        value: "address",
+        value: "addressBook",
         href: ROUTES.MYACCOUNT_ADDRESS,
-        label: localization.customer.account.address,
+        label: localization.customer.account.addressBook,
         className: commonTabClassName,
       },
       {

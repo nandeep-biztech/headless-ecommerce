@@ -35,6 +35,8 @@ import {
   isPaymentMethodRedirect,
   PURCHASEORDER,
 } from "@/utils/paymentMethods";
+import { LoginForm, LoginFormData } from "headless-ui-components/Auth";
+import { useSetting } from "@/contexts/SettingContext";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -69,9 +71,26 @@ const CustomerCheckoutView = () => {
   const [guestEmail, setGuestEmail] = useState("");
 
   const checkoutTrackedRef = useRef(false);
-  const debouncedCheckEmailRef = useRef<{ (email: string): void; cancel(): void } | null>(null); // Ref for the debounced function
+  const debouncedCheckEmailRef = useRef<{
+    (email: string): void;
+    cancel(): void;
+  } | null>(null); // Ref for the debounced function
 
   const { storeURL, localization } = useLocalization();
+  const { handleLogin } = useAuthenticate();
+  const { guestCheckoutSettings } = useSetting();
+  const formLocalization = {
+    emailLabel: localization.customer.label.email,
+    passwordLabel: localization.customer.label.password,
+    showPasswordLabel: localization.customer.label.showPassword,
+    forgotPasswordLabel: localization.forgotPassword.forgotYourPassword,
+    signInLabel: localization.customer.label.signIn,
+  };
+  const errorsLocalization = {
+    emailRequired: localization.errors.email.required,
+    emailInvalid: localization.errors.email.invalid,
+    passwordRequired: localization.errors.password.required,
+  };
 
   const {
     shippingAddress,
@@ -140,25 +159,22 @@ const CustomerCheckoutView = () => {
   } = useAddress();
 
   useEffect(() => {
+    if (!guestCheckoutSettings.enabled) {
+      router.push(`${storeURL}${ROUTES.CART}`);
+      return;
+    }
     if ((cartDetails.cartCount == 0 || hasCartError) && !isLoading) {
       router.push(`${storeURL}${ROUTES.CART}`);
     }
     if (!isLoading && !isCustomerInfoLoading && !hasCartError) {
       setIsCheckoutPageValid(true);
     }
-  }, [cartDetails, isLoading, isCustomerInfoLoading]);
-
-  useEffect(() => {
-    if (email !== "") {
-      router.push(
-        `${storeURL}${ROUTES.LOGIN}?redirect=${storeURL}${
-          ROUTES.CHECKOUT
-        }&email=${email}&alert_type=info&alert_message=${encodeURIComponent(
-          localization.checkout.emailExists
-        )}`
-      );
-    }
-  }, [email]);
+  }, [
+    cartDetails,
+    isLoading,
+    isCustomerInfoLoading,
+    guestCheckoutSettings.enableGuestCheckoutLogin,
+  ]);
 
   useEffect(() => {
     if (isCheckoutPageValid) {
@@ -250,6 +266,7 @@ const CustomerCheckoutView = () => {
   };
 
   const debouncedCheckEmail = async (email: string) => {
+    if (!isLoggedIn && !guestCheckoutSettings.enableGuestCheckoutLogin) return;
     // Initialize debounced function if not already created
     if (!debouncedCheckEmailRef.current) {
       const _ = (await import("lodash")).default;
@@ -405,6 +422,13 @@ const CustomerCheckoutView = () => {
     },
   ];
 
+  const handleLoginFormCheckout = async (
+    data: LoginFormData,
+    reset: () => void
+  ) => {
+    await handleLogin(data, reset, `${storeURL}${ROUTES.CHECKOUT}`);
+  };
+
   return (
     <>
       <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
@@ -438,24 +462,43 @@ const CustomerCheckoutView = () => {
 
                 {!isLoggedIn && (
                   <>
-                    <form>
-                      <CheckUserAccount
-                        handleEmailChange={debouncedCheckEmail}
-                        localization={{
-                          emailLabel: localization.customer.label.email,
-                          emailRequired: localization.errors.email.required,
-                          emailInvalid: localization.errors.email.invalid,
-                          emailNotice: localization.checkout.emailNotice,
-                          accountAfterCheckout:
-                            localization.checkout.accountAfterCheckout,
-                          createAccount:
-                            localization.registration.createAccount,
-                        }}
-                        registerUrl={`${storeURL}${ROUTES.REGISTER}`}
-                        LinkComponent={Link}
-                        triggerValidationRef={userAccountTriggerValidationRef}
-                      />
-                    </form>
+                    {email === "" ? (
+                      <form>
+                        <CheckUserAccount
+                          handleEmailChange={debouncedCheckEmail}
+                          localization={{
+                            emailLabel: localization.customer.label.email,
+                            emailRequired: localization.errors.email.required,
+                            emailInvalid: localization.errors.email.invalid,
+                            emailNotice: localization.checkout.emailNotice,
+                            accountAfterCheckout:
+                              localization.checkout.accountAfterCheckout,
+                            createAccount:
+                              localization.registration.createAccount,
+                          }}
+                          registerUrl={`${storeURL}${ROUTES.REGISTER}`}
+                          LinkComponent={Link}
+                          triggerValidationRef={userAccountTriggerValidationRef}
+                        />
+                      </form>
+                    ) : (
+                      <div className="border-b pb-5">
+                        <div className="mt-4">
+                          <p className="font-semibold mb-4">
+                            You already have an account with us. Sign in or
+                            continue as guest.
+                          </p>
+                        </div>
+                        <LoginForm
+                          defaultEmail={email}
+                          formLabelLocalization={formLocalization}
+                          errorsLocalization={errorsLocalization}
+                          onSubmit={handleLoginFormCheckout}
+                          forgotPasswordLink={`${storeURL}${ROUTES.FORGOT_PASSWORD}`}
+                          LinkComponent={Link}
+                        />
+                      </div>
+                    )}
                     <GuestAddressForm
                       sameAsShipping={sameAsShipping}
                       formType="shipping"
