@@ -19,7 +19,7 @@ import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
-import React, { useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef } from "react";
 import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
 import { useWishlist } from "@/hooks/useWishlist";
@@ -33,6 +33,7 @@ const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
 
 const CustomerCartView = () => {
   const router = useRouter();
+  const isCartTotalInitializedRef = useRef(false);
   const {
     moveItemToWishlist,
     alert: wishlistAlert,
@@ -46,7 +47,8 @@ const CustomerCartView = () => {
     clearAllAlerts: clearAllReOrderErrors,
   } = useMultipleAlerts();
   const { storeURL, localization } = useLocalization();
-  const { cartDetails, isLoading, refetchCartDetails } = useCartDetails();
+  const { cartDetails, isLoading, refetchCartDetails, isCartInitialized } =
+    useCartDetails();
   const {
     handleQuantityChange,
     updateQuantity,
@@ -86,9 +88,9 @@ const CustomerCartView = () => {
 
   const handleCartAlert = async () => {
     const alertMessages = localStorage.getItem("reOrderMessage");
-    await refetchCartDetails();
 
     if (alertMessages != null) {
+      await refetchCartDetails();
       const reOrderMessage = JSON.parse(alertMessages);
       const messages = reOrderMessage.map(
         (msg: { message: string }) => msg.message
@@ -147,11 +149,28 @@ const CustomerCartView = () => {
     handleAlertFromQuery();
   }, [handleAlertFromQuery]);
 
+  const handleRefetchCartDetails = useCallback(async () => {
+    await refetchCartDetails();
+  }, [refetchCartDetails]);
+
   useEffect(() => {
-    (async () => {
-      await refetchCartDetails();
-    })();
+    if (
+      isCartTotalInitializedRef.current &&
+      cartDetails.orderSummary?.subtotalInclTax
+    ) {
+      handleRefetchCartDetails();
+    }
   }, [cartDetails.orderSummary?.subtotalInclTax]);
+
+  useEffect(() => {
+    if (
+      !isCartTotalInitializedRef.current &&
+      isCartInitialized &&
+      cartDetails.orderSummary?.subtotalInclTax
+    ) {
+      isCartTotalInitializedRef.current = true;
+    }
+  }, [isCartInitialized, cartDetails.orderSummary?.subtotalInclTax]);
 
   return (
     <>
