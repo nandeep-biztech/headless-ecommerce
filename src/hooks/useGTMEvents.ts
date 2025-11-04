@@ -74,9 +74,11 @@ export const useGTMEvents = () => {
           return {
             sku: product.sku,
             name: product.name,
-            price: parseFloat(product.finalPriceWithoutCurrencyCode.toString()),
+            price: parseFloat(
+              (product.finalPriceWithoutCurrencyCode ?? 0).toString()
+            ),
             ...(product.discountAmount && {
-              discount: parseFloat(product.discountAmount.toString()),
+              discount: parseFloat((product.discountAmount ?? 0).toString()),
             }),
             categories: product.categories,
             qty: product.qty ?? 1,
@@ -128,9 +130,11 @@ export const useGTMEvents = () => {
       const gtmItem = createSingleGTMItem({
         sku: product.sku,
         name: product.name,
-        price: parseFloat(product.finalPriceWithoutCurrencyCode.toString()),
+        price: parseFloat(
+          (product.finalPriceWithoutCurrencyCode ?? 0).toString()
+        ),
         ...(product.discountAmount && {
-          discount: parseFloat(product.discountAmount.toString()),
+          discount: parseFloat((product.discountAmount ?? 0).toString()),
         }),
         categories: product.categories,
         qty: product.qty ?? 1,
@@ -169,9 +173,11 @@ export const useGTMEvents = () => {
       const gtmItem = createSingleGTMItem({
         sku: product.sku,
         name: product.name,
-        price: parseFloat(product.finalPriceWithoutCurrencyCode.toString()),
+        price: parseFloat(
+          (product.finalPriceWithoutCurrencyCode ?? 0).toString()
+        ),
         ...(product.discountAmount && {
-          discount: parseFloat(product.discountAmount.toString()),
+          discount: parseFloat((product.discountAmount ?? 0).toString()),
         }),
         categories: product.categories,
         qty: product.qty ?? 1,
