@@ -5,16 +5,18 @@ import { CartAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { revalidateTag } from "next/cache";
 import { deleteCartCookie, getCartIdFromCookie } from "./helper";
 import { getCartNotFoundResponse, isCartExpired } from "@/utils/helpers";
+import { cookies } from "next/headers";
+import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 
-export async function addToWishlist({
-  sku,
-  qty,
-  attributes,
-  options,
-}: Omit<
-  WishlistAPI.AddToWishlistRequest,
-  "storeId"
->): Promise<WishlistAPI.AddToWishlistResponse | null> {
+export async function addToWishlist(
+  {
+    sku,
+    qty,
+    attributes,
+    options,
+  }: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
+  deleteCookie = false
+): Promise<WishlistAPI.AddToWishlistResponse | null> {
   try {
     const payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId"> = {
       sku,
@@ -22,13 +24,16 @@ export async function addToWishlist({
       ...(attributes && { attributes }),
       ...(options && { options }),
     };
-
     const client = await createCustomerClientInstance();
     if (client) {
       const response = await client
         .request("addToWishlist")
         .body(payload)
         .execute();
+
+      if (deleteCookie) {
+        (await cookies()).delete(COOKIE_STORAGE_KEY.PENDING_WISHLIST_ITEM);
+      }
 
       return response;
     }

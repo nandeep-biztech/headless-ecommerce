@@ -11,11 +11,13 @@ import { Alert } from "headless-ui-components/Utilities/Alert";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MiniCartSkeleton";
 import { TaxOptions } from "headless-ui-components/Utilities";
 import { useSetting } from "@/contexts/SettingContext";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
+import DisableGuestCheckoutPopup from "./DisableGuestCheckoutPopup";
 
 interface MiniCartProps {
   isOpen: boolean;
@@ -45,7 +47,10 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     itemsBeingUpdated,
     validateCartQuantity,
   } = useCart();
-  const { cartTaxSettings } = useSetting();
+  const [isDisableGuestCheckoutOpen, setIsDisableGuestCheckoutOpen] =
+    useState(false);
+  const { cartTaxSettings, guestCheckoutSettings } = useSetting();
+  const { isLoggedIn } = useCustomerInfo();
   const debouncedHandleQuantityChangeRef = useRef<{
     (item: CartAPI.Item, quantity: number): void;
     cancel(): void;
@@ -58,7 +63,15 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   };
 
   const handleProceedToCheckout = () => {
-    router.push(`${storeURL}${ROUTES.CHECKOUT}`);
+    if (!isLoggedIn) {
+      if (guestCheckoutSettings.enabled) {
+        router.push(`${storeURL}${ROUTES.CHECKOUT}`);
+      } else {
+        setIsDisableGuestCheckoutOpen(true);
+      }
+    } else {
+      router.push(`${storeURL}${ROUTES.CHECKOUT}`);
+    }
     onClose();
   };
 
@@ -215,7 +228,14 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
           className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
             isOpen ? "opacity-60" : "opacity-0"
           }`}
+          onClick={onClose}
         ></div>
+      )}
+      {isDisableGuestCheckoutOpen && (
+        <DisableGuestCheckoutPopup
+          isDisableGuestCheckoutOpen={isDisableGuestCheckoutOpen}
+          setIsDisableGuestCheckoutOpen={setIsDisableGuestCheckoutOpen}
+        />
       )}
     </div>
   );

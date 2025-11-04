@@ -44,6 +44,8 @@ export type Dictionary = {
     newCustomers: string;
     ifYouHaveAnAccount: string;
     benefits: string;
+    checkoutAsNewCustomer: string;
+    checkoutUsingYourAccount: string;
   };
   login: {
     customerLogin: string;
@@ -71,6 +73,7 @@ export type Dictionary = {
     rejectAll: string;
     cookies: string;
   };
+  dialogs: Record<string, string>;
 };
 
 export type Dictionaries = {

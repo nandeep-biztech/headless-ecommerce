@@ -8,9 +8,12 @@ export const designerCardLocalization = (localization: Dictionary) => ({
 export const deleteDesignerLocalization = (localization: Dictionary) => ({
   cancelTitle: localization.general.cancel,
   yesTitle: localization.general.yes,
-  designDeleteTitle: localization.products.designDeleteTitle,
-  designDeleteDescription: localization.products.designDeleteDescription,
-  designDeleteSuccess: localization.products.designDeleteSuccess,
+  designDeleteTitle: localization.dialogs.confirmation,
+  designDeleteDescription: localization.dialogs.confirmationMessage.replace(
+    "{type}",
+    localization.customer.account.design
+  ),
+  designDeleteSuccess: localization.general.success,
   designDeleteError: localization.general.error,
 });
 
