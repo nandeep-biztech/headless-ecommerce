@@ -11,6 +11,7 @@ import { ROUTES } from '@/constants/route';
 import { formatDate } from '@/utils/helpers';
 import Image from "next/image";
 import QuoteCommentListing from './QuoteCommentListing';
+import { getStatusColor } from "@/constants";
 
 interface PrintQuoteDetailProps {
   response: QuoteAPI.QuoteDetailResponse;
@@ -64,8 +65,9 @@ const PrintQuoteDetails: React.FC<PrintQuoteDetailProps> = ({ response, quoteCom
         isDisplayLogo={true}
         logoConfigurations={logoConfigurations}
         ImageComponent={Image}
+        statusColor={getStatusColor(quoteDetails.status)}
       />
-      <div className='border rounded-lg p-4 lg:p-7'>
+      <div className="border rounded-lg p-4 lg:p-7">
         <QuoteDetailBody
           response={response}
           localization={{
@@ -79,7 +81,7 @@ const PrintQuoteDetails: React.FC<PrintQuoteDetailProps> = ({ response, quoteCom
         />
       </div>
       {quoteComments.length > 0 && (
-        <div className='border rounded-lg p-4 lg:p-7 mt-12'>
+        <div className="border rounded-lg p-4 lg:p-7 mt-12">
           <QuoteCommentListing
             comments={quoteComments}
             localization={{
@@ -91,7 +93,7 @@ const PrintQuoteDetails: React.FC<PrintQuoteDetailProps> = ({ response, quoteCom
         </div>
       )}
     </>
-  )
+  );
 }
 
 export default PrintQuoteDetails

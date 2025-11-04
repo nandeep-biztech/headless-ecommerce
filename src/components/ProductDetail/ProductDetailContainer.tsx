@@ -428,24 +428,33 @@ const ProductDetailContainer = ({
     isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
-      return await addToCart(data, reset, isUpdateWishlistItem).then(
-        async (response) => {
-          if (response) {
-            if (isUpdateWishlistItem) {
-              setIsAddToCartLoading(true);
-              await removeItemFromWishlist({
-                sku: productDetails.sku,
-                wishlistItemId: wishlistItemId,
-              });
-              setIsAddToCartLoading(false);
-              setWishlistItemResponse(null);
-            }
-            setProductDetails(baseProduct);
+      return await addToCart(
+        {
+          ...data,
+          items: data.items.map((item) => ({
+            ...item,
+            basePrice: Number(priceBreakdown.basePrice),
+            discountedPrice: Number(priceBreakdown.discountedPrice),
+          })),
+        },
+        reset,
+        isUpdateWishlistItem
+      ).then(async (response) => {
+        if (response) {
+          if (isUpdateWishlistItem) {
+            setIsAddToCartLoading(true);
+            await removeItemFromWishlist({
+              sku: productDetails.sku,
+              wishlistItemId: wishlistItemId,
+            });
+            setIsAddToCartLoading(false);
+            setWishlistItemResponse(null);
           }
-
-          return response;
+          setProductDetails(baseProduct);
         }
-      );
+
+        return response;
+      });
     } catch {
       return false;
     }
@@ -555,13 +564,22 @@ const ProductDetailContainer = ({
     const productPrices = getProductPrices(quantity);
     const basePrice = Number(productPrices.basePrice) || 0;
     const discountedPrice = Number(productPrices.discountedPrice) || 0;
-
+    const discountAmount =
+      basePrice > discountedPrice ? basePrice - discountedPrice : null;
+    const finalPriceWithoutCurrencyCode = discountAmount
+      ? discountedPrice
+      : basePrice;
+    const categories = baseProduct.categoryLinks.map(
+      (category) => category.categoryName ?? ""
+    );
     return {
       ...baseProduct,
       ...productDetails,
-      basePrice,
-      discountPrice: discountedPrice < basePrice ? discountedPrice : null,
+      finalPriceWithoutCurrencyCode,
       quantity,
+      discountAmount: discountAmount,
+      priceWithoutCurrencyCode: basePrice,
+      categories,
     };
   }, [baseProduct, productDetails, getProductPrices, quantity]);
 

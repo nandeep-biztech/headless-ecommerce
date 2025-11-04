@@ -3,25 +3,19 @@
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDownIcon } from "@radix-ui/react-icons";
 import { useEffect, useState, useRef } from "react";
-
 import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useAddress } from "@/hooks/useAddress";
 import { CartAPI } from "headless-api-wrapper-types";
-
 import {
   CartShippingFormFieldType,
   CartShippingForm,
   CartShippingFormData,
   ApplyDiscount,
 } from "headless-ui-components/Cart";
-
 import CartSummarySkeleton, {
   FullSummarySkeleton,
 } from "./CartSummarySkeleton";
-
-import { useRouter } from "nextjs-toploader/app";
-import { ROUTES } from "@/constants/route";
 import CartTotals from "@/components/CartTotals";
 
 interface CustomerCartSummaryProps {
@@ -30,9 +24,13 @@ interface CustomerCartSummaryProps {
     reset: () => void,
     isCouponApplied: boolean
   ) => void;
+  handleProceedToCheckout: () => void;
 }
 
-const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
+const CustomerCartSummary = ({
+  handleCoupon,
+  handleProceedToCheckout,
+}: CustomerCartSummaryProps) => {
   const [displayShippingForm, setDisplayShippingForm] = useState(false);
   const {
     countries,
@@ -56,9 +54,7 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     shippingAddress,
     fetchShippingRates,
   } = useCartDetails();
-
-  const { storeURL, localization } = useLocalization();
-  const router = useRouter();
+  const { localization } = useLocalization();
   const debouncedUpdateRef = useRef<{
     (updatedFormData: {
       countryId: string;
@@ -68,10 +64,6 @@ const CustomerCartSummary = ({ handleCoupon }: CustomerCartSummaryProps) => {
     }): void;
     cancel(): void;
   } | null>(null); // Ref for the debounced function
-
-  const handleProceedToCheckout = () => {
-    router.push(`${storeURL}${ROUTES.CHECKOUT}`);
-  };
 
   const handleFieldChange = async (
     field: CartShippingFormFieldType,

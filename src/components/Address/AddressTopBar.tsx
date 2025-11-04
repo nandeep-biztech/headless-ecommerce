@@ -36,14 +36,14 @@ const AddressTopBar = ({
     <>
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap">
         <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
-          {lDic.customer.account.address}
+          {lDic.customer.account.addressBook}
         </h3>
         <AddressDialog
           isDialogOpen={isDialogOpen}
           buttonTitle={lDic.customer.addresses.addAddress}
           dialogTitle={lDic.customer.addresses.addNewAddress}
           localization={{
-            close:lDic.customer.label.close
+            close: lDic.customer.label.close,
           }}
           setIsDialogOpen={setIsDialogOpen}
         >
@@ -64,7 +64,7 @@ const AddressTopBar = ({
         </AddressDialog>
       </div>
     </>
-  )
+  );
 }
 
 export default AddressTopBar

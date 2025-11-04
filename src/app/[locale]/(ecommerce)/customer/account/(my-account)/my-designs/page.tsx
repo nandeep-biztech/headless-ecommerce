@@ -8,9 +8,9 @@ const MyAccountDesign = () => {
   const { localization } = useLocalization();
   const { setSEODetails } = useSEODetails();
   setSEODetails({
-    metaTitle: localization.customer.account.orders,
-    metaDescription: localization.customer.account.orders,
-    metaKeywords: localization.customer.account.orders,
+    metaTitle: localization.customer.account.myDesigns,
+    metaDescription: localization.customer.account.myDesigns,
+    metaKeywords: localization.customer.account.myDesigns,
   });
 
   return (

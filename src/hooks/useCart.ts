@@ -440,7 +440,6 @@ export const useCart = () => {
     addedFromEditWishlist: boolean = false
   ): Promise<boolean> => {
     clearAlert();
-
     setIsAddToCartLoading(true);
 
     try {

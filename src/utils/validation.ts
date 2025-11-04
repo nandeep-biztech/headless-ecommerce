@@ -135,3 +135,8 @@ export const cookieConfig: SettingsAPI.CookieSettings = {
 };
 
 export const homePageIdentifierConfig = "home";
+
+export const guestCheckoutConfig: SettingsAPI.GuestCheckoutSettings = {
+  enabled: true,
+  enableGuestCheckoutLogin: false,
+};

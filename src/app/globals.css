@@ -408,3 +408,26 @@ input::file-selector-button {
 .max-w-32 {
   max-width: 7rem;
 }
+
+.btn-danger {
+  @apply text-sm font-medium min-h-11 py-1 px-4 rounded-3xl border border-red-600 bg-red-600 text-white relative overflow-hidden z-[1] hover:border-red-700 lg:text-base lg:font-bold lg:leading-7 lg:min-h-[50px] lg:py-2 lg:px-10;
+}
+
+.btn-danger:hover {
+  &::after {
+    @apply w-full;
+  }
+  span,
+  i {
+    @apply text-red-600;
+  }
+}
+
+.btn-danger::after {
+  @apply content-[''] w-0 h-full bg-white absolute left-0 top-0 bottom-0 transition-all duration-300 ease-in rounded-3xl z-[-1];
+}
+
+.btn-danger span,
+.btn-danger i {
+  @apply text-white transition-all duration-300 ease-in;
+}
