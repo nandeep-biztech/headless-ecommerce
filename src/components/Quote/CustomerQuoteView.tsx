@@ -5,7 +5,6 @@ import { Breadcrumb, TaxOptions } from "headless-ui-components/Utilities";
 import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import QuotePageSkeleton, { QuoteItemsSkeleton } from "./QuotePageSkeleton";
-import { useQuoteDetails } from "@/contexts/QuoteContext";
 import EmptyCart from "@/components/Cart/EmptyCart";
 import { useRouter } from "nextjs-toploader/app";
 import { CustomerQuote } from "headless-ui-components/Quote";
@@ -27,6 +26,7 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { CheckUserAccount } from "headless-ui-components/Checkout";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useCart } from "@/hooks/useCart";
+import { useQuoteDetails } from "headless-rfq";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />

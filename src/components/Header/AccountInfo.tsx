@@ -6,8 +6,8 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
 import { useWishlistItems } from "@/contexts/WishlistContext";
 import { useCartDetails } from "@/contexts/CartContext";
-import { useQuoteDetails } from "@/contexts/QuoteContext";
 import { useSetting } from "@/contexts/SettingContext";
+import { useQuoteDetails } from "headless-rfq";
 
 interface Props {
   setIsDrawerOpen: (isDrawerOpen: boolean) => void;
