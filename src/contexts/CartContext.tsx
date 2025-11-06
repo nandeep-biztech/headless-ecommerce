@@ -19,6 +19,7 @@ export interface CartDetailsType {
 }
 
 interface CartContextType {
+  isCartInitialized: boolean;
   cartDetails: CartDetailsType;
   shippingAddress: AccountAPI.Address;
   billingAddress: AccountAPI.Address;
@@ -49,6 +50,7 @@ interface CartContextProviderProps {
 }
 
 const cartContext: CartContextType = {
+  isCartInitialized: false,
   cartDetails: {
     cartCount: 0,
     subtotal: "$0.00",
@@ -120,6 +122,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
   const [paymentMethodCode, setPaymentMethodCode] = useState("");
   const [poNumber, setPoNumber] = useState("");
   const [isProceedToCheckout, setIsProceedToCheckout] = useState(false);
+  const [isCartInitialized, setIsCartInitialized] = useState(false);
   const {
     isLoading,
     isFetchingCartSummary,
@@ -162,6 +165,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
 
   const value = useMemo(() => {
     return {
+      isCartInitialized,
       cartDetails: cartDetails,
       isLoading,
       isFetchingCartSummary,
@@ -187,6 +191,7 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
       defaultFormValues,
     };
   }, [
+    isCartInitialized,
     cartDetails,
     isLoading,
     isFetchingCartSummary,
@@ -214,7 +219,10 @@ export const CartProvider = ({ children }: CartContextProviderProps) => {
 
   useEffect(() => {
     (async () => {
-      await refetchCartDetails();
+      if (!isCartInitialized) {
+        await refetchCartDetails();
+        setIsCartInitialized(true);
+      }
     })();
   }, [refetchCartDetails]);
 
