@@ -14,8 +14,10 @@ import { useSetting } from "@/contexts/SettingContext";
 
 const LoginView = ({
   isFormInDisableGuestCheckoutPopup = false,
+  setIsDisableGuestCheckoutOpen,
 }: {
   isFormInDisableGuestCheckoutPopup?: boolean;
+  setIsDisableGuestCheckoutOpen?: (isOpen: boolean) => void;
 }) => {
   const { socialSettings } = useSetting();
   const { isLoggedIn } = useCustomer();
@@ -147,6 +149,11 @@ const LoginView = ({
             <div className="mt-9">
               <Link
                 href={`${storeURL}${ROUTES.REGISTER}`}
+                onClick={() => {
+                  if (isFormInDisableGuestCheckoutPopup) {
+                    setIsDisableGuestCheckoutOpen?.(false);
+                  }
+                }}
                 title={localization.customer.label.createAccount}
                 className="btn btn-primary w-full md:w-56 uppercase !px-2 flex justify-center items-center transition-all duration-300 ease-in"
               >

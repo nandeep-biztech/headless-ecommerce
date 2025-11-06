@@ -11,6 +11,7 @@ import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/Produc
 import { View } from "@/types/productList.types";
 import { isMobile } from "@/utils/helpers";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { useWishlist } from "@/hooks/useWishlist";
 
 export default function Page() {
   const searchParams = useSearchParams();
@@ -22,6 +23,7 @@ export default function Page() {
     [searchParams]
   );
   const { alert, showAlert, clearAlert } = useAlert();
+  const { fetchWishlistCount } = useWishlist();
 
   useEffect(() => {
     if (processWishlist) {
@@ -32,6 +34,7 @@ export default function Page() {
         if (pendingWishlistCookie) {
           const pendingItemData = JSON.parse(pendingWishlistCookie);
           const response = await addToWishlist(pendingItemData, true);
+          await fetchWishlistCount();
           if (response?.status === "success") {
             showAlert(
               response?.message ??

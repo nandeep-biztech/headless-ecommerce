@@ -118,6 +118,7 @@ export const useAuthenticate = () => {
     };
     try {
       const response = await loginUser(dataToSubmit, tokenExpirySettings);
+      console.log("response", response);
       if (response.status === "success") {
         setEmail("");
         revalidateProductSlider();
