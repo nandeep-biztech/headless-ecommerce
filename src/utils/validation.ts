@@ -101,6 +101,11 @@ export const designerSettingConfig: SettingsAPI.DesignerSettings = {
   rfqEnable: false,
 };
 
+export const artistMarketPlaceSettingConfig: SettingsAPI.ArtistMarketplaceSettings = {
+  isArtistMarketplaceEnable: true,
+  artistMarketplaceUrl: "https://www.google.com",
+};
+
 export const captchaConfig: SettingsAPI.CaptchaSettings = {
   reCaptchaSiteKey: "",
 };

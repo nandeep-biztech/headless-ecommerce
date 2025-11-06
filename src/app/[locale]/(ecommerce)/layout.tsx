@@ -170,6 +170,7 @@ export default async function RootLayout({
                 <Header
                   headerData={headerData}
                   storeConfigurations={getStoreConfigurations()}
+                  settings={settings}
                 />
               )}
               {children}
