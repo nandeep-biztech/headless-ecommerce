@@ -2,6 +2,7 @@ import { ROUTES } from "@/constants/route";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { AuthAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import React from "react";
 
 interface SocialViewProps {
@@ -14,11 +15,14 @@ const SocialView = ({
   isFacebookLoginEnabled,
 }: SocialViewProps) => {
   const { socialLogin } = useAuthenticate();
+  const searchParams = useSearchParams();
   const fetchSocialLoginUrl = async (provider: AuthAPI.SocialLoginType) => {
     const baseUrl = `${window.location.protocol}//${window.location.host}`;
+    const redirect = searchParams.get("redirect");
+    const processWishlist = searchParams.get("processWishlist");
     const redirectUris: Record<AuthAPI.SocialLoginType, string> = {
-      google: `${baseUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}`,
-      facebook: `${baseUrl}${ROUTES.FACEBOOK_AUTH_REDIRECT}`,
+      google: `${baseUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}?redirect=${redirect}&processWishlist=${processWishlist}`,
+      facebook: `${baseUrl}${ROUTES.FACEBOOK_AUTH_REDIRECT}?redirect=${redirect}&processWishlist=${processWishlist}`,
     };
     const data = {
       type: provider,
@@ -38,9 +42,7 @@ const SocialView = ({
         </span>
         <span className="border-t border-dashed w-full"></span>
       </div>
-      <div
-        className={`grid grid-cols-1 gap-4 md:grid-cols-2`}
-      >
+      <div className={`grid grid-cols-1 gap-4 md:grid-cols-2`}>
         {isFacebookLoginEnabled && (
           <button
             title="Continue with Facebook"
