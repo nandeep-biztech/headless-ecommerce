@@ -37,7 +37,6 @@ import {
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
 } from "@/config/swiperConfig";
-import { useQuote } from "@/hooks/useQuote";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import {
   AttributeOptions,
@@ -52,6 +51,7 @@ import RecentlyViewProducts from "./RecentlyViewProducts";
 import { ProductSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
+import { useQuoteDetails } from "headless-rfq";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -218,7 +218,7 @@ const ProductDetailContainer = ({
     alert: quoteAlert,
     clearAlert: clearQuoteAlert,
     fetchQuoteItem,
-  } = useQuote();
+  } = useQuoteDetails();
 
   const mergedAlert = wishlistAlert || cartAlert || quoteAlert;
   const mergedClearAlert = wishlistAlert

@@ -1,5 +1,5 @@
-import QuotePageSkeleton from "@/components/Quote/QuotePageSkeleton";
 import { getLocaleDictionary } from "@/modules/translation";
+import { QuotePageSkeleton } from "headless-rfq";
 import { Metadata } from "next";
 
 import dynamic from "next/dynamic";
@@ -13,12 +13,9 @@ export const generateMetadata = async (): Promise<Metadata> => {
   };
 };
 
-const CustomerQuoteView = dynamic(
-  () => import("@/components/Quote/CustomerQuoteView"),
-  {
-    loading: () => <QuotePageSkeleton />,
-  }
-);
+const CustomerQuoteView = dynamic(() => import("./CustomerQuoteView"), {
+  loading: () => <QuotePageSkeleton />,
+});
 
 const CustomerQuote = () => {
   return <CustomerQuoteView />;

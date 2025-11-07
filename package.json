@@ -30,7 +30,7 @@
     "dotenv-safe": "^9.1.0",
     "headless-analytics-scripts": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-analytics-scripts.git",
     "headless-api-wrapper": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-api-wrapper.git",
-    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git",
+    "headless-ui-components": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-ui-components.git#check-react-hook-form",
     "headless-rfq": "git+ssh://git@git.biztechcs.lan:px-echosystem/headless-rfq.git",
     "hoist-non-react-statics": "^3.3.2",
     "js-cookie": "^3.0.5",

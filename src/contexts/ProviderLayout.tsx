@@ -1,6 +1,5 @@
 "use client";
 
-import { Dictionary } from "@/modules/translation";
 import { LocalizationProvider } from "@/contexts/LocalizationContext";
 import React, { useCallback, useEffect, useState } from "react";
 import { CustomerProvider } from "./CustomerContext";
@@ -13,13 +12,16 @@ import { useCustomer } from "@/hooks/useCustomer";
 import { WishlistProvider } from "./WishlistContext";
 import { CartProvider } from "./CartContext";
 import { LogoProvider } from "./LogoContext";
-import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { Dictionary, SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { Store } from "@/types/common.types";
 import { DesignerOverlayProvider } from "./DesignerOverlayContext";
 import { useRecaptcha } from "@/hooks/useRecaptcha";
+import { AppConfigProvider } from "headless-ui-components";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { ROUTES } from "@/constants/route";
 
 const ProviderLayout = ({
   children,
@@ -123,13 +125,24 @@ const ProviderLayout = ({
             fetchCustomerInfo={fetchCustomerInfo}
             setCustomerInfo={setCustomerInfo}
           >
-            <CartProvider>
-              <WishlistProvider>
-                <QuoteProvider>
-                  <DesignerOverlayProvider>{children}</DesignerOverlayProvider>
-                </QuoteProvider>
-              </WishlistProvider>
-            </CartProvider>
+            <AppConfigProvider
+              API_ROUTES={API_ROUTES}
+              ROUTES={ROUTES}
+              router={router}
+              searchParams={searchParams}
+              localization={localization}
+              storeURL={storeURL}
+            >
+              <CartProvider>
+                <WishlistProvider>
+                  <QuoteProvider>
+                    <DesignerOverlayProvider>
+                      {children}
+                    </DesignerOverlayProvider>
+                  </QuoteProvider>
+                </WishlistProvider>
+              </CartProvider>
+            </AppConfigProvider>
           </CustomerProvider>
         </LocalizationProvider>
       </LogoProvider>
