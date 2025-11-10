@@ -13,7 +13,7 @@ import { useRouter } from "next/navigation";
 import EmptyCart from "@/components/Cart/EmptyCart";
 import { addNewAddressErrorLocalization, addNewAddressFormLocalization } from "@/components/Address/addressLocalization";
 
-const AddonCustomerQuoteView = () => {
+const CustomerQuoteView = () => {
   const router = useRouter();
   const { isLoggedIn, customerInfo } = useCustomerInfo();
   const { storeURL, localization } = useLocalization();
@@ -66,4 +66,4 @@ const AddonCustomerQuoteView = () => {
   );
 };
 
-export default AddonCustomerQuoteView;
+export default CustomerQuoteView;

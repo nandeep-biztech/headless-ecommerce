@@ -1,8 +1,13 @@
 "use client";
 
+import { getStatusColor } from "@/constants";
+import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import { QuoteAPI } from "headless-api-wrapper-types";
+import { QuoteDetailLayout } from "headless-rfq";
+import Link from "next/link";
+import { redirect } from "next/navigation";
 import { useEffect } from "react";
 
 interface QuoteDetailLayoutProps {
@@ -14,6 +19,10 @@ const QuoteDetails = ({ response }: QuoteDetailLayoutProps) => {
   const { setSEODetails } = useSEODetails();
   const quoteDetails = response.data;
 
+  if (!quoteDetails) {
+    redirect(ROUTES.MYACCOUNT_QUOTES);
+  }
+
   useEffect(() => {
     if (quoteDetails) {
       setSEODetails({
@@ -24,7 +33,14 @@ const QuoteDetails = ({ response }: QuoteDetailLayoutProps) => {
     }
   }, [quoteDetails, localization.quote.quote, setSEODetails]);
 
-  return "Hello";
+  return (
+    <QuoteDetailLayout
+      key={quoteDetails.quoteId}
+      response={response}
+      LinkComponent={Link}
+      getStatusColor={getStatusColor}
+    />
+  );
 };
 
 export default QuoteDetails;
