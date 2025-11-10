@@ -829,7 +829,7 @@ const ProductDetailContainer = ({
                 url={`${storeURL}${generateRoute(
                   ROUTES.CATEGORY_PRODUCT_CMS_PAGE,
                   {
-                    urlKey: baseProduct.sku,
+                    urlKey: baseProduct.customAttributes?.urlKey ?? "",
                   }
                 )}`}
                 title={baseProduct.name}
