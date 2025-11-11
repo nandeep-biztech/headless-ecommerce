@@ -1,4 +1,4 @@
-import { Dictionary } from "@/modules/translation";
+import { Dictionary } from "headless-api-wrapper-types";
 
 export const productDetailLocalization = (localization: Dictionary) => ({
   inStock: localization.products.inStock,
