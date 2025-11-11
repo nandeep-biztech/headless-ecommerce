@@ -453,6 +453,8 @@ socialMediaShare.linkedin.title,Share on LinkedIn,Partager sur LinkedIn,Condivid
 socialMediaShare.whatsapp.title,Share on WhatsApp,Partager sur WhatsApp,Condividi su WhatsApp
 socialMediaShare.whatsapp.message,Check out this product:,Découvrez ce produit :,Dai un'occhiata a questo prodotto:
 socialMediaShare.email.title,Share via Email,Partager par E-mail,Condividi via Email
+socialMediaShare.copyLink.title,Copy link,Copier le lien,Copia il link
+socialMediaShare.copyLink.copied,Link copied!,Lien copié !,Link copiato!
 cookieConsent.acceptAll,Accept All,Accepter tout,Accetta tutto
 cookieConsent.rejectAll,Reject All,Refuser tout,Rifiuta tutto
 cookieConsent.cookies,Cookies,Cookies,Cookie
