@@ -1,12 +1,5 @@
-import {
-  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
-  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
-  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
-  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
-} from "@/constants";
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
-import { Pagination, PerPageOptions } from "headless-ui-components/Utilities";
 import {
   ProductListSortingOptions,
   ProductListView,
@@ -19,15 +12,19 @@ import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useContext, useEffect, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { usePagination } from "@/hooks/usePagination";
 import {
   isDesktop,
   isMobile,
   generateProductLink as generateProductLinkHelper,
+  generateUUID,
 } from "@/utils/helpers";
 import { useProductCard } from "@/hooks/useProductCard";
 import { getProductDetailUrl } from "@/utils/category";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
+import {
+  GridItemSkeleton,
+  ListItemSkeleton,
+} from "./Skeleton/ProductListSectionSkeleton";
 
 const ProductListSection = ({
   products,
@@ -38,6 +35,9 @@ const ProductListSection = ({
   categoryName,
   isSearchPage,
   searchText,
+  isLoadingMore,
+  hasMore,
+  setSentinelRef,
 }: {
   products: ProductAPI.Product[];
   pagination: ProductAPI.Pagination;
@@ -47,6 +47,9 @@ const ProductListSection = ({
   categoryName?: string;
   isSearchPage?: boolean;
   searchText?: string;
+  isLoadingMore: boolean;
+  hasMore: boolean;
+  setSentinelRef: (el: HTMLDivElement | null) => void;
 }) => {
   const { trackSelectItemEvent } = useGTMEvents();
   const { localization, storeURL } = useContext(LocalizationContext);
@@ -72,23 +75,6 @@ const ProductListSection = ({
     () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
     [searchParams]
   );
-  const currentPage = useMemo(
-    () => Number(searchParams.get("pageNumber")) || 1,
-    [searchParams]
-  );
-
-  const { startItem, endItem, totalPages, currentRowsPerPage } = usePagination({
-    currentPage,
-    total: pagination.total,
-    options:
-      currentView === "list"
-        ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
-        : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
-    defaultValue:
-      currentView === "list"
-        ? DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST
-        : DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
-  });
 
   // Memoized event handlers
   const handleViewChange = useCallback(
@@ -101,25 +87,6 @@ const ProductListSection = ({
     (option: CategoryAPI.SortingMethod) =>
       ProductListService.handleSortingChange(searchParams, option),
     [searchParams]
-  );
-
-  const handlePageChange = useCallback(
-    (page: number) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("pageNumber", page.toString());
-      router.push(`?${decodeURI(params.toString())}`);
-    },
-    [router, searchParams]
-  );
-
-  const handleChangeRowsPerPage = useCallback(
-    (limit: number) => {
-      const params = new URLSearchParams(searchParams.toString());
-      params.set("pageSize", limit.toString());
-      params.set("pageNumber", "1");
-      router.push(`?${decodeURI(params.toString())}`);
-    },
-    [router, searchParams]
   );
 
   const handleCardClick = useCallback(
@@ -164,22 +131,12 @@ const ProductListSection = ({
             />
           )}
           <p className="text-lightgray leading-6 border-l ps-3 ms-3 hidden lg:block">
-            {localization.pagination.showing} {startItem}–{endItem}{" "}
+            {localization.pagination.showing} {products.length}{" "}
             {localization.pagination.of} {pagination.total}{" "}
             {localization.pagination.results}
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2 md:flex-1 md:justify-end">
-          <PerPageOptions
-            options={
-              currentView === "list"
-                ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
-                : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID
-            }
-            selectedOption={currentRowsPerPage}
-            onChange={handleChangeRowsPerPage}
-            label={localization.pagination.resultsPerPage}
-          />
           {sortingMethods.length > 0 && (
             <ProductListSortingOptions
               options={[ProductListService.defaultSort, ...sortingMethods]}
@@ -202,10 +159,7 @@ const ProductListSection = ({
       pagination.total,
       searchParams,
       sortingMethods,
-      startItem,
-      endItem,
-      handleChangeRowsPerPage,
-      currentRowsPerPage,
+      products.length,
     ]
   );
 
@@ -258,18 +212,26 @@ const ProductListSection = ({
         storeURL={storeURL}
         ImageComponent={Image}
       />
-      {totalPages > 1 && (
-        <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
-          <Pagination
-            currentPage={currentPage}
-            totalPages={totalPages}
-            onPageChange={handlePageChange}
-            localization={{
-              prevLabel: localization.pagination.prevLabel,
-              nextLabel: localization.pagination.nextLabel,
-            }}
-          />
-        </div>
+      {/* Sentinel element for infinite scroll - placed at the end of ProductListView */}
+      {hasMore && !isLoadingMore && (
+        <div ref={setSentinelRef} className="h-1 w-full" aria-hidden="true" />
+      )}
+      {isLoadingMore && (
+        <>
+          {currentView === "list" ? (
+            <>
+              {Array.from({ length: 4 }, () => generateUUID()).map((id) => (
+                <ListItemSkeleton key={id} />
+              ))}
+            </>
+          ) : (
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+              {Array.from({ length: 6 }, () => generateUUID()).map((id) => (
+                <GridItemSkeleton key={id} />
+              ))}
+            </div>
+          )}
+        </>
       )}
     </div>
   );

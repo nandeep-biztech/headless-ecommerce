@@ -30,7 +30,7 @@ import {
   SocialMediaSharable,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
-import { generateRoute, isDesktop } from "@/utils/helpers";
+import { generateProductLink, generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { DEFAULT_IMAGE_PATH, PRODUCT_DETAIL_TABS } from "@/constants";
 import {
@@ -826,12 +826,10 @@ const ProductDetailContainer = ({
               />
               <SocialMediaSharable
                 LinkComponent={Link}
-                url={`${storeURL}${generateRoute(
-                  ROUTES.CATEGORY_PRODUCT_CMS_PAGE,
-                  {
-                    urlKey: baseProduct.sku,
-                  }
-                )}`}
+                url={generateProductLink(
+                  baseProduct.customAttributes?.urlKey ?? "",
+                  storeURL
+                )}
                 title={baseProduct.name}
                 localization={localization.socialMediaShare}
                 isMobile={!isDesktop()}

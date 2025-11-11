@@ -30,6 +30,7 @@ export type SocialMediaShareType = {
   linkedin: { title: string };
   whatsapp: { title: string; message: string };
   email: { title: string };
+  copyLink: { title: string; copied?: string };
 };
 
 export type Dictionary = {
