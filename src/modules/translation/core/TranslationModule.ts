@@ -1,6 +1,5 @@
-import { Dictionary } from "../types";
 import fs from "fs/promises";
-import { WidgetAPI } from "headless-api-wrapper-types";
+import { Dictionary, WidgetAPI } from "headless-api-wrapper-types";
 import path from "path";
 
 // Cache for dictionary data

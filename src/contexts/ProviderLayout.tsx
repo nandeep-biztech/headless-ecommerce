@@ -17,7 +17,6 @@ import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { createCustomerCart } from "@/actions/cart";
 import { Store } from "@/types/common.types";
-import { DesignerOverlayProvider } from "./DesignerOverlayContext";
 import { useRecaptcha } from "@/hooks/useRecaptcha";
 import { AppConfigProvider } from "headless-ui-components";
 import { API_ROUTES } from "@/constants/apiRoutes";
@@ -25,6 +24,7 @@ import { ROUTES } from "@/constants/route";
 import Link from "next/link";
 import Image from "next/image";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { DesignerOverlayProvider } from "headless-form-based";
 
 const ProviderLayout = ({
   children,
