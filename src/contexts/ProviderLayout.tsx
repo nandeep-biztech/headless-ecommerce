@@ -22,6 +22,9 @@ import { useRecaptcha } from "@/hooks/useRecaptcha";
 import { AppConfigProvider } from "headless-ui-components";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { ROUTES } from "@/constants/route";
+import Link from "next/link";
+import Image from "next/image";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
 
 const ProviderLayout = ({
   children,
@@ -132,6 +135,9 @@ const ProviderLayout = ({
               searchParams={searchParams}
               localization={localization}
               storeURL={storeURL}
+              LinkComponent={Link}
+              ImageComponent={Image}
+              defaultImagePath={DEFAULT_IMAGE_PATH}
             >
               <CartProvider>
                 <WishlistProvider>
