@@ -20,7 +20,6 @@ export async function GET(
   const url = new URL(req.url);
 
   const error = url.searchParams.get("error");
-  const redirect = url.searchParams.get("redirect");
   const processWishlist = url.searchParams.get("processWishlist");
   const errorDescription = url.searchParams.get("error_description");
   const storeURL = await getCurrentStoreURL();
@@ -76,8 +75,7 @@ export async function GET(
       expiryDate.setHours(expiryDate.getHours() + hours);
       await createAuthTokenCookie(response.data.customerToken, expiryDate);
 
-      let redirectUrlToNavigate =
-        redirect || `${storeURL}${ROUTES.HOME}?socialLogin=true`;
+      let redirectUrlToNavigate = `${storeURL}${ROUTES.HOME}?socialLogin=true`;
       if (processWishlist) {
         redirectUrlToNavigate += `?processWishlist=true`;
       }
