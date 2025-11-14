@@ -1,8 +1,8 @@
-import { Dictionaries, Dictionary } from "../types";
 import { cookies } from "next/headers";
 import { Store } from "@/types/common.types";
 import { getStoreConfigurations } from "@/utils/helpers";
 import { TranslationModule } from "../core/TranslationModule";
+import { Dictionaries, Dictionary } from "headless-api-wrapper-types";
 
 // Parse STORE_DETAILS to get available locales
 const getAvailableLocales = (): string[] => {

@@ -12,9 +12,6 @@
 // Core module
 export { TranslationModule } from "./core/TranslationModule";
 
-// Types
-export type { Dictionary, Dictionaries } from "./types";
-
 // Additional utilities
 export {
   getDictionary as getDictionaryWithLocale,

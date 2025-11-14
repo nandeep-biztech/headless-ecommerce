@@ -1,4 +1,4 @@
-import { Dictionary } from "@/modules/translation";
+import { Dictionary } from "headless-api-wrapper-types";
 
 export const designerCardLocalization = (localization: Dictionary) => ({
   editDesignerButton: localization.products.editDesignIt,
