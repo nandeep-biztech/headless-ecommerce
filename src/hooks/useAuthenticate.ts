@@ -124,7 +124,6 @@ export const useAuthenticate = () => {
       }
     } catch (error) {
       console.error("Error registering user:", error);
-      showAlert(localization.general.error, "error");
     }
   };
 
