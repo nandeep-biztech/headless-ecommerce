@@ -19,7 +19,7 @@ import { AttributeOptions } from "headless-ui-components/ProductDetails";
 import { useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
-import { useDesignerOverlay } from "@/contexts/DesignerOverlayContext";
+import { useDesignerOverlay } from "headless-form-based";
 
 interface ProductDetailActionsProps {
   baseProduct: ProductAPI.ProductDetailsResult;

@@ -77,7 +77,11 @@ const CustomerCheckoutView = () => {
   } | null>(null); // Ref for the debounced function
 
   const { storeURL, localization } = useLocalization();
-  const { handleLogin } = useAuthenticate();
+  const {
+    handleLogin,
+    alert: loginAlert,
+    clearAlert: clearLoginAlert,
+  } = useAuthenticate();
   const { guestCheckoutSettings } = useSetting();
   const formLocalization = {
     emailLabel: localization.customer.label.email,
@@ -159,7 +163,12 @@ const CustomerCheckoutView = () => {
   } = useAddress();
 
   useEffect(() => {
-    if (!guestCheckoutSettings.enabled) {
+    if (
+      !isLoading &&
+      !isCustomerInfoLoading &&
+      !isLoggedIn &&
+      !guestCheckoutSettings.enabled
+    ) {
       router.push(`${storeURL}${ROUTES.CART}`);
       return;
     }
@@ -173,7 +182,8 @@ const CustomerCheckoutView = () => {
     cartDetails,
     isLoading,
     isCustomerInfoLoading,
-    guestCheckoutSettings.enableGuestCheckoutLogin,
+    isLoggedIn,
+    guestCheckoutSettings.enabled,
   ]);
 
   useEffect(() => {
@@ -266,12 +276,13 @@ const CustomerCheckoutView = () => {
   };
 
   const debouncedCheckEmail = async (email: string) => {
-    if (!isLoggedIn && !guestCheckoutSettings.enableGuestCheckoutLogin) return;
     // Initialize debounced function if not already created
     if (!debouncedCheckEmailRef.current) {
       const _ = (await import("lodash")).default;
       debouncedCheckEmailRef.current = _.debounce(async (email: string) => {
         setGuestEmail(email);
+        if (!isLoggedIn && !guestCheckoutSettings.enableGuestCheckoutLogin)
+          return;
         const exists = await checkCustomerExists(email);
         if (exists) setEmail(email);
       }, 500);
@@ -479,6 +490,7 @@ const CustomerCheckoutView = () => {
                           registerUrl={`${storeURL}${ROUTES.REGISTER}`}
                           LinkComponent={Link}
                           triggerValidationRef={userAccountTriggerValidationRef}
+                          urlClassName="text-primary font-bold underline underline-offset-2 uppercase mb-4 hover:decoration-transparent transition-all duration-300 ease-in"
                         />
                       </form>
                     ) : (
@@ -489,6 +501,13 @@ const CustomerCheckoutView = () => {
                             continue as guest.
                           </p>
                         </div>
+                        {loginAlert && (
+                          <Alert
+                            message={loginAlert.message}
+                            type={loginAlert.type}
+                            onClose={clearLoginAlert}
+                          />
+                        )}
                         <LoginForm
                           defaultEmail={email}
                           formLabelLocalization={formLocalization}

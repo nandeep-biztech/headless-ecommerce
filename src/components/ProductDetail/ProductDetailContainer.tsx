@@ -30,14 +30,13 @@ import {
   SocialMediaSharable,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
-import { generateRoute, isDesktop } from "@/utils/helpers";
+import { generateProductLink, generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { DEFAULT_IMAGE_PATH, PRODUCT_DETAIL_TABS } from "@/constants";
 import {
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
 } from "@/config/swiperConfig";
-import { useQuote } from "@/hooks/useQuote";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import {
   AttributeOptions,
@@ -52,6 +51,7 @@ import RecentlyViewProducts from "./RecentlyViewProducts";
 import { ProductSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
+import { useQuoteDetails } from "headless-rfq";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -218,7 +218,7 @@ const ProductDetailContainer = ({
     alert: quoteAlert,
     clearAlert: clearQuoteAlert,
     fetchQuoteItem,
-  } = useQuote();
+  } = useQuoteDetails();
 
   const mergedAlert = wishlistAlert || cartAlert || quoteAlert;
   const mergedClearAlert = wishlistAlert
@@ -826,12 +826,10 @@ const ProductDetailContainer = ({
               />
               <SocialMediaSharable
                 LinkComponent={Link}
-                url={`${storeURL}${generateRoute(
-                  ROUTES.CATEGORY_PRODUCT_CMS_PAGE,
-                  {
-                    urlKey: baseProduct.sku,
-                  }
-                )}`}
+                url={generateProductLink(
+                  baseProduct.customAttributes?.urlKey ?? "",
+                  storeURL
+                )}
                 title={baseProduct.name}
                 localization={localization.socialMediaShare}
                 isMobile={!isDesktop()}

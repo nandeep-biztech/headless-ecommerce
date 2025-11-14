@@ -29,7 +29,10 @@ const DisableGuestCheckoutPopup = ({
                   <i className="text-white fa-solid fa-xmark"></i>
                 </button>
               </Dialog.Close>
-              <LoginView isFormInDisableGuestCheckoutPopup={true} />
+              <LoginView
+                isFormInDisableGuestCheckoutPopup={true}
+                setIsDisableGuestCheckoutOpen={setIsDisableGuestCheckoutOpen}
+              />
             </div>
           </Dialog.Content>
         </Dialog.Portal>

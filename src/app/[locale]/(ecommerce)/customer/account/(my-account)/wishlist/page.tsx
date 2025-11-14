@@ -1,16 +1,17 @@
 "use client";
-import { COOKIE_STORAGE_KEY } from "@/constants/customer";
+import { COOKIE_STORAGE_KEY, LOCAL_STORAGE_KEY } from "@/constants/customer";
 import MyWishlistLayout from "./MyWishlistLayout";
 import { addToWishlist } from "@/actions/wishlist";
 import { ROUTES } from "@/constants/route";
 import { redirect, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Cookies from "js-cookie";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import { View } from "@/types/productList.types";
 import { isMobile } from "@/utils/helpers";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
+import { useWishlist } from "@/hooks/useWishlist";
 
 export default function Page() {
   const searchParams = useSearchParams();
@@ -22,6 +23,16 @@ export default function Page() {
     [searchParams]
   );
   const { alert, showAlert, clearAlert } = useAlert();
+  const { fetchWishlistCount } = useWishlist();
+
+  const handleSocialLoginParam = useCallback(
+    (socialLoginParam: string | null) => {
+      if (socialLoginParam === "true") {
+        localStorage.setItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN, "true");
+      }
+    },
+    [searchParams]
+  );
 
   useEffect(() => {
     if (processWishlist) {
@@ -32,6 +43,9 @@ export default function Page() {
         if (pendingWishlistCookie) {
           const pendingItemData = JSON.parse(pendingWishlistCookie);
           const response = await addToWishlist(pendingItemData, true);
+          const socialLoginParam = searchParams.get("socialLogin");
+          handleSocialLoginParam(socialLoginParam);
+          await fetchWishlistCount();
           if (response?.status === "success") {
             showAlert(
               response?.message ??

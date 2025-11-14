@@ -42,6 +42,8 @@ import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
 import { SubmissionMode } from "headless-ui-components/Cart";
+import { FormBasedButton } from "headless-form-based";
+import { AddToQuoteButton } from "headless-rfq";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean };
@@ -611,10 +613,25 @@ const ProductDetailConfiguration = ({
           quantity={quantity}
           onQuantityChange={onQuantityChange}
           handleButtonClick={handleButtonClick}
-          isFormBasedEnabled={isFormBasedEnabled}
+          FormBasedButton={
+            <FormBasedButton
+              isEnabled={isFormBasedEnabled}
+              quantity={quantity}
+              setValidateCartQuantity={setValidateCartQuantity}
+              isLoading={isAddToCartLoading}
+              handleButtonClick={handleButtonClick}
+              isUpdateFormBasedItem={isUpdateFormBasedItem}
+            />
+          }
+          AddToQuoteButton={
+            <AddToQuoteButton
+              isEnabled={isRFQEnabled && !isUpdateFormBasedItem}
+              isLoading={isAddToQuoteLoading}
+              handleButtonClick={handleButtonClick}
+              isUpdateQuoteItem={isUpdateQuoteItem}
+            />
+          }
           isUpdateCartItem={isUpdateCartItem}
-          isUpdateQuoteItem={isUpdateQuoteItem}
-          isUpdateFormBasedItem={isUpdateFormBasedItem}
           setValidateCartQuantity={setValidateCartQuantity}
           isUpdateWishlistItem={isUpdateWishlistItem}
           isAddToCartLoading={isAddToCartLoading}
@@ -626,9 +643,7 @@ const ProductDetailConfiguration = ({
             quantityEnabledAttribute
           )}
           isWishlistSubmitting={isWishlistSubmitting}
-          isAddToQuoteLoading={isAddToQuoteLoading}
-          isRFQEnabled={isRFQEnabled && !isUpdateFormBasedItem}
-          isPdEnable={isPdEnable && !isFormBasedEnabled}
+          isPdEnable={isPdEnable && !isFormBasedEnabled && !isUpdateCartItem}
           validateCartQuantity={validateCartQuantity}
           productConfigurationLocalization={productConfigurationLocalization}
           isAddToCartEnabled={
