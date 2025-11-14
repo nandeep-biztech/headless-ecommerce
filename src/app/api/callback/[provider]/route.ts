@@ -82,8 +82,6 @@ export async function GET(
         redirectUrlToNavigate = `${storeURL}${ROUTES.MYACCOUNT_WISHLIST}?socialLogin=true&processWishlist=true`;
       }
 
-      console.log("redirectUrlToNavigate", redirectUrlToNavigate);
-
       return NextResponse.redirect(redirectUrlToNavigate);
     } else {
       return NextResponse.json(
