@@ -129,11 +129,11 @@ const ProviderLayout = ({
             setCustomerInfo={setCustomerInfo}
           >
             <AppConfigProvider
+              localization={localization}
               API_ROUTES={API_ROUTES}
               ROUTES={ROUTES}
               router={router}
               searchParams={searchParams}
-              localization={localization}
               storeURL={storeURL}
               LinkComponent={Link}
               ImageComponent={Image}

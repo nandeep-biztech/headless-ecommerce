@@ -45,7 +45,9 @@
     "yes": "Yes",
     "no": "No",
     "descriptionTabTitle": "Description",
-    "additionalInformationTabTitle": "Additional Information"
+    "additionalInformationTabTitle": "Additional Information",
+    "featuredArtists": "Featured Artists",
+    "viewShop": "View Shop"
   },
   "products": {
     "cart": "Add to Cart",
