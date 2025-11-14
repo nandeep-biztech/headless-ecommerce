@@ -18,11 +18,11 @@ const SocialView = ({
   const searchParams = useSearchParams();
   const fetchSocialLoginUrl = async (provider: AuthAPI.SocialLoginType) => {
     const baseUrl = `${window.location.protocol}//${window.location.host}`;
-    const redirect = searchParams.get("redirect");
     const processWishlist = searchParams.get("processWishlist");
+    const wishlistParam = processWishlist ? "?processWishlist=true" : "";
     const redirectUris: Record<AuthAPI.SocialLoginType, string> = {
-      google: `${baseUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}?redirect=${redirect}&processWishlist=${processWishlist}`,
-      facebook: `${baseUrl}${ROUTES.FACEBOOK_AUTH_REDIRECT}?redirect=${redirect}&processWishlist=${processWishlist}`,
+      google: `${baseUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}${wishlistParam}`,
+      facebook: `${baseUrl}${ROUTES.FACEBOOK_AUTH_REDIRECT}${wishlistParam}`,
     };
     const data = {
       type: provider,

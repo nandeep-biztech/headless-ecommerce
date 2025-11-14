@@ -57,6 +57,7 @@ import {
   RecentlyWishlistItems,
 } from "headless-ui-components/ProductList";
 import { useWishlistItems } from "@/contexts/WishlistContext";
+import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 
 interface ProductListLayoutProps {
   breadcrumbItems: BreadcrumbItem[];
@@ -89,6 +90,21 @@ const ProductListLayout = ({
   const lastTrackedSearchRef = useRef<string>("");
   const [isFetchingInitialData, setIsFetchingInitialData] =
     useState<boolean>(false);
+  const productStateRef = useRef<{
+    products: ProductAPI.Product[];
+    pagination: ProductAPI.Pagination;
+    isLoading: boolean;
+    isLoadingMore: boolean;
+    currentPage: number;
+    hasMore: boolean;
+  }>({
+    products: [],
+    pagination: {} as ProductAPI.Pagination,
+    isLoading: true,
+    isLoadingMore: false,
+    currentPage: 1,
+    hasMore: true,
+  });
 
   const {
     recentlyOrderedItems,
@@ -125,7 +141,15 @@ const ProductListLayout = ({
     products: [] as ProductAPI.Product[],
     pagination: {} as ProductAPI.Pagination,
     isLoading: true,
+    isLoadingMore: false,
+    currentPage: 1,
+    hasMore: true,
   });
+
+  // Keep ref in sync with state
+  useEffect(() => {
+    productStateRef.current = productState;
+  }, [productState]);
 
   // Derived/Computed Values
   const searchPageTitle = searchText
@@ -182,6 +206,23 @@ const ProductListLayout = ({
     [searchParams, filterState.keys, currentRowsPerPage]
   );
 
+  // Track if filters/sorting changed to reset products
+  const filtersAndSortingKey = useMemo(
+    () =>
+      JSON.stringify({
+        filters: parsedSearchParams.filters,
+        sortableAttribute: parsedSearchParams.sortableAttribute,
+        sortOrder: parsedSearchParams.sortOrder,
+        searchText: parsedSearchParams.searchText,
+      }),
+    [
+      parsedSearchParams.filters,
+      parsedSearchParams.sortableAttribute,
+      parsedSearchParams.sortOrder,
+      parsedSearchParams.searchText,
+    ]
+  );
+
   // Memoize expensive filter criteria generation
   const filterCriteria = useMemo(
     () => ({
@@ -232,39 +273,145 @@ const ProductListLayout = ({
     }
   }, [categoryDetail?.id, searchText]);
 
-  const fetchProductData = useCallback(async () => {
-    try {
-      setProductState((prev) => ({ ...prev, isLoading: true }));
-      const productResponse: ProductAPI.ProductListResponse = await fetchClient
-        .endpoint(API_ROUTES.GET_CATEGORY_PRODUCTS)
-        .get({
-          urlKey: categoryDetail?.urlKey,
-          storeId: storeDetails?.storeId.toString() ?? "",
-          customerGroupId:
-            Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
-            NOT_LOGGED_IN_CUSTOMER_GROUP_ID.toString(),
-          currencyName:
-            Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default,
-          categoryId: categoryDetail?.id,
-          pageNumber: parsedSearchParams.pageNumber,
-          searchText: parsedSearchParams.searchText,
-          sortableAttribute: parsedSearchParams.sortableAttribute,
-          sortOrder: parsedSearchParams.sortOrder,
-          pageSize: parsedSearchParams.pageSize,
-          filterCriteria,
-        });
-      setProductState({
-        products: productResponse?.data?.products ?? [],
-        pagination:
-          productResponse?.data?.pagination ?? ({} as ProductAPI.Pagination),
-        isLoading: false,
-      });
-    } catch (error) {
-      console.error("Failed to fetch products:", error);
-      setProductState((prev) => ({ ...prev, isLoading: false }));
-    }
-  }, [parsedSearchParams, filterCriteria, categoryDetail?.id]);
+  const fetchProductData = useCallback(
+    async (pageNumber: number = 1, append: boolean = false) => {
+      try {
+        // Check if all products are already loaded before making API call
+        if (append) {
+          const currentState = productStateRef.current;
+          const totalProducts = currentState.pagination.total || 0;
+          const loadedProductsCount = currentState.products.length;
 
+          // If all products are already loaded, don't fetch
+          if (totalProducts > 0 && loadedProductsCount >= totalProducts) {
+            setProductState((prev) => {
+              const newState = {
+                ...prev,
+                hasMore: false,
+                isLoadingMore: false,
+              };
+              productStateRef.current = newState;
+              return newState;
+            });
+            return;
+          }
+        }
+
+        if (append) {
+          // When appending, preserve existing products and only set loading state
+          setProductState((prev) => {
+            const newState = {
+              ...prev,
+              isLoadingMore: true,
+              // Explicitly preserve products
+              products: prev.products,
+            };
+            productStateRef.current = newState;
+            return newState;
+          });
+        } else {
+          // When not appending (initial load or reset), set loading state
+          // Products will be replaced when new data arrives
+          setProductState((prev) => {
+            const newState = {
+              ...prev,
+              // Keep existing products visible during loading (they'll be replaced when data arrives)
+              products: prev.products,
+              isLoading: true,
+              isLoadingMore: false,
+              currentPage: 1,
+              hasMore: true,
+            };
+            productStateRef.current = newState;
+            return newState;
+          });
+        }
+
+        const productResponse: ProductAPI.ProductListResponse =
+          await fetchClient.endpoint(API_ROUTES.GET_CATEGORY_PRODUCTS).get({
+            urlKey: categoryDetail?.urlKey,
+            storeId: storeDetails?.storeId.toString() ?? "",
+            customerGroupId:
+              Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
+              NOT_LOGGED_IN_CUSTOMER_GROUP_ID.toString(),
+            currencyName:
+              Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default,
+            categoryId: categoryDetail?.id,
+            pageNumber,
+            searchText: parsedSearchParams.searchText,
+            sortableAttribute: parsedSearchParams.sortableAttribute,
+            sortOrder: parsedSearchParams.sortOrder,
+            pageSize: currentRowsPerPage,
+            filterCriteria,
+          });
+
+        const newProducts = productResponse?.data?.products ?? [];
+        const pagination =
+          productResponse?.data?.pagination ?? ({} as ProductAPI.Pagination);
+
+        // Check if there are more products using multiple methods
+        const pageSize = pagination.limit || currentRowsPerPage;
+        const totalProducts = pagination.total || 0;
+        const loadedProductsCount = append
+          ? productStateRef.current.products.length + newProducts.length
+          : newProducts.length;
+
+        // Check if all products are loaded by comparing loaded count with total
+        const allProductsLoaded =
+          totalProducts > 0 && loadedProductsCount >= totalProducts;
+
+        const hasMoreProducts =
+          !allProductsLoaded &&
+          totalProducts > 0 &&
+          (pagination.nextPage !== undefined
+            ? pagination.nextPage > pagination.currentPage
+            : pageNumber * pageSize < totalProducts);
+
+        setProductState((prev) => {
+          // When appending, merge with existing products; otherwise replace
+          const updatedProducts = append
+            ? [...prev.products, ...newProducts]
+            : newProducts;
+
+          const newState = {
+            ...prev,
+            products: updatedProducts,
+            pagination,
+            isLoading: false,
+            isLoadingMore: false,
+            currentPage: pageNumber,
+            hasMore: hasMoreProducts,
+          };
+          productStateRef.current = newState;
+          return newState;
+        });
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+        setProductState((prev) => {
+          const newState = {
+            ...prev,
+            // Preserve existing products even on error
+            products: prev.products,
+            isLoading: false,
+            isLoadingMore: false,
+          };
+          productStateRef.current = newState;
+          return newState;
+        });
+      }
+    },
+    [
+      parsedSearchParams,
+      filterCriteria,
+      categoryDetail?.id,
+      categoryDetail?.urlKey,
+      storeDetails?.storeId,
+      currencySettings.default,
+      currentRowsPerPage,
+    ]
+  );
+
+  // Reset products when filters/sorting/search changes
   useEffect(() => {
     if (
       (isCategoryPage && !categoryDetail?.id) ||
@@ -303,7 +450,7 @@ const ProductListLayout = ({
 
     if (!hasFetchedInitialData.current && !isFetchingInitialData) {
       setIsFetchingInitialData(true);
-      Promise.all([fetchFilterPanelData(), fetchProductData()])
+      Promise.all([fetchFilterPanelData(), fetchProductData(1, false)])
         .then(() => {
           hasFetchedInitialData.current = true;
           setIsFetchingInitialData(false);
@@ -312,14 +459,30 @@ const ProductListLayout = ({
           console.error("Failed to fetch initial data:", error)
         );
     } else if (shouldFetchProductData) {
-      fetchProductData();
+      // When filters/sorting/search changes, preserve products until new ones are loaded
+      // Just set loading state and reset pagination info
+      setProductState((prev) => {
+        const newState = {
+          ...prev,
+          // Keep existing products visible until new ones arrive
+          products: prev.products,
+          isLoading: true,
+          isLoadingMore: false,
+          currentPage: 1,
+          hasMore: true,
+        };
+        productStateRef.current = newState;
+        return newState;
+      });
+      // Fetch new data - products will be replaced when new data arrives
+      fetchProductData(1, false);
     }
   }, [
     categoryDetail?.id,
     searchText,
     isCategoryPage,
     isSearchPage,
-    parsedSearchParams,
+    filtersAndSortingKey,
     fetchProductData,
     fetchFilterPanelData,
     searchParams,
@@ -327,23 +490,58 @@ const ProductListLayout = ({
     isFetchingInitialData,
   ]);
 
+  // Lazy loading hook for infinite scroll
+  const handleLoadMore = useCallback(() => {
+    const state = productStateRef.current;
+    const totalProducts = state.pagination.total || 0;
+    const loadedProductsCount = state.products.length;
+
+    // Check if all products are already loaded
+    const allProductsLoaded =
+      totalProducts > 0 && loadedProductsCount >= totalProducts;
+
+    if (
+      !state.isLoadingMore &&
+      !state.isLoading &&
+      state.hasMore &&
+      !allProductsLoaded &&
+      !isFetchingInitialData &&
+      state.products.length > 0
+    ) {
+      const nextPage = state.currentPage + 1;
+      fetchProductData(nextPage, true);
+    }
+  }, [isFetchingInitialData, fetchProductData]);
+
+  const { setSentinelRef } = useLazyLoadingList({
+    onLoadMore: handleLoadMore,
+    hasMore: productState.hasMore,
+    isLoading: productState.isLoading,
+    isLoadingMore: productState.isLoadingMore,
+    isDisabled: isFilterSidebarOpen || isFetchingInitialData,
+    rootMargin: "300px",
+    threshold: 0.1,
+  });
+
   useEffect(() => {
-    const handleScroll = (event: Event) => {
+    const handleScrollPrevent = (event: Event) => {
       event.preventDefault();
     };
 
     if (isFilterSidebarOpen) {
       document.body.classList.add("overflow-hidden");
-      window.addEventListener("scroll", handleScroll, { passive: false });
+      window.addEventListener("scroll", handleScrollPrevent, {
+        passive: false,
+      });
     } else {
       document.body.classList.remove("overflow-hidden");
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", handleScrollPrevent);
     }
 
     // Cleanup function to remove the class and event listener when the component unmounts
     return () => {
       document.body.classList.remove("overflow-hidden");
-      window.removeEventListener("scroll", handleScroll);
+      window.removeEventListener("scroll", handleScrollPrevent);
     };
   }, [isFilterSidebarOpen]);
 
@@ -503,6 +701,9 @@ const ProductListLayout = ({
                   categoryName={categoryDetail?.name}
                   isSearchPage={isSearchPage}
                   searchText={searchText}
+                  isLoadingMore={productState.isLoadingMore}
+                  hasMore={productState.hasMore}
+                  setSentinelRef={setSentinelRef}
                 />
                 {customerInfo && (
                   <>

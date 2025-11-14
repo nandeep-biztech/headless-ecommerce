@@ -1,10 +1,9 @@
 "use client";
 
-import { Dictionary } from "@/modules/translation";
 import React, { useState } from 'react';
 import { AddAddressFormData, AddNewAddressForm, AddressDialog } from 'headless-ui-components/Account';
 import { addNewAddressFormLocalization, addNewAddressErrorLocalization } from './addressLocalization';
-import { AccountAPI } from 'headless-api-wrapper-types';
+import { AccountAPI, Dictionary } from 'headless-api-wrapper-types';
 interface Props {
   lDic: Dictionary;
   clearAlert: () => void;

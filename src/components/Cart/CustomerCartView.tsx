@@ -134,7 +134,7 @@ const CustomerCartView = () => {
 
   const generateEditCartLink = (item: CartAPI.Item) => {
     let editLink = `${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`;
-    if (item?.designUrl != "") {
+    if (item?.designUrl != "" && !item.isFormBased) {
       editLink = item.designUrl || editLink;
     }
     return editLink;

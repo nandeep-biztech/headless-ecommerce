@@ -564,6 +564,10 @@
     "allRefunds": "All Refunds"
   },
   "socialMediaShare": {
+    "copyLink": {
+      "title": "Copy link",
+      "copied": "Link copied!"
+    },
     "facebook": {
       "title": "Share on Facebook"
     },

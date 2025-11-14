@@ -6,8 +6,8 @@ import React, {
   useMemo,
 } from "react";
 
-import { Dictionary } from "@/modules/translation";
 import { Store } from "@/types/common.types";
+import { Dictionary } from "headless-api-wrapper-types";
 
 interface LocalizationContextType {
   localization: Dictionary;
