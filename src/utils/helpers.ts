@@ -311,3 +311,13 @@ export const generateLanguageHref = (
     return `${storeURL}${actualPath}`;
   }
 };
+
+export function extractFirstImageUrl(
+  html: string,
+  isMobile: boolean
+): string | null {
+  const attr = isMobile ? "data-mobile" : "data-desktop";
+  const regex = new RegExp(`<img[^>]+${attr}=["']?([^"'>\\s]+)`, "i");
+  const match = html.match(regex);
+  return match ? match[1] : null;
+}

@@ -165,3 +165,28 @@ export async function getCMSPage(
     throw error;
   }
 }
+
+export async function fetchBannerDetails(): Promise<WidgetAPI.GetBannerInfoResult> {
+  try {
+    const clientApi = await client();
+    const response = await fetchWithCache(
+      async () => {
+        return clientApi.request("getBannerInfo").execute();
+      },
+      {
+        cacheTitle: "banner-data",
+        tagsTitle: "banner-data",
+        additionalParamsList: ["storeId"],
+      }
+    );
+
+    // Return the data in the expected format
+    return {
+      banners: response?.data?.banners || [],
+      staticDetails: response?.data?.staticDetails || null,
+    };
+  } catch (error) {
+    console.error("Server-side fetch banner error:", error);
+    throw error;
+  }
+}

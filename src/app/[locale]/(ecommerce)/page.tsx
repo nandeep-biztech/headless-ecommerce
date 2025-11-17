@@ -1,6 +1,6 @@
 import { getLocaleDictionary } from "@/modules/translation";
 import { SettingsAPI } from "headless-api-wrapper-types";
-import React, { JSX } from "react";
+import React, { JSX, Suspense } from "react";
 import RenderHtml from "@/components/RenderHtml";
 import { fetchSettings } from "@/actions/settings";
 import { getCMSPage } from "@/actions/widget";
@@ -12,6 +12,7 @@ import BrandedProductsContainer from "@/components/HomePage/BrandedProductsConta
 import BlogContainer from "@/components/Blog/BlogContainer";
 import GenericComponentContainer from "@/components/HomePage/GenericComponentContainer";
 import ProductBlockContainer from "@/components/ProductBlock/ProductBlockContainer";
+import BannerSkeleton from "@/components/HomePage/BannerSkeleton";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const settings =
@@ -28,9 +29,11 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const page = async () => {
-  const lDic = await getLocaleDictionary();
-  const settings =
-    (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
+  const [lDic, settings] = await Promise.all([
+    getLocaleDictionary(),
+    fetchSettings(),
+  ]);
+
   const response = await getCMSPage({
     urlKey: settings.data?.homePageIdentifier ?? homePageIdentifierConfig,
   });
@@ -49,7 +52,11 @@ const page = async () => {
   const template = response.data?.content || defaultTemplate;
 
   const knownComponents: Record<string, JSX.Element> = {
-    Banner: <Banner />,
+    Banner: (
+      <Suspense fallback={<BannerSkeleton />}>
+        <Banner />
+      </Suspense>
+    ),
     FeaturedCategories: (
       <FeaturedCategoriesContainer
         localization={{
