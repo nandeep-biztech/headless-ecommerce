@@ -13,7 +13,7 @@ import Link, { LinkProps } from "next/link";
 import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
 import { redirect } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
-import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
+import { getStatusColor, ORDER_DETAIL_TABS } from "@/constants";
 import { reOrder } from "@/actions/order";
 import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
@@ -101,13 +101,10 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
           }
         )}
         reorderHandler={handleReOrder}
-        statusColor={
-          STATUS_COLORS[
-            (
-              orderDetails.statusCode ?? orderDetails.status
-            ).toLowerCase() as keyof typeof STATUS_COLORS
-          ]
-        }
+        statusColor={getStatusColor(
+          orderDetails.statusCode,
+          orderDetails.status
+        )}
         isReordering={isReordering}
       />
 

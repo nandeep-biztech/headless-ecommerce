@@ -1,4 +1,3 @@
-import CartPageSkeleton from "@/components/CartPageSkeleton";
 import { getLocaleDictionary } from "@/modules/translation";
 import { Metadata } from "next";
 
@@ -14,10 +13,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const CustomerCartView = dynamic(
-  () => import("@/components/Cart/CustomerCartView"),
-  {
-    loading: () => <CartPageSkeleton />,
-  }
+  () => import("@/components/Cart/CustomerCartView")
 );
 
 const CustomerCart = () => {

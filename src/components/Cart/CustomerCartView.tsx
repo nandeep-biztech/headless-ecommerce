@@ -19,13 +19,15 @@ import { CartAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
-import React, { useEffect, useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import CustomerCartSummary from "./CustomerCartSummary";
 import EmptyCart from "./EmptyCart";
 import { useWishlist } from "@/hooks/useWishlist";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { useSetting } from "@/contexts/SettingContext";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
+import DisableGuestCheckoutPopup from "./DisableGuestCheckoutPopup";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -64,9 +66,11 @@ const CustomerCartView = () => {
     clearAlert: clearCartAlert,
     validateCartQuantity,
   } = useCart();
-  const { cartTaxSettings } = useSetting();
+  const { cartTaxSettings, guestCheckoutSettings } = useSetting();
+  const { isLoggedIn } = useCustomerInfo();
   const { trackViewCartEvent } = useGTMEvents();
-
+  const [isDisableGuestCheckoutOpen, setIsDisableGuestCheckoutOpen] =
+    useState(false);
   const {
     handleAlertFromQuery,
     alert: queryAlert,
@@ -88,9 +92,9 @@ const CustomerCartView = () => {
 
   const handleCartAlert = async () => {
     const alertMessages = localStorage.getItem("reOrderMessage");
-    await refetchCartDetails();
 
     if (alertMessages != null) {
+      await refetchCartDetails();
       const reOrderMessage = JSON.parse(alertMessages);
       const messages = reOrderMessage.map(
         (msg: { message: string }) => msg.message
@@ -130,7 +134,7 @@ const CustomerCartView = () => {
 
   const generateEditCartLink = (item: CartAPI.Item) => {
     let editLink = `${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`;
-    if (item?.designUrl != "") {
+    if (item?.designUrl != "" && !item.isFormBased) {
       editLink = item.designUrl || editLink;
     }
     return editLink;
@@ -168,6 +172,18 @@ const CustomerCartView = () => {
       isCartTotalInitializedRef.current = true;
     }
   }, [isCartInitialized, cartDetails.orderSummary?.subtotalInclTax]);
+
+  const handleProceedToCheckout = () => {
+    if (!isLoggedIn) {
+      if (guestCheckoutSettings.enabled) {
+        router.push(`${storeURL}${ROUTES.CHECKOUT}`);
+      } else {
+        setIsDisableGuestCheckoutOpen(true);
+      }
+    } else {
+      router.push(`${storeURL}${ROUTES.CHECKOUT}`);
+    }
+  };
 
   return (
     <>
@@ -294,7 +310,14 @@ const CustomerCartView = () => {
                   </div>
                 </div>
               </div>
-              <CustomerCartSummary handleCoupon={handleCoupon} />
+              <CustomerCartSummary
+                handleCoupon={handleCoupon}
+                handleProceedToCheckout={handleProceedToCheckout}
+              />
+              <DisableGuestCheckoutPopup
+                isDisableGuestCheckoutOpen={isDisableGuestCheckoutOpen}
+                setIsDisableGuestCheckoutOpen={setIsDisableGuestCheckoutOpen}
+              />
             </div>
           )}
         </div>

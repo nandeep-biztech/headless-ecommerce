@@ -16,6 +16,7 @@ import {
   miscellaneousConfig,
   cookieConfig,
   homePageIdentifierConfig,
+  guestCheckoutConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -39,6 +40,7 @@ interface SettingContextType {
   miscellaneousSettings: SettingsAPI.MiscellaneousSettings;
   cookieConsentSettings: SettingsAPI.CookieSettings;
   homePageIdentifier: string;
+  guestCheckoutSettings: SettingsAPI.GuestCheckoutSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -60,6 +62,7 @@ const SettingContext = createContext<SettingContextType>({
   miscellaneousSettings: miscellaneousConfig,
   cookieConsentSettings: cookieConfig,
   homePageIdentifier: homePageIdentifierConfig,
+  guestCheckoutSettings: guestCheckoutConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -139,6 +142,10 @@ export const SettingProvider = ({
     return settings.data?.homePageIdentifier ?? "home";
   }, [settings]);
 
+  const guestCheckoutSettings = useMemo(() => {
+    return settings.data?.guestCheckout ?? guestCheckoutConfig;
+  }, [settings]);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -159,6 +166,7 @@ export const SettingProvider = ({
       miscellaneousSettings,
       cookieConsentSettings,
       homePageIdentifier,
+      guestCheckoutSettings,
     }),
     [
       settings,
@@ -179,6 +187,7 @@ export const SettingProvider = ({
       miscellaneousSettings,
       cookieConsentSettings,
       homePageIdentifier,
+      guestCheckoutSettings,
     ]
   );
 

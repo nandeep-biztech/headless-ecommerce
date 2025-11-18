@@ -87,3 +87,9 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
     }
   }
 }
+
+.swiper {
+  &.static {
+    position: static;
+  }
+}

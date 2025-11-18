@@ -30,14 +30,13 @@ import {
   SocialMediaSharable,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
-import { generateRoute, isDesktop } from "@/utils/helpers";
+import { generateProductLink, generateRoute, isDesktop } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { DEFAULT_IMAGE_PATH, PRODUCT_DETAIL_TABS } from "@/constants";
 import {
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
 } from "@/config/swiperConfig";
-import { useQuote } from "@/hooks/useQuote";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import {
   AttributeOptions,
@@ -52,6 +51,7 @@ import RecentlyViewProducts from "./RecentlyViewProducts";
 import { ProductSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
+import { useQuoteDetails } from "headless-rfq";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -218,7 +218,7 @@ const ProductDetailContainer = ({
     alert: quoteAlert,
     clearAlert: clearQuoteAlert,
     fetchQuoteItem,
-  } = useQuote();
+  } = useQuoteDetails();
 
   const mergedAlert = wishlistAlert || cartAlert || quoteAlert;
   const mergedClearAlert = wishlistAlert
@@ -428,24 +428,33 @@ const ProductDetailContainer = ({
     isUpdateWishlistItem: boolean
   ): Promise<boolean> => {
     try {
-      return await addToCart(data, reset, isUpdateWishlistItem).then(
-        async (response) => {
-          if (response) {
-            if (isUpdateWishlistItem) {
-              setIsAddToCartLoading(true);
-              await removeItemFromWishlist({
-                sku: productDetails.sku,
-                wishlistItemId: wishlistItemId,
-              });
-              setIsAddToCartLoading(false);
-              setWishlistItemResponse(null);
-            }
-            setProductDetails(baseProduct);
+      return await addToCart(
+        {
+          ...data,
+          items: data.items.map((item) => ({
+            ...item,
+            basePrice: Number(priceBreakdown.basePrice),
+            discountedPrice: Number(priceBreakdown.discountedPrice),
+          })),
+        },
+        reset,
+        isUpdateWishlistItem
+      ).then(async (response) => {
+        if (response) {
+          if (isUpdateWishlistItem) {
+            setIsAddToCartLoading(true);
+            await removeItemFromWishlist({
+              sku: productDetails.sku,
+              wishlistItemId: wishlistItemId,
+            });
+            setIsAddToCartLoading(false);
+            setWishlistItemResponse(null);
           }
-
-          return response;
+          setProductDetails(baseProduct);
         }
-      );
+
+        return response;
+      });
     } catch {
       return false;
     }
@@ -555,13 +564,22 @@ const ProductDetailContainer = ({
     const productPrices = getProductPrices(quantity);
     const basePrice = Number(productPrices.basePrice) || 0;
     const discountedPrice = Number(productPrices.discountedPrice) || 0;
-
+    const discountAmount =
+      basePrice > discountedPrice ? basePrice - discountedPrice : null;
+    const finalPriceWithoutCurrencyCode = discountAmount
+      ? discountedPrice
+      : basePrice;
+    const categories = baseProduct.categoryLinks.map(
+      (category) => category.categoryName ?? ""
+    );
     return {
       ...baseProduct,
       ...productDetails,
-      basePrice,
-      discountPrice: discountedPrice < basePrice ? discountedPrice : null,
+      finalPriceWithoutCurrencyCode,
       quantity,
+      discountAmount: discountAmount,
+      priceWithoutCurrencyCode: basePrice,
+      categories,
     };
   }, [baseProduct, productDetails, getProductPrices, quantity]);
 
@@ -808,12 +826,10 @@ const ProductDetailContainer = ({
               />
               <SocialMediaSharable
                 LinkComponent={Link}
-                url={`${storeURL}${generateRoute(
-                  ROUTES.CATEGORY_PRODUCT_CMS_PAGE,
-                  {
-                    urlKey: baseProduct.sku,
-                  }
-                )}`}
+                url={generateProductLink(
+                  baseProduct.customAttributes?.urlKey ?? "",
+                  storeURL
+                )}
                 title={baseProduct.name}
                 localization={localization.socialMediaShare}
                 isMobile={!isDesktop()}

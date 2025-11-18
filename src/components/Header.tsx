@@ -7,8 +7,6 @@ import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState, useTransition } from "react";
-import { Autoplay } from "swiper/modules";
-import { SwiperOptions } from "swiper/types";
 import AccountInfo from "./Header/AccountInfo";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
@@ -28,6 +26,7 @@ import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
 import NavBar from "./Header/NavBar";
 import { Store } from "@/types/common.types";
+import { headerOfferBarSwiperConfig } from "@/config/swiperConfig";
 
 const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
   ssr: false,
@@ -191,13 +190,6 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
   }, [headerData]);
 
   const headerSlides = getHeaderSlides(headerData);
-  const swiperConfig: SwiperOptions = {
-    autoplay: { delay: 3000, disableOnInteraction: false },
-    speed: 2800,
-    modules: [Autoplay],
-    slidesPerView: 1,
-    loop: true,
-  };
 
   const languageData = headerData?.data?.language ?? {
     available: [],
@@ -252,7 +244,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
       <header id="headerTop">
         <SwiperContentSlider
           slides={headerSlides}
-          config={swiperConfig}
+          config={headerOfferBarSwiperConfig}
           className="mySwiper static"
         />
         <div

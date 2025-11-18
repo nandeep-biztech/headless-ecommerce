@@ -7,8 +7,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
   const lDic = await getLocaleDictionary();
 
   return {
-    title: lDic.customer.account.address,
-    description: lDic.customer.account.address,
+    title: lDic.customer.account.addressBook,
+    description: lDic.customer.account.addressBook,
   };
 };
 const MyAccountAddress = async () => {

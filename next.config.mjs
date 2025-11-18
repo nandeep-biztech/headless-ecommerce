@@ -162,6 +162,9 @@ const nextConfig = {
   output: "standalone", // Enable standalone output for Docker deployments
   compress: true, // Enable gzip compression for better performance
   poweredByHeader: false, // Remove X-Powered-By header for security
+  logging: {
+    build: true,
+  },
 
   // ============================================================================
   // PACKAGE CONFIGURATION
