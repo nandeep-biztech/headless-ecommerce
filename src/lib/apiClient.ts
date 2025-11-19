@@ -14,6 +14,7 @@ import { cookies } from "next/headers";
 const API_URL = process.env.API_URL ?? "";
 async function createApiClientInstance() {
   const API_TOKEN = await ensureValidToken();
+  console.log("API_TOKEN", API_TOKEN);
 
   if (!API_TOKEN || !API_URL) {
     throw new Error(
@@ -45,6 +46,7 @@ async function createApiClientInstance() {
 
 export async function createCustomerClientInstance() {
   const API_TOKEN = await ensureValidToken();
+  console.log("API_TOKEN", API_TOKEN);
 
   if (!API_TOKEN || !API_URL) {
     throw new Error(

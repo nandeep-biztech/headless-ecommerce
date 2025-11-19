@@ -41,6 +41,7 @@ export const fetchToken = async () => {
 
 // Ensure valid token is available
 export const ensureValidToken = async () => {
+    console.log("ensureValidToken");
     const tokenExpiry = await getTokenExpiryFromRedis();
 
     if (!tokenExpiry || Date.now() >= tokenExpiry) {
