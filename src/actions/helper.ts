@@ -5,6 +5,15 @@ import { cookies, headers } from "next/headers";
 import { parse } from "tldts";
 import { isProduction } from "@/utils/helpers";
 
+function shouldSetDomain(domain: string | null | undefined, host: string | null | undefined) {
+  if (!domain || !host) return false;
+  const lower = domain.toLowerCase();
+  // Don't set cookie domain for delegated/public hosts like vercel.app or localhost or IP addresses
+  if (lower.endsWith(".vercel.app") || lower === "vercel.app") return false;
+  if (host === "localhost" || host?.startsWith("127.") || host?.match(/^\d+\.\d+\.\d+\.\d+$/)) return false;
+  return true;
+}
+
 export async function getCartIdFromCookie(): Promise<string | undefined> {
   return (await cookies()).get(COOKIE_STORAGE_KEY.CART_ID)?.value;
 }
@@ -21,15 +30,29 @@ export async function createCartCookie(cartId: string) {
     path: "/",
     name: COOKIE_STORAGE_KEY.CART_ID,
     maxAge: 60 * 60 * 24 * 365,
+    httpOnly: true,
+    // default to same-site semantics for now (reduces cross-site restrictions)
+    sameSite: "lax" as const,
   };
 
   if (host !== null) {
     const { domain } = parse(host);
-    (await cookies()).set({
-      ...options,
-      value: cartId,
-      domain: domain || host,
-    });
+    const useDomain = shouldSetDomain(domain, host);
+    if (useDomain) {
+      // set cookie for the domain (custom domains only)
+      (await cookies()).set({
+        ...options,
+        value: cartId,
+        domain: domain || host,
+      });
+    } else {
+      // safer: don't set domain (falls back to host-only cookie)
+      // Keep same-site semantics for host-only cookie (sameSite: 'lax')
+      (await cookies()).set({
+        ...options,
+        value: cartId,
+      });
+    }
   } else {
     (await cookies()).set({
       ...options,

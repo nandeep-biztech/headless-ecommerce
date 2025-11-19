@@ -52,7 +52,7 @@ const dmSans = localFont({
       style: "normal",
     },
   ],
-  display: "optional", // fastest, avoids CLS
+  display: "swap", // fastest, avoids CLS
   preload: false, // remove blocking font preload
   fallback: ["system-ui", "arial"],
   variable: "--font-dm-sans",
