@@ -1,0 +1,243 @@
+"use client";
+
+import {
+  AppliedFilterSection,
+  FilterSectionHeader,
+  RangeSlider,
+} from "headless-ui-components/FilterPanel";
+import { useState, useMemo, useCallback, useEffect } from "react";
+import {
+  AppliedFilterItem,
+  Filters,
+  SearchParams,
+} from "@/types/productList.types";
+import ProductListService from "@/services/ProductListService";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { useSetting } from "@/contexts/SettingContext";
+import Cookies from "js-cookie";
+import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
+import { CategoryAPI } from "headless-api-wrapper-types";
+import { NestedCategoryList, useAppConfig } from "headless-ui-components";
+import { PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN } from "@/constants";
+
+interface BrandFilterPanelProps {
+  filterPanel: ArtistMarketplaceAPI.GetBrandFilterPanelResponse;
+  isFilterSidebarOpen: boolean;
+  setIsFilterSidebarOpen: (isOpen: boolean) => void;
+  parsedSearchParams: SearchParams;
+  brandUrlKey: string;
+}
+
+const BrandFilterPanel = ({
+  filterPanel,
+  isFilterSidebarOpen,
+  setIsFilterSidebarOpen,
+  parsedSearchParams,
+  brandUrlKey,
+}: BrandFilterPanelProps) => {
+  const { LinkComponent } = useAppConfig();
+  const { currencySettings } = useSetting();
+  const { locale, localization } = useLocalization();
+  const { filterSection, artworkCategories, trendingCategories } =
+    filterPanel.data ?? {};
+  const [selectedValues, setSelectedValues] = useState<Filters>({});
+  const defaultCurrency = Cookies.get("CURRENT_CURRENCY");
+
+  useEffect(() => {
+    setSelectedValues(parsedSearchParams.filters ?? {});
+  }, [parsedSearchParams]);
+
+  const appliedFilters = useMemo(
+    () =>
+      ProductListService.getAppliedFilters(
+        currencySettings.available,
+        locale,
+        defaultCurrency ?? currencySettings.default,
+        parsedSearchParams.filters,
+        filterSection as CategoryAPI.FilterSection[],
+        []
+      ),
+    [
+      parsedSearchParams.filters,
+      filterSection,
+      currencySettings.available,
+      currencySettings.default,
+      defaultCurrency,
+      locale,
+    ]
+  );
+
+  const handleFilterChange = useCallback(
+    (sectionCode: string, value: string | string[] | null) => {
+      const newValues = ProductListService.handleFilterChange(
+        selectedValues,
+        sectionCode,
+        value
+      );
+      setSelectedValues(newValues);
+      ProductListService.updateUrlParams(parsedSearchParams, newValues, false);
+    },
+    [parsedSearchParams, selectedValues]
+  );
+
+  const handleRemoveFilter = (item: AppliedFilterItem) => {
+    const newValues = ProductListService.handleRemoveFilter(
+      selectedValues,
+      item
+    );
+    setSelectedValues(newValues);
+    ProductListService.updateUrlParams(parsedSearchParams, newValues, false);
+  };
+
+  const handleClearAll = () => {
+    setSelectedValues({});
+    ProductListService.updateUrlParams(parsedSearchParams, {}, false);
+  };
+
+  const renderFilterSection = useCallback(
+    (section: CategoryAPI.FilterSection) => {
+      const renderRangeSlider = (section: CategoryAPI.FilterSection) => {
+        const selectedRange = selectedValues[section.code];
+        const [val1, val2] = selectedRange
+          ? [parseInt(selectedRange[0]), parseInt(selectedRange[1])]
+          : [section.min ?? 0, section.max ?? 1000];
+        const currentMin = Math.min(val1, val2);
+        const currentMax = Math.max(val1, val2);
+        const formattedPrices = ProductListService.formatPricesForCurrencies(
+          currencySettings.available,
+          [currentMin, currentMax],
+          locale,
+          defaultCurrency ?? currencySettings.default
+        );
+
+        return (
+          <div key={`${section.label}-range`}>
+            <FilterSectionHeader label={section.label} />
+            <RangeSlider
+              label={section.label}
+              minValue={section.min ?? 0}
+              maxValue={section.max ?? 1000}
+              initialValue={[currentMin, currentMax]}
+              onChange={(values) =>
+                handleFilterChange(section.code, values.map(String))
+              }
+              minLabel={formattedPrices[0] ?? section.minLabel}
+              maxLabel={formattedPrices[1] ?? section.maxLabel}
+            />
+          </div>
+        );
+      };
+
+      switch (section.type) {
+        case "range-slider":
+          return renderRangeSlider(section);
+        default:
+          return null;
+      }
+    },
+    [
+      selectedValues,
+      handleFilterChange,
+      currencySettings.available,
+      currencySettings.default,
+      defaultCurrency,
+      locale,
+    ]
+  );
+
+  return (
+    <div
+      className={`w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
+        isFilterSidebarOpen
+          ? "max-[767px]:translate-x-0"
+          : "max-[767px]:-translate-x-full"
+      }`}
+    >
+      <div className="flex justify-between items-center md:hidden !py-3">
+        <p className="text-lg font-semibold">{localization.products.filter}</p>
+        <button onClick={() => setIsFilterSidebarOpen(false)}>
+          <i className="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p className="text-xl font-semibold mb-4">Filters</p>
+
+      {appliedFilters.length > 0 && (
+        <div>
+          <AppliedFilterSection
+            items={appliedFilters}
+            onRemove={handleRemoveFilter}
+            onClearAll={handleClearAll}
+            clearAllClassName="text-primary font-bold uppercase mt-5 md:mt-4 underline underline-offset-4 hover:decoration-transparent transition-all duration-300 ease-in"
+          />
+        </div>
+      )}
+
+      {trendingCategories && trendingCategories.length > 0 && (
+        <div>
+          <h3 className="md:text-lg font-medium mb-4">
+            {localization.products.trendingCategories}
+          </h3>
+          <div className="pl-4">
+            <NestedCategoryList
+              categories={trendingCategories}
+              initialShownCount={PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN}
+              onCategorySelect={(categoryId) =>
+                handleFilterChange("category_id", String(categoryId))
+              }
+              selectedCategories={
+                parsedSearchParams.filters?.category_id
+                  ? parsedSearchParams.filters.category_id.map(Number)
+                  : []
+              }
+            />
+          </div>
+        </div>
+      )}
+
+      {artworkCategories && artworkCategories.length > 0 && (
+        <div>
+          <h3 className="md:text-lg font-medium mb-4">Artwork Categories</h3>
+          <div className="pl-4 space-y-2">
+            {artworkCategories.map(
+              (category: ArtistMarketplaceAPI.ArtworkCategory) => (
+                <LinkComponent
+                  key={category.id}
+                  className="flex items-center gap-2 cursor-pointer"
+                  href={`${brandUrlKey}?filters[artwork_category_id]=${category.id}`}
+                  title={category.name}
+                >
+                  {category.name} ({category.productCount})
+                </LinkComponent>
+              )
+            )}
+          </div>
+        </div>
+      )}
+
+      {filterSection && filterSection.length > 0 && (
+        <div className="space-y-6">
+          {filterSection.map((section: CategoryAPI.FilterSection) => {
+            const shouldRender =
+              section.type === "range-slider" || section.id !== null;
+
+            return (
+              shouldRender && (
+                <div
+                  key={`${section.id ?? "range-slider"}-${section.label}-${
+                    section.type
+                  }`}
+                  className="pb-6 border-b border-gray-200 last:border-b-0"
+                >
+                  {renderFilterSection(section)}
+                </div>
+              )
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default BrandFilterPanel;
