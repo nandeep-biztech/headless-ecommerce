@@ -1,15 +1,11 @@
 "use client";
 
-import { ProductAPI, CategoryAPI } from "headless-api-wrapper-types";
+import { ProductAPI, CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import BrandListFilterPanel from "./BrandFilterPanel";
 import BrandListSection from "./BrandListSection";
-import { useSearchParams } from "next/navigation";
-import { Filters, SearchParams } from "@/types/productList.types";
-import ProductListService from "@/services/ProductListService";
+import { CategoryType, Filters, SearchParams } from "./brandList.types";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { API_ROUTES } from "@/constants/apiRoutes";
-import { fetchClient } from "@/lib/fetchClient";
 import {
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
@@ -17,28 +13,48 @@ import {
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
 } from "@/constants";
 import { isMobile } from "@/utils/helpers";
-import Cookies from "js-cookie";
-import {
-  COOKIE_STORAGE_KEY,
-  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
-} from "@/constants/customer";
-import { useSetting } from "@/contexts/SettingContext";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import {
   getBrandFilterPanel,
   getBrandProductList,
 } from "@/headless-artist-marketplace/actions/brand";
+import { useBrandDetail } from "./useBrandDetail";
 
 interface BrandListLayoutProps {
   brandId?: string;
   brandUrlKey?: string;
+  searchParams: URLSearchParams;
+  currencySettings: WidgetAPI.Currency;
+  locale: string;
+  productListInitialCategoriesShown: number;
+  changeUrl: (url: string) => void;
+  findCategoryById: (
+    categories: CategoryType[],
+    targetId: string
+  ) => CategoryType | undefined;
+  validateLocale: (locale: string) => string;
+  defaultCurrency?: string;
 }
 
-const BrandListLayout = ({ brandId, brandUrlKey }: BrandListLayoutProps) => {
+const BrandListLayout = ({
+  brandId,
+  brandUrlKey,
+  searchParams,
+  currencySettings,
+  locale,
+  productListInitialCategoriesShown,
+  changeUrl,
+  findCategoryById,
+  validateLocale,
+  defaultCurrency,
+}: BrandListLayoutProps) => {
+  const { generateFilterCriteria } = useBrandDetail(
+    changeUrl,
+    findCategoryById,
+    validateLocale
+  );
   const { storeDetails } = useLocalization();
-  const { currencySettings } = useSetting();
-  const searchParams = useSearchParams();
   const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
   const hasFetchedInitialData = useRef<boolean>(false);
   const [isFetchingInitialData, setIsFetchingInitialData] =
@@ -155,9 +171,7 @@ const BrandListLayout = ({ brandId, brandUrlKey }: BrandListLayoutProps) => {
 
   const filterCriteria = useMemo(
     () => ({
-      ...ProductListService.generateFilterCriteria(
-        parsedSearchParams.filters ?? {}
-      ),
+      ...generateFilterCriteria(parsedSearchParams.filters ?? {}),
     }),
     [parsedSearchParams.filters]
   );
@@ -457,6 +471,13 @@ const BrandListLayout = ({ brandId, brandUrlKey }: BrandListLayoutProps) => {
           setIsFilterSidebarOpen={setIsFilterSidebarOpen}
           parsedSearchParams={parsedSearchParams}
           brandUrlKey={brandUrlKey ?? ""}
+          currencySettings={currencySettings}
+          locale={locale}
+          productListInitialCategoriesShown={productListInitialCategoriesShown}
+          changeUrl={changeUrl}
+          findCategoryById={findCategoryById}
+          validateLocale={validateLocale}
+          defaultCurrency={defaultCurrency}
         />
       )}
       {isFetchingInitialData ||
@@ -480,6 +501,9 @@ const BrandListLayout = ({ brandId, brandUrlKey }: BrandListLayoutProps) => {
           isLoadingMore={productState.isLoadingMore}
           hasMore={productState.hasMore}
           setSentinelRef={setSentinelRef}
+          changeUrl={changeUrl}
+          findCategoryById={findCategoryById}
+          validateLocale={validateLocale}
         />
       )}
 

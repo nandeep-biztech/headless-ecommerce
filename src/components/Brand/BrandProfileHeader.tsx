@@ -1,27 +1,23 @@
 "use client";
 
-import React from "react";
 import { Button } from "headless-ui-components/Utilities/Button";
 import * as Popover from "@radix-ui/react-popover";
 import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { useAppConfig } from "headless-ui-components";
-import { usePathname } from "next/navigation";
 
 interface BrandProfileHeaderProps {
   brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;
+  shareUrl: string;
+  shareTitle: string;
 }
 
-const BrandProfileHeader = ({ brandDetail }: BrandProfileHeaderProps) => {
-  const { LinkComponent, localization, storeURL } = useAppConfig();
-  const pathname = usePathname();
-
-  const shareUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}${pathname}`
-      : `${storeURL}${pathname}`;
-
-  const shareTitle = `${brandDetail.artist.name} - Artist Profile`;
+const BrandProfileHeader = ({
+  brandDetail,
+  shareUrl,
+  shareTitle,
+}: BrandProfileHeaderProps) => {
+  const { LinkComponent, localization } = useAppConfig();
 
   return (
     <div className="text-center px-4 mt-14 md:mt-0">

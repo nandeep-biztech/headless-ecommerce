@@ -1,17 +1,17 @@
 "use client";
 
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import Image from "next/image";
-import React from "react";
+import { useAppConfig } from "headless-ui-components";
 
 interface BrandBannerProps {
   brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;
 }
 
 const BrandBanner = ({ brandDetail }: BrandBannerProps) => {
+  const { ImageComponent } = useAppConfig();
   return (
     <div className="w-full relative">
-      <Image
+      <ImageComponent
         src={brandDetail.bannerImage}
         alt={brandDetail.bannerTitle}
         width={1000}
@@ -19,7 +19,7 @@ const BrandBanner = ({ brandDetail }: BrandBannerProps) => {
         className="w-full h-[200px] lg:h-[300px] object-cover"
       />
       <div className="absolute left-1/2 bottom-0 transform -translate-x-1/2 translate-y-1/2">
-        <Image
+        <ImageComponent
           src={brandDetail.artist.profileImage}
           alt={brandDetail.artist.name}
           width={100}

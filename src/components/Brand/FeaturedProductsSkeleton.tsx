@@ -1,5 +1,3 @@
-import React from "react";
-
 const FeaturedProductsSkeleton = () => {
   return (
     <section className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">

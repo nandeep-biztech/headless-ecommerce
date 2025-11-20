@@ -8,17 +8,14 @@ import {
 import { useState, useMemo, useCallback, useEffect } from "react";
 import {
   AppliedFilterItem,
+  CategoryType,
   Filters,
   SearchParams,
-} from "@/types/productList.types";
-import ProductListService from "@/services/ProductListService";
-import { useLocalization } from "@/contexts/LocalizationContext";
-import { useSetting } from "@/contexts/SettingContext";
-import Cookies from "js-cookie";
+} from "./brandList.types";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import { CategoryAPI } from "headless-api-wrapper-types";
+import { CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { NestedCategoryList, useAppConfig } from "headless-ui-components";
-import { PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN } from "@/constants";
+import { useBrandDetail } from "./useBrandDetail";
 
 interface BrandFilterPanelProps {
   filterPanel: ArtistMarketplaceAPI.GetBrandFilterPanelResponse;
@@ -26,6 +23,16 @@ interface BrandFilterPanelProps {
   setIsFilterSidebarOpen: (isOpen: boolean) => void;
   parsedSearchParams: SearchParams;
   brandUrlKey: string;
+  currencySettings: WidgetAPI.Currency;
+  locale: string;
+  productListInitialCategoriesShown: number;
+  changeUrl: (url: string) => void;
+  findCategoryById: (
+    categories: CategoryType[],
+    targetId: string
+  ) => CategoryType | undefined;
+  validateLocale: (locale: string) => string;
+  defaultCurrency?: string;
 }
 
 const BrandFilterPanel = ({
@@ -34,14 +41,25 @@ const BrandFilterPanel = ({
   setIsFilterSidebarOpen,
   parsedSearchParams,
   brandUrlKey,
+  currencySettings,
+  locale,
+  productListInitialCategoriesShown,
+  changeUrl,
+  findCategoryById,
+  validateLocale,
+  defaultCurrency,
 }: BrandFilterPanelProps) => {
-  const { LinkComponent } = useAppConfig();
-  const { currencySettings } = useSetting();
-  const { locale, localization } = useLocalization();
+  const {
+    getAppliedFilters,
+    handleFilterChange,
+    handleRemoveFilter,
+    updateUrlParams,
+    formatPricesForCurrencies,
+  } = useBrandDetail(changeUrl, findCategoryById, validateLocale);
+  const { LinkComponent, localization } = useAppConfig();
   const { filterSection, artworkCategories, trendingCategories } =
     filterPanel.data ?? {};
   const [selectedValues, setSelectedValues] = useState<Filters>({});
-  const defaultCurrency = Cookies.get("CURRENT_CURRENCY");
 
   useEffect(() => {
     setSelectedValues(parsedSearchParams.filters ?? {});
@@ -49,13 +67,14 @@ const BrandFilterPanel = ({
 
   const appliedFilters = useMemo(
     () =>
-      ProductListService.getAppliedFilters(
+      getAppliedFilters(
         currencySettings.available,
         locale,
         defaultCurrency ?? currencySettings.default,
-        parsedSearchParams.filters,
-        filterSection as CategoryAPI.FilterSection[],
-        []
+        parsedSearchParams.filters ?? {},
+        filterSection,
+        trendingCategories,
+        artworkCategories
       ),
     [
       parsedSearchParams.filters,
@@ -64,34 +83,45 @@ const BrandFilterPanel = ({
       currencySettings.default,
       defaultCurrency,
       locale,
+      trendingCategories,
+      artworkCategories,
     ]
   );
 
-  const handleFilterChange = useCallback(
+  const handleFilterChangeCallback = useCallback(
     (sectionCode: string, value: string | string[] | null) => {
-      const newValues = ProductListService.handleFilterChange(
-        selectedValues,
-        sectionCode,
-        value
-      );
+      console.log("handleFilterChangeCallback", sectionCode, value);
+      const newValues = handleFilterChange(selectedValues, sectionCode, value);
+      console.log("newValues", newValues);
       setSelectedValues(newValues);
-      ProductListService.updateUrlParams(parsedSearchParams, newValues, false);
+      updateUrlParams(parsedSearchParams, newValues, false);
     },
     [parsedSearchParams, selectedValues]
   );
 
-  const handleRemoveFilter = (item: AppliedFilterItem) => {
-    const newValues = ProductListService.handleRemoveFilter(
-      selectedValues,
-      item
-    );
+  const handleRemoveFilterCallback = (item: AppliedFilterItem) => {
+    // If removing artwork category filter, clear all query params
+    if (item.key === "artwork_category_id") {
+      setSelectedValues({});
+      changeUrl(brandUrlKey);
+      return;
+    }
+
+    const newValues = handleRemoveFilter(selectedValues, item);
     setSelectedValues(newValues);
-    ProductListService.updateUrlParams(parsedSearchParams, newValues, false);
+    updateUrlParams(parsedSearchParams, newValues, false);
   };
 
   const handleClearAll = () => {
+    // If artwork_category_id was applied, clear all query params
+    if (parsedSearchParams.filters?.artwork_category_id) {
+      setSelectedValues({});
+      changeUrl(brandUrlKey);
+      return;
+    }
+
     setSelectedValues({});
-    ProductListService.updateUrlParams(parsedSearchParams, {}, false);
+    updateUrlParams(parsedSearchParams, {}, false);
   };
 
   const renderFilterSection = useCallback(
@@ -103,7 +133,7 @@ const BrandFilterPanel = ({
           : [section.min ?? 0, section.max ?? 1000];
         const currentMin = Math.min(val1, val2);
         const currentMax = Math.max(val1, val2);
-        const formattedPrices = ProductListService.formatPricesForCurrencies(
+        const formattedPrices = formatPricesForCurrencies(
           currencySettings.available,
           [currentMin, currentMax],
           locale,
@@ -119,7 +149,7 @@ const BrandFilterPanel = ({
               maxValue={section.max ?? 1000}
               initialValue={[currentMin, currentMax]}
               onChange={(values) =>
-                handleFilterChange(section.code, values.map(String))
+                handleFilterChangeCallback(section.code, values.map(String))
               }
               minLabel={formattedPrices[0] ?? section.minLabel}
               maxLabel={formattedPrices[1] ?? section.maxLabel}
@@ -166,7 +196,7 @@ const BrandFilterPanel = ({
         <div>
           <AppliedFilterSection
             items={appliedFilters}
-            onRemove={handleRemoveFilter}
+            onRemove={handleRemoveFilterCallback}
             onClearAll={handleClearAll}
             clearAllClassName="text-primary font-bold uppercase mt-5 md:mt-4 underline underline-offset-4 hover:decoration-transparent transition-all duration-300 ease-in"
           />
@@ -181,9 +211,9 @@ const BrandFilterPanel = ({
           <div className="pl-4">
             <NestedCategoryList
               categories={trendingCategories}
-              initialShownCount={PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN}
+              initialShownCount={productListInitialCategoriesShown}
               onCategorySelect={(categoryId) =>
-                handleFilterChange("category_id", String(categoryId))
+                handleFilterChangeCallback("category_id", String(categoryId))
               }
               selectedCategories={
                 parsedSearchParams.filters?.category_id
@@ -195,25 +225,27 @@ const BrandFilterPanel = ({
         </div>
       )}
 
-      {artworkCategories && artworkCategories.length > 0 && (
-        <div>
-          <h3 className="md:text-lg font-medium mb-4">Artwork Categories</h3>
-          <div className="pl-4 space-y-2">
-            {artworkCategories.map(
-              (category: ArtistMarketplaceAPI.ArtworkCategory) => (
-                <LinkComponent
-                  key={category.id}
-                  className="flex items-center gap-2 cursor-pointer"
-                  href={`${brandUrlKey}?filters[artwork_category_id]=${category.id}`}
-                  title={category.name}
-                >
-                  {category.name} ({category.productCount})
-                </LinkComponent>
-              )
-            )}
+      {artworkCategories &&
+        artworkCategories.length > 0 &&
+        !parsedSearchParams.filters?.artwork_category_id && (
+          <div>
+            <h3 className="md:text-lg font-medium mb-4">Artwork Categories</h3>
+            <div className="pl-4 space-y-2">
+              {artworkCategories.map(
+                (category: ArtistMarketplaceAPI.ArtworkCategory) => (
+                  <LinkComponent
+                    key={category.id}
+                    className="flex items-center gap-2 cursor-pointer"
+                    href={`${brandUrlKey}?filters[artwork_category_id]=${category.id}`}
+                    title={category.name}
+                  >
+                    {category.name} ({category.productCount})
+                  </LinkComponent>
+                )
+              )}
+            </div>
           </div>
-        </div>
-      )}
+        )}
 
       {filterSection && filterSection.length > 0 && (
         <div className="space-y-6">

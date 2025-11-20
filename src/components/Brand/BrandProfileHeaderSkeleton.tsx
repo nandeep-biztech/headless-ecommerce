@@ -1,5 +1,3 @@
-import React from "react";
-
 const BrandProfileHeaderSkeleton = () => {
   return (
     <div className="text-center px-4">

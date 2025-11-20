@@ -1,5 +1,3 @@
-import React from "react";
-
 const BrandBannerSkeleton = () => {
   return (
     <div className="w-full relative">

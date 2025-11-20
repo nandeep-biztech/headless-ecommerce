@@ -7,11 +7,9 @@ import {
   ProductListView,
   ProductListViewSelection,
 } from "headless-ui-components/ProductList";
-import Image from "next/image";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
-import { useCallback, useContext, useEffect, useMemo } from "react";
+import { useCallback, useContext, useMemo } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import {
   isDesktop,
@@ -26,8 +24,10 @@ import {
   GridItemSkeleton,
   ListItemSkeleton,
 } from "../ProductList/Skeleton/ProductListSectionSkeleton";
-import ProductListService from "@/services/ProductListService";
-import { BrandFilterPanelResponse } from "./types";
+import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
+import { useAppConfig } from "headless-ui-components";
+import { useBrandDetail } from "./useBrandDetail";
+import { CategoryType } from "./brandList.types";
 
 interface BrandListSectionProps {
   products: ProductAPI.Product[];
@@ -37,11 +37,17 @@ interface BrandListSectionProps {
     limit: number;
     nextPage?: number;
   };
-  sortingMethods: BrandFilterPanelResponse["data"]["sortingMethods"];
+  sortingMethods: ArtistMarketplaceAPI.GetBrandFilterPanelResult["sortingMethods"];
   isProductsLoading: boolean;
   isLoadingMore: boolean;
   hasMore: boolean;
   setSentinelRef: (el: HTMLDivElement | null) => void;
+  changeUrl: (url: string) => void;
+  findCategoryById: (
+    categories: CategoryType[],
+    targetId: string
+  ) => CategoryType | undefined;
+  validateLocale: (locale: string) => string;
 }
 
 const BrandListSection = ({
@@ -52,7 +58,17 @@ const BrandListSection = ({
   isLoadingMore,
   hasMore,
   setSentinelRef,
+  changeUrl,
+  findCategoryById,
+  validateLocale,
 }: BrandListSectionProps) => {
+  const {
+    handleProductViewSelection,
+    handleSortingChange,
+    getSelectedSortingOption,
+    defaultSort,
+  } = useBrandDetail(changeUrl, findCategoryById, validateLocale);
+  const { LinkComponent, ImageComponent } = useAppConfig();
   const { trackSelectItemEvent } = useGTMEvents();
   const { localization, storeURL } = useContext(LocalizationContext);
   const {
@@ -73,14 +89,13 @@ const BrandListSection = ({
   );
 
   const handleViewChange = useCallback(
-    (view: string) =>
-      ProductListService.handleProductViewSelection(searchParams, view),
+    (view: string) => handleProductViewSelection(searchParams, view),
     [searchParams]
   );
 
-  const handleSortingChange = useCallback(
+  const handleSortingChangeCallback = useCallback(
     (option: { name: string; key: string; value: string }) => {
-      ProductListService.handleSortingChange(searchParams, option as any);
+      handleSortingChange(searchParams, option);
     },
     [searchParams]
   );
@@ -126,13 +141,13 @@ const BrandListSection = ({
         <div className="flex flex-wrap items-center gap-2 md:flex-1 md:justify-end">
           {sortingMethods.length > 0 && (
             <ProductListSortingOptions
-              options={[ProductListService.defaultSort, ...sortingMethods]}
-              selectedOption={ProductListService.getSelectedSortingOption(
-                sortingMethods as any,
+              options={[defaultSort, ...sortingMethods]}
+              selectedOption={getSelectedSortingOption(
+                sortingMethods,
                 searchParams.get("sortableAttribute") ?? "",
                 searchParams.get("sortOrder") ?? ""
               )}
-              onChange={handleSortingChange}
+              onChange={handleSortingChangeCallback}
             />
           )}
         </div>
@@ -141,12 +156,13 @@ const BrandListSection = ({
     [
       currentView,
       handleViewChange,
-      handleSortingChange,
+      handleSortingChangeCallback,
       localization,
       pagination.total,
       searchParams,
       sortingMethods,
       products.length,
+      defaultSort,
     ]
   );
 
@@ -167,7 +183,7 @@ const BrandListSection = ({
           message={wishlistAlert.message}
           type={wishlistAlert.type}
           onClose={clearWishlistAlert}
-          LinkComponent={Link}
+          LinkComponent={LinkComponent}
           link={wishlistAlert.link}
           linkText={wishlistAlert.linkText}
           afterLinkMessage={wishlistAlert.afterLinkMessage}
@@ -186,8 +202,8 @@ const BrandListSection = ({
         view={currentView}
         products={checkProductInWishlist(products)}
         productCardConfig={{
-          ImageComponent: Image,
-          LinkComponent: Link,
+          ImageComponent,
+          LinkComponent,
           ...getDefaultConfig({} as ProductAPI.Product),
           onCardClick: handleCardClick,
         }}
@@ -197,7 +213,7 @@ const BrandListSection = ({
           socialMediaShare: localization.socialMediaShare,
         }}
         storeURL={storeURL}
-        ImageComponent={Image}
+        ImageComponent={ImageComponent}
       />
       {hasMore && !isLoadingMore && (
         <div ref={setSentinelRef} className="h-1 w-full" aria-hidden="true" />

@@ -1,5 +1,3 @@
-import React from "react";
-
 interface ExploreDesignsTabProps {
   content?: React.ReactNode;
 }

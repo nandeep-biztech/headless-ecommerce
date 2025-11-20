@@ -1,24 +1,26 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
-import { ProductCard } from "headless-ui-components";
-import { useProductCard } from "@/hooks/useProductCard";
-import Image from "next/image";
-import Link from "next/link";
+import { useEffect, useState } from "react";
+import { ProductCard, ProductCardProps } from "headless-ui-components/Product";
 import { ProductAPI } from "headless-api-wrapper-types";
-import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/brand";
 import FeaturedProductsSkeleton from "./FeaturedProductsSkeleton";
+import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 
 interface FeaturedProductsProps {
   brandUrlKey: string;
   title?: string;
+  productCardConfig: (product: ProductAPI.Product) => ProductCardProps;
+  getBrandFeaturedProducts: (
+    payload: ArtistMarketplaceAPI.GetBrandFeaturedProductsRequest
+  ) => Promise<ArtistMarketplaceAPI.GetBrandFeaturedProductsResponse>;
 }
 
 const FeaturedProducts = ({
   brandUrlKey,
   title = "Featured Collections Patterns",
+  productCardConfig,
+  getBrandFeaturedProducts,
 }: FeaturedProductsProps) => {
-  const { getDefaultConfig } = useProductCard("product-list");
   const [featuredProducts, setFeaturedProducts] = useState<
     ProductAPI.Product[]
   >([]);
@@ -61,11 +63,7 @@ const FeaturedProducts = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
         {featuredProducts.map((product) => (
           <div key={product.id}>
-            <ProductCard
-              ImageComponent={Image}
-              LinkComponent={Link}
-              {...getDefaultConfig(product)}
-            />
+            <ProductCard {...productCardConfig(product)} product={product} />
           </div>
         ))}
       </div>
