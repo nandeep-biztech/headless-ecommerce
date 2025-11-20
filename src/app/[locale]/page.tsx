@@ -11,8 +11,8 @@ import FeaturedCategoriesContainer from "@/components/HomePage/FeaturedCategorie
 import BrandedProductsContainer from "@/components/HomePage/BrandedProductsContainer";
 import BlogContainer from "@/components/Blog/BlogContainer";
 import GenericComponentContainer from "@/components/HomePage/GenericComponentContainer";
-import ProductBlockContainer from "@/components/ProductBlock/ProductBlockContainer";
 import BannerSkeleton from "@/components/HomePage/BannerSkeleton";
+import ProductBlockContainer from "@/components/ProductBlock/ProductBlockContainer";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const settings =

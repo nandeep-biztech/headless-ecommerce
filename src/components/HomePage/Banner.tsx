@@ -1,28 +1,17 @@
-"use client";
-
 import RenderHtml from "@/components/RenderHtml";
-import { useEffect } from "react";
-import BannerSkeleton from "./BannerSkeleton";
-import { useBannerAndCategory } from "@/hooks/useBannerAndCategory";
 import BannerSlider from "../BannerSlider";
+import { fetchBannerDetails } from "@/actions/widget";
 
-const Banner = () => {
-  const { bannerDetails, staticDetails, loading, fetchBannerDetails } =
-    useBannerAndCategory();
-
-  useEffect(() => {
-    fetchBannerDetails();
-  }, [fetchBannerDetails]);
-
-  if (loading) return <BannerSkeleton />;
+const Banner = async () => {
+  const { banners = [], staticDetails = "" } = await fetchBannerDetails();
 
   return (
     <>
-      {bannerDetails.length > 0 && (
+      {banners.length > 0 && (
         <section className="banner-slider">
           <div className="banner-container">
             <BannerSlider
-              bannerDetails={bannerDetails}
+              bannerDetails={banners}
               type="banner"
               sliderClassName="swiper banner-slider"
             />

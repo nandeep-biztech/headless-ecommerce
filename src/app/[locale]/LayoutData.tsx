@@ -1,10 +1,4 @@
-import createApiClientInstance from "@/lib/apiClient";
-import { WidgetAPI } from "headless-api-wrapper-types";
-import Header from "@/components/Header";
-// import FooterWrapper from "@/components/Footer/FooterWrapper";
-import ProviderLayout from "@/contexts/ProviderLayout";
 import { fetchSettings, fetchWebSiteSettings } from "@/actions/settings";
-import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 
 import {
   getCurrentStoreDetails,
@@ -13,35 +7,15 @@ import {
 } from "@/utils/store";
 
 import NextTopLoader from "nextjs-toploader";
-
-import { getStoreConfigurations } from "@/utils/helpers";
 import WarningPage from "@/components/WarningPage";
 
 import PerformanceOptimizer from "@/components/PerformanceOptimizer";
 import { getLocaleDictionary } from "@/modules/translation";
-
-type HeaderInfoResponse = WidgetAPI.GetHeaderInfoResponse;
-
-const fetchHeaderData = async (): Promise<HeaderInfoResponse | null> => {
-  try {
-    const client = await createApiClientInstance();
-    const response = await fetchWithCache(
-      async () => {
-        return client.request("getHeaderInfo").execute();
-      },
-      {
-        cacheTitle: "header",
-        tagsTitle: "header",
-        additionalParamsList: ["storeId"],
-      }
-    );
-
-    return response;
-  } catch (error) {
-    console.error("Error fetching header data:", error);
-    return null;
-  }
-};
+import HeaderHome from "../home/HeaderHome";
+import ProviderLayout from "../home/ProviderLayout";
+import FooterWrapper from "@/components/Footer/FooterWrapper";
+import { isDevelopment } from "@/utils/helpers";
+import { AnalyticsBodyScripts } from "@/components/Analytics/AnalyticsLazyLoader";
 
 const LayoutData = async ({
   children,
@@ -51,27 +25,28 @@ const LayoutData = async ({
   localeToUse: string;
 }) => {
   const lDic = await getLocaleDictionary();
+  const isAnalyticsEnabled = process.env.NEXT_ENABLE_ANALYTICS === "true";
 
-  const [
-    storeURL,
-    settings,
-    webSiteSettings,
-    headerInfo,
-    storeDetails,
-    isPrintingPage,
-  ] = await Promise.all([
-    getCurrentStoreURL(),
-    fetchSettings(),
-    fetchWebSiteSettings(),
-    fetchHeaderData(),
-    getCurrentStoreDetails(),
-    isPrintingRoute(),
-  ]);
-  const headerData = headerInfo ?? ({} as HeaderInfoResponse);
+  const [storeURL, settings, webSiteSettings, storeDetails, isPrintingPage] =
+    await Promise.all([
+      getCurrentStoreURL(),
+      fetchSettings(),
+      fetchWebSiteSettings(),
+      getCurrentStoreDetails(),
+      isPrintingRoute(),
+    ]);
 
   return (
     <>
       <PerformanceOptimizer />
+      {isAnalyticsEnabled && (<AnalyticsBodyScripts
+        metaPixelId={
+          settings.data?.miscellaneous?.metaPixel?.enabled
+            ? settings.data?.miscellaneous?.metaPixel?.metaPixelId ?? ""
+            : ""
+        }
+      />
+      )}
       <NextTopLoader showSpinner={false} color="#000000" height={5} />
       {webSiteSettings.status === "success" ? (
         <ProviderLayout
@@ -79,18 +54,11 @@ const LayoutData = async ({
           locale={localeToUse}
           storeURL={storeURL}
           storeDetails={storeDetails}
-          logo={headerData?.data?.logo ?? null}
           settings={settings}
-          isPrintingPage={isPrintingPage}
         >
-          {!isPrintingPage && (
-            <Header
-              headerData={headerData}
-              storeConfigurations={getStoreConfigurations()}
-            />
-          )}
+          <HeaderHome />
           {children}
-          {/* {!isPrintingPage && (
+          {!isPrintingPage && (
             <FooterWrapper
               settings={settings}
               localDomains={
@@ -100,7 +68,7 @@ const LayoutData = async ({
                   : []
               }
             />
-          )} */}
+          )}
         </ProviderLayout>
       ) : (
         <WarningPage
