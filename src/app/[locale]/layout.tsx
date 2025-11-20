@@ -1,3 +1,4 @@
+export const dynamic = "force-dynamic";
 import localFont from "next/font/local";
 import "@/app/fontawesome/all.min.css";
 import "@/app/globals.css";
@@ -10,7 +11,7 @@ import { headers } from "next/headers";
 
 import { convertLocaleToBCP47 } from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
-import LayoutData from "./LayoutData";
+import LayoutData from "./(ecommerce)/LayoutData";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -32,22 +33,22 @@ export const generateMetadata = async (): Promise<Metadata> => {
 const dmSans = localFont({
   src: [
     {
-      path: "../../fonts/DM-Sans/DMSans-Regular.woff2",
+      path: "../fonts/DM-Sans/DMSans-Regular.woff2",
       weight: "400",
       style: "normal",
     },
     {
-      path: "../../fonts/DM-Sans/DMSans-Medium.woff2",
+      path: "../fonts/DM-Sans/DMSans-Medium.woff2",
       weight: "500",
       style: "normal",
     },
     {
-      path: "../../fonts/DM-Sans/DMSans-SemiBold.woff2",
+      path: "../fonts/DM-Sans/DMSans-SemiBold.woff2",
       weight: "600",
       style: "normal",
     },
     {
-      path: "../../fonts/DM-Sans/DMSans-Bold.woff2",
+      path: "../fonts/DM-Sans/DMSans-Bold.woff2",
       weight: "700",
       style: "normal",
     },
