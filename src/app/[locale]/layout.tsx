@@ -11,7 +11,7 @@ import { headers } from "next/headers";
 
 import { convertLocaleToBCP47 } from "@/utils/helpers";
 import ScrollPreserver from "@/components/ScrollPreserver";
-import LayoutData from "./(ecommerce)/LayoutData";
+import LayoutData from "./LayoutData";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();

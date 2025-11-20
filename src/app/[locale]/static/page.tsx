@@ -1,7 +1,7 @@
 import { fetchSettings } from "@/actions/settings";
 import { getCMSPage } from "@/actions/widget";
-import Banner from "@/components/HomePage/Banner";
 import BannerSkeleton from "@/components/HomePage/BannerSkeleton";
+import BannerStatic from "@/components/HomePage/BannerStatic";
 import { homePageIdentifierConfig } from "@/utils/validation";
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { Metadata } from "next";
@@ -24,7 +24,7 @@ export const generateMetadata = async (): Promise<Metadata> => {
 const page = async () => {
   return (
     <Suspense fallback={<BannerSkeleton />}>
-      <Banner />
+      <BannerStatic />
     </Suspense>
   );
 };
