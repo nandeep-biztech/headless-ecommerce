@@ -67,6 +67,7 @@ export async function GET(
       code,
       hostUrl
     );
+    console.log("GET response", response);
     if (response.status === "success" && response.data?.customerToken) {
       const expiryReesponse = await getTokenExpirySettings();
       const hours = expiryReesponse.customer;
@@ -102,10 +103,14 @@ async function handleSocialLogin(
   code: string,
   hostUrl: string
 ) {
+  console.log("provider", provider);
+  console.log("code", code);
+  console.log("hostUrl", hostUrl);
   const redirectUri =
     provider === SocialLoginEnum.Google
       ? `${hostUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}`
       : `${hostUrl}${ROUTES.FACEBOOK_AUTH_REDIRECT}`;
+  console.log("redirectUri", redirectUri);
 
   const data = {
     type: provider,
