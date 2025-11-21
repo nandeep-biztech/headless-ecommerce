@@ -73,7 +73,8 @@ const ProductDetailContainer = ({
 
   const { designerSettings, artistMarketPlaceSettings } = useSetting();
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
-  const isArtistMarketplaceEnabled = artistMarketPlaceSettings.isArtistMarketplaceEnable;
+  const isArtistMarketplaceEnabled =
+    artistMarketPlaceSettings.isArtistMarketplaceEnable;
   // const [featuredProducts, setFeaturedProducts] = useState<
   //   ProductAPI.Product[]
   // >([]);
@@ -611,6 +612,19 @@ const ProductDetailContainer = ({
     }
   }, [baseProduct.id, trackViewItemEvent, productDetailsForAnalytics]);
 
+  // Transform mock data to match ProductAPI.Product type
+  const transformedFeaturedProducts = useMemo(() => {
+    return getBrandFeaturedCollectionsMockData.data.featuredProducts.map(
+      (product) => ({
+        ...product,
+        mediaGalleryEntries: product.mediaGalleryEntries.map((entry) => ({
+          ...entry,
+          label: entry.label ?? "",
+        })),
+      })
+    ) as ProductAPI.Product[];
+  }, []);
+
   // const { getDefaultConfig } = useProductCard("product-list");
   // const productCardConfig = useCallback(
   //   (product: ProductAPI.Product): ProductCardProps => ({
@@ -704,25 +718,22 @@ const ProductDetailContainer = ({
               >
                 {productDetails?.name}
               </HeadingElement>
-              {isArtistMarketplaceEnabled &&
-                baseProduct?.artistDetails &&
-                (
-                  <ArtistDetails
-                    logoUrl={baseProduct.artistDetails.artistLogo}
-                    artistName={baseProduct.artistDetails.artistName || ""}
-                    artistPageUrl={
-                      (baseProduct.artistDetails.artistUrlKey
-                        ? generateRoute(
-                            `${storeURL}${ROUTES.ARTIST_MARKETPLACE}`,
-                            {
-                              urlKey:
-                                baseProduct.artistDetails.artistUrlKey,
-                            }
-                          )
-                        : undefined)
-                    }
-                  />
-                )}
+              {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
+                <ArtistDetails
+                  logoUrl={baseProduct.artistDetails.artistLogo}
+                  artistName={baseProduct.artistDetails.artistName || ""}
+                  artistPageUrl={
+                    baseProduct.artistDetails.artistUrlKey
+                      ? generateRoute(
+                          `${storeURL}${ROUTES.ARTIST_MARKETPLACE}`,
+                          {
+                            urlKey: baseProduct.artistDetails.artistUrlKey,
+                          }
+                        )
+                      : undefined
+                  }
+                />
+              )}
               <div
                 className={`flex flex-wrap items-center justify-between gap-y-2${
                   isFetchingVariant ? "pointer-events-none opacity-20" : ""
@@ -906,15 +917,12 @@ const ProductDetailContainer = ({
             artistLogo={baseProduct.artistDetails.artistLogo}
             artistUrlKey={
               baseProduct.artistDetails.artistUrlKey
-                ? generateRoute(
-                    `${storeURL}${ROUTES.ARTIST_MARKETPLACE}`,
-                    {
-                      urlKey: baseProduct.artistDetails.artistUrlKey,
-                    }
-                  )
+                ? generateRoute(`${storeURL}${ROUTES.ARTIST_MARKETPLACE}`, {
+                    urlKey: baseProduct.artistDetails.artistUrlKey,
+                  })
                 : undefined
             }
-            products={getBrandFeaturedCollectionsMockData.data.featuredProducts as ProductAPI.Product[]}
+            products={transformedFeaturedProducts}
           />
         </>
       )}
