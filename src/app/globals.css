@@ -145,6 +145,20 @@ a {
     @apply min-w-40 bg-white/[.9] p-1 rounded-lg [box-shadow:0_10px_25px_rgba(0,0,0,0.15)] [background-size:50%,_50%] [background-repeat:no-repeat,_no-repeat] [background-position:top_right,_left_bottom];
     background-image: url(/images/cyan-blur.png), url(/images/red-blur.png);
   }
+  /* Masonry Grid Layout */
+  .masonry-grid {
+    column-gap: 1.5rem;
+    @media (min-width: 640px) {
+      column-gap: 2rem;
+    }
+    @media (min-width: 1024px) {
+      column-gap: 2rem;
+    }
+  }
+  .masonry-grid > * {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
 }
 
 /* Mega menu Block section options */

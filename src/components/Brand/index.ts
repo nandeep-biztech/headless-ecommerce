@@ -3,6 +3,7 @@ export { default as BrandBannerSkeleton } from "./BrandBannerSkeleton";
 export { default as BrandProfileHeader } from "./BrandProfileHeader";
 export { default as BrandProfileHeaderSkeleton } from "./BrandProfileHeaderSkeleton";
 export { default as BrandTabs } from "./BrandTabs";
+export { default as BrandTabsSkeleton } from "./BrandTabsSkeleton";
 export { default as ShopProductsTab } from "./ShopProductsTab";
 export { default as ExploreDesignsTab } from "./ExploreDesignsTab";
 export { default as BrandListLayout } from "./BrandListLayout";
