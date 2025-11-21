@@ -43,8 +43,11 @@
     "sendMessage": "Send Message",
     "more": "More",
     "yes": "Yes",
+    "no": "No",
     "descriptionTabTitle": "Description",
-    "additionalInformationTabTitle": "Additional Information"
+    "additionalInformationTabTitle": "Additional Information",
+    "featuredArtists": "Featured Artists",
+    "viewShop": "View Shop"
   },
   "products": {
     "cart": "Add to Cart",
@@ -116,7 +119,9 @@
     "createAccount": "Create New Account",
     "newCustomers": "New Customers",
     "ifYouHaveAnAccount": "If you have an account, sign in with your email address.",
-    "benefits": "Creating an account has many benefits: check out faster, keep more than one address, track orders and more."
+    "benefits": "Creating an account has many benefits: check out faster, keep more than one address, track orders and more.",
+    "checkoutAsNewCustomer": "Checkout as a new customer",
+    "checkoutUsingYourAccount": "Checkout using your account"
   },
   "login": {
     "customerLogin": "Customer Login",
@@ -157,7 +162,7 @@
       "myAccount": "My Account",
       "dashboard": "Dashboard",
       "accountInformation": "Account Information",
-      "address": "Address Book",
+      "addressBook": "Address Book",
       "orders": "My Orders",
       "recentOrders": "Recent Orders",
       "wishlist": "My Wishlist",
@@ -180,7 +185,9 @@
       "last1Year": "Last 1 Year",
       "view": "View",
       "generalSubscriptionLabel": "General Subscription",
-      "subscriptionOption": "Subscription Option"
+      "subscriptionOption": "Subscription Option",
+      "design": "design",
+      "address": "address"
     },
     "reviews": {
       "title": "Reviews",
@@ -559,6 +566,10 @@
     "allRefunds": "All Refunds"
   },
   "socialMediaShare": {
+    "copyLink": {
+      "title": "Copy link",
+      "copied": "Link copied!"
+    },
     "facebook": {
       "title": "Share on Facebook"
     },
@@ -580,5 +591,9 @@
     "acceptAll": "Accept All",
     "rejectAll": "Reject All",
     "cookies": "Cookies"
+  },
+  "dialogs": {
+    "confirmation": "Confirmation",
+    "confirmationMessage": "Are you sure you want to delete this {type}?"
   }
 }

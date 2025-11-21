@@ -11,7 +11,7 @@ import {
 } from "headless-ui-components/OrderDetail";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { STATUS_COLORS } from "@/constants";
+import { getStatusColor } from "@/constants";
 import { useLogoContext } from "@/contexts/LogoContext";
 import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
@@ -105,13 +105,10 @@ const PrintOrderDetails: React.FC<PrintOrderDetailProps> = ({ response }) => {
         isDisplayLogo={true}
         logoConfigurations={logoConfigurations}
         ImageComponent={Image}
-        statusColor={
-          STATUS_COLORS[
-            (
-              orderDetails.statusCode ?? orderDetails.status
-            ).toLowerCase() as keyof typeof STATUS_COLORS
-          ]
-        }
+        statusColor={getStatusColor(
+          orderDetails.statusCode,
+          orderDetails.status
+        )}
       />
       <ItemsOrderedTab
         response={response}

@@ -45,3 +45,7 @@ headless-ui-components
 # locale translation files (except fallback.json and types.ts)
 src/app/dictionaries/*.json
 !src/app/dictionaries/fallback.json
+
+# generated files from packages
+src/headless-artist-marketplace
+public/images/headless-artist-marketplace

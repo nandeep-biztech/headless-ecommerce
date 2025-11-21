@@ -13,7 +13,7 @@ import {
 } from "headless-ui-components/OrderDetail";
 import Image from "next/image";
 import { redirect } from "next/navigation";
-import { ORDER_DETAIL_TABS, STATUS_COLORS } from "@/constants";
+import { getStatusColor, ORDER_DETAIL_TABS } from "@/constants";
 import { useLogoContext } from "@/contexts/LogoContext";
 import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
@@ -142,13 +142,10 @@ const PrintAllItems: React.FC<PrintAllItemsProps> = ({
         isDisplayLogo={true}
         logoConfigurations={logoConfigurations}
         ImageComponent={Image}
-        statusColor={
-          STATUS_COLORS[
-            (
-              orderDetails.statusCode ?? orderDetails.status
-            ).toLowerCase() as keyof typeof STATUS_COLORS
-          ]
-        }
+        statusColor={getStatusColor(
+          orderDetails.statusCode,
+          orderDetails.status
+        )}
       />
       {tab === ORDER_DETAIL_TABS.INVOICES && (
         <InvoicesTab

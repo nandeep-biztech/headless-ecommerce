@@ -71,15 +71,16 @@ export const useGTMEvents = () => {
 
       const gtmItems = createGTMItems(
         products.map((product) => {
-          const priceData = getGTMPriceData(product.price, product.finalPrice);
           return {
             sku: product.sku,
             name: product.name,
-            price: priceData.price,
-            discount: priceData.discount,
-            categories: product.categoryLinks?.map(
-              (category) => category.categoryName ?? ""
+            price: parseFloat(
+              (product.finalPriceWithoutCurrencyCode ?? 0).toString()
             ),
+            ...(product.discountAmount && {
+              discount: parseFloat((product.discountAmount ?? 0).toString()),
+            }),
+            categories: product.categories,
             qty: product.qty ?? 1,
           };
         })
@@ -126,16 +127,16 @@ export const useGTMEvents = () => {
         searchText = "",
       } = options;
 
-      const priceData = getGTMPriceData(product.price, product.finalPrice);
       const gtmItem = createSingleGTMItem({
         sku: product.sku,
         name: product.name,
-        price: priceData.price,
-        discount: priceData.discount,
-        categories:
-          product.categoryLinks?.map(
-            (category) => category.categoryName ?? ""
-          ) ?? [],
+        price: parseFloat(
+          (product.finalPriceWithoutCurrencyCode ?? 0).toString()
+        ),
+        ...(product.discountAmount && {
+          discount: parseFloat((product.discountAmount ?? 0).toString()),
+        }),
+        categories: product.categories,
         qty: product.qty ?? 1,
       });
       const itemListName = getItemListName(
@@ -169,42 +170,17 @@ export const useGTMEvents = () => {
       const currency =
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
-      const productDetails: ProductAPI.Product = {
-        id: product.id,
-        sku: product.sku || "",
-        name: product.name || "",
-        mediaGalleryEntries: product.mediaGalleryEntries || [],
-        qty: product.qty || 1,
-        customAttributes:
-          (product.customAttributes as unknown as ProductAPI.Product["customAttributes"]) ||
-          {},
-        price: product.basePrice || 0,
-        websiteIds: product.websiteIds || [],
-        typeId: product.typeId || "",
-        ...(product.discountedPrice && {
-          discountAmount: product.basePrice - product.discountedPrice,
-        }),
-        ...(product.categoryLinks.length > 0 && {
-          categories: product.categoryLinks.map(
-            (category) => category.categoryName ?? ""
-          ),
-        }),
-      };
-
-      const priceData = getGTMPriceData(
-        productDetails.price,
-        product.discountedPrice
-      );
       const gtmItem = createSingleGTMItem({
-        sku: productDetails.sku,
-        name: productDetails.name,
-        price: priceData.price,
-        discount: priceData.discount,
-        categories:
-          productDetails.categoryLinks?.map(
-            (category) => category.categoryName ?? ""
-          ) ?? [],
-        qty: productDetails.qty ?? 1,
+        sku: product.sku,
+        name: product.name,
+        price: parseFloat(
+          (product.finalPriceWithoutCurrencyCode ?? 0).toString()
+        ),
+        ...(product.discountAmount && {
+          discount: parseFloat((product.discountAmount ?? 0).toString()),
+        }),
+        categories: product.categories,
+        qty: product.qty ?? 1,
       });
       const value = calculateTotalValue([gtmItem]);
 
@@ -229,12 +205,15 @@ export const useGTMEvents = () => {
         Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default;
 
       const gtmItems = createGTMItems(
-        cartItems.map((cartItem: CartAPI.CartItem) => {
-          const priceData = getGTMPriceData(cartItem.price);
+        cartItems.map((cartItem) => {
+          const basePrice = cartItem.basePrice ?? cartItem.price;
+          const discountedPrice = cartItem.discountedPrice ?? cartItem.price;
+          const priceData = getGTMPriceData(basePrice, discountedPrice);
+
           return {
             sku: cartItem.sku,
             price: priceData.price,
-            discount: priceData.discount,
+            ...(priceData.discount && { discount: priceData.discount }),
             qty: cartItem.qty || 1,
           };
         })
@@ -460,6 +439,7 @@ export const useGTMEvents = () => {
         transactionId: string;
         coupon?: string;
         shipping?: number;
+        shippingWithTax?: number;
         tax?: number;
       }
     ) => {
@@ -496,7 +476,12 @@ export const useGTMEvents = () => {
         currency,
         items: gtmItems,
         ...(orderData.coupon && { coupon: orderData.coupon }),
-        ...(orderData.shipping && { shipping: orderData.shipping }),
+        ...(orderData.shipping && {
+          shipping:
+            cartTaxSettings?.shipping === TaxOptions.INCLUDING_TAX
+              ? orderData.shippingWithTax
+              : orderData.shipping,
+        }),
         ...(orderData.tax && { tax: orderData.tax }),
       });
     },

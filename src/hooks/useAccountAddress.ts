@@ -94,26 +94,31 @@ export const useAccountAddress = ({isDefault = 0, limit = 10} : Props) => {
 
   const handleDeleteAddress = async (
     addressId: number
-  ) => {
+  ): Promise<AccountAPI.DeleteCustomerAddressResponse> => {
     clearAlert();
     try {
-      const response = await deleteAddress({addressId});
-      if (response?.status === 'success') {
-        showAlert(
-          response.message || "",
-          "success"
-        );
+      const response = await deleteAddress({ addressId });
+      if (response?.status === "success") {
+        showAlert(response.message || "", "success");
         fetchCustomerAddress(currentPage, isDefault);
+        return response;
       } else {
-        showAlert(
-          response?.message || localization.general.error,
-          "error"
-        );
+        showAlert(response?.message || localization.general.error, "error");
+        return {
+          status: "failure",
+          data: null,
+          message: response?.message || localization.general.error,
+        };
       }
     } catch (error) {
       console.error("Error submitting review:", error);
+      return {
+        status: "failure",
+        data: null,
+        message: (error as Error).message || localization.general.error,
+      };
     }
-  }
+  };
   useEffect(() => {
     (async () => {
       await fetchCountries();

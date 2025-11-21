@@ -271,9 +271,11 @@ export const convertLocaleToBCP47 = (locale: string): string => {
 
 // Generate href URL for language selection based on store configuration
 export const generateProductLink = (urlKey: string, storeURL: string) => {
-  return `${storeURL}${generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
-    urlKey: urlKey,
-  })}`;
+  return `${storeURL}${decodeURIComponent(
+    generateRoute(ROUTES.CATEGORY_PRODUCT_CMS_PAGE, {
+      urlKey: urlKey,
+    })
+  )}`;
 };
 
 export const generateLanguageHref = (
@@ -297,7 +299,7 @@ export const generateLanguageHref = (
 
   let actualPath = currentPathname;
   if (currentStoreDetails?.withCode === true) {
-    actualPath = currentPathname.replace(/^\/[a-z]{2}/, "");
+    actualPath = currentPathname.replace(/^\/[a-z]+(_[a-z]+)*/, "");
   }
 
   const protocol = process.env.NODE_ENV === "production" ? "https" : "http";

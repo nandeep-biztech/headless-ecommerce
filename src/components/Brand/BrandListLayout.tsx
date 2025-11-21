@@ -1,0 +1,529 @@
+"use client";
+
+import { ProductAPI, CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import BrandListFilterPanel from "./BrandFilterPanel";
+import BrandListSection from "./BrandListSection";
+import { CategoryType, Filters, SearchParams } from "./brandList.types";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import {
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
+  DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
+  DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
+} from "@/constants";
+import { isMobile } from "@/utils/helpers";
+import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
+import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
+import {
+  getBrandFilterPanel,
+  getBrandProductList,
+} from "@/headless-artist-marketplace/actions/brand";
+import { useBrandDetail } from "./useBrandDetail";
+
+interface BrandListLayoutProps {
+  brandId?: string;
+  brandUrlKey?: string;
+  searchParams: URLSearchParams;
+  currencySettings: WidgetAPI.Currency;
+  locale: string;
+  productListInitialCategoriesShown: number;
+  changeUrl: (url: string) => void;
+  findCategoryById: (
+    categories: CategoryType[],
+    targetId: string
+  ) => CategoryType | undefined;
+  validateLocale: (locale: string) => string;
+  defaultCurrency?: string;
+}
+
+const BrandListLayout = ({
+  brandId,
+  brandUrlKey,
+  searchParams,
+  currencySettings,
+  locale,
+  productListInitialCategoriesShown,
+  changeUrl,
+  findCategoryById,
+  validateLocale,
+  defaultCurrency,
+}: BrandListLayoutProps) => {
+  const { generateFilterCriteria } = useBrandDetail(
+    changeUrl,
+    findCategoryById,
+    validateLocale
+  );
+  const { storeDetails } = useLocalization();
+  const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
+  const hasFetchedInitialData = useRef<boolean>(false);
+  const [isFetchingInitialData, setIsFetchingInitialData] =
+    useState<boolean>(false);
+  const productStateRef = useRef<{
+    products: ProductAPI.Product[];
+    pagination: {
+      currentPage: number;
+      total: number;
+      limit: number;
+      nextPage?: number;
+    };
+    isLoading: boolean;
+    isLoadingMore: boolean;
+    currentPage: number;
+    hasMore: boolean;
+  }>({
+    products: [],
+    pagination: {
+      currentPage: 1,
+      total: 0,
+      limit: 12,
+    },
+    isLoading: true,
+    isLoadingMore: false,
+    currentPage: 1,
+    hasMore: true,
+  });
+
+  const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
+
+  const [filterState, setFilterState] = useState({
+    keys: [] as string[],
+    isLoading: true,
+    response: {} as ArtistMarketplaceAPI.GetBrandFilterPanelResponse,
+  });
+
+  const [productState, setProductState] = useState({
+    products: [] as ProductAPI.Product[],
+    pagination: {
+      currentPage: 1,
+      total: 0,
+      limit: 12,
+      nextPage: undefined as number | undefined,
+    },
+    isLoading: true,
+    isLoadingMore: false,
+    currentPage: 1,
+    hasMore: true,
+  });
+
+  useEffect(() => {
+    productStateRef.current = productState;
+  }, [productState]);
+
+  const currentView = useMemo(
+    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
+    [searchParams]
+  );
+
+  const currentRowsPerPage = useMemo(() => {
+    const defaultValue =
+      currentView === "list"
+        ? DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST
+        : DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID;
+
+    const allowedOptions =
+      currentView === "list"
+        ? DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST
+        : DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID;
+
+    const pageSize = Number(searchParams.get("pageSize")) || defaultValue;
+
+    return allowedOptions.includes(pageSize) ? pageSize : defaultValue;
+  }, [searchParams, currentView]);
+
+  const parsedSearchParams: SearchParams = useMemo(
+    () => ({
+      searchText: searchParams.get("searchText") ?? "",
+      pageNumber: Number(searchParams.get("pageNumber")) || 1,
+      sortableAttribute: searchParams.get("sortableAttribute") ?? "",
+      sortOrder: searchParams.get("sortOrder") ?? "",
+      pageSize: Number(searchParams.get("pageSize")) || currentRowsPerPage,
+      filters: {
+        ...Array.from(searchParams.entries())
+          .filter(([key]) => key.startsWith("filters[") && key.endsWith("]"))
+          .reduce((acc, [key]) => {
+            const filterKey = key.slice(8, -1);
+            if (!acc[filterKey]) {
+              acc[filterKey] = searchParams.getAll(key);
+            }
+            return acc;
+          }, {} as Filters),
+      },
+    }),
+    [searchParams, currentRowsPerPage]
+  );
+
+  const filtersAndSortingKey = useMemo(
+    () =>
+      JSON.stringify({
+        filters: parsedSearchParams.filters,
+        sortableAttribute: parsedSearchParams.sortableAttribute,
+        sortOrder: parsedSearchParams.sortOrder,
+        searchText: parsedSearchParams.searchText,
+      }),
+    [
+      parsedSearchParams.filters,
+      parsedSearchParams.sortableAttribute,
+      parsedSearchParams.sortOrder,
+      parsedSearchParams.searchText,
+    ]
+  );
+
+  const filterCriteria = useMemo(
+    () => ({
+      ...generateFilterCriteria(parsedSearchParams.filters ?? {}),
+    }),
+    [parsedSearchParams.filters]
+  );
+
+  const compareParamArrays = useCallback(
+    (current: URLSearchParams, prev: URLSearchParams, key: string) => {
+      const sortAndJoin = (params: URLSearchParams) =>
+        params
+          .getAll(key)
+          .sort((a, b) => a.localeCompare(b))
+          .join(",");
+      return sortAndJoin(current) !== sortAndJoin(prev);
+    },
+    []
+  );
+
+  const fetchFilterPanelData = useCallback(async () => {
+    try {
+      setFilterState((prev) => ({ ...prev, isLoading: true }));
+
+      const filterResponse: ArtistMarketplaceAPI.GetBrandFilterPanelResponse =
+        await getBrandFilterPanel({
+          urlKey: brandUrlKey ?? "",
+        });
+
+      const updatedKeys =
+        filterResponse.data?.filterSection
+          ?.filter((item: CategoryAPI.FilterSection) => item.code)
+          .map((item: CategoryAPI.FilterSection) => item.code) ?? [];
+
+      setFilterState({
+        response: filterResponse,
+        keys: updatedKeys,
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error("Failed to fetch filter panel:", error);
+      setFilterState((prev) => ({ ...prev, isLoading: false }));
+    }
+  }, [brandId, brandUrlKey, storeDetails?.storeId]);
+
+  const fetchProductData = useCallback(
+    async (pageNumber: number = 1, append: boolean = false) => {
+      try {
+        if (append) {
+          const currentState = productStateRef.current;
+          const totalProducts = currentState.pagination.total || 0;
+          const loadedProductsCount = currentState.products.length;
+
+          if (totalProducts > 0 && loadedProductsCount >= totalProducts) {
+            setProductState((prev) => {
+              const newState = {
+                ...prev,
+                hasMore: false,
+                isLoadingMore: false,
+              };
+              productStateRef.current = newState;
+              return newState;
+            });
+            return;
+          }
+        }
+
+        if (append) {
+          setProductState((prev) => {
+            const newState = {
+              ...prev,
+              isLoadingMore: true,
+              products: prev.products,
+            };
+            productStateRef.current = newState;
+            return newState;
+          });
+        } else {
+          setProductState((prev) => {
+            const newState = {
+              ...prev,
+              products: prev.products,
+              isLoading: true,
+              isLoadingMore: false,
+              currentPage: 1,
+              hasMore: true,
+            };
+            productStateRef.current = newState;
+            return newState;
+          });
+        }
+
+        const response: ArtistMarketplaceAPI.GetBrandProductListResponse =
+          await getBrandProductList({
+            urlKey: brandUrlKey ?? "",
+            pageNumber,
+            pageSize: currentRowsPerPage,
+            sortableAttribute: parsedSearchParams.sortableAttribute,
+            sortOrder: parsedSearchParams.sortOrder,
+            filterCriteria,
+          });
+
+        const newProducts = response.data.products;
+        const pagination = response.data.pagination;
+
+        const pageSize = pagination.limit || currentRowsPerPage;
+        const totalProducts = pagination.total || 0;
+        const loadedProductsCount = append
+          ? productStateRef.current.products.length + newProducts.length
+          : newProducts.length;
+
+        const allProductsLoaded =
+          totalProducts > 0 && loadedProductsCount >= totalProducts;
+
+        const hasMoreProducts =
+          !allProductsLoaded &&
+          totalProducts > 0 &&
+          (pagination.nextPage !== undefined
+            ? pagination.nextPage > pagination.currentPage
+            : pageNumber * pageSize < totalProducts);
+
+        setProductState((prev) => {
+          const updatedProducts = append
+            ? [...prev.products, ...newProducts]
+            : newProducts;
+
+          const newState = {
+            ...prev,
+            products: updatedProducts,
+            pagination: {
+              ...pagination,
+              nextPage: pagination.nextPage ?? undefined,
+            },
+            isLoading: false,
+            isLoadingMore: false,
+            currentPage: pageNumber,
+            hasMore: hasMoreProducts,
+          };
+          productStateRef.current = newState;
+          return newState;
+        });
+      } catch (error) {
+        console.error("Failed to fetch products:", error);
+        setProductState((prev) => {
+          const newState = {
+            ...prev,
+            products: prev.products,
+            isLoading: false,
+            isLoadingMore: false,
+          };
+          productStateRef.current = newState;
+          return newState;
+        });
+      }
+    },
+    [
+      parsedSearchParams,
+      filterCriteria,
+      brandId,
+      brandUrlKey,
+      storeDetails?.storeId,
+      currencySettings.default,
+      currentRowsPerPage,
+    ]
+  );
+
+  useEffect(() => {
+    if (!brandId && !brandUrlKey) {
+      return;
+    }
+
+    const previousParams = previousSearchParamsRef.current;
+    const currentParams = searchParams;
+
+    const getChangedKeys = () => {
+      const currentKeys = Array.from(currentParams.entries()).map(
+        ([key]) => key
+      );
+      const previousKeys = Array.from(previousParams?.entries() ?? []).map(
+        ([key]) => key
+      );
+
+      return Array.from(new Set([...currentKeys, ...previousKeys])).filter(
+        (key) =>
+          previousParams &&
+          compareParamArrays(currentParams, previousParams, key)
+      );
+    };
+
+    const changedKeys = getChangedKeys();
+    previousSearchParamsRef.current = searchParams;
+
+    const shouldFetchProductData =
+      !isFetchingInitialData &&
+      !(
+        (changedKeys.length === 1 && changedKeys.includes("view")) ||
+        changedKeys.length === 0
+      );
+
+    if (!hasFetchedInitialData.current && !isFetchingInitialData) {
+      setIsFetchingInitialData(true);
+      Promise.all([fetchFilterPanelData(), fetchProductData(1, false)])
+        .then(() => {
+          hasFetchedInitialData.current = true;
+          setIsFetchingInitialData(false);
+        })
+        .catch((error) =>
+          console.error("Failed to fetch initial data:", error)
+        );
+    } else if (shouldFetchProductData) {
+      setProductState((prev) => {
+        const newState = {
+          ...prev,
+          products: prev.products,
+          isLoading: true,
+          isLoadingMore: false,
+          currentPage: 1,
+          hasMore: true,
+        };
+        productStateRef.current = newState;
+        return newState;
+      });
+      fetchProductData(1, false);
+    }
+  }, [
+    brandId,
+    brandUrlKey,
+    filtersAndSortingKey,
+    fetchProductData,
+    fetchFilterPanelData,
+    searchParams,
+    compareParamArrays,
+    isFetchingInitialData,
+  ]);
+
+  const handleLoadMore = useCallback(() => {
+    const state = productStateRef.current;
+    const totalProducts = state.pagination.total || 0;
+    const loadedProductsCount = state.products.length;
+
+    const allProductsLoaded =
+      totalProducts > 0 && loadedProductsCount >= totalProducts;
+
+    if (
+      !state.isLoadingMore &&
+      !state.isLoading &&
+      state.hasMore &&
+      !allProductsLoaded &&
+      !isFetchingInitialData &&
+      state.products.length > 0
+    ) {
+      const nextPage = state.currentPage + 1;
+      fetchProductData(nextPage, true);
+    }
+  }, [isFetchingInitialData, fetchProductData]);
+
+  const { setSentinelRef } = useLazyLoadingList({
+    onLoadMore: handleLoadMore,
+    hasMore: productState.hasMore,
+    isLoading: productState.isLoading,
+    isLoadingMore: productState.isLoadingMore,
+    isDisabled: isFilterSidebarOpen || isFetchingInitialData,
+    rootMargin: "300px",
+    threshold: 0.1,
+  });
+
+  useEffect(() => {
+    const handleScrollPrevent = (event: Event) => {
+      event.preventDefault();
+    };
+
+    if (isFilterSidebarOpen) {
+      document.body.classList.add("overflow-hidden");
+      window.addEventListener("scroll", handleScrollPrevent, {
+        passive: false,
+      });
+    } else {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("scroll", handleScrollPrevent);
+    }
+
+    return () => {
+      document.body.classList.remove("overflow-hidden");
+      window.removeEventListener("scroll", handleScrollPrevent);
+    };
+  }, [isFilterSidebarOpen]);
+
+  return (
+    <div className="flex flex-wrap">
+      {filterState.isLoading ? (
+        <div className="w-[300px] xl:w-[380px] 2xl:w-[415px]">
+          <div className="animate-pulse space-y-4">
+            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+          </div>
+        </div>
+      ) : (
+        <BrandListFilterPanel
+          filterPanel={filterState.response}
+          isFilterSidebarOpen={isFilterSidebarOpen}
+          setIsFilterSidebarOpen={setIsFilterSidebarOpen}
+          parsedSearchParams={parsedSearchParams}
+          brandUrlKey={brandUrlKey ?? ""}
+          currencySettings={currencySettings}
+          locale={locale}
+          productListInitialCategoriesShown={productListInitialCategoriesShown}
+          changeUrl={changeUrl}
+          findCategoryById={findCategoryById}
+          validateLocale={validateLocale}
+          defaultCurrency={defaultCurrency}
+        />
+      )}
+      {isFetchingInitialData ||
+      (productState.isLoading && filterState.isLoading) ? (
+        <div className="flex-1">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <div key={i} className="h-64 bg-gray-200 rounded"></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <BrandListSection
+          products={productState.products}
+          pagination={productState.pagination}
+          sortingMethods={filterState.response?.data?.sortingMethods ?? []}
+          isProductsLoading={productState.isLoading}
+          isLoadingMore={productState.isLoadingMore}
+          hasMore={productState.hasMore}
+          setSentinelRef={setSentinelRef}
+          changeUrl={changeUrl}
+          findCategoryById={findCategoryById}
+          validateLocale={validateLocale}
+        />
+      )}
+
+      {!productState.isLoading &&
+        !isFetchingInitialData &&
+        productState.products.length === 0 && (
+          <div className="flex-1 text-center py-12">
+            <p className="text-gray-500">No products found</p>
+          </div>
+        )}
+
+      {isFilterSidebarOpen && (
+        <div
+          className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
+            isFilterSidebarOpen ? "opacity-60" : "opacity-0"
+          }`}
+        ></div>
+      )}
+    </div>
+  );
+};
+
+export default BrandListLayout;
