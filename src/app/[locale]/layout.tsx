@@ -106,7 +106,9 @@ export default async function RootLayout({
       )}
       <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
         <ScrollPreserver>
-          <LayoutData localeToUse={localeToUse}>{children}</LayoutData>
+          <LayoutData localeToUse={localeToUse} settings={settings}>
+            {children}
+          </LayoutData>
         </ScrollPreserver>
       </body>
     </html>

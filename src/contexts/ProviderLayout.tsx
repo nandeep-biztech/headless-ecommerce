@@ -12,10 +12,9 @@ import { useCustomer } from "@/hooks/useCustomer";
 import { WishlistProvider } from "./WishlistContext";
 import { CartProvider } from "./CartContext";
 import { LogoProvider } from "./LogoContext";
-import { Dictionary, SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { Dictionary, SettingsAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
-import { createCustomerCart } from "@/actions/cart";
 import { Store } from "@/types/common.types";
 import { useRecaptcha } from "@/hooks/useRecaptcha";
 import { AppConfigProvider } from "headless-ui-components";
@@ -25,6 +24,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { DesignerOverlayProvider } from "headless-form-based";
+import { useCart } from "@/hooks/useCart";
 
 const ProviderLayout = ({
   children,
@@ -32,7 +32,6 @@ const ProviderLayout = ({
   locale,
   storeURL,
   storeDetails,
-  logo,
   settings,
   isPrintingPage,
 }: {
@@ -41,7 +40,6 @@ const ProviderLayout = ({
   locale: string;
   storeURL: string;
   storeDetails: Store | null;
-  logo: WidgetAPI.Logo | null;
   settings: SettingsAPI.SettingsResponse;
   isPrintingPage: boolean;
 }) => {
@@ -55,6 +53,7 @@ const ProviderLayout = ({
     fetchCustomerInfo,
     setCustomerInfo,
   } = useCustomer();
+  const { createCart } = useCart();
   // Initialize reCAPTCHA (handles lazy loading automatically)
   useRecaptcha(settings.data?.captcha?.reCaptchaSiteKey, isPrintingPage);
 
@@ -81,7 +80,7 @@ const ProviderLayout = ({
       broadcast.postMessage({ type: "login" });
     } else {
       (async () => {
-        await createCustomerCart(false);
+        await createCart(false);
         setIsReady(true);
       })();
     }
@@ -114,7 +113,7 @@ const ProviderLayout = ({
 
   return (
     <SettingProvider settings={settings}>
-      <LogoProvider logo={logo}>
+      <LogoProvider>
         <LocalizationProvider
           localization={localization}
           locale={locale}

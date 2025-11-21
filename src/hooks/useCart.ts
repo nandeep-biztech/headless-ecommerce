@@ -4,7 +4,6 @@ import {
   applyCoupon,
   cartItemUpdate,
   clearCart,
-  createCustomerCart,
   getCartTotal,
   getSavedCart,
   removeCartItem,
@@ -110,7 +109,10 @@ export const useCart = () => {
 
   const createCart = useCallback(async (forceCreate = false) => {
     try {
-      await createCustomerCart(forceCreate);
+       await fetchClient
+        .endpoint(API_ROUTES.CREATE_CART)
+        .post({ forceCreate });
+     
     } catch (error) {
       console.error("Error creating cart:", error);
     }

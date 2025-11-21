@@ -1,17 +1,28 @@
 "use client";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import LogoHome from "./LogoHome";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
 import SearchBar from "@/components/SearchBar";
 import HelpHome from "./HelpHome";
+import { WidgetAPI } from "headless-api-wrapper-types";
+import { useLogoContext } from "@/contexts/LogoContext";
 
-const HeaderHome = () => {
+interface Props {
+  headerData: WidgetAPI.GetHeaderInfoResponse;
+}
+
+const HeaderHome = ({ headerData }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled] = useState(false);
   const { storeURL } = useLocalization();
+  const { setLogo } = useLogoContext();
 
-  const logoUrl = "/images/Headless_logo.png"; // Fallback logo URL
+  useEffect(() => {
+    if (headerData?.data?.logo) {
+      setLogo(headerData?.data?.logo);
+    }
+  }, [headerData]);
 
   return (
     <>
@@ -28,11 +39,12 @@ const HeaderHome = () => {
               <div className="w-full flex flex-wrap justify-between items-center">
                 <LogoHome
                   type="desktop"
-                  src={logoUrl}
+                  src={headerData?.data?.logo.image || ""}
                   setNavbarOpen={() => setIsNavbarOpen((prev) => !prev)}
                   homeLink={`${storeURL}${ROUTES.HOME}`}
-                  imageAlt="Headless Logo"
+                  imageAlt={headerData?.data?.logo.imageAlt || "Headless Logo"}
                 />
+
                 <SearchBar />
                 <HelpHome type="desktop" />
               </div>
