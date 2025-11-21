@@ -12,14 +12,20 @@ import {
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
 } from "@/constants";
-import { isMobile } from "@/utils/helpers";
+import { isDesktop, isMobile } from "@/utils/helpers";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import {
   getBrandFilterPanel,
   getBrandProductList,
+  getBrandDetail,
 } from "@/headless-artist-marketplace/actions/brand";
 import { useBrandDetail } from "./useBrandDetail";
+import { useSEODetails } from "@/hooks/useSEODetails";
+import ProductListFilterPanelSkeleton from "../ProductList/Skeleton/ProductListFilterPanelSkeleton";
+import ProductListNotFound from "../ProductList/ProductListNotFound";
+import { FilterIcon } from "headless-ui-components/FilterPanel";
+import { useAppConfig } from "headless-ui-components";
 
 interface BrandListLayoutProps {
   brandId?: string;
@@ -49,16 +55,21 @@ const BrandListLayout = ({
   validateLocale,
   defaultCurrency,
 }: BrandListLayoutProps) => {
+  const { ImageComponent } = useAppConfig();
   const { generateFilterCriteria } = useBrandDetail(
     changeUrl,
     findCategoryById,
     validateLocale
   );
-  const { storeDetails } = useLocalization();
+  const { storeDetails, localization } = useLocalization();
+  const { setSEODetails } = useSEODetails();
   const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
   const hasFetchedInitialData = useRef<boolean>(false);
   const [isFetchingInitialData, setIsFetchingInitialData] =
     useState<boolean>(false);
+  const [brandDetail, setBrandDetail] =
+    useState<ArtistMarketplaceAPI.GetBrandDetailResult | null>(null);
+  const hasFetchedBrandDetailRef = useRef<boolean>(false);
   const productStateRef = useRef<{
     products: ProductAPI.Product[];
     pagination: {
@@ -109,6 +120,44 @@ const BrandListLayout = ({
   useEffect(() => {
     productStateRef.current = productState;
   }, [productState]);
+
+  // Fetch brand detail for SEO and breadcrumbs
+  useEffect(() => {
+    if (!brandUrlKey || hasFetchedBrandDetailRef.current) {
+      return;
+    }
+
+    const fetchBrandDetail = async () => {
+      try {
+        hasFetchedBrandDetailRef.current = true;
+        const response = await getBrandDetail({ urlKey: brandUrlKey });
+        if (response?.data) {
+          setBrandDetail(response.data);
+        }
+      } catch (error) {
+        console.error("Failed to fetch brand detail:", error);
+      }
+    };
+
+    fetchBrandDetail();
+  }, [brandUrlKey]);
+
+  // Reset fetch flag when brandUrlKey changes
+  useEffect(() => {
+    hasFetchedBrandDetailRef.current = false;
+  }, [brandUrlKey]);
+
+  // Set SEO details when brand detail is available
+  useEffect(() => {
+    if (brandDetail?.artist) {
+      const artistName = brandDetail.artist.name || brandUrlKey || "";
+      setSEODetails({
+        metaTitle: artistName,
+        metaDescription: artistName,
+        metaKeywords: artistName,
+      });
+    }
+  }, [brandDetail, brandUrlKey, setSEODetails]);
 
   const currentView = useMemo(
     () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
@@ -456,73 +505,83 @@ const BrandListLayout = ({
   }, [isFilterSidebarOpen]);
 
   return (
-    <div className="flex flex-wrap">
-      {filterState.isLoading ? (
-        <div className="w-[300px] xl:w-[380px] 2xl:w-[415px]">
-          <div className="animate-pulse space-y-4">
-            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
-          </div>
+    <>
+      {!isDesktop() && (
+        <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
+          <FilterIcon
+            label={localization.products.filter}
+            isOpen={isFilterSidebarOpen}
+            onClick={() => setIsFilterSidebarOpen(true)}
+            ImageComponent={ImageComponent}
+            iconSrc="/images/icons/filter.svg"
+            title={localization.products.filter}
+          />
+          <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
+            {brandDetail?.artist?.name}
+          </h1>
         </div>
-      ) : (
-        <BrandListFilterPanel
-          filterPanel={filterState.response}
-          isFilterSidebarOpen={isFilterSidebarOpen}
-          setIsFilterSidebarOpen={setIsFilterSidebarOpen}
-          parsedSearchParams={parsedSearchParams}
-          brandUrlKey={brandUrlKey ?? ""}
-          currencySettings={currencySettings}
-          locale={locale}
-          productListInitialCategoriesShown={productListInitialCategoriesShown}
-          changeUrl={changeUrl}
-          findCategoryById={findCategoryById}
-          validateLocale={validateLocale}
-          defaultCurrency={defaultCurrency}
-        />
       )}
-      {isFetchingInitialData ||
-      (productState.isLoading && filterState.isLoading) ? (
-        <div className="flex-1">
-          <div className="animate-pulse space-y-4">
-            <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-              {Array.from({ length: 6 }).map((_, i) => (
-                <div key={i} className="h-64 bg-gray-200 rounded"></div>
-              ))}
+      <div className="flex flex-wrap" id="brand-list-layout">
+        {filterState.isLoading ? (
+          <ProductListFilterPanelSkeleton />
+        ) : (
+          <BrandListFilterPanel
+            filterPanel={filterState.response}
+            isFilterSidebarOpen={isFilterSidebarOpen}
+            setIsFilterSidebarOpen={setIsFilterSidebarOpen}
+            parsedSearchParams={parsedSearchParams}
+            brandUrlKey={brandUrlKey ?? ""}
+            currencySettings={currencySettings}
+            locale={locale}
+            productListInitialCategoriesShown={
+              productListInitialCategoriesShown
+            }
+            changeUrl={changeUrl}
+            findCategoryById={findCategoryById}
+            validateLocale={validateLocale}
+            defaultCurrency={defaultCurrency}
+          />
+        )}
+        {isFetchingInitialData ||
+        (productState.isLoading && filterState.isLoading) ? (
+          <div className="flex-1">
+            <div className="animate-pulse space-y-4">
+              <div className="h-8 bg-gray-200 rounded w-1/3"></div>
+              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="h-64 bg-gray-200 rounded"></div>
+                ))}
+              </div>
             </div>
           </div>
-        </div>
-      ) : (
-        <BrandListSection
-          products={productState.products}
-          pagination={productState.pagination}
-          sortingMethods={filterState.response?.data?.sortingMethods ?? []}
-          isProductsLoading={productState.isLoading}
-          isLoadingMore={productState.isLoadingMore}
-          hasMore={productState.hasMore}
-          setSentinelRef={setSentinelRef}
-          changeUrl={changeUrl}
-          findCategoryById={findCategoryById}
-          validateLocale={validateLocale}
-        />
-      )}
-
-      {!productState.isLoading &&
-        !isFetchingInitialData &&
-        productState.products.length === 0 && (
-          <div className="flex-1 text-center py-12">
-            <p className="text-gray-500">No products found</p>
-          </div>
+        ) : (
+          <BrandListSection
+            products={productState.products}
+            pagination={productState.pagination}
+            sortingMethods={filterState.response?.data?.sortingMethods ?? []}
+            isProductsLoading={productState.isLoading}
+            isLoadingMore={productState.isLoadingMore}
+            hasMore={productState.hasMore}
+            setSentinelRef={setSentinelRef}
+            changeUrl={changeUrl}
+            findCategoryById={findCategoryById}
+            validateLocale={validateLocale}
+          />
         )}
 
-      {isFilterSidebarOpen && (
-        <div
-          className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
-            isFilterSidebarOpen ? "opacity-60" : "opacity-0"
-          }`}
-        ></div>
-      )}
-    </div>
+        {!productState.isLoading &&
+          !isFetchingInitialData &&
+          productState.products.length === 0 && <ProductListNotFound />}
+
+        {isFilterSidebarOpen && (
+          <div
+            className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
+              isFilterSidebarOpen ? "opacity-60" : "opacity-0"
+            }`}
+          ></div>
+        )}
+      </div>
+    </>
   );
 };
 

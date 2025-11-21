@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "headless-ui-components/Utilities/Button";
 import * as Popover from "@radix-ui/react-popover";
 import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
@@ -24,14 +23,12 @@ const BrandProfileHeader = ({
       <div className="container container-small relative flex flex-col md:flex md:flex-col">
         <div className="flex justify-center md:justify-end mt-5 mb-1 order-1 md:order-none">
           <Popover.Root>
-            <Popover.Trigger>
-              <Button
-                title="Share"
-                className="btn-common mx-auto block w-max border border-primary text-primary py-1 px-5 min-h-max"
-              >
-                <i className="fa-regular fa-share-from-square mr-1 text-primary"></i>
-                <span className="text-primary">Share</span>
-              </Button>
+            <Popover.Trigger
+              title="Share"
+              className="btn-common block w-max border border-primary text-primary py-1 px-5 min-h-max"
+            >
+              <i className="fa-regular fa-share-from-square mr-1 text-primary"></i>
+              <span className="text-primary">Share</span>
             </Popover.Trigger>
             <Popover.Content
               side="bottom"
