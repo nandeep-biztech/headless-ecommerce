@@ -1,23 +1,21 @@
 "use client";
 
 import { useAppConfig } from "headless-ui-components";
-import { ProductCard, ProductCardProps } from "headless-ui-components";
 import { ProductAPI } from "headless-api-wrapper-types";
+import ProductSlider from "../ProductSlider";
 
 interface ArtistProductSectionProps {
   artistName?: string;
   artistLogo?: string;
   artistUrlKey?: string;
   products?: ProductAPI.Product[];
-  productCardConfig: (product: ProductAPI.Product) => ProductCardProps;
 }
 
 const ArtistProductSection = ({
   artistName,
   artistLogo,
   artistUrlKey,
-  products: providedProducts,
-  productCardConfig,
+  products,
 }: ArtistProductSectionProps) => {
   const { ImageComponent, LinkComponent: defaultLinkComponent } = useAppConfig();
   const Link = defaultLinkComponent;
@@ -25,11 +23,11 @@ const ArtistProductSection = ({
   // Use provided products or mock data for now - replace with API call later
   // Note: getBrandProductList requires parameters (client, fetchWithCache, payload)
   // This is a placeholder - in production, products should be passed as props or fetched via server action
-  const artistProducts: ProductAPI.Product[] = providedProducts || [];
+  // const artistProducts: ProductAPI.Product[] = products ?? [];
   const displayArtistName = artistName;
   const displayArtistLogo = artistLogo;
 
-  if (!artistProducts || artistProducts.length === 0) {
+  if (!products || products.length === 0) {
     return null;
   }
 
@@ -92,11 +90,7 @@ const ArtistProductSection = ({
 
         {/* Artworks Carousel */}
         <div className="relative">
-          {artistProducts.map((product) => (
-            <div key={product.id}>
-              <ProductCard {...productCardConfig(product)} product={product} />
-            </div>
-          ))}
+          <ProductSlider products={products} />
         </div>
       </div>
     </section>

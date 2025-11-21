@@ -1,0 +1,181 @@
+  {
+    "status": "success",
+    "message": "ok",
+    "data": {
+      "featuredProducts": [
+        {
+          "id": 2075,
+          "sku": "Beast Buddies Framed Art Print",
+          "name": "Beast Buddies Framed Art Print",
+          "typeId": "configurable",
+          "mediaGalleryEntries": [
+            {
+              "id": 4235,
+              "mediaType": "image",
+              "label": null,
+              "position": 1,
+              "disabled": false,
+              "types": [
+                "image",
+                "small_image",
+                "thumbnail",
+                "swatch_image",
+                "sample_image",
+                "hover",
+                "decorated_image"
+              ],
+              "file": "/p/r/product-8.png",
+              "url": "/images/headless-artist-marketplace/images/featured-product-1.png"
+            }
+          ],
+          "reviewCount": 0,
+          "categories": [
+            "Training"
+          ],
+          "price": "$0.00",
+          "customAttributes": {
+            "shortDescription": "",
+            "urlKey": "beast-buddies-framed-art-print",
+            "new": false,
+            "sale": false
+          },
+          "rating": 0,
+          "priceWithoutCurrencyCode": "0.00",
+          "finalPrice": "$0.00",
+          "finalPriceWithoutCurrencyCode": "0.00",
+          "discountAmount": 0,
+          "qtyEnabledAttribute": null
+        },
+        {
+          "id": 2072,
+          "sku": "Abstract Dreams Canvas",
+          "name": "Abstract Dreams Canvas",
+          "typeId": "simple",
+          "mediaGalleryEntries": [
+            {
+              "id": 4232,
+              "mediaType": "image",
+              "label": null,
+              "position": 1,
+              "disabled": false,
+              "types": [
+                "image",
+                "small_image",
+                "thumbnail",
+                "swatch_image",
+                "sample_image",
+                "hover",
+                "decorated_image"
+              ],
+              "file": "/p/r/product-1.png",
+              "url": "/images/headless-artist-marketplace/images/featured-product-2.png"
+            }
+          ],
+          "reviewCount": 0,
+          "categories": [
+            "Training"
+          ],
+          "price": "$10.00",
+          "customAttributes": {
+            "shortDescription": "",
+            "urlKey": "abstract-dreams-canvas",
+            "new": false,
+            "sale": false
+          },
+          "rating": 0,
+          "priceWithoutCurrencyCode": "10.00",
+          "finalPrice": null,
+          "finalPriceWithoutCurrencyCode": null,
+          "discountAmount": 10
+        },
+        {
+          "id": 2044,
+          "sku": "Ocean Breeze Watercolor",
+          "name": "Ocean Breeze Watercolor",
+          "typeId": "simple",
+          "mediaGalleryEntries": [
+            {
+              "id": 4169,
+              "mediaType": "image",
+              "label": null,
+              "position": 1,
+              "disabled": false,
+              "types": [
+                "image",
+                "small_image",
+                "thumbnail",
+                "swatch_image",
+                "sample_image",
+                "hover",
+                "decorated_image"
+              ],
+              "file": "/6/1/61qn2y3o3el._sx679_-removebg-preview.png",
+              "url": "/images/headless-artist-marketplace/images/featured-product-3.png"
+            }
+          ],
+          "reviewCount": 0,
+          "categories": [
+            "Tshirt"
+          ],
+          "price": "$2,000.00",
+          "customAttributes": {
+            "shortDescription": "",
+            "urlKey": "ocean-breeze-watercolor",
+            "new": false,
+            "sale": false
+          },
+          "rating": 0,
+          "priceWithoutCurrencyCode": "2000.00",
+          "finalPrice": null,
+          "finalPriceWithoutCurrencyCode": null,
+          "discountAmount": 2000
+        },
+        {
+          "id": 1995,
+          "sku": "Mountain Vista Landscape",
+          "name": "Mountain Vista Landscape",
+          "typeId": "simple",
+          "mediaGalleryEntries": [
+            {
+              "id": 4075,
+              "mediaType": "image",
+              "label": null,
+              "position": 1,
+              "disabled": false,
+              "types": [
+                "image",
+                "small_image",
+                "thumbnail",
+                "swatch_image",
+                "sample_image",
+                "hover",
+                "decorated_image"
+              ],
+              "file": "/5/1/51onseelkcl._sx679_-removebg-preview_1.png",
+              "url": "/images/headless-artist-marketplace/images/featured-product-4.png"
+            }
+          ],
+          "reviewCount": 0,
+          "categories": [
+            "Tshirt",
+            "Training"
+          ],
+          "price": "$80.00",
+          "customAttributes": {
+            "shortDescription": "testing work is done. testing work is done. testing work is done.\ntesting work is done. testing work is done.",
+            "urlKey": "mountain-vista-landscape",
+            "new": false,
+            "sale": false
+          },
+          "rating": 0,
+          "priceWithoutCurrencyCode": "80.00",
+          "finalPrice": null,
+          "finalPriceWithoutCurrencyCode": null,
+          "discountAmount": 80,
+          "isPdEnable": true,
+          "designLink": "https://dev-headless-backend.printxpand.net/productdesigner/index/index/id/1995",
+          "rfqEnable": false
+        }
+      ]
+    }
+  }

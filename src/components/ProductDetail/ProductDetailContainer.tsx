@@ -56,9 +56,7 @@ import ArtistDetails from "../ArtistMarketplace/ArtistDetails";
 import ArtworkProductContainer from "@/headless-artist-marketplace/components/ArtworkProductContainer";
 // import ArtistProductSection from "headless-artist-marketplace/ProductDetail/ArtistProductSection";
 import ArtistProductSection from "./ArtistProductSection";
-import { useProductCard } from "@/hooks/useProductCard";
-import { ProductCardProps } from "headless-ui-components";
-import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/brand";
+import getBrandFeaturedCollectionsMockData from "./getBrandFeaturedCollections.json";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -76,16 +74,16 @@ const ProductDetailContainer = ({
   const { designerSettings, artistMarketPlaceSettings } = useSetting();
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
   const isArtistMarketplaceEnabled = artistMarketPlaceSettings.isArtistMarketplaceEnable;
-  const [featuredProducts, setFeaturedProducts] = useState<
-    ProductAPI.Product[]
-  >([]);
+  // const [featuredProducts, setFeaturedProducts] = useState<
+  //   ProductAPI.Product[]
+  // >([]);
 
-  useEffect(() => {
-    getBrandFeaturedProducts({ urlKey: baseProduct.artistDetails?.artistUrlKey ?? "" }).then((response) => {
-      console.log("response", response);
-      setFeaturedProducts(response.data?.featuredProducts ?? []);
-    });
-  }, []);
+  // useEffect(() => {
+  //   getBrandFeaturedProducts({ urlKey: baseProduct.artistDetails?.artistUrlKey ?? "" }).then((response) => {
+  //     console.log("response", response);
+  //     setFeaturedProducts(response.data?.featuredProducts ?? []);
+  //   });
+  // }, []);
 
   const urlParams = useMemo(() => {
     if (searchParams.has("qty")) {
@@ -613,15 +611,15 @@ const ProductDetailContainer = ({
     }
   }, [baseProduct.id, trackViewItemEvent, productDetailsForAnalytics]);
 
-  const { getDefaultConfig } = useProductCard("product-list");
-  const productCardConfig = useCallback(
-    (product: ProductAPI.Product): ProductCardProps => ({
-      ImageComponent: Image,
-      LinkComponent: Link,
-      ...getDefaultConfig(product),
-    }),
-    [getDefaultConfig]
-  );
+  // const { getDefaultConfig } = useProductCard("product-list");
+  // const productCardConfig = useCallback(
+  //   (product: ProductAPI.Product): ProductCardProps => ({
+  //     ImageComponent: Image,
+  //     LinkComponent: Link,
+  //     ...getDefaultConfig(product),
+  //   }),
+  //   [getDefaultConfig]
+  // );
 
   return (
     <>
@@ -898,7 +896,6 @@ const ProductDetailContainer = ({
         handleReviewFormSubmit={handleReviewFormSubmit}
         loadReviewTab={loadReviewTab}
       />
-      {console.log("featuredProducts", featuredProducts, "isArtistMarketplaceEnabled", isArtistMarketplaceEnabled)}
       {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
         <>
           <ArtworkProductContainer
@@ -917,8 +914,7 @@ const ProductDetailContainer = ({
                   )
                 : undefined
             }
-            products={featuredProducts}
-            productCardConfig={productCardConfig}
+            products={getBrandFeaturedCollectionsMockData.data.featuredProducts}
           />
         </>
       )}
