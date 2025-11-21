@@ -7,7 +7,6 @@ import { ArtworkCard } from "headless-artist-marketplace/Artwork";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import artworksMockData from "./artworksMockData.json";
 import { Artwork } from "@/types/artwork";
-// import ArtworkCard from "./ArtworkCard";
 
 const ArtworkPage = () => {
 	const artworks: ArtistMarketplaceAPI.Artwork[] =
