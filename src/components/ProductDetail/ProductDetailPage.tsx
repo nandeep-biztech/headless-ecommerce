@@ -122,8 +122,21 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
         );
 
         // Update state once with all data
+        // TODO: Added MockData for Artist and Artwork Details
         setProductDetailState({
-          baseProduct: productDetails,
+          baseProduct: {
+            ...productDetails,
+            artistDetails: {
+              artistLogo: "/images/headless-artist-marketplace/images/Artwork_1.png",
+              artistName: "Lisa Werkant",
+              artistUrlKey: "lisa-werkant",
+            } as ArtistMarketplaceAPI.ArtistDetails,
+            artworkDetails: {
+              artworkImage: "/images/headless-artist-marketplace/images/Artwork_1.png",
+              artworkTitle: "Artwork 1",
+              artworkDescription: "This is a description of the artwork",
+            } as ArtistMarketplaceAPI.ArtworkDetails,
+          },
           breadcrumbs: getBreadcrumbItems(
             breadcrumbsData?.data ?? null,
             productDetails.name ?? urlKey

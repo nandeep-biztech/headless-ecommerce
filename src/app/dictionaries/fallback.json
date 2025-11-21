@@ -113,7 +113,8 @@
     "recentlyWishlistItems": "Recently Wishlist",
     "goToWishlist": "Go to Wishlist",
     "personalizeItButton": "Personalize It",
-    "updatePersonalizeItButton": "Edit Personalize It"
+    "updatePersonalizeItButton": "Edit Personalize It",
+    "designedAndSoldBy": "Designed and sold by"
   },
   "registration": {
     "createAccount": "Create New Account",
