@@ -150,7 +150,7 @@ export const SettingProvider = ({
   }, [settings]);
 
   const artistMarketPlaceSettings = useMemo(() => {
-    return settings.data?.artistMarketPlace ?? artistMarketPlaceSettingConfig;
+    return settings.data?.artistMarketplace ?? artistMarketPlaceSettingConfig;
   }, [settings]);
 
   const contextValue = useMemo(

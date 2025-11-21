@@ -6,8 +6,6 @@ import Link from "next/link";
 import { ArtworkCard } from "headless-artist-marketplace/Artwork";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import artworksMockData from "./artworksMockData.json";
-import { Artwork } from "@/types/artwork";
-// import ArtworkCard from "./ArtworkCard";
 
 const ArtworkPage = () => {
 	const artworks: ArtistMarketplaceAPI.Artwork[] =
@@ -51,7 +49,7 @@ const ArtworkPage = () => {
 			discount: 20,
 		},
 	];
-	const [selectedArtwork, setSelectedArtwork] = useState<Artwork | null>(null);
+	const [selectedArtwork, setSelectedArtwork] = useState<ArtistMarketplaceAPI.Artwork | null>(null);
 	const [isFavorite, setIsFavorite] = useState(false);
 
 	useEffect(() => {
@@ -75,7 +73,7 @@ const ArtworkPage = () => {
 		}
 	}, [selectedArtwork]);
 
-	const openModal = (artwork: Artwork) => {
+	const openModal = (artwork: ArtistMarketplaceAPI.Artwork) => {
 		setSelectedArtwork(artwork);
 	};
 
