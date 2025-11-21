@@ -914,7 +914,7 @@ const ProductDetailContainer = ({
                   )
                 : undefined
             }
-            products={getBrandFeaturedCollectionsMockData.data.featuredProducts}
+            products={getBrandFeaturedCollectionsMockData.data.featuredProducts as ProductAPI.Product[]}
           />
         </>
       )}
