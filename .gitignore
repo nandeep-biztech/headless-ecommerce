@@ -47,5 +47,5 @@ src/app/dictionaries/*.json
 !src/app/dictionaries/fallback.json
 
 # generated files from packages
-src/headless-artist-marketplace
-public/images/headless-artist-marketplace
+# src/headless-artist-marketplace
+# public/images/headless-artist-marketplace
