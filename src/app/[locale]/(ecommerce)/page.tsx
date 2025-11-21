@@ -48,8 +48,7 @@ const page = async () => {
     {{proposition}}
     {{Blog}}`;
 
-  const template =
-    response.data?.content + "{{PopularProducts}}" || defaultTemplate;
+  const template = response.data?.content || defaultTemplate;
 
   const knownComponents: Record<string, JSX.Element> = {
     Banner: <Banner />,
