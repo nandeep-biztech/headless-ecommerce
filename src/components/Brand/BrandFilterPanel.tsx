@@ -16,6 +16,7 @@ import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { NestedCategoryList, useAppConfig } from "headless-ui-components";
 import { useBrandDetail } from "./useBrandDetail";
+import { isDesktop } from "@/utils/helpers";
 
 interface BrandFilterPanelProps {
   filterPanel: ArtistMarketplaceAPI.GetBrandFilterPanelResponse;
@@ -56,7 +57,7 @@ const BrandFilterPanel = ({
     updateUrlParams,
     formatPricesForCurrencies,
   } = useBrandDetail(changeUrl, findCategoryById, validateLocale);
-  const { LinkComponent, localization } = useAppConfig();
+  const { localization } = useAppConfig();
   const { filterSection, artworkCategories, trendingCategories } =
     filterPanel.data ?? {};
   const [selectedValues, setSelectedValues] = useState<Filters>({});
@@ -90,9 +91,7 @@ const BrandFilterPanel = ({
 
   const handleFilterChangeCallback = useCallback(
     (sectionCode: string, value: string | string[] | null) => {
-      console.log("handleFilterChangeCallback", sectionCode, value);
       const newValues = handleFilterChange(selectedValues, sectionCode, value);
-      console.log("newValues", newValues);
       setSelectedValues(newValues);
       updateUrlParams(parsedSearchParams, newValues, false);
     },
@@ -190,7 +189,11 @@ const BrandFilterPanel = ({
         </button>
       </div>
 
-      <p className="text-xl font-semibold mb-4">Filters</p>
+      {isDesktop() && (
+        <p className="text-xl font-semibold mb-4">
+          {localization.products.filter}
+        </p>
+      )}
 
       {appliedFilters.length > 0 && (
         <div>
@@ -232,16 +235,38 @@ const BrandFilterPanel = ({
             <h3 className="md:text-lg font-medium mb-4">Artwork Categories</h3>
             <div className="pl-4 space-y-2">
               {artworkCategories.map(
-                (category: ArtistMarketplaceAPI.ArtworkCategory) => (
-                  <LinkComponent
-                    key={category.id}
-                    className="flex items-center gap-2 cursor-pointer"
-                    href={`${brandUrlKey}?filters[artwork_category_id]=${category.id}`}
-                    title={category.name}
-                  >
-                    {category.name} ({category.productCount})
-                  </LinkComponent>
-                )
+                (category: ArtistMarketplaceAPI.ArtworkCategory) => {
+                  const handleCategoryClick = () => {
+                    handleFilterChangeCallback(
+                      "artwork_category_id",
+                      String(category.id)
+                    );
+                  };
+
+                  const handleKeyDown = (
+                    event: React.KeyboardEvent<HTMLParagraphElement>
+                  ) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      handleCategoryClick();
+                    }
+                  };
+
+                  return (
+                    <p
+                      key={category.id}
+                      className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors"
+                      onClick={handleCategoryClick}
+                      onKeyDown={handleKeyDown}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Filter by ${category.name}`}
+                      title={category.name}
+                    >
+                      {category.name} ({category.productCount})
+                    </p>
+                  );
+                }
               )}
             </div>
           </div>

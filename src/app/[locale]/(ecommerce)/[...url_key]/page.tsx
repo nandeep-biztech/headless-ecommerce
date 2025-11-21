@@ -21,6 +21,10 @@ const ProductDetailPage = dynamic(
 
 const CMSPage = dynamic(() => import("@/components/CMSPage/CMSPage"), {});
 
+const BrandDetailPage = dynamic(
+  () => import("@/components/Brand/BrandDetailPage")
+);
+
 export async function generateMetadata(props: {
   params: Promise<{ url_key: string[] }>;
 }) {
@@ -77,6 +81,14 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
   const isBlogUrl = (path: string, blogUrl: string) => {
     return path.startsWith(`/${blogUrl}`) || path.includes(`/${blogUrl}/`);
   };
+
+  const isBrandUrl = (path: string) => {
+    return path.startsWith(`/brand`) || path.includes(`/brands/`);
+  };
+
+  if (isBrandUrl(fullPath)) {
+    return <BrandDetailPage urlKey={urlKey} />;
+  }
 
   if (blogSettings?.blogUrl && isBlogUrl(fullPath, blogSettings.blogUrl)) {
     // Handle blog URLs with multiple segments
