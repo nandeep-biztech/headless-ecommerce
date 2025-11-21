@@ -5,7 +5,7 @@ import {
   ArtistArtworkSection,
   ArtworkProductContainerSkeleton,
 } from "headless-artist-marketplace/ProductDetail";
-import { getBrandProductList } from "@/headless-artist-marketplace/actions/brand";
+import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/brand";
 import { ProductAPI } from "headless-api-wrapper-types";
 
 interface ArtworkProductDetailState {
@@ -56,7 +56,7 @@ const ArtworkProductContainer = ({
       setIsLoading(true);
       setError(null);
 
-      getBrandProductList()
+      getBrandFeaturedProducts()
         .then((response) => {
           setArtworkProducts({
             artworkDetails: artworkDetails as ProductAPI.ArtworkDetails,
