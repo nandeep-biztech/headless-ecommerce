@@ -15,7 +15,7 @@ interface ArtistArtworkSectionProps {
   artworkDetails: ArtworkDetails | undefined;
   artworkProducts: ArtistMarketplaceAPI.Artwork[] | [];
   showDescription?: boolean;
-  onCardClick: (artwork: Artwork) => void;
+  onCardClick: (artwork: ArtistMarketplaceAPI.Artwork) => void;
 }
 
 const ArtistArtworkSection = ({
@@ -25,7 +25,7 @@ const ArtistArtworkSection = ({
   onCardClick,
 }: ArtistArtworkSectionProps) => {
   const { artistMarketPlaceSettings } = useSetting();
-  const brandPrefix = artistMarketPlaceSettings?.brandPrefix;
+  const brandPrefix = artistMarketPlaceSettings?.brandPrefix || "";
 
   return (
     <section className="py-[40px] xl:py-[54px] 2xl:py-[70px]">

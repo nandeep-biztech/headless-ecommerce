@@ -9,6 +9,8 @@ import ArtistArtworkSection from "./ArtistArtworkSection";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import productDetailArtworksMockData from "./productDetailArtworksMockData.json";
+import { useRouter } from "nextjs-toploader/app";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface ArtworkProductContainerProps {
   artworkDetails?: ProductAPI.ArtworkDetails;
@@ -22,7 +24,10 @@ const ArtworkProductContainer = ({
   // const [isLoading, setIsLoading] = useState(false);
   // const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [artworkProducts, setArtworkProducts] =
-    useState<ProductAPI.Product[]>([]);
+    useState<ArtistMarketplaceAPI.Artwork[]>([]);
+  const router = useRouter();
+  const { artistMarketPlaceSettings } = useSetting();
+  const brandPrefix = artistMarketPlaceSettings?.brandPrefix || "";
   // const [error, setError] = useState<Error | null>(null);
   // const ref = useRef<HTMLDivElement>(null);
   // const hasFetchedRef = useRef(false);
