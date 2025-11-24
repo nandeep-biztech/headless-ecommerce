@@ -103,7 +103,10 @@ export const designerSettingConfig: SettingsAPI.DesignerSettings = {
 
 export const artistMarketPlaceSettingConfig: SettingsAPI.ArtistMarketPlaceSettings = {
   isArtistMarketplaceEnable: true,
-  registrationUrl: "https://www.google.com",
+  registrationUrl:
+    "https://dev-apparel-demo.printxpand.net/admin/seller/seller/register/",
+  allArtworksUrl: "explore",
+  brandPrefix: "brand",
 };
 
 export const captchaConfig: SettingsAPI.CaptchaSettings = {
