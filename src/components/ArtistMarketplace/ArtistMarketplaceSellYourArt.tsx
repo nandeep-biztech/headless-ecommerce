@@ -32,6 +32,7 @@ const ArtistMarketplaceSellYourArt = ({
         tabIndex={0}
         aria-label="Sell Your Art"
         className="inline-flex items-center justify-center px-6 py-3 bg-white border border-red-500 text-red-500 rounded-full font-medium text-base transition-all duration-300 ease-in hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+        target="_blank"
       >
         Sell Your Art
       </LinkComponent>
@@ -45,6 +46,7 @@ const ArtistMarketplaceSellYourArt = ({
         tabIndex={0}
         aria-label="Sell Your Art"
         className="inline-flex items-center justify-center px-2 py-1 bg-white border border-red-500 text-red-500 rounded-full font-medium text-base transition-all duration-300 ease-in hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2"
+        target="_blank"
       >
         Sell Your Art
       </LinkComponent>

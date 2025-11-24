@@ -4,7 +4,7 @@ import { identifyModule } from "@/cache/identifyModule";
 import { ROUTES } from "@/constants/route";
 import ContactUsPage from "@/components/CMSPage/ContactUsPage";
 import { fetchProductDetail } from "@/actions/productDetails";
-import { fetchSettings, getBlogSettings } from "@/actions/settings";
+import { fetchSettings } from "@/actions/settings";
 import { headers } from "next/headers";
 import { getCurrentStoreURL } from "@/utils/store";
 import { stripHtml } from "@/utils/helpers";

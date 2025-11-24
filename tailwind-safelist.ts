@@ -124,6 +124,7 @@ export const tailwindSafelist = [
   "gap-y-10",
   "gap-y-4",
   "gap-y-6",
+  "gap-5",
   "grayscale",
   "grid",
   "grid-cols-1",
