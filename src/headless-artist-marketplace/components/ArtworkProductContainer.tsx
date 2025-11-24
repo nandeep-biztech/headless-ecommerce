@@ -56,9 +56,7 @@ const ArtworkProductContainer = ({
       setIsLoading(true);
       setError(null);
 
-      getBrandFeaturedProducts({
-        urlKey: "test-brand",
-      })
+      getBrandFeaturedProducts({ urlKey: "test" })
         .then((response) => {
           setArtworkProducts({
             artworkDetails: artworkDetails as ProductAPI.ArtworkDetails,

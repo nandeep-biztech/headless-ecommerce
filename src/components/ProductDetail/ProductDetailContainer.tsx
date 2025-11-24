@@ -53,8 +53,9 @@ import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
 import { useQuoteDetails } from "headless-rfq";
 import ArtistDetails from "../ArtistMarketplace/ArtistDetails";
-import ArtworkProductContainer from "@/headless-artist-marketplace/components/ArtworkProductContainer";
+// import ArtworkProductContainer from "@/headless-artist-marketplace/components/ArtworkProductContainer";
 // import ArtistProductSection from "headless-artist-marketplace/ProductDetail/ArtistProductSection";
+import ArtworkProductContainer from "./ArtworkProductContainer";
 import ArtistProductSection from "./ArtistProductSection";
 import getBrandFeaturedCollectionsMockData from "./getBrandFeaturedCollections.json";
 
