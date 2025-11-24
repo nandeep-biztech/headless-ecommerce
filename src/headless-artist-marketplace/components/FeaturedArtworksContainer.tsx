@@ -7,6 +7,8 @@ import {
 } from "headless-artist-marketplace/HomePage";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { getFeaturedArtworks } from "@/headless-artist-marketplace/actions/artwork";
+import { useSetting } from "@/contexts/SettingContext";
+import { useRouter } from "nextjs-toploader/app";
 
 // Use intersection observer to load when in viewport
 const FeaturedArtworksContainer = () => {
@@ -15,9 +17,12 @@ const FeaturedArtworksContainer = () => {
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [featuredArtworks, setFeaturedArtworks] =
     useState<ArtistMarketplaceAPI.GetFeaturedArtworksResult | null>(null);
-  const [error, setError] = useState<Error | null>(null);
   const ref = useRef<HTMLDivElement>(null);
   const hasFetchedRef = useRef(false);
+  const { artistMarketPlaceSettings } = useSetting();
+  const viewAllArtworksUrl = artistMarketPlaceSettings?.allArtworksUrl;
+  const brandPrefix = artistMarketPlaceSettings?.brandPrefix;
+  const router = useRouter();
 
   // Intersection observer to detect when component is in viewport
   useEffect(() => {
@@ -40,7 +45,6 @@ const FeaturedArtworksContainer = () => {
     if (isVisible && !hasFetchedRef.current) {
       hasFetchedRef.current = true;
       setIsLoading(true);
-      setError(null);
 
       getFeaturedArtworks()
         .then((response) => {
@@ -49,7 +53,6 @@ const FeaturedArtworksContainer = () => {
         })
         .catch((err) => {
           console.error("Failed to fetch featured artworks:", err);
-          setError(err as Error);
           setFeaturedArtworks(null);
         })
         .finally(() => {
@@ -67,20 +70,6 @@ const FeaturedArtworksContainer = () => {
     );
   }
 
-  // Show error state (optional - you can customize this)
-  if (error) {
-    return (
-      <div
-        ref={ref}
-        className="relative min-h-[400px] flex items-center justify-center"
-      >
-        <p className="text-gray-500">
-          Failed to load featured artworks. Please try again later.
-        </p>
-      </div>
-    );
-  }
-
   // Show content with smooth transition
   return (
     <div ref={ref} className="relative min-h-[400px]">
@@ -94,6 +83,13 @@ const FeaturedArtworksContainer = () => {
             featuredArtworks ||
             ({} as ArtistMarketplaceAPI.GetFeaturedArtworksResult)
           }
+          viewAllArtworksUrl={viewAllArtworksUrl}
+          brandPrefix={brandPrefix || ""}
+          onCardClick={(artwork: ArtistMarketplaceAPI.Artwork) => {
+            router.push(
+              `/${brandPrefix}/${artwork.brandPageUrlKey}/artwork/${artwork.artworkUrlKey}`
+            );
+          }}
         />
       </div>
       {!isDataLoaded && (

@@ -4,12 +4,15 @@ import { identifyModule } from "@/cache/identifyModule";
 import { ROUTES } from "@/constants/route";
 import ContactUsPage from "@/components/CMSPage/ContactUsPage";
 import { fetchProductDetail } from "@/actions/productDetails";
-import { getBlogSettings } from "@/actions/settings";
+import { fetchSettings, getBlogSettings } from "@/actions/settings";
 import { headers } from "next/headers";
 import { getCurrentStoreURL } from "@/utils/store";
 import { stripHtml } from "@/utils/helpers";
 import NotFound from "../not-found";
 import Blog from "@/components/Blog";
+import { artistMarketPlaceSettingConfig, blogConfig } from "@/utils/validation";
+import AllArtworksPage from "@/components/ArtistMarketplace/AllArtworksPage";
+import ArtworkDetailPage from "@/components/ArtistMarketplace/ArtworkDetailPage";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList")
@@ -75,19 +78,41 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
 
   // Check if this is a blog URL by checking if the blog URL is part of the path
   const fullPath = `/${params.url_key.join("/")}`;
-  const blogSettings = await getBlogSettings();
+  const settings = await fetchSettings();
+  const blogSettings = settings.data?.blog ?? blogConfig;
+  const artistMarketPlaceSettings =
+    settings.data?.artistMarketplace ?? artistMarketPlaceSettingConfig;
 
   // Helper function to check if URL is a blog URL
   const isBlogUrl = (path: string, blogUrl: string) => {
     return path.startsWith(`/${blogUrl}`) || path.includes(`/${blogUrl}/`);
   };
 
+  const isAllArtworksUrl = (path: string) => {
+    return path.startsWith(`/${artistMarketPlaceSettings.allArtworksUrl}`);
+  };
+
+  const isArtworkDetailUrl = (path: string) => {
+    const brandPrefix = artistMarketPlaceSettings.brandPrefix;
+    // Check if path contains both brandPrefix and artwork keyword
+    return path.includes(`/${brandPrefix}/`) && path.includes("/artwork/");
+  };
+
+  // Check for artwork detail page first (more specific pattern)
+  if (isArtworkDetailUrl(fullPath)) {
+    return <ArtworkDetailPage artworkKey={urlKey} />;
+  }
+
   const isBrandUrl = (path: string) => {
-    return path.startsWith(`/brand`) || path.includes(`/brands/`);
+    return path.includes(`/${artistMarketPlaceSettings.brandPrefix}/`);
   };
 
   if (isBrandUrl(fullPath)) {
     return <BrandDetailPage urlKey={urlKey} />;
+  }
+
+  if (isAllArtworksUrl(fullPath)) {
+    return <AllArtworksPage />;
   }
 
   if (blogSettings?.blogUrl && isBlogUrl(fullPath, blogSettings.blogUrl)) {
