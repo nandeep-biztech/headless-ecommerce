@@ -10,7 +10,6 @@ interface BrandTabsProps {
   activeTab: string;
   onTabChange: (value: string) => void;
   brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;
-  exploreDesignsContent?: React.ReactNode;
   productCardConfig: (product: ProductAPI.Product) => ProductCardProps;
   getBrandFeaturedProducts: (
     payload: ArtistMarketplaceAPI.GetBrandFeaturedProductsRequest
@@ -32,7 +31,6 @@ const BrandTabs = ({
   activeTab,
   onTabChange,
   brandDetail,
-  exploreDesignsContent,
   productCardConfig,
   getBrandFeaturedProducts,
   searchParams,
@@ -85,7 +83,7 @@ const BrandTabs = ({
         </Tabs.Content>
 
         <Tabs.Content value="explore-designs" className="mt-6">
-          <ExploreDesignsTab content={exploreDesignsContent} />
+          <ExploreDesignsTab />
         </Tabs.Content>
       </Tabs.Root>
     </div>

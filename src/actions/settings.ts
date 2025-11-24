@@ -7,6 +7,7 @@ import {
   tokenExpiryConfig,
   customerGroupsConfig,
   currencyConfig,
+  artistMarketPlaceSettingConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 
@@ -24,24 +25,13 @@ export async function fetchSettings(): Promise<SettingsAPI.SettingsResponse> {
       }
     );
 
-    // Ensure artist_marketplace is attached to the response
-    if (response.status === "success" && response.data) {
-      if (!response.data.artistMarketplace) {
-        response.data.artistMarketplace = {
-          isArtistMarketplaceEnable: true,
-          registrationUrl: "",
-        };
-      }
-      // Also ensure artist_marketplace (snake_case) is available
-      if (!response.data.artist_marketplace) {
-        response.data.artist_marketplace = {
-          is_artist_marketplace_enable: true,
-          registration_url: "",
-        };
-      }
-    }
-
-    return response;
+    return {
+      ...response,
+      data: {
+        ...response.data,
+        artistMarketplace: artistMarketPlaceSettingConfig,
+      },
+    };
   } catch (error) {
     console.error("Error fetching settings:", error);
     return {
