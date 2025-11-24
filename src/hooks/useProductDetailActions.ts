@@ -3,16 +3,14 @@ import {
   ProductPrices,
 } from "@/components/ProductDetail/ProductDetail.types";
 import {
+  CanvasResizingOptionFormData,
   CartAPI,
+  CartWishListFormData,
+  PrintingMethodFormData,
   ProductAPI,
   QuoteAPI,
   WishlistAPI,
 } from "headless-api-wrapper-types";
-import {
-  CanvasResizingOptionFormData,
-  CartWishListFormData,
-  PrintingMethodFormData,
-} from "headless-ui-components/Cart/CartForm";
 import { useCallback, useState, useRef, SetStateAction, Dispatch } from "react";
 import { useDesignerTool } from "./useDesignerTool";
 import { AttributeOptions } from "headless-ui-components/ProductDetails";
@@ -458,6 +456,7 @@ export const useProductDetailActions = ({
           };
           const { designerLink, designerToolData } =
             setUpDesignerData(requiredDesignerData);
+            console.log("designerToolData", designerToolData);
           if (customParam === "formBased") {
             openDesignerOverlay({
               action: designerLink,
