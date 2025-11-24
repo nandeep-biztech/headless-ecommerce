@@ -20,7 +20,8 @@ export async function GET(
   const url = new URL(req.url);
 
   const error = url.searchParams.get("error");
-  const processWishlist = url.searchParams.get("processWishlist");
+  const processWishlist =
+    url.searchParams.get("processWishlist") === "true" ? true : null;
   const errorDescription = url.searchParams.get("error_description");
   const storeURL = await getCurrentStoreURL();
 
@@ -66,7 +67,8 @@ export async function GET(
     const response = await handleSocialLogin(
       provider as AuthAPI.SocialLoginType,
       code,
-      hostUrl
+      hostUrl,
+      processWishlist
     );
     if (response.status === "success" && response.data?.customerToken) {
       const expiryReesponse = await getTokenExpirySettings();
@@ -77,7 +79,7 @@ export async function GET(
 
       let redirectUrlToNavigate = `${storeURL}${ROUTES.HOME}?socialLogin=true`;
       if (processWishlist) {
-        redirectUrlToNavigate += `?processWishlist=true`;
+        redirectUrlToNavigate = `${storeURL}${ROUTES.MYACCOUNT_WISHLIST}?socialLogin=true&processWishlist=true`;
       }
 
       return NextResponse.redirect(redirectUrlToNavigate);
@@ -105,12 +107,17 @@ export async function GET(
 async function handleSocialLogin(
   provider: AuthAPI.SocialLoginType,
   code: string,
-  hostUrl: string
+  hostUrl: string,
+  processWishlist: null | boolean
 ) {
   const redirectUri =
     provider === SocialLoginEnum.Google
-      ? `${hostUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}`
-      : `${hostUrl}${ROUTES.FACEBOOK_AUTH_REDIRECT}`;
+      ? `${hostUrl}${ROUTES.GOOGLE_AUTH_REDIRECT}${
+          processWishlist ? `?processWishlist=true` : ""
+        }`
+      : `${hostUrl}${ROUTES.FACEBOOK_AUTH_REDIRECT}${
+          processWishlist ? `?processWishlist=true` : ""
+        }`;
 
   const data = {
     type: provider,

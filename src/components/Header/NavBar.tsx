@@ -1,4 +1,4 @@
-import { WidgetAPI } from "headless-api-wrapper-types";
+import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { Logo } from "headless-ui-components/Header";
 import dynamic from "next/dynamic";
 import Image from "next/image";
@@ -9,6 +9,7 @@ import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { isMobile } from "@/utils/helpers";
 import { Store } from "@/types/common.types";
+import ArtistMarketplaceSellYourArt from "../ArtistMarketplace/ArtistMarketplaceSellYourArt";
 const MegaMenu = dynamic(() => import("../MegaMenu/MegaMenu"), {
   ssr: false,
   loading: () => <MegaMenuSkeleton />,
@@ -47,6 +48,7 @@ interface Props {
   storeDetails: Store | null;
   onCurrencySelect: (languageCode: string) => void;
   getLanguageHref: (item: WidgetAPI.LanguageAvailable) => string;
+  settings: SettingsAPI.SettingsResponse;
 }
 
 const NavBar = ({
@@ -58,6 +60,7 @@ const NavBar = ({
   storeDetails,
   onCurrencySelect,
   getLanguageHref,
+  settings,
 }: Props) => {
   const [isLanguageOpen, setIsLanguageOpen] = useState(false);
   const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
@@ -87,6 +90,13 @@ const NavBar = ({
               setNavbarOpen={() => setIsNavbarOpen(false)}
               homeLink={`${storeURL}${ROUTES.HOME}`}
               imageAlt={headerData?.data?.logo?.imageAlt || ""}
+            />
+          )}
+          {isMobile() && settings.data?.artistMarketplace?.isArtistMarketplaceEnable && (
+            <ArtistMarketplaceSellYourArt
+              type="mobile"
+              href={settings.data?.artistMarketplace?.registrationUrl ?? ""}
+              LinkComponent={Link}
             />
           )}
           {/* Mega Menu STARTS */}

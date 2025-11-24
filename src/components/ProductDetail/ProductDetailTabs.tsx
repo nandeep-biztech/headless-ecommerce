@@ -19,6 +19,8 @@ import { PRODUCT_DETAIL_TABS } from "../../constants/product";
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useAppConfig } from "headless-ui-components";
+import { useSetting } from "@/contexts/SettingContext";
 
 interface ProductDetailTabsProps {
   productDetails: ProductAPI.ProductDetailsResult;
@@ -51,6 +53,10 @@ const ProductDetailTabs = ({
   loadReviewTab,
 }: ProductDetailTabsProps) => {
   const { localization, storeURL } = useLocalization();
+  const { ImageComponent } = useAppConfig();
+  const { artistMarketPlaceSettings } = useSetting();
+  const isArtistMarketplaceEnabled =
+    artistMarketPlaceSettings.isArtistMarketplaceEnable;
   const reviewFormTranslation = reviewFormLocalization(localization);
 
   const tabs = [
@@ -136,6 +142,39 @@ const ProductDetailTabs = ({
                   productDetails?.customAttributes?.description ?? ""
                 }
               />
+              {isArtistMarketplaceEnabled &&
+                productDetails?.artistDetails && (
+                  <div className="mt-8 pt-8 border-t border-gray-200">
+                    <div className="flex items-start gap-4">
+                      {productDetails.artistDetails.artistLogo && (
+                        <div className="flex-shrink-0">
+                          <ImageComponent
+                            src={productDetails.artistDetails.artistLogo}
+                            alt={
+                              productDetails.artistDetails.artistName ||
+                              "Artist logo"
+                            }
+                            width={48}
+                            height={48}
+                            className="rounded-full object-cover w-12 h-12"
+                          />
+                        </div>
+                      )}
+                      <div className="flex-1">
+                        <h3 className="text-lg font-semibold mb-2">
+                          {productDetails.artistDetails.artistName ||
+                            "The Seagull"}
+                        </h3>
+                        <p className="text-sm text-gray-700 leading-relaxed">
+                          Vestibulum eu quamnec reque pellentesque ut quis
+                          mauris. Vestibulum eu quamnec reque pellentesque ut
+                          quis mauris. Vestibulum eu quamnec reque pellentesque
+                          ut quis mauris.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
             </Tabs.Content>
           )}
           {Object.keys(productDetails?.additionalInformation ?? {}).length >

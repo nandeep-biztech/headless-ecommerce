@@ -1,6 +1,6 @@
 "use client";
 
-import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
+import { SettingsAPI, WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { HeaderBanner, Logo } from "headless-ui-components/Header";
 import { SwiperContentSlider } from "headless-ui-components/Utilities";
 import Cookies from "js-cookie";
@@ -27,6 +27,8 @@ import { usePathname } from "next/navigation";
 import NavBar from "./Header/NavBar";
 import { Store } from "@/types/common.types";
 import { headerOfferBarSwiperConfig } from "@/config/swiperConfig";
+import ArtistMarketplaceSellYourArt from "./ArtistMarketplace/ArtistMarketplaceSellYourArt";
+import { isMobile } from "@/utils/helpers";
 
 const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
   ssr: false,
@@ -64,9 +66,10 @@ const LanguageSelection = dynamic(
 interface Props {
   headerData: WidgetAPI.GetHeaderInfoResponse;
   storeConfigurations: Store[];
+  settings: SettingsAPI.SettingsResponse;
 }
 
-const Header = ({ headerData, storeConfigurations }: Props) => {
+const Header = ({ headerData, storeConfigurations, settings }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -274,6 +277,13 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
                     headerData?.data?.contactInfo ?? { number: "", email: "" }
                   }
                 />
+                {!isMobile() && settings.data?.artistMarketplace?.isArtistMarketplaceEnable && (
+                  <ArtistMarketplaceSellYourArt
+                    type="desktop"
+                    href={settings.data?.artistMarketplace?.registrationUrl ?? ""}
+                    LinkComponent={Link}
+                  />
+                )}
                 <div className="flex items-center">
                   <div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
                     {languageData.available.length > 1 && (
@@ -312,6 +322,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
           storeDetails={storeDetails}
           onCurrencySelect={handleCurrencySelection}
           getLanguageHref={getLanguageHref}
+          settings={settings}
         />
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>

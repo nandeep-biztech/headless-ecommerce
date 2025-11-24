@@ -101,6 +101,14 @@ export const designerSettingConfig: SettingsAPI.DesignerSettings = {
   rfqEnable: false,
 };
 
+export const artistMarketPlaceSettingConfig: SettingsAPI.ArtistMarketPlaceSettings = {
+  isArtistMarketplaceEnable: true,
+  registrationUrl:
+    "https://dev-apparel-demo.printxpand.net/admin/seller/seller/register/",
+  allArtworksUrl: "explore",
+  brandPrefix: "brand",
+};
+
 export const captchaConfig: SettingsAPI.CaptchaSettings = {
   reCaptchaSiteKey: "",
 };

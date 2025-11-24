@@ -45,6 +45,7 @@ export const ROUTES = {
   CONTACT_US: "/contact",
   CATEGORY_SEARCH: "/search",
   QUOTE: "/quote",
+  ARTIST_MARKETPLACE: "/artist/{urlKey}",
   ...PRINTING_ROUTES,
 };
 
