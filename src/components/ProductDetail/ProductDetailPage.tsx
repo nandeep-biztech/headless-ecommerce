@@ -127,15 +127,17 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
           baseProduct: {
             ...productDetails,
             artistDetails: {
-              artistLogo: "/images/headless-artist-marketplace/images/Artwork_1.png",
+              artistLogo:
+                "/images/headless-artist-marketplace/images/Artwork_1.png",
               artistName: "Lisa Werkant",
               artistUrlKey: "lisa-werkant",
-            } as ArtistMarketplaceAPI.ArtistDetails,
+            } as ProductAPI.ArtistDetails,
             artworkDetails: {
-              artworkImage: "/images/headless-artist-marketplace/images/Artwork_1.png",
+              artworkImage:
+                "/images/headless-artist-marketplace/images/Artwork_1.png",
               artworkTitle: "Artwork 1",
               artworkDescription: "This is a description of the artwork",
-            } as ArtistMarketplaceAPI.ArtworkDetails,
+            } as ProductAPI.ArtworkDetails,
           },
           breadcrumbs: getBreadcrumbItems(
             breadcrumbsData?.data ?? null,

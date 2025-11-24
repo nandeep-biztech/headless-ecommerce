@@ -32,7 +32,7 @@
           "categories": [
             "Training"
           ],
-          "price": "$0.00",
+          "price": 0,
           "customAttributes": {
             "shortDescription": "",
             "urlKey": "beast-buddies-framed-art-print",
@@ -40,11 +40,12 @@
             "sale": false
           },
           "rating": 0,
-          "priceWithoutCurrencyCode": "0.00",
+          "priceWithoutCurrencyCode": 0,
           "finalPrice": "$0.00",
-          "finalPriceWithoutCurrencyCode": "0.00",
+          "finalPriceWithoutCurrencyCode": 0,
           "discountAmount": 0,
-          "qtyEnabledAttribute": null
+          "qtyEnabledAttribute": null,
+          "websiteIds": [1]
         },
         {
           "id": 2072,
@@ -75,7 +76,7 @@
           "categories": [
             "Training"
           ],
-          "price": "$10.00",
+          "price": 10,
           "customAttributes": {
             "shortDescription": "",
             "urlKey": "abstract-dreams-canvas",
@@ -83,10 +84,11 @@
             "sale": false
           },
           "rating": 0,
-          "priceWithoutCurrencyCode": "10.00",
+          "priceWithoutCurrencyCode": 10,
           "finalPrice": null,
-          "finalPriceWithoutCurrencyCode": null,
-          "discountAmount": 10
+          "finalPriceWithoutCurrencyCode": 0,
+          "discountAmount": 10,
+          "websiteIds": [1]
         },
         {
           "id": 2044,
@@ -117,7 +119,7 @@
           "categories": [
             "Tshirt"
           ],
-          "price": "$2,000.00",
+          "price": 2000,
           "customAttributes": {
             "shortDescription": "",
             "urlKey": "ocean-breeze-watercolor",
@@ -125,10 +127,11 @@
             "sale": false
           },
           "rating": 0,
-          "priceWithoutCurrencyCode": "2000.00",
+          "priceWithoutCurrencyCode": 2000,
           "finalPrice": null,
-          "finalPriceWithoutCurrencyCode": null,
-          "discountAmount": 2000
+          "finalPriceWithoutCurrencyCode": 0,
+          "discountAmount": 2000,
+          "websiteIds": [1]
         },
         {
           "id": 1995,
@@ -160,7 +163,7 @@
             "Tshirt",
             "Training"
           ],
-          "price": "$80.00",
+          "price": 80,
           "customAttributes": {
             "shortDescription": "testing work is done. testing work is done. testing work is done.\ntesting work is done. testing work is done.",
             "urlKey": "mountain-vista-landscape",
@@ -168,13 +171,14 @@
             "sale": false
           },
           "rating": 0,
-          "priceWithoutCurrencyCode": "80.00",
+          "priceWithoutCurrencyCode": 80,
           "finalPrice": null,
-          "finalPriceWithoutCurrencyCode": null,
+          "finalPriceWithoutCurrencyCode": 0,
           "discountAmount": 80,
           "isPdEnable": true,
           "designLink": "https://dev-headless-backend.printxpand.net/productdesigner/index/index/id/1995",
-          "rfqEnable": false
+          "rfqEnable": false,
+          "websiteIds": [1]
         }
       ]
     }
