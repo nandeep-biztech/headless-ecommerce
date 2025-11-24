@@ -16,6 +16,7 @@ import {
   ProductAPI,
   QuoteAPI,
   SelectedPrintingMethod,
+  SubmissionMode,
   WishlistAPI,
 } from "headless-api-wrapper-types";
 import {
@@ -37,7 +38,6 @@ import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
 import {
-  SubmissionMode,
   useCartWishlistExtensionForm,
 } from "headless-ui-components/Cart";
 import { FormBasedButton } from "headless-form-based";
