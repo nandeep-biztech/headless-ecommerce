@@ -9,9 +9,13 @@ import {
 } from "react";
 import { useSearchParams } from "next/navigation";
 import {
+  CanvasResizingOptionFormData,
   CartAPI,
+  CartWishListFormData,
+  PrintingMethodFormData,
   ProductAPI,
   QuoteAPI,
+  SelectedPrintingMethod,
   WishlistAPI,
 } from "headless-api-wrapper-types";
 import {
@@ -22,28 +26,30 @@ import {
 import {
   AttributeOptions,
   AttributeSelector,
-  PrintingMethods,
-  CanvasResizingOptions,
   ProductDetailActions,
   CustomOptions,
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import Image from "next/image";
-import {
-  CanvasResizingOptionFormData,
-  CartWishListFormData,
-  PrintingMethodFormData,
-  SelectedPrintingMethod,
-  useCartWishlistForm,
-} from "headless-ui-components/Cart/CartForm";
 import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
-import { SubmissionMode } from "headless-ui-components/Cart";
+import {
+  SubmissionMode,
+  useCartWishlistExtensionForm,
+} from "headless-ui-components/Cart";
 import { FormBasedButton } from "headless-form-based";
 import { AddToQuoteButton } from "headless-rfq";
+import {
+  CanvasResizingOptions,
+  createCanvasFormExtension,
+} from "headless-canvas-resize";
+import {
+  createPrintingFormExtension,
+  PrintingMethods,
+} from "headless-printing-method";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean };
@@ -204,6 +210,7 @@ const ProductDetailConfiguration = ({
   const [variantPrices, setVariantPrices] = useState<
     Record<string, ProductFormattedPrices>
   >({});
+  const [submissionMode, setSubmissionMode] = useState<SubmissionMode>("cart");
 
   const { localization } = useLocalization();
   const productConfigurationLocalization =
@@ -298,18 +305,37 @@ const ProductDetailConfiguration = ({
       currentProductDetails.basePrice,
     ]
   );
+  const isValidatePrintingMethods =
+    selectedPrintingMethod !== null &&
+    (submissionMode === "designIt" || submissionMode === "quote");
 
-  const form = useCartWishlistForm(
+  const printingMethodExtension = createPrintingFormExtension(
+    printingMethodLocations,
+    isValidatePrintingMethods,
+    isRFQEnabled,
+    productConfigurationLocalization
+  );
+
+  const extensions = [];
+  extensions.push(printingMethodExtension);
+  if (isCanvasResizingOptionEnabled) {
+    const canvasExtension = createCanvasFormExtension(
+      productConfigurationLocalization
+    );
+    extensions.push(canvasExtension);
+  }
+
+  const form = useCartWishlistExtensionForm(
     baseProduct.options ?? [],
     baseProduct.attributes ?? [],
     baseProduct.configurableProductLinks,
     productConfigurationLocalization,
-    isRFQEnabled,
-    selectedPrintingMethod,
-    printingMethodLocations,
-    isCanvasResizingOptionEnabled,
-    quantityEnabledAttribute
+    submissionMode,
+    setSubmissionMode,
+    quantityEnabledAttribute,
+    extensions
   );
+
   const { methods } = form;
   const { setValue, getValues } = methods;
   setValue("qty", quantity);
@@ -422,6 +448,7 @@ const ProductDetailConfiguration = ({
       action: SubmissionMode
     ) => {
       if (action === "designIt") {
+        console.log("Design It button clicked");
         form.handleSubmit(
           "designIt",
           designItButtonHandler("designIt")
