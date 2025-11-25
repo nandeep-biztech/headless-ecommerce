@@ -4,7 +4,6 @@ import { ProductAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import {
   ProductListSortingOptions,
-  ProductListView,
   ProductListViewSelection,
 } from "headless-ui-components/ProductList";
 import { useSearchParams } from "next/navigation";
@@ -28,6 +27,7 @@ import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { useAppConfig } from "headless-ui-components";
 import { useBrandDetail } from "./useBrandDetail";
 import { CategoryType } from "./brandList.types";
+import BrandListView from "./BrandListView";
 
 interface BrandListSectionProps {
   products: ProductAPI.Product[];
@@ -197,7 +197,7 @@ const BrandListSection = ({
         />
       )}
       {header}
-      <ProductListView
+      <BrandListView
         categoryId={undefined}
         view={currentView}
         products={checkProductInWishlist(products)}
@@ -206,6 +206,8 @@ const BrandListSection = ({
           LinkComponent,
           ...getDefaultConfig({} as ProductAPI.Product),
           onCardClick: handleCardClick,
+          cardTheme: "artistMarketplace",
+          isArtistMarketPlaceEnabled: true,
         }}
         generateProductLink={generateProductLink}
         isMobile={!isDesktop()}

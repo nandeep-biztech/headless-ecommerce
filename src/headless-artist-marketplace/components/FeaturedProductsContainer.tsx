@@ -24,7 +24,7 @@ const FeaturedProductsContainer = () => {
 
   // Show content with smooth transition
   return (
-    <section className="branded-product mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
+    <section className="overflow-hidden branded-product mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
       <div className="container">
         <FeaturedProductSection
           title="Featured Products"

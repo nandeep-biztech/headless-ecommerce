@@ -56,7 +56,7 @@ export const tailwindSafelist = [
   "autoplay",
   "bg-[linear-gradient(180deg,_#384bfc_0%,_#a9b1ff_100%)]",
   "bg-[linear-gradient(180deg,_#FCD138_0%,_#FFDE69_100%)]",
-  "bg-[url('/images/headless-artist-marketplace/images/Artist_Grid_BG.png')]",
+  "bg-[url('/images/headless-artist-marketplace/images/Artist_Grid_BG.jpg')]",
   "bg-cover",
   "bg-gray-900",
   "bg-lightbg",

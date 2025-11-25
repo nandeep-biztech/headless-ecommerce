@@ -47,7 +47,9 @@
     "descriptionTabTitle": "Description",
     "additionalInformationTabTitle": "Additional Information",
     "featuredArtists": "Featured Artists",
-    "viewShop": "View Shop"
+    "viewShop": "View Shop",
+    "sellYourArtwork": "Sell Your Artwork",
+    "viewMore": "View More"
   },
   "products": {
     "cart": "Add to Cart",
