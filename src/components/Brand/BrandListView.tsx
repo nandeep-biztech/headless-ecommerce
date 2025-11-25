@@ -4,6 +4,7 @@ import {
   ProductCardProps,
   ProductListCard,
 } from "headless-ui-components/Product";
+import Image from "next/image";
 import { useMemo } from "react";
 
 interface BrandListViewProps {
@@ -29,7 +30,6 @@ interface BrandListViewProps {
   isWhatsappEnabled?: boolean;
   isEmailEnabled?: boolean;
   storeURL: string;
-  ImageComponent: React.ComponentType<any>;
 }
 
 const BrandListView = ({
@@ -47,7 +47,6 @@ const BrandListView = ({
   isWhatsappEnabled = true,
   isEmailEnabled = true,
   storeURL,
-  ImageComponent,
 }: BrandListViewProps) => {
   const getProductDetailURL = useMemo(() => {
     return (product: ProductAPI.Product | WishlistAPI.WishlistItem) => {
@@ -142,7 +141,7 @@ const BrandListView = ({
               isWhatsappEnabled={isWhatsappEnabled}
               isEmailEnabled={isEmailEnabled}
               storeURL={storeURL}
-              ImageComponent={ImageComponent}
+              ImageComponent={Image}
             />
           ))}
         </div>

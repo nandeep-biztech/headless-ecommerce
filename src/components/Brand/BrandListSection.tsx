@@ -215,7 +215,6 @@ const BrandListSection = ({
           socialMediaShare: localization.socialMediaShare,
         }}
         storeURL={storeURL}
-        ImageComponent={ImageComponent}
       />
       {hasMore && !isLoadingMore && (
         <div ref={setSentinelRef} className="h-1 w-full" aria-hidden="true" />
