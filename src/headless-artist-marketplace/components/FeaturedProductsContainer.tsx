@@ -18,7 +18,6 @@ const FeaturedProductsContainer = () => {
       ImageComponent: ImageComponent,
       LinkComponent: LinkComponent,
       ...getDefaultConfig(product),
-      showRatings: false
     }),
     [getDefaultConfig]
   );

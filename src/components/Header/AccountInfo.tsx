@@ -27,7 +27,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
 
   const { cartDetails } = useCartDetails();
   return (
-    <div className="flex items-center ps-8 gap-x-3 md:gap-x-6">
+    <div className="flex items-center ps-4 gap-x-3 md:gap-x-6">
       <MyAccountDropdown />
       <div className="relative">
         <Link href={wishlistRedirectionURL()} title="Wishlist" prefetch>

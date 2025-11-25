@@ -63,7 +63,14 @@ const FeaturedProducts = ({
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 lg:gap-6">
         {featuredProducts.map((product) => (
           <div key={product.id}>
-            <ProductCard {...productCardConfig(product)} product={product} />
+            <ProductCard
+              {...productCardConfig(product)}
+              product={product}
+              cardTheme={"artistMarketplace"}
+              isArtistMarketPlaceEnabled={true}
+              showArtistName={true}
+              showRatings={false}
+            />
           </div>
         ))}
       </div>
