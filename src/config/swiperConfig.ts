@@ -38,7 +38,7 @@ const swiperConfig: SwiperOptions = {
       slidesPerView: 5,
     },
     1800: {
-      slidesPerView: 4,
+      slidesPerView: 6,
     },
   },
   virtual: true,
