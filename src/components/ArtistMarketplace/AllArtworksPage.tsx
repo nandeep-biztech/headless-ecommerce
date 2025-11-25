@@ -106,8 +106,9 @@ const AllArtworksPage = ({ isBrandPage }: { isBrandPage?: boolean }) => {
             className="columns-1 sm:columns-2 md:columns-3 lg:columns-4"
             style={{ columnGap: "1.5rem" }}
           >
-            {artworks.map((artwork) => (
+            {artworks.map((artwork, index) => (
               <ArtworkCard
+                index={index}
                 key={artwork.id}
                 artwork={artwork}
                 onClickPopup={true}
