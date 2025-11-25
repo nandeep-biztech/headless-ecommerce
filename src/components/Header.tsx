@@ -11,7 +11,6 @@ import AccountInfo from "./Header/AccountInfo";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
 import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
-import HelpSkeleton from "./Header/HelpSkeleton";
 import ImagePreloader from "./Header/ImagePreloader";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
@@ -27,20 +26,12 @@ import { usePathname } from "next/navigation";
 import NavBar from "./Header/NavBar";
 import { Store } from "@/types/common.types";
 import { headerOfferBarSwiperConfig } from "@/config/swiperConfig";
-import ArtistMarketplaceSellYourArt from "./ArtistMarketplace/ArtistMarketplaceSellYourArt";
+import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/HomePage";
 import { isMobile } from "@/utils/helpers";
 
 const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
   ssr: false,
 });
-
-const Help = dynamic(
-  () => import("headless-ui-components/Header").then((mod) => mod.Help),
-  {
-    ssr: false,
-    loading: () => <HelpSkeleton />,
-  }
-);
 
 const CurrencySelection = dynamic(
   () =>
@@ -270,18 +261,10 @@ const Header = ({ headerData, storeConfigurations, settings }: Props) => {
                   imageAlt={headerData?.data?.logo?.imageAlt ?? ""}
                 />
                 <SearchBar />
-                <Help
-                  ImageComponent={Image}
-                  type="desktop"
-                  contactInfo={
-                    headerData?.data?.contactInfo ?? { number: "", email: "" }
-                  }
-                />
                 {!isMobile() && settings.data?.artistMarketplace?.isArtistMarketplaceEnable && (
                   <ArtistMarketplaceSellYourArt
                     type="desktop"
                     href={settings.data?.artistMarketplace?.registrationUrl ?? ""}
-                    LinkComponent={Link}
                   />
                 )}
                 <div className="flex items-center">
