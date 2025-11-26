@@ -198,7 +198,13 @@ const AllArtworksPage = ({ isBrandPage }: { isBrandPage?: boolean }) => {
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
                   {featuredProducts.slice(0,3).map((product) => (
                     <div key={product.id}>
-                      <ProductCard {...productCardConfig(product)} product={product} />
+                      <ProductCard
+                        {...productCardConfig(product)}
+                        product={product}
+                        cardTheme="artistMarketplace"
+                        isArtistMarketPlaceEnabled={true}
+                        showRatings={false}
+                      />
                     </div>
                     // <div key={product.id} className="relative group">
                     //   <div className="relative bg-gray-100 rounded-lg overflow-hidden">
