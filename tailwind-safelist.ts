@@ -368,4 +368,5 @@ export const tailwindSafelist = [
   "md:-right-16",
   "gap-y-7",
   "2xl:grid-cols-4",
+  "border-gray-300",
 ];
