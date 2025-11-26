@@ -170,7 +170,7 @@ const ArtworkDetailPage = ({ artworkKey }: { artworkKey: string }) => {
         <div className="container container-small mx-auto px-4 py-8 md:py-12">
           <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 lg:items-center mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
             {/* Left Section - Large Artwork */}
-            <div className="w-full lg:w-2/5 bg-gray-50 p-6 md:p-8 lg:p-12 flex items-center justify-center rounded-lg">
+            <div className="w-full lg:w-2/5 bg-gray-100 p-6 md:p-8 lg:p-12 flex items-center justify-center rounded-lg">
               <div className="w-full max-w-md">
                 <ImageComponent
                   className="w-full h-auto object-contain max-h-[500px] lg:max-h-[600px]"
