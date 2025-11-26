@@ -151,7 +151,7 @@ const SearchBar = () => {
   return (
     <div
       ref={searchBarRef}
-      className={`search-box-wrapper relative lg:flex-1 lg:ms-20 w-full flex-shrink-0 order-1 mt-3 lg:mt-0 lg:order-none lg:pe-4 ${
+      className={`search-box-wrapper relative mr-auto lg:ms-20 w-full lg:w-[445px] flex-shrink-0 order-1 mt-3 lg:mt-0 lg:order-none lg:pe-4 ${
         scrolled ? "hidden lg:block" : ""
       }`}
     >
