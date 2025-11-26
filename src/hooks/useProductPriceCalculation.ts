@@ -2,12 +2,7 @@ import {
   ProductFormattedPrices,
   ProductPrices,
 } from "@/components/ProductDetail/ProductDetail.types";
-import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
-import {
-  CanvasResizingOptionFormData,
-  CartWishListFormData,
-  PrintingMethodFormData,
-} from "headless-ui-components/Cart/CartForm";
+import { CanvasResizingOptionFormData, CartAPI, CartWishListFormData, PrintingMethodFormData, ProductAPI } from "headless-api-wrapper-types";
 import { useCallback, useMemo } from "react";
 import { validateLocale } from "@/utils/currency";
 

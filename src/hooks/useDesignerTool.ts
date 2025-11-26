@@ -1,12 +1,13 @@
 import { useLocalization } from "@/contexts/LocalizationContext";
-import {
-  CanvasResizingOptionFormData,
-  CartWishListFormData,
-  PrintingMethodFormData,
-} from "headless-ui-components/Cart/CartForm";
 import { useCallback } from "react";
 import Cookies from "js-cookie";
-import { CartAPI, ProductAPI } from "headless-api-wrapper-types";
+import {
+  CanvasResizingOptionFormData,
+  CartAPI,
+  CartWishListFormData,
+  PrintingMethodFormData,
+  ProductAPI,
+} from "headless-api-wrapper-types";
 import {
   ProductFormattedPrices,
   ProductPrices,

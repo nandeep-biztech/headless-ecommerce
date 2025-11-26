@@ -3,13 +3,9 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { AlertType, useAlert } from "headless-ui-components/Utilities/Alert";
 import Cookies from "js-cookie";
 import { useSetting } from "@/contexts/SettingContext";
-import { ProductAPI } from "headless-api-wrapper-types";
+import { CartWishListFormData, ProductAPI, SelectedPrintingMethod } from "headless-api-wrapper-types";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { productDetailLocalization } from "@/components/ProductDetail/DetailLocalization";
-import {
-  CartWishListFormData,
-  SelectedPrintingMethod,
-} from "headless-ui-components/Cart/CartForm";
 import { RatingProps } from "headless-ui-components/Utilities";
 
 export interface ProcessResult {
