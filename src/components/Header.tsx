@@ -24,7 +24,6 @@ import { currencyConfig } from "@/utils/validation";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
-import NavBar from "./Header/NavBar";
 import { Store } from "@/types/common.types";
 import { headerOfferBarSwiperConfig } from "@/config/swiperConfig";
 
@@ -75,9 +74,9 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn, isLoading } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
-  const [megaMenuData, setMegaMenuData] =
-    useState<WidgetAPI.MegaMenuResponse | null>(null);
-  const [isLoadingMegaMenu, setIsLoadingMegaMenu] = useState(true);
+  // const [megaMenuData, setMegaMenuData] =
+  //   useState<WidgetAPI.MegaMenuResponse | null>(null);
+  // const [isLoadingMegaMenu, setIsLoadingMegaMenu] = useState(true);
   const [, startTransition] = useTransition();
   const [selectedCurrency, setSelectedCurrency] = useState<string>(
     Cookies.get("CURRENT_CURRENCY") || ""
@@ -212,22 +211,22 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
     };
   }, [isDrawerOpen, isNavbarOpen]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const response: WidgetAPI.MegaMenuResponse = await fetchClient
-          .endpoint(API_ROUTES.GET_MEGA_MENU)
-          .get();
-        if (response?.status === "success") {
-          setMegaMenuData(response);
-        }
-      } catch (error) {
-        console.error("Failed to fetch mega menu:", error);
-      } finally {
-        setIsLoadingMegaMenu(false);
-      }
-    })();
-  }, []);
+  // useEffect(() => {
+  //   (async () => {
+  //     try {
+  //       const response: WidgetAPI.MegaMenuResponse = await fetchClient
+  //         .endpoint(API_ROUTES.GET_MEGA_MENU)
+  //         .get();
+  //       if (response?.status === "success") {
+  //         setMegaMenuData(response);
+  //       }
+  //     } catch (error) {
+  //       console.error("Failed to fetch mega menu:", error);
+  //     } finally {
+  //       setIsLoadingMegaMenu(false);
+  //     }
+  //   })();
+  // }, []);
 
   useEffect(() => {
     if (!Cookies.get("CURRENT_CURRENCY")) {
@@ -303,16 +302,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
             </div>
           </div>
         </div>
-        <NavBar
-          isNavbarOpen={isNavbarOpen}
-          setIsNavbarOpen={setIsNavbarOpen}
-          megaMenuData={megaMenuData}
-          isLoadingMegaMenu={isLoadingMegaMenu}
-          headerData={headerData}
-          storeDetails={storeDetails}
-          onCurrencySelect={handleCurrencySelection}
-          getLanguageHref={getLanguageHref}
-        />
+        
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
         )}

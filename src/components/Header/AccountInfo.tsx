@@ -6,8 +6,8 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
 import { useWishlistItems } from "@/contexts/WishlistContext";
 import { useCartDetails } from "@/contexts/CartContext";
-import { useSetting } from "@/contexts/SettingContext";
-import { QuoteCounter } from "headless-rfq";
+// import { useSetting } from "@/contexts/SettingContext";
+// import { QuoteCounter } from "headless-rfq";
 
 interface Props {
   setIsDrawerOpen: (isDrawerOpen: boolean) => void;
@@ -17,7 +17,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
   const { isLoggedIn } = useCustomerInfo();
   const { storeURL, localization } = useLocalization();
   const { wishlistCount } = useWishlistItems();
-  const { designerSettings } = useSetting();
+  // const { designerSettings } = useSetting();
 
   const wishlistRedirectionURL = () => {
     return isLoggedIn
@@ -67,13 +67,13 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
           </span>
         </button>
       </div>
-      {designerSettings.rfqEnable && (
+      {/* {designerSettings.rfqEnable && (
         <QuoteCounter
           LinkComponent={Link}
           ImageComponent={Image}
           imagePath={"/images/icons/quote-icon.svg"}
         />
-      )}
+      )} */}
     </div>
   );
 };

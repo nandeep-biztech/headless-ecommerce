@@ -1,20 +1,18 @@
+"use client";
+import { useLogoContext } from "@/contexts/LogoContext";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
 
-const LogoHome = ({
-  src,
-  type,
-  setNavbarOpen,
-  imageAlt,
-  homeLink,
-}: {
+interface LogoProps {
   src: string;
   type: string;
-  setNavbarOpen: () => void;
-  imageAlt: string;
   homeLink: string;
-}) => {
+  imageAlt: string;
+}
+
+const Logo = ({ src, type, imageAlt, homeLink }: LogoProps) => {
+  const { setNavbarOpen } = useLogoContext();
   return type == "desktop" ? (
     <div className="flex items-center gap-x-2">
       <div
@@ -60,4 +58,4 @@ const LogoHome = ({
   );
 };
 
-export default LogoHome;
+export default Logo;

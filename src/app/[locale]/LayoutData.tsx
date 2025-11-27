@@ -1,4 +1,4 @@
-import { fetchWebSiteSettings } from "@/actions/settings";
+import { fetchSettings, fetchWebSiteSettings } from "@/actions/settings";
 
 import {
   getCurrentStoreDetails,
@@ -12,16 +12,16 @@ import WarningPage from "@/components/WarningPage";
 import PerformanceOptimizer from "@/components/PerformanceOptimizer";
 import { getLocaleDictionary } from "@/modules/translation";
 import FooterWrapper from "@/components/Footer/FooterWrapper";
-import { isDevelopment } from "@/utils/helpers";
+import { getStoreConfigurations, isDevelopment } from "@/utils/helpers";
 import { AnalyticsBodyScripts } from "@/components/Analytics/AnalyticsLazyLoader";
-import ProviderLayout from "@/contexts/ProviderLayout";
-import { SettingsAPI } from "headless-api-wrapper-types";
-import HeaderHomeStatic from "../home/HeaderHomeStatic";
+import fetchHeaderData from "../home/header";
+import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+import ProviderLayout from "../home/ProviderLayout";
+import HeaderWrapper from "../home/HeaderWrapper";
 
 const LayoutData = async ({
   children,
   localeToUse,
-  settings,
 }: {
   children: React.ReactNode;
   localeToUse: string;
@@ -30,13 +30,23 @@ const LayoutData = async ({
   const lDic = await getLocaleDictionary();
   const isAnalyticsEnabled = process.env.NEXT_ENABLE_ANALYTICS === "true";
 
-  const [storeURL, webSiteSettings, storeDetails, isPrintingPage] =
-    await Promise.all([
-      getCurrentStoreURL(),
-      fetchWebSiteSettings(),
-      getCurrentStoreDetails(),
-      isPrintingRoute(),
-    ]);
+  const [
+    storeURL,
+    settings,
+    webSiteSettings,
+    storeDetails,
+    isPrintingPage,
+    headerInfo,
+  ] = await Promise.all([
+    getCurrentStoreURL(),
+    fetchSettings(),
+    fetchWebSiteSettings(),
+    getCurrentStoreDetails(),
+    isPrintingRoute(),
+    fetchHeaderData(),
+  ]);
+
+  const headerData = headerInfo ?? ({} as WidgetAPI.GetHeaderInfoResponse);
 
   return (
     <>
@@ -58,10 +68,16 @@ const LayoutData = async ({
           storeURL={storeURL}
           storeDetails={storeDetails}
           settings={settings}
+          logo={headerData?.data?.logo ?? null}
           isPrintingPage={isPrintingPage}
         >
-          {!isPrintingPage && <HeaderHomeStatic />}
-
+          {!isPrintingPage && (
+            <HeaderWrapper
+              headerData={headerData}
+              storeURL={storeURL}
+              storeConfigurations={getStoreConfigurations()}
+            />
+          )}
           {children}
           {!isPrintingPage && (
             <FooterWrapper

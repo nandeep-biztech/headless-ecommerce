@@ -3,27 +3,46 @@ import { createContext, useContext, useMemo, useState } from "react";
 
 interface LogoContext {
   logo: WidgetAPI.Logo | null;
-  setLogo: (logo: WidgetAPI.Logo | null) => void;
+  isNavbarOpen: boolean;
+  isDrawerOpen: boolean;
+  setNavbarOpen: () => void;
+  setIsDrawerOpen: (isDrawerOpen: boolean) => void;
 }
 
 const contextData: LogoContext = {
   logo: null,
-  setLogo: () => {},
+  isNavbarOpen: false,
+  isDrawerOpen: false,
+  setNavbarOpen: () => {},
+  setIsDrawerOpen: () => {},
 };
 
 const LogoContext = createContext(contextData);
 
 export const useLogoContext = (): LogoContext => useContext(LogoContext);
 
-export const LogoProvider = ({ children }: { children: React.ReactNode }) => {
-  const [logo, setLogo] = useState<WidgetAPI.Logo | null>(null);
+export const LogoProvider = ({
+  logo,
+  children,
+}: {
+  logo: WidgetAPI.Logo | null;
+  children: React.ReactNode;
+}) => {
+  const [isNavbarOpen, setIsNavbarOpen] = useState(false);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
+  const setNavbarOpen = () => {
+    setIsNavbarOpen((prev) => !prev);
+  };
   const value = useMemo(() => {
     return {
       logo,
-      setLogo,
+      isNavbarOpen,
+      isDrawerOpen,
+      setNavbarOpen,
+      setIsDrawerOpen,
     };
-  }, [logo, setLogo]);
+  }, [logo, isNavbarOpen, setNavbarOpen]);
 
   return <LogoContext.Provider value={value}>{children}</LogoContext.Provider>;
 };

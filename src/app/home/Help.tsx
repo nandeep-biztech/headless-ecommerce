@@ -1,10 +1,11 @@
 import React from "react";
+import { WidgetAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 interface HelpProps {
   type: string;
+  contactInfo: WidgetAPI.ContactInfo;
 }
-const HelpHome = ({ type }: HelpProps) => {
-  const contactInfo = { number: "1-800-123-4567", email: "G5M0Y@example.com" };
+const Help = ({ type, contactInfo }: HelpProps) => {
   return type == "desktop" ? (
     <div className="hidden xl:block px-14 3xl:ps-20 3xl:pe-28">
       <div className="flex flex-wrap items-center">
@@ -67,4 +68,4 @@ const HelpHome = ({ type }: HelpProps) => {
   );
 };
 
-export default HelpHome;
+export default Help;

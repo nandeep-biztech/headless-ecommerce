@@ -11,7 +11,6 @@ import {
 import { useCustomer } from "@/hooks/useCustomer";
 import { WishlistProvider } from "./WishlistContext";
 import { CartProvider } from "./CartContext";
-import { LogoProvider } from "./LogoContext";
 import { Dictionary, SettingsAPI } from "headless-api-wrapper-types";
 import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
@@ -113,44 +112,40 @@ const ProviderLayout = ({
 
   return (
     <SettingProvider settings={settings}>
-      <LogoProvider>
-        <LocalizationProvider
-          localization={localization}
-          locale={locale}
-          storeURL={storeURL}
-          storeDetails={storeDetails}
+      <LocalizationProvider
+        localization={localization}
+        locale={locale}
+        storeURL={storeURL}
+        storeDetails={storeDetails}
+      >
+        <CustomerProvider
+          customerInfo={customerInfo}
+          isLoggedIn={isLoggedIn}
+          isLoading={isLoading}
+          fetchCustomerInfo={fetchCustomerInfo}
+          setCustomerInfo={setCustomerInfo}
         >
-          <CustomerProvider
-            customerInfo={customerInfo}
-            isLoggedIn={isLoggedIn}
-            isLoading={isLoading}
-            fetchCustomerInfo={fetchCustomerInfo}
-            setCustomerInfo={setCustomerInfo}
+          <AppConfigProvider
+            API_ROUTES={API_ROUTES}
+            ROUTES={ROUTES}
+            router={router}
+            searchParams={searchParams}
+            localization={localization}
+            storeURL={storeURL}
+            LinkComponent={Link}
+            ImageComponent={Image}
+            defaultImagePath={DEFAULT_IMAGE_PATH}
           >
-            <AppConfigProvider
-              API_ROUTES={API_ROUTES}
-              ROUTES={ROUTES}
-              router={router}
-              searchParams={searchParams}
-              localization={localization}
-              storeURL={storeURL}
-              LinkComponent={Link}
-              ImageComponent={Image}
-              defaultImagePath={DEFAULT_IMAGE_PATH}
-            >
-              <CartProvider>
-                <WishlistProvider>
-                  <QuoteProvider>
-                    <DesignerOverlayProvider>
-                      {children}
-                    </DesignerOverlayProvider>
-                  </QuoteProvider>
-                </WishlistProvider>
-              </CartProvider>
-            </AppConfigProvider>
-          </CustomerProvider>
-        </LocalizationProvider>
-      </LogoProvider>
+            <CartProvider>
+              <WishlistProvider>
+                <QuoteProvider>
+                  <DesignerOverlayProvider>{children}</DesignerOverlayProvider>
+                </QuoteProvider>
+              </WishlistProvider>
+            </CartProvider>
+          </AppConfigProvider>
+        </CustomerProvider>
+      </LocalizationProvider>
     </SettingProvider>
   );
 };
