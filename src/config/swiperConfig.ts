@@ -97,7 +97,7 @@ const productDetailThumbnailConfig: SwiperOptions = {
   },
 };
 
-const headerOfferBarSwiperConfig: SwiperOptions = {
+const offerBarSwiperConfig: SwiperOptions = {
   autoplay: { delay: 3000, disableOnInteraction: false },
   speed: 2800,
   modules: [Autoplay],
@@ -110,6 +110,6 @@ export {
   bannerSwiperConfig,
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
-  headerOfferBarSwiperConfig,
+  offerBarSwiperConfig,
 };
 export default swiperConfig;
