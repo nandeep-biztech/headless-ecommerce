@@ -63,7 +63,10 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
     if (response?.status === "failure") {
       localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
     }
-    router.push(ROUTES.CART);
+    
+    setTimeout(() => {
+      router.push(ROUTES.CART);
+    }, 2000);
   };
 
   useEffect(() => {

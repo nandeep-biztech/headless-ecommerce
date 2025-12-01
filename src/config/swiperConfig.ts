@@ -5,6 +5,7 @@ import {
   Thumbs,
   Pagination,
   Virtual,
+  Autoplay,
 } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
 import "swiper/css";
@@ -96,10 +97,19 @@ const productDetailThumbnailConfig: SwiperOptions = {
   },
 };
 
+const offerBarSwiperConfig: SwiperOptions = {
+  autoplay: { delay: 3000, disableOnInteraction: false },
+  speed: 2800,
+  modules: [Autoplay],
+  slidesPerView: 1,
+  loop: true,
+};
+
 export {
   brandedProductSwiperConfig,
   bannerSwiperConfig,
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
+  offerBarSwiperConfig,
 };
 export default swiperConfig;
