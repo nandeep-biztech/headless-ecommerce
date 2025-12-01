@@ -51,7 +51,7 @@ import RecentlyViewProducts from "./RecentlyViewProducts";
 import { ProductSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
-import { useQuoteDetails } from "headless-rfq";
+import { useQuoteDetails } from "headless-rfq/contexts";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;

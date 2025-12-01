@@ -39,7 +39,6 @@ const LanguageSelection = dynamic(
 );
 
 interface Props {
-  isNavbarOpen: boolean;
   setIsNavbarOpen: (isNavbarOpen: boolean) => void;
   megaMenuData: WidgetAPI.MegaMenuResponse | null;
   isLoadingMegaMenu: boolean;
@@ -50,7 +49,6 @@ interface Props {
 }
 
 const NavBar = ({
-  isNavbarOpen,
   setIsNavbarOpen,
   megaMenuData,
   isLoadingMegaMenu,
@@ -71,74 +69,66 @@ const NavBar = ({
     default: "",
   };
   return (
-    <nav
-      className={`navbar fixed transform ${
-        isNavbarOpen ? "translate-x-0" : "-translate-x-full"
-      } w-80 top-0 bottom-0 bg-white z-[999] xl:z-[99] transition-all duration-300 ease-in overflow-y-auto xl:overflow-y-visible xl:relative xl:top-auto xl:bottom-auto xl:transform-none xl:w-full`}
-    >
-      {((isMobile() && isNavbarOpen) || !isMobile()) && (
-        <div className="container">
-          {isMobile() && (
-            <Logo
+    <div className="container">
+      {isMobile() && (
+        <Logo
+          ImageComponent={Image}
+          type="mobile"
+          LinkComponent={Link}
+          src={headerData?.data?.logo?.image || ""}
+          setNavbarOpen={() => setIsNavbarOpen(false)}
+          homeLink={`${storeURL}${ROUTES.HOME}`}
+          imageAlt={headerData?.data?.logo?.imageAlt || ""}
+        />
+      )}
+      {/* Mega Menu STARTS */}
+      {!isMobile() && isLoadingMegaMenu ? (
+        <MegaMenuSkeleton />
+      ) : (
+        <MegaMenu
+          megaMenuData={megaMenuData?.data ?? []}
+          isLoadingMegaMenu={isMobile() ? false : isLoadingMegaMenu}
+          setNavbarOpen={() => setIsNavbarOpen(false)}
+        />
+      )}
+      {/* Mega Menu ENDS */}
+      {isMobile() && (
+        <Help
+          ImageComponent={Image}
+          type="mobile"
+          contactInfo={
+            headerData?.data?.contactInfo ?? { number: "", email: "" }
+          }
+        />
+      )}
+      {isMobile() && (
+        <div className="xl:hidden *:py-4 *:border-b">
+          {languageData.available.length > 1 && (
+            <LanguageSelection
               ImageComponent={Image}
-              type="mobile"
               LinkComponent={Link}
-              src={headerData?.data?.logo?.image || ""}
-              setNavbarOpen={() => setIsNavbarOpen(false)}
-              homeLink={`${storeURL}${ROUTES.HOME}`}
-              imageAlt={headerData?.data?.logo?.imageAlt || ""}
-            />
-          )}
-          {/* Mega Menu STARTS */}
-          {!isMobile() && isLoadingMegaMenu ? (
-            <MegaMenuSkeleton />
-          ) : (
-            <MegaMenu
-              megaMenuData={megaMenuData?.data ?? []}
-              isLoadingMegaMenu={isMobile() ? false : isLoadingMegaMenu}
-              setNavbarOpen={() => setIsNavbarOpen(false)}
-            />
-          )}
-          {/* Mega Menu ENDS */}
-          {isMobile() && (
-            <Help
-              ImageComponent={Image}
+              language={languageData}
               type="mobile"
-              contactInfo={
-                headerData?.data?.contactInfo ?? { number: "", email: "" }
-              }
+              currentStoreDetails={storeDetails}
+              isOpen={isLanguageOpen}
+              toggleDropdown={() => setIsLanguageOpen((prev) => !prev)}
+              getLanguageHref={getLanguageHref}
             />
           )}
-          {isMobile() && (
-            <div className="xl:hidden *:py-4 *:border-b">
-              {languageData.available.length > 1 && (
-                <LanguageSelection
-                  ImageComponent={Image}
-                  LinkComponent={Link}
-                  language={languageData}
-                  type="mobile"
-                  currentStoreDetails={storeDetails}
-                  isOpen={isLanguageOpen}
-                  toggleDropdown={() => setIsLanguageOpen((prev) => !prev)}
-                  getLanguageHref={getLanguageHref}
-                />
-              )}
-              {currencyData.available.length > 1 && (
-                <CurrencySelection
-                  currency={currencyData}
-                  LinkComponent={Link}
-                  type="mobile"
-                  onCurrencySelect={onCurrencySelect}
-                  isOpen={isCurrencyOpen}
-                  homeLink={`${storeURL}${ROUTES.HOME}`}
-                  toggleDropdown={() => setIsCurrencyOpen((prev) => !prev)}
-                />
-              )}
-            </div>
+          {currencyData.available.length > 1 && (
+            <CurrencySelection
+              currency={currencyData}
+              LinkComponent={Link}
+              type="mobile"
+              onCurrencySelect={onCurrencySelect}
+              isOpen={isCurrencyOpen}
+              homeLink={`${storeURL}${ROUTES.HOME}`}
+              toggleDropdown={() => setIsCurrencyOpen((prev) => !prev)}
+            />
           )}
         </div>
       )}
-    </nav>
+    </div>
   );
 };
 

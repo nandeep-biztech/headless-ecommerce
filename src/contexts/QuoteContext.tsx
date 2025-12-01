@@ -1,5 +1,5 @@
 import { useQuoteHookParams } from "@/hooks/useQuote";
-import { QuoteProvider as ExternalQuoteProvider } from "headless-rfq";
+import { QuoteProvider as ExternalQuoteProvider } from "headless-rfq/contexts";
 import { useSetting } from "./SettingContext";
 
 export const QuoteProvider = ({ children }: { children: React.ReactNode }) => {

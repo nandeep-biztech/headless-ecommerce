@@ -2,7 +2,6 @@
 import { useLogoContext } from "@/contexts/LogoContext";
 import Image from "next/image";
 import Link from "next/link";
-import React from "react";
 
 interface LogoProps {
   src: string;

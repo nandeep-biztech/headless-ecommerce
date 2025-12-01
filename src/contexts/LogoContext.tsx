@@ -1,5 +1,11 @@
 import { WidgetAPI } from "headless-api-wrapper-types";
-import { createContext, useContext, useMemo, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useState,
+} from "react";
 
 interface LogoContext {
   logo: WidgetAPI.Logo | null;
@@ -31,9 +37,9 @@ export const LogoProvider = ({
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const setNavbarOpen = () => {
+  const setNavbarOpen = useCallback(() => {
     setIsNavbarOpen((prev) => !prev);
-  };
+  }, []);
   const value = useMemo(() => {
     return {
       logo,
@@ -42,7 +48,7 @@ export const LogoProvider = ({
       setNavbarOpen,
       setIsDrawerOpen,
     };
-  }, [logo, isNavbarOpen, setNavbarOpen]);
+  }, [logo, isNavbarOpen, setNavbarOpen, setIsDrawerOpen, isDrawerOpen]);
 
   return <LogoContext.Provider value={value}>{children}</LogoContext.Provider>;
 };

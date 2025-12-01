@@ -11,21 +11,25 @@ import { Alert } from "headless-ui-components/Utilities/Alert";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MiniCartSkeleton";
 import { TaxOptions } from "headless-ui-components/Utilities";
 import { useSetting } from "@/contexts/SettingContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
-import DisableGuestCheckoutPopup from "./DisableGuestCheckoutPopup";
+import { useLogoContext } from "@/contexts/LogoContext";
 
 interface MiniCartProps {
-  isOpen: boolean;
   onClose: () => void;
+  setIsDisableGuestCheckoutOpen: (isOpen: boolean) => void;
 }
 
-const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
+const MiniCart = ({
+  onClose,
+  setIsDisableGuestCheckoutOpen,
+}: MiniCartProps) => {
   const { storeURL, localization } = useLocalization();
+  const { isDrawerOpen } = useLogoContext();
   const router = useRouter();
   const {
     cartDetails,
@@ -47,8 +51,7 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
     itemsBeingUpdated,
     validateCartQuantity,
   } = useCart();
-  const [isDisableGuestCheckoutOpen, setIsDisableGuestCheckoutOpen] =
-    useState(false);
+
   const { cartTaxSettings, guestCheckoutSettings } = useSetting();
   const { isLoggedIn } = useCustomerInfo();
   const debouncedHandleQuantityChangeRef = useRef<{
@@ -115,129 +118,109 @@ const MiniCart = ({ isOpen, onClose }: MiniCartProps) => {
   const hasItems = cartDetails?.items?.length > 0;
 
   return (
-    <div className="fixed z-[999]">
-      <div
-        className={`drawer-content w-full max-w-[475px] overflow-y-auto flex flex-col h-full fixed transform top-0 right-0 bottom-0 bg-white z-[999] transition-all duration-300 ease-in ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
-      >
-        <div className="flex justify-between bg-lightbg px-5 py-4 md:py-6 border-b">
-          <p className="font-medium lg:text-2xl 3xl:text-3xl">
-            {localization.cart.shoppingCart}
-          </p>
-          <button
-            title={localization.customer.label.close}
-            onClick={onClose}
-            className="bg-transparent rounded-md w-7 h-7 flex items-center justify-center transition-all duration-300 ease-in hover:bg-lightgray/15"
-          >
-            <i className="fa-solid fa-xmark"></i>
-          </button>
-        </div>
-        {!isLoading && !hasItems && (
-          <EmptyCart emptyMessage={localization.cart.emptyCart} />
-        )}
-        {isLoading && !hasItems && <MinicartSkeleton />}
-        {hasItems && (
-          <>
-            <div
-              className={`flex-grow h-full overflow-y-auto p-5 scrollbar ${
-                isProceedToCheckout ? "pointer-events-none" : ""
-              }`}
-            >
-              {alert && (
-                <Alert
-                  message={alert.message}
-                  type={alert.type}
-                  onClose={clearAlert}
-                />
-              )}
-
-              {isOpen && (
-                <MiniCartItems
-                  cartDetails={cartDetails}
-                  defaultImage={DEFAULT_IMAGE_PATH}
-                  ImageComponent={Image}
-                  LinkComponent={Link}
-                  handleQuantityChange={debouncedHandleQuantityChange}
-                  isQuantityUpdating={isQuantityUpdating}
-                  itemsBeingUpdated={itemsBeingUpdated}
-                  handleRemoveItem={handleRemoveItem}
-                  isItemRemoving={isItemRemoving}
-                  localization={{
-                    delete: localization.cart.delete,
-                    add: localization.general.add,
-                    subtract: localization.general.subtract,
-                    exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
-                    quantityRequired: localization.errors.general.required,
-                    minQuantity: localization.errors.general.minNumber.replace(
-                      "{min}",
-                      "0"
-                    ),
-                  }}
-                  storeURL={storeURL}
-                  onClose={onClose}
-                  displayPrice={
-                    cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
-                  }
-                  hasItemUpdateError={hasItemUpdateError}
-                  validateCartQuantity={validateCartQuantity}
-                />
-              )}
-            </div>
-            <div
-              className={`p-5 border-t ${
-                isProceedToCheckout ? "pointer-events-none" : ""
-              }`}
-            >
-              <CartSummaryPrice
-                price={cartDetails.subtotal}
-                inclTaxPrice={cartDetails.subtotalInclTax}
-                displayPrice={
-                  cartTaxSettings?.subtotal || TaxOptions.EXCLUDING_TAX
-                }
-                localization={{
-                  priceTitle: localization.cart.orderTotal,
-                  exclTaxPriceTitle:
-                    localization.cart.orderTotalExclTaxPriceTitle,
-                  inclTaxPriceTitle:
-                    localization.cart.orderTotalInclTaxPriceTitle,
-                }}
-              />
-              <button
-                title={localization.cart.viewCart}
-                className="w-full my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
-                onClick={handleViewCart}
-              >
-                <span>{localization.cart.viewCart}</span>
-              </button>
-              {!hasCartError && (
-                <button
-                  title={localization.cart.checkout}
-                  className="btn btn-primary w-full uppercase"
-                  onClick={handleProceedToCheckout}
-                >
-                  <span>{localization.cart.checkout}</span>
-                </button>
-              )}
-            </div>
-          </>
-        )}
-      </div>
-      {isOpen && (
-        <div
-          className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
-            isOpen ? "opacity-60" : "opacity-0"
-          }`}
+    <>
+      <div className="flex justify-between bg-lightbg px-5 py-4 md:py-6 border-b">
+        <p className="font-medium lg:text-2xl 3xl:text-3xl">
+          {localization.cart.shoppingCart}
+        </p>
+        <button
+          title={localization.customer.label.close}
           onClick={onClose}
-        ></div>
+          className="bg-transparent rounded-md w-7 h-7 flex items-center justify-center transition-all duration-300 ease-in hover:bg-lightgray/15"
+        >
+          <i className="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      {!isLoading && !hasItems && (
+        <EmptyCart emptyMessage={localization.cart.emptyCart} />
       )}
-      {isDisableGuestCheckoutOpen && (
-        <DisableGuestCheckoutPopup
-          isDisableGuestCheckoutOpen={isDisableGuestCheckoutOpen}
-          setIsDisableGuestCheckoutOpen={setIsDisableGuestCheckoutOpen}
-        />
+      {isLoading && !hasItems && <MinicartSkeleton />}
+      {hasItems && (
+        <>
+          <div
+            className={`flex-grow h-full overflow-y-auto p-5 scrollbar ${
+              isProceedToCheckout ? "pointer-events-none" : ""
+            }`}
+          >
+            {alert && (
+              <Alert
+                message={alert.message}
+                type={alert.type}
+                onClose={clearAlert}
+              />
+            )}
+
+            {isDrawerOpen && (
+              <MiniCartItems
+                cartDetails={cartDetails}
+                defaultImage={DEFAULT_IMAGE_PATH}
+                ImageComponent={Image}
+                LinkComponent={Link}
+                handleQuantityChange={debouncedHandleQuantityChange}
+                isQuantityUpdating={isQuantityUpdating}
+                itemsBeingUpdated={itemsBeingUpdated}
+                handleRemoveItem={handleRemoveItem}
+                isItemRemoving={isItemRemoving}
+                localization={{
+                  delete: localization.cart.delete,
+                  add: localization.general.add,
+                  subtract: localization.general.subtract,
+                  exclTaxPriceTitle: localization.cart.exclTaxPriceTitle,
+                  quantityRequired: localization.errors.general.required,
+                  minQuantity: localization.errors.general.minNumber.replace(
+                    "{min}",
+                    "0"
+                  ),
+                }}
+                storeURL={storeURL}
+                onClose={onClose}
+                displayPrice={
+                  cartTaxSettings?.price || TaxOptions.EXCLUDING_TAX
+                }
+                hasItemUpdateError={hasItemUpdateError}
+                validateCartQuantity={validateCartQuantity}
+              />
+            )}
+          </div>
+          <div
+            className={`p-5 border-t ${
+              isProceedToCheckout ? "pointer-events-none" : ""
+            }`}
+          >
+            <CartSummaryPrice
+              price={cartDetails.subtotal}
+              inclTaxPrice={cartDetails.subtotalInclTax}
+              displayPrice={
+                cartTaxSettings?.subtotal || TaxOptions.EXCLUDING_TAX
+              }
+              localization={{
+                priceTitle: localization.cart.orderTotal,
+                exclTaxPriceTitle:
+                  localization.cart.orderTotalExclTaxPriceTitle,
+                inclTaxPriceTitle:
+                  localization.cart.orderTotalInclTaxPriceTitle,
+              }}
+            />
+            <button
+              title={localization.cart.viewCart}
+              className="w-full my-3 md:my-5 btn btn-primary uppercase bg-transparent  border-slate-900 *:!text-slate-900 hover:after:bg-slate-900/[0.08] transition-all duration-300 ease-in hover:border-slate-900"
+              onClick={handleViewCart}
+            >
+              <span>{localization.cart.viewCart}</span>
+            </button>
+            {!hasCartError && (
+              <button
+                title={localization.cart.checkout}
+                className="btn btn-primary w-full uppercase"
+                onClick={handleProceedToCheckout}
+              >
+                <span>{localization.cart.checkout}</span>
+              </button>
+            )}
+          </div>
+        </>
       )}
-    </div>
+    </>
   );
 };
 

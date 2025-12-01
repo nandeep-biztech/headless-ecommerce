@@ -19,7 +19,7 @@ import { useRecaptcha } from "@/hooks/useRecaptcha";
 import { Store } from "@/types/common.types";
 import { Dictionary, SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { DesignerOverlayProvider } from "headless-form-based";
-import { AppConfigProvider } from "headless-ui-components";
+import { AppConfigProvider } from "headless-ui-components/contexts";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";

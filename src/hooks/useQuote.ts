@@ -9,7 +9,7 @@ import {
   updateQuoteQuantity,
 } from "@/actions/quote";
 import { usePathname } from "next/navigation";
-import { useQuote as useQuoteBase } from "headless-rfq";
+import { useQuote as useQuoteBase } from "headless-rfq/hooks";
 
 export const useQuoteHookParams = () => {
   return {

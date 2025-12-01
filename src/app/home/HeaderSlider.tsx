@@ -20,7 +20,7 @@ const HeaderSlider = ({ headerData }: HeaderSliderProps) => {
   };
 
   const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
-    if (data?.data?.sell) return [];
+    if (!data?.data?.sell) return [];
 
     return visibleSlides.map((slide) => ({
       id: slide.ruleId,

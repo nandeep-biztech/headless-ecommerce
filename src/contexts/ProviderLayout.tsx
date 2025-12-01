@@ -16,7 +16,7 @@ import { SettingProvider } from "./SettingContext";
 import { QuoteProvider } from "./QuoteContext";
 import { Store } from "@/types/common.types";
 import { useRecaptcha } from "@/hooks/useRecaptcha";
-import { AppConfigProvider } from "headless-ui-components";
+import { AppConfigProvider } from "headless-ui-components/contexts";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { ROUTES } from "@/constants/route";
 import Link from "next/link";

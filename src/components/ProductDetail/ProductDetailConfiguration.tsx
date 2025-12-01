@@ -43,7 +43,7 @@ import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
 import { SubmissionMode } from "headless-ui-components/Cart";
 import { FormBasedButton } from "headless-form-based";
-import { AddToQuoteButton } from "headless-rfq";
+import { AddToQuoteButton } from "headless-rfq/Quote";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean };

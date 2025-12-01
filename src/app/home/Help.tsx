@@ -1,4 +1,3 @@
-import React from "react";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import Image from "next/image";
 interface HelpProps {

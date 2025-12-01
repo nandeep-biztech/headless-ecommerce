@@ -26,10 +26,14 @@ import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
 import { Store } from "@/types/common.types";
 import { headerOfferBarSwiperConfig } from "@/config/swiperConfig";
+import { useLogoContext } from "@/contexts/LogoContext";
 
-const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
-  ssr: false,
-});
+const MiniCartWrapper = dynamic(
+  () => import("@/components/Cart/MiniCartWrapper"),
+  {
+    ssr: false,
+  }
+);
 
 const Help = dynamic(
   () => import("headless-ui-components/Header").then((mod) => mod.Help),
@@ -68,7 +72,7 @@ interface Props {
 const Header = ({ headerData, storeConfigurations }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const { isDrawerOpen } = useLogoContext();
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL, storeDetails } = useContext(LocalizationContext);
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
@@ -296,18 +300,18 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
                       />
                     )}
                   </div>
-                  <AccountInfo setIsDrawerOpen={setIsDrawerOpen} />
+                  <AccountInfo />
                 </div>
               </div>
             </div>
           </div>
         </div>
-        
+
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
         )}
       </header>
-      <MiniCart isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+      <MiniCartWrapper />
       <ImagePreloader />
     </>
   );

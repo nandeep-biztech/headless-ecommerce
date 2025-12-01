@@ -65,7 +65,7 @@ const SettingContext = createContext<SettingContextType>({
   guestCheckoutSettings: guestCheckoutConfig,
 });
 
-export const useSetting = (): SettingContextType => useContext(SettingContext);
+export const useSetting = () => useContext(SettingContext);
 
 export const SettingProvider = ({
   children,
@@ -74,122 +74,34 @@ export const SettingProvider = ({
   children: React.ReactNode;
   settings: SettingsAPI.SettingsResponse;
 }) => {
-  const passwordSettings = useMemo(() => {
-    return settings.data?.password ?? passwordConfig;
-  }, [settings]);
+  const contextValue = useMemo(() => {
+    const data: SettingsAPI.SettingsResponse["data"] =
+      settings.data ?? ({} as SettingsAPI.SettingsResponse["data"]);
 
-  const socialSettings = useMemo(() => {
-    return settings.data?.socialLogin ?? socialConfig;
-  }, [settings]);
-
-  const tokenExpirySettings = useMemo(() => {
-    return settings.data?.tokenExpiryHrs ?? tokenExpiryConfig;
-  }, [settings]);
-
-  const cartTaxSettings = useMemo(() => {
-    return settings.data?.taxShippingCartDisplay ?? cartTaxConfig;
-  }, [settings]);
-
-  const taxPriceDisplaySettings = useMemo(() => {
-    return settings.data?.taxPriceDisplay ?? taxPriceDisplayConfig;
-  }, [settings]);
-
-  const shippingOriginSettings = useMemo(() => {
-    return settings.data?.shippingOrigin ?? shippingOrigin;
-  }, [settings]);
-
-  const orderDetailTaxSettings = useMemo(() => {
-    return settings.data?.orderDisplay ?? orderTaxConfig;
-  }, [settings]);
-
-  const blogSettings = useMemo(() => {
-    return settings.data?.blog ?? blogConfig;
-  }, [settings]);
-
-  const shareWishlistSettings = useMemo(() => {
-    return settings.data?.shareWishlist ?? shareWishlistConfig;
-  }, [settings]);
-
-  const customerAddressSettings = useMemo(() => {
-    return settings.data?.customerAddress ?? customerAddressConfig;
-  }, [settings]);
-
-  const recentlyProductsSettings = useMemo(() => {
-    return settings.data?.recentlyProducts ?? recentlyProductsConfig;
-  }, [settings]);
-
-  const currencySettings = useMemo(() => {
-    return settings.data?.currency ?? currencyConfig;
-  }, [settings]);
-
-  const designerSettings = useMemo(() => {
-    return settings.data?.desigerSettings ?? designerSettingConfig;
-  }, [settings]);
-
-  const captchaSettings = useMemo(() => {
-    return settings.data?.captcha ?? captchaConfig;
-  }, [settings]);
-
-  const miscellaneousSettings = useMemo(() => {
-    return settings.data?.miscellaneous ?? miscellaneousConfig;
-  }, [settings]);
-
-  const cookieConsentSettings = useMemo(() => {
-    return settings.data?.cookie ?? cookieConfig;
-  }, [settings]);
-
-  const homePageIdentifier = useMemo(() => {
-    return settings.data?.homePageIdentifier ?? "home";
-  }, [settings]);
-
-  const guestCheckoutSettings = useMemo(() => {
-    return settings.data?.guestCheckout ?? guestCheckoutConfig;
-  }, [settings]);
-
-  const contextValue = useMemo(
-    () => ({
+    return {
       settings,
-      passwordSettings,
-      socialSettings,
-      tokenExpirySettings,
-      cartTaxSettings,
-      shippingOriginSettings,
-      orderDetailTaxSettings,
-      blogSettings,
-      shareWishlistSettings,
-      customerAddressSettings,
-      currencySettings,
-      recentlyProductsSettings,
-      taxPriceDisplaySettings,
-      designerSettings,
-      captchaSettings,
-      miscellaneousSettings,
-      cookieConsentSettings,
-      homePageIdentifier,
-      guestCheckoutSettings,
-    }),
-    [
-      settings,
-      passwordSettings,
-      socialSettings,
-      tokenExpirySettings,
-      cartTaxSettings,
-      shippingOriginSettings,
-      orderDetailTaxSettings,
-      blogSettings,
-      shareWishlistSettings,
-      customerAddressSettings,
-      currencySettings,
-      recentlyProductsSettings,
-      taxPriceDisplaySettings,
-      designerSettings,
-      captchaSettings,
-      miscellaneousSettings,
-      cookieConsentSettings,
-      homePageIdentifier,
-      guestCheckoutSettings,
-    ]
-  );
+      passwordSettings: data?.password ?? passwordConfig,
+      socialSettings: data?.socialLogin ?? socialConfig,
+      tokenExpirySettings: data?.tokenExpiryHrs ?? tokenExpiryConfig,
+      cartTaxSettings: data?.taxShippingCartDisplay ?? cartTaxConfig,
+      shippingOriginSettings: data?.shippingOrigin ?? shippingOrigin,
+      orderDetailTaxSettings: data?.orderDisplay ?? orderTaxConfig,
+      blogSettings: data?.blog ?? blogConfig,
+      shareWishlistSettings: data?.shareWishlist ?? shareWishlistConfig,
+      customerAddressSettings: data?.customerAddress ?? customerAddressConfig,
+      currencySettings: data?.currency ?? currencyConfig,
+      recentlyProductsSettings: data?.recentlyProducts ?? recentlyProductsConfig,
+      taxPriceDisplaySettings: data?.taxPriceDisplay ?? taxPriceDisplayConfig,
+      designerSettings: data?.desigerSettings ?? designerSettingConfig,
+      captchaSettings: data?.captcha ?? captchaConfig,
+      miscellaneousSettings: data?.miscellaneous ?? miscellaneousConfig,
+      cookieConsentSettings: data?.cookie ?? cookieConfig,
+      homePageIdentifier:
+        data?.homePageIdentifier ?? homePageIdentifierConfig,
+      guestCheckoutSettings:
+        data?.guestCheckout ?? guestCheckoutConfig,
+    };
+  }, [settings]);
 
   return (
     <SettingContext.Provider value={contextValue}>
