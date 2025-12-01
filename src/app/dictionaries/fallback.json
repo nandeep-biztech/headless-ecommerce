@@ -45,7 +45,11 @@
     "yes": "Yes",
     "no": "No",
     "descriptionTabTitle": "Description",
-    "additionalInformationTabTitle": "Additional Information"
+    "additionalInformationTabTitle": "Additional Information",
+    "featuredArtists": "Featured Artists",
+    "viewShop": "View Shop",
+    "sellYourArtwork": "Sell Your Artwork",
+    "viewMore": "View More"
   },
   "products": {
     "cart": "Add to Cart",
@@ -111,7 +115,8 @@
     "recentlyWishlistItems": "Recently Wishlist",
     "goToWishlist": "Go to Wishlist",
     "personalizeItButton": "Personalize It",
-    "updatePersonalizeItButton": "Edit Personalize It"
+    "updatePersonalizeItButton": "Edit Personalize It",
+    "designedAndSoldBy": "Designed and sold by"
   },
   "registration": {
     "createAccount": "Create New Account",

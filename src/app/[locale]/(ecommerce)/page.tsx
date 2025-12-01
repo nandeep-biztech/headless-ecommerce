@@ -12,6 +12,9 @@ import BrandedProductsContainer from "@/components/HomePage/BrandedProductsConta
 import BlogContainer from "@/components/Blog/BlogContainer";
 import GenericComponentContainer from "@/components/HomePage/GenericComponentContainer";
 import ProductBlockContainer from "@/components/ProductBlock/ProductBlockContainer";
+import FeaturedArtworksContainer from "@/headless-artist-marketplace/components/FeaturedArtworksContainer";
+import FeaturedArtistContainer from "@/headless-artist-marketplace/components/FeaturedArtistContainer";
+import FeaturedProductsContainer from "@/headless-artist-marketplace/components/FeaturedProductsContainer";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const settings =
@@ -83,6 +86,9 @@ const page = async () => {
       />
     ),
     Blog: <BlogContainer />,
+    FeaturedArtists: <FeaturedArtistContainer />,
+    FeaturedArtworks: <FeaturedArtworksContainer />,
+    FeaturedProducts: <FeaturedProductsContainer />,
   };
 
   const regex = /{{\s*(\w+)\s*}}/g;

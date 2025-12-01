@@ -1,0 +1,40 @@
+  {
+    "status": "success",
+    "message": "ok",
+    "data": {
+      "artworks": [
+        {
+          "id": 1,
+          "artworkImage": "/images/headless-artist-marketplace/images/Artwork_1.png",
+          "artworkTitle": "Beast Buddies Framed Art Print",
+          "artistName": "Inky Paige",
+          "brandPageUrlKey": "lisa-vierkant",
+          "artworkUrlKey": "beast-buddies-framed-art-print"
+        },
+        {
+          "id": 2,
+          "artworkImage": "/images/headless-artist-marketplace/images/Artwork_2.png",
+          "artworkTitle": "Abstract Dreams Canvas",
+          "artistName": "Sarah Mitchell",
+          "brandPageUrlKey": "lisa-vierkant",
+          "artworkUrlKey": "abstract-dreams-canvas"
+        },
+        {
+          "id": 3,
+          "artworkImage": "/images/headless-artist-marketplace/images/Artwork_3.png",
+          "artworkTitle": "Ocean Breeze Watercolor",
+          "artistName": "James Rodriguez",
+          "brandPageUrlKey": "lisa-vierkant",
+          "artworkUrlKey": "ocean-breeze-watercolor"
+        },
+        {
+          "id": 4,
+          "artworkImage": "/images/headless-artist-marketplace/images/Artwork_4.png",
+          "artworkTitle": "Mountain Vista Landscape",
+          "artistName": "Emma Thompson",
+          "brandPageUrlKey": "lisa-vierkant",
+          "artworkUrlKey": "mountain-vista-landscape"
+        }
+      ]
+    }
+  }

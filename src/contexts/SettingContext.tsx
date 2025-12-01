@@ -17,6 +17,7 @@ import {
   cookieConfig,
   homePageIdentifierConfig,
   guestCheckoutConfig,
+  artistMarketPlaceSettingConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -41,6 +42,7 @@ interface SettingContextType {
   cookieConsentSettings: SettingsAPI.CookieSettings;
   homePageIdentifier: string;
   guestCheckoutSettings: SettingsAPI.GuestCheckoutSettings;
+  artistMarketPlaceSettings: SettingsAPI.ArtistMarketPlaceSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -63,6 +65,7 @@ const SettingContext = createContext<SettingContextType>({
   cookieConsentSettings: cookieConfig,
   homePageIdentifier: homePageIdentifierConfig,
   guestCheckoutSettings: guestCheckoutConfig,
+  artistMarketPlaceSettings: artistMarketPlaceSettingConfig,
 });
 
 export const useSetting = (): SettingContextType => useContext(SettingContext);
@@ -146,6 +149,10 @@ export const SettingProvider = ({
     return settings.data?.guestCheckout ?? guestCheckoutConfig;
   }, [settings]);
 
+  const artistMarketPlaceSettings = useMemo(() => {
+    return settings.data?.artistMarketplace ?? artistMarketPlaceSettingConfig;
+  }, [settings]);
+
   const contextValue = useMemo(
     () => ({
       settings,
@@ -167,6 +174,7 @@ export const SettingProvider = ({
       cookieConsentSettings,
       homePageIdentifier,
       guestCheckoutSettings,
+      artistMarketPlaceSettings,
     }),
     [
       settings,
@@ -188,6 +196,7 @@ export const SettingProvider = ({
       cookieConsentSettings,
       homePageIdentifier,
       guestCheckoutSettings,
+      artistMarketPlaceSettings,
     ]
   );
 

@@ -1,0 +1,132 @@
+{
+  "artworks": [
+    {
+      "id": 1,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_1.png",
+      "artworkTitle": "Cute Girl Bunny Face",
+      "artistName": "Lisa Werkant",
+      "brandPageUrlKey": "lisa-vierkant",
+      "artworkUrlKey": "cute-girl-bunny-face"
+    },
+    {
+      "id": 2,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_2.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 3,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_3.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 4,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_4.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 5,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_5.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 6,
+      "artworkImage": "/images/headless-artist-marketplace/images/Atomic_Charm_Artwork.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 7,
+      "artworkImage": "/images/headless-artist-marketplace/images/1a5f15fa9f5200d1b7db8cc0b3252d16ef4c7e95.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 8,
+      "artworkImage": "/images/headless-artist-marketplace/images/451734c74204984a5123124ecc81b8c99a58fc52.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 9,
+      "artworkImage": "/images/headless-artist-marketplace/images/c8da8699c0cf3869a46a5112cc2fbf96c63aed60.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 10,
+      "artworkImage": "/images/headless-artist-marketplace/images/de7ac06f40ba2e3d976f211364c065b5f977712a.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 11,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_1.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 12,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_2.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 13,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_3.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 14,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_4.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 15,
+      "artworkImage": "/images/headless-artist-marketplace/images/Artwork_5.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    },
+    {
+      "id": 16,
+      "artworkImage": "/images/headless-artist-marketplace/images/Atomic_Charm_Artwork.png",
+      "artworkTitle": "Beast Buddies Framed Art Print",
+      "artistName": "Inky Paige",
+      "brandPageUrlKey": "inky-paige",
+      "artworkUrlKey": "beast-buddies-framed-art-print"
+    }
+  ]
+}

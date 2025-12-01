@@ -1,7 +1,7 @@
 "use client";
 
-import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
-import { Logo } from "headless-ui-components/Header";
+import { SettingsAPI, WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
+import {  Logo } from "headless-ui-components/Header";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
@@ -11,7 +11,6 @@ import OfferBar from "./Header/OfferBar";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
 import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
-import HelpSkeleton from "./Header/HelpSkeleton";
 import ImagePreloader from "./Header/ImagePreloader";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
@@ -26,18 +25,12 @@ import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
 import NavBar from "./Header/NavBar";
 import { Store } from "@/types/common.types";
+import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/HomePage";
+import { isMobile } from "@/utils/helpers";
 
 const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
   ssr: false,
 });
-
-const Help = dynamic(
-  () => import("headless-ui-components/Header").then((mod) => mod.Help),
-  {
-    ssr: false,
-    loading: () => <HelpSkeleton />,
-  }
-);
 
 const CurrencySelection = dynamic(
   () =>
@@ -63,9 +56,10 @@ const LanguageSelection = dynamic(
 interface Props {
   headerData: WidgetAPI.GetHeaderInfoResponse;
   storeConfigurations: Store[];
+  settings: SettingsAPI.SettingsResponse;
 }
 
-const Header = ({ headerData, storeConfigurations }: Props) => {
+const Header = ({ headerData, storeConfigurations, settings }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
@@ -233,13 +227,12 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
                   imageAlt={headerData?.data?.logo?.imageAlt ?? ""}
                 />
                 <SearchBar />
-                <Help
-                  ImageComponent={Image}
-                  type="desktop"
-                  contactInfo={
-                    headerData?.data?.contactInfo ?? { number: "", email: "" }
-                  }
-                />
+                {!isMobile() && settings.data?.artistMarketplace?.isArtistMarketplaceEnable && (
+                  <ArtistMarketplaceSellYourArt
+                    type="desktop"
+                    href={settings.data?.artistMarketplace?.registrationUrl ?? ""}
+                  />
+                )}
                 <div className="flex items-center">
                   <div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
                     {languageData.available.length > 1 && (
@@ -278,6 +271,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
           storeDetails={storeDetails}
           onCurrencySelect={handleCurrencySelection}
           getLanguageHref={getLanguageHref}
+          settings={settings}
         />
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
