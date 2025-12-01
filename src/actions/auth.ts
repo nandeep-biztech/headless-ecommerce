@@ -82,12 +82,10 @@ export async function socialLoginUser(
   data: Omit<AuthAPI.SocialLoginBody, "storeId">
 ): Promise<AuthAPI.SocialLoginResponse> {
   try {
-    console.log("socialLoginUser data", data);
     const response = await(await client())
       .request("socialLogin")
       .body(data)
       .execute();
-    console.log("socialLoginUser response", response);
     return response;
   } catch (error) {
     console.error("Failed to login User:", error);
