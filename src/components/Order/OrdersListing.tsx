@@ -176,7 +176,7 @@ const OrdersListing = ({
 
     setTimeout(() => {
       router.push(ROUTES.CART);
-    }, 2000);
+    }, 5000);
   };
 
   const columns = useColumns({ reOrder: handleReOrder });

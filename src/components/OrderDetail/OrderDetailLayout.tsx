@@ -66,7 +66,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
     
     setTimeout(() => {
       router.push(ROUTES.CART);
-    }, 2000);
+    }, 5000);
   };
 
   useEffect(() => {
