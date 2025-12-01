@@ -9,7 +9,7 @@ import { getOrders, reOrder } from "@/actions/order";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import {
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_TABLE,
-  STATUS_COLORS,
+  getStatusColor,
 } from "@/constants";
 import { OrderListSkeletonLoader } from "./OrderListSkeletonLoader";
 import Link from "next/link";
@@ -75,13 +75,10 @@ const useColumns = ({
       cell: (row: OrderListItem) => (
         <p>
           <span
-            className={`${
-              STATUS_COLORS[
-                (
-                  row.statusCode ?? row.status
-                ).toLowerCase() as keyof typeof STATUS_COLORS
-              ]
-            } text-sm font-semibold rounded-full w-fit px-3 py-1 capitalize text-nowrap`}
+            className={`${getStatusColor(
+              row.statusCode,
+              row.status
+            )} text-sm font-semibold rounded-full w-fit px-3 py-1 capitalize text-nowrap`}
           >
             {row.status}
           </span>

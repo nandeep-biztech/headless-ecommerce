@@ -27,7 +27,9 @@ interface Props {
     formData: AddAddressFormData,
     reset: () => void
   ) => Promise<boolean>;
-  handleDeleteAddress: (addressId: number) => Promise<void>;
+  handleDeleteAddress: (
+    addressId: number
+  ) => Promise<AccountAPI.DeleteCustomerAddressResponse>;
   handlePageChange: (page: number) => void;
   fetchStates: (countryId: string) => Promise<void>;
   fetchCountries: () => Promise<void>;
@@ -80,8 +82,10 @@ const AddressCardListing = ({
     setIsDialogOpen(true);
     fetchStates(currentAddress.countryId);
   };
-  const handleOnDelete = (addressId: number) => {
-    handleDeleteAddress(addressId);
+  const handleOnDelete = async (addressId: number) => {
+    return await handleDeleteAddress(addressId).then((response) => {
+      return response.status === "success";
+    });
   };
 
   const { totalPages } = usePagination({
@@ -115,6 +119,17 @@ const AddressCardListing = ({
                   onEdit={handleOnEdit}
                   onDelete={handleOnDelete}
                   onSetAsDefault={handleOnEdit}
+                  confirmDialogConfig={{
+                    title: localization.dialogs.confirmation,
+                    message: localization.dialogs.confirmationMessage.replace(
+                      "{type}",
+                      localization.customer.account.address
+                    ),
+                    confirmButtonTitle: localization.general.yes,
+                    cancelButtonTitle: localization.general.no,
+                    confirmButtonClassName: "btn btn-danger",
+                    cancelButtonClassName: "btn btn-common",
+                  }}
                 />
               ))}
             </div>

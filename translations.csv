@@ -42,6 +42,7 @@ general.getInTouchWithUs,Get In Touch with Us,Contactez-Nous,Mettiti in Contatto
 general.sendMessage,Send Message,Envoyer un Message,Invia Messaggio
 general.more,More,Plus,Di più
 general.yes,Yes,Oui,Sì
+general.no,No,Non,No
 general.descriptionTabTitle,Description,Description,Descrizione
 general.additionalInformationTabTitle,Additional Information,Informations supplémentaires,Informazioni aggiuntive
 products.cart,Add to Cart,Ajouter au Panier,Aggiungi al Carrello
@@ -112,6 +113,8 @@ registration.createAccount,Create New Account,Créer un Nouveau Compte,Crea Nuov
 registration.newCustomers,New Customers,Nouveaux Clients,Nuovi Clienti
 registration.ifYouHaveAnAccount,"If you have an account, sign in with your email address.","Si vous avez un compte, connectez-vous avec votre adresse e-mail.","Se hai un account, accedi con il tuo indirizzo email."
 registration.benefits,"Creating an account has many benefits: check out faster, keep more than one address, track orders and more.","Créer un compte présente de nombreux avantages : passez à la caisse plus rapidement, conservez plusieurs adresses, suivez vos commandes et plus encore.","Creare un account ha molti vantaggi: procedi più velocemente, conserva più di un indirizzo, traccia gli ordini e altro."
+registration.checkoutAsNewCustomer,"Checkout as a new customer","Paiement en tant que nouveau client","Checkout come nuovo cliente"
+registration.checkoutUsingYourAccount,"Checkout using your account","Paiement en utilisant votre compte","Checkout usando il tuo account"
 login.customerLogin,Customer Login,Connexion Client,Accesso Cliente
 login.registeredCustomers,Registered Customers,Clients Enregistrés,Clienti Registrati
 login.ifYouHaveAnAccount,"If you have an account, sign in with your email address.","Si vous avez un compte, connectez-vous avec votre adresse e-mail.","Se hai un account, accedi con il tuo indirizzo email."
@@ -143,7 +146,7 @@ customer.label.message,Message,Message,Messaggio
 customer.account.myAccount,My Account,Mon Compte,Il Mio Account
 customer.account.dashboard,Dashboard,Tableau de Bord,Cruscotto
 customer.account.accountInformation,Account Information,Informations sur le Compte,Informazioni Account
-customer.account.address,Address Book,Carnet d'Adresses,Rubrica Indirizzi
+customer.account.addressBook,Address Book,Carnet d'Adresses,Rubrica Indirizzi
 customer.account.orders,My Orders,Mes Commandes,I Miei Ordini
 customer.account.recentOrders,Recent Orders,Commandes Récentes,Ordini Recenti
 customer.account.wishlist,My Wishlist,Ma Liste de Souhaits,La Mia Lista dei Desideri
@@ -167,6 +170,8 @@ customer.account.last1Year,Last 1 Year,Dernière Année,Ultimo Anno
 customer.account.view,View,Voir,Visualizza
 customer.account.generalSubscriptionLabel,General Subscription,Abonnement Général,Iscrizione Generale
 customer.account.subscriptionOption,Subscription Option,Option d'Abonnement,Opzione di Iscrizione
+customer.account.design,design,design,design
+customer.account.address,address,adresse,indirizzo
 customer.reviews.title,Reviews,Avis,Recensioni
 customer.reviews.postedOn,Posted On,Publié Le,Pubblicato Il
 customer.reviews.approvedStatus,Approved,Approuvé,Approvato
@@ -448,6 +453,10 @@ socialMediaShare.linkedin.title,Share on LinkedIn,Partager sur LinkedIn,Condivid
 socialMediaShare.whatsapp.title,Share on WhatsApp,Partager sur WhatsApp,Condividi su WhatsApp
 socialMediaShare.whatsapp.message,Check out this product:,Découvrez ce produit :,Dai un'occhiata a questo prodotto:
 socialMediaShare.email.title,Share via Email,Partager par E-mail,Condividi via Email
+socialMediaShare.copyLink.title,Copy link,Copier le lien,Copia il link
+socialMediaShare.copyLink.copied,Link copied!,Lien copié !,Link copiato!
 cookieConsent.acceptAll,Accept All,Accepter tout,Accetta tutto
 cookieConsent.rejectAll,Reject All,Refuser tout,Rifiuta tutto
 cookieConsent.cookies,Cookies,Cookies,Cookie
+dialogs.confirmation,Confirmation,Confirmation,Conferma
+dialogs.confirmationMessage,Are you sure you want to delete this {type}?,Êtes-vous sûr de vouloir supprimer ce {type} ?,Sei sicuro di voler eliminare questo {type}?

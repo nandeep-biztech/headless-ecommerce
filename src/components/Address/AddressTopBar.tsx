@@ -1,10 +1,9 @@
 "use client";
 
-import { Dictionary } from "@/modules/translation";
 import React, { useState } from 'react';
 import { AddAddressFormData, AddNewAddressForm, AddressDialog } from 'headless-ui-components/Account';
 import { addNewAddressFormLocalization, addNewAddressErrorLocalization } from './addressLocalization';
-import { AccountAPI } from 'headless-api-wrapper-types';
+import { AccountAPI, Dictionary } from 'headless-api-wrapper-types';
 interface Props {
   lDic: Dictionary;
   clearAlert: () => void;
@@ -36,14 +35,14 @@ const AddressTopBar = ({
     <>
       <div className="border-b mb-4 lg:mb-7 pb-3 lg:pb-5 flex items-center justify-between flex-wrap">
         <h3 className="text-xl lg:text-2xl 2xl:text-3xl font-medium">
-          {lDic.customer.account.address}
+          {lDic.customer.account.addressBook}
         </h3>
         <AddressDialog
           isDialogOpen={isDialogOpen}
           buttonTitle={lDic.customer.addresses.addAddress}
           dialogTitle={lDic.customer.addresses.addNewAddress}
           localization={{
-            close:lDic.customer.label.close
+            close: lDic.customer.label.close,
           }}
           setIsDialogOpen={setIsDialogOpen}
         >
@@ -64,7 +63,7 @@ const AddressTopBar = ({
         </AddressDialog>
       </div>
     </>
-  )
+  );
 }
 
 export default AddressTopBar

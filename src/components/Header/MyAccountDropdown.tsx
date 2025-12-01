@@ -13,13 +13,8 @@ const MyAccountDropdown = () => {
   const { handleLogout } = useAuthenticate();
   return (
     <div className="relative group">
-      <Link
-        href={
-          isLoggedIn
-            ? `${storeURL}${ROUTES.MYACCOUNT_INFORMATION}`
-            : `${storeURL}${ROUTES.LOGIN}`
-        }
-        className="flex items-center justify-end duration-300 ease-in hover:text-primary"
+      <div
+        className="flex items-center justify-end duration-300 ease-in hover:text-primary cursor-pointer"
         title={localization.customer.account.myAccount}
       >
         <p className="flex items-center justify-center">
@@ -46,7 +41,7 @@ const MyAccountDropdown = () => {
             </span>
           )
         )}
-      </Link>
+      </div>
       {isLoggedIn ? (
         <ul className="dropdown-submenu">
           <li>
@@ -60,9 +55,9 @@ const MyAccountDropdown = () => {
           <li>
             <Link
               href={`${storeURL}${ROUTES.MYACCOUNT_ADDRESS}`}
-              title={localization.customer.account.address}
+              title={localization.customer.account.addressBook}
             >
-              {localization.customer.account.address}
+              {localization.customer.account.addressBook}
             </Link>
           </li>
           <li>

@@ -8,7 +8,7 @@ type ProductListSkeletonProps = {
   readonly displayListHeaderSkeleton?: boolean;
 };
 
-const ListItemSkeleton = memo(() => (
+export const ListItemSkeleton = memo(() => (
   <div className="flex flex-wrap items-center border-b pb-7 mb-7 last:border-b-0 last:pb-0 last:mb-0">
     <div className="w-full lg:w-80 rounded-lg">
       <div className="h-[215px]">
@@ -26,7 +26,7 @@ const ListItemSkeleton = memo(() => (
 ));
 ListItemSkeleton.displayName = "ListItemSkeleton";
 
-const GridItemSkeleton = memo(() => (
+export const GridItemSkeleton = memo(() => (
   <div>
     <div className="flex justify-center">
       <div className="bg-gray-300 skeleton rounded-lg w-full h-64"></div>

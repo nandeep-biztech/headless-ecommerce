@@ -532,7 +532,12 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
             description: blog.shortDescription,
             image: blog.image ? [blog.image] : [],
             datePublished: parseDateToISO(blog.date),
-            author: [], // TODO: Add author
+            author: [
+              {
+                name: blog.authorInfo.name,
+                url: blog.authorInfo.urlKey,
+              },
+            ],
             url: `${storeURL}${generateRoute(ROUTES.POST_BLOGS, {
               blogUrl: blogSettings.blogUrl,
               urlKey: blog.urlKey,

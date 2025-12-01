@@ -10,6 +10,7 @@ import {
   getWishlist,
 } from "@/actions/wishlist";
 import { API_ROUTES } from "@/constants/apiRoutes";
+import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -24,6 +25,7 @@ import {
 import { useState } from "react";
 import { isCartExpired } from "@/utils/helpers";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
+import Cookies from "js-cookie";
 
 export const useWishlist = () => {
   const { localization, storeURL } = useLocalization();
@@ -59,6 +61,18 @@ export const useWishlist = () => {
     return false;
   };
 
+  const handleWishlistLoginRedirect = (item: unknown): boolean => {
+    // Store the wishlist item data for later processing after login
+    Cookies.set(COOKIE_STORAGE_KEY.PENDING_WISHLIST_ITEM, JSON.stringify(item));
+
+    // Redirect to login page with redirect parameter to wishlist page and processWishlist flag
+    const loginUrl = `${storeURL}${ROUTES.LOGIN}?redirect=${encodeURIComponent(
+      `${storeURL}${ROUTES.MYACCOUNT_WISHLIST}`
+    )}&processWishlist=true`;
+    window.location.href = loginUrl;
+    return false;
+  };
+
   const addItemToWishlist = async (
     payload: Omit<WishlistAPI.AddToWishlistRequest, "storeId">,
     fromEditCartPage = false,
@@ -68,7 +82,7 @@ export const useWishlist = () => {
 
     // Check login status early to avoid unnecessary API calls
     if (!isLoggedIn) {
-      return handleEmptyResponse();
+      return handleWishlistLoginRedirect(payload);
     }
 
     try {
@@ -213,7 +227,10 @@ export const useWishlist = () => {
   const moveItemToWishlist = async (item: CartAPI.Item) => {
     clearAlert();
 
-    if (!isLoggedIn) return handleEmptyResponse();
+    // Check login status early to avoid unnecessary API calls
+    if (!isLoggedIn) {
+      return handleWishlistLoginRedirect(item);
+    }
 
     try {
       if (!item || !item.itemId) return false;

@@ -46,6 +46,16 @@ export const useAuthenticate = () => {
   const { generateRecaptchaToken } = useRecaptcha();
 
   const handleAlertFromQuery = useCallback(() => {
+    const processWishlist = searchParams.get("processWishlist");
+    const redirect = searchParams.get("redirect");
+    if (processWishlist && redirect) {
+      showAlert(
+        localization.messages.wishlist.notLoggedIn,
+        "info",
+        `${storeURL}${ROUTES.LOGIN}`
+      );
+    }
+
     const alertType = searchParams.get("alert_type");
     const alertMessage = searchParams.get("alert_message");
     const emailParam = searchParams.get("email");
@@ -96,7 +106,11 @@ export const useAuthenticate = () => {
     }
   };
 
-  const handleLogin = async (data: LoginFormData, reset: () => void) => {
+  const handleLogin = async (
+    data: LoginFormData,
+    reset: () => void,
+    redirectUrl?: string
+  ) => {
     clearAlert();
     const dataToSubmit = {
       ...data,
@@ -105,20 +119,30 @@ export const useAuthenticate = () => {
     try {
       const response = await loginUser(dataToSubmit, tokenExpirySettings);
       if (response.status === "success") {
+        setEmail("");
+        revalidateProductSlider();
         localStorage.setItem(LOCAL_STORAGE_KEY.IS_LOGGED_IN, "true");
         reset();
         showAlert(
           response.message || localization.messages.login.success,
           "success"
         );
+
+        let redirectUrlToNavigate = `${storeURL}${ROUTES.HOME}`;
+        if (redirectUrl) {
+          redirectUrlToNavigate = redirectUrl;
+        } else {
+          redirectUrlToNavigate =
+            searchParams.get("redirect") || `${storeURL}${ROUTES.HOME}`;
+          const processWishlist = searchParams.get("processWishlist");
+          if (processWishlist) {
+            redirectUrlToNavigate += `?processWishlist=true`;
+          }
+        }
         const broadcast = new BroadcastChannel(AUTH_BROADHCAST_CHANNEL);
         broadcast.postMessage({ type: "login" });
         broadcast.close();
-
-        const redirectUrl =
-          searchParams.get("redirect") || `${storeURL}${ROUTES.HOME}`;
-        await revalidateProductSlider();
-        window.location.href = redirectUrl;
+        window.location.href = redirectUrlToNavigate;
       } else {
         showAlert(response.message || localization.general.error, "error");
       }
