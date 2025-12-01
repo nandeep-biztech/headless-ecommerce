@@ -1,13 +1,13 @@
 "use client";
 
 import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
-import { HeaderBanner, Logo } from "headless-ui-components/Header";
-import { SwiperContentSlider } from "headless-ui-components/Utilities";
+import { Logo } from "headless-ui-components/Header";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState, useTransition } from "react";
 import AccountInfo from "./Header/AccountInfo";
+import OfferBar from "./Header/OfferBar";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
 import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
@@ -26,7 +26,6 @@ import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
 import NavBar from "./Header/NavBar";
 import { Store } from "@/types/common.types";
-import { headerOfferBarSwiperConfig } from "@/config/swiperConfig";
 
 const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
   ssr: false,
@@ -70,7 +69,6 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-  const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL, storeDetails } = useContext(LocalizationContext);
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn, isLoading } = useCustomerInfo();
@@ -163,34 +161,6 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
     })();
   };
 
-  const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
-    if (!data?.data?.sell) return [];
-
-    return visibleSlides.map((slide) => ({
-      id: slide.ruleId,
-      Component: HeaderBanner,
-      props: {
-        sell: slide,
-        onClose: () => handleSlideClose(slide.ruleId),
-      },
-    }));
-  };
-
-  const handleSlideClose = (slideId: number) => {
-    setVisibleSlides((prev) =>
-      prev.filter((slide) => slide.ruleId !== slideId)
-    );
-  };
-
-  useEffect(() => {
-    // Initialize visible slides when headerData changes
-    if (headerData?.data?.sell) {
-      setVisibleSlides(headerData.data.sell);
-    }
-  }, [headerData]);
-
-  const headerSlides = getHeaderSlides(headerData);
-
   const languageData = headerData?.data?.language ?? {
     available: [],
     defaultStoreCode: "",
@@ -242,11 +212,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
   return (
     <>
       <header id="headerTop">
-        <SwiperContentSlider
-          slides={headerSlides}
-          config={headerOfferBarSwiperConfig}
-          className="mySwiper static"
-        />
+        <OfferBar headerData={headerData} />
         <div
           className={`top-header bg-white ${
             scrolled

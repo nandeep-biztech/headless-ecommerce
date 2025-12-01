@@ -173,7 +173,10 @@ const OrdersListing = ({
     if (response?.status === "failure") {
       localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
     }
-    router.push(ROUTES.CART);
+
+    setTimeout(() => {
+      router.push(ROUTES.CART);
+    }, 2000);
   };
 
   const columns = useColumns({ reOrder: handleReOrder });
