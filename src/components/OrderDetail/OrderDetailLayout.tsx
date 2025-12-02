@@ -17,6 +17,7 @@ import { getStatusColor, ORDER_DETAIL_TABS } from "@/constants";
 import { reOrder } from "@/actions/order";
 import { useSetting } from "@/contexts/SettingContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
+import { useCartDetails } from "@/contexts/CartContext";
 
 interface OrderDetailLayoutProps {
   response:
@@ -39,6 +40,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   const orderDetails = response.data?.orderDetails;
   const [isReordering, setIsReordering] = useState(false);
   const { orderDetailTaxSettings } = useSetting();
+  const { refetchCartDetails } = useCartDetails();
 
   if (!orderDetails) {
     redirect(ROUTES.MYACCOUNT_ORDERS);
@@ -63,10 +65,10 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
     if (response?.status === "failure") {
       localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
     }
-    
-    setTimeout(() => {
+
+    await refetchCartDetails().then(() => {
       router.push(ROUTES.CART);
-    }, 5000);
+    });
   };
 
   useEffect(() => {

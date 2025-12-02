@@ -42,8 +42,6 @@ const ProductBlockContent = ({
     return null;
   }
 
-  console.log("products", products);
-
   // Success state - render products
   return (
     <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">

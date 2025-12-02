@@ -456,7 +456,6 @@ export const useProductDetailActions = ({
           };
           const { designerLink, designerToolData } =
             setUpDesignerData(requiredDesignerData);
-            console.log("designerToolData", designerToolData);
           if (customParam === "formBased") {
             openDesignerOverlay({
               action: designerLink,

@@ -20,6 +20,7 @@ import { sanitizeInput } from "@/utils/trimSpaces";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { useRouter } from "nextjs-toploader/app";
 import { useScrollTop } from "@/hooks/useScrollTop";
+import { useCartDetails } from "@/contexts/CartContext";
 
 interface OrderListItem extends OrderAPI.Order {
   isReordering?: boolean;
@@ -157,7 +158,11 @@ const OrdersListing = ({
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const { localization } = useLocalization();
   const { handleScrollToTop } = useScrollTop();
-  const debouncedFetchOrdersRef = useRef<{ (searchTerm: string): void; cancel(): void } | null>(null); // Ref for the debounced function
+  const debouncedFetchOrdersRef = useRef<{
+    (searchTerm: string): void;
+    cancel(): void;
+  } | null>(null); // Ref for the debounced function
+  const { refetchCartDetails } = useCartDetails();
 
   const router = useRouter();
   const handleReOrder = async (orderId: string) => {
@@ -174,9 +179,9 @@ const OrdersListing = ({
       localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
     }
 
-    setTimeout(() => {
+    await refetchCartDetails().then(() => {
       router.push(ROUTES.CART);
-    }, 5000);
+    });
   };
 
   const columns = useColumns({ reOrder: handleReOrder });
