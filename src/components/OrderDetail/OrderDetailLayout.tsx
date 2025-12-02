@@ -12,7 +12,6 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import Link, { LinkProps } from "next/link";
 import { PRINTING_ROUTES, ROUTES } from "@/constants/route";
 import { redirect } from "next/navigation";
-import { useRouter } from "nextjs-toploader/app";
 import { getStatusColor, ORDER_DETAIL_TABS } from "@/constants";
 import { reOrder } from "@/actions/order";
 import { useSetting } from "@/contexts/SettingContext";
@@ -34,11 +33,12 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   response,
   tab,
 }) => {
-  const router = useRouter();
-  const { localization } = useLocalization();
+  const { localization, storeURL } = useLocalization();
   const { setSEODetails } = useSEODetails();
   const orderDetails = response.data?.orderDetails;
-  const [isReordering, setIsReordering] = useState(false);
+  const [reorderingOrders, setReorderingOrders] = useState<
+    Record<string, boolean>
+  >({});
   const { orderDetailTaxSettings } = useSetting();
   const { refetchCartDetails } = useCartDetails();
 
@@ -60,15 +60,30 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
   }, [orderDetails, tab]);
 
   const handleReOrder = async () => {
-    setIsReordering(true);
-    const response = await reOrder(orderDetails.orderId);
-    if (response?.status === "failure") {
-      localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
+    setReorderingOrders((prev) => ({
+      ...prev,
+      [orderDetails.orderId]: true,
+    }));
+    try {
+      const response = await reOrder(orderDetails.orderId);
+      if (response?.status === "failure") {
+        localStorage.setItem(
+          "reOrderMessage",
+          JSON.stringify(response.message)
+        );
+      }
+      await refetchCartDetails().then(() => {
+        window.location.href = `${storeURL}${ROUTES.CART}`;
+      });
+    } catch (error) {
+      console.error("Error during reorder:", error);
+    } finally {
+      setReorderingOrders((prev) => {
+        const updated = { ...prev };
+        delete updated[orderDetails.orderId];
+        return updated;
+      });
     }
-
-    await refetchCartDetails().then(() => {
-      router.push(ROUTES.CART);
-    });
   };
 
   useEffect(() => {
@@ -110,7 +125,7 @@ const OrderDetailLayout: React.FC<OrderDetailLayoutProps> = ({
           orderDetails.statusCode,
           orderDetails.status
         )}
-        isReordering={isReordering}
+        isReordering={reorderingOrders[orderDetails.orderId] ?? false}
       />
 
       {tab === ORDER_DETAIL_TABS.ITEMS_ORDERED && orderHistories.length > 0 && (
