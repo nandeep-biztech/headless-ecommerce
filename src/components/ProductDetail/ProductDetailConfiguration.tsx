@@ -448,7 +448,6 @@ const ProductDetailConfiguration = ({
       action: SubmissionMode
     ) => {
       if (action === "designIt") {
-        console.log("Design It button clicked");
         form.handleSubmit(
           "designIt",
           designItButtonHandler("designIt")
