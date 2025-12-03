@@ -7,7 +7,8 @@ import { fetchClient } from '@/lib/fetchClient';
 import { BreadcrumbItem } from '@/types/productList.types';
 import { CmsPageAPI } from 'headless-api-wrapper-types';
 import { ContactUsForm, ContactUsFormData } from 'headless-ui-components/CMSPage';
-import { Breadcrumb, DynamicHTMLRenderer } from 'headless-ui-components/Utilities';
+import {  DynamicHTMLRenderer } from 'headless-ui-components/DynamicHTMLRenderer';
+import { Breadcrumb } from 'headless-ui-components/Utilities';
 import { Alert, useAlert } from 'headless-ui-components/Utilities/Alert';
 import Link from 'next/link';
 import React, { useEffect, useState } from 'react'

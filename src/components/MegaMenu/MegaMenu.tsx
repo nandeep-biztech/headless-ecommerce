@@ -1,4 +1,4 @@
-import { MegaMenuItem, MoreLink } from "headless-ui-components/Header/MegaMenu";
+import { MegaMenuItem, MoreLink } from "headless-ui-components/MegaMenu";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
 import Image from "next/image";

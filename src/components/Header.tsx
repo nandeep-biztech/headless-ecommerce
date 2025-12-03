@@ -2,7 +2,7 @@
 
 import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { HeaderBanner, Logo } from "headless-ui-components/Header";
-import { SwiperContentSlider } from "headless-ui-components/Utilities";
+import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";

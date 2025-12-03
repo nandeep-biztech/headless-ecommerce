@@ -1,7 +1,6 @@
 "use client";
 import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
 import React, { startTransition, useEffect, useState } from "react";
-import HeaderSlider from "./HeaderSlider";
 import Header from "./Header";
 import { useLogoContext } from "@/contexts/LogoContext";
 import { Store } from "@/types/common.types";
@@ -18,7 +17,7 @@ import { usePathname } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { generateLanguageHref, isMobile } from "@/utils/helpers";
 import { currencyConfig } from "@/utils/validation";
-import NavBar from "@/components/Header/NavBar";
+import HeaderSliderSkeleton from "./HeaderSliderSkeleton";
 
 const MiniCartWrapper = dynamic(
   () => import("@/components/Cart/MiniCartWrapper"),
@@ -26,6 +25,15 @@ const MiniCartWrapper = dynamic(
     ssr: false,
   }
 );
+
+const NavBar = dynamic(() => import("@/components/Header/NavBar"), {
+  ssr: false,
+});
+
+const HeaderSlider = dynamic(() => import("./HeaderSlider"), {
+  ssr: false,
+  loading: () => <HeaderSliderSkeleton />,
+});
 
 interface HeaderWrapperProps {
   headerData: WidgetAPI.GetHeaderInfoResponse;

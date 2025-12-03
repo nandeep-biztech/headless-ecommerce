@@ -1,7 +1,7 @@
 "use client";
 import swiperConfig from "@/config/swiperConfig";
 import { CategoryCard } from "headless-ui-components/Category";
-import { SwiperContentSlider } from "headless-ui-components/Utilities";
+import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
 import Image from "next/image";
 import categoryProps from "./categoryProps";
 import { CategoryAPI } from "headless-api-wrapper-types";
