@@ -62,8 +62,8 @@ export const useUserActivity = (
       passive: true,
     });
     document.addEventListener("mouseup", loadOnInteraction, { passive: true });
-    document.addEventListener("mouseenter", loadOnInteraction, { passive: true });
-    document.addEventListener("mouseleave", loadOnInteraction, { passive: true });
+    // document.addEventListener("mouseenter", loadOnInteraction, { passive: true });
+    // document.addEventListener("mouseleave", loadOnInteraction, { passive: true });
     document.addEventListener("change", loadOnInteraction, { passive: true });
     document.addEventListener("input", loadOnInteraction, { passive: true });
     document.addEventListener("submit", loadOnInteraction, { passive: true });
