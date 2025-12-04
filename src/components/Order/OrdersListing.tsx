@@ -18,25 +18,24 @@ import { ROUTES } from "@/constants/route";
 import { getStartEndDate } from "./helper";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
-import { useRouter } from "nextjs-toploader/app";
 import { useScrollTop } from "@/hooks/useScrollTop";
+import { useCartDetails } from "@/contexts/CartContext";
 
-interface OrderListItem extends OrderAPI.Order {
-  isReordering?: boolean;
-}
 
 const useColumns = ({
   reOrder,
+  reorderingOrders,
 }: {
   reOrder: (orderId: string) => Promise<void>;
+  reorderingOrders: Record<string, boolean>;
 }) => {
   const { localization, storeURL } = useLocalization();
 
   return [
     {
       name: localization.orderDetails.order,
-      selector: (row: OrderListItem) => row.orderId,
-      cell: (row: OrderListItem) => (
+      selector: (row: OrderAPI.Order) => row.orderId,
+      cell: (row: OrderAPI.Order) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">{row.orderId}</span>
         </p>
@@ -44,8 +43,8 @@ const useColumns = ({
     },
     {
       name: localization.customer.account.date,
-      selector: (row: OrderListItem) => row.date,
-      cell: (row: OrderListItem) => (
+      selector: (row: OrderAPI.Order) => row.date,
+      cell: (row: OrderAPI.Order) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">{row.date}</span>
         </p>
@@ -53,8 +52,8 @@ const useColumns = ({
     },
     {
       name: localization.customer.account.shipTo,
-      selector: (row: OrderListItem) => row.shipTo,
-      cell: (row: OrderListItem) => (
+      selector: (row: OrderAPI.Order) => row.shipTo,
+      cell: (row: OrderAPI.Order) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">{row.shipTo}</span>
         </p>
@@ -62,8 +61,8 @@ const useColumns = ({
     },
     {
       name: localization.cart.orderTotal,
-      selector: (row: OrderListItem) => row.orderTotal,
-      cell: (row: OrderListItem) => (
+      selector: (row: OrderAPI.Order) => row.orderTotal,
+      cell: (row: OrderAPI.Order) => (
         <p className="flex items-center *:text-base *:text-nowrap w-full lg:w-auto">
           <span className="text-lightgray">{row.orderTotal}</span>
         </p>
@@ -71,8 +70,8 @@ const useColumns = ({
     },
     {
       name: localization.customer.account.status,
-      selector: (row: OrderListItem) => row.status,
-      cell: (row: OrderListItem) => (
+      selector: (row: OrderAPI.Order) => row.status,
+      cell: (row: OrderAPI.Order) => (
         <p>
           <span
             className={`${getStatusColor(
@@ -87,7 +86,7 @@ const useColumns = ({
     },
     {
       name: localization.customer.account.actions,
-      cell: (row: OrderListItem) => (
+      cell: (row: OrderAPI.Order) => (
         <p className="flex items-center gap-x-3 *:text-base *:text-nowrap w-full lg:w-auto">
           <Link
             href={`${storeURL}/${generateRoute(ROUTES.MYACCOUNT_ORDER_DETAILS, {
@@ -104,7 +103,7 @@ const useColumns = ({
             <i
               className={`fa-solid fa-arrows-rotate text-lightgray cursor-pointer transition-all duration-300 ease-in 
               ${
-                row.isReordering
+                reorderingOrders[row.orderId]
                   ? "fa-spin text-gray-400 cursor-not-allowed"
                   : "hover:text-primary"
               }`}
@@ -152,31 +151,48 @@ const OrdersListing = ({
   setDate,
   setActiveFilter,
 }: OrdersListingProps) => {
-  const [orders, setOrders] = useState<OrderListItem[]>();
+  const [orders, setOrders] = useState<OrderAPI.Order[]>();
   const [pagination, setPagination] = useState<ProductAPI.Pagination>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
-  const { localization } = useLocalization();
+  const [reorderingOrders, setReorderingOrders] = useState<
+    Record<string, boolean>
+  >({});
+  const { localization, storeURL } = useLocalization();
   const { handleScrollToTop } = useScrollTop();
-  const debouncedFetchOrdersRef = useRef<{ (searchTerm: string): void; cancel(): void } | null>(null); // Ref for the debounced function
+  const debouncedFetchOrdersRef = useRef<{
+    (searchTerm: string): void;
+    cancel(): void;
+  } | null>(null); // Ref for the debounced function
+  const { refetchCartDetails } = useCartDetails();
 
-  const router = useRouter();
   const handleReOrder = async (orderId: string) => {
-    setOrders(
-      orders?.map((order) => {
-        if (order.orderId === orderId) {
-          return { ...order, isReordering: true };
-        }
-        return order;
-      })
-    );
-    const response = await reOrder(orderId);
-    if (response?.status === "failure") {
-      localStorage.setItem("reOrderMessage", JSON.stringify(response.message));
+    setReorderingOrders((prev) => ({ ...prev, [orderId]: true }));
+    try {
+      const response = await reOrder(orderId);
+      if (response?.status === "failure") {
+        localStorage.setItem(
+          "reOrderMessage",
+          JSON.stringify(response.message)
+        );
+      }
+      await refetchCartDetails().then(() => {
+        window.location.href = `${storeURL}${ROUTES.CART}`;
+      });
+    } catch (error) {
+      console.error("Error during reorder:", error);
+    } finally {
+      setReorderingOrders((prev) => {
+        const updated = { ...prev };
+        delete updated[orderId];
+        return updated;
+      });
     }
-    router.push(ROUTES.CART);
   };
 
-  const columns = useColumns({ reOrder: handleReOrder });
+  const columns = useColumns({
+    reOrder: handleReOrder,
+    reorderingOrders,
+  });
 
   const fetchOrders = async (
     payload: Omit<OrderAPI.GetAccountOrderRequest, "storeId">,
@@ -385,7 +401,7 @@ const OrdersListing = ({
         {isLoading ? (
           <OrderListSkeletonLoader isForListing={isForListing} />
         ) : (
-          <Table<OrderListItem>
+          <Table<OrderAPI.Order>
             columns={columns}
             data={orders ?? []}
             paginationData={pagination ?? ({} as ProductAPI.Pagination)}

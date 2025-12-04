@@ -24,10 +24,10 @@ import {
 import {
   AccountAPI,
   CartAPI,
+  CartWishListFormData,
   ProductAPI,
   QuoteAPI,
 } from "headless-api-wrapper-types";
-import { CartWishListFormData } from "headless-ui-components/Cart/CartForm";
 import {
   useAlert,
   useMultipleAlerts,

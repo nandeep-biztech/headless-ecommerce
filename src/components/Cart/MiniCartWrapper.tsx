@@ -30,12 +30,14 @@ const MiniCartWrapper = () => {
         )}
       </div>
       {isDrawerOpen && (
-        <div
+        <button
+          type="button"
+          aria-label="Close cart"
           className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
             isDrawerOpen ? "opacity-60" : "opacity-0"
           }`}
           onClick={onClose}
-        ></div>
+        ></button>
       )}
       {isDisableGuestCheckoutOpen && (
         <DisableGuestCheckoutPopup

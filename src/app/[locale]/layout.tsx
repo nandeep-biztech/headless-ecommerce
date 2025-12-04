@@ -24,8 +24,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
   return {
     robots: {
-      index: false,
-      follow: false,
+      index: true,
+      follow: true,
     },
     alternates: {
       canonical: canonicalUrl,
@@ -73,11 +73,9 @@ export default async function RootLayout({
   ]);
 
   const localeToUse = locale ?? process.env.DEFAULT_LOCALE ?? "en";
-  const isAnalyticsEnabled = process.env.NEXT_ENABLE_ANALYTICS === "true";
 
   return (
     <html lang={convertLocaleToBCP47(localeToUse)}>
-      {isAnalyticsEnabled && (
         <head>
           <AnalyticsHeadScripts
             headerHtml={settings.data?.miscellaneous?.header ?? ""}
@@ -103,7 +101,6 @@ export default async function RootLayout({
             locale={localeToUse}
           />
         </head>
-      )}
       <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
         <ScrollPreserver>
           <LayoutData localeToUse={localeToUse} settings={settings}>

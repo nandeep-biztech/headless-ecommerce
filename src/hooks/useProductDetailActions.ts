@@ -3,23 +3,21 @@ import {
   ProductPrices,
 } from "@/components/ProductDetail/ProductDetail.types";
 import {
+  CanvasResizingOptionFormData,
   CartAPI,
+  CartWishListFormData,
+  PrintingMethodFormData,
   ProductAPI,
   QuoteAPI,
   WishlistAPI,
 } from "headless-api-wrapper-types";
-import {
-  CanvasResizingOptionFormData,
-  CartWishListFormData,
-  PrintingMethodFormData,
-} from "headless-ui-components/Cart/CartForm";
 import { useCallback, useState, useRef, SetStateAction, Dispatch } from "react";
 import { useDesignerTool } from "./useDesignerTool";
 import { AttributeOptions } from "headless-ui-components/ProductDetails";
 import { useRouter } from "next/navigation";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { ROUTES } from "@/constants/route";
-import { useDesignerOverlay } from "headless-form-based";
+import { useDesignerOverlay } from "headless-form-based/contexts";
 
 interface ProductDetailActionsProps {
   baseProduct: ProductAPI.ProductDetailsResult;

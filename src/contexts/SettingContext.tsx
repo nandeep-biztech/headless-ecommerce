@@ -17,6 +17,7 @@ import {
   cookieConfig,
   homePageIdentifierConfig,
   guestCheckoutConfig,
+  artistMarketPlaceSettingConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -41,6 +42,7 @@ interface SettingContextType {
   cookieConsentSettings: SettingsAPI.CookieSettings;
   homePageIdentifier: string;
   guestCheckoutSettings: SettingsAPI.GuestCheckoutSettings;
+  artistMarketPlaceSettings: SettingsAPI.ArtistMarketPlaceSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -63,6 +65,7 @@ const SettingContext = createContext<SettingContextType>({
   cookieConsentSettings: cookieConfig,
   homePageIdentifier: homePageIdentifierConfig,
   guestCheckoutSettings: guestCheckoutConfig,
+  artistMarketPlaceSettings: artistMarketPlaceSettingConfig,
 });
 
 export const useSetting = () => useContext(SettingContext);
@@ -96,10 +99,9 @@ export const SettingProvider = ({
       captchaSettings: data?.captcha ?? captchaConfig,
       miscellaneousSettings: data?.miscellaneous ?? miscellaneousConfig,
       cookieConsentSettings: data?.cookie ?? cookieConfig,
-      homePageIdentifier:
-        data?.homePageIdentifier ?? homePageIdentifierConfig,
-      guestCheckoutSettings:
-        data?.guestCheckout ?? guestCheckoutConfig,
+      homePageIdentifier: data?.homePageIdentifier ?? homePageIdentifierConfig,
+      guestCheckoutSettings: data?.guestCheckout ?? guestCheckoutConfig,
+      artistMarketPlaceSettings: data?.artistMarketplace ?? artistMarketPlaceSettingConfig,
     };
   }, [settings]);
 

@@ -1,17 +1,15 @@
 "use client";
 
-import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
-import { HeaderBanner, Logo } from "headless-ui-components/Header";
-import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
+import { WidgetAPI, WishlistAPI, SettingsAPI } from "headless-api-wrapper-types";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
 import { useContext, useEffect, useState, useTransition } from "react";
 import AccountInfo from "./Header/AccountInfo";
+import OfferBar from "./Header/OfferBar";
 import SearchBar from "./SearchBar";
 import dynamic from "next/dynamic";
 import CurrencyLanguageSkeleton from "./Header/CurrencyLanguageSkeleton";
-import HelpSkeleton from "./Header/HelpSkeleton";
 import ImagePreloader from "./Header/ImagePreloader";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
@@ -25,21 +23,15 @@ import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
 import { Store } from "@/types/common.types";
-import { headerOfferBarSwiperConfig } from "@/config/swiperConfig";
 import { useLogoContext } from "@/contexts/LogoContext";
+import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/HomePage";
+import { isMobile } from "@/utils/helpers";
+import { Logo } from "headless-ui-components/Header";
 
 const MiniCartWrapper = dynamic(
   () => import("@/components/Cart/MiniCartWrapper"),
   {
     ssr: false,
-  }
-);
-
-const Help = dynamic(
-  () => import("headless-ui-components/Header").then((mod) => mod.Help),
-  {
-    ssr: false,
-    loading: () => <HelpSkeleton />,
   }
 );
 
@@ -67,13 +59,13 @@ const LanguageSelection = dynamic(
 interface Props {
   headerData: WidgetAPI.GetHeaderInfoResponse;
   storeConfigurations: Store[];
+  settings: SettingsAPI.SettingsResponse;
 }
 
-const Header = ({ headerData, storeConfigurations }: Props) => {
+const Header = ({ headerData, storeConfigurations, settings }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { isDrawerOpen } = useLogoContext();
-  const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
   const { storeURL, storeDetails } = useContext(LocalizationContext);
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn, isLoading } = useCustomerInfo();
@@ -166,34 +158,6 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
     })();
   };
 
-  const getHeaderSlides = (data: WidgetAPI.GetHeaderInfoResponse) => {
-    if (!data?.data?.sell) return [];
-
-    return visibleSlides.map((slide) => ({
-      id: slide.ruleId,
-      Component: HeaderBanner,
-      props: {
-        sell: slide,
-        onClose: () => handleSlideClose(slide.ruleId),
-      },
-    }));
-  };
-
-  const handleSlideClose = (slideId: number) => {
-    setVisibleSlides((prev) =>
-      prev.filter((slide) => slide.ruleId !== slideId)
-    );
-  };
-
-  useEffect(() => {
-    // Initialize visible slides when headerData changes
-    if (headerData?.data?.sell) {
-      setVisibleSlides(headerData.data.sell);
-    }
-  }, [headerData]);
-
-  const headerSlides = getHeaderSlides(headerData);
-
   const languageData = headerData?.data?.language ?? {
     available: [],
     defaultStoreCode: "",
@@ -245,11 +209,7 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
   return (
     <>
       <header id="headerTop">
-        <SwiperContentSlider
-          slides={headerSlides}
-          config={headerOfferBarSwiperConfig}
-          className="mySwiper static"
-        />
+        <OfferBar headerData={headerData} />
         <div
           className={`top-header bg-white ${
             scrolled
@@ -270,13 +230,12 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
                   imageAlt={headerData?.data?.logo?.imageAlt ?? ""}
                 />
                 <SearchBar />
-                <Help
-                  ImageComponent={Image}
-                  type="desktop"
-                  contactInfo={
-                    headerData?.data?.contactInfo ?? { number: "", email: "" }
-                  }
-                />
+                {!isMobile() && settings.data?.artistMarketplace?.isArtistMarketplaceEnable && (
+                  <ArtistMarketplaceSellYourArt
+                    type="desktop"
+                    href={settings.data?.artistMarketplace?.registrationUrl ?? ""}
+                  />
+                )}
                 <div className="flex items-center">
                   <div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
                     {languageData.available.length > 1 && (
@@ -306,7 +265,6 @@ const Header = ({ headerData, storeConfigurations }: Props) => {
             </div>
           </div>
         </div>
-
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
         )}

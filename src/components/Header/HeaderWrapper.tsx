@@ -1,7 +1,6 @@
 "use client";
 import { WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
 import React, { startTransition, useEffect, useState } from "react";
-import Header from "./Header";
 import { useLogoContext } from "@/contexts/LogoContext";
 import { Store } from "@/types/common.types";
 import ImagePreloader from "@/components/Header/ImagePreloader";
@@ -18,6 +17,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { generateLanguageHref, isMobile } from "@/utils/helpers";
 import { currencyConfig } from "@/utils/validation";
 import HeaderSliderSkeleton from "./HeaderSliderSkeleton";
+import Header from "./Header";
 
 const MiniCartWrapper = dynamic(
   () => import("@/components/Cart/MiniCartWrapper"),
@@ -115,6 +115,7 @@ const HeaderWrapper = ({
         const response: WidgetAPI.MegaMenuResponse = await fetchClient
           .endpoint(API_ROUTES.GET_MEGA_MENU)
           .get();
+          console.log("megamenu response", response);
         if (response?.status === "success") {
           setMegaMenuData(response);
         }

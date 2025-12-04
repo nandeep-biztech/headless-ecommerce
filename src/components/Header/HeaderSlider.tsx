@@ -3,7 +3,7 @@ import { WidgetAPI } from "headless-api-wrapper-types";
 import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
 import { HeaderBanner } from "headless-ui-components/Header";
 import { useEffect, useMemo, useState, useCallback } from "react";
-import { headerOfferBarSwiperConfig } from "@/config/swiperConfig";
+import { offerBarSwiperConfig } from "@/config/swiperConfig";
 
 interface HeaderSliderProps {
   headerData: WidgetAPI.GetHeaderInfoResponse;
@@ -39,7 +39,7 @@ const HeaderSlider = ({ headerData }: HeaderSliderProps) => {
   return (
     <SwiperContentSlider
       slides={headerSlides}
-      config={headerOfferBarSwiperConfig}
+      config={offerBarSwiperConfig}
       className="mySwiper static"
     />
   );

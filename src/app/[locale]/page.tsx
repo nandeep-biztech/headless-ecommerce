@@ -13,6 +13,9 @@ import BlogContainer from "@/components/Blog/BlogContainer";
 import GenericComponentContainer from "@/components/HomePage/GenericComponentContainer";
 import BannerSkeleton from "@/components/HomePage/BannerSkeleton";
 import ProductBlockContainer from "@/components/ProductBlock/ProductBlockContainer";
+import FeaturedArtworksContainer from "@/headless-artist-marketplace/components/FeaturedArtworksContainer";
+import FeaturedArtistContainer from "@/headless-artist-marketplace/components/FeaturedArtistContainer";
+import FeaturedProductsContainer from "@/headless-artist-marketplace/components/FeaturedProductsContainer";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const settings =
@@ -29,7 +32,6 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const page = async () => {
-  // const renderStart = Date.now();
   const [lDic, settings] = await Promise.all([
     getLocaleDictionary(),
     fetchSettings(),
@@ -91,6 +93,9 @@ const page = async () => {
       />
     ),
     Blog: <BlogContainer />,
+    FeaturedArtists: <FeaturedArtistContainer />,
+    FeaturedArtworks: <FeaturedArtworksContainer />,
+    FeaturedProducts: <FeaturedProductsContainer />,
   };
 
   const regex = /{{\s*(\w+)\s*}}/g;
@@ -111,12 +116,6 @@ const page = async () => {
     }
   }
 
-  // const renderDuration = Date.now() - renderStart;
-  try {
-    // console.info(`page / (home) server render took ${renderDuration}ms`);
-  } catch {
-    /* ignore logging errors */
-  }
   return <RenderHtml htmlContent={template} components={components} />;
 };
 

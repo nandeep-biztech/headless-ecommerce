@@ -299,7 +299,7 @@ export const generateLanguageHref = (
 
   let actualPath = currentPathname;
   if (currentStoreDetails?.withCode === true) {
-    actualPath = currentPathname.replace(/^\/[a-z]{2}/, "");
+    actualPath = currentPathname.replace(/^\/[a-z]+(_[a-z]+)*/, "");
   }
 
   const protocol = process.env.NODE_ENV === "production" ? "https" : "http";

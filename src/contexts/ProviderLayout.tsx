@@ -1,29 +1,29 @@
 "use client";
-
-import { LocalizationProvider } from "@/contexts/LocalizationContext";
-import React, { useCallback, useEffect, useState } from "react";
-import { CustomerProvider } from "./CustomerContext";
-import { useRouter, useSearchParams } from "next/navigation";
+import { DEFAULT_IMAGE_PATH } from "@/constants";
+import { API_ROUTES } from "@/constants/apiRoutes";
 import {
   AUTH_BROADHCAST_CHANNEL,
   LOCAL_STORAGE_KEY,
 } from "@/constants/customer";
-import { useCustomer } from "@/hooks/useCustomer";
-import { WishlistProvider } from "./WishlistContext";
-import { CartProvider } from "./CartContext";
-import { Dictionary, SettingsAPI } from "headless-api-wrapper-types";
-import { SettingProvider } from "./SettingContext";
-import { QuoteProvider } from "./QuoteContext";
-import { Store } from "@/types/common.types";
-import { useRecaptcha } from "@/hooks/useRecaptcha";
-import { AppConfigProvider } from "headless-ui-components/contexts";
-import { API_ROUTES } from "@/constants/apiRoutes";
 import { ROUTES } from "@/constants/route";
-import Link from "next/link";
-import Image from "next/image";
-import { DEFAULT_IMAGE_PATH } from "@/constants";
-import { DesignerOverlayProvider } from "headless-form-based";
+import { CartProvider } from "@/contexts/CartContext";
+import { CustomerProvider } from "@/contexts/CustomerContext";
+import { LocalizationProvider } from "@/contexts/LocalizationContext";
+import { LogoProvider } from "@/contexts/LogoContext";
+import { QuoteProvider } from "@/contexts/QuoteContext";
+import { SettingProvider } from "@/contexts/SettingContext";
+import { WishlistProvider } from "@/contexts/WishlistContext";
 import { useCart } from "@/hooks/useCart";
+import { useCustomer } from "@/hooks/useCustomer";
+import { useRecaptcha } from "@/hooks/useRecaptcha";
+import { Store } from "@/types/common.types";
+import { Dictionary, SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
+import { DesignerOverlayProvider } from "headless-form-based/contexts";
+import { AppConfigProvider } from "headless-ui-components/contexts";
+import Image from "next/image";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useCallback, useEffect } from "react";
 
 const ProviderLayout = ({
   children,
@@ -31,6 +31,7 @@ const ProviderLayout = ({
   locale,
   storeURL,
   storeDetails,
+  logo,
   settings,
   isPrintingPage,
 }: {
@@ -39,12 +40,12 @@ const ProviderLayout = ({
   locale: string;
   storeURL: string;
   storeDetails: Store | null;
+  logo: WidgetAPI.Logo | null;
   settings: SettingsAPI.SettingsResponse;
   isPrintingPage: boolean;
 }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [isReady, setIsReady] = useState(false);
   const {
     isLoggedIn,
     customerInfo,
@@ -52,7 +53,9 @@ const ProviderLayout = ({
     fetchCustomerInfo,
     setCustomerInfo,
   } = useCustomer();
+
   const { createCart } = useCart();
+
   // Initialize reCAPTCHA (handles lazy loading automatically)
   useRecaptcha(settings.data?.captcha?.reCaptchaSiteKey, isPrintingPage);
 
@@ -80,7 +83,6 @@ const ProviderLayout = ({
     } else {
       (async () => {
         await createCart(false);
-        setIsReady(true);
       })();
     }
 
@@ -107,45 +109,46 @@ const ProviderLayout = ({
       window.removeEventListener("beforeunload", handleBeforeUnload);
     };
   }, [router, searchParams, handleSocialLoginParam, fetchCustomerInfo]);
-
-  if (!isReady) return null;
-
   return (
     <SettingProvider settings={settings}>
-      <LocalizationProvider
-        localization={localization}
-        locale={locale}
-        storeURL={storeURL}
-        storeDetails={storeDetails}
-      >
-        <CustomerProvider
-          customerInfo={customerInfo}
-          isLoggedIn={isLoggedIn}
-          isLoading={isLoading}
-          fetchCustomerInfo={fetchCustomerInfo}
-          setCustomerInfo={setCustomerInfo}
+      <LogoProvider logo={logo}>
+        <LocalizationProvider
+          localization={localization}
+          locale={locale}
+          storeURL={storeURL}
+          storeDetails={storeDetails}
         >
-          <AppConfigProvider
-            API_ROUTES={API_ROUTES}
-            ROUTES={ROUTES}
-            router={router}
-            searchParams={searchParams}
-            localization={localization}
-            storeURL={storeURL}
-            LinkComponent={Link}
-            ImageComponent={Image}
-            defaultImagePath={DEFAULT_IMAGE_PATH}
+          <CustomerProvider
+            customerInfo={customerInfo}
+            isLoggedIn={isLoggedIn}
+            isLoading={isLoading}
+            fetchCustomerInfo={fetchCustomerInfo}
+            setCustomerInfo={setCustomerInfo}
           >
-            <CartProvider>
-              <WishlistProvider>
-                <QuoteProvider>
-                  <DesignerOverlayProvider>{children}</DesignerOverlayProvider>
-                </QuoteProvider>
-              </WishlistProvider>
-            </CartProvider>
-          </AppConfigProvider>
-        </CustomerProvider>
-      </LocalizationProvider>
+            <AppConfigProvider
+              API_ROUTES={API_ROUTES}
+              ROUTES={ROUTES}
+              router={router}
+              searchParams={searchParams}
+              localization={localization}
+              storeURL={storeURL}
+              LinkComponent={Link}
+              ImageComponent={Image}
+              defaultImagePath={DEFAULT_IMAGE_PATH}
+            >
+              <CartProvider>
+                <WishlistProvider>
+                  <QuoteProvider>
+                    <DesignerOverlayProvider>
+                      {children}
+                    </DesignerOverlayProvider>
+                  </QuoteProvider>
+                </WishlistProvider>
+              </CartProvider>
+            </AppConfigProvider>
+          </CustomerProvider>
+        </LocalizationProvider>
+      </LogoProvider>
     </SettingProvider>
   );
 };

@@ -2,11 +2,13 @@ import { generateUUID } from "@/utils/helpers";
 
 const ProductListBreadcrumbsSkeleton = ({
   length = 3,
+  className = "border-t border-b bg-lightbg mb-[40px] xl:mb-[54px] 2xl:mb-[70px]",
 }: {
   length?: number;
+  className?: string;
 }) => {
   return (
-    <div className="border-t border-b bg-lightbg mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
+    <div className={className}>
       <div className="container">
         <nav className="breadcrumb" aria-label="Loading breadcrumb">
           <ol className="flex items-center py-2">
@@ -27,7 +29,7 @@ const ProductListBreadcrumbsSkeleton = ({
                 )}
               </li>
             ))}
-          </ol> 
+          </ol>
         </nav>
       </div>
     </div>

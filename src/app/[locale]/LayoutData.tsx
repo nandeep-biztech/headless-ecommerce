@@ -1,4 +1,4 @@
-import { fetchSettings, fetchWebSiteSettings } from "@/actions/settings";
+import { fetchWebSiteSettings } from "@/actions/settings";
 
 import {
   getCurrentStoreDetails,
@@ -14,52 +14,44 @@ import { getLocaleDictionary } from "@/modules/translation";
 import FooterWrapper from "@/components/Footer/FooterWrapper";
 import { getStoreConfigurations, isDevelopment } from "@/utils/helpers";
 import { AnalyticsBodyScripts } from "@/components/Analytics/AnalyticsLazyLoader";
-import fetchHeaderData from "../home/header";
+
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
-import ProviderLayout from "../home/ProviderLayout";
-import HeaderWrapper from "../home/HeaderWrapper";
+import ProviderLayout from "@/contexts/ProviderLayout";
+import HeaderWrapper from "@/components/Header/HeaderWrapper";
+import fetchHeaderData from "@/actions/header";
 
 const LayoutData = async ({
   children,
   localeToUse,
+  settings,
 }: {
   children: React.ReactNode;
   localeToUse: string;
   settings: SettingsAPI.SettingsResponse;
 }) => {
   const lDic = await getLocaleDictionary();
-  const isAnalyticsEnabled = process.env.NEXT_ENABLE_ANALYTICS === "true";
 
-  const [
-    storeURL,
-    settings,
-    webSiteSettings,
-    storeDetails,
-    isPrintingPage,
-    headerInfo,
-  ] = await Promise.all([
-    getCurrentStoreURL(),
-    fetchSettings(),
-    fetchWebSiteSettings(),
-    getCurrentStoreDetails(),
-    isPrintingRoute(),
-    fetchHeaderData(),
-  ]);
+  const [storeURL, webSiteSettings, storeDetails, isPrintingPage, headerInfo] =
+    await Promise.all([
+      getCurrentStoreURL(),
+      fetchWebSiteSettings(),
+      getCurrentStoreDetails(),
+      isPrintingRoute(),
+      fetchHeaderData(),
+    ]);
 
   const headerData = headerInfo ?? ({} as WidgetAPI.GetHeaderInfoResponse);
 
   return (
     <>
       <PerformanceOptimizer />
-      {isAnalyticsEnabled && (
-        <AnalyticsBodyScripts
-          metaPixelId={
-            settings.data?.miscellaneous?.metaPixel?.enabled
-              ? settings.data?.miscellaneous?.metaPixel?.metaPixelId ?? ""
-              : ""
-          }
-        />
-      )}
+      <AnalyticsBodyScripts
+        metaPixelId={
+          settings.data?.miscellaneous?.metaPixel?.enabled
+            ? settings.data?.miscellaneous?.metaPixel?.metaPixelId ?? ""
+            : ""
+        }
+      />
       <NextTopLoader showSpinner={false} color="#000000" height={5} />
       {webSiteSettings.status === "success" ? (
         <ProviderLayout
