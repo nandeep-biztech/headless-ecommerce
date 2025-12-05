@@ -9,7 +9,6 @@ import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import { isMobile } from "@/utils/helpers";
 import { Store } from "@/types/common.types";
-import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/HomePage";
 import { useSetting } from "@/contexts/SettingContext";
 
 const MegaMenu = dynamic(() => import("../MegaMenu/MegaMenu"), {
@@ -35,6 +34,16 @@ const LanguageSelection = dynamic(
   () =>
     import("headless-ui-components/Header").then(
       (mod) => mod.LanguageSelection
+    ),
+  {
+    ssr: false,
+  }
+);
+
+const ArtistMarketplaceSellYourArt = dynamic(
+  () =>
+    import("headless-artist-marketplace/Header").then(
+      (mod) => mod.ArtistMarketplaceSellYourArt
     ),
   {
     ssr: false,

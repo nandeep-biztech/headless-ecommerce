@@ -9,9 +9,7 @@ import Link from "next/link";
 import AccountInfo from "@/components/Header/AccountInfo";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useLogoContext } from "@/contexts/LogoContext";
-import { isMobile } from "@/utils/helpers";
 import { useSetting } from "@/contexts/SettingContext";
-import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/HomePage";
 
 interface HeaderProps {
   headerData: WidgetAPI.GetHeaderInfoResponse;
@@ -48,6 +46,16 @@ const LanguageSelection = dynamic(
   }
 );
 
+const ArtistMarketplaceSellYourArt = dynamic(
+  () =>
+    import("headless-artist-marketplace/Header").then(
+      (mod) => mod.ArtistMarketplaceSellYourArt
+    ),
+  {
+    ssr: false,
+  }
+);
+
 const Header = ({
   headerData,
   storeURL,
@@ -60,7 +68,7 @@ const Header = ({
   const { storeDetails } = useLocalization();
   const { setNavbarOpen } = useLogoContext();
   const { artistMarketPlaceSettings } = useSetting();
-  console.log("artistMarketPlaceSettings", artistMarketPlaceSettings);
+
   return (
     <div className="container mx-auto">
       <div className="top-header-content flex flex-wrap justify-between py-4 md:py-[22px]">
@@ -75,13 +83,14 @@ const Header = ({
             setNavbarOpen={setNavbarOpen}
           />
           <SearchBar />
-          {!isMobile() &&
-            artistMarketPlaceSettings.isArtistMarketplaceEnable && (
+          {artistMarketPlaceSettings.isArtistMarketplaceEnable && (
+            <div className="hidden md:block">
               <ArtistMarketplaceSellYourArt
                 type="desktop"
                 href={artistMarketPlaceSettings.registrationUrl ?? ""}
               />
-            )}
+            </div>
+          )}
 
           <div className="flex items-center">
             <div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">

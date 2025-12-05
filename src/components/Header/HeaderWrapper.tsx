@@ -115,7 +115,6 @@ const HeaderWrapper = ({
         const response: WidgetAPI.MegaMenuResponse = await fetchClient
           .endpoint(API_ROUTES.GET_MEGA_MENU)
           .get();
-          console.log("megamenu response", response);
         if (response?.status === "success") {
           setMegaMenuData(response);
         }

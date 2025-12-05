@@ -24,7 +24,7 @@ import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
 import { Store } from "@/types/common.types";
 import { useLogoContext } from "@/contexts/LogoContext";
-import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/HomePage";
+import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/Header";
 import { isMobile } from "@/utils/helpers";
 import { Logo } from "headless-ui-components/Header";
 
