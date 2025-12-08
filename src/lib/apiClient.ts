@@ -1,14 +1,10 @@
-import {
-  COOKIE_STORAGE_KEY,
-  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
-} from "@/constants/customer";
+import { COOKIE_STORAGE_KEY } from "@/constants/customer";
 import {
   fetchCurrentCurrencyFromCookies,
   fetchCurrentCustomerGroupIdFromCookies,
   fetchStoreDetailsFromCookies,
 } from "@/utils/cookies";
 import { ensureValidToken } from "@/utils/redis";
-import { currencyConfig } from "@/utils/validation";
 import {
   createApiClient,
   createApiClientWithoutAuth,
@@ -52,37 +48,6 @@ async function createApiClientInstance() {
   }
 
   return client;
-}
-
-export async function createApiClientInstanceWithAdminToken(
-  storeId?: string,
-  currencyCode?: string,
-  customerGroupId?: number,
-  customerToken?: string
-) {
-  const API_TOKEN = await ensureValidToken();
-
-  if (!API_TOKEN || !API_URL) {
-    throw new Error(
-      "API_TOKEN and API_URL must be defined in the environment variables"
-    );
-  }
-
-  const client = createApiClient(API_TOKEN, API_URL);
-
-  if (storeId) {
-    client.setGlobalData({ storeId: storeId });
-  }
-  client.setGlobalData({
-    currencyCode: currencyCode ?? currencyConfig.default,
-  });
-  client.setGlobalData({
-    customerGroupId:
-      customerGroupId ?? NOT_LOGGED_IN_CUSTOMER_GROUP_ID.toString(),
-  });
-  if (customerToken) {
-    client.setGlobalHeaders({ CustomerToken: `Bearer ${customerToken}` });
-  }
 }
 
 export async function createCustomerClientInstance() {

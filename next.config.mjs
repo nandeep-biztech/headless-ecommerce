@@ -191,7 +191,7 @@ const nextConfig = {
     reactCompiler: true,
 
     // Use Lightning CSS for faster CSS processing
-    //useLightningcss: true,
+    useLightningcss: true,
 
     // Web Vitals attribution for performance monitoring
     webVitalsAttribution: ["CLS", "FCP", "FID", "INP", "LCP", "TTFB"],
