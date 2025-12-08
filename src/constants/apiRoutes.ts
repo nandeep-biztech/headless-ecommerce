@@ -32,4 +32,5 @@ export const API_ROUTES = {
   GET_CART_ITEM: "/api/cart/item",
   GET_QUOTE_ITEM: "/api/quote/item",
   GET_WISHLIST_ITEM: "/api/wishlist/item",
+  CREATE_CART: "/api/cart/create",
 };

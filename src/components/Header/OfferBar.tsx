@@ -2,7 +2,7 @@
 
 import { WidgetAPI } from "headless-api-wrapper-types";
 import { HeaderBanner } from "headless-ui-components/Header";
-import { SwiperContentSlider } from "headless-ui-components/Utilities";
+import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
 import { useEffect, useState } from "react";
 import { offerBarSwiperConfig } from "@/config/swiperConfig";
 

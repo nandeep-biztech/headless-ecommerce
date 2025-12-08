@@ -17,7 +17,7 @@ import {
 } from "@/headless-artist-marketplace/actions/brand";
 import { ProductCardProps } from "headless-ui-components/Product";
 import { ProductAPI } from "headless-api-wrapper-types";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useSetting } from "@/contexts/SettingContext";
 import { useLocalization } from "@/contexts/LocalizationContext";

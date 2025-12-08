@@ -6,7 +6,7 @@ import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import artworksMockData from "./artworksMockData.json";
 import { useSetting } from "@/contexts/SettingContext";
 import { ProductAPI } from "headless-api-wrapper-types";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 import { ProductCard, ProductCardProps } from "headless-ui-components/Product";
 import { useProductCard } from "@/hooks/useProductCard";
 import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/brand";

@@ -1,12 +1,10 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import {
-  ArtistArtworkSection,
-  ArtworkProductContainerSkeleton,
-} from "headless-artist-marketplace/ProductDetail";
+import { ArtistArtworkSection } from "headless-artist-marketplace/ProductDetail";
 import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/brand";
 import { ProductAPI } from "headless-api-wrapper-types";
+import { ArtworkProductContainerSkeleton } from "headless-artist-marketplace/Skeleton";
 
 interface ArtworkProductDetailState {
   artworkDetails: ProductAPI.ArtworkDetails | undefined;

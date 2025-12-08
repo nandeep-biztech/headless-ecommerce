@@ -4,7 +4,7 @@ import Image from "next/image";
 import type { JSX } from "react";
 import Link from "next/link";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { DynamicHTMLRenderer } from "headless-ui-components/Utilities";
+import { DynamicHTMLRenderer } from "headless-ui-components/DynamicHTMLRenderer";
 
 interface Props {
   htmlContent: string;

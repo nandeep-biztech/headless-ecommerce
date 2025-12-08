@@ -1,7 +1,7 @@
 "use client";
 
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 
 interface BrandBannerProps {
   brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;

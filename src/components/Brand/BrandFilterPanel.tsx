@@ -14,7 +14,8 @@ import {
 } from "./brandList.types";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
-import { NestedCategoryList, useAppConfig } from "headless-ui-components";
+import { NestedCategoryList } from "headless-ui-components/Category";
+import { useAppConfig } from "headless-ui-components/contexts";
 import { useBrandDetail } from "./useBrandDetail";
 import { isDesktop } from "@/utils/helpers";
 

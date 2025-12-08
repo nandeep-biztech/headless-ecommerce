@@ -1,5 +1,5 @@
 import React from "react";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 
 interface ArtistDetailsProps {
   logoUrl?: string;

@@ -1,37 +1,22 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import {
-  FeaturedArtistSection,
-  FeaturedArtistSectionSkeleton,
-} from "headless-artist-marketplace/HomePage";
+import { useState, useEffect } from "react";
+import { FeaturedArtistSection } from "headless-artist-marketplace/HomePage";
+import { FeaturedArtistSectionSkeleton } from "headless-artist-marketplace/Skeleton";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { getFeaturedArtists } from "@/headless-artist-marketplace/actions/artist";
 
+interface Props {
+  isVisible: boolean;
+  ref: React.RefObject<HTMLDivElement | null>;
+  hasFetchedRef: React.RefObject<boolean>;
+}
+
 // Use intersection observer to load when in viewport
-const FeaturedArtistContainer = () => {
-  const [isVisible, setIsVisible] = useState(false);
+const FeaturedArtistContainer = ({ isVisible, ref, hasFetchedRef }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [artists, setArtists] = useState<ArtistMarketplaceAPI.Artist[]>([]);
-  const ref = useRef<HTMLDivElement>(null);
-  const hasFetchedRef = useRef(false);
-
-  // Intersection observer to detect when component is in viewport
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasFetchedRef.current) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: "50px" } // Start loading 50px before visible
-    );
-
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
 
   // Fetch data when component becomes visible
   useEffect(() => {

@@ -1,10 +1,4 @@
-import React, {
-  createContext,
-  useContext,
-  useState,
-  useEffect,
-  useMemo,
-} from "react";
+import React, { createContext, useContext, useMemo } from "react";
 
 import { Store } from "@/types/common.types";
 import { Dictionary } from "headless-api-wrapper-types";
@@ -41,19 +35,13 @@ export const LocalizationProvider = ({
   storeURL: string;
   storeDetails: Store | null;
 }) => {
-  const [translation, setTranslation] = useState<Dictionary>(localization);
-
-  useEffect(() => {
-    setTranslation(localization);
-  }, [localization]);
+  const value = useMemo(
+    () => ({ localization, locale, storeURL, storeDetails }),
+    [localization, locale, storeURL, storeDetails]
+  );
 
   return (
-    <LocalizationContext.Provider
-      value={useMemo(
-        () => ({ localization: translation, locale, storeURL, storeDetails }),
-        [translation, locale, storeURL]
-      )}
-    >
+    <LocalizationContext.Provider value={value}>
       {children}
     </LocalizationContext.Provider>
   );
