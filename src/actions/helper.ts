@@ -10,7 +10,6 @@ function shouldSetDomain(domain: string | null | undefined, host: string | null 
   const lower = domain.toLowerCase();
   // Don't set cookie domain for delegated/public hosts like vercel.app or localhost or IP addresses
   if (lower.endsWith(".vercel.app") || lower === "vercel.app") return false;
-  if (host === "localhost" || host?.startsWith("127.") || host?.match(/^\d+\.\d+\.\d+\.\d+$/)) return false;
   return true;
 }
 
