@@ -46,6 +46,7 @@ const HeaderWrapper = ({
   storeURL,
   storeConfigurations,
 }: HeaderWrapperProps) => {
+  const [isMobileState, setIsMobileState] = useState(false);
   const { isNavbarOpen, isDrawerOpen, setNavbarOpen } = useLogoContext();
   const [scrolled, setScrolled] = useState(false);
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
@@ -186,6 +187,11 @@ const HeaderWrapper = ({
       document.body.classList.remove("overflow-hidden");
     };
   }, [isDrawerOpen, isNavbarOpen]);
+
+  useEffect(() => {
+    setIsMobileState(isMobile());
+  }, []);
+
   return (
     <>
       <header id="headerTop">
@@ -212,7 +218,7 @@ const HeaderWrapper = ({
             isNavbarOpen ? "translate-x-0" : "-translate-x-full"
           } w-80 top-0 bottom-0 bg-white z-[999] xl:z-[99] transition-all duration-300 ease-in overflow-y-auto xl:overflow-y-visible xl:relative xl:top-auto xl:bottom-auto xl:transform-none xl:w-full`}
         >
-          {((isMobile() && isNavbarOpen) || !isMobile()) && (
+          {((isMobileState && isNavbarOpen) || !isMobileState) && (
             <NavBar
               setIsNavbarOpen={setNavbarOpen}
               megaMenuData={megaMenuData}
