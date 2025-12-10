@@ -24,8 +24,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
   return {
     robots: {
-      index: true,
-      follow: true,
+      index: false,
+      follow: false,
     },
     alternates: {
       canonical: canonicalUrl,
@@ -76,31 +76,31 @@ export default async function RootLayout({
 
   return (
     <html lang={convertLocaleToBCP47(localeToUse)}>
-        <head>
-          <AnalyticsHeadScripts
-            headerHtml={settings.data?.miscellaneous?.header ?? ""}
-            gaId={
-              settings.data?.miscellaneous?.googleTagManager?.googleAnalytics
-                ?.enabled
-                ? settings.data?.miscellaneous?.googleTagManager
-                    ?.googleAnalytics?.measurementId ?? ""
-                : ""
-            }
-            metaPixelId={
-              settings.data?.miscellaneous?.metaPixel?.enabled
-                ? settings.data?.miscellaneous?.metaPixel?.metaPixelId ?? ""
-                : ""
-            }
-            adWordsId={
-              settings.data?.miscellaneous?.googleTagManager?.googleAdWords
-                ?.enabled
-                ? settings.data?.miscellaneous?.googleTagManager?.googleAdWords
-                    ?.conversionId ?? ""
-                : ""
-            }
-            locale={localeToUse}
-          />
-        </head>
+      <head>
+        <AnalyticsHeadScripts
+          headerHtml={settings.data?.miscellaneous?.header ?? ""}
+          gaId={
+            settings.data?.miscellaneous?.googleTagManager?.googleAnalytics
+              ?.enabled
+              ? settings.data?.miscellaneous?.googleTagManager?.googleAnalytics
+                  ?.measurementId ?? ""
+              : ""
+          }
+          metaPixelId={
+            settings.data?.miscellaneous?.metaPixel?.enabled
+              ? settings.data?.miscellaneous?.metaPixel?.metaPixelId ?? ""
+              : ""
+          }
+          adWordsId={
+            settings.data?.miscellaneous?.googleTagManager?.googleAdWords
+              ?.enabled
+              ? settings.data?.miscellaneous?.googleTagManager?.googleAdWords
+                  ?.conversionId ?? ""
+              : ""
+          }
+          locale={localeToUse}
+        />
+      </head>
       <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
         <ScrollPreserver>
           <LayoutData localeToUse={localeToUse} settings={settings}>
