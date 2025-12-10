@@ -102,7 +102,7 @@ export const designerSettingConfig: SettingsAPI.DesignerSettings = {
 };
 
 export const artistMarketPlaceSettingConfig: SettingsAPI.ArtistMarketPlaceSettings = {
-  isArtistMarketplaceEnable: false,
+  isArtistMarketplaceEnable: true,
   registrationUrl:
     "https://dev-apparel-demo.printxpand.net/admin/seller/seller/register/",
   allArtworksUrl: "explore",
