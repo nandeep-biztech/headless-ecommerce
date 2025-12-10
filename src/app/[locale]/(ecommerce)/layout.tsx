@@ -39,8 +39,8 @@ export const generateMetadata = async (): Promise<Metadata> => {
 
   return {
     robots: {
-      index: true,
-      follow: true,
+      index: false,
+      follow: false,
     },
     alternates: {
       canonical: canonicalUrl,
