@@ -1,44 +1,34 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import {
-  FeaturedArtworksSection,
-  FeaturedArtworksSectionSkeleton,
-} from "headless-artist-marketplace/HomePage";
+import { useState, useEffect } from "react";
+import { FeaturedArtworksSection } from "headless-artist-marketplace/HomePage";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { getFeaturedArtworks } from "@/headless-artist-marketplace/actions/artwork";
 import { useSetting } from "@/contexts/SettingContext";
 import { useRouter } from "nextjs-toploader/app";
+import { FeaturedArtworksSectionSkeleton } from "headless-artist-marketplace/Skeleton";
+
+interface Props {
+  isVisible: boolean;
+  ref: React.RefObject<HTMLDivElement | null>;
+  hasFetchedRef: React.RefObject<boolean>;
+}
 
 // Use intersection observer to load when in viewport
-const FeaturedArtworksContainer = () => {
-  const [isVisible, setIsVisible] = useState(false);
+const FeaturedArtworksContainer = ({
+  isVisible,
+  ref,
+  hasFetchedRef,
+}: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [featuredArtworks, setFeaturedArtworks] =
     useState<ArtistMarketplaceAPI.GetFeaturedArtworksResult | null>(null);
-  const ref = useRef<HTMLDivElement>(null);
-  const hasFetchedRef = useRef(false);
+
   const { artistMarketPlaceSettings } = useSetting();
   const viewAllArtworksUrl = artistMarketPlaceSettings?.allArtworksUrl;
   const brandPrefix = artistMarketPlaceSettings?.brandPrefix;
   const router = useRouter();
-
-  // Intersection observer to detect when component is in viewport
-  useEffect(() => {
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting && !hasFetchedRef.current) {
-          setIsVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.1, rootMargin: "50px" } // Start loading 50px before visible
-    );
-
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
 
   // Fetch data when component becomes visible
   useEffect(() => {
@@ -62,7 +52,7 @@ const FeaturedArtworksContainer = () => {
   }, [isVisible]);
 
   // Show skeleton while not visible or loading
-  if (!isVisible || isLoading) {
+  if (isLoading) {
     return (
       <div ref={ref} className="relative min-h-[400px]">
         <FeaturedArtworksSectionSkeleton />
