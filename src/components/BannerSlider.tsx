@@ -3,7 +3,7 @@
 import { BannerSwiperKeys, bannerSwiperConfig } from "@/config/swiperConfig";
 import { isMobile } from "@/utils/helpers";
 import { WidgetAPI } from "headless-api-wrapper-types";
-import { SwiperContentSlider } from "headless-ui-components/Utilities";
+import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
 import Image from "next/image";
 import DynamicHTMLRenderer from "./DynamicHTMLRenderer";
 

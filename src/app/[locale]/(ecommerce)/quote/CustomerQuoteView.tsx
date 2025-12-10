@@ -2,7 +2,7 @@
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useAddress } from "@/hooks/useAddress";
 import { useCart } from "@/hooks/useCart";
-import { QuoteView } from "headless-rfq";
+import { QuoteView } from "headless-rfq/Quote";
 import Image from "next/image";
 import Link from "next/link";
 import React, { useEffect } from "react";

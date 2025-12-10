@@ -1,6 +1,6 @@
 import { getLocaleDictionary } from "@/modules/translation";
 import { SettingsAPI } from "headless-api-wrapper-types";
-import React, { JSX } from "react";
+import React, { JSX, Suspense } from "react";
 import RenderHtml from "@/components/RenderHtml";
 import { fetchSettings } from "@/actions/settings";
 import { getCMSPage } from "@/actions/widget";
@@ -11,10 +11,11 @@ import FeaturedCategoriesContainer from "@/components/HomePage/FeaturedCategorie
 import BrandedProductsContainer from "@/components/HomePage/BrandedProductsContainer";
 import BlogContainer from "@/components/Blog/BlogContainer";
 import GenericComponentContainer from "@/components/HomePage/GenericComponentContainer";
+import BannerSkeleton from "@/components/HomePage/BannerSkeleton";
 import ProductBlockContainer from "@/components/ProductBlock/ProductBlockContainer";
-import FeaturedArtworksContainer from "@/headless-artist-marketplace/components/FeaturedArtworksContainer";
-import FeaturedArtistContainer from "@/headless-artist-marketplace/components/FeaturedArtistContainer";
-import FeaturedProductsContainer from "@/headless-artist-marketplace/components/FeaturedProductsContainer";
+import FeaturedProductContainerWrapper from "@/headless-artist-marketplace/components/FeaturedProductContainerWrapper";
+import FeaturedArtistContainerWrapper from "@/headless-artist-marketplace/components/FeaturedArtistContainerWrapper";
+import FeaturedArtworksContainerWrapper from "@/headless-artist-marketplace/components/FeaturedArtworksContainerWrapper";
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const settings =
@@ -31,9 +32,11 @@ export const generateMetadata = async (): Promise<Metadata> => {
 };
 
 const page = async () => {
-  const lDic = await getLocaleDictionary();
-  const settings =
-    (await fetchSettings()) ?? ({} as SettingsAPI.SettingsResponse);
+  const [lDic, settings] = await Promise.all([
+    getLocaleDictionary(),
+    fetchSettings(),
+  ]);
+
   const response = await getCMSPage({
     urlKey: settings.data?.homePageIdentifier ?? homePageIdentifierConfig,
   });
@@ -52,7 +55,11 @@ const page = async () => {
   const template = response.data?.content || defaultTemplate;
 
   const knownComponents: Record<string, JSX.Element> = {
-    Banner: <Banner />,
+    Banner: (
+      <Suspense fallback={<BannerSkeleton />}>
+        <Banner />
+      </Suspense>
+    ),
     FeaturedCategories: (
       <FeaturedCategoriesContainer
         localization={{
@@ -86,9 +93,9 @@ const page = async () => {
       />
     ),
     Blog: <BlogContainer />,
-    FeaturedArtists: <FeaturedArtistContainer />,
-    FeaturedArtworks: <FeaturedArtworksContainer />,
-    FeaturedProducts: <FeaturedProductsContainer />,
+    FeaturedArtists: <FeaturedArtistContainerWrapper />,
+    FeaturedArtworks: <FeaturedArtworksContainerWrapper />,
+    FeaturedProducts: <FeaturedProductContainerWrapper />,
   };
 
   const regex = /{{\s*(\w+)\s*}}/g;

@@ -51,7 +51,7 @@ import RecentlyViewProducts from "./RecentlyViewProducts";
 import { ProductSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
-import { useQuoteDetails } from "headless-rfq";
+import { useQuoteDetails } from "headless-rfq/contexts";
 import ArtistDetails from "../ArtistMarketplace/ArtistDetails";
 // import ArtworkProductContainer from "@/headless-artist-marketplace/components/ArtworkProductContainer";
 // import ArtistProductSection from "headless-artist-marketplace/ProductDetail/ArtistProductSection";

@@ -3,7 +3,7 @@
 import * as Popover from "@radix-ui/react-popover";
 import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 
 interface BrandProfileHeaderProps {
   brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;

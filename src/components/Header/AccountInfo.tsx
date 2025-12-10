@@ -7,14 +7,12 @@ import { ROUTES } from "@/constants/route";
 import { useWishlistItems } from "@/contexts/WishlistContext";
 import { useCartDetails } from "@/contexts/CartContext";
 import { useSetting } from "@/contexts/SettingContext";
-import { QuoteCounter } from "headless-rfq";
+import { QuoteCounter } from "headless-rfq/QuoteCounter";
+import { useLogoContext } from "@/contexts/LogoContext";
 
-interface Props {
-  setIsDrawerOpen: (isDrawerOpen: boolean) => void;
-}
-
-const AccountInfo = ({ setIsDrawerOpen }: Props) => {
+const AccountInfo = () => {
   const { isLoggedIn } = useCustomerInfo();
+  const { setIsDrawerOpen } = useLogoContext();
   const { storeURL, localization } = useLocalization();
   const { wishlistCount } = useWishlistItems();
   const { designerSettings } = useSetting();
@@ -30,7 +28,7 @@ const AccountInfo = ({ setIsDrawerOpen }: Props) => {
     <div className="flex items-center ps-4 gap-x-3 md:gap-x-6">
       <MyAccountDropdown />
       <div className="relative">
-        <Link href={wishlistRedirectionURL()} title="Wishlist" prefetch>
+        <Link href={wishlistRedirectionURL()} title="Wishlist">
           <Image
             src="/images/icons/wishlist.svg"
             width="24"

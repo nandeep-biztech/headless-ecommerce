@@ -5,7 +5,7 @@ import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import { QuoteAPI } from "headless-api-wrapper-types";
-import { QuoteDetailLayout } from "headless-rfq";
+import { QuoteDetailLayout } from "headless-rfq/CustomerQuote";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { useEffect } from "react";

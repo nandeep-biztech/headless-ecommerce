@@ -1,7 +1,6 @@
 "use client";
 
-import { SettingsAPI, WidgetAPI, WishlistAPI } from "headless-api-wrapper-types";
-import {  Logo } from "headless-ui-components/Header";
+import { WidgetAPI, WishlistAPI, SettingsAPI } from "headless-api-wrapper-types";
 import Cookies from "js-cookie";
 import Image from "next/image";
 import Link from "next/link";
@@ -23,14 +22,18 @@ import { currencyConfig } from "@/utils/validation";
 import { LOCAL_STORAGE_KEY } from "@/constants/customer";
 import { generateLanguageHref } from "@/utils/helpers";
 import { usePathname } from "next/navigation";
-import NavBar from "./Header/NavBar";
 import { Store } from "@/types/common.types";
-import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/HomePage";
+import { useLogoContext } from "@/contexts/LogoContext";
+import { ArtistMarketplaceSellYourArt } from "headless-artist-marketplace/Header";
 import { isMobile } from "@/utils/helpers";
+import { Logo } from "headless-ui-components/Header";
 
-const MiniCart = dynamic(() => import("@/components/Cart/Minicart"), {
-  ssr: false,
-});
+const MiniCartWrapper = dynamic(
+  () => import("@/components/Cart/MiniCartWrapper"),
+  {
+    ssr: false,
+  }
+);
 
 const CurrencySelection = dynamic(
   () =>
@@ -62,14 +65,14 @@ interface Props {
 const Header = ({ headerData, storeConfigurations, settings }: Props) => {
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
+  const { isDrawerOpen } = useLogoContext();
   const { storeURL, storeDetails } = useContext(LocalizationContext);
   const { setWishlistCount, setWishlistItems } = useWishlistItems();
   const { isLoggedIn, isLoading } = useCustomerInfo();
   const { refetchCartDetails } = useCartDetails();
-  const [megaMenuData, setMegaMenuData] =
-    useState<WidgetAPI.MegaMenuResponse | null>(null);
-  const [isLoadingMegaMenu, setIsLoadingMegaMenu] = useState(true);
+  // const [megaMenuData, setMegaMenuData] =
+  //   useState<WidgetAPI.MegaMenuResponse | null>(null);
+  // const [isLoadingMegaMenu, setIsLoadingMegaMenu] = useState(true);
   const [, startTransition] = useTransition();
   const [selectedCurrency, setSelectedCurrency] = useState<string>(
     Cookies.get("CURRENT_CURRENCY") || ""
@@ -176,22 +179,22 @@ const Header = ({ headerData, storeConfigurations, settings }: Props) => {
     };
   }, [isDrawerOpen, isNavbarOpen]);
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const response: WidgetAPI.MegaMenuResponse = await fetchClient
-          .endpoint(API_ROUTES.GET_MEGA_MENU)
-          .get();
-        if (response?.status === "success") {
-          setMegaMenuData(response);
-        }
-      } catch (error) {
-        console.error("Failed to fetch mega menu:", error);
-      } finally {
-        setIsLoadingMegaMenu(false);
-      }
-    })();
-  }, []);
+  // useEffect(() => {
+  //   (async () => {
+  //     try {
+  //       const response: WidgetAPI.MegaMenuResponse = await fetchClient
+  //         .endpoint(API_ROUTES.GET_MEGA_MENU)
+  //         .get();
+  //       if (response?.status === "success") {
+  //         setMegaMenuData(response);
+  //       }
+  //     } catch (error) {
+  //       console.error("Failed to fetch mega menu:", error);
+  //     } finally {
+  //       setIsLoadingMegaMenu(false);
+  //     }
+  //   })();
+  // }, []);
 
   useEffect(() => {
     if (!Cookies.get("CURRENT_CURRENCY")) {
@@ -256,28 +259,17 @@ const Header = ({ headerData, storeConfigurations, settings }: Props) => {
                       />
                     )}
                   </div>
-                  <AccountInfo setIsDrawerOpen={setIsDrawerOpen} />
+                  <AccountInfo />
                 </div>
               </div>
             </div>
           </div>
         </div>
-        <NavBar
-          isNavbarOpen={isNavbarOpen}
-          setIsNavbarOpen={setIsNavbarOpen}
-          megaMenuData={megaMenuData}
-          isLoadingMegaMenu={isLoadingMegaMenu}
-          headerData={headerData}
-          storeDetails={storeDetails}
-          onCurrencySelect={handleCurrencySelection}
-          getLanguageHref={getLanguageHref}
-          settings={settings}
-        />
         {isNavbarOpen && (
           <div className="fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out opacity-60"></div>
         )}
       </header>
-      <MiniCart isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)} />
+      <MiniCartWrapper />
       <ImagePreloader />
     </>
   );

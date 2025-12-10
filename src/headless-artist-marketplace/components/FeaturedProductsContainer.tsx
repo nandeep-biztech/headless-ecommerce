@@ -6,7 +6,7 @@ import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/
 import { useProductCard } from "@/hooks/useProductCard";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { ProductCardProps } from "headless-ui-components/Product";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 
 // Use intersection observer to load when in viewport
 const FeaturedProductsContainer = () => {

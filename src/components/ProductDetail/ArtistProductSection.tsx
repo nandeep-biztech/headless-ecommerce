@@ -1,6 +1,6 @@
 "use client";
 
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 import { ProductAPI } from "headless-api-wrapper-types";
 import ProductSlider from "../ProductSlider";
 

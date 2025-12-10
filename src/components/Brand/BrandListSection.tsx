@@ -24,7 +24,7 @@ import {
   ListItemSkeleton,
 } from "../ProductList/Skeleton/ProductListSectionSkeleton";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 import { useBrandDetail } from "./useBrandDetail";
 import { CategoryType } from "./brandList.types";
 import BrandListView from "./BrandListView";

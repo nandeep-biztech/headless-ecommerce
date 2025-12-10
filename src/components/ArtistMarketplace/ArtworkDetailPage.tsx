@@ -4,7 +4,7 @@ import React, { useMemo } from "react";
 import artworksMockData from "./artworksMockData.json";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 import Breadcrumb from "../Brand/Breadcrumb";
 import * as Popover from "@radix-ui/react-popover";
 import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
