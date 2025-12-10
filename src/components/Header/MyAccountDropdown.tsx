@@ -1,4 +1,3 @@
-"use client";
 import { ROUTES } from "@/constants/route";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useLocalization } from "@/contexts/LocalizationContext";

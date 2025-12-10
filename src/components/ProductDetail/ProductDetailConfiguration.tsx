@@ -41,7 +41,7 @@ import {
   useCartWishlistExtensionForm,
 } from "headless-ui-components/Cart";
 import { FormBasedButton } from "headless-form-based";
-import { AddToQuoteButton } from "headless-rfq";
+import { AddToQuoteButton } from "headless-rfq/Quote";
 import {
   CanvasResizingOptions,
   createCanvasFormExtension,

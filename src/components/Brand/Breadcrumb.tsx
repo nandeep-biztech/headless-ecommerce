@@ -1,4 +1,4 @@
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 import React from "react";
 
 export interface BreadcrumbItem {

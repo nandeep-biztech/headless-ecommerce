@@ -19,7 +19,7 @@ import { PRODUCT_DETAIL_TABS } from "../../constants/product";
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 import { useSetting } from "@/contexts/SettingContext";
 
 interface ProductDetailTabsProps {

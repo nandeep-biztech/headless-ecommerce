@@ -25,7 +25,7 @@ import { useSEODetails } from "@/hooks/useSEODetails";
 import ProductListFilterPanelSkeleton from "../ProductList/Skeleton/ProductListFilterPanelSkeleton";
 import ProductListNotFound from "../ProductList/ProductListNotFound";
 import { FilterIcon } from "headless-ui-components/FilterPanel";
-import { useAppConfig } from "headless-ui-components";
+import { useAppConfig } from "headless-ui-components/contexts";
 
 interface BrandListLayoutProps {
   brandId?: string;
