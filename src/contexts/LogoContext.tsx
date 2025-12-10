@@ -11,7 +11,7 @@ interface LogoContext {
   logo: WidgetAPI.Logo | null;
   isNavbarOpen: boolean;
   isDrawerOpen: boolean;
-  setNavbarOpen: () => void;
+  setNavbarOpen: (isOpen?: boolean) => void;
   setIsDrawerOpen: (isDrawerOpen: boolean) => void;
 }
 
@@ -37,8 +37,12 @@ export const LogoProvider = ({
   const [isNavbarOpen, setIsNavbarOpen] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
-  const setNavbarOpen = useCallback(() => {
-    setIsNavbarOpen((prev) => !prev);
+  const setNavbarOpen = useCallback((isOpen?: boolean) => {
+    if (isOpen === undefined) {
+      setIsNavbarOpen((prev) => !prev);
+    } else {
+      setIsNavbarOpen(isOpen);
+    }
   }, []);
   const value = useMemo(() => {
     return {
