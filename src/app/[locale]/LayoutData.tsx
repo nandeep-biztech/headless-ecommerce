@@ -70,7 +70,7 @@ const LayoutData = async ({
               storeConfigurations={getStoreConfigurations()}
             />
           )}
-          {children}
+          <main role="main">{children}</main>
           {!isPrintingPage && (
             <FooterWrapper
               settings={settings}
