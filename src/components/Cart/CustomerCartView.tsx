@@ -28,6 +28,7 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
 import DisableGuestCheckoutPopup from "./DisableGuestCheckoutPopup";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
+import NameNumberVDPDialog from "./NameNumberVDPDialog";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -76,6 +77,17 @@ const CustomerCartView = () => {
     alert: queryAlert,
     clearAlert: clearQueryAlert,
   } = useAuthenticate();
+  const [nameNumberVDPDialog, setNameNumberVDPDialog] = useState<{
+    isOpen: boolean;
+    url: string;
+    title: string;
+    itemId: number;
+  }>({
+    isOpen: false,
+    url: "",
+    title: "",
+    itemId: 0,
+  });
   const breadcrumbItems = [
     { label: localization.general.home, href: `${storeURL}` },
     {
@@ -138,6 +150,26 @@ const CustomerCartView = () => {
       editLink = item.designUrl || editLink;
     }
     return editLink;
+  };
+
+  const handleNameNumberVDPClick = (item: CartAPI.Item) => {
+    if (item.nameNumberVdpPopuDataPageUrl) {
+      setNameNumberVDPDialog({
+        isOpen: true,
+        url: item.nameNumberVdpPopuDataPageUrl,
+        title: item.nameNumberVdpPopupTitle ?? "",
+        itemId: item.itemId,
+      });
+    }
+  };
+
+  const handleCloseNameNumberVDPDialog = () => {
+    setNameNumberVDPDialog({
+      isOpen: false,
+      url: "",
+      title: "",
+      itemId: 0,
+    });
   };
 
   const hasItems = cartDetails?.items?.length > 0;
@@ -256,6 +288,7 @@ const CustomerCartView = () => {
                   }
                   generateEditCartLink={generateEditCartLink}
                   validateCartQuantity={validateCartQuantity}
+                  onNameNumberVDPClick={handleNameNumberVDPClick}
                 />
                 <div className="flex flex-wrap justify-between mt-5 max-[767px]:gap-y-2 xl:gap-y-2 2xl:gap-y-0">
                   <div className="max-[767px]:w-full">
@@ -322,6 +355,16 @@ const CustomerCartView = () => {
           )}
         </div>
       </section>
+      {nameNumberVDPDialog.isOpen && (
+        <NameNumberVDPDialog
+          isOpen={nameNumberVDPDialog.isOpen}
+          onClose={handleCloseNameNumberVDPDialog}
+          url={nameNumberVDPDialog.url}
+          title={nameNumberVDPDialog.title}
+          itemId={nameNumberVDPDialog.itemId}
+          closeLabel={localization.customer.label.close}
+        />
+      )}
       {!isLoading && cartDetails.cartCount > 0 && (
         <ProductBlock
           productType="crossSell"
