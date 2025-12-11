@@ -32,7 +32,7 @@ const NameNumberVDPDialog = ({
 
       // Submit form immediately when iframe is available
       const form = document.createElement("form");
-      form.method = "POST";
+      form.method = "GET";
       form.action = url;
       form.target = `nameNumberVDPIframe-${itemId}`;
 
