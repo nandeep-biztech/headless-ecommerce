@@ -29,7 +29,6 @@ export async function createCartCookie(cartId: string) {
     path: "/",
     name: COOKIE_STORAGE_KEY.CART_ID,
     maxAge: 60 * 60 * 24 * 365,
-    httpOnly: true,
     // default to same-site semantics for now (reduces cross-site restrictions)
     sameSite: "lax" as const,
   };
