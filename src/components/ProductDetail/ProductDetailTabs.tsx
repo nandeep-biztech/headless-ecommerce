@@ -136,7 +136,7 @@ const ProductDetailTabs = ({
             ))}
           </Tabs.List>
           {productDetails?.customAttributes?.description && (
-            <Tabs.Content value={PRODUCT_DETAIL_TABS.DESCRIPTION}>
+            <Tabs.Content value={PRODUCT_DETAIL_TABS.DESCRIPTION} className="px-html-content">
               <RenderHtml
                 htmlContent={
                   productDetails?.customAttributes?.description ?? ""

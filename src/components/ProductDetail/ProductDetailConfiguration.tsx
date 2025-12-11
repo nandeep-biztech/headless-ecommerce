@@ -595,11 +595,13 @@ const ProductDetailConfiguration = ({
           onReplaceMainGalleryImagesChange={
             handleReplaceMainGalleryImagesChange
           }
+          isRFQEnabled={isRFQEnabled}
         />
         {isCanvasResizingOptionEnabled && (
           <CanvasResizingOptions
             canvasResizingOptions={baseProduct.canvasResizingOptions!}
             formatPrice={formatPrice}
+            RFQEnabled={isRFQEnabled}
             localization={{
               popularSizes: localization.products.popularSizes,
               customSize: localization.products.customSize,
