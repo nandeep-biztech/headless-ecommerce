@@ -60,7 +60,6 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
   }
 }
 
-/* Gallery Active Slider */
 .product-detail-slider {
   .swiper-slide {
     div {
@@ -69,6 +68,13 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
     &.swiper-slide-thumb-active {
       div {
         @apply border-black;
+      }
+    }
+  }
+  .swiper-wrapper {
+    .swiper-slide {
+      div {
+        @apply border-gray-200;
       }
     }
   }
