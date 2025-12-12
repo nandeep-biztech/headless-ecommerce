@@ -11,7 +11,11 @@ import {
 } from "headless-api-wrapper";
 import { cookies } from "next/headers";
 import routes from "headless-artist-marketplace/routes";
-import { ArtistApi, ArtworkApi } from "headless-artist-marketplace/apis";
+import {
+  ArtistApi,
+  ArtworkApi,
+  BrandApi,
+} from "headless-artist-marketplace/apis";
 
 const API_URL = process.env.API_URL ?? "";
 async function createApiClientInstance() {
@@ -28,6 +32,7 @@ async function createApiClientInstance() {
   client.setExternalApis({
     artist: ArtistApi,
     artwork: ArtworkApi,
+    brand: BrandApi,
   });
 
   const storeDetails = await fetchStoreDetailsFromCookies();

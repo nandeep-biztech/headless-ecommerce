@@ -336,7 +336,7 @@ const ProductDetailConfiguration = ({
   );
 
   const { methods } = form;
-  const { setValue, getValues, reset } = methods;
+  const { setValue, getValues } = methods;
   const prevQuantityRef = useRef(quantity);
   const isInitialMountRef = useRef(true);
 
@@ -667,11 +667,13 @@ const ProductDetailConfiguration = ({
           onReplaceMainGalleryImagesChange={
             handleReplaceMainGalleryImagesChange
           }
+          isRFQEnabled={isRFQEnabled}
         />
         {isCanvasResizingOptionEnabled && (
           <CanvasResizingOptions
             canvasResizingOptions={baseProduct.canvasResizingOptions!}
             formatPrice={formatPrice}
+            RFQEnabled={isRFQEnabled}
             localization={{
               popularSizes: localization.products.popularSizes,
               customSize: localization.products.customSize,
