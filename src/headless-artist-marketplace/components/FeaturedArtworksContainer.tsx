@@ -27,7 +27,6 @@ const FeaturedArtworksContainer = ({
 
   const { artistMarketPlaceSettings } = useSetting();
   const viewAllArtworksUrl = artistMarketPlaceSettings?.allArtworksUrl;
-  const brandPrefix = artistMarketPlaceSettings?.brandPrefix;
   const router = useRouter();
 
   // Fetch data when component becomes visible
@@ -74,10 +73,9 @@ const FeaturedArtworksContainer = ({
             ({} as ArtistMarketplaceAPI.GetFeaturedArtworksResult)
           }
           viewAllArtworksUrl={viewAllArtworksUrl}
-          brandPrefix={brandPrefix || ""}
           onCardClick={(artwork: ArtistMarketplaceAPI.Artwork) => {
             router.push(
-              `/${brandPrefix}/${artwork.brandPageUrlKey}/artwork/${artwork.artworkUrlKey}`
+              `/${artwork.viewDetailUrl}`
             );
           }}
         />

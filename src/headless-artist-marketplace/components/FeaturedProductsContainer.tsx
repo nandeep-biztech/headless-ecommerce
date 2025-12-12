@@ -2,7 +2,7 @@
 
 import { useCallback } from "react";
 import { FeaturedProductSection } from "headless-artist-marketplace/HomePage";
-import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/brand";
+import { getArtistFeaturedProducts } from "@/headless-artist-marketplace/actions/artist";
 import { useProductCard } from "@/hooks/useProductCard";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { ProductCardProps } from "headless-ui-components/Product";
@@ -30,7 +30,7 @@ const FeaturedProductsContainer = () => {
         <FeaturedProductSection
           title="Featured Products"
           productCardConfig={productCardConfig}
-          getBrandFeaturedProducts={getBrandFeaturedProducts}
+          getArtistFeaturedProducts={getArtistFeaturedProducts}
         />
       </div>
     </section>

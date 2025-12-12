@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import { useSetting } from "@/contexts/SettingContext";
 import { ArtworkCard } from "headless-artist-marketplace/Artwork";
 
 interface ArtworkDetails {
@@ -24,9 +23,6 @@ const ArtistArtworkSection = ({
   showDescription = false,
   onCardClick,
 }: ArtistArtworkSectionProps) => {
-  const { artistMarketPlaceSettings } = useSetting();
-  const brandPrefix = artistMarketPlaceSettings?.brandPrefix || "";
-
   return (
     <section className="py-[40px] xl:py-[54px] 2xl:py-[70px]">
       <div className="container">
@@ -75,7 +71,6 @@ const ArtistArtworkSection = ({
                   <ArtworkCard
                     key={artwork.id}
                     artwork={artwork}
-                    brandPrefix={brandPrefix}
                     onCardClick={onCardClick}
                   />
                 ))}
