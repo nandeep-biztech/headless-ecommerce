@@ -4,6 +4,7 @@ import {
   useState,
   useEffect,
   useCallback,
+  useRef,
   Dispatch,
   SetStateAction,
 } from "react";
@@ -37,9 +38,7 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
-import {
-  useCartWishlistExtensionForm,
-} from "headless-ui-components/Cart";
+import { useCartWishlistExtensionForm } from "headless-ui-components/Cart";
 import { FormBasedButton } from "headless-form-based";
 import { AddToQuoteButton } from "headless-rfq/Quote";
 import {
@@ -337,8 +336,30 @@ const ProductDetailConfiguration = ({
   );
 
   const { methods } = form;
-  const { setValue, getValues } = methods;
-  setValue("qty", quantity);
+  const { setValue, getValues, reset } = methods;
+  const prevQuantityRef = useRef(quantity);
+  const isInitialMountRef = useRef(true);
+
+  // Update form quantity value when quantity changes
+  useEffect(() => {
+    // Skip on initial mount to avoid updating during render
+    if (isInitialMountRef.current) {
+      isInitialMountRef.current = false;
+      // Set initial value after mount
+      requestAnimationFrame(() => {
+        setValue("qty", quantity, {
+          shouldValidate: false,
+          shouldDirty: false,
+        });
+      });
+      return;
+    }
+
+    if (prevQuantityRef.current !== quantity) {
+      prevQuantityRef.current = quantity;
+      setValue("qty", quantity, { shouldValidate: false, shouldDirty: false });
+    }
+  }, [quantity, setValue]);
 
   const hasValidQuantity = (optionQuantities: Record<string, number>) => {
     return Object.values(optionQuantities || {}).some((qty) => qty > 0);
@@ -490,25 +511,78 @@ const ProductDetailConfiguration = ({
     ]
   );
 
-  const handleCustomOptionChange = (
-    selectedCustomOptionValues: Record<string, CartAPI.AddToCartOption>
-  ) => {
-    setCustomOptionFormValues(Object.values(selectedCustomOptionValues));
-  };
+  const handleCustomOptionChange = useCallback(
+    (selectedCustomOptionValues: Record<string, CartAPI.AddToCartOption>) => {
+      // Always defer state update to ensure it happens after render phase
+      // This prevents "Cannot update component during render" errors
+      Promise.resolve().then(() => {
+        setCustomOptionFormValues(Object.values(selectedCustomOptionValues));
+      });
+    },
+    []
+  );
 
-  const handlePrintingMethodChange = (
-    selectedPrintingMethods: PrintingMethodFormData[]
-  ) => {
-    setPrintingMethodFormValues(selectedPrintingMethods);
-  };
+  const handlePrintingMethodChange = useCallback(
+    (selectedPrintingMethods: PrintingMethodFormData[]) => {
+      setPrintingMethodFormValues(selectedPrintingMethods);
+    },
+    []
+  );
 
-  const handleCanvasResizeOptionChange = (
-    canvasResizingOption: CanvasResizingOptionFormData
-  ) => {
-    setCanvasResizingOptionFormValues(canvasResizingOption);
-  };
+  const handleCanvasResizeOptionChange = useCallback(
+    (canvasResizingOption: CanvasResizingOptionFormData) => {
+      setCanvasResizingOptionFormValues(canvasResizingOption);
+    },
+    []
+  );
+
+  const isPriceCalculationMountedRef = useRef(false);
 
   useEffect(() => {
+    // Skip on initial mount to avoid updating parent state during render
+    if (!isPriceCalculationMountedRef.current) {
+      isPriceCalculationMountedRef.current = true;
+      // Defer initial price calculation to next tick
+      requestAnimationFrame(() => {
+        const mergedCustomOptionValues = [
+          ...Object.values(getValues("options")),
+          ...customOptionFormValues,
+        ]
+          .reduce((map, { optionId, optionValue }) => {
+            map.set(optionId, { optionId, optionValue });
+            return map;
+          }, new Map())
+          .values();
+
+        const mergedCustomOptionFormValues: CartAPI.AddToCartOption[] =
+          Array.from(mergedCustomOptionValues);
+
+        if (!quantityEnabledAttribute || attributeFormValues.length === 0) {
+          const newPriceBreakdown = calculateProductPrice(
+            mergedCustomOptionFormValues,
+            quantity,
+            printingMethodFormValues,
+            canvasResizingOptionFormValues
+          );
+          setPriceBreakdown(newPriceBreakdown);
+        }
+
+        if (quantityEnabledAttribute && attributeFormValues.length !== 0) {
+          const { variantPrices, productPrices } = calculateProductPriceForCQD(
+            mergedCustomOptionFormValues,
+            printingMethodFormValues,
+            attributeFormValues,
+            canvasResizingOptionFormValues,
+            matchingVariants,
+            quantityEnabledAttribute
+          );
+          setVariantPrices(variantPrices);
+          setPriceBreakdown(productPrices);
+        }
+      });
+      return;
+    }
+
     const mergedCustomOptionValues = [
       ...Object.values(getValues("options")),
       ...customOptionFormValues,
@@ -524,14 +598,13 @@ const ProductDetailConfiguration = ({
     );
 
     if (!quantityEnabledAttribute || attributeFormValues.length === 0) {
-      setPriceBreakdown(
-        calculateProductPrice(
-          mergedCustomOptionFormValues,
-          quantity,
-          printingMethodFormValues,
-          canvasResizingOptionFormValues
-        )
+      const newPriceBreakdown = calculateProductPrice(
+        mergedCustomOptionFormValues,
+        quantity,
+        printingMethodFormValues,
+        canvasResizingOptionFormValues
       );
+      setPriceBreakdown(newPriceBreakdown);
     }
 
     if (quantityEnabledAttribute && attributeFormValues.length !== 0) {
@@ -546,10 +619,10 @@ const ProductDetailConfiguration = ({
       setVariantPrices(variantPrices);
       setPriceBreakdown(productPrices);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     calculateProductPrice,
     customOptionFormValues,
-    setPriceBreakdown,
     quantity,
     printingMethodFormValues,
     attributeFormValues,
@@ -557,7 +630,6 @@ const ProductDetailConfiguration = ({
     matchingVariants,
     isRFQEnabled,
     calculateProductPriceForCQD,
-    getValues,
     canvasResizingOptionFormValues,
   ]);
 
