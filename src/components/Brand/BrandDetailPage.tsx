@@ -64,6 +64,7 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
         setError(null);
 
         const response = await getBrandDetail({ urlKey });
+        console.log("response", response);
 
         if (!response?.data) {
           setError("Brand not found");
