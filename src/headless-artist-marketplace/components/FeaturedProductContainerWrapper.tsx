@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { FeaturedProductSectionSkeleton } from "headless-artist-marketplace/Skeleton";
 import dynamic from "next/dynamic";
+import { useState, useEffect, useRef } from "react";
 
 const FeaturedProductsContainer = dynamic(
   () =>
@@ -35,17 +36,24 @@ const FeaturedProductContainerWrapper = () => {
     return () => observer.disconnect();
   }, []);
 
+  // Show skeleton while not visible or loading
+  if (!isVisible) {
+    return (
+      <div ref={ref} className="relative min-h-[400px]">
+        <FeaturedProductSectionSkeleton />
+      </div>
+    );
+  }
+
   // Show content with smooth transition
   return (
-    <div ref={ref} className="relative min-h-[400px]">
-      <div
-        className={`transition-opacity duration-700 ease-in-out ${
-          isVisible ? "opacity-100" : "opacity-0"
-        }`}
-      >
-        {isVisible && <FeaturedProductsContainer />}
-      </div>
-    </div>
+    isVisible && (
+      <FeaturedProductsContainer
+        isVisible={isVisible}
+        ref={ref}
+        hasFetchedRef={hasFetchedRef}
+      />
+    )
   );
 };
 
