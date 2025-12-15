@@ -25,6 +25,7 @@ import { Alert } from "headless-ui-components/Utilities/Alert";
 import Link from "next/link";
 import { useScrollTop } from "@/hooks/useScrollTop";
 import { useProductReviews } from "@/hooks/useProductReviews";
+import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import {
   ProductPrice,
   SocialMediaSharable,
@@ -214,11 +215,13 @@ const ProductDetailContainer = ({
   const {
     productReviews,
     isReviewsLoading,
+    isLoadingMore: isReviewsLoadingMore,
     fetchReviews,
-    setCurrentPageNumber,
     alert,
     clearAlert,
     handleReviewFormSubmit,
+    hasMore: hasMoreReviews,
+    currentPage: reviewsCurrentPage,
   } = useProductReviews(baseProduct.sku);
   const {
     addToQuote,
@@ -433,11 +436,21 @@ const ProductDetailContainer = ({
     }
   };
 
-  const handlePageChange = async (pageNumber: number) => {
-    handleScrollToTop("productDetailTabSection");
-    setCurrentPageNumber(pageNumber);
-    await fetchReviews();
-  };
+  // Lazy loading for reviews
+  const handleLoadMoreReviews = useCallback(() => {
+    const nextPage = reviewsCurrentPage + 1;
+    fetchReviews(nextPage, true);
+  }, [reviewsCurrentPage, fetchReviews]);
+
+  const { setSentinelRef: setReviewsSentinelRef } = useLazyLoadingList({
+    onLoadMore: handleLoadMoreReviews,
+    hasMore: hasMoreReviews,
+    isLoading: isReviewsLoading,
+    isLoadingMore: isReviewsLoadingMore,
+    isDisabled: false,
+    rootMargin: "300px",
+    threshold: 0.1,
+  });
 
   const handleAddToCart = async (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
@@ -671,8 +684,8 @@ const ProductDetailContainer = ({
   }, [baseProduct, productDetails, getProductPrices, quantity]);
 
   useEffect(() => {
-    fetchReviews();
-  }, [baseProduct, productDetails]);
+    fetchReviews(1, false);
+  }, [baseProduct, productDetails, fetchReviews]);
 
   useEffect(() => {
     // Only track if we haven't already tracked this product
@@ -969,8 +982,10 @@ const ProductDetailContainer = ({
         productDetails={baseProduct}
         handleTabChange={handleTabChange}
         productReviews={productReviews}
-        handlePageChange={handlePageChange}
         isReviewsLoading={isReviewsLoading}
+        isReviewsLoadingMore={isReviewsLoadingMore}
+        hasMoreReviews={hasMoreReviews}
+        setReviewsSentinelRef={setReviewsSentinelRef}
         alert={alert}
         clearAlert={clearAlert}
         ratingConfig={getRatingConfig()}
