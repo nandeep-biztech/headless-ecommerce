@@ -27,8 +27,10 @@ interface ProductDetailTabsProps {
   selectedTab: string;
   handleTabChange: (tab: string) => void;
   productReviews: ReviewAPI.ReviewData | null;
-  handlePageChange: (pageNumber: number) => Promise<void>;
   isReviewsLoading: boolean;
+  isReviewsLoadingMore: boolean;
+  hasMoreReviews: boolean;
+  setReviewsSentinelRef: (el: HTMLDivElement | null) => void;
   alert: AlertProps | null;
   clearAlert: () => void;
   ratingConfig: RatingProps;
@@ -44,8 +46,10 @@ const ProductDetailTabs = ({
   selectedTab,
   handleTabChange,
   productReviews,
-  handlePageChange,
   isReviewsLoading,
+  isReviewsLoadingMore,
+  hasMoreReviews,
+  setReviewsSentinelRef,
   alert,
   clearAlert,
   ratingConfig,
@@ -96,7 +100,7 @@ const ProductDetailTabs = ({
     ) {
       loadReviewTab();
     }
-  }, [tabs.length, selectedTab, handleTabChange]);
+  }, [tabs.length, selectedTab, loadReviewTab]);
 
   const reviewTabTitle = () => {
     return productDetails &&
@@ -202,7 +206,9 @@ const ProductDetailTabs = ({
                   postedOn: localization.customer.reviews.postedOn,
                 }}
                 productReviews={productReviews}
-                onLoadMore={handlePageChange}
+                isLoadingMore={isReviewsLoadingMore}
+                hasMore={hasMoreReviews}
+                setSentinelRef={setReviewsSentinelRef}
               />
             )}
             <div>
