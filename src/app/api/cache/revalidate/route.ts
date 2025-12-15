@@ -192,6 +192,7 @@ export async function GET(request: NextRequest): Promise<Response> {
           `header-${currentStore.storeId}`,
           `home-page-blogs-${currentStore.storeId}`,
           `banner-data-${currentStore.storeId}`,
+          `artist-featured-products-${currentStore.storeId}`,
           `featured-artists-${currentStore.storeId}`,
           `featured-artworks-${currentStore.storeId}`, 
           `brand-detail-${currentStore.storeId}`,
