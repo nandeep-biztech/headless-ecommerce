@@ -60,20 +60,25 @@ export const useProductReviews = (productSku: string) => {
           // If all reviews are already loaded, don't fetch
           if (totalReviews > 0 && loadedReviewsCount >= totalReviews) {
             setProductReviews((prev) => {
-              const newState = {
+              if (!prev) return prev;
+
+              const newState: ReviewAPI.ReviewData = {
                 ...prev,
+                reviews: prev.reviews ?? [],
+                reviewAttributes: prev.reviewAttributes ?? [],
                 pagination: {
-                  ...prev?.pagination,
-                  hasMore: false,
-                } as ReviewAPI.Pagination,
+                  ...prev.pagination,
+                },
               };
+
               reviewsStateRef.current = {
                 reviews: newState,
-                currentPage: prev?.pagination?.currentPage || 1,
+                currentPage: prev.pagination.currentPage || 1,
                 hasMore: false,
                 isLoading: false,
                 isLoadingMore: false,
               };
+
               return newState;
             });
             setIsLoadingMore(false);
@@ -127,9 +132,9 @@ export const useProductReviews = (productSku: string) => {
               ? pagination.nextPage > pagination.currentPage
               : pageNumber * (pagination?.limit || 10) < totalReviews);
 
-          const newState = {
+          const newState: ReviewAPI.ReviewData = {
             reviews: updatedReviews,
-            reviewAttributes: apiResponse.reviewAttributes,
+            reviewAttributes: apiResponse.reviewAttributes ?? [],
             pagination: {
               ...pagination,
               currentPage: pageNumber,
