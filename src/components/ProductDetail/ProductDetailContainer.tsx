@@ -77,16 +77,6 @@ const ProductDetailContainer = ({
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
   const isArtistMarketplaceEnabled =
     artistMarketPlaceSettings.isArtistMarketplaceEnable;
-  // const [featuredProducts, setFeaturedProducts] = useState<
-  //   ProductAPI.Product[]
-  // >([]);
-
-  // useEffect(() => {
-  //   getBrandFeaturedProducts({ urlKey: baseProduct.artistDetails?.artistUrlKey ?? "" }).then((response) => {
-  //     console.log("response", response);
-  //     setFeaturedProducts(response.data?.featuredProducts ?? []);
-  //   });
-  // }, []);
 
   const urlParams = useMemo(() => {
     if (searchParams.has("qty")) {
@@ -282,6 +272,11 @@ const ProductDetailContainer = ({
       if (!cartItemId && !wishlistItemId && !quoteItemId) {
         setIsFetchingCartItem(false);
         hasFetchedEditDataRef.current = false; // Reset flag when no items
+        const defaultCustomOptions = mergeCustomOptionsWithDefaults(
+          baseProduct.options ?? [],
+          undefined
+        );
+        setCustomOptionsValues(defaultCustomOptions);
         return;
       }
 
@@ -319,10 +314,14 @@ const ProductDetailContainer = ({
 
         // Mark that we've successfully fetched the edit data
         hasFetchedEditDataRef.current = true;
+        // Merge custom options with default values
+        const mergedCustomOptions = mergeCustomOptionsWithDefaults(
+          baseProduct.options ?? [],
+          prioritizedResponse?.options
+        );
+        setCustomOptionsValues(mergedCustomOptions);
 
         if (prioritizedResponse) {
-          setCustomOptionsValues(prioritizedResponse?.options ?? []);
-
           if ("qty" in prioritizedResponse)
             setQuantity(prioritizedResponse?.qty ?? 1);
 
@@ -583,13 +582,83 @@ const ProductDetailContainer = ({
   const mergedProductImages = useMemo(() => {
     const originalImages = productDetails?.mediaGalleryEntries || [];
 
-    if (mageworxImages.length === 0) {
-      return originalImages;
+    // Filter out disabled images from both arrays
+    const filteredMageworxImages = mageworxImages.filter(
+      (image) => !image.disabled
+    );
+    const filteredOriginalImages = originalImages.filter(
+      (image) => !image.disabled
+    );
+
+    if (filteredMageworxImages.length === 0) {
+      return filteredOriginalImages;
     }
 
     // Merge with Mageworx images first, then original images
-    return [...mageworxImages, ...originalImages];
+    return [...filteredMageworxImages, ...filteredOriginalImages];
   }, [mageworxImages, productDetails?.mediaGalleryEntries]);
+
+  // Helper function to merge default option values with prioritizedResponse values
+  const mergeCustomOptionsWithDefaults = useCallback(
+    (
+      productOptions: ProductAPI.ProductOption[],
+      prioritizedResponseOptions?: CartAPI.CartItemOptions[]
+    ): CartAPI.CartItemOptions[] => {
+      const mergedOptions: CartAPI.CartItemOptions[] = [];
+      const prioritizedOptionsMap = new Map(
+        (prioritizedResponseOptions || []).map((opt) => [
+          opt.optionId?.toString(),
+          opt,
+        ])
+      );
+
+      // Option types that support multiple selections
+      const multipleSelectionTypes = ["multiple", "checkbox"];
+
+      productOptions.forEach((option) => {
+        const optionId = option.optionId.toString();
+        const existingOption = prioritizedOptionsMap.get(optionId);
+
+        // If prioritizedResponse has a value for this option, use it
+        if (existingOption?.optionValue) {
+          mergedOptions.push(existingOption);
+          return;
+        }
+
+        // Otherwise, find and set default value(s)
+        const isMultipleSelection = multipleSelectionTypes.includes(
+          option.type || ""
+        );
+
+        if (isMultipleSelection) {
+          // For multiple selection, find all default values
+          const defaultOptions = option.values?.filter(
+            (value) => value.isDefault
+          );
+          if (defaultOptions && defaultOptions.length > 0) {
+            mergedOptions.push({
+              optionId: optionId,
+              optionValue: defaultOptions
+                .map((value) => value.optionTypeId.toString())
+                .join(","),
+            } as CartAPI.CartItemOptions);
+          }
+        } else {
+          // For single selection, find the first default value
+          const defaultOption = option.values?.find((value) => value.isDefault);
+          if (defaultOption) {
+            mergedOptions.push({
+              optionId: optionId,
+              optionValue: defaultOption.optionTypeId.toString(),
+            } as CartAPI.CartItemOptions);
+          }
+        }
+      });
+
+      return mergedOptions;
+    },
+    []
+  );
 
   const productDetailsForAnalytics = useMemo(() => {
     const productPrices = getProductPrices(quantity);

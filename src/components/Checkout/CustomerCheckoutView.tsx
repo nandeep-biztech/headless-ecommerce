@@ -497,8 +497,7 @@ const CustomerCheckoutView = () => {
                       <div className="border-b pb-5">
                         <div className="mt-4">
                           <p className="font-semibold mb-4">
-                            You already have an account with us. Sign in or
-                            continue as guest.
+                            {localization.general.accountExistsAllowGuest}
                           </p>
                         </div>
                         {loginAlert && (
