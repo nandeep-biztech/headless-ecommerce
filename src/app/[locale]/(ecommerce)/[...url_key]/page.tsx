@@ -61,8 +61,8 @@ export async function generateMetadata(props: {
           stripHtml(productData?.customAttributes?.shortDescription) ??
           productData?.name ??
           "",
-        images: productData?.mediaGalleryEntries.find((media) =>
-          media.types?.includes("image")
+        images: productData?.mediaGalleryEntries.find(
+          (media) => media.types?.includes("image") && !media.disabled
         )?.url,
         url: `${storeUrl}${pathname}`,
         type: "website",

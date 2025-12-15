@@ -35,7 +35,6 @@ const FeaturedProductsContainer = ({
       LinkComponent: LinkComponent,
       ...getDefaultConfig(product),
       showRatings: false,
-      showPrices: false,
     }),
     [ImageComponent, LinkComponent, getDefaultConfig]
   );
@@ -73,6 +72,11 @@ const FeaturedProductsContainer = ({
         </div>
       </section>
     );
+  }
+
+  // Don't render anything if there are no featured products
+  if (isDataLoaded && (!featuredProducts || featuredProducts.length === 0)) {
+    return null;
   }
 
   // Show content with smooth transition
