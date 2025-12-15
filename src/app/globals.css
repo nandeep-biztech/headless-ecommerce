@@ -485,3 +485,16 @@ input::file-selector-button {
     bottom: 5%;
   }
 }
+
+/*Rich Editor Style*/
+.px-html-content {
+  p {
+    @apply mb-4;
+  }
+  ul {
+    @apply list-disc list-inside mb-4;
+  }
+  ol {
+    @apply list-decimal list-inside mb-4;
+  }
+}

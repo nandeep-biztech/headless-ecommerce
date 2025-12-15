@@ -49,7 +49,10 @@
     "featuredArtists": "Featured Artists",
     "viewShop": "View Shop",
     "sellYourArtwork": "Sell Your Artwork",
-    "viewMore": "View More"
+    "viewMore": "View More",
+    "featuredArtworks": "Featured Artworks",
+    "accountExistsAllowGuest": "You already have an account with us. Sign in or continue as guest.",
+    "accountExists": "You already have an account with us. Please sign in to continue."
   },
   "products": {
     "cart": "Add to Cart",

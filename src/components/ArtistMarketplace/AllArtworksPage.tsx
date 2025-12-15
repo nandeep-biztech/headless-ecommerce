@@ -122,7 +122,6 @@ const AllArtworksPage = ({ isBrandPage }: { isBrandPage?: boolean }) => {
                 productDetailsTitleClassName="text-lg font-medium text-gray-950 line-clamp-2 mb-1"
                 productDetailsArtistNameClassName="text-sm text-gray-600"
                 onPopUpClick={openModal}
-                brandPrefix={brandPrefix}
               />
             ))}
           </div>
