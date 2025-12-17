@@ -7,7 +7,6 @@ import {
   tokenExpiryConfig,
   customerGroupsConfig,
   currencyConfig,
-  artistMarketPlaceSettingConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 
@@ -25,13 +24,7 @@ export async function fetchSettings(): Promise<SettingsAPI.SettingsResponse> {
       }
     );
 
-    return {
-      ...response,
-      data: {
-        ...response.data,
-        artistMarketplace: artistMarketPlaceSettingConfig,
-      },
-    };
+    return response;
   } catch (error) {
     console.error("Error fetching settings:", error);
     return {

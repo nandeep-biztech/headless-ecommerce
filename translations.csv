@@ -294,6 +294,7 @@ messages.quote.clearCustomerQuoteError,Failed to clear customer quote.,Échec de
 messages.quote.clearCustomerQuoteSuccess,Customer quote cleared successfully!,Devis client vidé avec succès !,Preventivo cliente cancellato con successo!
 messages.quote.quoteItemNotFound,The quote item isn't found. Verify the item and try again.,The quote item isn't found. Verify the item and try again.,The quote item isn't found. Verify the item and try again.
 messages.quote.updateQuoteSuccess,The item has been successfully updated to your quote.,L'article a été mis à jour avec succès dans votre devis.,L'articolo è stato aggiornato correttamente nel tuo preventivo.
+messages.quote.quoteApproveSuccess,You've approved the quotation. We will contact you for further order processing and payment.,Vous avez approuvé le devis. Nous vous contacterons pour la suite du traitement de la commande et le paiement.,Hai approvato il preventivo. Ti contatteremo per l’ulteriore elaborazione dell’ordine e il pagamento.
 messages.register.success,Registration successful,Inscription réussie,Registrazione avvenuta con successo
 messages.resetPassword.success,Password reset successful!,Réinitialisation du mot de passe réussie !,Reimpostazione della password avvenuta con successo!
 messages.search.searchNoResults,Stay connected to discover our exciting range of products.,Restez connecté pour découvrir notre gamme de produits passionnants.,Rimani connesso per scoprire la nostra entusiasmante gamma di prodotti.
@@ -450,6 +451,10 @@ quote.communicationHistory,Communication History,Historique des Communications,C
 quote.emptyQuote,You have no items in your quote.,Vous n'avez aucun article dans votre panier de devis.,Non hai articoli nel tuo preventivo.
 quote.myQuotes,My Quotes,Mes Devis,I Miei Preventivi
 quote.noQuotesFound,No quotes found,Aucun devis trouvé,Nessun preventivo trovato
+quote.quoteSuccess,Quote Success,Succès du devis,Citazione di successo
+quote.quoteSuccessMessage,Your quote has been successfully submitted,Votre devis a été soumis avec succès,Il tuo preventivo è stato inviato con successo
+quote.quoteNotFoundMessage,Quote not found,Devis introuvable,Preventivo non trovato
+quote.viewQuote,View Quote,Voir le devis,Visualizza preventivo
 quote.printQuote,Print Quote,Imprimer le Devis,Stampa Preventivo
 quote.quote,Quote,Devis,Preventivo
 quote.quoteCart,Quote Cart,Panier de devis,Carrello Preventivi

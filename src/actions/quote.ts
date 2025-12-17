@@ -111,12 +111,23 @@ export async function submitQuote(
 ): Promise<QuoteAPI.QuoteItemSubmitResponse> {
   try {
     const quoteId = (await cookies()).get(COOKIE_STORAGE_KEY.QUOTE_ID)?.value;
-    const response = await (
+    let response: QuoteAPI.QuoteItemSubmitResponse =
+      {} as QuoteAPI.QuoteItemSubmitResponse;
+    response = await (
       await client()
     )
       .request("submitQuote")
       .body({ ...data, quoteId })
       .execute();
+
+    // If we have a quoteId on response.data, encode it to base64
+    if (response && response.quoteId) {
+      try {
+        response.quoteId = Buffer.from(response.quoteId).toString("base64");
+      } catch (e) {
+        console.error("Failed to encode quoteId to base64:", e);
+      }
+    }
 
     if (response.status === "success") {
       (await cookies()).delete(COOKIE_STORAGE_KEY.QUOTE_ID);
@@ -224,6 +235,8 @@ export async function handleQuoteApproveReject(
       response = await client.request("quoteApprove").body(payload).execute();
     }
 
+    console.log("response", response);
+
     return response;
   } catch (error) {
     console.error("Failed to fetch order details:", error);
@@ -236,7 +249,9 @@ export async function getQuoteItem(
 ): Promise<QuoteAPI.QuoteItemEditResponse> {
   try {
     const quoteId = await getQuoteIdFromCookie();
-    const response = await(await client())
+    const response = await (
+      await client()
+    )
       .request("quoteItemEdit")
       .query({ ...data, quoteId: quoteId })
       .execute();
