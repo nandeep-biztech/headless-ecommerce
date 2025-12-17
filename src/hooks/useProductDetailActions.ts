@@ -67,8 +67,18 @@ interface ProductDetailActionsProps {
     applyCustomOptionPrice: (
       customOptionPriceType: string,
       customOptionPrice: number,
-      savedTierRulePercentage?: number | null
+      tierPrice: number | null,
+      savedTierRulePercentage: number | null
     ) => number,
+    getCustomOptionTierPrices: (
+      enteredQty: number,
+      tierPrices: ProductAPI.CustomOptionTierPrice[],
+      basePrice: number,
+      basePriceExclTax: number
+    ) => {
+      price: number;
+      priceExclTax: number;
+    },
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
@@ -127,6 +137,15 @@ interface ProductDetailActionsProps {
   >;
   setQuantity: Dispatch<SetStateAction<number>>;
   quoteItemId: number;
+  getCustomOptionTierPrices: (
+    enteredQty: number,
+    tierPrices: ProductAPI.CustomOptionTierPrice[],
+    basePrice: number,
+    basePriceExclTax: number
+  ) => {
+    price: number;
+    priceExclTax: number;
+  };
 }
 
 export const useProductDetailActions = ({
@@ -158,7 +177,7 @@ export const useProductDetailActions = ({
   setAttributeFormValues,
   setCustomOptionFormValues,
   setPrintingMethodFormValues,
-
+  getCustomOptionTierPrices,
   setQuantity,
 }: ProductDetailActionsProps) => {
   const router = useRouter();
@@ -213,6 +232,7 @@ export const useProductDetailActions = ({
             matchingVariants,
             baseProduct.options ?? [],
             applyCustomOptionPrice,
+            getCustomOptionTierPrices,
             applicableTierPriceRule,
             quantityEnabledAttribute
           ),
@@ -250,6 +270,7 @@ export const useProductDetailActions = ({
       currentProductDetails.basePrice,
       matchingVariants,
       applyCustomOptionPrice,
+      getCustomOptionTierPrices,
       applicableTierPriceRule,
       quantityEnabledAttribute,
       isUpdateWishlistItem,
@@ -314,6 +335,7 @@ export const useProductDetailActions = ({
         matchingVariants,
         baseProduct.options ?? [],
         applyCustomOptionPrice,
+        getCustomOptionTierPrices,
         applicableTierPriceRule,
         quantityEnabledAttribute,
         isRFQEnabled
@@ -337,6 +359,7 @@ export const useProductDetailActions = ({
       currentProductDetails.basePrice,
       matchingVariants,
       applyCustomOptionPrice,
+      getCustomOptionTierPrices,
       applicableTierPriceRule,
       quantityEnabledAttribute,
       isRFQEnabled,
@@ -493,6 +516,7 @@ export const useProductDetailActions = ({
           matchingVariants,
           baseProduct.options ?? [],
           applyCustomOptionPrice,
+          getCustomOptionTierPrices,
           applicableTierPriceRule,
           quantityEnabledAttribute,
           isRFQEnabled
@@ -523,6 +547,7 @@ export const useProductDetailActions = ({
       currentProductDetails.basePrice,
       matchingVariants,
       applyCustomOptionPrice,
+      getCustomOptionTierPrices,
       applicableTierPriceRule,
       quantityEnabledAttribute,
       isRFQEnabled,

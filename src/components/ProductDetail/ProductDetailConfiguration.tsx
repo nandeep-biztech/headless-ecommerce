@@ -104,8 +104,18 @@ interface Props {
     applyCustomOptionPrice: (
       customOptionPriceType: string,
       customOptionPrice: number,
-      savedTierRulePercentage?: number | null
+      tierPrice: number | null,
+      savedTierRulePercentage: number | null
     ) => number,
+    getCustomOptionTierPrices: (
+      enteredQty: number,
+      tierPrices: ProductAPI.CustomOptionTierPrice[],
+      basePrice: number,
+      basePriceExclTax: number
+    ) => {
+      price: number;
+      priceExclTax: number;
+    },
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
@@ -282,6 +292,7 @@ const ProductDetailConfiguration = ({
     calculateProductPriceForCQD,
     getPriceByQtyAndAttributes,
     getApplicableTierPriceRule,
+    getCustomOptionTierPrices,
   } = useProductPriceCalculation(
     baseProduct,
     currentProductDetails,
@@ -453,6 +464,7 @@ const ProductDetailConfiguration = ({
     setCustomOptionFormValues,
     setPrintingMethodFormValues,
     setQuantity,
+    getCustomOptionTierPrices,
   });
 
   const onQuantityChange = (newQuantity: number) => {
@@ -673,7 +685,6 @@ const ProductDetailConfiguration = ({
           <CanvasResizingOptions
             canvasResizingOptions={baseProduct.canvasResizingOptions!}
             formatPrice={formatPrice}
-            RFQEnabled={isRFQEnabled}
             localization={{
               popularSizes: localization.products.popularSizes,
               customSize: localization.products.customSize,

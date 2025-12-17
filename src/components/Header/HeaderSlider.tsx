@@ -1,9 +1,9 @@
 "use client";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
-import { HeaderBanner } from "headless-ui-components/Header";
-import { useEffect, useMemo, useState, useCallback } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { offerBarSwiperConfig } from "@/config/swiperConfig";
+import { HeaderBanner } from "headless-ui-components/Header";
 
 interface HeaderSliderProps {
   headerData: WidgetAPI.GetHeaderInfoResponse;
@@ -12,11 +12,6 @@ interface HeaderSliderProps {
 const HeaderSlider = ({ headerData }: HeaderSliderProps) => {
   const [visibleSlides, setVisibleSlides] = useState<WidgetAPI.SellItem[]>([]);
 
-  // Prevent recreation on each render
-  const handleSlideClose = useCallback((slideId: number) => {
-    setVisibleSlides((prev) => prev.filter((slide) => slide.ruleId !== slideId));
-  }, []);
-
   // Memoize slides so SwiperContentSlider doesn’t re-render unnecessarily
   const headerSlides = useMemo(() => {
     return visibleSlides.map((slide) => ({
@@ -24,10 +19,9 @@ const HeaderSlider = ({ headerData }: HeaderSliderProps) => {
       Component: HeaderBanner,
       props: {
         sell: slide,
-        onClose: () => handleSlideClose(slide.ruleId),
       },
     }));
-  }, [visibleSlides, handleSlideClose]);
+  }, [visibleSlides]);
 
   // Initialize visible slides when headerData changes
   useEffect(() => {
@@ -40,7 +34,7 @@ const HeaderSlider = ({ headerData }: HeaderSliderProps) => {
     <SwiperContentSlider
       slides={headerSlides}
       config={offerBarSwiperConfig}
-      className="mySwiper static"
+      className="mySwiper static bg-[linear-gradient(90deg,_#FF5B23_1.5%,_#EE3B67_29%,_#BB468F_53%,_#775397_100%)]"
     />
   );
 };
