@@ -315,7 +315,11 @@
     "sendMessage": "Send Message",
     "communicationHistory": "Communication History",
     "attachments": "Attachments",
-    "noQuotesFound": "No quotes found"
+    "noQuotesFound": "No quotes found",
+    "quoteSuccess": "Quote Success",
+    "quoteSuccessMessage": "Your quote has been successfully submitted",
+    "quoteNotFoundMessage": "Quote not found.",
+    "viewQuote": "View Quote"
   },
   "placeholders": {
     "email": "Enter your Email",
@@ -513,7 +517,8 @@
       "addCommentToQuoteError": "An error occurred while adding the comment to your quote.",
       "clearCustomerQuoteSuccess": "Customer quote cleared successfully!",
       "clearCustomerQuoteError": "Failed to clear customer quote.",
-      "quoteItemNotFound": "The quote item isn't found. Verify the item and try again."
+      "quoteItemNotFound": "The quote item isn't found. Verify the item and try again.",
+      "quoteApproveSuccess": "You've approved the quotation. We will contact you for further order processing and payment."
     }
   },
   "pagination": {

@@ -11,7 +11,7 @@ import { stripHtml } from "@/utils/helpers";
 import NotFound from "../not-found";
 import Blog from "@/components/Blog";
 import { artistMarketPlaceSettingConfig, blogConfig } from "@/utils/validation";
-import AllArtworksPage from "@/components/ArtistMarketplace/AllArtworksPage";
+import AllArtworksContainerWrapper from "@/headless-artist-marketplace/components/AllArtworksContainerWrapper";
 import ArtworkDetailPage from "@/components/ArtistMarketplace/ArtworkDetailPage";
 
 const CategoryProductList = dynamic(
@@ -112,7 +112,9 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
   }
 
   if (isAllArtworksUrl(fullPath)) {
-    return <AllArtworksPage />;
+    return <AllArtworksContainerWrapper
+      brandPrefix={artistMarketPlaceSettings.brandPrefix}
+    />;
   }
 
   if (blogSettings?.blogUrl && isBlogUrl(fullPath, blogSettings.blogUrl)) {

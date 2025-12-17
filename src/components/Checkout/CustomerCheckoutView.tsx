@@ -37,6 +37,7 @@ import {
 } from "@/utils/paymentMethods";
 import { LoginForm, LoginFormData } from "headless-ui-components/Auth";
 import { useSetting } from "@/contexts/SettingContext";
+import { isValidBase64 } from "headless-ui-components/helper";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -312,17 +313,6 @@ const CustomerCheckoutView = () => {
 
     const results = await Promise.all(validationPromises);
     return results.every((result) => result);
-  };
-
-  const isValidBase64 = (str: string) => {
-    try {
-      const base64Regex =
-        /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
-      return base64Regex.test(str);
-    } catch (e) {
-      console.error(e);
-      return false;
-    }
   };
 
   const handleProceedToCheckout = async () => {

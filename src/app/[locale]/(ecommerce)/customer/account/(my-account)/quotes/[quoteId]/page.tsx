@@ -14,7 +14,7 @@ const QuoteDetailPage = async (props: {
     quoteId: params.quoteId,
   });
 
-  if (!response.data) {
+  if (!response.data || response.data.isOdooQuote === true) {
     redirect(ROUTES.MYACCOUNT_QUOTES);
   }
 
