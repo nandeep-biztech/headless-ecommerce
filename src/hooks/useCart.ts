@@ -642,12 +642,23 @@ export const useCart = () => {
   const prepareCustomOptionPayload = useCallback(
     (
       customOptionFormValues: CartAPI.AddToCartOption[],
+      quantity: number,
       customOptions: ProductAPI.ProductOption[],
       applyCustomOptionPrice: (
         customOptionPriceType: string,
         customOptionPrice: number,
-        savedTierRulePercentage?: number | null
+        tierPrice: number | null,
+        savedTierRulePercentage: number | null
       ) => number,
+      getCustomOptionTierPrices: (
+        enteredQty: number,
+        tierPrices: ProductAPI.CustomOptionTierPrice[],
+        basePrice: number,
+        basePriceExclTax: number
+      ) => {
+        price: number;
+        priceExclTax: number;
+      },
       applicableTierPriceRule: ProductAPI.TierPrice | null
     ) => {
       const optionTypeGroups: Record<
@@ -674,6 +685,12 @@ export const useCart = () => {
 
           if (optionCategory === "singleSelection") {
             const selectedOption = optionValueMap.get(Number(optionValue));
+            const tierResult = getCustomOptionTierPrices(
+              quantity,
+              selectedOption?.tierPrice ?? [],
+              selectedOption?.basePrice ?? 0,
+              selectedOption?.basePrice ?? 0
+            );
             return [
               {
                 optionId,
@@ -681,6 +698,7 @@ export const useCart = () => {
                 price: applyCustomOptionPrice(
                   selectedOption?.priceType ?? "fixed",
                   Number(selectedOption?.price ?? 0),
+                  tierResult.price,
                   Number(applicableTierPriceRule?.savePercentage) || null
                 ),
               },
@@ -694,9 +712,16 @@ export const useCart = () => {
             let sumOfAllOptionPrice = 0;
             optionValue.map((value) => {
               const selectedOption = optionValueMap.get(Number(value));
+              const tierResult = getCustomOptionTierPrices(
+                quantity,
+                selectedOption?.tierPrice ?? [],
+                selectedOption?.basePrice ?? 0,
+                selectedOption?.basePrice ?? 0
+              );
               sumOfAllOptionPrice += applyCustomOptionPrice(
                 selectedOption?.priceType ?? "fixed",
                 Number(selectedOption?.price ?? 0),
+                tierResult.price,
                 Number(applicableTierPriceRule?.savePercentage) || null
               );
             });
@@ -736,8 +761,18 @@ export const useCart = () => {
     applyCustomOptionPrice: (
       customOptionPriceType: string,
       customOptionPrice: number,
-      savedTierRulePercentage?: number | null
+      tierPrice: number | null,
+      savedTierRulePercentage: number | null
     ) => number,
+    getCustomOptionTierPrices: (
+      enteredQty: number,
+      tierPrices: ProductAPI.CustomOptionTierPrice[],
+      basePrice: number,
+      basePriceExclTax: number
+    ) => {
+      price: number;
+      priceExclTax: number;
+    },
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
@@ -763,8 +798,10 @@ export const useCart = () => {
         ],
         options: prepareCustomOptionPayload(
           cartFormData.options,
+          cartFormData.qty,
           customOptions,
           applyCustomOptionPrice,
+          getCustomOptionTierPrices,
           applicableTierPriceRule
         ),
       };
@@ -788,8 +825,10 @@ export const useCart = () => {
     return {
       options: prepareCustomOptionPayload(
         cartFormData.options,
+        cartFormData.qty,
         customOptions,
         applyCustomOptionPrice,
+        getCustomOptionTierPrices,
         applicableTierPriceRule
       ),
       ...(isRFQEnabled && { printingMethod: cartFormData.printingMethod }),

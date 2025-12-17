@@ -63,7 +63,7 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
 .product-detail-slider {
   .swiper-slide {
     div {
-      @apply border border-transparent rounded-lg;
+      @apply border border-transparent rounded-lg h-full max-w-full;
     }
     &.swiper-slide-thumb-active {
       div {
@@ -79,6 +79,13 @@ header:has(.swiper .swiper-slide) ~ .banner-slider {
     }
   }
   .swiper-thumbs {
+    .swiper-slide {
+      div {
+        @media (max-width: 767px) {
+          height: 100px;
+        }
+      }
+    }
     .swiper-button-prev {
       @apply top-[calc(50%+8px)] md:top-7 left-3 md:left-1/2 md:-translate-x-1/2 -rotate-90 md:rotate-0;
       &::after {

@@ -27,11 +27,11 @@ import { useScrollTop } from "@/hooks/useScrollTop";
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import {
+  ProductDetailStickyShareButtons,
   ProductPrice,
-  SocialMediaSharable,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
-import { generateProductLink, generateRoute, isDesktop } from "@/utils/helpers";
+import { generateProductLink, generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { DEFAULT_IMAGE_PATH, PRODUCT_DETAIL_TABS } from "@/constants";
 import {
@@ -782,8 +782,8 @@ const ProductDetailContainer = ({
               onClose={clearAlertFromQuery}
             />
           )}
-          <div className="flex flex-wrap">
-            <div className="w-full xl:w-[640px] 2xl:w-[760px]">
+          <div className="flex flex-wrap items-start">
+            <div className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px] lg:left-0 lg:sticky lg:top-[100px]">
               <ImageGallery
                 productImages={mergedProductImages}
                 productDetailMainGalleryConfig={productDetailMainGalleryConfig}
@@ -793,7 +793,7 @@ const ProductDetailContainer = ({
               />
             </div>
             <div
-              className={`w-full xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 xl:mt-0 xl:ps-16`}
+              className={`w-full lg:w-[50%] xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 lg:mt-0 lg:ps-4 3xl:ps-16`}
             >
               <HeadingElement
                 type="h1"
@@ -963,15 +963,12 @@ const ProductDetailContainer = ({
                   handleReplaceMainGalleryImagesChange
                 }
               />
-              <SocialMediaSharable
-                LinkComponent={Link}
-                url={generateProductLink(
-                  baseProduct.customAttributes?.urlKey ?? "",
-                  storeURL
-                )}
-                title={baseProduct.name}
-                localization={localization.socialMediaShare}
-                isMobile={!isDesktop()}
+              <ProductDetailStickyShareButtons
+                baseProduct={baseProduct}
+                productDetails={productDetails}
+                storeURL={storeURL}
+                mergedProductImages={mergedProductImages}
+                generateProductLink={generateProductLink}
               />
             </div>
           </div>
