@@ -372,4 +372,5 @@ export const tailwindSafelist = [
   "lg:w-[50%]",
   "xl:w-[640px]",
   "2xl:w-[760px]",
+  "top-[50%]",
 ];
