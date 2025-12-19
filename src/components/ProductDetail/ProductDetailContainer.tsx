@@ -253,7 +253,32 @@ const ProductDetailContainer = ({
 
     setIsFetchingVariant(false);
     if (variantDetails) {
-      setProductDetails(variantDetails);
+      const primaryImages = variantDetails.mediaGalleryEntries ?? [];
+      const fallbackImages = baseProduct.mediaGalleryEntries ?? [];
+      const seenImageKeys = new Set<string>();
+      const mergedMediaGalleryEntries = [
+        ...primaryImages,
+        ...fallbackImages,
+      ].filter((entry) => {
+        const key =
+          entry?.id != null
+            ? `id:${entry.id}`
+            : entry?.file
+            ? `file:${entry.file}`
+            : entry?.url
+            ? `url:${entry.url}`
+            : JSON.stringify(entry);
+
+        if (seenImageKeys.has(key)) return false;
+        seenImageKeys.add(key);
+        return true;
+      });
+
+      setProductDetails({
+        ...baseProduct,
+        ...variantDetails,
+        mediaGalleryEntries: mergedMediaGalleryEntries,
+      });
       if (
         !baseProduct.qtyEnabledAttribute ||
         isUpdatePrice ||
@@ -799,7 +824,7 @@ const ProductDetailContainer = ({
                 type="h1"
                 titleClass="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3"
               >
-                {productDetails?.name}
+                {baseProduct?.name}
               </HeadingElement>
               {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
                 <ArtistDetails

@@ -675,6 +675,7 @@ const ProductDetailConfiguration = ({
           formatPrice={formatPrice}
           handleCustomOptionChange={handleCustomOptionChange}
           applyCustomOptionPrice={applyCustomOptionPrice}
+          getCustomOptionTierPrices={getCustomOptionTierPrices}
           applicableTierPriceRule={applicableTierPriceRule}
           onReplaceMainGalleryImagesChange={
             handleReplaceMainGalleryImagesChange
