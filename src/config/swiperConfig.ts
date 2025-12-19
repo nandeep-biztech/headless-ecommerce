@@ -94,6 +94,14 @@ const productDetailThumbnailConfig: SwiperOptions = {
       slidesPerView: 6,
       direction: "vertical",
     },
+    1024: {
+      slidesPerView: 4,
+      direction: "vertical",
+    },
+    1280: {
+      slidesPerView: 6,
+      direction: "vertical",
+    },
   },
 };
 

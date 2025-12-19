@@ -13,22 +13,7 @@ interface BrandListViewProps {
   categoryId?: number;
   productCardConfig: ProductCardProps;
   generateProductLink: (urlKey: string) => string;
-  isMobile: boolean;
-  localization: {
-    socialMediaShare: {
-      facebook: { title: string };
-      twitter: { title: string };
-      linkedin: { title: string };
-      whatsapp: { title: string; message: string };
-      email: { title: string };
-    };
-  };
   showSocialMediaShare?: boolean;
-  isFacebookEnabled?: boolean;
-  isTwitterEnabled?: boolean;
-  isLinkedinEnabled?: boolean;
-  isWhatsappEnabled?: boolean;
-  isEmailEnabled?: boolean;
   storeURL: string;
 }
 
@@ -38,14 +23,7 @@ const BrandListView = ({
   categoryId,
   productCardConfig,
   generateProductLink,
-  isMobile,
-  localization,
   showSocialMediaShare = true,
-  isFacebookEnabled = true,
-  isTwitterEnabled = true,
-  isLinkedinEnabled = true,
-  isWhatsappEnabled = true,
-  isEmailEnabled = true,
   storeURL,
 }: BrandListViewProps) => {
   const getProductDetailURL = useMemo(() => {
@@ -132,14 +110,7 @@ const BrandListView = ({
                 showRatings: false,
               }}
               generateProductLink={generateProductLink}
-              isMobile={isMobile}
-              localization={localization}
               showSocialMediaShare={showSocialMediaShare}
-              isFacebookEnabled={isFacebookEnabled}
-              isTwitterEnabled={isTwitterEnabled}
-              isLinkedinEnabled={isLinkedinEnabled}
-              isWhatsappEnabled={isWhatsappEnabled}
-              isEmailEnabled={isEmailEnabled}
               storeURL={storeURL}
               ImageComponent={Image}
             />

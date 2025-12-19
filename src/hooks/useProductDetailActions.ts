@@ -67,8 +67,18 @@ interface ProductDetailActionsProps {
     applyCustomOptionPrice: (
       customOptionPriceType: string,
       customOptionPrice: number,
-      savedTierRulePercentage?: number | null
+      tierPrice: number | null,
+      savedTierRulePercentage: number | null
     ) => number,
+    getCustomOptionTierPrices: (
+      enteredQty: number,
+      tierPrices: ProductAPI.CustomOptionTierPrice[],
+      basePrice: number,
+      basePriceExclTax: number
+    ) => {
+      price: number;
+      priceExclTax: number;
+    },
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
@@ -127,6 +137,15 @@ interface ProductDetailActionsProps {
   >;
   setQuantity: Dispatch<SetStateAction<number>>;
   quoteItemId: number;
+  getCustomOptionTierPrices: (
+    enteredQty: number,
+    tierPrices: ProductAPI.CustomOptionTierPrice[],
+    basePrice: number,
+    basePriceExclTax: number
+  ) => {
+    price: number;
+    priceExclTax: number;
+  };
 }
 
 export const useProductDetailActions = ({
@@ -158,7 +177,7 @@ export const useProductDetailActions = ({
   setAttributeFormValues,
   setCustomOptionFormValues,
   setPrintingMethodFormValues,
-
+  getCustomOptionTierPrices,
   setQuantity,
 }: ProductDetailActionsProps) => {
   const router = useRouter();
@@ -173,15 +192,64 @@ export const useProductDetailActions = ({
     resetSelectedValues: () => void;
   } | null>(null);
 
+  // Get default custom option values from base product options
+  const getDefaultCustomOptionsValues = useCallback(
+    (productOptions: ProductAPI.ProductOption[]): CartAPI.CartItemOptions[] => {
+      const defaultOptionsValues: CartAPI.CartItemOptions[] = [];
+
+      // Option types that support multiple selections
+      const multipleSelectionTypes = ["multiple", "checkbox"];
+
+      productOptions.forEach((option) => {
+        const optionId = option.optionId.toString();
+        const isMultipleSelection = multipleSelectionTypes.includes(
+          option.type || ""
+        );
+
+        if (isMultipleSelection) {
+          // For multiple selection, find all default values
+          const defaultOptions = option.values?.filter(
+            (value) => value.isDefault
+          );
+          if (defaultOptions && defaultOptions.length > 0) {
+            defaultOptionsValues.push({
+              optionId,
+              optionValue: defaultOptions
+                .map((value) => value.optionTypeId.toString())
+                .join(","),
+            } as CartAPI.CartItemOptions);
+          }
+          return;
+        }
+
+        // For single selection, find the first default value
+        const defaultOption = option.values?.find((value) => value.isDefault);
+        if (!defaultOption) return;
+
+        defaultOptionsValues.push({
+          optionId,
+          optionValue: defaultOption.optionTypeId.toString(),
+        } as CartAPI.CartItemOptions);
+      });
+
+      return defaultOptionsValues;
+    },
+    []
+  );
+
   const resetSelections = useCallback(() => {
     setQuantity(1);
     setAttributeValues({});
-    setCustomOptionsValues([]);
+    setCustomOptionsValues(
+      getDefaultCustomOptionsValues(baseProduct.options ?? [])
+    );
     setAttributeFormValues([]);
     setCustomOptionFormValues([]);
     setPrintingMethodFormValues([]);
     attributesSelectorRef.current?.resetSelectedValues();
   }, [
+    baseProduct.options,
+    getDefaultCustomOptionsValues,
     setAttributeValues,
     setCustomOptionsValues,
     setAttributeFormValues,
@@ -213,6 +281,7 @@ export const useProductDetailActions = ({
             matchingVariants,
             baseProduct.options ?? [],
             applyCustomOptionPrice,
+            getCustomOptionTierPrices,
             applicableTierPriceRule,
             quantityEnabledAttribute
           ),
@@ -250,6 +319,7 @@ export const useProductDetailActions = ({
       currentProductDetails.basePrice,
       matchingVariants,
       applyCustomOptionPrice,
+      getCustomOptionTierPrices,
       applicableTierPriceRule,
       quantityEnabledAttribute,
       isUpdateWishlistItem,
@@ -314,6 +384,7 @@ export const useProductDetailActions = ({
         matchingVariants,
         baseProduct.options ?? [],
         applyCustomOptionPrice,
+        getCustomOptionTierPrices,
         applicableTierPriceRule,
         quantityEnabledAttribute,
         isRFQEnabled
@@ -337,6 +408,7 @@ export const useProductDetailActions = ({
       currentProductDetails.basePrice,
       matchingVariants,
       applyCustomOptionPrice,
+      getCustomOptionTierPrices,
       applicableTierPriceRule,
       quantityEnabledAttribute,
       isRFQEnabled,
@@ -493,6 +565,7 @@ export const useProductDetailActions = ({
           matchingVariants,
           baseProduct.options ?? [],
           applyCustomOptionPrice,
+          getCustomOptionTierPrices,
           applicableTierPriceRule,
           quantityEnabledAttribute,
           isRFQEnabled
@@ -523,6 +596,7 @@ export const useProductDetailActions = ({
       currentProductDetails.basePrice,
       matchingVariants,
       applyCustomOptionPrice,
+      getCustomOptionTierPrices,
       applicableTierPriceRule,
       quantityEnabledAttribute,
       isRFQEnabled,

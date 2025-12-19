@@ -7,7 +7,7 @@ const ProductDetailsSkeleton = () => {
       <ProductListBreadcrumbsSkeleton />
       <div className="container container-small">
         <div className="flex flex-wrap">
-          <div className="w-full xl:w-[640px] 2xl:w-[760px]">
+          <div className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px]">
             <div className="flex flex-col-reverse md:flex-row w-full">
               <div className="flex flex-row md:flex-col gap-2.5 md:pe-3 mt-4 md:mt-0">
                 <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
@@ -20,7 +20,7 @@ const ProductDetailsSkeleton = () => {
               <div className="skeleton rounded-lg w-full h-96 md:h-[650px]"></div>
             </div>
           </div>
-          <div className="w-full xl:flex-1 mt-10 xl:mt-0 xl:ps-16">
+          <div className="w-full lg:w-[50%] xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 lg:mt-0 lg:ps-4 3xl:ps-16">
             <div className="mb-4">
               <div className="skeleton rounded-lg h-12 w-3/4"></div>
             </div>
