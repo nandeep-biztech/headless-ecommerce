@@ -2,16 +2,17 @@ import { NextRequest } from "next/server";
 import client from "@/lib/apiClient";
 import { CategoryAPI } from "headless-api-wrapper-types";
 import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
+import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const urlKey = searchParams.get("urlKey") ?? "";
-  const storeId = searchParams.get("storeId");
+  const storeDetails = await fetchStoreDetailsFromCookies();
 
   try {
     await connectRedis();
 
-    const cacheKey = `category:urlKey=${urlKey}&storeId=${storeId}`;
+    const cacheKey = `category:urlKey=${urlKey}&storeId=${storeDetails?.storeId.toString()}`;
 
     // Check cache first
     const cachedResponse = await getDataFromRedis(cacheKey);

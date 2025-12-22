@@ -22,11 +22,13 @@ export function generateCacheKey(
     sortableAttribute,
     sortOrder,
     filters = {},
+    searchText,
   }: SearchParams & {
     storeId: string;
     customerGroupId: string;
     currencyName: string;
     urlKey?: string;
+    searchText?: string;
   }
 ) {
   // Sanitize inputs
@@ -35,7 +37,7 @@ export function generateCacheKey(
   const sanitizedPageSize = sanitizeValue(pageSize);
   const sanitizedSortableAttribute = sanitizeValue(sortableAttribute);
   const sanitizedSortOrder = sanitizeValue(sortOrder);
-
+  const sanitizedSearchText = sanitizeValue(searchText);
   // Normalize and sort filters
   const normalizedFilters: Record<string, string> = {};
   Object.keys(filters).forEach((key) => {
@@ -68,10 +70,12 @@ export function generateCacheKey(
 
   // Generate cache key
   const baseKey = `${tag}:${
-    sanitizedUrlKey ? `urlKey=${sanitizedUrlKey}&` : ""
+    sanitizedUrlKey && sanitizedUrlKey !== "undefined"
+      ? `urlKey=${sanitizedUrlKey}&`
+      : ""
   }storeId=${storeId}&customerGroupId=${customerGroupId}&currencyName=${currencyName}${
     sortedParams ? `&${sortedParams}` : ""
-  }`;
+  }${sanitizedSearchText ? `&searchText=${sanitizedSearchText}` : ""}`;
 
   // Only add filters section if there are actual filters
   return filterString ? `${baseKey}:filters=${filterString}` : baseKey;

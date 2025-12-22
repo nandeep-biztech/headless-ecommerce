@@ -3,6 +3,11 @@ import client from "@/lib/apiClient";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
 import { generateCacheKey } from "@/cache/product";
+import {
+  fetchCurrentCurrencyFromCookies,
+  fetchCurrentCustomerGroupIdFromCookies,
+  fetchStoreDetailsFromCookies,
+} from "@/utils/cookies";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
@@ -13,9 +18,9 @@ export async function GET(request: NextRequest) {
   const sortOrder = searchParams.get("sortOrder");
   const pageSize = parseInt(searchParams.get("pageSize") ?? "");
   const urlKey = searchParams.get("urlKey") ?? "";
-  const storeId = searchParams.get("storeId");
-  const customerGroupId = searchParams.get("customerGroupId") ?? "";
-  const currencyName = searchParams.get("currencyName");
+  const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
+  const currencyName = await fetchCurrentCurrencyFromCookies();
+  const storeDetails = await fetchStoreDetailsFromCookies();
 
   // Parse filterCriteria if it exists
   const queryParams = Object.fromEntries(searchParams.entries());
@@ -33,14 +38,14 @@ export async function GET(request: NextRequest) {
     await connectRedis();
 
     const cacheKey = generateCacheKey("product-listing", {
-      urlKey: urlKey || undefined,
-      storeId: storeId ?? "",
-      customerGroupId,
+      ...(urlKey && { urlKey }),
+      storeId: storeDetails?.storeId.toString() ?? "",
+      customerGroupId: customerGroupId.toString(),
       currencyName: currencyName ?? "",
       pageNumber,
-      searchText,
-      sortableAttribute: sortableAttribute ?? undefined,
-      sortOrder: sortOrder ?? undefined,
+      ...(searchText && { searchText }),
+      ...(sortableAttribute && { sortableAttribute }),
+      ...(sortOrder && { sortOrder }),
       pageSize,
       filters: Object.fromEntries(
         Object.entries(filterCriteria).map(([key, value]) => [key, [value]])
