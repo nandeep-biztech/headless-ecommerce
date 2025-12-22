@@ -511,3 +511,11 @@ input::file-selector-button {
     @apply list-decimal list-inside mb-4;
   }
 }
+.st-sticky-share-buttons .st-btn{
+  display: inline-flex !important;
+
+  .st-label{
+    margin-left: 4px;
+    font-weight: bold !important;
+  }
+}

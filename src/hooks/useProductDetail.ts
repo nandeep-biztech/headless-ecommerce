@@ -237,16 +237,51 @@ export const useProductDetail = () => {
     > = {};
     const newProductIds: Record<string, string> = {};
 
+    const findBestMatchingVariant = (updatedValue: Record<string, string>) => {
+      const attributeKeys = Object.keys(updatedValue);
+      if (attributeKeys.length === 0) return;
+
+      const qtyKey = qtyDrivenAttribute.attributeCode;
+      const qtyValue = updatedValue[qtyKey];
+      if (!qtyValue) return;
+
+      let bestMatch: ProductAPI.ConfigurableProductLinks | undefined;
+      let bestMatchCount = 0;
+
+      for (const configurableProductLink of configurableProductLinks) {
+        // Always require the qty-driven option to match; otherwise we might
+        // incorrectly map an optionValue to the wrong variant.
+        const linkQtyValue =
+          configurableProductLink[
+            qtyKey as keyof ProductAPI.ConfigurableProductLinks
+          ];
+        if (linkQtyValue == null) continue;
+        if (String(linkQtyValue) !== String(qtyValue)) continue;
+
+        let matchCount = 0;
+        for (const key of attributeKeys) {
+          const linkValue =
+            configurableProductLink[
+              key as keyof ProductAPI.ConfigurableProductLinks
+            ];
+          if (linkValue == null) continue;
+          if (String(linkValue) !== String(updatedValue[key])) continue;
+          matchCount += 1;
+        }
+
+        if (matchCount === attributeKeys.length) return configurableProductLink;
+        if (matchCount > bestMatchCount) {
+          bestMatch = configurableProductLink;
+          bestMatchCount = matchCount;
+        }
+      }
+
+      if (bestMatchCount > 0) return bestMatch;
+      return;
+    };
+
     updatedValues.forEach((updatedValue) => {
-      const matchingVariant = configurableProductLinks.find(
-        (configurableProductLink) =>
-          Object.keys(updatedValue).every(
-            (key) =>
-              configurableProductLink[
-                key as keyof ProductAPI.ConfigurableProductLinks
-              ] === updatedValue[key]
-          )
-      );
+      const matchingVariant = findBestMatchingVariant(updatedValue);
       if (matchingVariant) {
         const productKey = matchingVariant.productId.toString();
         selectedVariantsRecord[productKey] = matchingVariant;

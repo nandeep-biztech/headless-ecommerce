@@ -400,18 +400,12 @@ const ProductDetailConfiguration = ({
       }
 
       // Call the processing function in your component logic.
-      const { updatedFormValues, selectedVariants, newProductIds } =
-        processFormValues({
-          newFormValues,
-          attributes,
-          quantityEnabledAttribute,
-          configurableProductLinks: baseProduct.configurableProductLinks,
-        });
-
-      setValue(
-        `attributes.${quantityEnabledAttribute}.productId`,
-        newProductIds
-      );
+      const { updatedFormValues, selectedVariants } = processFormValues({
+        newFormValues,
+        attributes,
+        quantityEnabledAttribute,
+        configurableProductLinks: baseProduct.configurableProductLinks,
+      });
 
       // Now update state. Note that setMatchingVariants expects an array.
       setMatchingVariants((prev) => ({
