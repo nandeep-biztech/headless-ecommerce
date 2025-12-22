@@ -106,7 +106,7 @@ export const artistMarketPlaceSettingConfig: SettingsAPI.ArtistMarketPlaceSettin
   registrationUrl:
     "https://dev-apparel-demo.printxpand.net/admin/seller/seller/register/",
   allArtworksUrl: "explore",
-  brandPrefix: "brand",
+  brandPrefix: "",
 };
 
 export const captchaConfig: SettingsAPI.CaptchaSettings = {
