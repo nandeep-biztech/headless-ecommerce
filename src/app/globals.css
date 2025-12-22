@@ -430,6 +430,7 @@ input::file-selector-button {
 .grecaptcha-badge {
   z-index: 99999;
   background: white;
+  bottom: 57px !important;
 }
 
 .max-w-32 {

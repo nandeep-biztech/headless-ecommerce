@@ -12,13 +12,13 @@ const AllArtworksContainer = dynamic(
 
 interface AllArtworksContainerWrapperProps {
   isBrandPage?: boolean;
-  brandPrefix?: string;
+  urlKey?: string;
 }
 
 // Use intersection observer to load when in viewport
 const AllArtworksContainerWrapper = ({
   isBrandPage = false,
-  brandPrefix = "",
+  urlKey = "",
 }: AllArtworksContainerWrapperProps) => {
   const [isVisible, setIsVisible] = useState(false);
   const observerRef = useRef<HTMLDivElement>(null);
@@ -50,7 +50,7 @@ const AllArtworksContainerWrapper = ({
           ref={containerRef}
           hasFetchedRef={hasFetchedRef}
           isBrandPage={isBrandPage}
-          brandPrefix={brandPrefix}
+          urlKey={urlKey}
         />
       )}
     </div>

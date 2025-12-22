@@ -35,7 +35,7 @@ const MyAccountDropdown = () => {
           </span>
         ) : (
           isLoggedIn && (
-            <span className="hidden sm:inline ms-2">
+            <span className="hidden sm:inline ms-2 truncate max-w-[70px]">
               {localization.general.greetingMsg}, {customerInfo?.firstname}
             </span>
           )
