@@ -410,8 +410,6 @@ const MyWishlistLayout = ({
                 cardTheme: "wishlist",
               }}
               generateProductLink={generateProductLink}
-              isMobile={isMobile()}
-              localization={localization}
               storeURL={storeURL}
               ImageComponent={Image}
             />

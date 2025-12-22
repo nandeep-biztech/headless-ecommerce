@@ -211,10 +211,6 @@ const SharedWishlistPage = (props: { params: Promise<{ code: string }> }) => {
                 ...getDefaultConfig({} as ProductAPI.Product),
               }}
               generateProductLink={generateProductLink}
-              isMobile={false}
-              localization={{
-                socialMediaShare: localization.socialMediaShare,
-              }}
               storeURL={storeURL}
               ImageComponent={Image}
             />

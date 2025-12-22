@@ -235,8 +235,6 @@ export async function handleQuoteApproveReject(
       response = await client.request("quoteApprove").body(payload).execute();
     }
 
-    console.log("response", response);
-
     return response;
   } catch (error) {
     console.error("Failed to fetch order details:", error);

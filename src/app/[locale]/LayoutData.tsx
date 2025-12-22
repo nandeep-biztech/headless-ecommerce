@@ -34,7 +34,7 @@ const LayoutData = async ({
   const [storeURL, webSiteSettings, storeDetails, isPrintingPage, headerInfo] =
     await Promise.all([
       getCurrentStoreURL(),
-      fetchWebSiteSettings(),
+      fetchWebSiteSettings(lDic.messages.general.unexpectedError),
       getCurrentStoreDetails(),
       isPrintingRoute(),
       fetchHeaderData(),

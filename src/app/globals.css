@@ -2,6 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* mozila browser specific spinner hide */
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+}
+
 /* Font loading optimization - Add font-display: swap for better performance */
 /* Override FontAwesome font loading behavior using CSS custom properties */
 .fa,
@@ -496,5 +509,13 @@ input::file-selector-button {
   }
   ol {
     @apply list-decimal list-inside mb-4;
+  }
+}
+.st-sticky-share-buttons .st-btn{
+  display: inline-flex !important;
+
+  .st-label{
+    margin-left: 4px;
+    font-weight: bold !important;
   }
 }

@@ -104,8 +104,18 @@ interface Props {
     applyCustomOptionPrice: (
       customOptionPriceType: string,
       customOptionPrice: number,
-      savedTierRulePercentage?: number | null
+      tierPrice: number | null,
+      savedTierRulePercentage: number | null
     ) => number,
+    getCustomOptionTierPrices: (
+      enteredQty: number,
+      tierPrices: ProductAPI.CustomOptionTierPrice[],
+      basePrice: number,
+      basePriceExclTax: number
+    ) => {
+      price: number;
+      priceExclTax: number;
+    },
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
     isRFQEnabled?: boolean
@@ -282,6 +292,7 @@ const ProductDetailConfiguration = ({
     calculateProductPriceForCQD,
     getPriceByQtyAndAttributes,
     getApplicableTierPriceRule,
+    getCustomOptionTierPrices,
   } = useProductPriceCalculation(
     baseProduct,
     currentProductDetails,
@@ -389,18 +400,12 @@ const ProductDetailConfiguration = ({
       }
 
       // Call the processing function in your component logic.
-      const { updatedFormValues, selectedVariants, newProductIds } =
-        processFormValues({
-          newFormValues,
-          attributes,
-          quantityEnabledAttribute,
-          configurableProductLinks: baseProduct.configurableProductLinks,
-        });
-
-      setValue(
-        `attributes.${quantityEnabledAttribute}.productId`,
-        newProductIds
-      );
+      const { updatedFormValues, selectedVariants } = processFormValues({
+        newFormValues,
+        attributes,
+        quantityEnabledAttribute,
+        configurableProductLinks: baseProduct.configurableProductLinks,
+      });
 
       // Now update state. Note that setMatchingVariants expects an array.
       setMatchingVariants((prev) => ({
@@ -453,6 +458,7 @@ const ProductDetailConfiguration = ({
     setCustomOptionFormValues,
     setPrintingMethodFormValues,
     setQuantity,
+    getCustomOptionTierPrices,
   });
 
   const onQuantityChange = (newQuantity: number) => {
@@ -663,6 +669,7 @@ const ProductDetailConfiguration = ({
           formatPrice={formatPrice}
           handleCustomOptionChange={handleCustomOptionChange}
           applyCustomOptionPrice={applyCustomOptionPrice}
+          getCustomOptionTierPrices={getCustomOptionTierPrices}
           applicableTierPriceRule={applicableTierPriceRule}
           onReplaceMainGalleryImagesChange={
             handleReplaceMainGalleryImagesChange
@@ -673,7 +680,6 @@ const ProductDetailConfiguration = ({
           <CanvasResizingOptions
             canvasResizingOptions={baseProduct.canvasResizingOptions!}
             formatPrice={formatPrice}
-            RFQEnabled={isRFQEnabled}
             localization={{
               popularSizes: localization.products.popularSizes,
               customSize: localization.products.customSize,

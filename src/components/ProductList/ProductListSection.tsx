@@ -13,7 +13,6 @@ import { useCallback, useContext, useEffect, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import {
-  isDesktop,
   isMobile,
   generateProductLink as generateProductLinkHelper,
   generateUUID,
@@ -205,10 +204,6 @@ const ProductListSection = ({
           onCardClick: handleCardClick,
         }}
         generateProductLink={generateProductLink}
-        isMobile={!isDesktop()}
-        localization={{
-          socialMediaShare: localization.socialMediaShare,
-        }}
         storeURL={storeURL}
         ImageComponent={Image}
       />

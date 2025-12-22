@@ -11,7 +11,6 @@ import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useContext, useMemo } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import {
-  isDesktop,
   isMobile,
   generateProductLink as generateProductLinkHelper,
   generateUUID,
@@ -210,10 +209,6 @@ const BrandListSection = ({
           isArtistMarketPlaceEnabled: true,
         }}
         generateProductLink={generateProductLink}
-        isMobile={!isDesktop()}
-        localization={{
-          socialMediaShare: localization.socialMediaShare,
-        }}
         storeURL={storeURL}
       />
       {hasMore && !isLoadingMore && (

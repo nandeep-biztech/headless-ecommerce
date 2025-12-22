@@ -27,11 +27,11 @@ import { useScrollTop } from "@/hooks/useScrollTop";
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import {
+  ProductDetailStickyShareButtons,
   ProductPrice,
-  SocialMediaSharable,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
-import { generateProductLink, generateRoute, isDesktop } from "@/utils/helpers";
+import { generateProductLink, generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { DEFAULT_IMAGE_PATH, PRODUCT_DETAIL_TABS } from "@/constants";
 import {
@@ -253,7 +253,32 @@ const ProductDetailContainer = ({
 
     setIsFetchingVariant(false);
     if (variantDetails) {
-      setProductDetails(variantDetails);
+      const primaryImages = variantDetails.mediaGalleryEntries ?? [];
+      const fallbackImages = baseProduct.mediaGalleryEntries ?? [];
+      const seenImageKeys = new Set<string>();
+      const mergedMediaGalleryEntries = [
+        ...primaryImages,
+        ...fallbackImages,
+      ].filter((entry) => {
+        const key =
+          entry?.id != null
+            ? `id:${entry.id}`
+            : entry?.file
+            ? `file:${entry.file}`
+            : entry?.url
+            ? `url:${entry.url}`
+            : JSON.stringify(entry);
+
+        if (seenImageKeys.has(key)) return false;
+        seenImageKeys.add(key);
+        return true;
+      });
+
+      setProductDetails({
+        ...baseProduct,
+        ...variantDetails,
+        mediaGalleryEntries: mergedMediaGalleryEntries,
+      });
       if (
         !baseProduct.qtyEnabledAttribute ||
         isUpdatePrice ||
@@ -782,8 +807,8 @@ const ProductDetailContainer = ({
               onClose={clearAlertFromQuery}
             />
           )}
-          <div className="flex flex-wrap">
-            <div className="w-full xl:w-[640px] 2xl:w-[760px]">
+          <div className="flex flex-wrap items-start">
+            <div className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px] lg:left-0 lg:sticky lg:top-[100px]">
               <ImageGallery
                 productImages={mergedProductImages}
                 productDetailMainGalleryConfig={productDetailMainGalleryConfig}
@@ -793,13 +818,13 @@ const ProductDetailContainer = ({
               />
             </div>
             <div
-              className={`w-full xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 xl:mt-0 xl:ps-16`}
+              className={`w-full lg:w-[50%] xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 lg:mt-0 lg:ps-4 3xl:ps-16`}
             >
               <HeadingElement
                 type="h1"
                 titleClass="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3"
               >
-                {productDetails?.name}
+                {baseProduct?.name}
               </HeadingElement>
               {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
                 <ArtistDetails
@@ -963,15 +988,12 @@ const ProductDetailContainer = ({
                   handleReplaceMainGalleryImagesChange
                 }
               />
-              <SocialMediaSharable
-                LinkComponent={Link}
-                url={generateProductLink(
-                  baseProduct.customAttributes?.urlKey ?? "",
-                  storeURL
-                )}
-                title={baseProduct.name}
-                localization={localization.socialMediaShare}
-                isMobile={!isDesktop()}
+              <ProductDetailStickyShareButtons
+                baseProduct={baseProduct}
+                productDetails={productDetails}
+                storeURL={storeURL}
+                mergedProductImages={mergedProductImages}
+                generateProductLink={generateProductLink}
               />
             </div>
           </div>
