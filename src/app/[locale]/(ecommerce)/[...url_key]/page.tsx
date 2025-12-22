@@ -112,9 +112,7 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
   }
 
   if (isAllArtworksUrl(fullPath)) {
-    return <AllArtworksContainerWrapper
-      brandPrefix={artistMarketPlaceSettings.brandPrefix}
-    />;
+    return <AllArtworksContainerWrapper />;
   }
 
   if (blogSettings?.blogUrl && isBlogUrl(fullPath, blogSettings.blogUrl)) {
