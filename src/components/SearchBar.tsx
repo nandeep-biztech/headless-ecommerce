@@ -1,5 +1,4 @@
 "use client";
-import { searchProducts } from "@/actions/products";
 import { DEFAULT_IMAGE_PATH } from "@/constants";
 import { ProductAPI } from "headless-api-wrapper-types";
 import {
@@ -18,6 +17,8 @@ import { useRouter } from "nextjs-toploader/app";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { sanitizeInput } from "@/utils/trimSpaces";
+import { fetchClient } from "@/lib/fetchClient";
+import { API_ROUTES } from "@/constants/apiRoutes";
 
 const SearchBar = () => {
   const router = useRouter();
@@ -52,11 +53,14 @@ const SearchBar = () => {
     }
     setLoading(true);
     try {
-      const products = await searchProducts({
-        searchText: sanitizedQuery,
-        pageNumber: 1,
-      });
-      setSuggestions(products);
+      const products: ProductAPI.ProductListResponse = await fetchClient
+        .endpoint(API_ROUTES.GET_CATEGORY_PRODUCTS)
+        .get({
+          searchText: sanitizedQuery,
+          pageNumber: 1,
+          pageSize: 12,
+        });
+      setSuggestions(products?.data?.products ?? []);
     } catch (error) {
       console.error("Error fetching suggestions:", error);
     } finally {
@@ -151,7 +155,7 @@ const SearchBar = () => {
   return (
     <div
       ref={searchBarRef}
-      className={`search-box-wrapper relative mr-auto lg:ms-5 2xl:ms-20 w-full lg:w-[310px] 2xl:w-[445px] flex-shrink-0 order-1 mt-3 lg:mt-0 lg:order-none lg:pe-4 ${
+      className={`search-box-wrapper relative mr-auto lg:ms-5 2xl:ms-20 w-full lg:w-[240px] 2xl:w-[400px] flex-shrink-0 order-1 mt-3 lg:mt-0 lg:order-none lg:pe-4 ${
         scrolled ? "hidden lg:block" : ""
       }`}
     >

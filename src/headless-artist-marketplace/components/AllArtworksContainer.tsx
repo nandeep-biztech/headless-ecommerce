@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { getAllArtworks } from "@/headless-artist-marketplace/actions/artwork";
 import { ProductAPI } from "headless-api-wrapper-types";
@@ -237,7 +237,6 @@ const AllArtworksContainer = ({
           artwork={selectedArtwork}
           featuredProducts={featuredProducts}
           productCardConfig={productCardConfig}
-          urlKey={urlKey}
           onClose={closeModal}
         />
       )}

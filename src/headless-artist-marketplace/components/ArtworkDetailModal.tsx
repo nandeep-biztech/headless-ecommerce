@@ -10,7 +10,6 @@ interface ArtworkDetailModalProps {
   artwork: ArtistMarketplaceAPI.AllArtworks;
   featuredProducts: ProductAPI.Product[];
   productCardConfig: (product: ProductAPI.Product) => ProductCardProps;
-  urlKey?: string;
   onClose: () => void;
 }
 
@@ -18,7 +17,6 @@ const ArtworkDetailModal = ({
   artwork,
   featuredProducts,
   productCardConfig,
-  urlKey = "",
   onClose,
 }: ArtworkDetailModalProps) => {
   const { ImageComponent, LinkComponent } = useAppConfig();
@@ -92,7 +90,9 @@ const ArtworkDetailModal = ({
                   <h2 className="text-2xl md:text-3xl font-medium text-gray-950">
                     {artwork.artworkTitle || artwork.artworkName}
                   </h2>
-                  <p className="text-sm text-gray-600">by {artwork.artistName}</p>
+                  <p className="text-sm text-gray-600">
+                    by {artwork.artistName}
+                  </p>
                 </div>
               </div>
             </div>

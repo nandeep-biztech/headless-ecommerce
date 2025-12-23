@@ -5,21 +5,22 @@ import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
 import {
   fetchCurrentCustomerGroupIdFromCookies,
   fetchCurrentCurrencyFromCookies,
+  fetchStoreDetailsFromCookies,
 } from "@/utils/cookies";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const categoryId = parseInt(searchParams.get("categoryId") ?? "");
   const searchText = searchParams.get("searchText") ?? "";
-  const storeId = searchParams.get("storeId");
+  const storeDetails = await fetchStoreDetailsFromCookies();
   const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
-  const currencyCode = await fetchCurrentCurrencyFromCookies();
+  const currencyName = await fetchCurrentCurrencyFromCookies();
 
   try {
     await connectRedis();
 
     const cacheKey = (() => {
-      const key = `category-filter-panel:storeId=${storeId}&customerGroupId=${customerGroupId}&currencyCode=${currencyCode}`;
+      const key = `category-filter-panel:storeId=${storeDetails?.storeId.toString()}&customerGroupId=${customerGroupId}&currencyName=${currencyName}`;
       if (categoryId) return key + `&categoryId=${categoryId}`;
       if (searchText) return key + `&searchText=${searchText}`;
       return key;
