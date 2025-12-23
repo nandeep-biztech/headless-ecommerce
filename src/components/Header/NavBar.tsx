@@ -7,7 +7,7 @@ import { useContext, useState } from "react";
 import MegaMenuSkeleton from "../MegaMenu/MegaMenuSkeleton";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { isMobile } from "@/utils/helpers";
+import { isMobile, isTablet } from "@/utils/helpers";
 import { Store } from "@/types/common.types";
 import { useSetting } from "@/contexts/SettingContext";
 
@@ -83,7 +83,7 @@ const NavBar = ({
   };
   return (
     <div className="container">
-      {isMobile() && (
+      {(isMobile() || isTablet()) && (
         <Logo
           ImageComponent={Image}
           type="mobile"

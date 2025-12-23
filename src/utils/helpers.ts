@@ -207,7 +207,7 @@ export const isMobile = () => {
 };
 
 export const isTablet = () => {
-  return typeof window !== "undefined" && window.innerWidth < 1024;
+  return typeof window !== "undefined" && window.innerWidth < 1281;
 };
 
 export const isDesktop = () => {

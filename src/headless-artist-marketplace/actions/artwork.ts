@@ -12,6 +12,8 @@ export async function getFeaturedArtworks(): Promise<ArtistMarketplaceAPI.GetFea
   return await getFeaturedArtworksAction(client(), fetchWithCache);
 }
 
-export async function getAllArtworks(): Promise<ArtistMarketplaceAPI.GetAllArtworksResponse> {
-  return await getAllArtworksAction(client(), fetchWithCache);
+export async function getAllArtworks(
+  params?: ArtistMarketplaceAPI.GetAllArtworksRequest
+): Promise<ArtistMarketplaceAPI.GetAllArtworksResponse> {
+  return await getAllArtworksAction(client(), fetchWithCache, params || {});
 }
