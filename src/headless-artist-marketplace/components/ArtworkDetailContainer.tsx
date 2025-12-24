@@ -12,6 +12,7 @@ import * as Popover from "@radix-ui/react-popover";
 import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
 import { usePathname } from "next/navigation";
 import { Breadcrumb } from "headless-ui-components/Utilities";
+import { BreadcrumbItem } from "@/types/productList.types";
 import Link from "next/link";
 
 // Memoized ProductCardItem to prevent unnecessary re-renders of existing cards
@@ -244,7 +245,7 @@ const ArtworkDetailContainer = ({
   // Generate breadcrumb items
   const breadcrumbItems = useMemo(() => {
     const { home } = localization.general;
-    const items = [{ label: home, href: storeURL }];
+    const items:BreadcrumbItem[] = [{ label: home, href: storeURL }];
 
     if (artworkDetail) {
       // Construct artist URL from pathname by removing the artwork segment
