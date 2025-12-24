@@ -431,19 +431,6 @@ const ArtworkDetailContainer = ({
                 )}
               </div>
             )}
-
-            {/* View More Link */}
-            {artworkDetail.viewDetailUrl && (
-              <div className="border-t pt-6">
-                <LinkComponent
-                  href={`/${artworkDetail.viewDetailUrl}`}
-                  className="inline-flex items-center gap-2 text-error hover:text-primary/80 font-medium transition-colors"
-                >
-                  Shop {pagination.total > 0 && `${pagination.total}`} available products{" "}
-                  <i className="fa fa-chevron-right text-sm"></i>
-                </LinkComponent>
-              </div>
-            )}
           </div>
         </div>
       </div>
