@@ -248,6 +248,9 @@ general.viewShop,View Shop,Voir la boutique,Visualizza negozio
 general.sellYourArtwork,Sell Your Artwork,Vendez votre œuvre,Vendi la tua opera
 general.viewMore,View More,Voir plus,Vedi di più
 general.featuredArtworks,Featured Artworks,Œuvres en vedette,Opere in evidenza
+general.accountExistsAllowGuest,You already have an account with us. Sign in or continue as guest.,Vous avez déjà un compte chez nous. Connectez-vous ou continuez en tant qu’invité.,Hai già un account con noi. Accedi oppure continua come ospite.
+general.accountExists,You already have an account with us. Please sign in to continue.,Vous avez déjà un compte chez nous. Veuillez vous connecter pour continuer.,Hai già un account con noi. Accedi per continuare.
+general.product,Product,Produit,Prodotto
 login.customerLogin,Customer Login,Connexion Client,Accesso Cliente
 login.ifYouHaveAnAccount,"If you have an account, sign in with your email address.","Si vous avez un compte, connectez-vous avec votre adresse e-mail.","Se hai un account, accedi con il tuo indirizzo email."
 login.registeredCustomers,Registered Customers,Clients Enregistrés,Clienti Registrati
@@ -421,7 +424,7 @@ products.printingMethods,Printing Methods,Méthodes d'Impression,Metodi di stamp
 products.productImage,Product Image,Image du Produit,Immagine Prodotto
 products.productList,Product List,Liste des Produits,Elenco Prodotti
 products.quickView,Quick View,Aperçu Rapide,Visualizzazione Rapida
-products.quote,Add to Quote,Ajouter au Devis,Aggiungi al Preventivo
+products.quote,Request for Quote,Demande de devis,Richiesta di preventivo
 products.recentlyOrderedItems,Recently Ordered,Commandes Récentes,Ordini Recenti
 products.recentlyViewProducts,Recently Viewed Products,Produits Récemment Consultés,Prodotti Visti di Recente
 products.recentlyWishlistItems,Recently Wishlist,Liste de Souhaits Récente,Lista dei Desideri Recente
