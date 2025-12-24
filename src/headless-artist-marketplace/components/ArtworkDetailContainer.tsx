@@ -1,17 +1,50 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useMemo, useCallback } from "react";
+import React, { useState, useEffect, useRef, useMemo, useCallback, memo } from "react";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { getArtworkDetail } from "@/headless-artist-marketplace/actions/artwork";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { ProductCard, ProductCardProps } from "headless-ui-components/Product";
 import { useProductCard } from "@/hooks/useProductCard";
+import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import * as Popover from "@radix-ui/react-popover";
 import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
 import { usePathname } from "next/navigation";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import Link from "next/link";
+
+// Memoized ProductCardItem to prevent unnecessary re-renders of existing cards
+// When new products are loaded, only new ProductCardItems will render
+// Existing ones will skip re-render if product reference is unchanged
+const ProductCardItem = memo(
+  ({
+    product,
+    productCardConfig,
+  }: {
+    product: ProductAPI.Product;
+    productCardConfig: (product: ProductAPI.Product) => ProductCardProps;
+  }) => {
+    const config = useMemo(
+      () => productCardConfig(product),
+      [product, productCardConfig]
+    );
+
+    return (
+      <div>
+        <ProductCard
+          {...config}
+          product={product}
+          cardTheme="artistMarketplace"
+          isArtistMarketPlaceEnabled={true}
+          showRatings={false}
+        />
+      </div>
+    );
+  }
+);
+
+ProductCardItem.displayName = "ProductCardItem";
 
 interface Props {
   isVisible: boolean;
@@ -28,6 +61,9 @@ const ArtworkDetailContainer = ({
   urlKey,
   artworkUrlKey,
 }: Props) => {
+  // Pagination constants
+  const ITEMS_PER_PAGE = 8;
+
   const { ImageComponent, LinkComponent, storeURL, localization } = useAppConfig();
   const { getDefaultConfig } = useProductCard("product-list");
   const pathname = usePathname();
@@ -40,6 +76,7 @@ const ArtworkDetailContainer = ({
     hasMore: false,
   });
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -57,43 +94,84 @@ const ArtworkDetailContainer = ({
     [getDefaultConfig, ImageComponent, LinkComponent]
   );
 
-  const fetchArtworkDetail = useCallback(async () => {
-    if (isFetchingRef.current || !urlKey || !artworkUrlKey) {
-      return;
-    }
-
-    isFetchingRef.current = true;
-
-    try {
-      setIsLoading(true);
-      setError(null);
-
-      const response = await getArtworkDetail({
-        urlKey: urlKey,
-        artworkUrlKey: artworkUrlKey,
-        popUp: false,
-      });
-
-      if (response?.data) {
-        setArtworkDetail(response.data.artworkDetail[0]);
-        setProducts(response.data.products || []);
-        setPagination({
-          total: response.data.pagination?.total || 0,
-          currentPage: response.data.pagination?.currentPage || 1,
-          hasMore: false,
-        });
-        setIsDataLoaded(true);
-      } else {
-        setError("Artwork not found");
+  const fetchArtworkDetail = useCallback(
+    async (page: number = 1, append: boolean = false) => {
+      if (isFetchingRef.current || !urlKey || !artworkUrlKey) {
+        return;
       }
-    } catch (err) {
-      console.error("Failed to fetch artwork detail:", err);
-      setError("Failed to load artwork details");
-    } finally {
-      isFetchingRef.current = false;
-      setIsLoading(false);
-    }
-  }, [urlKey, artworkUrlKey]);
+
+      isFetchingRef.current = true;
+
+      try {
+        if (append) {
+          setIsLoadingMore(true);
+        } else {
+          setIsLoading(true);
+        }
+        setError(null);
+
+        const response = await getArtworkDetail({
+          urlKey: urlKey,
+          artworkUrlKey: artworkUrlKey,
+          popUp: false,
+          page,
+          limit: ITEMS_PER_PAGE,
+        });
+
+        if (response?.data) {
+          // Set artwork detail only on first load
+          if (!append && response.data.artworkDetail?.[0]) {
+            setArtworkDetail(response.data.artworkDetail[0]);
+          }
+
+          const fetchedProducts = response.data.products || [];
+          const paginationData = response.data.pagination;
+
+          // Update products - append or replace
+          setProducts((prev) => {
+            if (!append) {
+              setIsDataLoaded(true);
+              return fetchedProducts;
+            }
+
+            // Filter out duplicates when appending
+            const existingIds = new Set(prev.map((p: ProductAPI.Product) => p.id));
+            const uniqueNewProducts = fetchedProducts.filter(
+              (p: ProductAPI.Product) => !existingIds.has(p.id)
+            );
+
+            return [...prev, ...uniqueNewProducts];
+          });
+
+          // Calculate hasMore based on pagination
+          const total = paginationData?.total || 0;
+          const currentPage = paginationData?.currentPage || page;
+          const limit = paginationData?.limit || ITEMS_PER_PAGE;
+          const hasMore = currentPage * limit < total;
+
+          setPagination({
+            total,
+            currentPage,
+            hasMore,
+          });
+        } else {
+          if (!append) {
+            setError("Artwork not found");
+          }
+        }
+      } catch (err) {
+        console.error("Failed to fetch artwork detail:", err);
+        if (!append) {
+          setError("Failed to load artwork details");
+        }
+      } finally {
+        isFetchingRef.current = false;
+        setIsLoading(false);
+        setIsLoadingMore(false);
+      }
+    },
+    [urlKey, artworkUrlKey]
+  );
 
   useEffect(() => {
     setArtworkDetail(null);
@@ -108,16 +186,42 @@ const ArtworkDetailContainer = ({
 
     if (isVisible && urlKey && artworkUrlKey) {
       hasFetchedRef.current = true;
-      fetchArtworkDetail();
+      fetchArtworkDetail(1, false);
     }
   }, [urlKey, artworkUrlKey, isVisible, fetchArtworkDetail, hasFetchedRef]);
 
   useEffect(() => {
     if (isVisible && !hasFetchedRef.current && urlKey && artworkUrlKey) {
       hasFetchedRef.current = true;
-      fetchArtworkDetail();
+      fetchArtworkDetail(1, false);
     }
   }, [isVisible, hasFetchedRef, fetchArtworkDetail, urlKey, artworkUrlKey]);
+
+  // Load more products when scrolling
+  const handleLoadMore = useCallback(() => {
+    if (
+      isFetchingRef.current ||
+      isLoadingMore ||
+      isLoading ||
+      !pagination.hasMore
+    ) {
+      return;
+    }
+
+    const nextPage = pagination.currentPage + 1;
+    fetchArtworkDetail(nextPage, true);
+  }, [pagination, isLoadingMore, isLoading, fetchArtworkDetail]);
+
+  // Setup lazy loading hook
+  const { setSentinelRef } = useLazyLoadingList({
+    onLoadMore: handleLoadMore,
+    hasMore: pagination.hasMore,
+    isLoading: isLoading,
+    isLoadingMore: isLoadingMore,
+    isDisabled: false,
+    rootMargin: "300px",
+    threshold: 0.1,
+  });
 
   const shareUrl = useMemo(() => {
     return typeof window !== "undefined"
@@ -149,7 +253,7 @@ const ArtworkDetailContainer = ({
       // Add artist breadcrumb
       items.push({
         label: artworkDetail.artistName,
-        href: artistUrl || undefined,
+        href: artistUrl,
       });
 
       // Add artwork breadcrumb (current page, no href)
@@ -298,18 +402,32 @@ const ArtworkDetailContainer = ({
                   Shop {pagination.total} Products
                 </h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
-                  {products.map((product) => (
-                    <div key={product.id}>
-                      <ProductCard
-                        {...productCardConfig(product)}
-                        product={product}
-                        cardTheme="artistMarketplace"
-                        isArtistMarketPlaceEnabled={true}
-                        showRatings={false}
-                      />
-                    </div>
+                  {products.map((product: ProductAPI.Product) => (
+                    <ProductCardItem
+                      key={product.id}
+                      product={product}
+                      productCardConfig={productCardConfig}
+                    />
                   ))}
                 </div>
+
+                {/* Sentinel element for infinite scroll */}
+                {pagination.hasMore && !isLoadingMore && (
+                  <div ref={setSentinelRef} className="h-1 w-full" aria-hidden="true" />
+                )}
+
+                {/* Loading skeleton for "load more" state */}
+                {isLoadingMore && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 mt-5">
+                    {[...Array(4)].map((_, i) => (
+                      <div key={`loading-${i}`} className="animate-pulse">
+                        <div className="bg-gray-200 rounded-lg aspect-square mb-3"></div>
+                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
+                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
