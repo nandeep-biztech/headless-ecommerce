@@ -6,7 +6,7 @@ import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 
 interface AllArtworksSectionProps {
   artworks: ArtistMarketplaceAPI.AllArtworks[];
-  onArtworkClick: (artwork: ArtistMarketplaceAPI.Artwork) => void;
+  onArtworkClick: (artwork: ArtistMarketplaceAPI.AllArtworks) => void;
   isBrandPage?: boolean;
 }
 
