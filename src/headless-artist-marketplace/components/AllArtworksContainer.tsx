@@ -265,7 +265,7 @@ const AllArtworksContainer = ({
         hasMore: false,
       });
     }
-  });
+  }, [artworks]);
 
   if (isLoading) {
     return (
