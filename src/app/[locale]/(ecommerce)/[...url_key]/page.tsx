@@ -12,7 +12,7 @@ import NotFound from "../not-found";
 import Blog from "@/components/Blog";
 import { artistMarketPlaceSettingConfig, blogConfig } from "@/utils/validation";
 import AllArtworksContainerWrapper from "@/headless-artist-marketplace/components/AllArtworksContainerWrapper";
-import ArtworkDetailPage from "@/components/ArtistMarketplace/ArtworkDetailPage";
+import ArtworkDetailContainerWrapper from "@/headless-artist-marketplace/components/ArtworkDetailContainerWrapper";
 
 const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList")
@@ -98,9 +98,29 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
     return path.includes(`/${brandPrefix}/`) && path.includes("/artwork/");
   };
 
+  // Helper function to extract brand and artwork URLs from path
+  const extractBrandAndArtworkUrls = (pathSegments: string[]) => {
+    const artworkIndex = pathSegments.findIndex((segment) => segment === "artwork");
+    
+    if (artworkIndex === -1 || artworkIndex === 0) {
+      return { brandUrlKey: "", artworkUrlKey: "" };
+    }
+
+    // Brand URL key is the segment before "artwork"
+    const brandUrlKey = pathSegments[artworkIndex - 1] || "";
+    
+    // Artwork URL key is the segment after "artwork"
+    const artworkUrlKey = pathSegments[artworkIndex + 1] || "";
+
+    return { brandUrlKey, artworkUrlKey };
+  };
+
   // Check for artwork detail page first (more specific pattern)
   if (isArtworkDetailUrl(fullPath)) {
-    return <ArtworkDetailPage artworkKey={urlKey} />;
+    const { brandUrlKey, artworkUrlKey } = extractBrandAndArtworkUrls(params.url_key);
+    if (brandUrlKey && artworkUrlKey) {
+      return <ArtworkDetailContainerWrapper urlKey={brandUrlKey} artworkUrlKey={artworkUrlKey} />;
+    }
   }
 
   const isBrandUrl = (path: string) => {

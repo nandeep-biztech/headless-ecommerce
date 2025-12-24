@@ -6,7 +6,7 @@ import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 
 interface AllArtworksSectionProps {
   artworks: ArtistMarketplaceAPI.AllArtworks[];
-  onArtworkClick: (artwork: ArtistMarketplaceAPI.Artwork) => void;
+  onArtworkClick: (artwork: ArtistMarketplaceAPI.AllArtworks) => void;
   isBrandPage?: boolean;
 }
 
@@ -24,12 +24,12 @@ const AllArtworksSection = ({
           </h1>
         )}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 items-start">
-          {artworks.map((artworkColData, index) => (
+          {artworks.map((artworkColData: ArtistMarketplaceAPI.AllArtworks[], index: number) => (
             <div key={index} className="flex flex-col gap-6">
-              {artworkColData.map((artwork, index) => {
+              {artworkColData.map((artwork: ArtistMarketplaceAPI.AllArtworks, newIndex: number) => {
                 return (
                   <ArtworkCard
-                    index={index}
+                    index={newIndex}
                     key={artwork.id}
                     artwork={{
                       id: artwork.id,

@@ -52,7 +52,8 @@
     "viewMore": "View More",
     "featuredArtworks": "Featured Artworks",
     "accountExistsAllowGuest": "You already have an account with us. Sign in or continue as guest.",
-    "accountExists": "You already have an account with us. Please sign in to continue."
+    "accountExists": "You already have an account with us. Please sign in to continue.",
+    "product": "Product"
   },
   "products": {
     "cart": "Add to Cart",
@@ -93,7 +94,7 @@
     "noImageAvailable": "No image available",
     "removeImage": "Remove Image",
     "designItButton": "Design It",
-    "quote": "Add to Quote",
+    "quote": "Request for Quote",
     "updateQuote": "Update Quote",
     "editDesignIt": "Edit Design",
     "deleteDesignIt": "Delete Design",

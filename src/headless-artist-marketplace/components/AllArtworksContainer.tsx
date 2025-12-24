@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import { getAllArtworks } from "@/headless-artist-marketplace/actions/artwork";
+import { getAllArtworks, getArtworkDetail } from "@/headless-artist-marketplace/actions/artwork";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { ProductCardProps } from "headless-ui-components/Product";
@@ -82,10 +82,13 @@ const AllArtworksContainer = ({
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [selectedArtwork, setSelectedArtwork] =
-    useState<ArtistMarketplaceAPI.AllArtworks | null>(null);
-  const [featuredProducts, setFeaturedProducts] = useState<
+    useState<ArtistMarketplaceAPI.ArtworkDetail | null>(null);
+  const [products, setProducts] = useState<
     ProductAPI.Product[]
   >([]);
+  const [selectedProductPagination, setSelectedProductPagination] = useState<{ total: number; currentPage: number; hasMore: boolean }>(
+    initialPagination
+  );
 
   const isFetchingRef = useRef(false);
   const { ImageComponent, LinkComponent } = useAppConfig();
@@ -145,8 +148,8 @@ const AllArtworksContainer = ({
             return fetchedArtworks;
           }
 
-          const existingIds = new Set(prev.map((item) => item.id));
-          const uniqueNewArtworks = fetchedArtworks.filter((item) => !existingIds.has(item.id));
+          const existingIds = new Set(prev.map((item:ArtistMarketplaceAPI.AllArtworks) => item.id));
+          const uniqueNewArtworks = fetchedArtworks.filter((item:ArtistMarketplaceAPI.AllArtworks) => !existingIds.has(item.id));
 
           return [...prev, ...uniqueNewArtworks];
         });
@@ -199,8 +202,9 @@ const AllArtworksContainer = ({
   }, [isVisible, hasFetchedRef, fetchArtworks]);
 
   const closeModal = useCallback(() => {
-    setFeaturedProducts([]);
+    setProducts([]);
     setSelectedArtwork(null);
+    setSelectedProductPagination(initialPagination);
   }, []);
 
   useEffect(() => {
@@ -245,12 +249,21 @@ const AllArtworksContainer = ({
     threshold: 0.1,
   });
 
-  const openModal = useCallback((artwork: ArtistMarketplaceAPI.Artwork) => {
-    // Find the original AllArtworks by matching id
-    const originalArtwork = artworks.find((a) => a.id === artwork.id);
-    if (originalArtwork) {
-      setFeaturedProducts([]);
-      setSelectedArtwork(originalArtwork);
+  const openModal = useCallback(async (artwork: ArtistMarketplaceAPI.AllArtworks) => {
+    const selectedOriginalArtwork = artworks.find((a:ArtistMarketplaceAPI.AllArtworks) => a.id === artwork.id);
+    if (selectedOriginalArtwork) {
+      const response = await getArtworkDetail({
+        urlKey: selectedOriginalArtwork.urlKey || "",
+        artworkUrlKey: selectedOriginalArtwork.artworkUrlKey || "",
+        popUp: true,
+      });
+      setSelectedArtwork(response.data?.artworkDetail[0] || null);
+      setProducts(response.data?.products || []);
+      setSelectedProductPagination({
+        total: response.data?.pagination?.total || 0,
+        currentPage: response.data?.pagination?.currentPage || 1,
+        hasMore: false,
+      });
     }
   }, [artworks]);
 
@@ -317,7 +330,8 @@ const AllArtworksContainer = ({
       {selectedArtwork && (
         <ArtworkDetailModal
           artwork={selectedArtwork}
-          featuredProducts={featuredProducts}
+          products={products}
+          selectedProductPagination={selectedProductPagination}
           productCardConfig={productCardConfig}
           onClose={closeModal}
         />
