@@ -90,9 +90,7 @@ const ArtworkDetailModal = ({
                   <h2 className="text-2xl md:text-3xl font-medium text-gray-950">
                     {artwork.artworkTitle || artwork.artworkName}
                   </h2>
-                  <p className="text-sm text-gray-600">
-                    by {artwork.artistName}
-                  </p>
+                  <p className="text-sm text-gray-600">by {artwork.artistName}</p>
                 </div>
               </div>
             </div>

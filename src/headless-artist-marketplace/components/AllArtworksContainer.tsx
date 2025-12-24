@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
+import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { getAllArtworks } from "@/headless-artist-marketplace/actions/artwork";
 import { ProductAPI } from "headless-api-wrapper-types";
@@ -19,6 +19,49 @@ interface Props {
   urlKey?: string;
 }
 
+// Function to dynamically distribute artwork data into N arrays based on columns
+// Distributes items based on index % columns
+const distributeArtworkData = (data: ArtistMarketplaceAPI.AllArtworks[], columns: number): ArtistMarketplaceAPI.AllArtworks[][] => {
+  const arrays: ArtistMarketplaceAPI.AllArtworks[][] = Array.from({ length: columns }, () => []);
+  
+  data.forEach((item, index) => {
+      const arrayIndex = index % columns;
+      arrays[arrayIndex].push(item);
+  });
+  
+  return arrays;
+};
+
+// Custom hook to get number of columns based on screen size
+// Default: 2, md (768px): 3, lg (1024px): 4
+const useColumns = (): number => {
+  const [columns, setColumns] = useState<number>(2);
+
+  useEffect(() => {
+      const updateColumns = () => {
+          const width = window.innerWidth;
+          if (width >= 1024) {
+              setColumns(4); // lg breakpoint
+          } else if (width >= 768) {
+              setColumns(3); // md breakpoint
+          } else {
+              setColumns(2); // default
+          }
+      };
+
+      // Set initial value
+      updateColumns();
+
+      // Add event listener
+      window.addEventListener('resize', updateColumns);
+
+      // Cleanup
+      return () => window.removeEventListener('resize', updateColumns);
+  }, []);
+
+  return columns;
+};
+
 const AllArtworksContainer = ({
   isVisible,
   ref,
@@ -27,14 +70,14 @@ const AllArtworksContainer = ({
   urlKey = "",
 }: Props) => {
   // Pagination constants
-  const ITEMS_PER_PAGE = 20;
+  const ITEMS_PER_PAGE = 10;
+
+  const initialPagination = { total: 0, currentPage: 1, hasMore: false };
 
   const [artworks, setArtworks] = useState<ArtistMarketplaceAPI.AllArtworks[]>([]);
-  const [pagination, setPagination] = useState<{ total: number; currentPage: number; hasMore: boolean }>({
-    total: 0,
-    currentPage: 1,
-    hasMore: false,
-  });
+  const [pagination, setPagination] = useState<{ total: number; currentPage: number; hasMore: boolean }>(
+    initialPagination
+  );
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
@@ -44,8 +87,20 @@ const AllArtworksContainer = ({
     ProductAPI.Product[]
   >([]);
 
+  const isFetchingRef = useRef(false);
   const { ImageComponent, LinkComponent } = useAppConfig();
   const { getDefaultConfig } = useProductCard("product-list");
+
+  // Get columns based on screen size
+  const columns = useColumns();
+
+  // Distribute artwork data into columns when artworks or columns change
+  const newArtworkData = useMemo(() => {
+    if (!artworks.length) {
+      return [];
+    }
+    return distributeArtworkData(artworks, columns);
+  }, [artworks, columns]);
 
   const productCardConfig = useCallback(
     (product: ProductAPI.Product): ProductCardProps => ({
@@ -62,6 +117,12 @@ const AllArtworksContainer = ({
   // Fetch artworks when component becomes visible
   const fetchArtworks = useCallback(
     async (page: number = 1, append: boolean = false) => {
+      if (isFetchingRef.current) {
+        return;
+      }
+
+      isFetchingRef.current = true;
+
       try {
         if (append) {
           setIsLoadingMore(true);
@@ -70,7 +131,7 @@ const AllArtworksContainer = ({
         }
 
         const response = await getAllArtworks({
-          urlKey: urlKey || undefined,
+          urlKey: urlKey,
           page,
           limit: ITEMS_PER_PAGE,
         });
@@ -78,12 +139,17 @@ const AllArtworksContainer = ({
         const fetchedArtworks = response.data?.artworks || [];
         const paginationData = response.data?.pagination;
 
-        if (append) {
-          setArtworks((prev) => [...prev, ...fetchedArtworks]);
-        } else {
-          setArtworks(fetchedArtworks);
-          setIsDataLoaded(true);
-        }
+        setArtworks((prev) => {
+          if (!append) {
+            setIsDataLoaded(true);
+            return fetchedArtworks;
+          }
+
+          const existingIds = new Set(prev.map((item) => item.id));
+          const uniqueNewArtworks = fetchedArtworks.filter((item) => !existingIds.has(item.id));
+
+          return [...prev, ...uniqueNewArtworks];
+        });
 
         // Calculate hasMore based on pagination
         const total = paginationData?.total || 0;
@@ -102,12 +168,28 @@ const AllArtworksContainer = ({
           setArtworks([]);
         }
       } finally {
+        isFetchingRef.current = false;
         setIsLoading(false);
         setIsLoadingMore(false);
       }
     },
     [urlKey]
   );
+
+  useEffect(() => {
+    setArtworks([]);
+    setPagination(initialPagination);
+    setIsDataLoaded(false);
+
+    if (hasFetchedRef.current) {
+      hasFetchedRef.current = false;
+    }
+
+    if (isVisible) {
+      hasFetchedRef.current = true;
+      fetchArtworks(1, false);
+    }
+  }, [urlKey, isVisible, fetchArtworks, hasFetchedRef]);
 
   useEffect(() => {
     if (isVisible && !hasFetchedRef.current) {
@@ -144,7 +226,7 @@ const AllArtworksContainer = ({
 
   // Load more artworks when scrolling
   const handleLoadMore = useCallback(() => {
-    if (isLoadingMore || isLoading || !pagination.hasMore) {
+    if (isFetchingRef.current || isLoadingMore || isLoading || !pagination.hasMore) {
       return;
     }
 
@@ -201,7 +283,7 @@ const AllArtworksContainer = ({
         }`}
       >
         <AllArtworksSection
-          artworks={artworks}
+          artworks={newArtworkData}
           onArtworkClick={openModal}
           isBrandPage={isBrandPage}
         />
