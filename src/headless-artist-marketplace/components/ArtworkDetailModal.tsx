@@ -87,7 +87,9 @@ const ArtworkDetailModal = ({
                   <h2 className="text-2xl md:text-3xl font-medium text-gray-950 mb-1">
                     {artwork.artworkTitle || artwork.artworkName}
                   </h2>
-                  <p className="text-sm text-gray-600">by {artwork.artistName}</p>
+                  <p className="text-sm text-gray-600">
+                    by {artwork.artistName}
+                  </p>
                 </div>
               </div>
             </div>
@@ -112,10 +114,13 @@ const ArtworkDetailModal = ({
               <div className="border-t pt-6">
                 <LinkComponent
                   href={`/${artwork.viewDetailUrl}`}
-                  className="inline-flex items-center gap-2 text-error hover:text-primary/80 font-medium transition-colors"
+                  className="inline-flex items-end gap-2 text-error hover:text-primary/80 font-medium transition-colors justify-between"
                 >
-                  Shop {selectedProductPagination.total > 0 && `${selectedProductPagination.total}`} available products{" "}
-                  <i className="fa fa-chevron-right text-sm"></i>
+                  Shop{" "}
+                  {selectedProductPagination.total > 0 &&
+                    `${selectedProductPagination.total}`}{" "}
+                  available products{" "}
+                  <i className="fa fa-chevron-right text-sm text-error hover:text-primary/80"></i>
                 </LinkComponent>
               </div>
             )}

@@ -382,4 +382,5 @@ export const tailwindSafelist = [
   "right-4",
   "bg-gray-50",
   "lg:w-2/5",
+  "items-end",
 ];
