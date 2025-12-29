@@ -642,6 +642,7 @@ export const useCart = () => {
   const prepareCustomOptionPayload = useCallback(
     (
       customOptionFormValues: CartAPI.AddToCartOption[],
+      attributeFormValues: CartWishListFormData["attributes"],
       quantity: number,
       customOptions: ProductAPI.ProductOption[],
       applyCustomOptionPrice: (
@@ -652,12 +653,19 @@ export const useCart = () => {
       ) => number,
       getCustomOptionTierPrices: (
         enteredQty: number,
+        attributeFormValues: CartWishListFormData["attributes"],
         tierPrices: ProductAPI.CustomOptionTierPrice[],
         basePrice: number,
-        basePriceExclTax: number
+        basePriceExclTax: number,
+        mageworxOptionTypePrice?: Array<{
+          storeId: string;
+          priceType: string;
+          price: number;
+        }>
       ) => {
         price: number;
         priceExclTax: number;
+        savedPercentage: number | null;
       },
       applicableTierPriceRule: ProductAPI.TierPrice | null
     ) => {
@@ -687,9 +695,11 @@ export const useCart = () => {
             const selectedOption = optionValueMap.get(Number(optionValue));
             const tierResult = getCustomOptionTierPrices(
               quantity,
+              attributeFormValues,
               selectedOption?.tierPrice ?? [],
               selectedOption?.basePrice ?? 0,
-              selectedOption?.basePrice ?? 0
+              selectedOption?.basePrice ?? 0,
+              selectedOption?.mageworxOptionTypePrice ?? []
             );
             return [
               {
@@ -714,9 +724,11 @@ export const useCart = () => {
               const selectedOption = optionValueMap.get(Number(value));
               const tierResult = getCustomOptionTierPrices(
                 quantity,
+                attributeFormValues,
                 selectedOption?.tierPrice ?? [],
                 selectedOption?.basePrice ?? 0,
-                selectedOption?.basePrice ?? 0
+                selectedOption?.basePrice ?? 0,
+                selectedOption?.mageworxOptionTypePrice ?? []
               );
               sumOfAllOptionPrice += applyCustomOptionPrice(
                 selectedOption?.priceType ?? "fixed",
@@ -766,12 +778,19 @@ export const useCart = () => {
     ) => number,
     getCustomOptionTierPrices: (
       enteredQty: number,
+      attributeFormValues: CartWishListFormData["attributes"],
       tierPrices: ProductAPI.CustomOptionTierPrice[],
       basePrice: number,
-      basePriceExclTax: number
+      basePriceExclTax: number,
+      mageworxOptionTypePrice?: Array<{
+        storeId: string;
+        priceType: string;
+        price: number;
+      }>
     ) => {
       price: number;
       priceExclTax: number;
+      savedPercentage: number | null;
     },
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
@@ -798,6 +817,7 @@ export const useCart = () => {
         ],
         options: prepareCustomOptionPayload(
           cartFormData.options,
+          cartFormData.attributes,
           cartFormData.qty,
           customOptions,
           applyCustomOptionPrice,
@@ -825,6 +845,7 @@ export const useCart = () => {
     return {
       options: prepareCustomOptionPayload(
         cartFormData.options,
+        cartFormData.attributes,
         cartFormData.qty,
         customOptions,
         applyCustomOptionPrice,
