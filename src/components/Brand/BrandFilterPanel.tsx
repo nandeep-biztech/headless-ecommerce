@@ -18,6 +18,7 @@ import { NestedCategoryList } from "headless-ui-components/Category";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { useBrandDetail } from "./useBrandDetail";
 import { isDesktop } from "@/utils/helpers";
+import * as Checkbox from "@radix-ui/react-checkbox";
 
 interface BrandFilterPanelProps {
   filterPanel: ArtistMarketplaceAPI.GetBrandFilterPanelResponse;
@@ -254,8 +255,7 @@ const BrandFilterPanel = ({
                   };
 
                   return (
-                    <p
-                      key={category.id}
+                    <div
                       className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors"
                       onClick={handleCategoryClick}
                       onKeyDown={handleKeyDown}
@@ -263,9 +263,21 @@ const BrandFilterPanel = ({
                       role="button"
                       aria-label={`Filter by ${category.name}`}
                       title={category.name}
+                      key={category.id}
                     >
-                      {category.name} ({category.productCount})
-                    </p>
+                      <Checkbox.Root
+                        className="flex size-5 appearance-none border items-center justify-center rounded bg-white outline-none hover:bg-violet3 transition-colors"
+                        checked={false}
+                        onCheckedChange={() => {}}
+                        id={`category-${category.id}`}
+                        aria-label={category.name}
+                      />
+                      <span className="md:text-lg">
+                        {category.name}
+                        {category.productCount !== undefined &&
+                          ` (${category.productCount})`}
+                      </span>
+                    </div>
                   );
                 }
               )}

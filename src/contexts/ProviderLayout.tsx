@@ -24,6 +24,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useCallback, useEffect } from "react";
+import ScrollToTop from "@/components/ScrollToTop";
 
 const ProviderLayout = ({
   children,
@@ -141,6 +142,7 @@ const ProviderLayout = ({
                   <QuoteProvider>
                     <DesignerOverlayProvider>
                       {children}
+                      {!isPrintingPage && <ScrollToTop />}
                     </DesignerOverlayProvider>
                   </QuoteProvider>
                 </WishlistProvider>
