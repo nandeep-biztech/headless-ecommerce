@@ -269,6 +269,27 @@ export const convertLocaleToBCP47 = (locale: string): string => {
   return locale.replace(/_/g, "-");
 };
 
+/**
+ * Extract language code from locale string (handles both underscore and hyphen formats)
+ * @param locale - The locale string (e.g., "en_US", "en-US", "en", "fr_CA")
+ * @param fallback - Fallback language code if locale is invalid (default: "en")
+ * @returns Language code (e.g., "en", "fr")
+ */
+export const extractLanguageCode = (
+  locale: string | null | undefined,
+  fallback: string = "en"
+): string => {
+  if (!locale || typeof locale !== "string" || locale.trim() === "") {
+    return fallback;
+  }
+
+  // Handle both underscore and hyphen separators (e.g., "en_US" or "en-US")
+  const languageCode = locale.split(/[_-]/)[0]?.toLowerCase();
+
+  // Return language code if valid, otherwise fallback
+  return languageCode && languageCode.length >= 2 ? languageCode : fallback;
+};
+
 // Generate href URL for language selection based on store configuration
 export const generateProductLink = (urlKey: string, storeURL: string) => {
   return `${storeURL}${decodeURIComponent(

@@ -31,7 +31,11 @@ import {
   ProductPrice,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
-import { generateProductLink, generateRoute } from "@/utils/helpers";
+import {
+  extractLanguageCode,
+  generateProductLink,
+  generateRoute,
+} from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { DEFAULT_IMAGE_PATH, PRODUCT_DETAIL_TABS } from "@/constants";
 import {
@@ -54,8 +58,6 @@ import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
 import { useQuoteDetails } from "headless-rfq/contexts";
 import ArtistDetails from "../ArtistMarketplace/ArtistDetails";
-// import ArtworkProductContainer from "@/headless-artist-marketplace/components/ArtworkProductContainer";
-// import ArtistProductSection from "headless-artist-marketplace/ProductDetail/ArtistProductSection";
 import ArtworkProductContainer from "./ArtworkProductContainer";
 import ArtistProductSection from "./ArtistProductSection";
 import getBrandFeaturedCollectionsMockData from "./getBrandFeaturedCollections.json";
@@ -808,6 +810,10 @@ const ProductDetailContainer = ({
             />
           )}
           <div className="flex flex-wrap items-start">
+            {/*  
+              lg:left-0 lg:sticky lg:top-[100px]
+              TODO: Add the sticky position to the image gallery
+            */}
             <div className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px] lg:left-0 lg:sticky lg:top-[100px]">
               <ImageGallery
                 productImages={mergedProductImages}
@@ -932,21 +938,22 @@ const ProductDetailContainer = ({
                   />
                 </div>
               )}
-              {productDetails?.tierPrices && (
-                <TierPrices
-                  tierPrices={formattedTierPrices}
-                  className={
-                    isFetchingVariant ? "pointer-events-none opacity-20" : ""
-                  }
-                  localization={{
-                    buy: productConfigurationLocalization.buy,
-                    for: productConfigurationLocalization.for,
-                    eachAnd: productConfigurationLocalization.eachAnd,
-                    savePercentage:
-                      productConfigurationLocalization.savePercentage,
-                  }}
-                />
-              )}
+              {productDetails?.tierPrices &&
+                productDetails?.tierPrices.length > 0 && (
+                  <TierPrices
+                    tierPrices={formattedTierPrices}
+                    className={
+                      isFetchingVariant ? "pointer-events-none opacity-20" : ""
+                    }
+                    localization={{
+                      buy: productConfigurationLocalization.buy,
+                      for: productConfigurationLocalization.for,
+                      eachAnd: productConfigurationLocalization.eachAnd,
+                      savePercentage:
+                        productConfigurationLocalization.savePercentage,
+                    }}
+                  />
+                )}
               <ProductDetailConfiguration
                 className={
                   isFetchingCartItem || isFetchingVariant
@@ -994,6 +1001,7 @@ const ProductDetailContainer = ({
                 storeURL={storeURL}
                 mergedProductImages={mergedProductImages}
                 generateProductLink={generateProductLink}
+                language={extractLanguageCode(currentLocale)}
               />
             </div>
           </div>
