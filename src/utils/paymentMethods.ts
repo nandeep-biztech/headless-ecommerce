@@ -22,6 +22,11 @@ export const paymentMethods: Record<string, PaymentMethod> = {
   },
   purchaseorder: { name: "Purchase Order", isOnline: false, isRedirect: false },
   paypal_express: { name: "PayPal Express", isOnline: true, isRedirect: true },
+  stripe_payments_checkout: {
+    name: "Pay online Stripe",
+    isOnline: true,
+    isRedirect: true,
+  },
 };
 
 export const isPaymentMethodOnline = (method: string): boolean => {
@@ -42,6 +47,10 @@ export const generateRedirectUrl = (
 ) => {
   if (method === "paypal_express" && data.paypalEdit && data.paypalStart) {
     return data.paypalEdit;
+  }
+
+  if (method === "stripe_payments_checkout" && data.stripeUrl) {
+    return data.stripeUrl;
   }
 
   return "";
