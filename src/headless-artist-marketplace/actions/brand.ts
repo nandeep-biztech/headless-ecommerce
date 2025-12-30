@@ -7,6 +7,7 @@ import {
   getBrandFeaturedProducts as getBrandFeaturedProductsAction,
   getBrandFilterPanel as getBrandFilterPanelAction,
   getBrandProductList as getBrandProductListAction,
+  getBrandAllArtworks as getBrandAllArtworksAction,
 } from "headless-artist-marketplace/actions";
 import client from "@/lib/apiClient";
 
@@ -36,4 +37,10 @@ export async function getBrandProductList(
   payload: ArtistMarketplaceAPI.GetBrandProductListRequest
 ): Promise<ArtistMarketplaceAPI.GetBrandProductListResponse> {
   return await getBrandProductListAction(client(), fetchWithCache, payload);
+}
+
+export async function getBrandAllArtworks(
+  payload: ArtistMarketplaceAPI.GetBrandAllArtworksRequest
+): Promise<ArtistMarketplaceAPI.GetBrandAllArtworksResponse> {
+  return await getBrandAllArtworksAction(client(), fetchWithCache, payload);
 }

@@ -4,7 +4,7 @@ import {
   CategoryType,
   Filters,
   SearchParams,
-} from "./brandList.types";
+} from "headless-artist-marketplace/Brand";
 import { CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 

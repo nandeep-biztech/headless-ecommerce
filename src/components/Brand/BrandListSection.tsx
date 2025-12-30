@@ -25,7 +25,7 @@ import {
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { useBrandDetail } from "./useBrandDetail";
-import { CategoryType } from "./brandList.types";
+import { CategoryType } from "headless-artist-marketplace/Brand";
 import BrandListView from "./BrandListView";
 
 interface BrandListSectionProps {
@@ -206,7 +206,6 @@ const BrandListSection = ({
           ...getDefaultConfig({} as ProductAPI.Product),
           onCardClick: handleCardClick,
           cardTheme: "artistMarketplace",
-          isArtistMarketPlaceEnabled: true,
         }}
         generateProductLink={generateProductLink}
         storeURL={storeURL}

@@ -11,13 +11,12 @@ import {
   CategoryType,
   Filters,
   SearchParams,
-} from "./brandList.types";
+} from "headless-artist-marketplace/Brand";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { NestedCategoryList } from "headless-ui-components/Category";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { useBrandDetail } from "./useBrandDetail";
-import { isDesktop } from "@/utils/helpers";
 
 interface BrandFilterPanelProps {
   filterPanel: ArtistMarketplaceAPI.GetBrandFilterPanelResponse;
@@ -35,6 +34,7 @@ interface BrandFilterPanelProps {
   ) => CategoryType | undefined;
   validateLocale: (locale: string) => string;
   defaultCurrency?: string;
+  isDesktop: () => boolean;
 }
 
 const BrandFilterPanel = ({
@@ -50,6 +50,7 @@ const BrandFilterPanel = ({
   findCategoryById,
   validateLocale,
   defaultCurrency,
+  isDesktop,
 }: BrandFilterPanelProps) => {
   const {
     getAppliedFilters,
@@ -212,20 +213,18 @@ const BrandFilterPanel = ({
           <h3 className="md:text-lg font-medium mb-4">
             {localization.products.trendingCategories}
           </h3>
-          <div className="pl-4">
-            <NestedCategoryList
-              categories={trendingCategories}
-              initialShownCount={productListInitialCategoriesShown}
-              onCategorySelect={(categoryId) =>
-                handleFilterChangeCallback("category_id", String(categoryId))
-              }
-              selectedCategories={
-                parsedSearchParams.filters?.category_id
-                  ? parsedSearchParams.filters.category_id.map(Number)
-                  : []
-              }
-            />
-          </div>
+          <NestedCategoryList
+            categories={trendingCategories}
+            initialShownCount={productListInitialCategoriesShown}
+            onCategorySelect={(categoryId) =>
+              handleFilterChangeCallback("category_id", String(categoryId))
+            }
+            selectedCategories={
+              parsedSearchParams.filters?.category_id
+                ? parsedSearchParams.filters.category_id.map(Number)
+                : []
+            }
+          />
         </div>
       )}
 
@@ -234,7 +233,7 @@ const BrandFilterPanel = ({
         !parsedSearchParams.filters?.artwork_category_id && (
           <div>
             <h3 className="md:text-lg font-medium mb-4">Artwork Categories</h3>
-            <div className="pl-4 space-y-2">
+            <div className="space-y-2">
               {artworkCategories.map(
                 (category: ArtistMarketplaceAPI.ArtworkCategory) => {
                   const handleCategoryClick = () => {
