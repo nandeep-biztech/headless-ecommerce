@@ -132,7 +132,7 @@ const MegaMenuSubMegaMenu = ({
     <div
       className={`w-full ${
         isOpen ? "block" : "hidden"
-      } relative xl:block xl:w-auto xl:absolute xl:invisible xl:opacity-0 xl:pointer-events-none bg-white z-10 xl:pr-10 3xl:pr-20 xl:shadow-2xl xl:left-0 xl:right-0 xl:top-14 transition-all duration-300 ease-in xl:group-hover/megamenu:visible xl:group-hover/megamenu:opacity-100 xl:group-hover/megamenu:pointer-events-auto overflow-visible`}
+      } relative xl:block xl:w-auto xl:absolute xl:invisible xl:opacity-0 xl:pointer-events-none bg-white z-10 xl:shadow-2xl xl:left-0 xl:right-0 xl:top-14 transition-all duration-300 ease-in xl:group-hover/megamenu:visible xl:group-hover/megamenu:opacity-100 xl:group-hover/megamenu:pointer-events-auto overflow-visible`}
       onMouseEnter={handleMegaMenuEnter}
       onMouseLeave={handleMegaMenuLeave}
     >
@@ -143,7 +143,7 @@ const MegaMenuSubMegaMenu = ({
           !menuDetail?.staticBlock?.length ? "no-blocks" : ""
         }`}
       >
-        <ul className="categories w-full xl:h-[500px] xl:w-[250px] 3xl:w-[300px] 4xl:w-[400px] xl:bg-lightbg relative scrollbar overflow-y-auto p-0 m-0 list-none">
+        <ul className="categories w-full xl:h-[500px] xl:w-[250px] 3xl:w-[300px] 4xl:w-[400px] xl:bg-lightbg relative scrollbar overflow-y-auto overflow-x-h p-0 m-0 list-none">
           {menuDetail.subCategory.map((categoryDetails) => {
             return (
               <DisplayFirstLevelCategory
@@ -195,7 +195,7 @@ const MegaMenuSubMegaMenu = ({
                   }}
                 >
                   <ul className="w-full h-full p-0 m-0 list-none">
-                    <li className="bg-white h-full ps-4 xl:ps-7 3xl:ps-14 gap-y-2 xl:gap-y-0 flex-shrink-0 xl:w-[calc(1200px-(250px+40px+300px+80px))] 1400:w-[calc(1320px-(250px+40px+300px+80px))] 3xl:w-[calc(1500px-(300px+40px+350px+160px))] 4xl:w-[calc(1800px-(440px+40px+400px+160px))] xl:py-10">
+                    <li className="bg-white h-full ps-4 xl:ps-7 3xl:ps-14 gap-y-2 xl:gap-y-0 flex-shrink-0 w-full xl:py-10">
                       <div className="scrollbar xl:h-full xl:max-h-full overflow-y-auto xl:me-2">
                         <div className="columns-1 xl:columns-2 break-inside-avoid-column *:break-inside-avoid-column *:mb-5 xl:*:mb-8">
                           {categoryDetails.subCategory.map(
