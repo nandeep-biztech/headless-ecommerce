@@ -7,15 +7,17 @@ import { useAppConfig } from "headless-ui-components/contexts";
 import { ProductCard, ProductCardProps } from "headless-ui-components/Product";
 
 interface ArtworkDetailModalProps {
-  artwork: ArtistMarketplaceAPI.AllArtworks;
-  featuredProducts: ProductAPI.Product[];
+  artwork: ArtistMarketplaceAPI.ArtworkDetail;
+  products: ProductAPI.Product[];
+  selectedProductPagination: { total: number; currentPage: number; hasMore: boolean };
   productCardConfig: (product: ProductAPI.Product) => ProductCardProps;
   onClose: () => void;
 }
 
 const ArtworkDetailModal = ({
   artwork,
-  featuredProducts,
+  products,
+  selectedProductPagination,
   productCardConfig,
   onClose,
 }: ArtworkDetailModalProps) => {
@@ -36,10 +38,6 @@ const ArtworkDetailModal = ({
           onClose();
         }
       }}
-      tabIndex={0}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Artwork details"
     >
       {/* Black Overlay */}
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
@@ -50,8 +48,7 @@ const ArtworkDetailModal = ({
         <button
           onClick={onClose}
           className="absolute w-10 h-10 flex items-center justify-center top-4 right-4 z-20 p-2 rounded-full bg-white/90 hover:bg-white transition-colors shadow-lg"
-          aria-label="Close modal"
-          tabIndex={0}
+          aria-label="Close"
         >
           <i className="fa fa-times text-gray-700 text-xl"></i>
         </button>
@@ -62,8 +59,8 @@ const ArtworkDetailModal = ({
             <div className="w-full max-w-md">
               <ImageComponent
                 className="w-full h-auto object-contain max-h-[350px]"
-                src={artwork.artworkImage || artwork.thumbnail}
-                alt={artwork.artworkTitle || artwork.artworkName}
+                src={artwork.thumbnail}
+                alt={artwork.artworkName}
                 width={500}
                 height={350}
                 style={{ maxHeight: "350px", height: "auto" }}
@@ -78,7 +75,7 @@ const ArtworkDetailModal = ({
               <div className="flex items-center gap-3 flex-1">
                 <div className="w-10 h-10 rounded-full flex-shrink-0">
                   <ImageComponent
-                    src="/images/headless-artist-marketplace/images/brand_page_profile_image.jpg"
+                    src={artwork.profileImage}
                     className="rounded-full shadow-lg object-cover"
                     title={artwork.artistName}
                     alt={artwork.artistName}
@@ -87,7 +84,7 @@ const ArtworkDetailModal = ({
                   />
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-2xl md:text-3xl font-medium text-gray-950">
+                  <h2 className="text-2xl md:text-3xl font-medium text-gray-950 mb-1">
                     {artwork.artworkTitle || artwork.artworkName}
                   </h2>
                   <p className="text-sm text-gray-600">
@@ -98,8 +95,8 @@ const ArtworkDetailModal = ({
             </div>
 
             {/* Product Grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-              {featuredProducts.slice(0, 3).map((product) => (
+            <div className="grid grid-cols-3 gap-4 mb-6">
+              {products.map((product) => (
                 <div key={product.id}>
                   <ProductCard
                     {...productCardConfig(product)}
@@ -117,10 +114,13 @@ const ArtworkDetailModal = ({
               <div className="border-t pt-6">
                 <LinkComponent
                   href={`/${artwork.viewDetailUrl}`}
-                  className="inline-flex items-center gap-2 text-error hover:text-primary/80 font-medium transition-colors"
+                  className="inline-flex items-end gap-2 text-error hover:text-primary/80 font-medium transition-colors justify-between"
                 >
-                  Shop 8 available products{" "}
-                  <i className="fa fa-chevron-right text-sm"></i>
+                  Shop{" "}
+                  {selectedProductPagination.total > 0 &&
+                    `${selectedProductPagination.total}`}{" "}
+                  available products{" "}
+                  <i className="fa fa-chevron-right text-sm text-error hover:text-primary/80"></i>
                 </LinkComponent>
               </div>
             )}

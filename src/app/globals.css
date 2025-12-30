@@ -525,3 +525,9 @@ input::file-selector-button {
     font-weight: bold !important;
   }
 }
+
+
+div[role="radiogroup"] button[data-state="checked"] div.tooltip-arrow{
+  border-color: transparent;
+  border-top-color: #000;
+}

@@ -66,6 +66,7 @@ const useDesignerTool = (
   getPriceByQtyAndAttributes?: (
     enteredQty: number | null,
     customOptionFormValues: CartAPI.AddToCartOption[],
+    attributeFormValues: CartWishListFormData["attributes"],
     printingMethodFormValues: PrintingMethodFormData[],
     canvasResizingOptionFormValues: CanvasResizingOptionFormData,
     matchingVariant?: ProductAPI.ConfigurableProductLinks,
@@ -252,6 +253,7 @@ const useDesignerTool = (
             if (configurableProductLinksData && getPriceByQtyAndAttributes) {
               configurableProductPrices = getPriceByQtyAndAttributes(
                 variantAttribute.qty?.[optionValue] ?? 0,
+                [],
                 [],
                 [],
                 {} as CanvasResizingOptionFormData,

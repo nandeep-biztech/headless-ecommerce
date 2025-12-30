@@ -6,8 +6,11 @@ const config: Config = {
     {
       content: [
         "./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}",
+        "./node_modules/headless-canvas-resize/src/**/*.{js,ts,jsx,tsx}",
         "./node_modules/headless-rfq/dist/**/*.{js,ts,jsx,tsx}",
         "./node_modules/headless-form-based/dist/**/*.{js,ts,jsx,tsx}",
+        "./node_modules/headless-printing-method/dist/**/*.{js,ts,jsx,tsx}",
+        "./node_modules/headless-artist-marketplace/dist/**/*.{js,ts,jsx,tsx}",
       ],
       safelist: tailwindSafelist,
       theme: {
@@ -21,8 +24,11 @@ const config: Config = {
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
     "./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/headless-canvas-resize/src/**/*.{js,ts,jsx,tsx}",
     "./node_modules/headless-rfq/dist/**/*.{js,ts,jsx,tsx}",
     "./node_modules/headless-form-based/dist/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/headless-printing-method/dist/**/*.{js,ts,jsx,tsx}",
+    "./node_modules/headless-artist-marketplace/dist/**/*.{js,ts,jsx,tsx}",
   ],
   exclude: ["node_modules"],
   theme: {

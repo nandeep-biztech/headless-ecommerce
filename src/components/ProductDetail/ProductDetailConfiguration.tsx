@@ -109,12 +109,19 @@ interface Props {
     ) => number,
     getCustomOptionTierPrices: (
       enteredQty: number,
+      attributeFormValues: CartWishListFormData["attributes"],
       tierPrices: ProductAPI.CustomOptionTierPrice[],
       basePrice: number,
-      basePriceExclTax: number
+      basePriceExclTax: number,
+      mageworxOptionTypePrice?: Array<{
+        storeId: string;
+        priceType: string;
+        price: number;
+      }>
     ) => {
       price: number;
       priceExclTax: number;
+      savedPercentage: number | null;
     },
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
@@ -293,12 +300,42 @@ const ProductDetailConfiguration = ({
     getPriceByQtyAndAttributes,
     getApplicableTierPriceRule,
     getCustomOptionTierPrices,
+    getCustomOptionTierPriceStringsForValue,
   } = useProductPriceCalculation(
     baseProduct,
     currentProductDetails,
     customerGroupId,
     currentCurrency(),
-    currentLocale
+    currentLocale,
+    quantityEnabledAttribute
+  );
+
+  const calculatePricePerCustomOption = useCallback(
+    (
+      enteredQty: number,
+      tierPrices: ProductAPI.CustomOptionTierPrice[],
+      basePrice: number,
+      basePriceExclTax: number,
+      mageworxOptionTypePrice?: Array<{
+        storeId: string;
+        priceType: string;
+        price: number;
+      }>
+    ): {
+      price: number;
+      priceExclTax: number;
+      savedPercentage: number | null;
+    } => {
+      return getCustomOptionTierPrices(
+        enteredQty,
+        attributeFormValues,
+        tierPrices,
+        basePrice,
+        basePriceExclTax,
+        mageworxOptionTypePrice
+      );
+    },
+    [attributeFormValues]
   );
 
   const applicableTierPriceRule = useMemo(
@@ -566,6 +603,7 @@ const ProductDetailConfiguration = ({
         if (!quantityEnabledAttribute || attributeFormValues.length === 0) {
           const newPriceBreakdown = calculateProductPrice(
             mergedCustomOptionFormValues,
+            attributeFormValues,
             quantity,
             printingMethodFormValues,
             canvasResizingOptionFormValues
@@ -606,6 +644,7 @@ const ProductDetailConfiguration = ({
     if (!quantityEnabledAttribute || attributeFormValues.length === 0) {
       const newPriceBreakdown = calculateProductPrice(
         mergedCustomOptionFormValues,
+        attributeFormValues,
         quantity,
         printingMethodFormValues,
         canvasResizingOptionFormValues
@@ -630,8 +669,8 @@ const ProductDetailConfiguration = ({
     calculateProductPrice,
     customOptionFormValues,
     quantity,
-    printingMethodFormValues,
     attributeFormValues,
+    printingMethodFormValues,
     quantityEnabledAttribute,
     matchingVariants,
     isRFQEnabled,
@@ -655,6 +694,29 @@ const ProductDetailConfiguration = ({
             formatPrice={formatPrice}
             variantPrices={variantPrices}
             isRFQEnabled={isRFQEnabled}
+            localization={{
+              required: localization.general.required,
+              maxLength: localization.general.maxLength,
+              allowedFiles: localization.general.allowedFiles,
+              invalidImageDimensions:
+                localization.general.invalidImageDimensions,
+              invalidImage: localization.general.invalidImage,
+              invalidQuantityFormat:
+                localization.messages.cart.invalidQuantityFormat,
+              minimumQuantityToAddToCart:
+                localization.messages.cart.minimumQuantityToAddToCart,
+              printingRequired: localization.messages.cart.printingRequired,
+              minRequired: localization.messages.cart.minRequired,
+              maxAllowed: localization.messages.cart.maxAllowed,
+              selectOptionToViewPrice:
+                localization.messages.cart.selectOptionToViewPrice,
+              minQuantityRequired:
+                localization.messages.cart.minQuantityRequired,
+              maxQuantityExceeded:
+                localization.messages.cart.maxQuantityExceeded,
+              stockAvailable: localization.messages.cart.stockAvailable,
+              outOfStock: localization.products.outOfStock,
+            }}
           />
         )}
         <CustomOptions
@@ -669,12 +731,21 @@ const ProductDetailConfiguration = ({
           formatPrice={formatPrice}
           handleCustomOptionChange={handleCustomOptionChange}
           applyCustomOptionPrice={applyCustomOptionPrice}
-          getCustomOptionTierPrices={getCustomOptionTierPrices}
+          getCustomOptionTierPrices={calculatePricePerCustomOption}
           applicableTierPriceRule={applicableTierPriceRule}
           onReplaceMainGalleryImagesChange={
             handleReplaceMainGalleryImagesChange
           }
           isRFQEnabled={isRFQEnabled}
+          tierPriceLocalization={{
+            buy: localization.products.buy,
+            for: localization.products.for,
+            eachAnd: localization.products.eachAnd,
+            savePercentage: localization.products.savePercentage,
+          }}
+          getCustomOptionTierPriceStringsForValue={
+            getCustomOptionTierPriceStringsForValue
+          }
         />
         {isCanvasResizingOptionEnabled && (
           <CanvasResizingOptions
@@ -691,6 +762,19 @@ const ProductDetailConfiguration = ({
               max: localization.products.max,
             }}
             onChangeCanvasResizeOption={handleCanvasResizeOptionChange}
+            applyCustomOptionPrice={applyCustomOptionPrice}
+            getCustomOptionTierPrices={calculatePricePerCustomOption}
+            applicableTierPriceRule={applicableTierPriceRule}
+            isRFQEnabled={isRFQEnabled}
+            getCustomOptionTierPriceStringsForValue={
+              getCustomOptionTierPriceStringsForValue
+            }
+            tierPriceLocalization={{
+              buy: localization.products.buy,
+              for: localization.products.for,
+              eachAnd: localization.products.eachAnd,
+              savePercentage: localization.products.savePercentage,
+            }}
           />
         )}
         {printingMethodLocations.length > 0 && (

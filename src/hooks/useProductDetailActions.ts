@@ -72,12 +72,19 @@ interface ProductDetailActionsProps {
     ) => number,
     getCustomOptionTierPrices: (
       enteredQty: number,
+      attributeFormValues: CartWishListFormData["attributes"],
       tierPrices: ProductAPI.CustomOptionTierPrice[],
       basePrice: number,
-      basePriceExclTax: number
+      basePriceExclTax: number,
+      mageworxOptionTypePrice?: Array<{
+        storeId: string;
+        priceType: string;
+        price: number;
+      }>
     ) => {
       price: number;
       priceExclTax: number;
+      savedPercentage: number | null;
     },
     applicableTierPriceRule: ProductAPI.TierPrice | null,
     qtyEnabledAttribute?: string,
@@ -104,6 +111,7 @@ interface ProductDetailActionsProps {
   getPriceByQtyAndAttributes: (
     enteredQty: number | null,
     customOptionFormValues: CartAPI.AddToCartOption[],
+    attributeFormValues: CartWishListFormData["attributes"],
     printingMethodFormValues: PrintingMethodFormData[],
     canvasResizingOptionFormValues: CanvasResizingOptionFormData,
     matchingVariant?: ProductAPI.ConfigurableProductLinks,
@@ -136,16 +144,23 @@ interface ProductDetailActionsProps {
     SetStateAction<PrintingMethodFormData[]>
   >;
   setQuantity: Dispatch<SetStateAction<number>>;
-  quoteItemId: number;
   getCustomOptionTierPrices: (
     enteredQty: number,
+    attributeFormValues: CartWishListFormData["attributes"],
     tierPrices: ProductAPI.CustomOptionTierPrice[],
     basePrice: number,
-    basePriceExclTax: number
+    basePriceExclTax: number,
+    mageworxOptionTypePrice?: Array<{
+      storeId: string;
+      priceType: string;
+      price: number;
+    }>
   ) => {
     price: number;
     priceExclTax: number;
+    savedPercentage: number | null;
   };
+  quoteItemId: number;
 }
 
 export const useProductDetailActions = ({
