@@ -51,7 +51,7 @@ export const useProductPriceCalculation = (
     ) => {
       const applicableTiers = tierPrices.filter(
         (tier) =>
-          enteredQty >= tier.qty &&
+          Number(enteredQty) >= Number(tier.qty) &&
           (!tier.customerGroupId ||
             Number(tier.customerGroupId) === Number(customerGroupId) ||
             Number(tier.customerGroupId) === 32000)
@@ -92,7 +92,7 @@ export const useProductPriceCalculation = (
 
       const applicableTiers = tierPrices.filter(
         (tier) =>
-          enteredQty >= tier.qty &&
+          Number(enteredQty) >= Number(tier.qty) &&
           (!tier.customerGroupId ||
             Number(tier.customerGroupId) === Number(customerGroupId) ||
             Number(tier.customerGroupId) === 32000)
@@ -325,7 +325,8 @@ export const useProductPriceCalculation = (
     ): NormalizedTier[] => {
       const customerGroupIdNumber = Number(customerGroupIdStr);
       return normalizedTiers.filter((tier) => {
-        if (enteredQty !== null && enteredQty < tier.qty) return false;
+        if (enteredQty !== null && Number(enteredQty) < Number(tier.qty))
+          return false;
         if (tier.customerGroupId == null) return true;
         return (
           Number(tier.customerGroupId) === customerGroupIdNumber ||
