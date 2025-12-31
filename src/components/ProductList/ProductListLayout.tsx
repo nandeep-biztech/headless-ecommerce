@@ -40,10 +40,7 @@ import {
   generateProductLink as generateProductLinkHelper,
 } from "@/utils/helpers";
 import Cookies from "js-cookie";
-import {
-  COOKIE_STORAGE_KEY,
-  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
-} from "@/constants/customer";
+import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
 import { useSetting } from "@/contexts/SettingContext";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useRecentlyOrderedItems } from "@/hooks/useRecentlyOrderedItems";
@@ -332,7 +329,7 @@ const ProductListLayout = ({
             urlKey: categoryDetail?.urlKey,
             storeId: storeDetails?.storeId.toString() ?? "",
             customerGroupId:
-              Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
+              customerInfo?.customerGroupId ??
               NOT_LOGGED_IN_CUSTOMER_GROUP_ID.toString(),
             currencyName:
               Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default,
