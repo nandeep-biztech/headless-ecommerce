@@ -4,11 +4,10 @@ import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import {
   BrandBanner,
   BrandProfileHeader,
-  BrandTabs,
   BrandBannerSkeleton,
   BrandProfileHeaderSkeleton,
   BrandTabsSkeleton,
-} from "@/components/Brand";
+} from "headless-artist-marketplace/Brand";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { useProductCard } from "@/hooks/useProductCard";
 import {
@@ -29,6 +28,7 @@ import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListB
 import { BreadcrumbItem } from "@/types/productList.types";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
 import Breadcrumb from "./Breadcrumb";
+import BrandTabs from "./BrandTabs";
 
 interface BrandDetailPageProps {
   urlKey: string;

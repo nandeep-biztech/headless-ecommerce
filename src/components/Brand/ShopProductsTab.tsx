@@ -1,11 +1,13 @@
 "use client";
 
 import BrandListLayout from "./BrandListLayout";
-import FeaturedProducts from "./FeaturedProducts";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { ProductCardProps } from "headless-ui-components/Product";
 import { ProductAPI, WidgetAPI } from "headless-api-wrapper-types";
-import { CategoryType } from "./brandList.types";
+import {
+  CategoryType,
+  FeaturedProducts,
+} from "headless-artist-marketplace/Brand";
 
 interface ShopProductsTabProps {
   brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;

@@ -1,10 +1,10 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import ShopProductsTab from "./ShopProductsTab";
-import ExploreDesignsTab from "./ExploreDesignsTab";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { ProductCardProps } from "headless-ui-components/Product";
 import { ProductAPI, WidgetAPI } from "headless-api-wrapper-types";
-import { CategoryType } from "./brandList.types";
+import { CategoryType } from "headless-artist-marketplace/Brand";
+import ExploreDesignsTab from "./ExploreDesignsTab";
 
 interface BrandTabsProps {
   activeTab: string;
@@ -83,7 +83,7 @@ const BrandTabs = ({
         </Tabs.Content>
 
         <Tabs.Content value="explore-designs" className="mt-6">
-          <ExploreDesignsTab />
+          <ExploreDesignsTab brandUrlKey={brandDetail.artist.brandPageUrlKey} />
         </Tabs.Content>
       </Tabs.Root>
     </div>

@@ -4,7 +4,11 @@ import { ProductAPI, CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import BrandListFilterPanel from "./BrandFilterPanel";
 import BrandListSection from "./BrandListSection";
-import { CategoryType, Filters, SearchParams } from "./brandList.types";
+import {
+  CategoryType,
+  Filters,
+  SearchParams,
+} from "headless-artist-marketplace/Brand";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import {
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
@@ -540,6 +544,7 @@ const BrandListLayout = ({
             findCategoryById={findCategoryById}
             validateLocale={validateLocale}
             defaultCurrency={defaultCurrency}
+            isDesktop={() => isDesktop()}
           />
         )}
         {isFetchingInitialData ||
