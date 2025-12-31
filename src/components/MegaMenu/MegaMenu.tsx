@@ -1,4 +1,3 @@
-import { MegaMenuItem, MoreLink } from "headless-ui-components/MegaMenu";
 import { WidgetAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
 import Image from "next/image";
@@ -8,6 +7,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useMegaMenuBuilder } from "@/hooks/useMegaMenuBuilder";
 import MegaMenuSkeleton from "./MegaMenuSkeleton";
+import { MegaMenuItem, MoreLink } from "headless-ui-components/MegaMenu";
 
 interface Props {
   megaMenuData: WidgetAPI.MegaMenuResult[];
