@@ -1,5 +1,4 @@
-import { useAppConfig } from "headless-ui-components/contexts";
-import React from "react";
+import Link from "next/link";
 
 export interface BreadcrumbItem {
   label: string;
@@ -11,8 +10,6 @@ interface BreadcrumbProps {
 }
 
 const Breadcrumb = ({ items }: BreadcrumbProps) => {
-  const { LinkComponent } = useAppConfig();
-
   return (
     <div className="border-t border-b bg-lightbg">
       <div className="container">
@@ -21,14 +18,14 @@ const Breadcrumb = ({ items }: BreadcrumbProps) => {
             {items.map((item, index) => (
               <li key={item.label} className="flex items-center">
                 {item.href ? (
-                  <LinkComponent
+                  <Link
                     href={item.href}
                     title={item.label}
                     className="text-lightgray text-sm hover:text-primary"
                     prefetch={true}
                   >
                     {item.label}
-                  </LinkComponent>
+                  </Link>
                 ) : (
                   <span className="text-sm">{item.label}</span>
                 )}

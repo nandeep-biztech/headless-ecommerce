@@ -51,7 +51,7 @@ export const useProductPriceCalculation = (
     ) => {
       const applicableTiers = tierPrices.filter(
         (tier) =>
-          enteredQty >= tier.qty &&
+          Number(enteredQty) >= Number(tier.qty) &&
           (!tier.customerGroupId ||
             Number(tier.customerGroupId) === Number(customerGroupId) ||
             Number(tier.customerGroupId) === 32000)
@@ -92,7 +92,7 @@ export const useProductPriceCalculation = (
 
       const applicableTiers = tierPrices.filter(
         (tier) =>
-          enteredQty >= tier.qty &&
+          Number(enteredQty) >= Number(tier.qty) &&
           (!tier.customerGroupId ||
             Number(tier.customerGroupId) === Number(customerGroupId) ||
             Number(tier.customerGroupId) === 32000)
@@ -122,24 +122,38 @@ export const useProductPriceCalculation = (
   );
 
   // Utility functions for tier price processing
-  const parseDateValue = useCallback((value: unknown): Date | null => {
-    if (value == null) return null;
-    if (value instanceof Date)
-      return Number.isNaN(value.getTime()) ? null : value;
+  const parseDateValue = useCallback(
+    (value: unknown, isEndDate: boolean = false): Date | null => {
+      if (value == null) return null;
+      if (value instanceof Date)
+        return Number.isNaN(value.getTime()) ? null : value;
 
-    const raw = String(value).trim();
-    if (!raw) return null;
+      const raw = String(value).trim();
+      if (!raw) return null;
 
-    const direct = new Date(raw);
-    if (!Number.isNaN(direct.getTime())) return direct;
+      const direct = new Date(raw);
+      if (!Number.isNaN(direct.getTime())) {
+        // For end dates, set to end of day to include the entire date
+        if (isEndDate) {
+          direct.setHours(23, 59, 59, 999);
+        }
+        return direct;
+      }
 
-    if (raw.includes(" ")) {
-      const withT = new Date(raw.replace(" ", "T"));
-      if (!Number.isNaN(withT.getTime())) return withT;
-    }
+      if (raw.includes(" ")) {
+        const withT = new Date(raw.replace(" ", "T"));
+        if (!Number.isNaN(withT.getTime())) {
+          if (isEndDate) {
+            withT.setHours(23, 59, 59, 999);
+          }
+          return withT;
+        }
+      }
 
-    return null;
-  }, []);
+      return null;
+    },
+    []
+  );
 
   const isCurrentDateWithinRange = useCallback(
     (dateFrom: Date | null, dateTo: Date | null): boolean => {
@@ -165,6 +179,9 @@ export const useProductPriceCalculation = (
       const qtyRaw = tier?.qty;
       const customerGroupRaw = tier?.customerGroupId;
 
+      const dateFrom = parseDateValue(tier?.dateFrom ?? null);
+      const dateTo = parseDateValue(tier?.dateTo ?? null, true);
+
       return {
         qty:
           typeof qtyRaw === "number" && !Number.isNaN(qtyRaw)
@@ -175,8 +192,8 @@ export const useProductPriceCalculation = (
             ? null
             : Number(customerGroupRaw),
         priceType: (tier?.priceType ?? "").toString(),
-        dateFrom: parseDateValue(tier?.dateFrom ?? null),
-        dateTo: parseDateValue(tier?.dateTo ?? null),
+        dateFrom,
+        dateTo,
         price: tier?.price == null ? null : Number(tier.price),
       };
     },
@@ -308,7 +325,8 @@ export const useProductPriceCalculation = (
     ): NormalizedTier[] => {
       const customerGroupIdNumber = Number(customerGroupIdStr);
       return normalizedTiers.filter((tier) => {
-        if (enteredQty !== null && enteredQty < tier.qty) return false;
+        if (enteredQty !== null && Number(enteredQty) < Number(tier.qty))
+          return false;
         if (tier.customerGroupId == null) return true;
         return (
           Number(tier.customerGroupId) === customerGroupIdNumber ||
@@ -361,14 +379,12 @@ export const useProductPriceCalculation = (
       }
 
       const actualPrice = getActualPrice(basePrice, mageworxOptionTypePrice);
-      const normalizedTiers = tierPrices
-        .map(normalizeTier)
-        .filter(
-          (tier) =>
-            typeof tier.qty === "number" &&
-            !Number.isNaN(tier.qty) &&
-            isCurrentDateWithinRange(tier.dateFrom, tier.dateTo)
-        );
+      const normalizedTiers = tierPrices.map(normalizeTier).filter((tier) => {
+        const qtyCheck =
+          typeof tier.qty === "number" && !Number.isNaN(tier.qty);
+        const dateCheck = isCurrentDateWithinRange(tier.dateFrom, tier.dateTo);
+        return qtyCheck && dateCheck;
+      });
 
       const applicableTiers = filterApplicableTiers(
         normalizedTiers,
@@ -445,14 +461,11 @@ export const useProductPriceCalculation = (
         basePrice,
         value.mageworxOptionTypePrice
       );
-      const normalizedTiers = tierPrices
-        .map(normalizeTier)
-        .filter(
-          (tier) =>
-            typeof tier.qty === "number" &&
-            !Number.isNaN(tier.qty) &&
-            isCurrentDateWithinRange(tier.dateFrom, tier.dateTo)
-        );
+      const normalizedTiers = tierPrices.map(normalizeTier).filter((tier) => {
+        const qtyCheck = !Number.isNaN(Number(tier.qty));
+        const dateCheck = isCurrentDateWithinRange(tier.dateFrom, tier.dateTo);
+        return qtyCheck && dateCheck;
+      });
 
       const applicableTiers = filterApplicableTiers(
         normalizedTiers,

@@ -2,7 +2,9 @@
 
 import {
   AppliedFilterSection,
+  CheckboxFilterSection,
   FilterSectionHeader,
+  SwatchFilterSection,
   RangeSlider,
 } from "headless-ui-components/FilterPanel";
 import { useState, useMemo, useCallback, useEffect } from "react";
@@ -11,13 +13,13 @@ import {
   CategoryType,
   Filters,
   SearchParams,
-} from "./brandList.types";
+} from "headless-artist-marketplace/Brand";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { CategoryAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { NestedCategoryList } from "headless-ui-components/Category";
+import Image from "next/image";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { useBrandDetail } from "./useBrandDetail";
-import { isDesktop } from "@/utils/helpers";
 
 interface BrandFilterPanelProps {
   filterPanel: ArtistMarketplaceAPI.GetBrandFilterPanelResponse;
@@ -35,6 +37,7 @@ interface BrandFilterPanelProps {
   ) => CategoryType | undefined;
   validateLocale: (locale: string) => string;
   defaultCurrency?: string;
+  isDesktop: () => boolean;
 }
 
 const BrandFilterPanel = ({
@@ -50,6 +53,7 @@ const BrandFilterPanel = ({
   findCategoryById,
   validateLocale,
   defaultCurrency,
+  isDesktop,
 }: BrandFilterPanelProps) => {
   const {
     getAppliedFilters,
@@ -158,7 +162,43 @@ const BrandFilterPanel = ({
         );
       };
 
+      const commonProps = {
+        label: section.label,
+        options: section.options ?? [],
+        selectedValues: selectedValues[section.code] || [],
+        onFilterChange: (value: string | string[]) =>
+          handleFilterChangeCallback(section.code, value),
+      };
+
       switch (section.type) {
+        case "swatch_visual":
+          return (
+            <SwatchFilterSection
+              key={`${section.label}-swatch-visual`}
+              {...commonProps}
+              ImageComponent={Image}
+              type="visual"
+            />
+          );
+        case "text_swatch":
+          return (
+            <SwatchFilterSection
+              key={`${section.label}-text-swatch`}
+              {...commonProps}
+              ImageComponent={Image}
+              type="text"
+            />
+          );
+        case "select":
+        case "boolean":
+        case "multiselect":
+        case "price":
+          return (
+            <CheckboxFilterSection
+              key={`${section.label}-checkbox`}
+              {...commonProps}
+            />
+          );
         case "range-slider":
           return renderRangeSlider(section);
         default:
@@ -167,7 +207,7 @@ const BrandFilterPanel = ({
     },
     [
       selectedValues,
-      handleFilterChange,
+      handleFilterChangeCallback,
       currencySettings.available,
       currencySettings.default,
       defaultCurrency,
@@ -212,66 +252,20 @@ const BrandFilterPanel = ({
           <h3 className="md:text-lg font-medium mb-4">
             {localization.products.trendingCategories}
           </h3>
-          <div className="pl-4">
-            <NestedCategoryList
-              categories={trendingCategories}
-              initialShownCount={productListInitialCategoriesShown}
-              onCategorySelect={(categoryId) =>
-                handleFilterChangeCallback("category_id", String(categoryId))
-              }
-              selectedCategories={
-                parsedSearchParams.filters?.category_id
-                  ? parsedSearchParams.filters.category_id.map(Number)
-                  : []
-              }
-            />
-          </div>
+          <NestedCategoryList
+            categories={trendingCategories}
+            initialShownCount={productListInitialCategoriesShown}
+            onCategorySelect={(categoryId) =>
+              handleFilterChangeCallback("category_id", String(categoryId))
+            }
+            selectedCategories={
+              parsedSearchParams.filters?.category_id
+                ? parsedSearchParams.filters.category_id.map(Number)
+                : []
+            }
+          />
         </div>
       )}
-
-      {artworkCategories &&
-        artworkCategories.length > 0 &&
-        !parsedSearchParams.filters?.artwork_category_id && (
-          <div>
-            <h3 className="md:text-lg font-medium mb-4">Artwork Categories</h3>
-            <div className="pl-4 space-y-2">
-              {artworkCategories.map(
-                (category: ArtistMarketplaceAPI.ArtworkCategory) => {
-                  const handleCategoryClick = () => {
-                    handleFilterChangeCallback(
-                      "artwork_category_id",
-                      String(category.id)
-                    );
-                  };
-
-                  const handleKeyDown = (
-                    event: React.KeyboardEvent<HTMLParagraphElement>
-                  ) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      handleCategoryClick();
-                    }
-                  };
-
-                  return (
-                    <p
-                      key={category.id}
-                      className="flex items-center gap-2 cursor-pointer hover:text-primary transition-colors"
-                      onClick={handleCategoryClick}
-                      onKeyDown={handleKeyDown}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`Filter by ${category.name}`}
-                      title={category.name}
-                    >
-                      {category.name} ({category.productCount})
-                    </p>
-                  );
-                }
-              )}
-            </div>
-          </div>
-        )}
 
       {filterSection && filterSection.length > 0 && (
         <div className="space-y-6">

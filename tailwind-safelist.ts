@@ -383,4 +383,20 @@ export const tailwindSafelist = [
   "bg-gray-50",
   "lg:w-2/5",
   "items-end",
+
+  // Artwork card background colors for random color distribution
+  "bg-[#D69B97]",
+  "bg-[#00AECA]",
+  "bg-[#F8C859]",
+  "bg-[#371C3F]",
+  "bg-[#344149]",
+  "bg-[#CFC594]",
+  "bg-[#6A324D]",
+  "bg-[#F2B3B4]",
+  "bg-[#DEB275]",
+  "bg-[#69B1D8]",
+  "bg-[#0E613A]",
+  "bg-[#000000]",
+  "bg-[#F3E2BF]",
+  "bg-[#FFFAE6]",
 ];

@@ -11,11 +11,7 @@ import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import RenderHtml from "../RenderHtml";
 import { useProductDetail } from "@/hooks/useProductDetail";
-import {
-  COOKIE_STORAGE_KEY,
-  NOT_LOGGED_IN_CUSTOMER_GROUP_ID,
-} from "@/constants/customer";
-import Cookies from "js-cookie";
+import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
 import ProductDetailConfiguration from "./ProductDetailConfiguration";
 import { useCart } from "@/hooks/useCart";
 import { useSearchParams } from "next/navigation";
@@ -61,6 +57,7 @@ import ArtistDetails from "../ArtistMarketplace/ArtistDetails";
 import ArtworkProductContainer from "./ArtworkProductContainer";
 import ArtistProductSection from "./ArtistProductSection";
 import getBrandFeaturedCollectionsMockData from "./getBrandFeaturedCollections.json";
+import { useCustomerInfo } from "@/contexts/CustomerContext";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -71,6 +68,7 @@ const ProductDetailContainer = ({
   baseProduct,
   breadcrumbs,
 }: ProductDetailContainerProps) => {
+  const { customerInfo } = useCustomerInfo();
   const searchParams = useSearchParams();
   const { trackViewItemEvent } = useGTMEvents();
   const { localization, storeURL, locale: currentLocale } = useLocalization();
@@ -89,8 +87,7 @@ const ProductDetailContainer = ({
 
   // Getters & States
   const customerGroupId = String(
-    Cookies.get(COOKIE_STORAGE_KEY.CUSTOMER_GROUP_ID) ??
-      NOT_LOGGED_IN_CUSTOMER_GROUP_ID
+    customerInfo?.customerGroupId ?? NOT_LOGGED_IN_CUSTOMER_GROUP_ID
   );
   const {
     taxPriceDisplaySettings,

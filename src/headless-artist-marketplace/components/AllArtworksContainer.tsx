@@ -2,127 +2,57 @@
 
 import React, { useState, useEffect, useCallback, useRef, useMemo } from "react";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import { getAllArtworks, getArtworkDetail } from "@/headless-artist-marketplace/actions/artwork";
+import {
+  getAllArtworks,
+  getArtworkDetail,
+} from "@/headless-artist-marketplace/actions/artwork";
+import { getBrandAllArtworks } from "@/headless-artist-marketplace/actions/brand";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { ProductCardProps } from "headless-ui-components/Product";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
+import { useSEODetails } from "@/hooks/useSEODetails";
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import { BreadcrumbItem } from "@/types/productList.types";
+import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import AllArtworksSection from "./AllArtworksSection";
 import ArtworkDetailModal from "./ArtworkDetailModal";
 
-interface Props {
-  isVisible: boolean;
-  ref: React.RefObject<HTMLDivElement | null>;
-  hasFetchedRef: React.RefObject<boolean>;
-  isBrandPage?: boolean;
-  urlKey?: string;
-}
+const ArtworkSkeleton = ({ count = 8 }: { count?: number }) => (
+  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+    {[...Array(count)].map((_, i) => (
+      <div key={i} className="space-y-3 animate-pulse">
+        <div className="bg-gray-200 rounded-lg aspect-square"></div>
+        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+      </div>
+    ))}
+  </div>
+);
 
-// Function to dynamically distribute artwork data into N arrays based on columns
-// Distributes items based on index % columns
-const distributeArtworkData = (data: ArtistMarketplaceAPI.AllArtworks[], columns: number): ArtistMarketplaceAPI.AllArtworks[][] => {
-  const arrays: ArtistMarketplaceAPI.AllArtworks[][] = Array.from({ length: columns }, () => []);
-  
-  data.forEach((item, index) => {
-      const arrayIndex = index % columns;
-      arrays[arrayIndex].push(item);
-  });
-  
-  return arrays;
-};
-
-// Custom hook to get number of columns based on screen size
-// Default: 2, md (768px): 3, lg (1024px): 4
-const useColumns = (): number => {
-  const [columns, setColumns] = useState<number>(2);
-
-  useEffect(() => {
-      const updateColumns = () => {
-          const width = window.innerWidth;
-          if (width >= 1024) {
-              setColumns(4); // lg breakpoint
-          } else if (width >= 768) {
-              setColumns(3); // md breakpoint
-          } else {
-              setColumns(2); // default
-          }
-      };
-
-      // Set initial value
-      updateColumns();
-
-      // Add event listener
-      window.addEventListener('resize', updateColumns);
-
-      // Cleanup
-      return () => window.removeEventListener('resize', updateColumns);
-  }, []);
-
-  return columns;
-};
-
-const AllArtworksContainer = ({
-  isVisible,
-  ref,
-  hasFetchedRef,
-  isBrandPage = false,
-  urlKey = "",
-}: Props) => {
-  // Pagination constants
+// Custom hook for artwork data management
+const useArtworkData = (
+  isBrandPage: boolean,
+  urlKey: string,
+  isVisible: boolean,
+  hasFetchedRef: React.RefObject<boolean>
+) => {
   const ITEMS_PER_PAGE = 10;
-
   const initialPagination = { total: 0, currentPage: 1, hasMore: false };
+  const isFetchingRef = useRef(false);
 
-  const [artworks, setArtworks] = useState<ArtistMarketplaceAPI.AllArtworks[]>([]);
-  const [pagination, setPagination] = useState<{ total: number; currentPage: number; hasMore: boolean }>(
-    initialPagination
+  const [artworks, setArtworks] = useState<ArtistMarketplaceAPI.AllArtworks[]>(
+    []
   );
+  const [pagination, setPagination] = useState(initialPagination);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
-  const [selectedArtwork, setSelectedArtwork] =
-    useState<ArtistMarketplaceAPI.ArtworkDetail | null>(null);
-  const [products, setProducts] = useState<
-    ProductAPI.Product[]
-  >([]);
-  const [selectedProductPagination, setSelectedProductPagination] = useState<{ total: number; currentPage: number; hasMore: boolean }>(
-    initialPagination
-  );
 
-  const isFetchingRef = useRef(false);
-  const { ImageComponent, LinkComponent } = useAppConfig();
-  const { getDefaultConfig } = useProductCard("product-list");
-
-  // Get columns based on screen size
-  const columns = useColumns();
-
-  // Distribute artwork data into columns when artworks or columns change
-  const newArtworkData = useMemo(() => {
-    if (!artworks.length) {
-      return [];
-    }
-    return distributeArtworkData(artworks, columns);
-  }, [artworks, columns]);
-
-  const productCardConfig = useCallback(
-    (product: ProductAPI.Product): ProductCardProps => ({
-      ImageComponent: ImageComponent,
-      LinkComponent: LinkComponent,
-      ...getDefaultConfig(product),
-      showRatings: false,
-      showShopNowButton: false,
-      showWishlistButton: false,
-    }),
-    [getDefaultConfig, ImageComponent, LinkComponent]
-  );
-
-  // Fetch artworks when component becomes visible
   const fetchArtworks = useCallback(
     async (page: number = 1, append: boolean = false) => {
-      if (isFetchingRef.current) {
-        return;
-      }
+      if (isFetchingRef.current) return;
 
       isFetchingRef.current = true;
 
@@ -133,11 +63,19 @@ const AllArtworksContainer = ({
           setIsLoading(true);
         }
 
-        const response = await getAllArtworks({
-          urlKey: urlKey,
-          page,
-          limit: ITEMS_PER_PAGE,
-        });
+        const response = await(
+          isBrandPage
+            ? getBrandAllArtworks({
+                urlKey,
+                page,
+                limit: ITEMS_PER_PAGE,
+              })
+            : getAllArtworks({
+                urlKey,
+                page,
+                limit: ITEMS_PER_PAGE,
+              })
+        );
 
         const fetchedArtworks = response.data?.artworks || [];
         const paginationData = response.data?.pagination;
@@ -148,8 +86,13 @@ const AllArtworksContainer = ({
             return fetchedArtworks;
           }
 
-          const existingIds = new Set(prev.map((item:ArtistMarketplaceAPI.AllArtworks) => item.id));
-          const uniqueNewArtworks = fetchedArtworks.filter((item:ArtistMarketplaceAPI.AllArtworks) => !existingIds.has(item.id));
+          const existingIds = new Set(
+            prev.map((item: ArtistMarketplaceAPI.AllArtworks) => item.id)
+          );
+          const uniqueNewArtworks = fetchedArtworks.filter(
+            (item: ArtistMarketplaceAPI.AllArtworks) =>
+              !existingIds.has(item.id)
+          );
 
           return [...prev, ...uniqueNewArtworks];
         });
@@ -176,7 +119,7 @@ const AllArtworksContainer = ({
         setIsLoadingMore(false);
       }
     },
-    [urlKey]
+    [isBrandPage, urlKey]
   );
 
   useEffect(() => {
@@ -201,6 +144,27 @@ const AllArtworksContainer = ({
     }
   }, [isVisible, hasFetchedRef, fetchArtworks]);
 
+  return {
+    artworks,
+    pagination,
+    isLoading,
+    isLoadingMore,
+    isDataLoaded,
+    fetchArtworks,
+    ITEMS_PER_PAGE,
+  };
+};
+
+// Custom hook for modal management
+const useArtworkModal = (artworks: ArtistMarketplaceAPI.AllArtworks[]) => {
+  const initialPagination = { total: 0, currentPage: 1, hasMore: false };
+
+  const [selectedArtwork, setSelectedArtwork] =
+    useState<ArtistMarketplaceAPI.ArtworkDetail | null>(null);
+  const [products, setProducts] = useState<ProductAPI.Product[]>([]);
+  const [selectedProductPagination, setSelectedProductPagination] =
+    useState(initialPagination);
+
   const closeModal = useCallback(() => {
     setProducts([]);
     setSelectedArtwork(null);
@@ -211,7 +175,6 @@ const AllArtworksContainer = ({
     if (selectedArtwork) {
       document.body.style.overflow = "hidden";
 
-      // Handle ESC key to close modal
       const handleEscape = (e: KeyboardEvent) => {
         if (e.key === "Escape") {
           closeModal();
@@ -228,60 +191,204 @@ const AllArtworksContainer = ({
     }
   }, [selectedArtwork, closeModal]);
 
-  // Load more artworks when scrolling
-  const handleLoadMore = useCallback(() => {
-    if (isFetchingRef.current || isLoadingMore || isLoading || !pagination.hasMore) {
-      return;
-    }
+  const openModal = useCallback(
+    async (artwork: ArtistMarketplaceAPI.AllArtworks) => {
+      const selectedOriginalArtwork = artworks.find((a) => a.id === artwork.id);
+      if (selectedOriginalArtwork) {
+        try {
+          const response = await getArtworkDetail({
+            urlKey: selectedOriginalArtwork.urlKey || "",
+            artworkUrlKey: selectedOriginalArtwork.artworkUrlKey || "",
+            popUp: true,
+          });
+          setSelectedArtwork(response.data?.artworkDetail[0] || null);
+          setProducts(response.data?.products || []);
+          setSelectedProductPagination({
+            total: response.data?.pagination?.total || 0,
+            currentPage: response.data?.pagination?.currentPage || 1,
+            hasMore: false,
+          });
+        } catch (error) {
+          console.error("Failed to fetch artwork detail:", error);
+        }
+      }
+    },
+    [artworks]
+  );
 
+  return {
+    selectedArtwork,
+    products,
+    selectedProductPagination,
+    closeModal,
+    openModal,
+  };
+};
+
+interface Props {
+  isVisible: boolean;
+  ref: React.RefObject<HTMLDivElement | null>;
+  hasFetchedRef: React.RefObject<boolean>;
+  isBrandPage?: boolean;
+  urlKey?: string;
+}
+
+const distributeArtworkData = (
+  data: ArtistMarketplaceAPI.AllArtworks[],
+  columns: number
+): ArtistMarketplaceAPI.AllArtworks[][] => {
+  const arrays: ArtistMarketplaceAPI.AllArtworks[][] = Array.from(
+    { length: columns },
+    () => []
+  );
+
+  data.forEach((item, index) => {
+    const arrayIndex = index % columns;
+    arrays[arrayIndex].push(item);
+  });
+
+  return arrays;
+};
+
+const useColumns = (): number => {
+  const [columns, setColumns] = useState<number>(2);
+
+  useEffect(() => {
+    const updateColumns = () => {
+      const width = window.innerWidth;
+      if (width >= 1024) {
+        setColumns(4);
+      } else if (width >= 768) {
+        setColumns(3);
+      } else {
+        setColumns(2);
+      }
+    };
+
+    updateColumns();
+    window.addEventListener("resize", updateColumns);
+
+    return () => window.removeEventListener("resize", updateColumns);
+  }, []);
+
+  return columns;
+};
+
+const AllArtworksContainer = ({
+  isVisible,
+  ref,
+  hasFetchedRef,
+  isBrandPage = false,
+  urlKey = "",
+}: Props) => {
+  const { ImageComponent, LinkComponent, storeURL, localization } =
+    useAppConfig();
+  const { getDefaultConfig } = useProductCard("product-list");
+  const { setSEODetails } = useSEODetails();
+
+  const {
+    artworks,
+    pagination,
+    isLoading,
+    isLoadingMore,
+    isDataLoaded,
+    fetchArtworks,
+  } = useArtworkData(isBrandPage, urlKey, isVisible, hasFetchedRef);
+
+  const {
+    selectedArtwork,
+    products,
+    selectedProductPagination,
+    closeModal,
+    openModal,
+  } = useArtworkModal(artworks);
+
+  const columns = useColumns();
+
+  const newArtworkData = useMemo(() => {
+    if (!artworks.length) return [];
+    return distributeArtworkData(artworks, columns);
+  }, [artworks, columns]);
+
+  const productCardConfig = useMemo(
+    () =>
+      (product: ProductAPI.Product): ProductCardProps => ({
+        ImageComponent,
+        LinkComponent,
+        ...getDefaultConfig(product),
+        showRatings: false,
+        showShopNowButton: false,
+        showWishlistButton: false,
+      }),
+    [getDefaultConfig, ImageComponent, LinkComponent]
+  );
+
+  const handleLoadMore = useCallback(() => {
+    if (isLoadingMore || isLoading || !pagination.hasMore) return;
     const nextPage = pagination.currentPage + 1;
     fetchArtworks(nextPage, true);
   }, [pagination, isLoadingMore, isLoading, fetchArtworks]);
 
-  // Setup lazy loading hook
   const { setSentinelRef } = useLazyLoadingList({
     onLoadMore: handleLoadMore,
     hasMore: pagination.hasMore,
-    isLoading: isLoading,
-    isLoadingMore: isLoadingMore,
+    isLoading,
+    isLoadingMore,
     isDisabled: false,
     rootMargin: "300px",
     threshold: 0.1,
   });
 
-  const openModal = useCallback(async (artwork: ArtistMarketplaceAPI.AllArtworks) => {
-    const selectedOriginalArtwork = artworks.find((a:ArtistMarketplaceAPI.AllArtworks) => a.id === artwork.id);
-    if (selectedOriginalArtwork) {
-      const response = await getArtworkDetail({
-        urlKey: selectedOriginalArtwork.urlKey || "",
-        artworkUrlKey: selectedOriginalArtwork.artworkUrlKey || "",
-        popUp: true,
-      });
-      setSelectedArtwork(response.data?.artworkDetail[0] || null);
-      setProducts(response.data?.products || []);
-      setSelectedProductPagination({
-        total: response.data?.pagination?.total || 0,
-        currentPage: response.data?.pagination?.currentPage || 1,
-        hasMore: false,
+  // Create BreadcrumbLink component
+  const BreadcrumbLink = useCallback(
+    (props: React.ComponentProps<typeof LinkComponent>) => (
+      <LinkComponent {...props} />
+    ),
+    []
+  );
+
+  // Generate breadcrumb items for all artworks page
+  const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
+    const { home } = localization.general;
+    const items: BreadcrumbItem[] = [{ label: home, href: storeURL }];
+
+    // Add current page breadcrumb (no href for current page)
+    if (!isBrandPage) {
+      items.push({
+        label: "Designs picked for you",
       });
     }
-  }, [artworks]);
+
+    return items;
+  }, [localization.general.home, storeURL, isBrandPage]);
+
+  // Set SEO details when component is visible and not a brand page
+  useEffect(() => {
+    if (isVisible && !isBrandPage && isDataLoaded) {
+      setSEODetails({
+        metaTitle: "Designs picked for you",
+        metaDescription: "Designs picked for you",
+        metaKeywords: "Designs picked for you",
+      });
+    }
+  }, [isVisible, isBrandPage, isDataLoaded, setSEODetails]);
 
   if (isLoading) {
     return (
       <div ref={ref} className="relative min-h-[400px]">
-        <div className="container container-small mx-auto px-4 py-8 md:py-12">
+        {!isBrandPage && (
+          <ProductListBreadcrumbsSkeleton
+            length={breadcrumbItems.length}
+            className="border-t border-b bg-lightbg"
+          />
+        )}
+        <div className={isBrandPage ? "container container-small" : "container container-small mx-auto px-4 py-8 md:py-12"}>
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/3 mb-8"></div>
-            <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6">
-              {[...Array(8)].map((_, i) => (
-                <div key={i} className="break-inside-avoid mb-6">
-                  <div className="bg-gray-200 rounded-lg aspect-square mb-3"></div>
-                  <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                  <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                </div>
-              ))}
-            </div>
+            {/* Section title skeleton */}
+            {!isBrandPage && (
+              <div className="h-8 bg-gray-200 rounded w-48 mb-8"></div>
+            )}
+            <ArtworkSkeleton count={8} />
           </div>
         </div>
       </div>
@@ -290,43 +397,38 @@ const AllArtworksContainer = ({
 
   return (
     <div ref={ref} className="relative min-h-[400px]">
-      <div
-        className={`transition-opacity duration-700 ease-in-out ${
-          isDataLoaded ? "opacity-100" : "opacity-0"
-        }`}
-      >
+      <div className="transition-opacity duration-300 ease-in-out opacity-100">
+        {!isBrandPage && (
+          <Breadcrumb
+            LinkComponent={BreadcrumbLink}
+            items={breadcrumbItems}
+            breadcrumbWrapperClassName="border-t border-b bg-lightbg"
+          />
+        )}
         <AllArtworksSection
           artworks={newArtworkData}
           onArtworkClick={openModal}
           isBrandPage={isBrandPage}
+          isLoading={isLoading}
         />
-        
-        {/* Sentinel element for infinite scroll */}
+
         {pagination.hasMore && !isLoadingMore && (
-          <div className="container container-small mx-auto px-4">
-            <div ref={setSentinelRef} className="h-1 w-full" aria-hidden="true" />
+          <div className="container container-small mx-auto px-4 pb-6">
+            <div
+              ref={setSentinelRef}
+              className="h-4 w-full"
+              aria-hidden="true"
+            />
           </div>
         )}
-        
-        {/* Loading skeleton for "load more" state */}
+
         {isLoadingMore && (
-          <div className="container container-small mx-auto px-4">
-            <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6 mt-6">
-              {[...Array(4)].map((_, i) => (
-                <div key={`loading-${i}`} className="break-inside-avoid mb-6">
-                  <div className="animate-pulse">
-                    <div className="bg-gray-200 rounded-lg aspect-square mb-3"></div>
-                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                  </div>
-                </div>
-              ))}
-            </div>
+          <div className="container container-small mx-auto px-4 pb-6">
+            <ArtworkSkeleton count={4} />
           </div>
         )}
       </div>
 
-      {/* Artwork Detail Modal */}
       {selectedArtwork && (
         <ArtworkDetailModal
           artwork={selectedArtwork}
@@ -335,26 +437,6 @@ const AllArtworksContainer = ({
           productCardConfig={productCardConfig}
           onClose={closeModal}
         />
-      )}
-
-      {/* Initial loading overlay */}
-      {!isDataLoaded && (
-        <div className="absolute inset-0 transition-opacity duration-700 ease-in-out opacity-100">
-          <div className="container container-small mx-auto px-4 py-8 md:py-12">
-            <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded w-1/3 mb-8"></div>
-              <div className="columns-1 sm:columns-2 md:columns-3 lg:columns-4 gap-6">
-                {[...Array(8)].map((_, i) => (
-                  <div key={i} className="break-inside-avoid mb-6">
-                    <div className="bg-gray-200 rounded-lg aspect-square mb-3"></div>
-                    <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                    <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        </div>
       )}
     </div>
   );
