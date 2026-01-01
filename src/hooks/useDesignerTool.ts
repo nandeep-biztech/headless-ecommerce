@@ -44,6 +44,14 @@ interface DesignerDataInput {
   formData: CartWishListFormData;
   configurableProduct?: ConfigurableProduct;
   qtyEnabledAttribute?: boolean;
+  cartFormDataForFormBasedOptions?: {
+    cart_data: {
+      item_id: string;
+      options: CartAPI.ItemAttribute;
+      product_id: string;
+    };
+    item: string;
+  };
 }
 
 interface DesignerDataOutput {
@@ -331,6 +339,7 @@ const useDesignerTool = (
     productDetails,
     formData,
     configurableProduct,
+    cartFormDataForFormBasedOptions,
     qtyEnabledAttribute = false,
   }: DesignerDataInput): DesignerDataOutput => {
     try {
@@ -346,6 +355,14 @@ const useDesignerTool = (
         ...(productDetails.templateId
           ? {
               template_id: productDetails.templateId.toString(),
+            }
+          : {}),
+        ...(cartFormDataForFormBasedOptions
+          ? {
+              cart_data: btoa(
+                JSON.stringify(cartFormDataForFormBasedOptions.cart_data)
+              ),
+              item: cartFormDataForFormBasedOptions.item,
             }
           : {}),
       };

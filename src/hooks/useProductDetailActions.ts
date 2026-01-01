@@ -161,6 +161,7 @@ interface ProductDetailActionsProps {
     savedPercentage: number | null;
   };
   quoteItemId: number;
+  cartItemResponse?: CartAPI.CartItemEditResponse["data"];
 }
 
 export const useProductDetailActions = ({
@@ -194,6 +195,7 @@ export const useProductDetailActions = ({
   setPrintingMethodFormValues,
   getCustomOptionTierPrices,
   setQuantity,
+  cartItemResponse,
 }: ProductDetailActionsProps) => {
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
@@ -521,6 +523,10 @@ export const useProductDetailActions = ({
   const designItButtonHandler = useCallback(
     (customParam: string) =>
       (data: CartWishListFormData, reset: () => void) => {
+        if (cartItemResponse && Object.keys(cartItemResponse).length) {
+          return;
+        }
+
         if (currentProductDetails) {
           const requiredDesignerData = {
             productDetails: {
@@ -540,6 +546,28 @@ export const useProductDetailActions = ({
               designLink: baseProduct.designLink,
             },
             qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
+            // Check for form-based options and create cart_data structure
+            ...(() => {
+              const hasFormBasedOption = cartItemResponse?.attributes?.some(
+                (attr: CartAPI.ItemAttribute) =>
+                  attr.isFormBased === true && attr.code === "product_design"
+              );
+
+              if (hasFormBasedOption && cartItemResponse) {
+                const cart_data = [
+                  {
+                    item_id: cartItemId,
+                    options: hasFormBasedOption,
+                    product_id:
+                      currentProductDetails?.id.toString() ||
+                      baseProduct.id.toString(),
+                  },
+                ];
+                const item = cartItemId;
+                return { cart_data, item };
+              }
+              return {};
+            })(),
           };
           const { designerLink, designerToolData } =
             setUpDesignerData(requiredDesignerData);

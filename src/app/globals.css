@@ -299,6 +299,11 @@ button[role="checkbox"] {
       display: flex;
     }
   }
+
+  /* Show subcategory panel when it has the 'show' class */
+  .subcategory-panel.show {
+    @apply xl:opacity-100 xl:visible xl:pointer-events-auto;
+  }
 }
 
 /* Skeleton CSS */

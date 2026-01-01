@@ -496,6 +496,7 @@ const ProductDetailConfiguration = ({
     setPrintingMethodFormValues,
     setQuantity,
     getCustomOptionTierPrices,
+    cartItemResponse,
   });
 
   const onQuantityChange = (newQuantity: number) => {
