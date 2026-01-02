@@ -360,7 +360,7 @@ const useDesignerTool = (
         ...(cartFormDataForFormBasedOptions
           ? {
               cart_data: btoa(
-                JSON.stringify(cartFormDataForFormBasedOptions.cart_data)
+                JSON.stringify([cartFormDataForFormBasedOptions.cart_data])
               ),
             }
           : {}),
