@@ -47,7 +47,14 @@ interface DesignerDataInput {
   cartFormDataForFormBasedOptions?: {
     cart_data: {
       item_id: string;
-      options: CartAPI.ItemAttribute;
+      options: {
+        design_id: string;
+        custom_view: boolean;
+        isFormBased?: boolean;
+        label: string;
+        value: string;
+        code: string;
+      }[];
       product_id: string;
     };
     item: string;

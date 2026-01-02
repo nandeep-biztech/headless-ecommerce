@@ -552,7 +552,18 @@ export const useProductDetailActions = ({
               if (formBasedOption && cartItemResponse) {
                 const cart_data = {
                   item_id: cartItemId,
-                  options: formBasedOption,
+                  options: [
+                    {
+                      design_id: formBasedOption.designId || "",
+                      custom_view: formBasedOption.customView || false,
+                      ...(formBasedOption.isFormBased && {
+                        isFormBased: formBasedOption.isFormBased,
+                      }),
+                      label: formBasedOption.label,
+                      value: formBasedOption.value,
+                      code: formBasedOption.code || "",
+                    },
+                  ],
                   product_id:
                     currentProductDetails?.id.toString() ||
                     baseProduct.id.toString(),
