@@ -7,11 +7,13 @@ import { Button } from "headless-ui-components/Utilities/Button";
 import { useState, useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { ROUTES } from "@/constants/route";
+import { useRecaptcha } from "@/hooks/useRecaptcha";
 
 const FooterNewsletterSubscription = () => {
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const { localization } = useLocalization();
+  const { generateRecaptchaToken } = useRecaptcha();
   const pathname = usePathname();
 
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -53,7 +55,8 @@ const FooterNewsletterSubscription = () => {
     }
 
     try {
-      const response = await subscribeToNewsletter(email);
+      const reCaptchaToken = await generateRecaptchaToken("newsletterSubscription");
+      const response = await subscribeToNewsletter(email, reCaptchaToken);
       if (response.status === "success") {
         setSuccessMessage(
           response.message || localization.messages.newsletter.success

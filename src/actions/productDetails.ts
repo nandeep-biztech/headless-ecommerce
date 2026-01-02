@@ -37,7 +37,8 @@ export const fetchProductReviews = async (
 
 export const saveProductReview = async (
   formData: Omit<ReviewAPI.ReviewSubmitBody, "storeId">,
-  isLoggedIn: boolean
+  isLoggedIn: boolean,
+  reCaptchaToken: string
 ): Promise<ReviewAPI.ReviewSubmitResponse | null> => {
   try {
     let clientInstance;
@@ -49,7 +50,7 @@ export const saveProductReview = async (
     if (clientInstance) {
       const response = await clientInstance
         .request("saveReviewData")
-        .body(formData)
+        .body({ ...formData, reCaptchaToken })
         .execute();
 
       return response;

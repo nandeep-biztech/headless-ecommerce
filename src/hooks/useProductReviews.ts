@@ -7,6 +7,7 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ReviewFormData } from "headless-ui-components/ProductDetails/Review";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
+import { useRecaptcha } from "./useRecaptcha";
 
 export const useProductReviews = (productSku: string) => {
   const [productReviews, setProductReviews] =
@@ -29,14 +30,20 @@ export const useProductReviews = (productSku: string) => {
   const { alert, showAlert, clearAlert } = useAlert();
   const { localization } = useLocalization();
   const { isLoggedIn } = useCustomerInfo();
-
+  const { generateRecaptchaToken } = useRecaptcha();
+  
   const handleReviewFormSubmit = async (
     data: ReviewFormData,
     reset: () => void
   ) => {
     clearAlert();
     try {
-      const response = await saveProductReview(data, isLoggedIn);
+      const reCaptchaToken = await generateRecaptchaToken("submitProductReview");
+      const response = await saveProductReview(
+        data,
+        isLoggedIn,
+        reCaptchaToken
+      );
       if (response?.status === "success") {
         reset();
         showAlert(response.message ?? "", "success");
