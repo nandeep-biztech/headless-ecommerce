@@ -242,8 +242,13 @@ const ProductDetailConfiguration = ({
     [searchParams]
   );
 
+  const formBasedOption = cartItemResponse?.attributes?.find(
+    (attr: CartAPI.ItemAttribute) =>
+      attr.isFormBased === true && attr.code === "product_design"
+  );
+
   const isUpdateCartItem = Boolean(
-    cartItemResponse && Object.keys(cartItemResponse).length
+    cartItemResponse && Object.keys(cartItemResponse).length && !formBasedOption
   );
 
   const isUpdateQuoteItem = Boolean(
@@ -266,7 +271,8 @@ const ProductDetailConfiguration = ({
   const isUpdateFormBasedItem = Boolean(
     cartItemResponse &&
       Object.keys(cartItemResponse).length &&
-      isFormBasedEnabled
+      isFormBasedEnabled &&
+      formBasedOption
   );
 
   const isPdEnable =
@@ -805,14 +811,18 @@ const ProductDetailConfiguration = ({
           onQuantityChange={onQuantityChange}
           handleButtonClick={handleButtonClick}
           FormBasedButton={
-            <FormBasedButton
-              isEnabled={isFormBasedEnabled}
-              quantity={quantity}
-              setValidateCartQuantity={setValidateCartQuantity}
-              isLoading={isAddToCartLoading}
-              handleButtonClick={handleButtonClick}
-              isUpdateFormBasedItem={isUpdateFormBasedItem}
-            />
+            !isUpdateCartItem ? (
+              <FormBasedButton
+                isEnabled={isFormBasedEnabled}
+                quantity={quantity}
+                setValidateCartQuantity={setValidateCartQuantity}
+                isLoading={isAddToCartLoading}
+                handleButtonClick={handleButtonClick}
+                isUpdateFormBasedItem={isUpdateFormBasedItem}
+              />
+            ) : (
+              <></>
+            )
           }
           AddToQuoteButton={
             <AddToQuoteButton

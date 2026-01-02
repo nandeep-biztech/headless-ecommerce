@@ -47,7 +47,14 @@ interface DesignerDataInput {
   cartFormDataForFormBasedOptions?: {
     cart_data: {
       item_id: string;
-      options: CartAPI.ItemAttribute;
+      options: {
+        design_id: string;
+        custom_view: boolean;
+        isFormBased?: boolean;
+        label: string;
+        value: string;
+        code: string;
+      }[];
       product_id: string;
     };
     item: string;
@@ -347,7 +354,7 @@ const useDesignerTool = (
       const designerToolData: DesignerToolData = {
         id: productDetails.id,
         product: productDetails.id,
-        item: productDetails.id,
+        item: cartFormDataForFormBasedOptions?.item ?? productDetails.id,
         qty: formData.qty.toString(),
         store_id: btoa(storeDetails?.storeId?.toString() ?? ""),
         currency_code: btoa(Cookies.get("CURRENT_CURRENCY") ?? ""),
@@ -360,9 +367,8 @@ const useDesignerTool = (
         ...(cartFormDataForFormBasedOptions
           ? {
               cart_data: btoa(
-                JSON.stringify(cartFormDataForFormBasedOptions.cart_data)
+                JSON.stringify([cartFormDataForFormBasedOptions.cart_data])
               ),
-              item: cartFormDataForFormBasedOptions.item,
             }
           : {}),
       };
@@ -387,7 +393,9 @@ const useDesignerTool = (
         designerLink = configurableProduct.designLink;
         designerToolData.id = configurableProduct.id.toString();
         designerToolData.product = configurableProduct.id.toString();
-        designerToolData.item = configurableProduct.id.toString();
+        designerToolData.item =
+          cartFormDataForFormBasedOptions?.item ??
+          configurableProduct.id.toString();
 
         Object.assign(
           designerToolData,
@@ -400,6 +408,7 @@ const useDesignerTool = (
         );
       }
 
+      console.log("designerToolData", designerToolData);
       return {
         designerLink,
         designerToolData,
