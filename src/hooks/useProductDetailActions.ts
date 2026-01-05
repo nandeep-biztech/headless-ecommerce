@@ -161,6 +161,7 @@ interface ProductDetailActionsProps {
     savedPercentage: number | null;
   };
   quoteItemId: number;
+  cartItemResponse?: CartAPI.CartItemEditResponse["data"];
 }
 
 export const useProductDetailActions = ({
@@ -194,6 +195,7 @@ export const useProductDetailActions = ({
   setPrintingMethodFormValues,
   getCustomOptionTierPrices,
   setQuantity,
+  cartItemResponse,
 }: ProductDetailActionsProps) => {
   const router = useRouter();
   const { storeURL, localization } = useLocalization();
@@ -540,6 +542,37 @@ export const useProductDetailActions = ({
               designLink: baseProduct.designLink,
             },
             qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
+            // Check for form-based options and create cart_data structure
+            ...(() => {
+              const formBasedOption = cartItemResponse?.attributes?.find(
+                (attr: CartAPI.ItemAttribute) =>
+                  attr.isFormBased === true && attr.code === "product_design"
+              );
+
+              if (formBasedOption && cartItemResponse) {
+                const cart_data = {
+                  item_id: cartItemId,
+                  options: [
+                    {
+                      design_id: formBasedOption.designId || "",
+                      custom_view: formBasedOption.customView || false,
+                      ...(formBasedOption.isFormBased && {
+                        isFormBased: formBasedOption.isFormBased,
+                      }),
+                      label: formBasedOption.label,
+                      value: formBasedOption.value,
+                      code: formBasedOption.code || "",
+                    },
+                  ],
+                  product_id:
+                    currentProductDetails?.id.toString() ||
+                    baseProduct.id.toString(),
+                };
+                const item = cartItemId;
+                return { cartFormDataForFormBasedOptions: { cart_data, item } };
+              }
+              return {};
+            })(),
           };
           const { designerLink, designerToolData } =
             setUpDesignerData(requiredDesignerData);

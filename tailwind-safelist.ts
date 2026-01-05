@@ -319,6 +319,8 @@ export const tailwindSafelist = [
   "text-lg",
   "text-lightgray",
   "text-primary",
+  "text-primary-light",
+  "hover:text-primary-light",
   "text-sm",
   "text-white",
   "text-xl",

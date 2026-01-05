@@ -299,6 +299,11 @@ button[role="checkbox"] {
       display: flex;
     }
   }
+
+  /* Show subcategory panel when it has the 'show' class */
+  .subcategory-panel.show {
+    @apply xl:opacity-100 xl:visible xl:pointer-events-auto;
+  }
 }
 
 /* Skeleton CSS */
@@ -525,4 +530,15 @@ input::file-selector-button {
 div[role="radiogroup"] button[data-state="checked"] div.tooltip-arrow{
   border-color: transparent;
   border-top-color: #000;
+}
+
+/* Header and Footer Logo CSS */
+header, footer {
+  .logo {
+    img {
+      max-height: 70px;
+      object-fit: contain;
+      object-position: left;
+    }
+  }
 }

@@ -1,19 +1,22 @@
 "use client";
 
-import { saveContactUsForm } from '@/actions/widget';
-import { API_ROUTES } from '@/constants/apiRoutes';
-import { useLocalization } from '@/contexts/LocalizationContext';
-import { fetchClient } from '@/lib/fetchClient';
-import { BreadcrumbItem } from '@/types/productList.types';
-import { CmsPageAPI } from 'headless-api-wrapper-types';
-import { ContactUsForm, ContactUsFormData } from 'headless-ui-components/CMSPage';
-import {  DynamicHTMLRenderer } from 'headless-ui-components/DynamicHTMLRenderer';
-import { Breadcrumb } from 'headless-ui-components/Utilities';
-import { Alert, useAlert } from 'headless-ui-components/Utilities/Alert';
-import Link from 'next/link';
-import React, { useEffect, useState } from 'react'
-import CMSPageSkeleton from './CMSPageSkeleton';
-import { useRecaptcha } from '@/hooks/useRecaptcha';
+import { saveContactUsForm } from "@/actions/widget";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { fetchClient } from "@/lib/fetchClient";
+import { BreadcrumbItem } from "@/types/productList.types";
+import { CmsPageAPI } from "headless-api-wrapper-types";
+import {
+  ContactUsForm,
+  ContactUsFormData,
+} from "headless-ui-components/CMSPage";
+import { DynamicHTMLRenderer } from "headless-ui-components/DynamicHTMLRenderer";
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Alert, useAlert } from "headless-ui-components/Utilities/Alert";
+import Link from "next/link";
+import React, { useEffect, useState } from "react";
+import CMSPageSkeleton from "./CMSPageSkeleton";
+import { useRecaptcha } from "@/hooks/useRecaptcha";
 import Image from "next/image";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -32,7 +35,9 @@ const ContactUsPage = () => {
 
   const getBreadcrumbItems = () => {
     const { home } = localization.general;
-    const categoryItems: BreadcrumbItem[] = [{ label: localization.general.contactUs }];
+    const categoryItems: BreadcrumbItem[] = [
+      { label: localization.general.contactUs },
+    ];
 
     return [{ label: home, href: storeURL }, ...categoryItems];
   };
@@ -94,24 +99,28 @@ const ContactUsPage = () => {
     sendMessageLabel: localization.general.sendMessage,
   };
 
-  const handleContactUsFormSubmit = async (formData: ContactUsFormData, reset: () => void) => {
+  const handleContactUsFormSubmit = async (
+    formData: ContactUsFormData,
+    reset: () => void
+  ) => {
     const dataToSubmit = {
       ...formData,
-      reCaptchaToken: await generateRecaptchaToken('contactUs')
+      reCaptchaToken: await generateRecaptchaToken("contactUs"),
     };
     const response = await saveContactUsForm(dataToSubmit);
     let message: string;
-    let messageType: 'success' | 'error';
-    if (response?.status === 'success') {
+    let messageType: "success" | "error";
+    if (response?.status === "success") {
       reset();
       message = response?.message ?? localization.messages.contactUs.success;
-      messageType = 'success';
+      messageType = "success";
     } else {
-      message = response?.message ?? localization.messages.general.unexpectedError;
-      messageType = 'error';
+      message =
+        response?.message ?? localization.messages.general.unexpectedError;
+      messageType = "error";
     }
     showAlert(message, messageType);
-  }
+  };
 
   return (
     <>
@@ -151,52 +160,61 @@ const ContactUsPage = () => {
                         storeURL={storeURL}
                       />
                     </div>
-                    <div className="mb-4 md:mb-8">
-                      <p className="text-lightgray mb-1.5">
-                        {localization.general.callAnytime}
-                      </p>
-                      <a
-                        href={`tel:${contactUsDetail?.storeDetail.number}`}
-                        title={contactUsDetail?.storeDetail.number}
-                        className="font-medium text-lg lg:text-xl block w-fit"
-                      >
-                        {contactUsDetail?.storeDetail.number}
-                      </a>
-                    </div>
-                    <div className="mb-4 md:mb-8">
-                      <p className="text-lightgray mb-1.5">
-                        {localization.general.sendEmail}
-                      </p>
-                      <a
-                        href={`mailto:${contactUsDetail?.storeDetail.email}`}
-                        title={contactUsDetail?.storeDetail.email}
-                        className="font-medium text-lg lg:text-xl block w-fit"
-                      >
-                        {contactUsDetail?.storeDetail.email}
-                      </a>
-                    </div>
-                    <div className="mb-4 md:mb-8">
-                      <p className="text-lightgray mb-1.5">Address</p>
-                      <address className="not-italic font-medium text-lg lg:text-xl block">
-                        {contactUsDetail?.storeDetail.streetLine1}{" "}
-                        {contactUsDetail?.storeDetail.streetLine2}{" "}
-                        {contactUsDetail?.storeDetail.city}{" "}
-                        {contactUsDetail?.storeDetail.postcode}{" "}
-                        {contactUsDetail?.storeDetail.countryId}
-                      </address>
-                    </div>
-                    <div className="mt-4 md:mt-8 border-t pt-4 md:pt-8">
-                      <div className="flex gap-x-2">
-                        <DynamicHTMLRenderer
-                          htmlContent={
-                            contactUsDetail?.storeDetail?.socialMediaLinks || ""
-                          }
-                          LinkComponent={BreadcrumbLink}
-                          ImageComponent={Image}
-                          storeURL={storeURL}
-                        />
+                    {contactUsDetail?.storeDetail.number && (
+                      <div className="mb-4 md:mb-8">
+                        <p className="text-lightgray mb-1.5">
+                          {localization.general.callAnytime}
+                        </p>
+                        <a
+                          href={`tel:${contactUsDetail?.storeDetail.number}`}
+                          title={contactUsDetail?.storeDetail.number}
+                          className="font-medium text-lg lg:text-xl block w-fit"
+                        >
+                          {contactUsDetail?.storeDetail.number}
+                        </a>
                       </div>
-                    </div>
+                    )}
+                    {contactUsDetail?.storeDetail.email && (
+                      <div className="mb-4 md:mb-8">
+                        <p className="text-lightgray mb-1.5">
+                          {localization.general.sendEmail}
+                        </p>
+                        <a
+                          href={`mailto:${contactUsDetail?.storeDetail.email}`}
+                          title={contactUsDetail?.storeDetail.email}
+                          className="font-medium text-lg lg:text-xl block w-fit"
+                        >
+                          {contactUsDetail?.storeDetail.email}
+                        </a>
+                      </div>
+                    )}
+                    {contactUsDetail?.storeDetail.streetLine1 && (
+                      <div className="mb-4 md:mb-8">
+                        <p className="text-lightgray mb-1.5">Address</p>
+                        <address className="not-italic font-medium text-lg lg:text-xl block">
+                          {contactUsDetail?.storeDetail.streetLine1}{" "}
+                          {contactUsDetail?.storeDetail.streetLine2}{" "}
+                          {contactUsDetail?.storeDetail.city}{" "}
+                          {contactUsDetail?.storeDetail.postcode}{" "}
+                          {contactUsDetail?.storeDetail.countryId}
+                        </address>
+                      </div>
+                    )}
+                    {contactUsDetail?.storeDetail?.socialMediaLinks && (
+                      <div className="mt-4 md:mt-8 border-t pt-4 md:pt-8">
+                        <div className="flex gap-x-2">
+                          <DynamicHTMLRenderer
+                            htmlContent={
+                              contactUsDetail?.storeDetail?.socialMediaLinks ||
+                              ""
+                            }
+                            LinkComponent={BreadcrumbLink}
+                            ImageComponent={Image}
+                            storeURL={storeURL}
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                   <div className="w-full lg:flex-1 lg:ps-8">
                     <h3 className="text-lg lg:text-2xl 2xl:text-3xl font-medium border-b mb-5 py-5">
@@ -223,6 +241,6 @@ const ContactUsPage = () => {
       )}
     </>
   );
-}
+};
 
-export default ContactUsPage
+export default ContactUsPage;

@@ -55,13 +55,14 @@ export async function fetchStaticBlock<T extends StaticBlockType>(
 }
 
 export async function subscribeToNewsletter(
-  email: string
+  email: string,
+  reCaptchaToken: string
 ): Promise<NewsletterAPI.FooterNewsletterSubscriptionResponse> {
   try {
     if (validEmail(email)) {
       const response = await (await client())
         .request("subscribeNewsletter")
-        .body({ email })
+        .body({ email, reCaptchaToken })
         .execute();
       return response;
     }
