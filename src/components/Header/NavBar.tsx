@@ -96,7 +96,6 @@ const NavBar = ({
       )}
       {isMobile() && artistMarketPlaceSettings.isArtistMarketplaceEnable && (
         <ArtistMarketplaceSellYourArt
-          type="mobile"
           href={artistMarketPlaceSettings.registrationUrl ?? ""}
           containerClassName="pb-4"
           linkClassName="inline-flex items-center justify-center bg-white border border-red-500 text-red-500 rounded-full font-medium text-base transition-all duration-300 ease-in hover:bg-red-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 px-2 py-1"

@@ -14,10 +14,8 @@ import { usePathname } from "next/navigation";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import { BreadcrumbItem } from "@/types/productList.types";
 import Link from "next/link";
+import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 
-// Memoized ProductCardItem to prevent unnecessary re-renders of existing cards
-// When new products are loaded, only new ProductCardItems will render
-// Existing ones will skip re-render if product reference is unchanged
 const ProductCardItem = memo(
   ({
     product,
@@ -50,7 +48,6 @@ ProductCardItem.displayName = "ProductCardItem";
 interface Props {
   isVisible: boolean;
   ref: React.RefObject<HTMLDivElement | null>;
-  hasFetchedRef: React.RefObject<boolean>;
   urlKey: string;
   artworkUrlKey: string;
 }
@@ -58,20 +55,25 @@ interface Props {
 const ArtworkDetailContainer = ({
   isVisible,
   ref,
-  hasFetchedRef,
   urlKey,
   artworkUrlKey,
 }: Props) => {
   // Pagination constants
   const ITEMS_PER_PAGE = 8;
 
-  const { ImageComponent, LinkComponent, storeURL, localization } = useAppConfig();
+  const { ImageComponent, LinkComponent, storeURL, localization } =
+    useAppConfig();
   const { getDefaultConfig } = useProductCard("product-list");
   const pathname = usePathname();
 
-  const [artworkDetail, setArtworkDetail] = useState<ArtistMarketplaceAPI.ArtworkDetail | null>(null);
+  const [artworkDetail, setArtworkDetail] =
+    useState<ArtistMarketplaceAPI.ArtworkDetail | null>(null);
   const [products, setProducts] = useState<ProductAPI.Product[]>([]);
-  const [pagination, setPagination] = useState<{ total: number; currentPage: number; hasMore: boolean }>({
+  const [pagination, setPagination] = useState<{
+    total: number;
+    currentPage: number;
+    hasMore: boolean;
+  }>({
     total: 0,
     currentPage: 1,
     hasMore: false,
@@ -136,7 +138,9 @@ const ArtworkDetailContainer = ({
             }
 
             // Filter out duplicates when appending
-            const existingIds = new Set(prev.map((p: ProductAPI.Product) => p.id));
+            const existingIds = new Set(
+              prev.map((p: ProductAPI.Product) => p.id)
+            );
             const uniqueNewProducts = fetchedProducts.filter(
               (p: ProductAPI.Product) => !existingIds.has(p.id)
             );
@@ -181,22 +185,10 @@ const ArtworkDetailContainer = ({
     setIsDataLoaded(false);
     setError(null);
 
-    if (hasFetchedRef.current) {
-      hasFetchedRef.current = false;
-    }
-
     if (isVisible && urlKey && artworkUrlKey) {
-      hasFetchedRef.current = true;
       fetchArtworkDetail(1, false);
     }
-  }, [urlKey, artworkUrlKey, isVisible, fetchArtworkDetail, hasFetchedRef]);
-
-  useEffect(() => {
-    if (isVisible && !hasFetchedRef.current && urlKey && artworkUrlKey) {
-      hasFetchedRef.current = true;
-      fetchArtworkDetail(1, false);
-    }
-  }, [isVisible, hasFetchedRef, fetchArtworkDetail, urlKey, artworkUrlKey]);
+  }, [urlKey, artworkUrlKey, isVisible, fetchArtworkDetail]);
 
   // Load more products when scrolling
   const handleLoadMore = useCallback(() => {
@@ -231,9 +223,7 @@ const ArtworkDetailContainer = ({
   }, [pathname, storeURL]);
 
   const shareTitle = useMemo(() => {
-    return artworkDetail
-      ? `${artworkDetail.artworkName} - Artwork`
-      : "Artwork";
+    return artworkDetail ? `${artworkDetail.artworkName} - Artwork` : "Artwork";
   }, [artworkDetail]);
 
   // Create BreadcrumbLink component
@@ -245,12 +235,12 @@ const ArtworkDetailContainer = ({
   // Generate breadcrumb items
   const breadcrumbItems = useMemo(() => {
     const { home } = localization.general;
-    const items:BreadcrumbItem[] = [{ label: home, href: storeURL }];
+    const items: BreadcrumbItem[] = [{ label: home, href: storeURL }];
 
     if (artworkDetail) {
       // Construct artist URL from pathname by removing the artwork segment
       const artistUrl = pathname.replace(/\/artwork\/[^/]+$/, "");
-      
+
       // Add artist breadcrumb
       items.push({
         label: artworkDetail.artistName,
@@ -269,6 +259,10 @@ const ArtworkDetailContainer = ({
   if (isLoading) {
     return (
       <div ref={ref} className="relative min-h-[400px]">
+        <ProductListBreadcrumbsSkeleton
+          length={3}
+          className="border-t border-b bg-lightbg"
+        />
         <div className="container container-small mx-auto px-4 py-8 md:py-12">
           <div className="animate-pulse">
             <div className="h-8 bg-gray-200 rounded w-1/3 mb-8"></div>
@@ -414,7 +408,11 @@ const ArtworkDetailContainer = ({
 
                 {/* Sentinel element for infinite scroll */}
                 {pagination.hasMore && !isLoadingMore && (
-                  <div ref={setSentinelRef} className="h-1 w-full" aria-hidden="true" />
+                  <div
+                    ref={setSentinelRef}
+                    className="h-1 w-full"
+                    aria-hidden="true"
+                  />
                 )}
 
                 {/* Loading skeleton for "load more" state */}

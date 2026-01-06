@@ -11,15 +11,10 @@ import { FeaturedArtworksSectionSkeleton } from "headless-artist-marketplace/Ske
 interface Props {
   isVisible: boolean;
   ref: React.RefObject<HTMLDivElement | null>;
-  hasFetchedRef: React.RefObject<boolean>;
 }
 
 // Use intersection observer to load when in viewport
-const FeaturedArtworksContainer = ({
-  isVisible,
-  ref,
-  hasFetchedRef,
-}: Props) => {
+const FeaturedArtworksContainer = ({ isVisible, ref }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [featuredArtworks, setFeaturedArtworks] =
@@ -31,8 +26,7 @@ const FeaturedArtworksContainer = ({
 
   // Fetch data when component becomes visible
   useEffect(() => {
-    if (isVisible && !hasFetchedRef.current) {
-      hasFetchedRef.current = true;
+    if (isVisible) {
       setIsLoading(true);
 
       getFeaturedArtworks()
@@ -74,9 +68,7 @@ const FeaturedArtworksContainer = ({
           }
           viewAllArtworksUrl={viewAllArtworksUrl}
           onCardClick={(artwork: ArtistMarketplaceAPI.Artwork) => {
-            router.push(
-              `/${artwork.viewDetailUrl}`
-            );
+            router.push(`/${artwork.viewDetailUrl}`);
           }}
         />
       </div>

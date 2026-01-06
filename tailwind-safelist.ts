@@ -401,4 +401,7 @@ export const tailwindSafelist = [
   "bg-[#000000]",
   "bg-[#F3E2BF]",
   "bg-[#FFFAE6]",
+  "lg:gap-8",
+  "hover:text-[#DD1D26]/80",
+  "text-[#DD1D26]",
 ];
