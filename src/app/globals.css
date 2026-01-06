@@ -531,3 +531,14 @@ div[role="radiogroup"] button[data-state="checked"] div.tooltip-arrow{
   border-color: transparent;
   border-top-color: #000;
 }
+
+/* Header and Footer Logo CSS */
+header, footer {
+  .logo {
+    img {
+      max-height: 70px;
+      object-fit: contain;
+      object-position: left;
+    }
+  }
+}
