@@ -22,23 +22,23 @@ const swiperConfig: SwiperOptions = {
   navigation: true,
   modules: [Navigation, Virtual],
   spaceBetween: 30,
-  slidesPerView: 1,
+  slidesPerView: 1.2,
   speed: 1800,
   breakpoints: {
     768: {
-      slidesPerView: 2,
+      slidesPerView: 2.3,
     },
     1024: {
-      slidesPerView: 3,
+      slidesPerView: 3.3,
     },
     1280: {
-      slidesPerView: 4,
+      slidesPerView: 4.3,
     },
     1400: {
-      slidesPerView: 5,
+      slidesPerView: 5.3,
     },
     1800: {
-      slidesPerView: 6,
+      slidesPerView: 6.3,
     },
   },
   virtual: true,
@@ -49,7 +49,7 @@ const brandedProductSwiperConfig: SwiperOptions = {
   slidesPerView: 1,
   breakpoints: {
     1280: {
-      slidesPerView: 2,
+      slidesPerView: 2.3,
     },
   },
 };
@@ -58,7 +58,7 @@ const bannerSwiperConfig: BannerSwiperConfig = {
   banner: {
     slidesPerView: 1,
     modules: [Pagination, EffectFade],
-    speed: 3000,
+    speed: 800,
     effect: "fade",
     fadeEffect: { crossFade: true },
     pagination: { clickable: true },
@@ -85,21 +85,21 @@ const productDetailMainGalleryConfig: SwiperOptions = {
 const productDetailThumbnailConfig: SwiperOptions = {
   navigation: true,
   spaceBetween: 10,
-  slidesPerView: 4,
+  slidesPerView: 4.3,
   freeMode: true,
   watchSlidesProgress: true,
   modules: [FreeMode, Navigation, Thumbs],
   breakpoints: {
     768: {
-      slidesPerView: 6,
+      slidesPerView: 6.3,
       direction: "vertical",
     },
     1024: {
-      slidesPerView: 4,
+      slidesPerView: 4.3,
       direction: "vertical",
     },
     1280: {
-      slidesPerView: 6,
+      slidesPerView: 6.3,
       direction: "vertical",
     },
   },

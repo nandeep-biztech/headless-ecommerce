@@ -5,6 +5,7 @@ const config: Config = {
   presets: [
     {
       content: [
+        "./src/headless-artist-marketplace/components/**/*.{js,ts,jsx,tsx,mdx}",
         "./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}",
         "./node_modules/headless-canvas-resize/src/**/*.{js,ts,jsx,tsx}",
         "./node_modules/headless-rfq/dist/**/*.{js,ts,jsx,tsx}",
@@ -23,6 +24,7 @@ const config: Config = {
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/headless-artist-marketplace/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./node_modules/headless-ui-components/dist/**/*.{js,ts,jsx,tsx}",
     "./node_modules/headless-canvas-resize/src/**/*.{js,ts,jsx,tsx}",
     "./node_modules/headless-rfq/dist/**/*.{js,ts,jsx,tsx}",

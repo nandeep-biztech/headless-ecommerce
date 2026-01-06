@@ -1,8 +1,10 @@
 "use client";
 
 import React, { memo } from "react";
-import { ArtworkCard } from "headless-artist-marketplace/Artwork";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import Image from "next/image";
+import { ArtworkCard } from "headless-artist-marketplace/Artwork";
 
 // Pre-shuffled hex colors for consistent random distribution
 const SHUFFLED_HEX_COLORS = [
@@ -32,7 +34,10 @@ const getRandomBackgroundColor = (globalIndex: number): string => {
 
 interface AllArtworksSectionProps {
   artworks: ArtistMarketplaceAPI.AllArtworks[][];
-  onArtworkClick: (artwork: ArtistMarketplaceAPI.AllArtworks) => void;
+  onArtworkClick: (
+    artwork: ArtistMarketplaceAPI.AllArtworks,
+    backgroundColor: string
+  ) => void;
   isBrandPage?: boolean;
   isLoading?: boolean;
 }
@@ -44,6 +49,7 @@ const AllArtworksSection = memo(
     isBrandPage = false,
     isLoading = false,
   }: AllArtworksSectionProps) => {
+    const { localization } = useLocalization();
     const hasArtworks =
       artworks && artworks.length > 0 && artworks.some((col) => col.length > 0);
 
@@ -54,7 +60,7 @@ const AllArtworksSection = memo(
             {!isBrandPage && (
               <div className="h-8 bg-gray-200 rounded w-48 mb-8 xl:mb-12 animate-pulse"></div>
             )}
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 items-start">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-8 items-start">
               {[...Array(8)].map((_, i) => (
                 <div key={i} className="space-y-3 animate-pulse">
                   <div className="bg-gray-200 rounded-lg aspect-square"></div>
@@ -70,18 +76,24 @@ const AllArtworksSection = memo(
 
     if (!hasArtworks) {
       return (
-        <section className={`${!isBrandPage ? "py-8 md:py-12 mb-16" : ""}`}>
-          <div className="container container-small mx-auto px-4">
-            {!isBrandPage && (
-              <h1 className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl font-medium mb-8 xl:mb-12 text-left">
-                Designs picked for you
-              </h1>
-            )}
-            <div className="text-center py-12">
-              <p className="text-gray-500 text-lg">No artworks found</p>
-            </div>
-          </div>
-        </section>
+        <div className="flex flex-col items-center mt-6 pt-6 mb-6 xl:mb-10 2xl:mb-14 flex-1">
+          <Image
+            className="w-[300px] h-[300px]"
+            src="/images/empty-product.svg"
+            title={localization.general.noArtworksFound}
+            alt={localization.general.noArtworksFound}
+            width={300}
+            height={300}
+            priority={false}
+            loading="lazy"
+          />
+          <p className="pt-6 mt-6 text-xl font-semibold">
+            {localization.general.comingSoon}
+          </p>
+          <p className="text-lightgray mt-1">
+            {localization.general.noArtworksFound}
+          </p>
+        </div>
       );
     }
 
@@ -96,14 +108,14 @@ const AllArtworksSection = memo(
               id="artworks-heading"
               className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl font-medium mb-8 xl:mb-12 text-left"
             >
-              Designs picked for you
+              {localization.general.designsPickedForYou}
             </h1>
           )}
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 items-start">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6 lg:gap-8 items-start">
             {artworks.map((artworkColData, columnIndex) => (
               <div
                 key={`column-${columnIndex}`}
-                className="flex flex-col gap-6"
+                className="flex flex-col gap-6 lg:gap-8"
               >
                 {artworkColData.map((artwork, itemIndex) => {
                   // Calculate global index for random color distribution across masonry layout
@@ -125,10 +137,12 @@ const AllArtworksSection = memo(
                       imageContainerClassName={`relative rounded-lg overflow-hidden cursor-pointer transition-transform duration-300 hover:shadow-lg focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 ${randomBgClass}`}
                       imageDetailsContainerClassName="p-4"
                       imageClassName="w-full h-full object-contain transition-transform duration-500 ease-in group-hover:scale-110"
-                      productDetailsContainerClassName="text-center mt-3"
-                      productDetailsTitleClassName="text-lg font-medium text-gray-950 line-clamp-2 mb-1"
+                      productDetailsContainerClassName="text-center mt-1"
+                      productDetailsTitleClassName="text-lg font-medium text-gray-950 line-clamp-2 mb-1 leading-[1.2]"
                       productDetailsArtistNameClassName="text-sm text-gray-600"
-                      onPopUpClick={onArtworkClick}
+                      onPopUpClick={(artwork) =>
+                        onArtworkClick(artwork, randomBgClass)
+                      }
                       displayArtistName={!isBrandPage}
                     />
                   );
