@@ -1,3 +1,5 @@
+import Image from "next/image";
+import Link from "next/link";
 import React from "react";
 
 const StaticAMBanner = () => {
@@ -29,26 +31,26 @@ const StaticAMBanner = () => {
               & support new independent art now.
             </p>
             <div className="flex gap-5">
-              <a
+              <Link
                 className="btn-common btn-secondary transition-all duration-300 ease-in w-fit block leading-8 lg:leading-loose lg:inline-block"
                 title="Shop Now"
                 href="/"
               >
                 {" "}
                 <span className="">Shop Now</span>{" "}
-              </a>
-              <a
+              </Link>
+              <Link
                 className="btn-common btn-primary transition-all duration-300 ease-in w-fit block leading-8 lg:leading-loose lg:inline-block"
                 title="View Collection"
                 href="/"
               >
                 {" "}
                 <span className="">View Collection</span>{" "}
-              </a>
+              </Link>
             </div>
           </div>
           <div className="banner-right pt-[30px] lg:pt-[0px] lg:max-w-[51%] lg:flex-1 max-w-[100%]">
-            <img
+            <Image
               src=""
               alt="Banner Image"
               width="580"
