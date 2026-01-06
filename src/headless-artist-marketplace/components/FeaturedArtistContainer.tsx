@@ -9,19 +9,17 @@ import { getFeaturedArtists } from "@/headless-artist-marketplace/actions/artist
 interface Props {
   isVisible: boolean;
   ref: React.RefObject<HTMLDivElement | null>;
-  hasFetchedRef: React.RefObject<boolean>;
 }
 
 // Use intersection observer to load when in viewport
-const FeaturedArtistContainer = ({ isVisible, ref, hasFetchedRef }: Props) => {
+const FeaturedArtistContainer = ({ isVisible, ref }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [artists, setArtists] = useState<ArtistMarketplaceAPI.Artist[]>([]);
 
   // Fetch data when component becomes visible
   useEffect(() => {
-    if (isVisible && !hasFetchedRef.current) {
-      hasFetchedRef.current = true;
+    if (isVisible) {
       setIsLoading(true);
 
       getFeaturedArtists()

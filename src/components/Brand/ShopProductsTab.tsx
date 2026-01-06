@@ -8,6 +8,7 @@ import {
   CategoryType,
   FeaturedProducts,
 } from "headless-artist-marketplace/Brand";
+import "@/app/custom-swiper.css";
 
 interface ShopProductsTabProps {
   brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;

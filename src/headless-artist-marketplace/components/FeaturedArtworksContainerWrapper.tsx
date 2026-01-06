@@ -5,23 +5,19 @@ import dynamic from "next/dynamic";
 import { useState, useEffect, useRef } from "react";
 
 const FeaturedArtworksContainer = dynamic(
-  () => import("./FeaturedArtworksContainer"),
-  {
-    ssr: false,
-  }
+  () => import("./FeaturedArtworksContainer")
 );
 
 // Use intersection observer to load when in viewport
 const FeaturedArtworksContainerWrapper = () => {
   const [isVisible, setIsVisible] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
-  const hasFetchedRef = useRef(false);
 
   // Intersection observer to detect when component is in viewport
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (entry.isIntersecting && !hasFetchedRef.current) {
+        if (entry.isIntersecting) {
           setIsVisible(true);
           observer.disconnect();
         }
@@ -44,13 +40,13 @@ const FeaturedArtworksContainerWrapper = () => {
 
   // Show content with smooth transition
   return (
-    isVisible && (
-      <FeaturedArtworksContainer
-        isVisible={isVisible}
-        ref={ref}
-        hasFetchedRef={hasFetchedRef}
-      />
-    )
+    <div ref={ref}>
+      {isVisible ? (
+        <FeaturedArtworksContainer isVisible={isVisible} ref={ref} />
+      ) : (
+        <FeaturedArtworksSectionSkeleton />
+      )}
+    </div>
   );
 };
 

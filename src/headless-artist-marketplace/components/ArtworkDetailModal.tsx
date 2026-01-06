@@ -9,8 +9,14 @@ import { ProductCard, ProductCardProps } from "headless-ui-components/Product";
 interface ArtworkDetailModalProps {
   artwork: ArtistMarketplaceAPI.ArtworkDetail;
   products: ProductAPI.Product[];
-  selectedProductPagination: { total: number; currentPage: number; hasMore: boolean };
+  selectedProductPagination: {
+    total: number;
+    currentPage: number;
+    hasMore: boolean;
+  };
   productCardConfig: (product: ProductAPI.Product) => ProductCardProps;
+  backgroundColor: string;
+  isLoading?: boolean;
   onClose: () => void;
 }
 
@@ -19,9 +25,11 @@ const ArtworkDetailModal = ({
   products,
   selectedProductPagination,
   productCardConfig,
+  backgroundColor,
+  isLoading = false,
   onClose,
 }: ArtworkDetailModalProps) => {
-  const { ImageComponent, LinkComponent } = useAppConfig();
+  const { ImageComponent, LinkComponent, localization } = useAppConfig();
 
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
@@ -47,15 +55,17 @@ const ArtworkDetailModal = ({
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute w-10 h-10 flex items-center justify-center top-4 right-4 z-20 p-2 rounded-full bg-white/90 hover:bg-white transition-colors shadow-lg"
+          className="absolute w-8 h-8 flex items-center justify-center top-4 right-4 z-20 p-0 text-lightgray"
           aria-label="Close"
         >
-          <i className="fa fa-times text-gray-700 text-xl"></i>
+          <i className="fa fa-times text-lightgray text-xl"></i>
         </button>
 
         <div className="flex flex-col lg:flex-row">
           {/* Left Section - Large Artwork */}
-          <div className="w-full lg:w-2/5 bg-gray-50 p-6 md:p-8 lg:p-12 flex items-center justify-center">
+          <div
+            className={`w-full lg:w-2/5 ${backgroundColor} p-6 md:p-8 lg:p-12 flex items-center justify-center`}
+          >
             <div className="w-full max-w-md">
               <ImageComponent
                 className="w-full h-auto object-contain max-h-[350px]"
@@ -69,59 +79,98 @@ const ArtworkDetailModal = ({
           </div>
 
           {/* Right Section - Product Variations */}
-          <div className="w-full lg:w-3/5 p-6 md:p-8 lg:p-12">
+          <div className="w-full lg:w-3/5 px-4 lg:px-8 py-8 lg:py-12 xl:py-16">
             {/* Header */}
-            <div className="flex items-start justify-between mb-6">
-              <div className="flex items-center gap-3 flex-1">
-                <div className="w-10 h-10 rounded-full flex-shrink-0">
-                  <ImageComponent
-                    src={artwork.profileImage}
-                    className="rounded-full shadow-lg object-cover"
-                    title={artwork.artistName}
-                    alt={artwork.artistName}
-                    width="100"
-                    height="100"
-                  />
+            <div className="flex items-start justify-between mb-5 lg:mb-7">
+              <div className="flex items-center gap-2 flex-1">
+                <div className="w-12 h-12 rounded-full flex-shrink-0">
+                  {isLoading ? (
+                    <div className="w-full h-full bg-gray-200 rounded-full animate-pulse"></div>
+                  ) : (
+                    <ImageComponent
+                      src={artwork.profileImage}
+                      className="rounded-full shadow-lg object-cover"
+                      title={artwork.artistName}
+                      alt={artwork.artistName}
+                      width="100"
+                      height="100"
+                    />
+                  )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-2xl md:text-3xl font-medium text-gray-950 mb-1">
+                  <h2 className="text-lg lg:text-xl font-bold leading-6 lg:leading-8 mb-1 text-black">
                     {artwork.artworkTitle || artwork.artworkName}
                   </h2>
-                  <p className="text-sm text-gray-600">
-                    by {artwork.artistName}
+                  <p className="text-sm text-[#3D3D3D]">
+                    {isLoading ? (
+                      <div className="animate-pulse">
+                        <div className="h-4 bg-gray-200 rounded w-24"></div>
+                      </div>
+                    ) : (
+                      <>
+                        {localization.general.by}{" "}
+                        <LinkComponent
+                          href={`/${artwork.brandPageUrlKey}`}
+                          className="hover:text-[#DD1D26]/80 transition-colors duration-300 underline"
+                        >
+                          {artwork.artistName}
+                        </LinkComponent>
+                      </>
+                    )}
                   </p>
                 </div>
               </div>
             </div>
 
             {/* Product Grid */}
-            <div className="grid grid-cols-3 gap-4 mb-6">
-              {products.map((product) => (
-                <div key={product.id}>
-                  <ProductCard
-                    {...productCardConfig(product)}
-                    product={product}
-                    cardTheme="artistMarketplace"
-                    isArtistMarketPlaceEnabled={true}
-                    showRatings={false}
-                  />
-                </div>
-              ))}
+            <div className="grid grid-cols-3 mb-5 lg:mb-7 gap-4 lg:gap-6">
+              {isLoading
+                ? // Loading skeletons for products
+                  [...Array(3)].map((_, index) => (
+                    <div key={`loading-${index}`} className="animate-pulse">
+                      <div className="bg-gray-200 rounded-lg aspect-square mb-2"></div>
+                      <div className="h-8 bg-gray-200 rounded w-3/4 mb-2"></div>
+                      <div className="h-7 bg-gray-200 rounded w-3/4 mb-2 mt-3"></div>
+                      <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+                    </div>
+                  ))
+                : products.map((product) => (
+                    <div key={product.id}>
+                      <ProductCard
+                        {...productCardConfig(product)}
+                        product={product}
+                        cardTheme="artworkPopup"
+                        isArtistMarketPlaceEnabled={true}
+                      />
+                    </div>
+                  ))}
             </div>
 
             {/* Footer */}
             {artwork.viewDetailUrl && (
-              <div className="border-t pt-6">
-                <LinkComponent
-                  href={`/${artwork.viewDetailUrl}`}
-                  className="inline-flex items-end gap-2 text-error hover:text-primary/80 font-medium transition-colors justify-between"
-                >
-                  Shop{" "}
-                  {selectedProductPagination.total > 0 &&
-                    `${selectedProductPagination.total}`}{" "}
-                  available products{" "}
-                  <i className="fa fa-chevron-right text-sm text-error hover:text-primary/80"></i>
-                </LinkComponent>
+              <div className="border-t pt-4">
+                {isLoading ? (
+                  <div className="animate-pulse">
+                    <div className="h-6 bg-gray-200 rounded w-48"></div>
+                  </div>
+                ) : (
+                  <>
+                    {selectedProductPagination.total > 0 && (
+                      <div className="flex items-center gap-2 justify-between">
+                        <LinkComponent
+                          href={`/${artwork.viewDetailUrl}`}
+                          className="inline-flex items-end gap-2 hover:text-[#DD1D26]/80 transition-colors justify-between text-[#DD1D26] font-bold text-base leading-8"
+                        >
+                          {localization.general.shopAvailableProducts.replace(
+                            "{total}",
+                            selectedProductPagination.total.toString()
+                          )}
+                        </LinkComponent>
+                        <i className="fa fa-chevron-right text-[#DD1D26] font-bold text-base leading-8  hover:text-[#DD1D26]/80 cursor-pointer"></i>
+                      </div>
+                    )}
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -132,4 +181,3 @@ const ArtworkDetailModal = ({
 };
 
 export default ArtworkDetailModal;
-
