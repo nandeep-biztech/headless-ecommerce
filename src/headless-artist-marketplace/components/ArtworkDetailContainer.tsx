@@ -36,7 +36,8 @@ const ProductCardItem = memo(
           product={product}
           cardTheme="artistMarketplace"
           isArtistMarketPlaceEnabled={true}
-          showRatings={false}
+          showRatings={true}
+          showArtistName={true}
         />
       </div>
     );
@@ -265,7 +266,6 @@ const ArtworkDetailContainer = ({
         />
         <div className="container container-small mx-auto px-4 py-8 md:py-12">
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/3 mb-8"></div>
             <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
               <div className="w-full lg:w-2/5 bg-gray-200 rounded-lg h-[500px]"></div>
               <div className="w-full lg:w-3/5">
@@ -302,10 +302,14 @@ const ArtworkDetailContainer = ({
       >
         {/* Breadcrumb */}
         {artworkDetail && (
-          <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+          <Breadcrumb
+            LinkComponent={BreadcrumbLink}
+            items={breadcrumbItems}
+            breadcrumbWrapperClassName="border-t border-b bg-lightbg"
+          />
         )}
         <div className="min-h-screen bg-white">
-          <div className="container container-small mx-auto px-4 py-8 md:py-12">
+          <div className="container container-small mx-auto px-4 py-7 md:py-9 mb-16">
             <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 lg:items-center mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
               {/* Left Section - Large Artwork */}
               <div className="w-full lg:w-2/5 bg-gray-100 p-6 md:p-8 lg:p-12 flex items-center justify-center rounded-lg">

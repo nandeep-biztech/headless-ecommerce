@@ -27,17 +27,60 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import Image from "next/image";
 import Link from "next/link";
 
-const ArtworkSkeleton = ({ count = 8 }: { count?: number }) => (
-  <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-    {[...Array(count)].map((_, i) => (
-      <div key={i} className="space-y-3 animate-pulse">
-        <div className="bg-gray-200 rounded-lg aspect-square"></div>
-        <div className="h-4 bg-gray-200 rounded w-3/4"></div>
-        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-      </div>
-    ))}
-  </div>
-);
+const useColumns = (): number => {
+  const [columns, setColumns] = useState<number>(2);
+
+  useEffect(() => {
+    const updateColumns = () => {
+      const width = window.innerWidth;
+      if (width >= 1024) {
+        setColumns(4);
+      } else if (width >= 768) {
+        setColumns(3);
+      } else {
+        setColumns(2);
+      }
+    };
+
+    updateColumns();
+    window.addEventListener("resize", updateColumns);
+
+    return () => window.removeEventListener("resize", updateColumns);
+  }, []);
+
+  return columns;
+};
+
+const ArtworkSkeleton = ({ count = 8 }: { count?: number }) => {
+  const columns = useColumns();
+
+  // Distribute skeleton items into columns like masonry layout
+  const skeletonColumns = Array.from({ length: columns }, () => [] as number[]);
+
+  [...Array(count)].forEach((_, index) => {
+    const columnIndex = index % columns;
+    skeletonColumns[columnIndex].push(index);
+  });
+
+  return (
+    <div
+      className="grid gap-6 lg:gap-8 items-start"
+      style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}
+    >
+      {skeletonColumns.map((columnItems, columnIndex) => (
+        <div key={columnIndex} className="flex flex-col gap-6 lg:gap-8">
+          {columnItems.map((itemIndex) => (
+            <div key={itemIndex} className="space-y-3 animate-pulse">
+              <div className="bg-gray-200 rounded-lg aspect-square"></div>
+              <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+              <div className="h-3 bg-gray-200 rounded w-1/2"></div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+};
 
 // Custom hook for artwork data management
 const useArtworkData = (
@@ -289,30 +332,6 @@ const distributeArtworkData = (
   return arrays;
 };
 
-const useColumns = (): number => {
-  const [columns, setColumns] = useState<number>(2);
-
-  useEffect(() => {
-    const updateColumns = () => {
-      const width = window.innerWidth;
-      if (width >= 1024) {
-        setColumns(4);
-      } else if (width >= 768) {
-        setColumns(3);
-      } else {
-        setColumns(2);
-      }
-    };
-
-    updateColumns();
-    window.addEventListener("resize", updateColumns);
-
-    return () => window.removeEventListener("resize", updateColumns);
-  }, []);
-
-  return columns;
-};
-
 const AllArtworksContainer = ({
   isVisible,
   ref,
@@ -451,6 +470,7 @@ const AllArtworksContainer = ({
           onArtworkClick={openModal}
           isBrandPage={isBrandPage}
           isLoading={isLoading}
+          isLoadingMore={isLoadingMore}
         />
 
         {pagination.hasMore && !isLoadingMore && (
@@ -460,12 +480,6 @@ const AllArtworksContainer = ({
               className="h-4 w-full"
               aria-hidden="true"
             />
-          </div>
-        )}
-
-        {isLoadingMore && (
-          <div className="container container-small mx-auto px-4 pb-6">
-            <ArtworkSkeleton count={4} />
           </div>
         )}
       </div>

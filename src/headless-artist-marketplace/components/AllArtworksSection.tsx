@@ -25,9 +25,10 @@ const SHUFFLED_HEX_COLORS = [
 ];
 
 // Random background color logic for masonry layout with custom Tailwind classes
-const getRandomBackgroundColor = (globalIndex: number): string => {
-  // Use global index to cycle through all shuffled colors before repeating
-  const colorIndex = globalIndex % SHUFFLED_HEX_COLORS.length;
+const getRandomBackgroundColor = (artworkId: number): string => {
+  // Use artwork ID to ensure consistent colors across lazy loading
+  // Each artwork gets the same color regardless of its position in the array
+  const colorIndex = artworkId % SHUFFLED_HEX_COLORS.length;
   const hexColor = SHUFFLED_HEX_COLORS[colorIndex];
   return `bg-[${hexColor}]`;
 };
@@ -40,6 +41,7 @@ interface AllArtworksSectionProps {
   ) => void;
   isBrandPage?: boolean;
   isLoading?: boolean;
+  isLoadingMore?: boolean;
 }
 
 const AllArtworksSection = memo(
@@ -48,6 +50,7 @@ const AllArtworksSection = memo(
     onArtworkClick,
     isBrandPage = false,
     isLoading = false,
+    isLoadingMore = false,
   }: AllArtworksSectionProps) => {
     const { localization } = useLocalization();
     const hasArtworks =
@@ -99,14 +102,14 @@ const AllArtworksSection = memo(
 
     return (
       <section
-        className={`${!isBrandPage ? "py-8 md:py-12 mb-16" : ""}`}
+        className={`${!isBrandPage ? "py-7 md:py-9 mb-16" : ""}`}
         aria-labelledby={!isBrandPage ? "artworks-heading" : undefined}
       >
         <div className="container container-small mx-auto px-4">
           {!isBrandPage && (
             <h1
               id="artworks-heading"
-              className="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl font-medium mb-8 xl:mb-12 text-left"
+              className="text-[30px] lg:text-[36px] 2xl:text-[40px] font-bold mb-6 xl:mb-8 text-left leading-[1.2]"
             >
               {localization.general.designsPickedForYou}
             </h1>
@@ -117,11 +120,9 @@ const AllArtworksSection = memo(
                 key={`column-${columnIndex}`}
                 className="flex flex-col gap-6 lg:gap-8"
               >
-                {artworkColData.map((artwork, itemIndex) => {
-                  // Calculate global index for random color distribution across masonry layout
-                  const globalIndex =
-                    columnIndex * artworks[0]?.length + itemIndex;
-                  const randomBgClass = getRandomBackgroundColor(globalIndex);
+                {artworkColData.map((artwork) => {
+                  // Use artwork ID for consistent color assignment across lazy loading
+                  const randomBgClass = getRandomBackgroundColor(artwork.id);
 
                   return (
                     <ArtworkCard
@@ -136,10 +137,10 @@ const AllArtworksSection = memo(
                       containerClassName="break-inside-avoid group"
                       imageContainerClassName={`relative rounded-lg overflow-hidden cursor-pointer transition-transform duration-300 hover:shadow-lg focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 ${randomBgClass}`}
                       imageDetailsContainerClassName="p-4"
-                      imageClassName="w-full h-full object-contain transition-transform duration-500 ease-in group-hover:scale-110"
-                      productDetailsContainerClassName="text-center mt-1"
-                      productDetailsTitleClassName="text-lg font-medium text-gray-950 line-clamp-2 mb-1 leading-[1.2]"
-                      productDetailsArtistNameClassName="text-sm text-gray-600"
+                      imageClassName="w-full h-full object-contain transition-transform duration-500 ease-in group-hover:scale-110 cursor-pointer"
+                      artworkDetailsContainerClassName="text-center mt-4"
+                      artworkDetailsTitleClassName="text-lg font-semibold text-gray-950 line-clamp-2 mb-0 leading-[1.2] cursor-pointer"
+                      artworkDetailsArtistNameClassName="text-base text-[#3D3D3D]"
                       onPopUpClick={(artwork) =>
                         onArtworkClick(artwork, randomBgClass)
                       }
@@ -147,6 +148,30 @@ const AllArtworksSection = memo(
                     />
                   );
                 })}
+                {/* Show skeleton items in each column when loading more */}
+                {isLoadingMore && (
+                  <>
+                    {/* Add 2 skeleton items per column when loading more */}
+                    {[...Array(2)].map((_, skeletonIndex) => (
+                      <div
+                        key={`skeleton-${columnIndex}-${skeletonIndex}`}
+                        className="space-y-3 animate-pulse"
+                      >
+                        <div
+                          className={`relative rounded-lg overflow-hidden bg-gray-200 ${getRandomBackgroundColor(
+                            Math.random()
+                          )}`}
+                        >
+                          <div className="aspect-square"></div>
+                        </div>
+                        <div className="text-center mt-4">
+                          <div className="h-5 bg-gray-200 rounded w-3/4 mb-2 mx-auto"></div>
+                          <div className="h-4 bg-gray-200 rounded w-1/2 mx-auto"></div>
+                        </div>
+                      </div>
+                    ))}
+                  </>
+                )}
               </div>
             ))}
           </div>
