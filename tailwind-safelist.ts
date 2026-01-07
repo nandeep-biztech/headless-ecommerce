@@ -404,4 +404,5 @@ export const tailwindSafelist = [
   "lg:gap-8",
   "hover:text-[#DD1D26]/80",
   "text-[#DD1D26]",
+  "text-[#3D3D3D]",
 ];

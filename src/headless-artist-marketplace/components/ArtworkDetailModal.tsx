@@ -5,6 +5,9 @@ import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { ProductCard, ProductCardProps } from "headless-ui-components/Product";
+import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
+import { artworkDetailModalSwiperConfig } from "headless-artist-marketplace/config";
+import { useRouter } from "nextjs-toploader/app";
 
 interface ArtworkDetailModalProps {
   artwork: ArtistMarketplaceAPI.ArtworkDetail;
@@ -30,6 +33,34 @@ const ArtworkDetailModal = ({
   onClose,
 }: ArtworkDetailModalProps) => {
   const { ImageComponent, LinkComponent, localization } = useAppConfig();
+  const router = useRouter();
+
+  // Create slides array for swiper
+  const productSlides = isLoading
+    ? // Loading skeleton slides
+      [...Array(3)].map((_, index) => ({
+        id: index + 1000, // Use numbers for loading slides
+        Component: () => (
+          <div className="animate-pulse">
+            <div className="bg-gray-200 rounded-lg aspect-square mb-2"></div>
+            <div className="h-8 bg-gray-200 rounded w-3/4 mb-2"></div>
+            <div className="h-7 bg-gray-200 rounded w-3/4 mb-2 mt-3"></div>
+            <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+          </div>
+        ),
+        props: {},
+      }))
+    : // Product slides
+      products.map((product) => ({
+        id: product.id,
+        Component: ProductCard,
+        props: {
+          ...productCardConfig(product),
+          product,
+          cardTheme: "artworkPopup",
+          isArtistMarketPlaceEnabled: true,
+        },
+      }));
 
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
@@ -39,7 +70,7 @@ const ArtworkDetailModal = ({
 
   return (
     <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[1000] flex items-center justify-center p-4 artwork-detail-modal"
       onClick={handleOverlayClick}
       onKeyDown={(e) => {
         if (e.key === "Escape") {
@@ -122,32 +153,19 @@ const ArtworkDetailModal = ({
               </div>
             </div>
 
-            {/* Product Grid */}
-            <div className="grid grid-cols-3 mb-5 lg:mb-7 gap-4 lg:gap-6">
-              {isLoading
-                ? // Loading skeletons for products
-                  [...Array(3)].map((_, index) => (
-                    <div key={`loading-${index}`} className="animate-pulse">
-                      <div className="bg-gray-200 rounded-lg aspect-square mb-2"></div>
-                      <div className="h-8 bg-gray-200 rounded w-3/4 mb-2"></div>
-                      <div className="h-7 bg-gray-200 rounded w-3/4 mb-2 mt-3"></div>
-                      <div className="h-6 bg-gray-200 rounded w-1/2"></div>
-                    </div>
-                  ))
-                : products.map((product) => (
-                    <div key={product.id}>
-                      <ProductCard
-                        {...productCardConfig(product)}
-                        product={product}
-                        cardTheme="artworkPopup"
-                        isArtistMarketPlaceEnabled={true}
-                      />
-                    </div>
-                  ))}
+            {/* Product Swiper */}
+            <div className="mb-5 lg:mb-7 relative">
+              <SwiperContentSlider
+                slides={productSlides}
+                config={artworkDetailModalSwiperConfig}
+                className="mySwiper static slider-arrow-top-50"
+              />
             </div>
 
             {/* Footer */}
-            {artwork.viewDetailUrl && (
+            {(isLoading ||
+              (artwork.viewDetailUrl &&
+                selectedProductPagination.total > 3)) && (
               <div className="border-t pt-4">
                 {isLoading ? (
                   <div className="animate-pulse">
@@ -155,20 +173,26 @@ const ArtworkDetailModal = ({
                   </div>
                 ) : (
                   <>
-                    {selectedProductPagination.total > 0 && (
-                      <div className="flex items-center gap-2 justify-between">
-                        <LinkComponent
-                          href={`/${artwork.viewDetailUrl}`}
-                          className="inline-flex items-end gap-2 hover:text-[#DD1D26]/80 transition-colors justify-between text-[#DD1D26] font-bold text-base leading-8"
-                        >
-                          {localization.general.shopAvailableProducts.replace(
-                            "{total}",
-                            selectedProductPagination.total.toString()
-                          )}
-                        </LinkComponent>
-                        <i className="fa fa-chevron-right text-[#DD1D26] font-bold text-base leading-8  hover:text-[#DD1D26]/80 cursor-pointer"></i>
-                      </div>
-                    )}
+                    {artwork.viewDetailUrl &&
+                      selectedProductPagination.total > 3 && (
+                        <div className="flex items-center gap-2 justify-between">
+                          <LinkComponent
+                            href={`/${artwork.viewDetailUrl}`}
+                            className="inline-flex items-end gap-2 hover:text-[#DD1D26]/80 transition-colors justify-between text-[#DD1D26] font-bold text-base leading-8"
+                          >
+                            {localization.general.shopAvailableProducts.replace(
+                              "{total}",
+                              (selectedProductPagination.total - 3).toString()
+                            )}
+                          </LinkComponent>
+                          <i
+                            className="fa fa-chevron-right text-[#DD1D26] font-bold text-base leading-8  hover:text-[#DD1D26]/80 cursor-pointer"
+                            onClick={() =>
+                              router.push(`/${artwork.viewDetailUrl}`)
+                            }
+                          ></i>
+                        </div>
+                      )}
                   </>
                 )}
               </div>
