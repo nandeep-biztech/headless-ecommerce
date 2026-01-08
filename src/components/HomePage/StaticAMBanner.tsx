@@ -15,7 +15,7 @@ const StaticAMBanner = () => {
         <div className="flex flex-col-reverse lg:flex-row lg:gap-14 xl:gap-20 items-center">
           <div className="banner-left lg:py-[70px] py-[40px] text-left lg:max-w-[49%] lg:flex-1 max-w-[100%]">
             <span
-              className="uppercase text-xs text-white md:text-sm font-bold inline-block  px-3 md:px-4 py-2 tracking-widest  mb-1 rounded-full overflow-hidden"
+              className="banner_tag uppercase text-xs text-white md:text-sm font-bold inline-block  px-3 md:px-4 py-1 tracking-widest  leading-tight mb-0 rounded-full overflow-hidden"
               style={{
                 background:
                   "linear-gradient(to right, #FEB37A 20%, #FF8161 100%)",
@@ -26,7 +26,7 @@ const StaticAMBanner = () => {
             <h1 className="text-2xl xl:text-4xl 2xl:text-6xl 2xl:leading-snug 4xl:text-[64px] 4xl:leading-tight font-bold mb-4">
               Discover Unique Art from Independent Creators.
             </h1>
-            <p className="text-base lg:text-lg xl:text-xl leading-snug mb-5 lg:mb-8 font-light text-[#3D3D3D] max-w-xl">
+            <p className="text-base lg:text-lg xl:text-[22px] leading-snug mb-5 lg:mb-8 font-light text-[#3D3D3D] max-w-xl">
               Up to 40% off everything, including new iPhone 17 cases. Discover
               & support new independent art now.
             </p>

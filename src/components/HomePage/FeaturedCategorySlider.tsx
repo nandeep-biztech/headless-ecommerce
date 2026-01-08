@@ -1,5 +1,5 @@
 "use client";
-import swiperConfig from "@/config/swiperConfig";
+import { featuredCategoriesSwiperConfig } from "@/config/swiperConfig";
 import { CategoryCard } from "headless-ui-components/Category";
 import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
 import Image from "next/image";
@@ -49,7 +49,7 @@ const FeaturedCategorySlider = ({ categories }: Props) => {
   return (
     <SwiperContentSlider
       slides={slides}
-      config={swiperConfig}
+      config={featuredCategoriesSwiperConfig}
       className="mySwiper static"
     />
   );

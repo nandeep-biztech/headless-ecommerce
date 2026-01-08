@@ -18,7 +18,6 @@ interface ArtworkDetailModalProps {
     hasMore: boolean;
   };
   productCardConfig: (product: ProductAPI.Product) => ProductCardProps;
-  backgroundColor: string;
   isLoading?: boolean;
   onClose: () => void;
 }
@@ -28,7 +27,6 @@ const ArtworkDetailModal = ({
   products,
   selectedProductPagination,
   productCardConfig,
-  backgroundColor,
   isLoading = false,
   onClose,
 }: ArtworkDetailModalProps) => {
@@ -82,7 +80,7 @@ const ArtworkDetailModal = ({
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
 
       {/* Modal Content */}
-      <div className="relative bg-white rounded-lg max-w-6xl w-full max-h-[90vh] overflow-y-auto z-10">
+      <div className="relative bg-white rounded-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto z-10">
         {/* Close Button */}
         <button
           onClick={onClose}
@@ -94,32 +92,32 @@ const ArtworkDetailModal = ({
 
         <div className="flex flex-col lg:flex-row">
           {/* Left Section - Large Artwork */}
-          <div
-            className={`w-full lg:w-2/5 ${backgroundColor} p-6 md:p-8 lg:p-12 flex items-center justify-center`}
-          >
-            <div className="w-full max-w-md">
+          <div className="w-full lg:w-2/5 flex items-center justify-center">
+            <div className="w-full h-full">
               <ImageComponent
-                className="w-full h-auto object-contain max-h-[350px]"
+                className="w-full h-full max-h-[260px] md:max-h-[330px] lg:max-h-[600px] object-cover"
                 src={artwork.thumbnail}
                 alt={artwork.artworkName}
                 width={500}
                 height={350}
-                style={{ maxHeight: "350px", height: "auto" }}
               />
             </div>
           </div>
 
           {/* Right Section - Product Variations */}
-          <div className="w-full lg:w-3/5 px-4 lg:px-8 py-8 lg:py-12 xl:py-16">
+          <div className="w-full lg:w-3/5 px-4 lg:px-8 py-4 lg:py-12 xl:py-16">
             {/* Header */}
             <div className="flex items-start justify-between mb-5 lg:mb-7">
               <div className="flex items-center gap-2 flex-1">
-                <div className="w-12 h-12 rounded-full flex-shrink-0">
+                <div className="w-14 h-14 rounded-full flex-shrink-0">
                   {isLoading ? (
                     <div className="w-full h-full bg-gray-200 rounded-full animate-pulse"></div>
                   ) : (
                     <ImageComponent
-                      src={artwork.profileImage}
+                      src={
+                        artwork.profileImage ||
+                        "/images/profile-placeholder.jpg"
+                      }
                       className="rounded-full shadow-lg object-cover"
                       title={artwork.artistName}
                       alt={artwork.artistName}
@@ -129,7 +127,7 @@ const ArtworkDetailModal = ({
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <h2 className="text-lg lg:text-xl font-bold leading-6 lg:leading-8 mb-1 text-black">
+                  <h2 className="text-base lg:text-xl font-bold leading-5 lg:leading-8 mb-1 text-black">
                     {artwork.artworkTitle || artwork.artworkName}
                   </h2>
                   <p className="text-sm text-[#3D3D3D]">
@@ -154,6 +152,27 @@ const ArtworkDetailModal = ({
             </div>
 
             {/* Product Swiper */}
+            {!isLoading && products.length === 0 && (
+              <div className="flex flex-col items-center flex-1">
+                <ImageComponent
+                  className="w-[250px] h-[250px]"
+                  src="/images/empty-product.svg"
+                  title={localization.messages.search.searchNoResults}
+                  alt={localization.messages.search.searchNoResults}
+                  width={250}
+                  height={250}
+                  priority={false}
+                  loading="lazy"
+                />
+                <p className="pt-3 mt-3 text-xl font-semibold">
+                  {localization.general.comingSoon}
+                </p>
+                <p className="text-lightgray mt-1">
+                  {localization.messages.search.searchNoResults}
+                </p>
+              </div>
+            )}
+
             <div className="mb-5 lg:mb-7 relative">
               <SwiperContentSlider
                 slides={productSlides}
@@ -165,34 +184,33 @@ const ArtworkDetailModal = ({
             {/* Footer */}
             {(isLoading ||
               (artwork.viewDetailUrl &&
-                selectedProductPagination.total > 3)) && (
-              <div className="border-t pt-4">
+                selectedProductPagination.total > 0)) && (
+              <div className="border-t pt-3">
                 {isLoading ? (
                   <div className="animate-pulse">
                     <div className="h-6 bg-gray-200 rounded w-48"></div>
                   </div>
                 ) : (
                   <>
-                    {artwork.viewDetailUrl &&
-                      selectedProductPagination.total > 3 && (
-                        <div className="flex items-center gap-2 justify-between">
-                          <LinkComponent
-                            href={`/${artwork.viewDetailUrl}`}
-                            className="inline-flex items-end gap-2 hover:text-[#DD1D26]/80 transition-colors justify-between text-[#DD1D26] font-bold text-base leading-8"
-                          >
-                            {localization.general.shopAvailableProducts.replace(
-                              "{total}",
-                              (selectedProductPagination.total - 3).toString()
-                            )}
-                          </LinkComponent>
-                          <i
-                            className="fa fa-chevron-right text-[#DD1D26] font-bold text-base leading-8  hover:text-[#DD1D26]/80 cursor-pointer"
-                            onClick={() =>
-                              router.push(`/${artwork.viewDetailUrl}`)
-                            }
-                          ></i>
-                        </div>
-                      )}
+                    {artwork.viewDetailUrl && (
+                      <div className="flex items-center gap-2 justify-between">
+                        <LinkComponent
+                          href={`/${artwork.viewDetailUrl}`}
+                          className="inline-flex items-end gap-2 hover:text-[#DD1D26]/80 transition-colors justify-between text-[#DD1D26] font-bold text-base leading-8"
+                        >
+                          {localization.general.shopAvailableProducts.replace(
+                            "{total}",
+                            selectedProductPagination.total.toString()
+                          )}
+                        </LinkComponent>
+                        <i
+                          className="fa fa-chevron-right text-[#DD1D26] font-bold text-base leading-8  hover:text-[#DD1D26]/80 cursor-pointer"
+                          onClick={() =>
+                            router.push(`/${artwork.viewDetailUrl}`)
+                          }
+                        ></i>
+                      </div>
+                    )}
                   </>
                 )}
               </div>

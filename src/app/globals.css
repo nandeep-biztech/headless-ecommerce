@@ -536,9 +536,24 @@ div[role="radiogroup"] button[data-state="checked"] div.tooltip-arrow{
 header, footer {
   .logo {
     img {
-      max-height: 70px;
+      max-height: 50px;
+      max-width: 150px;
       object-fit: contain;
       object-position: left;
+      @media (min-width:768px) {
+        max-height: 45px;
+        max-width:inherit;
+      }
+      @media (min-width:1500px) {
+        max-height: 50px;
+      }
     }
+  }
+}
+.banner_tag {
+  @media (min-width:992px) {
+    padding-top: 6px;
+    padding-bottom: 6px;
+    margin-bottom: -10px;
   }
 }

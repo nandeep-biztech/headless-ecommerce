@@ -29,7 +29,7 @@ const FeaturedProductsContainer = ({ isVisible, ref }: Props) => {
   const { ImageComponent, LinkComponent, localization } = useAppConfig();
   const { getDefaultConfig } = useProductCard(
     "product-sliders",
-    localization.general.featuredProducts
+    localization.products.featuredProducts
   );
 
   const productCardConfig = useCallback(
@@ -97,7 +97,7 @@ const FeaturedProductsContainer = ({ isVisible, ref }: Props) => {
             }`}
           >
             <FeaturedProductSection
-              title={localization.general.featuredProducts}
+              title={localization.products.featuredProducts}
               productCardConfig={productCardConfig}
               products={featuredProducts || undefined}
               viewMoreUrl={viewMoreUrl}

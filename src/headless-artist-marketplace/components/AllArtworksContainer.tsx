@@ -213,15 +213,12 @@ const useArtworkModal = (artworks: ArtistMarketplaceAPI.AllArtworks[]) => {
   const [products, setProducts] = useState<ProductAPI.Product[]>([]);
   const [selectedProductPagination, setSelectedProductPagination] =
     useState(initialPagination);
-  const [selectedArtworkBackgroundColor, setSelectedArtworkBackgroundColor] =
-    useState<string>("");
   const [isModalContentLoading, setIsModalContentLoading] = useState(false);
 
   const closeModal = useCallback(() => {
     setProducts([]);
     setSelectedArtwork(null);
     setSelectedProductPagination(initialPagination);
-    setSelectedArtworkBackgroundColor("");
     setIsModalContentLoading(false);
   }, []);
 
@@ -246,10 +243,7 @@ const useArtworkModal = (artworks: ArtistMarketplaceAPI.AllArtworks[]) => {
   }, [selectedArtwork, closeModal]);
 
   const openModal = useCallback(
-    async (
-      artwork: ArtistMarketplaceAPI.AllArtworks,
-      backgroundColor: string
-    ) => {
+    async (artwork: ArtistMarketplaceAPI.AllArtworks) => {
       const selectedOriginalArtwork = artworks.find((a) => a.id === artwork.id);
       if (selectedOriginalArtwork) {
         // Immediately open modal with basic artwork data
@@ -264,7 +258,6 @@ const useArtworkModal = (artworks: ArtistMarketplaceAPI.AllArtworks[]) => {
         };
 
         setSelectedArtwork(immediateArtworkData);
-        setSelectedArtworkBackgroundColor(backgroundColor);
         setIsModalContentLoading(true);
 
         // Load detailed data asynchronously
@@ -300,7 +293,6 @@ const useArtworkModal = (artworks: ArtistMarketplaceAPI.AllArtworks[]) => {
     selectedArtwork,
     products,
     selectedProductPagination,
-    selectedArtworkBackgroundColor,
     isModalContentLoading,
     closeModal,
     openModal,
@@ -356,7 +348,6 @@ const AllArtworksContainer = ({
     selectedArtwork,
     products,
     selectedProductPagination,
-    selectedArtworkBackgroundColor,
     isModalContentLoading,
     closeModal,
     openModal,
@@ -490,7 +481,6 @@ const AllArtworksContainer = ({
           products={products}
           selectedProductPagination={selectedProductPagination}
           productCardConfig={productCardConfig}
-          backgroundColor={selectedArtworkBackgroundColor}
           isLoading={isModalContentLoading}
           onClose={closeModal}
         />
