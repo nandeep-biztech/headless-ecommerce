@@ -150,6 +150,7 @@ export const useProductCard = (
         removeFromWishlist: localization.products.removeFromWishlist,
         edit: localization.cart.edit,
         designItButtonTitle: localization.products.designItButton,
+        by: localization.general.by,
       },
       ratingConfig: {
         emptySymbol: "fa-solid fa-star text-[#CCCCCC] text-sm me-0.5",

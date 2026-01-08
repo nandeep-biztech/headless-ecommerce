@@ -60,7 +60,9 @@
     "noArtworksFound": "Stay connected to discover our exciting range of artworks.",
     "viewAllArtworks": "View All Artworks",
     "designsPickedForYou": "Designs picked for you",
-    "shopAvailableProducts": "Shop {total} available products"
+    "shopAvailableProducts": "Shop {total} available products",
+    "designs": "Designs",
+    "shopProducts": "Shop {total} Products"
   },
   "products": {
     "cart": "Add to Cart",

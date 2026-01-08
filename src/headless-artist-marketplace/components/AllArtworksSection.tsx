@@ -6,39 +6,9 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import Image from "next/image";
 import { ArtworkCard } from "headless-artist-marketplace/Artwork";
 
-// Pre-shuffled hex colors for consistent random distribution
-const SHUFFLED_HEX_COLORS = [
-  "#00AECA",
-  "#69B1D8",
-  "#CFC594",
-  "#F2B3B4",
-  "#6A324D",
-  "#371C3F",
-  "#DEB275",
-  "#344149",
-  "#0E613A",
-  "#000000",
-  "#F3E2BF",
-  "#FFFAE6",
-  "#D69B97",
-  "#F8C859",
-];
-
-// Random background color logic for masonry layout with custom Tailwind classes
-const getRandomBackgroundColor = (artworkId: number): string => {
-  // Use artwork ID to ensure consistent colors across lazy loading
-  // Each artwork gets the same color regardless of its position in the array
-  const colorIndex = artworkId % SHUFFLED_HEX_COLORS.length;
-  const hexColor = SHUFFLED_HEX_COLORS[colorIndex];
-  return `bg-[${hexColor}]`;
-};
-
 interface AllArtworksSectionProps {
   artworks: ArtistMarketplaceAPI.AllArtworks[][];
-  onArtworkClick: (
-    artwork: ArtistMarketplaceAPI.AllArtworks,
-    backgroundColor: string
-  ) => void;
+  onArtworkClick: (artwork: ArtistMarketplaceAPI.AllArtworks) => void;
   isBrandPage?: boolean;
   isLoading?: boolean;
   isLoadingMore?: boolean;
@@ -102,14 +72,14 @@ const AllArtworksSection = memo(
 
     return (
       <section
-        className={`${!isBrandPage ? "py-7 md:py-9 mb-16" : ""}`}
+        className={`${!isBrandPage ? "py-7 md:py-10 !pb-0" : ""}`}
         aria-labelledby={!isBrandPage ? "artworks-heading" : undefined}
       >
         <div className="container container-small mx-auto px-4">
           {!isBrandPage && (
             <h1
               id="artworks-heading"
-              className="text-[30px] lg:text-[36px] 2xl:text-[40px] font-bold mb-6 xl:mb-8 text-left leading-[1.2]"
+              className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-4 xl:mb-8 text-left leading-[1.2]"
             >
               {localization.general.designsPickedForYou}
             </h1>
@@ -121,9 +91,6 @@ const AllArtworksSection = memo(
                 className="flex flex-col gap-6 lg:gap-8"
               >
                 {artworkColData.map((artwork) => {
-                  // Use artwork ID for consistent color assignment across lazy loading
-                  const randomBgClass = getRandomBackgroundColor(artwork.id);
-
                   return (
                     <ArtworkCard
                       key={artwork.id}
@@ -135,15 +102,13 @@ const AllArtworksSection = memo(
                       }}
                       onClickPopup={true}
                       containerClassName="break-inside-avoid group"
-                      imageContainerClassName={`relative rounded-lg overflow-hidden cursor-pointer transition-transform duration-300 hover:shadow-lg focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-offset-2 ${randomBgClass}`}
-                      imageDetailsContainerClassName="p-4"
-                      imageClassName="w-full h-full object-contain transition-transform duration-500 ease-in group-hover:scale-110 cursor-pointer"
-                      artworkDetailsContainerClassName="text-center mt-4"
-                      artworkDetailsTitleClassName="text-lg font-semibold text-gray-950 line-clamp-2 mb-0 leading-[1.2] cursor-pointer"
-                      artworkDetailsArtistNameClassName="text-base text-[#3D3D3D]"
-                      onPopUpClick={(artwork) =>
-                        onArtworkClick(artwork, randomBgClass)
-                      }
+                      imageContainerClassName="relative rounded-2xl overflow-hidden cursor-pointer transition-transform duration-300"
+                      imageDetailsContainerClassName="p-0"
+                      imageClassName="w-full h-auto object-cover transition-transform duration-500 ease-in group-hover:scale-110 cursor-pointer"
+                      artworkDetailsContainerClassName="text-center mt-3 md:mt-4"
+                      artworkDetailsTitleClassName="text-base lg:text-lg font-semibold text-gray-950 line-clamp-2 mb-0 leading-[1.2] cursor-pointer"
+                      artworkDetailsArtistNameClassName="text-sm mt-0.5 lg:mt-0 lg:text-base text-[#3D3D3D]"
+                      onPopUpClick={(artwork) => onArtworkClick(artwork)}
                       displayArtistName={!isBrandPage}
                     />
                   );
@@ -157,11 +122,7 @@ const AllArtworksSection = memo(
                         key={`skeleton-${columnIndex}-${skeletonIndex}`}
                         className="space-y-3 animate-pulse"
                       >
-                        <div
-                          className={`relative rounded-lg overflow-hidden bg-gray-200 ${getRandomBackgroundColor(
-                            Math.random()
-                          )}`}
-                        >
+                        <div className="relative rounded-lg overflow-hidden bg-gray-200">
                           <div className="aspect-square"></div>
                         </div>
                         <div className="text-center mt-4">

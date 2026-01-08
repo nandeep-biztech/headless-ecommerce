@@ -23,7 +23,7 @@ const swiperConfig: SwiperOptions = {
   modules: [Navigation, Virtual],
   spaceBetween: 30,
   slidesPerView: 1.2,
-  speed: 1800,
+  speed: 800,
   breakpoints: {
     768: {
       slidesPerView: 2.3,
@@ -39,6 +39,32 @@ const swiperConfig: SwiperOptions = {
     },
     1800: {
       slidesPerView: 6.3,
+    },
+  },
+  virtual: true,
+};
+
+const featuredCategoriesSwiperConfig: SwiperOptions = {
+  navigation: true,
+  modules: [Navigation, Virtual],
+  spaceBetween: 30,
+  slidesPerView: 1,
+  speed: 800,
+  breakpoints: {
+    768: {
+      slidesPerView: 2,
+    },
+    1024: {
+      slidesPerView: 3,
+    },
+    1280: {
+      slidesPerView: 4,
+    },
+    1400: {
+      slidesPerView: 5,
+    },
+    1800: {
+      slidesPerView: 6,
     },
   },
   virtual: true,
@@ -76,7 +102,7 @@ const bannerSwiperConfig: BannerSwiperConfig = {
 
 const productDetailMainGalleryConfig: SwiperOptions = {
   modules: [FreeMode, Navigation, Thumbs, EffectFade],
-  speed: 1800,
+  speed: 800,
   effect: "fade",
   fadeEffect: { crossFade: true },
   loop: true,
@@ -115,6 +141,7 @@ const offerBarSwiperConfig: SwiperOptions = {
 
 export {
   brandedProductSwiperConfig,
+  featuredCategoriesSwiperConfig,
   bannerSwiperConfig,
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,

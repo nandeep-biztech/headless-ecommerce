@@ -8,13 +8,17 @@ import { useAppConfig } from "headless-ui-components/contexts";
 import { ProductCard, ProductCardProps } from "headless-ui-components/Product";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
-import * as Popover from "@radix-ui/react-popover";
-import { SocialMediaSharable } from "headless-ui-components/ProductDetails";
 import { usePathname } from "next/navigation";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { useSEODetails } from "@/hooks/useSEODetails";
+import {
+  Breadcrumb,
+  StickyShareButtons,
+} from "headless-ui-components/Utilities";
 import { BreadcrumbItem } from "@/types/productList.types";
 import Link from "next/link";
-import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
+import ArtworkDetailSkeleton from "@/headless-artist-marketplace/components/ArtworkDetailSkeleton";
+import ArtworkProductGridSkeleton from "@/headless-artist-marketplace/components/ArtworkProductGridSkeleton";
+import NotFound from "@/app/[locale]/(ecommerce)/not-found";
 
 const ProductCardItem = memo(
   ({
@@ -36,8 +40,6 @@ const ProductCardItem = memo(
           product={product}
           cardTheme="artistMarketplace"
           isArtistMarketPlaceEnabled={true}
-          showRatings={true}
-          showArtistName={true}
         />
       </div>
     );
@@ -66,6 +68,7 @@ const ArtworkDetailContainer = ({
     useAppConfig();
   const { getDefaultConfig } = useProductCard("product-list");
   const pathname = usePathname();
+  const { setSEODetails } = useSEODetails();
 
   const [artworkDetail, setArtworkDetail] =
     useState<ArtistMarketplaceAPI.ArtworkDetail | null>(null);
@@ -82,7 +85,6 @@ const ArtworkDetailContainer = ({
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   const isFetchingRef = useRef(false);
 
@@ -91,9 +93,6 @@ const ArtworkDetailContainer = ({
       ImageComponent: ImageComponent,
       LinkComponent: LinkComponent,
       ...getDefaultConfig(product),
-      showRatings: false,
-      showShopNowButton: false,
-      showWishlistButton: false,
     }),
     [getDefaultConfig, ImageComponent, LinkComponent]
   );
@@ -112,7 +111,6 @@ const ArtworkDetailContainer = ({
         } else {
           setIsLoading(true);
         }
-        setError(null);
 
         const response = await getArtworkDetail({
           urlKey: urlKey,
@@ -160,16 +158,9 @@ const ArtworkDetailContainer = ({
             currentPage,
             hasMore,
           });
-        } else {
-          if (!append) {
-            setError("Artwork not found");
-          }
         }
       } catch (err) {
         console.error("Failed to fetch artwork detail:", err);
-        if (!append) {
-          setError("Failed to load artwork details");
-        }
       } finally {
         isFetchingRef.current = false;
         setIsLoading(false);
@@ -184,7 +175,6 @@ const ArtworkDetailContainer = ({
     setProducts([]);
     setPagination({ total: 0, currentPage: 1, hasMore: false });
     setIsDataLoaded(false);
-    setError(null);
 
     if (isVisible && urlKey && artworkUrlKey) {
       fetchArtworkDetail(1, false);
@@ -257,40 +247,28 @@ const ArtworkDetailContainer = ({
     return items;
   }, [artworkDetail, localization.general.home, storeURL, pathname]);
 
+  // Set SEO details when artwork detail is loaded
+  useEffect(() => {
+    if (artworkDetail && isDataLoaded) {
+      const title = `${artworkDetail.artworkName} by ${artworkDetail.artistName} | Artist Marketplace`;
+      const description = artworkDetail.artistDescription
+        ? artworkDetail.artistDescription.substring(0, 160)
+        : `Discover ${artworkDetail.artworkName} by ${artworkDetail.artistName}. Browse ${artworkDetail.numberOfArtworks} designs and shop related products.`;
+
+      setSEODetails({
+        metaTitle: title,
+        metaDescription: description,
+        metaKeywords: `${artworkDetail.artworkName}, ${artworkDetail.artistName}, artwork, artist marketplace, design`,
+      });
+    }
+  }, [artworkDetail, isDataLoaded, setSEODetails]);
+
   if (isLoading) {
-    return (
-      <div ref={ref} className="relative min-h-[400px]">
-        <ProductListBreadcrumbsSkeleton
-          length={3}
-          className="border-t border-b bg-lightbg"
-        />
-        <div className="container container-small mx-auto px-4 py-8 md:py-12">
-          <div className="animate-pulse">
-            <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
-              <div className="w-full lg:w-2/5 bg-gray-200 rounded-lg h-[500px]"></div>
-              <div className="w-full lg:w-3/5">
-                <div className="h-8 bg-gray-200 rounded w-3/4 mb-4"></div>
-                <div className="h-4 bg-gray-200 rounded w-1/2 mb-6"></div>
-                <div className="h-20 bg-gray-200 rounded mb-6"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
+    return <ArtworkDetailSkeleton ref={ref} />;
   }
 
-  if (error || !artworkDetail) {
-    return (
-      <div ref={ref} className="container mx-auto px-4 py-12 text-center">
-        <h1 className="text-2xl font-medium text-gray-950 mb-4">
-          {error || "Artwork not found"}
-        </h1>
-        <p className="text-gray-600">
-          The artwork you are looking for does not exist.
-        </p>
-      </div>
-    );
+  if (!artworkDetail) {
+    return <NotFound />;
   }
 
   return (
@@ -308,14 +286,23 @@ const ArtworkDetailContainer = ({
             breadcrumbWrapperClassName="border-t border-b bg-lightbg"
           />
         )}
-        <div className="min-h-screen bg-white">
-          <div className="container container-small mx-auto px-4 py-7 md:py-9 mb-16">
-            <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 lg:items-center mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
+        <div className="min-h-screen bg-white relative">
+          <div className="design-icon-graphic hidden lg:block absolute top-[-20px] right-0 w-[170px] h-[170px]">
+            <ImageComponent
+              src="/images/headless-artist-marketplace/images/design-icon-graphic.png"
+              alt="Design Icon Graphic"
+              width={170}
+              height={170}
+              className="w-[170px] h-auto"
+            />
+          </div>
+          <div className="container container-small mx-auto px-4 py-7 md:py-10 !pb-0 mb-0">
+            <div className="flex flex-col lg:flex-row gap-8 lg:gap-12 lg:items-center mb-[20px] lg:mb-[54px] 2xl:mb-[70px]">
               {/* Left Section - Large Artwork */}
-              <div className="w-full lg:w-2/5 bg-gray-100 p-6 md:p-8 lg:p-12 flex items-center justify-center rounded-lg">
-                <div className="w-full max-w-md">
+              <div className="w-full lg:w-[48%] bg-gray-100 flex items-center justify-center rounded-2xl">
+                <div className="w-full h-full">
                   <ImageComponent
-                    className="w-full h-auto object-contain max-h-[500px] lg:max-h-[600px]"
+                    className="w-full h-[350px] md:h-[600px] object-cover rounded-2xl"
                     src={artworkDetail.thumbnail}
                     alt={artworkDetail.artworkName}
                     width={500}
@@ -325,17 +312,17 @@ const ArtworkDetailContainer = ({
               </div>
 
               {/* Right Section - Product Details */}
-              <div className="w-full lg:w-3/5">
+              <div className="w-full lg:w-[52%] ps-0 lg:ps-4 xl:ps-14">
                 {/* Header */}
-                <h1 className="text-2xl md:text-3xl lg:text-4xl font-medium text-gray-950 mb-3">
+                <h1 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-2 text-left leading-[1.2]">
                   {artworkDetail.artworkName}
                 </h1>
-                <div className="flex items-start justify-between mb-6">
+                <div className="flex items-start justify-between mb-3 lg:mb-7">
                   <div className="flex items-center gap-3 flex-1">
-                    <div className="w-10 h-10 rounded-full flex-shrink-0">
+                    <div className="w-12 h-12 rounded-full flex-shrink-0">
                       <ImageComponent
                         src={artworkDetail.profileImage}
-                        className="rounded-full shadow-lg object-cover"
+                        className="rounded-full shadow-lg object-cover "
                         title={artworkDetail.artistName}
                         alt={artworkDetail.artistName}
                         width={100}
@@ -344,10 +331,17 @@ const ArtworkDetailContainer = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm text-gray-600">
-                        by {artworkDetail.artistName}
+                        {localization.general.by}{" "}
+                        <LinkComponent
+                          href={`/${artworkDetail.brandPageUrlKey}`}
+                          className="text-primary font-semibold underline"
+                        >
+                          {artworkDetail.artistName}
+                        </LinkComponent>
                       </p>
-                      <p className="text-bold">
-                        {artworkDetail.numberOfArtworks} Designs
+                      <p className="text-sm font-semibold">
+                        {artworkDetail.numberOfArtworks}{" "}
+                        {localization.general.designs}
                       </p>
                     </div>
                   </div>
@@ -356,51 +350,24 @@ const ArtworkDetailContainer = ({
                 {/* Description */}
                 {artworkDetail.artistDescription && (
                   <div className="mb-6 max-w-[700px]">
-                    <p className="text-base text-gray-700 leading-relaxed">
+                    <p className="text-sm md:text-base text-gray-700 leading-relaxed">
                       {artworkDetail.artistDescription}
                     </p>
                   </div>
                 )}
-
-                {/* Action Buttons */}
-                <div className="flex justify-center md:justify-start mt-5 mb-1 order-1 md:order-none">
-                  <Popover.Root>
-                    <Popover.Trigger
-                      title="Share"
-                      className="btn-common block w-max border border-primary text-primary py-1 px-5 min-h-max"
-                      aria-label="Share artwork"
-                    >
-                      <i className="fa-regular fa-share-from-square mr-1 text-primary"></i>
-                      <span className="text-primary">Share</span>
-                    </Popover.Trigger>
-                    <Popover.Content
-                      side="bottom"
-                      align="start"
-                      sideOffset={8}
-                      className="z-[1000] bg-white rounded-lg shadow-lg p-4 focus:outline-none min-w-[200px] border border-gray-200"
-                    >
-                      <SocialMediaSharable
-                        LinkComponent={LinkComponent}
-                        url={shareUrl}
-                        title={shareTitle}
-                        localization={localization.socialMediaShare}
-                        isMobile={false}
-                        className="py-2"
-                      />
-                      <Popover.Arrow className="fill-white" />
-                    </Popover.Content>
-                  </Popover.Root>
-                </div>
               </div>
             </div>
 
             {/* Product Grid Section */}
             {products.length > 0 && (
               <div className="mb-8">
-                <h2 className="text-2xl lg:text-3xl font-medium text-gray-950 mb-6">
-                  Shop {pagination.total} Products
+                <h2 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-5 text-left leading-[1.2] ">
+                  {localization.general.shopProducts.replace(
+                    "{total}",
+                    pagination.total.toString()
+                  )}
                 </h2>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5">
+                <div className="grid grid-cols-2 md:grid-cols-3 2xl:grid-cols-4 gap-7">
                   {products.map((product: ProductAPI.Product) => (
                     <ProductCardItem
                       key={product.id}
@@ -421,15 +388,7 @@ const ArtworkDetailContainer = ({
 
                 {/* Loading skeleton for "load more" state */}
                 {isLoadingMore && (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4 gap-5 mt-5">
-                    {[...Array(4)].map((_, i) => (
-                      <div key={`loading-${i}`} className="animate-pulse">
-                        <div className="bg-gray-200 rounded-lg aspect-square mb-3"></div>
-                        <div className="h-4 bg-gray-200 rounded w-3/4 mb-2"></div>
-                        <div className="h-3 bg-gray-200 rounded w-1/2"></div>
-                      </div>
-                    ))}
-                  </div>
+                  <ArtworkProductGridSkeleton count={4} className="mt-7" />
                 )}
               </div>
             )}
@@ -437,23 +396,16 @@ const ArtworkDetailContainer = ({
         </div>
       </div>
 
+      <StickyShareButtons
+        url={shareUrl}
+        title={shareTitle}
+        description={artworkDetail.artistDescription}
+        image={artworkDetail.thumbnail}
+      />
+
       {/* Initial loading overlay */}
       {!isDataLoaded && (
-        <div className="absolute inset-0 transition-opacity duration-700 ease-in-out opacity-100">
-          <div className="container container-small mx-auto px-4 py-8 md:py-12">
-            <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded w-1/3 mb-8"></div>
-              <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
-                <div className="w-full lg:w-2/5 bg-gray-200 rounded-lg h-[500px]"></div>
-                <div className="w-full lg:w-3/5">
-                  <div className="h-8 bg-gray-200 rounded w-3/4 mb-4"></div>
-                  <div className="h-4 bg-gray-200 rounded w-1/2 mb-6"></div>
-                  <div className="h-20 bg-gray-200 rounded mb-6"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <ArtworkDetailSkeleton className="absolute inset-0 z-10" />
       )}
     </div>
   );
