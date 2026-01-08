@@ -118,7 +118,9 @@ const ArtworkDetailModal = ({
                         artwork.profileImage ||
                         "/images/profile-placeholder.jpg"
                       }
-                      className="rounded-full shadow-lg object-cover"
+                      className={`rounded-full shadow-lg object-cover ${
+                        artwork.profileImage ? "" : "border"
+                      }`}
                       title={artwork.artistName}
                       alt={artwork.artistName}
                       width="100"
