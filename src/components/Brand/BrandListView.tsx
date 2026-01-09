@@ -83,8 +83,6 @@ const BrandListView = ({
                   imageUrl: product.baseImage,
                 })}
                 isArtistMarketPlaceEnabled={true}
-                showArtistName={true}
-                showRatings={false}
               />
             </div>
           ))}
@@ -107,7 +105,6 @@ const BrandListView = ({
                 ...("wishlistItemId" in product && {
                   imageUrl: product.baseImage,
                 }),
-                showRatings: false,
               }}
               generateProductLink={generateProductLink}
               showSocialMediaShare={showSocialMediaShare}

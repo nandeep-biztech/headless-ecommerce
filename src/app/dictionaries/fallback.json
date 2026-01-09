@@ -62,7 +62,11 @@
     "designsPickedForYou": "Designs picked for you",
     "shopAvailableProducts": "Shop {total} available products",
     "designs": "Designs",
-    "shopProducts": "Shop {total} Products"
+    "shopProducts": "Shop {total} Products",
+    "shopProductsTabTitle": "Shop Products",
+    "exploreDesignsTabTitle": "Explore Designs",
+    "brandFeaturedProducts": "Featured Collections Patterns",
+    "joined": "Joined"
   },
   "products": {
     "cart": "Add to Cart",

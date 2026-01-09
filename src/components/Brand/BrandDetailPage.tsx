@@ -10,16 +10,14 @@ import {
 } from "headless-artist-marketplace/Brand";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { useProductCard } from "@/hooks/useProductCard";
-import {
-  getBrandFeaturedProducts,
-  getBrandDetail,
-} from "@/headless-artist-marketplace/actions/brand";
+import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/brand";
 import { ProductCardProps } from "headless-ui-components/Product";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useAppConfig } from "headless-ui-components/contexts";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { useSetting } from "@/contexts/SettingContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
+import { useSEODetails } from "@/hooks/useSEODetails";
 import { PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN } from "@/constants";
 import { findCategoryById } from "@/utils/category";
 import { validateLocale } from "@/utils/currency";
@@ -29,6 +27,10 @@ import { BreadcrumbItem } from "@/types/productList.types";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
 import Breadcrumb from "./Breadcrumb";
 import BrandTabs from "./BrandTabs";
+import { API_ROUTES } from "@/constants/apiRoutes";
+import { fetchClient } from "@/lib/fetchClient";
+import NotFound from "@/app/[locale]/(ecommerce)/not-found";
+import { useScrollTop } from "@/hooks/useScrollTop";
 
 interface BrandDetailPageProps {
   urlKey: string;
@@ -43,39 +45,58 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
   const searchParams = useSearchParams();
   const { currencySettings } = useSetting();
   const { locale } = useLocalization();
-  const router = useRouter();
+  const { setSEODetails } = useSEODetails();
   const hasFetchedDataRef = useRef<boolean>(false);
+  const { handleScrollToTop } = useScrollTop();
 
-  const [brandDetail, setBrandDetail] =
-    useState<ArtistMarketplaceAPI.GetBrandDetailResult | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
-  const [error, setError] = useState<string | null>(null);
+  const [brandDetailState, setBrandDetailState] = useState<{
+    brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult | null;
+    isLoading: boolean;
+    isNotFound: boolean;
+  }>({
+    brandDetail: null,
+    isLoading: true,
+    isNotFound: false,
+  });
 
   useEffect(() => {
     // Prevent duplicate fetches
     if (hasFetchedDataRef.current) {
       return;
     }
-
     const fetchBrandDetail = async () => {
       try {
         hasFetchedDataRef.current = true;
-        setIsLoading(true);
-        setError(null);
+        setBrandDetailState((prev) => ({
+          ...prev,
+          isLoading: true,
+        }));
 
-        const response = await getBrandDetail({ urlKey });
-        if (!response?.data) {
-          setError("Brand not found");
-          setIsLoading(false);
+        const response: ArtistMarketplaceAPI.GetBrandDetailResponse =
+          await fetchClient
+            .endpoint(API_ROUTES.GET_BRAND_DETAIL)
+            .get({ urlKey });
+
+        if (response?.message === "NOT_FOUND") {
+          setBrandDetailState((prev) => ({
+            ...prev,
+            isNotFound: true,
+          }));
           return;
         }
 
-        setBrandDetail(response.data);
+        setBrandDetailState((prev) => ({
+          ...prev,
+          brandDetail: response?.data ?? null,
+          isLoading: false,
+        }));
       } catch (err) {
         console.error("Failed to fetch brand detail:", err);
-        setError("Failed to load brand details");
       } finally {
-        setIsLoading(false);
+        setBrandDetailState((prev) => ({
+          ...prev,
+          isLoading: false,
+        }));
       }
     };
 
@@ -87,61 +108,26 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
     hasFetchedDataRef.current = false;
   }, [urlKey]);
 
-  // Preload banner and profile images
+  // Set SEO details when brand detail is available
   useEffect(() => {
-    const defaultBannerImage =
-      "/images/headless-artist-marketplace/images/brand_page_banner.jpg";
-    const defaultProfileImage =
-      "/images/headless-artist-marketplace/images/brand_page_profile_image.jpg";
-
-    const preloadImage = (src: string) => {
-      // Preload using link tag
-      const link = document.createElement("link");
-      link.rel = "preload";
-      link.as = "image";
-      link.href = src;
-      document.head.appendChild(link);
-
-      // Also preload using Image constructor as fallback
-      const img = new Image();
-      img.src = src;
-    };
-
-    // Preload default images immediately
-    preloadImage(defaultBannerImage);
-    preloadImage(defaultProfileImage);
-
-    // Preload actual images from API when available
-    if (brandDetail) {
-      if (brandDetail.bannerImage) {
-        preloadImage(brandDetail.bannerImage);
-      }
-      if (brandDetail.artist?.profileImage) {
-        preloadImage(brandDetail.artist.profileImage);
-      }
-    }
-
-    return () => {
-      // Cleanup: remove link tags when component unmounts
-      const links = document.querySelectorAll(
-        `link[rel="preload"][as="image"][href="${defaultBannerImage}"], link[rel="preload"][as="image"][href="${defaultProfileImage}"]`
-      );
-      links.forEach((link) => {
-        if (link.parentNode) {
-          link.parentNode.removeChild(link);
-        }
+    if (brandDetailState.brandDetail) {
+      setSEODetails({
+        metaTitle:
+          brandDetailState.brandDetail.metaTitle ||
+          brandDetailState.brandDetail.artist.name ||
+          "",
+        metaDescription:
+          brandDetailState.brandDetail.metaDescription ||
+          brandDetailState.brandDetail.artist.name ||
+          "",
+        metaKeywords:
+          brandDetailState.brandDetail.metaKeywords ||
+          brandDetailState.brandDetail.artist.name ||
+          "",
+        robots: brandDetailState.brandDetail.defaultRobots.toLowerCase(),
       });
-    };
-  }, [brandDetail]);
-
-  const shareUrl =
-    typeof window !== "undefined"
-      ? `${window.location.origin}${pathname}`
-      : `${storeURL}${pathname}`;
-
-  const shareTitle = brandDetail
-    ? `${brandDetail.artist.name} - Artist Profile`
-    : "Artist Profile";
+    }
+  }, [brandDetailState.brandDetail, setSEODetails]);
 
   const productCardConfig = useCallback(
     (product: ProductAPI.Product): ProductCardProps => ({
@@ -154,24 +140,25 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
 
   const changeUrl = useCallback(
     (url: string) => {
-      router.push(url, { scroll: false });
+      window.history.pushState(null, "", `?${decodeURI(url)}`);
+      handleScrollToTop("brand-list-layout");
     },
-    [router]
+    [handleScrollToTop]
   );
 
   const handleTabChange = useCallback(
     (value: string) => {
-      router.push(pathname, { scroll: false });
+      window.history.pushState(null, "", `?${decodeURI(pathname)}`);
       setActiveTab(value);
-      // Clear all query params when tab changes
     },
-    [router, pathname]
+    [pathname]
   );
 
-  // Generate breadcrumbs
+  // Generate breadcrumbs - must be called before any conditional returns
   const breadcrumbItems = useMemo((): BreadcrumbItem[] => {
     const { home } = localization.general;
-    const brandName = brandDetail?.artist?.name || urlKey || "";
+    const brandName =
+      brandDetailState.brandDetail?.artist?.name || urlKey || "";
 
     const brandBreadcrumb: BreadcrumbItem[] = brandName
       ? [{ label: brandName }]
@@ -183,10 +170,15 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
     ];
 
     return buildHierarchicalBreadcrumbUrls(allBreadcrumbs, storeURL);
-  }, [brandDetail, urlKey, localization.general.home, storeURL]);
+  }, [
+    brandDetailState.brandDetail,
+    urlKey,
+    localization.general.home,
+    storeURL,
+  ]);
 
   // Handle loading state
-  if (isLoading) {
+  if (brandDetailState.isLoading) {
     return (
       <>
         <ProductListBreadcrumbsSkeleton
@@ -203,19 +195,17 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
   }
 
   // Handle error state
-  if (error || !brandDetail) {
-    return (
-      <section className="branded-product mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
-        <div className="text-center py-12">
-          <p className="text-gray-500">{error || "Brand not found"}</p>
-        </div>
-      </section>
-    );
+  if (
+    brandDetailState.isNotFound ||
+    !brandDetailState.brandDetail ||
+    Object.keys(brandDetailState.brandDetail ?? {}).length === 0
+  ) {
+    return <NotFound />;
   }
 
   return (
     <>
-      {isLoading ? (
+      {brandDetailState.isLoading ? (
         <ProductListBreadcrumbsSkeleton
           className="border-t border-b bg-lightbg"
           length={2}
@@ -224,18 +214,22 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
         <Breadcrumb items={breadcrumbItems} />
       )}
       <section className="branded-product mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
-        <BrandBanner brandDetail={brandDetail} />
+        <BrandBanner brandDetail={brandDetailState.brandDetail} />
 
         <BrandProfileHeader
-          brandDetail={brandDetail}
-          shareUrl={shareUrl}
-          shareTitle={shareTitle}
+          brandDetail={brandDetailState.brandDetail}
+          shareUrl={
+            typeof window !== "undefined"
+              ? `${window.location.origin}${pathname}`
+              : `${storeURL}${pathname}`
+          }
+          shareTitle={brandDetailState.brandDetail?.artist?.name ?? ""}
         />
 
         <BrandTabs
           activeTab={activeTab}
           onTabChange={handleTabChange}
-          brandDetail={brandDetail}
+          brandDetail={brandDetailState.brandDetail}
           productCardConfig={productCardConfig}
           getBrandFeaturedProducts={getBrandFeaturedProducts}
           searchParams={searchParams}

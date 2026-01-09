@@ -5,6 +5,7 @@ import { ProductCardProps } from "headless-ui-components/Product";
 import { ProductAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { CategoryType } from "headless-artist-marketplace/Brand";
 import ExploreDesignsTab from "./ExploreDesignsTab";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
 interface BrandTabsProps {
   activeTab: string;
@@ -42,6 +43,8 @@ const BrandTabs = ({
   validateLocale,
   defaultCurrency,
 }: BrandTabsProps) => {
+  const { localization } = useLocalization();
+
   return (
     <div className="container container-small mt-8 lg:mt-12">
       <Tabs.Root
@@ -54,13 +57,13 @@ const BrandTabs = ({
             value="shop-products"
             className="px-4 lg:px-6 py-3 text-sm lg:text-base font-semibold border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary transition-colors"
           >
-            Shop Products
+            {localization.general.shopProductsTabTitle}
           </Tabs.Trigger>
           <Tabs.Trigger
             value="explore-designs"
             className="px-4 lg:px-6 py-3 text-sm lg:text-base font-semibold border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary transition-colors"
           >
-            Explore Designs
+            {localization.general.exploreDesignsTabTitle}
           </Tabs.Trigger>
         </Tabs.List>
 

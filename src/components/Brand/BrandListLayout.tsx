@@ -19,20 +19,16 @@ import {
 import { isDesktop, isMobile } from "@/utils/helpers";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
-import {
-  getBrandFilterPanel,
-  getBrandProductList,
-  getBrandDetail,
-} from "@/headless-artist-marketplace/actions/brand";
 import { useBrandDetail } from "./useBrandDetail";
-import { useSEODetails } from "@/hooks/useSEODetails";
 import ProductListFilterPanelSkeleton from "../ProductList/Skeleton/ProductListFilterPanelSkeleton";
 import ProductListNotFound from "../ProductList/ProductListNotFound";
 import { FilterIcon } from "headless-ui-components/FilterPanel";
 import { useAppConfig } from "headless-ui-components/contexts";
+import { fetchClient } from "@/lib/fetchClient";
+import { API_ROUTES } from "@/constants/apiRoutes";
 
 interface BrandListLayoutProps {
-  brandId?: string;
+  brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;
   brandUrlKey?: string;
   searchParams: URLSearchParams;
   currencySettings: WidgetAPI.Currency;
@@ -48,7 +44,7 @@ interface BrandListLayoutProps {
 }
 
 const BrandListLayout = ({
-  brandId,
+  brandDetail,
   brandUrlKey,
   searchParams,
   currencySettings,
@@ -65,15 +61,11 @@ const BrandListLayout = ({
     findCategoryById,
     validateLocale
   );
-  const { storeDetails, localization } = useLocalization();
-  const { setSEODetails } = useSEODetails();
+  const { localization } = useLocalization();
   const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
   const hasFetchedInitialData = useRef<boolean>(false);
   const [isFetchingInitialData, setIsFetchingInitialData] =
     useState<boolean>(false);
-  const [brandDetail, setBrandDetail] =
-    useState<ArtistMarketplaceAPI.GetBrandDetailResult | null>(null);
-  const hasFetchedBrandDetailRef = useRef<boolean>(false);
   const productStateRef = useRef<{
     products: ProductAPI.Product[];
     pagination: {
@@ -124,44 +116,6 @@ const BrandListLayout = ({
   useEffect(() => {
     productStateRef.current = productState;
   }, [productState]);
-
-  // Fetch brand detail for SEO and breadcrumbs
-  useEffect(() => {
-    if (!brandUrlKey || hasFetchedBrandDetailRef.current) {
-      return;
-    }
-
-    const fetchBrandDetail = async () => {
-      try {
-        hasFetchedBrandDetailRef.current = true;
-        const response = await getBrandDetail({ urlKey: brandUrlKey });
-        if (response?.data) {
-          setBrandDetail(response.data);
-        }
-      } catch (error) {
-        console.error("Failed to fetch brand detail:", error);
-      }
-    };
-
-    fetchBrandDetail();
-  }, [brandUrlKey]);
-
-  // Reset fetch flag when brandUrlKey changes
-  useEffect(() => {
-    hasFetchedBrandDetailRef.current = false;
-  }, [brandUrlKey]);
-
-  // Set SEO details when brand detail is available
-  useEffect(() => {
-    if (brandDetail?.artist) {
-      const artistName = brandDetail.artist.name || brandUrlKey || "";
-      setSEODetails({
-        metaTitle: artistName,
-        metaDescription: artistName,
-        metaKeywords: artistName,
-      });
-    }
-  }, [brandDetail, brandUrlKey, setSEODetails]);
 
   const currentView = useMemo(
     () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
@@ -246,8 +200,8 @@ const BrandListLayout = ({
       setFilterState((prev) => ({ ...prev, isLoading: true }));
 
       const filterResponse: ArtistMarketplaceAPI.GetBrandFilterPanelResponse =
-        await getBrandFilterPanel({
-          urlKey: brandUrlKey ?? "",
+        await fetchClient.endpoint(API_ROUTES.GET_BRAND_FILTER_PANEL).get({
+          brandUrlKey,
         });
 
       const updatedKeys =
@@ -264,7 +218,7 @@ const BrandListLayout = ({
       console.error("Failed to fetch filter panel:", error);
       setFilterState((prev) => ({ ...prev, isLoading: false }));
     }
-  }, [brandId, brandUrlKey, storeDetails?.storeId]);
+  }, [brandUrlKey]);
 
   const fetchProductData = useCallback(
     async (pageNumber: number = 1, append: boolean = false) => {
@@ -314,8 +268,8 @@ const BrandListLayout = ({
         }
 
         const response: ArtistMarketplaceAPI.GetBrandProductListResponse =
-          await getBrandProductList({
-            urlKey: brandUrlKey ?? "",
+          await fetchClient.endpoint(API_ROUTES.GET_BRAND_PRODUCTS).get({
+            brandUrlKey,
             pageNumber,
             pageSize: currentRowsPerPage,
             sortableAttribute: parsedSearchParams.sortableAttribute,
@@ -379,16 +333,14 @@ const BrandListLayout = ({
     [
       parsedSearchParams,
       filterCriteria,
-      brandId,
       brandUrlKey,
-      storeDetails?.storeId,
       currencySettings.default,
       currentRowsPerPage,
     ]
   );
 
   useEffect(() => {
-    if (!brandId && !brandUrlKey) {
+    if (!brandUrlKey) {
       return;
     }
 
@@ -446,7 +398,6 @@ const BrandListLayout = ({
       fetchProductData(1, false);
     }
   }, [
-    brandId,
     brandUrlKey,
     filtersAndSortingKey,
     fetchProductData,
