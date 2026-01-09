@@ -43,7 +43,7 @@ const BrandTabs = ({
   defaultCurrency,
 }: BrandTabsProps) => {
   return (
-    <div className="container container-small mt-8 lg:mt-12">
+    <div className="container container-small mt-[40px] xl:mt-[54px] 2xl:mt-[70px]  ">
       <Tabs.Root
         className="w-full"
         value={activeTab}
@@ -52,19 +52,19 @@ const BrandTabs = ({
         <Tabs.List className="flex justify-center border-b border-gray-200 mb-6">
           <Tabs.Trigger
             value="shop-products"
-            className="px-4 lg:px-6 py-3 text-sm lg:text-base font-semibold border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary transition-colors"
+            className="px-4 lg:px-7 py-3 lg:py-4 text-sm lg:text-base xl:text-xl font-bold border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary transition-colors"
           >
             Shop Products
           </Tabs.Trigger>
           <Tabs.Trigger
             value="explore-designs"
-            className="px-4 lg:px-6 py-3 text-sm lg:text-base font-semibold border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary transition-colors"
+            className="px-4 lg:px-7 py-3 lg:py-4 text-sm lg:text-base xl:text-xl font-bold border-b-2 border-transparent data-[state=active]:border-primary data-[state=active]:text-primary transition-colors"
           >
             Explore Designs
           </Tabs.Trigger>
         </Tabs.List>
 
-        <Tabs.Content value="shop-products" className="mt-6">
+        <Tabs.Content value="shop-products" className="mt-7">
           <ShopProductsTab
             brandDetail={brandDetail}
             productCardConfig={productCardConfig}

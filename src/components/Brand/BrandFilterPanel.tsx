@@ -217,7 +217,7 @@ const BrandFilterPanel = ({
 
   return (
     <div
-      className={`w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
+      className={`w-[300px] xl:w-[330px] *:border-b *:mb-7 *:pb-5 *:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
         isFilterSidebarOpen
           ? "max-[767px]:translate-x-0"
           : "max-[767px]:-translate-x-full"
@@ -231,7 +231,7 @@ const BrandFilterPanel = ({
       </div>
 
       {isDesktop() && (
-        <p className="text-xl font-semibold mb-4">
+        <p className="text-xl font-semibold mb-3 pb-4">
           {localization.products.filter}
         </p>
       )}
@@ -249,7 +249,7 @@ const BrandFilterPanel = ({
 
       {trendingCategories && trendingCategories.length > 0 && (
         <div>
-          <h3 className="md:text-lg font-medium mb-4">
+          <h3 className="md:text-lg font-base font-bold mb-2">
             {localization.products.trendingCategories}
           </h3>
           <NestedCategoryList
