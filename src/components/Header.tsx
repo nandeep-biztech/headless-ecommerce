@@ -179,23 +179,6 @@ const Header = ({ headerData, storeConfigurations, settings }: Props) => {
     };
   }, [isDrawerOpen, isNavbarOpen]);
 
-  // useEffect(() => {
-  //   (async () => {
-  //     try {
-  //       const response: WidgetAPI.MegaMenuResponse = await fetchClient
-  //         .endpoint(API_ROUTES.GET_MEGA_MENU)
-  //         .get();
-  //       if (response?.status === "success") {
-  //         setMegaMenuData(response);
-  //       }
-  //     } catch (error) {
-  //       console.error("Failed to fetch mega menu:", error);
-  //     } finally {
-  //       setIsLoadingMegaMenu(false);
-  //     }
-  //   })();
-  // }, []);
-
   useEffect(() => {
     if (!Cookies.get("CURRENT_CURRENCY")) {
       Cookies.set(
@@ -229,13 +212,21 @@ const Header = ({ headerData, storeConfigurations, settings }: Props) => {
                   homeLink={`${storeURL}${ROUTES.HOME}`}
                   imageAlt={headerData?.data?.logo?.imageAlt ?? ""}
                 />
-                <SearchBar />
-                {!isMobile() && settings.data?.artistMarketplace?.isArtistMarketplaceEnable && (
-                  <ArtistMarketplaceSellYourArt
-                    type="desktop"
-                    href={settings.data?.artistMarketplace?.registrationUrl ?? ""}
-                  />
-                )}
+                <SearchBar
+                  isArtistMarketplaceEnable={
+                    settings.data?.artistMarketplace
+                      ?.isArtistMarketplaceEnable ?? false
+                  }
+                />
+                {!isMobile() &&
+                  settings.data?.artistMarketplace
+                    ?.isArtistMarketplaceEnable && (
+                    <ArtistMarketplaceSellYourArt
+                      href={
+                        settings.data?.artistMarketplace?.registrationUrl ?? ""
+                      }
+                    />
+                  )}
                 <div className="flex items-center">
                   <div className="hidden xl:flex items-center gap-x-4 *:pe-4 *:border-r">
                     {languageData.available.length > 1 && (

@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import { FeaturedProductSection } from "headless-artist-marketplace/HomePage";
 import { getArtistFeaturedProducts } from "@/headless-artist-marketplace/actions/artist";
+import { getBlock } from "@/actions/widget";
 import { useProductCard } from "@/hooks/useProductCard";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { ProductCardProps } from "headless-ui-components/Product";
@@ -12,54 +13,60 @@ import { FeaturedProductSectionSkeleton } from "headless-artist-marketplace/Skel
 interface Props {
   isVisible: boolean;
   ref: React.RefObject<HTMLDivElement | null>;
-  hasFetchedRef: React.RefObject<boolean>;
 }
 
 // Use intersection observer to load when in viewport
-const FeaturedProductsContainer = ({
-  isVisible,
-  ref,
-  hasFetchedRef,
-}: Props) => {
+const FeaturedProductsContainer = ({ isVisible, ref }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
-  const [featuredProducts, setFeaturedProducts] =
-    useState<ProductAPI.Product[] | null>(null);
+  const [featuredProducts, setFeaturedProducts] = useState<
+    ProductAPI.Product[] | null
+  >(null);
   const [viewMoreUrl, setViewMoreUrl] = useState<string | null>(null);
-  const { ImageComponent, LinkComponent } = useAppConfig();
-  const { getDefaultConfig } = useProductCard("product-list");
+  const [dealOfTheWeekHtml, setDealOfTheWeekHtml] = useState<string | null>(
+    null
+  );
+  const { ImageComponent, LinkComponent, localization } = useAppConfig();
+  const { getDefaultConfig } = useProductCard(
+    "product-sliders",
+    localization.products.featuredProducts
+  );
 
   const productCardConfig = useCallback(
     (product: ProductAPI.Product): ProductCardProps => ({
       ImageComponent: ImageComponent,
       LinkComponent: LinkComponent,
       ...getDefaultConfig(product),
-      showRatings: false,
+      showRatings: true,
     }),
     [ImageComponent, LinkComponent, getDefaultConfig]
   );
 
   // Fetch data when component becomes visible
   useEffect(() => {
-    if (isVisible && !hasFetchedRef.current) {
-      hasFetchedRef.current = true;
+    if (isVisible) {
       setIsLoading(true);
 
-      getArtistFeaturedProducts()
-        .then((response) => {
-          setFeaturedProducts(response.data?.products || null);
-          setViewMoreUrl(response.data?.viewMoreUrl || null);
+      Promise.all([
+        getArtistFeaturedProducts(),
+        getBlock({ identifier: "dealOfTheWeek" }),
+      ])
+        .then(([productsResponse, dealOfTheWeekResponse]) => {
+          setFeaturedProducts(productsResponse.data?.products || null);
+          setViewMoreUrl(productsResponse.data?.viewMoreUrl || null);
+          setDealOfTheWeekHtml(dealOfTheWeekResponse.data?.htmlData || null);
           setIsDataLoaded(true);
         })
         .catch((err) => {
-          console.error("Failed to fetch featured products:", err);
+          console.error("Failed to fetch data:", err);
           setFeaturedProducts(null);
+          setDealOfTheWeekHtml(null);
         })
         .finally(() => {
           setIsLoading(false);
         });
     }
-  }, [isVisible, hasFetchedRef]);
+  }, [isVisible]);
 
   // Show skeleton while not visible or loading
   if (isLoading) {
@@ -90,10 +97,11 @@ const FeaturedProductsContainer = ({
             }`}
           >
             <FeaturedProductSection
-              title="Featured Products"
+              title={localization.products.featuredProducts}
               productCardConfig={productCardConfig}
               products={featuredProducts || undefined}
               viewMoreUrl={viewMoreUrl}
+              staticBlock={dealOfTheWeekHtml || undefined}
             />
           </div>
           {!isDataLoaded && (

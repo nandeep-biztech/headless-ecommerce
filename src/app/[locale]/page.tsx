@@ -92,10 +92,10 @@ const page = async () => {
         blockTitle={lDic.products.newArrivalProducts}
       />
     ),
-    Blog: <BlogContainer />,
+    FeaturedProducts: <FeaturedProductContainerWrapper />,
     FeaturedArtists: <FeaturedArtistContainerWrapper />,
     FeaturedArtworks: <FeaturedArtworksContainerWrapper />,
-    FeaturedProducts: <FeaturedProductContainerWrapper />,
+    Blog: <BlogContainer />,
   };
 
   const regex = /{{\s*(\w+)\s*}}/g;

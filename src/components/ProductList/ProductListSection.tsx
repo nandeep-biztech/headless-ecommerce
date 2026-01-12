@@ -24,6 +24,7 @@ import {
   GridItemSkeleton,
   ListItemSkeleton,
 } from "./Skeleton/ProductListSectionSkeleton";
+import { useSetting } from "@/contexts/SettingContext";
 
 const ProductListSection = ({
   products,
@@ -166,6 +167,10 @@ const ProductListSection = ({
     return generateProductLinkHelper(urlKey, storeURL);
   };
 
+  const { artistMarketPlaceSettings } = useSetting();
+  const isArtistMarketplaceEnabled =
+    artistMarketPlaceSettings.isArtistMarketplaceEnable;
+
   if (!isProductsLoading && products.length === 0) return;
 
   return (
@@ -202,6 +207,8 @@ const ProductListSection = ({
           LinkComponent: Link,
           ...getDefaultConfig({} as ProductAPI.Product),
           onCardClick: handleCardClick,
+          isArtistMarketPlaceEnabled: isArtistMarketplaceEnabled,
+          showArtistName: isArtistMarketplaceEnabled,
         }}
         generateProductLink={generateProductLink}
         storeURL={storeURL}
@@ -220,8 +227,8 @@ const ProductListSection = ({
               ))}
             </>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-              {Array.from({ length: 6 }, () => generateUUID()).map((id) => (
+            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8 my-8">
+              {Array.from({ length: 3 }, () => generateUUID()).map((id) => (
                 <GridItemSkeleton key={id} />
               ))}
             </div>

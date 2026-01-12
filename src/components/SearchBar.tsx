@@ -20,7 +20,11 @@ import { sanitizeInput } from "@/utils/trimSpaces";
 import { fetchClient } from "@/lib/fetchClient";
 import { API_ROUTES } from "@/constants/apiRoutes";
 
-const SearchBar = () => {
+const SearchBar = ({
+  isArtistMarketplaceEnable = false,
+}: {
+  isArtistMarketplaceEnable?: boolean;
+}) => {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [scrolled, setScrolled] = useState(false);
@@ -155,10 +159,15 @@ const SearchBar = () => {
   return (
     <div
       ref={searchBarRef}
-      className={`search-box-wrapper relative mr-auto lg:ms-5 2xl:ms-20 w-full lg:w-[240px] 2xl:w-[400px] flex-shrink-0 order-1 mt-3 lg:mt-0 lg:order-none lg:pe-4 ${
+      className={`search-box-wrapper relative mr-auto lg:ms-5 2xl:ms-20 w-full ${
+        isArtistMarketplaceEnable
+          ? "lg:w-[calc(100%-650px)] xl:w-[calc(100%-830px)] 3xl:w-[calc(100%-1000px)]"
+          : "lg:w-[calc(100%-510px)] xl:w-[calc(100%-660px)] 2xl:w-[calc(100%-720px)] 3xl:w-[calc(100%-1000px)]"
+      } flex-shrink-0 order-1 mt-3 lg:mt-0 lg:order-none lg:pe-4 ${
         scrolled ? "hidden lg:block" : ""
       }`}
     >
+      {/* lg:w-[calc(100%-510px)] xl:w-[calc(100%-660px)] 2xl:w-[calc(100%-720px)] 3xl:w-[calc(100%-1000px)] */}
       <SearchInput
         query={query}
         onInputChange={handleInputChange}

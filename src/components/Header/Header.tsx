@@ -82,11 +82,14 @@ const Header = ({
             LinkComponent={Link}
             setNavbarOpen={setNavbarOpen}
           />
-          <SearchBar />
+          <SearchBar
+            isArtistMarketplaceEnable={
+              artistMarketPlaceSettings.isArtistMarketplaceEnable
+            }
+          />
           {artistMarketPlaceSettings.isArtistMarketplaceEnable && (
             <div className="hidden md:block">
               <ArtistMarketplaceSellYourArt
-                type="desktop"
                 href={artistMarketPlaceSettings.registrationUrl ?? ""}
               />
             </div>

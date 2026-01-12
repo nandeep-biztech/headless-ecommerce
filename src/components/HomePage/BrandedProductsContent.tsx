@@ -63,7 +63,7 @@ const BrandedProductsContent = ({
                   : ""
               }`}
             >
-              <h2 className="text-center text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium mb-4 xl:mb-8 2xl:mb-12">
+              <h2 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] leading-snug 2xl:leading-[58px] font-semibold mb-4 xl:mb-8 2xl:mb-12 text-center">
                 {brandedProductsTitle}
               </h2>
               <div className="product-slider relative">
