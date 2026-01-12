@@ -28,7 +28,7 @@ const SkeletonGroup = ({ lines = 3, showCircles = false }) => (
 
 const ProductListFilterPanelSkeleton = () => {
   return (
-    <div className="hidden md:block w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto">
+    <div className="w-full lg:w-[220px] xl:w-[330px] *:border-b *:mb-7 *:pb-5 lg:mr-10 max-[991px]:mr-0 max-[991px]:*:px-5 max-[991px]:overflow-x-auto max-[991px]:fixed max-[991px]:transform max-[991px]:right-0 max-[991px]:left-0 max-[991px]:bottom-0 max-[991px]:bg-white max-[991px]:z-[999] max-[991px]:transition-all max-[991px]:duration-1000 max-[991px]:h-[calc(100vh-130px)] max-[991px]:ease-in-out">
       <SkeletonGroup lines={4} />
       <SkeletonGroup lines={3} />
       <SkeletonGroup lines={6} />

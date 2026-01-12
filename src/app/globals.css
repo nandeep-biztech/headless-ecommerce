@@ -537,7 +537,7 @@ header, footer {
   .logo {
     img {
       max-height: 50px;
-      max-width: 150px;
+      max-width: 140px;
       object-fit: contain;
       object-position: left;
       @media (min-width:768px) {

@@ -11,7 +11,6 @@ import { useRouter } from "nextjs-toploader/app";
 import { useCallback, useContext, useMemo } from "react";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import {
-  isMobile,
   generateProductLink as generateProductLinkHelper,
   generateUUID,
 } from "@/utils/helpers";
@@ -21,12 +20,13 @@ import { useGTMEvents } from "@/hooks/useGTMEvents";
 import {
   GridItemSkeleton,
   ListItemSkeleton,
-} from "../ProductList/Skeleton/ProductListSectionSkeleton";
+} from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { useAppConfig } from "headless-ui-components/contexts";
 import { useBrandDetail } from "./useBrandDetail";
 import { CategoryType } from "headless-artist-marketplace/Brand";
 import BrandListView from "./BrandListView";
+import { FilterIcon } from "headless-ui-components/FilterPanel";
 
 interface BrandListSectionProps {
   products: ProductAPI.Product[];
@@ -47,6 +47,8 @@ interface BrandListSectionProps {
     targetId: string
   ) => CategoryType | undefined;
   validateLocale: (locale: string) => string;
+  isFilterSidebarOpen: boolean;
+  setIsFilterSidebarOpen: (isOpen: boolean) => void;
 }
 
 const BrandListSection = ({
@@ -60,6 +62,8 @@ const BrandListSection = ({
   changeUrl,
   findCategoryById,
   validateLocale,
+  isFilterSidebarOpen,
+  setIsFilterSidebarOpen,
 }: BrandListSectionProps) => {
   const {
     handleProductViewSelection,
@@ -83,7 +87,7 @@ const BrandListSection = ({
   const searchParams = useSearchParams();
 
   const currentView = useMemo(
-    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
+    () => searchParams.get("view") ?? "grid",
     [searchParams]
   );
 
@@ -120,17 +124,24 @@ const BrandListSection = ({
   const header = useMemo(
     () => (
       <div className="flex flex-wrap items-center justify-between mb-7">
-        <div className="flex items-center w-full md:w-fit">
-          {!isMobile() && (
-            <ProductListViewSelection
-              view={currentView}
-              onViewChange={handleViewChange}
-              localization={{
-                gridView: localization.products.gridView,
-                listView: localization.products.listView,
-              }}
-            />
-          )}
+        <div className="flex items-center md:w-fit gap-2.5">
+          <FilterIcon
+            label={localization.products.filter}
+            isOpen={isFilterSidebarOpen}
+            onClick={() => setIsFilterSidebarOpen(true)}
+            ImageComponent={ImageComponent}
+            iconSrc="/images/icons/filter.svg"
+            title={localization.products.filter}
+            className="relative lg:hidden bg-white pr-2 border-r border-black "
+          />
+          <ProductListViewSelection
+            view={currentView}
+            onViewChange={handleViewChange}
+            localization={{
+              gridView: localization.products.gridView,
+              listView: localization.products.listView,
+            }}
+          />
           <p className="text-lightgray leading-6 border-l ps-3 ms-3 hidden lg:block">
             {localization.pagination.showing} {products.length}{" "}
             {localization.pagination.of} {pagination.total}{" "}

@@ -62,7 +62,15 @@
     "designsPickedForYou": "Designs picked for you",
     "shopAvailableProducts": "Shop {total} available products",
     "designs": "Designs",
-    "shopProducts": "Shop {total} Products"
+    "shopProducts": "Shop {total} Products",
+    "shopProductsTabTitle": "Shop Products",
+    "exploreDesignsTabTitle": "Explore Designs",
+    "brandFeaturedProducts": "Featured Collections Patterns",
+    "joined": "Joined",
+    "designedAndSoldBy": "Designed and Sold by",
+    "alsoAvailableOn": "Also Available On",
+    "moreByThisArtist": "More by this artist",
+    "featureArtist": "Feature Artist"
   },
   "products": {
     "cart": "Add to Cart",

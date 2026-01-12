@@ -97,7 +97,7 @@
 .slider-arrow-top-50 {
   .swiper-button-next,
   .swiper-button-prev {
-    @apply top-[50%];
+    @apply top-[50%] translate-y-[-50%];
   }
   .swiper-button-prev{
     @media (max-width: 767px) {
@@ -108,6 +108,12 @@
     @media (max-width: 767px) {
       right: -10px;
     }
+  }
+}
+.slider-arrow-with-text {
+  .swiper-button-next,
+  .swiper-button-prev {
+    @apply top-[38%] lg:top-[40%];
   }
 }
 

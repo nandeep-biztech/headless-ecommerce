@@ -13,7 +13,6 @@ import { useCallback, useContext, useEffect, useMemo } from "react";
 import ProductListService from "@/services/ProductListService";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
 import {
-  isMobile,
   generateProductLink as generateProductLinkHelper,
   generateUUID,
 } from "@/utils/helpers";
@@ -25,6 +24,7 @@ import {
   ListItemSkeleton,
 } from "./Skeleton/ProductListSectionSkeleton";
 import { useSetting } from "@/contexts/SettingContext";
+import { FilterIcon } from "headless-ui-components/FilterPanel";
 
 const ProductListSection = ({
   products,
@@ -38,6 +38,8 @@ const ProductListSection = ({
   isLoadingMore,
   hasMore,
   setSentinelRef,
+  isFilterSidebarOpen,
+  setIsFilterSidebarOpen,
 }: {
   products: ProductAPI.Product[];
   pagination: ProductAPI.Pagination;
@@ -50,6 +52,8 @@ const ProductListSection = ({
   isLoadingMore: boolean;
   hasMore: boolean;
   setSentinelRef: (el: HTMLDivElement | null) => void;
+  isFilterSidebarOpen: boolean;
+  setIsFilterSidebarOpen: (isOpen: boolean) => void;
 }) => {
   const { trackSelectItemEvent } = useGTMEvents();
   const { localization, storeURL } = useContext(LocalizationContext);
@@ -72,7 +76,7 @@ const ProductListSection = ({
 
   // Group related state/calculations
   const currentView = useMemo(
-    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
+    () => searchParams.get("view") ?? "grid",
     [searchParams]
   );
 
@@ -119,17 +123,24 @@ const ProductListSection = ({
   const header = useMemo(
     () => (
       <div className="flex flex-wrap items-center justify-between mb-7">
-        <div className="flex items-center w-full md:w-fit">
-          {!isMobile() && (
-            <ProductListViewSelection
-              view={currentView}
-              onViewChange={handleViewChange}
-              localization={{
-                gridView: localization.products.gridView,
-                listView: localization.products.listView,
-              }}
-            />
-          )}
+        <div className="flex items-center md:w-fit gap-2.5">
+          <FilterIcon
+            label={localization.products.filter}
+            isOpen={isFilterSidebarOpen}
+            onClick={() => setIsFilterSidebarOpen(true)}
+            ImageComponent={Image}
+            iconSrc="/images/icons/filter.svg"
+            title={localization.products.filter}
+            className="relative lg:hidden bg-white pr-2 border-r border-black "
+          />
+          <ProductListViewSelection
+            view={currentView}
+            onViewChange={handleViewChange}
+            localization={{
+              gridView: localization.products.gridView,
+              listView: localization.products.listView,
+            }}
+          />
           <p className="text-lightgray leading-6 border-l ps-3 ms-3 hidden lg:block">
             {localization.pagination.showing} {products.length}{" "}
             {localization.pagination.of} {pagination.total}{" "}
@@ -227,8 +238,8 @@ const ProductListSection = ({
               ))}
             </>
           ) : (
-            <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8 my-8">
-              {Array.from({ length: 3 }, () => generateUUID()).map((id) => (
+            <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8 my-8">
+              {Array.from({ length: 4 }, () => generateUUID()).map((id) => (
                 <GridItemSkeleton key={id} />
               ))}
             </div>

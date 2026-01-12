@@ -9,6 +9,8 @@ import {
   FeaturedProducts,
 } from "headless-artist-marketplace/Brand";
 import "@/app/custom-swiper.css";
+import { useLocalization } from "@/contexts/LocalizationContext";
+import { API_ROUTES } from "@/constants/apiRoutes";
 
 interface ShopProductsTabProps {
   brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;
@@ -42,16 +44,19 @@ const ShopProductsTab = ({
   validateLocale,
   defaultCurrency,
 }: ShopProductsTabProps) => {
+  const { localization } = useLocalization();
+
   return (
     <>
       <FeaturedProducts
         brandUrlKey={brandDetail.artist.brandPageUrlKey}
         productCardConfig={productCardConfig}
         getBrandFeaturedProducts={getBrandFeaturedProducts}
+        title={localization.products.featuredProducts}
+        getBrandFeaturedProductsUrl={API_ROUTES.GET_BRAND_FEATURED_PRODUCTS}
       />
-      <section className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+      <section id="brand-list-layout">
         <BrandListLayout
-          brandId={brandDetail.artist.id}
           brandUrlKey={brandDetail.artist.brandPageUrlKey}
           searchParams={searchParams}
           currencySettings={currencySettings}

@@ -245,7 +245,7 @@ export const useBrandDetail = (
           params.append(`filters[${key}]`, String(value))
         );
       });
-      changeUrl(`?${decodeURI(params.toString())}`);
+      changeUrl(`?${params.toString()}`);
     },
     [changeUrl]
   );
@@ -296,7 +296,7 @@ export const useBrandDetail = (
     (searchParamsParam: URLSearchParams, view: string): void => {
       const params = new URLSearchParams(searchParamsParam.toString());
       params.set("view", view);
-      changeUrl(`?${decodeURI(params.toString())}`);
+      changeUrl(`?${params.toString()}`);
     },
     [changeUrl]
   );
@@ -338,7 +338,7 @@ export const useBrandDetail = (
 
       params.set("pageNumber", "1");
 
-      changeUrl(`?${decodeURI(params.toString())}`);
+      changeUrl(`?${params.toString()}`);
     },
     [changeUrl]
   );

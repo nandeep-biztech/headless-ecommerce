@@ -2,8 +2,6 @@
 
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import { Breadcrumb } from "headless-ui-components/Utilities";
-import { FilterIcon } from "headless-ui-components/FilterPanel";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import ProductListFilterPanel from "./ProductListFilterPanel";
@@ -35,10 +33,7 @@ import {
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
   DEFAULT_IMAGE_PATH,
 } from "@/constants";
-import {
-  isMobile,
-  generateProductLink as generateProductLinkHelper,
-} from "@/utils/helpers";
+import { generateProductLink as generateProductLinkHelper } from "@/utils/helpers";
 import Cookies from "js-cookie";
 import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
 import { useSetting } from "@/contexts/SettingContext";
@@ -159,7 +154,7 @@ const ProductListLayout = ({
   }, [isCategoryPage, isSearchPage, categoryDetail?.name, searchPageTitle]);
 
   const currentView = useMemo(
-    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
+    () => searchParams.get("view") ?? "grid",
     [searchParams]
   );
 
@@ -589,14 +584,16 @@ const ProductListLayout = ({
   ) {
     return (
       <>
-        <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
-        <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+        <Breadcrumb
+          LinkComponent={BreadcrumbLink}
+          items={breadcrumbItems}
+          breadcrumbWrapperClassName="border-t border-b bg-lightbg"
+        />
+        <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px] py-7 md:py-10">
           <div className="container container-small">
-            <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
-              <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
-                {pageTitle}
-              </h1>
-            </div>
+            <h1 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-4 xl:mb-8 text-left leading-[1.2]">
+              {pageTitle}
+            </h1>
             <ProductListNotFound />
           </div>
         </section>
@@ -618,11 +615,15 @@ const ProductListLayout = ({
         />
       )}
       {isCategoryDetailLoading ? (
-        <ProductListBreadcrumbsSkeleton />
+        <ProductListBreadcrumbsSkeleton className="border-t border-b bg-lightbg" />
       ) : (
-        <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+        <Breadcrumb
+          LinkComponent={BreadcrumbLink}
+          items={breadcrumbItems}
+          breadcrumbWrapperClassName="border-t border-b bg-lightbg"
+        />
       )}
-      <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+      <section className="product-list pb-[40px] xl:pb-[54px] 2xl:pb-[70px] py-7 md:py-10">
         <div className="container container-small">
           {recentlyOrderedAlert && (
             <Alert
@@ -639,23 +640,13 @@ const ProductListLayout = ({
             />
           )}
           {isCategoryDetailLoading ? (
-            <div className="mb-6 xl:mb-10 max-[767px]:justify-center">
+            <div className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-4 xl:mb-8 text-left leading-[1.2]">
               <div className="bg-gray-300 skeleton h-10 md:h-14 rounded-md w-full md:w-96 mt-2"></div>
             </div>
           ) : (
-            <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
-              <FilterIcon
-                label={localization.products.filter}
-                isOpen={isFilterSidebarOpen}
-                onClick={() => setIsFilterSidebarOpen(true)}
-                ImageComponent={Image}
-                iconSrc="/images/icons/filter.svg"
-                title={localization.products.filter}
-              />
-              <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
-                {pageTitle}
-              </h1>
-            </div>
+            <h1 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-4 xl:mb-8 text-left leading-[1.2]">
+              {pageTitle}
+            </h1>
           )}
           <div className="flex flex-wrap">
             {filterState.isLoading ? (
@@ -701,6 +692,8 @@ const ProductListLayout = ({
                   isLoadingMore={productState.isLoadingMore}
                   hasMore={productState.hasMore}
                   setSentinelRef={setSentinelRef}
+                  isFilterSidebarOpen={isFilterSidebarOpen}
+                  setIsFilterSidebarOpen={setIsFilterSidebarOpen}
                 />
                 {customerInfo && (
                   <>
