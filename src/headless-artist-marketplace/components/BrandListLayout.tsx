@@ -9,26 +9,22 @@ import {
   Filters,
   SearchParams,
 } from "headless-artist-marketplace/Brand";
-import { useLocalization } from "@/contexts/LocalizationContext";
 import {
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID,
   DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_LIST,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_LIST,
   DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_PRODUCT_GRID,
 } from "@/constants";
-import { isDesktop, isMobile } from "@/utils/helpers";
+import { isDesktop } from "@/utils/helpers";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { useBrandDetail } from "./useBrandDetail";
-import ProductListFilterPanelSkeleton from "../ProductList/Skeleton/ProductListFilterPanelSkeleton";
-import ProductListNotFound from "../ProductList/ProductListNotFound";
-import { FilterIcon } from "headless-ui-components/FilterPanel";
-import { useAppConfig } from "headless-ui-components/contexts";
+import ProductListFilterPanelSkeleton from "@/components/ProductList/Skeleton/ProductListFilterPanelSkeleton";
+import ProductListNotFound from "@/components/ProductList/ProductListNotFound";
 import { fetchClient } from "@/lib/fetchClient";
 import { API_ROUTES } from "@/constants/apiRoutes";
 
 interface BrandListLayoutProps {
-  brandDetail: ArtistMarketplaceAPI.GetBrandDetailResult;
   brandUrlKey?: string;
   searchParams: URLSearchParams;
   currencySettings: WidgetAPI.Currency;
@@ -44,7 +40,6 @@ interface BrandListLayoutProps {
 }
 
 const BrandListLayout = ({
-  brandDetail,
   brandUrlKey,
   searchParams,
   currencySettings,
@@ -55,13 +50,11 @@ const BrandListLayout = ({
   validateLocale,
   defaultCurrency,
 }: BrandListLayoutProps) => {
-  const { ImageComponent } = useAppConfig();
   const { generateFilterCriteria } = useBrandDetail(
     changeUrl,
     findCategoryById,
     validateLocale
   );
-  const { localization } = useLocalization();
   const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
   const hasFetchedInitialData = useRef<boolean>(false);
   const [isFetchingInitialData, setIsFetchingInitialData] =
@@ -118,7 +111,7 @@ const BrandListLayout = ({
   }, [productState]);
 
   const currentView = useMemo(
-    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
+    () => searchParams.get("view") ?? "grid",
     [searchParams]
   );
 
@@ -269,7 +262,7 @@ const BrandListLayout = ({
 
         const response: ArtistMarketplaceAPI.GetBrandProductListResponse =
           await fetchClient.endpoint(API_ROUTES.GET_BRAND_PRODUCTS).get({
-            brandUrlKey,
+            brandUrlKey: brandUrlKey ?? "",
             pageNumber,
             pageSize: currentRowsPerPage,
             sortableAttribute: parsedSearchParams.sortableAttribute,
@@ -461,21 +454,6 @@ const BrandListLayout = ({
 
   return (
     <>
-      {!isDesktop() && (
-        <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 max-[767px]:justify-center">
-          <FilterIcon
-            label={localization.products.filter}
-            isOpen={isFilterSidebarOpen}
-            onClick={() => setIsFilterSidebarOpen(true)}
-            ImageComponent={ImageComponent}
-            iconSrc="/images/icons/filter.svg"
-            title={localization.products.filter}
-          />
-          <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
-            {brandDetail?.artist?.name}
-          </h1>
-        </div>
-      )}
       <div className="flex flex-wrap" id="brand-list-layout">
         {filterState.isLoading ? (
           <ProductListFilterPanelSkeleton />
@@ -522,6 +500,8 @@ const BrandListLayout = ({
             changeUrl={changeUrl}
             findCategoryById={findCategoryById}
             validateLocale={validateLocale}
+            isFilterSidebarOpen={isFilterSidebarOpen}
+            setIsFilterSidebarOpen={setIsFilterSidebarOpen}
           />
         )}
 

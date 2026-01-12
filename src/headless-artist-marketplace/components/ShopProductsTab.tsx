@@ -55,12 +55,8 @@ const ShopProductsTab = ({
         title={localization.products.featuredProducts}
         getBrandFeaturedProductsUrl={API_ROUTES.GET_BRAND_FEATURED_PRODUCTS}
       />
-      <section
-        className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]"
-        id="brand-list-layout"
-      >
+      <section id="brand-list-layout">
         <BrandListLayout
-          brandDetail={brandDetail}
           brandUrlKey={brandDetail.artist.brandPageUrlKey}
           searchParams={searchParams}
           currencySettings={currencySettings}

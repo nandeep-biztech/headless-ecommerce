@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
 const AllArtworksContainer = dynamic(() => import("./AllArtworksContainer"), {
   ssr: false,
@@ -92,12 +93,18 @@ const useIntersectionObserver = (options = {}) => {
 const AllArtworksContainerWrapper = ({
   urlKey = "",
 }: AllArtworksContainerWrapperProps) => {
+  const { localization } = useLocalization();
   const containerRef = useRef<HTMLDivElement>(null);
   const hasFetchedRef = useRef(false);
   const { observerRef, isIntersecting } = useIntersectionObserver();
 
   // Initialize SEO with loading state
-  useSEODetails();
+  const { setSEODetails } = useSEODetails();
+  setSEODetails({
+    metaTitle: localization.general.allArtworks,
+    metaDescription: localization.general.allArtworks,
+    metaKeywords: localization.general.allArtworks,
+  });
 
   return (
     <div ref={observerRef} className="min-h-[400px] relative">

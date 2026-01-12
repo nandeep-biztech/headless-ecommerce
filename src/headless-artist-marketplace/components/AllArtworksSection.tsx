@@ -94,12 +94,7 @@ const AllArtworksSection = memo(
                   return (
                     <ArtworkCard
                       key={artwork.id}
-                      artwork={{
-                        id: artwork.id,
-                        artworkImage: artwork.thumbnail,
-                        artworkTitle: artwork.artworkName,
-                        artistName: artwork.artistName,
-                      }}
+                      artwork={artwork}
                       onClickPopup={true}
                       containerClassName="break-inside-avoid group"
                       imageContainerClassName="relative rounded-2xl overflow-hidden cursor-pointer transition-transform duration-300"

@@ -17,7 +17,6 @@ import { ProductAPI } from "headless-api-wrapper-types";
 import { ProductCardProps } from "headless-ui-components/Product";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
-import { useSEODetails } from "@/hooks/useSEODetails";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import { BreadcrumbItem } from "@/types/productList.types";
 import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
@@ -99,7 +98,6 @@ const useArtworkData = (
   const [pagination, setPagination] = useState(initialPagination);
   const [isLoading, setIsLoading] = useState(false);
   const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [isDataLoaded, setIsDataLoaded] = useState(false);
 
   const fetchArtworks = useCallback(
     async (page: number = 1, append: boolean = false) => {
@@ -107,61 +105,52 @@ const useArtworkData = (
 
       isFetchingRef.current = true;
 
+      // Set loading state
+      if (append) {
+        setIsLoadingMore(true);
+      } else {
+        setIsLoading(true);
+      }
+
       try {
-        if (append) {
-          setIsLoadingMore(true);
-        } else {
-          setIsLoading(true);
-        }
-
         const response = await (isBrandPage
-          ? getBrandAllArtworks({
-              urlKey,
-              page,
-              limit: ITEMS_PER_PAGE,
-            })
-          : getAllArtworks({
-              urlKey,
-              page,
-              limit: ITEMS_PER_PAGE,
-            }));
+          ? getBrandAllArtworks({ urlKey, page, limit: ITEMS_PER_PAGE })
+          : getAllArtworks({ urlKey, page, limit: ITEMS_PER_PAGE }));
 
-        const fetchedArtworks = response.data?.artworks || [];
-        const paginationData = response.data?.pagination;
+        const { artworks: fetchedArtworks = [], pagination: paginationData } =
+          response.data || {};
 
+        // Update artworks state
         setArtworks((prev) => {
           if (!append) {
-            setIsDataLoaded(true);
             return fetchedArtworks;
           }
 
+          // Filter out duplicates and append new artworks
           const existingIds = new Set(
             prev.map((item: ArtistMarketplaceAPI.AllArtworks) => item.id)
           );
-          const uniqueNewArtworks = fetchedArtworks.filter(
+          const uniqueArtworks = fetchedArtworks.filter(
             (item: ArtistMarketplaceAPI.AllArtworks) =>
               !existingIds.has(item.id)
           );
-
-          return [...prev, ...uniqueNewArtworks];
+          return [...prev, ...uniqueArtworks];
         });
 
-        // Calculate hasMore based on pagination
-        const total = paginationData?.total || 0;
-        const currentPage = paginationData?.currentPage || page;
-        const limit = paginationData?.limit || ITEMS_PER_PAGE;
-        const hasMore = currentPage * limit < total;
-
+        // Update pagination
+        const {
+          total = 0,
+          currentPage: current = page,
+          limit = ITEMS_PER_PAGE,
+        } = paginationData || {};
         setPagination({
           total,
-          currentPage,
-          hasMore,
+          currentPage: current,
+          hasMore: current * limit < total,
         });
-      } catch (err) {
-        console.error("Failed to fetch all artworks:", err);
-        if (!append) {
-          setArtworks([]);
-        }
+      } catch (error) {
+        console.error("Failed to fetch artworks:", error);
+        if (!append) setArtworks([]);
       } finally {
         isFetchingRef.current = false;
         setIsLoading(false);
@@ -174,7 +163,6 @@ const useArtworkData = (
   useEffect(() => {
     setArtworks([]);
     setPagination(initialPagination);
-    setIsDataLoaded(false);
 
     if (hasFetchedRef.current) {
       hasFetchedRef.current = false;
@@ -198,7 +186,6 @@ const useArtworkData = (
     pagination,
     isLoading,
     isLoadingMore,
-    isDataLoaded,
     fetchArtworks,
     ITEMS_PER_PAGE,
   };
@@ -333,16 +320,9 @@ const AllArtworksContainer = ({
 }: Props) => {
   const { localization, storeURL } = useLocalization();
   const { getDefaultConfig } = useProductCard("product-slider");
-  const { setSEODetails } = useSEODetails();
 
-  const {
-    artworks,
-    pagination,
-    isLoading,
-    isLoadingMore,
-    isDataLoaded,
-    fetchArtworks,
-  } = useArtworkData(isBrandPage, urlKey, isVisible, hasFetchedRef);
+  const { artworks, pagination, isLoading, isLoadingMore, fetchArtworks } =
+    useArtworkData(isBrandPage, urlKey, isVisible, hasFetchedRef);
 
   const {
     selectedArtwork,
@@ -406,17 +386,6 @@ const AllArtworksContainer = ({
 
     return items;
   }, [localization.general.home, storeURL, isBrandPage]);
-
-  // Set SEO details when component is visible and not a brand page
-  useEffect(() => {
-    if (isVisible && !isBrandPage && isDataLoaded) {
-      setSEODetails({
-        metaTitle: localization.general.allArtworks,
-        metaDescription: localization.general.allArtworks,
-        metaKeywords: localization.general.allArtworks,
-      });
-    }
-  }, [isVisible, isBrandPage, isDataLoaded, setSEODetails]);
 
   if (isLoading) {
     return (

@@ -1,4 +1,5 @@
 import { API_ROUTES } from "@/constants/apiRoutes";
+import { getBrandFeaturedProducts } from "@/headless-artist-marketplace/actions/brand";
 import { fetchClient } from "@/lib/fetchClient";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { useCallback, useState } from "react";
@@ -8,7 +9,8 @@ export type ProductType =
   | "trending"
   | "newArrivals"
   | "branded"
-  | "crossSell";
+  | "crossSell"
+  | "artworkProductSlider";
 
 export const useProductTypes = () => {
   const [products, setProducts] = useState<ProductAPI.Product[] | undefined>(
@@ -19,31 +21,37 @@ export const useProductTypes = () => {
   >(undefined);
   const [loading, setLoading] = useState<boolean>(false);
 
-  const fetchProductByType = useCallback(async (type: ProductType) => {
-    try {
-      setLoading(true);
-      if (type === "branded") {
-        const response: ProductAPI.BrandedProductResponse = await fetchClient
-          .endpoint(API_ROUTES.GET_PRODUCTS)
-          .get({ type });
-        setBrandedProducts(response);
-      } else if (type === "crossSell") {
-        const response: ProductAPI.Product[] = await fetchClient
-          .endpoint(API_ROUTES.GET_PRODUCTS)
-          .get({ type });
-        setProducts(response);
-      } else {
-        const response: ProductAPI.Product[] = await fetchClient
-          .endpoint(API_ROUTES.GET_PRODUCTS)
-          .get({ type });
-        setProducts(response);
+  const fetchProductByType = useCallback(
+    async (type: ProductType, urlKey?: string) => {
+      try {
+        setLoading(true);
+        if (type === "branded") {
+          const response: ProductAPI.BrandedProductResponse = await fetchClient
+            .endpoint(API_ROUTES.GET_PRODUCTS)
+            .get({ type });
+          setBrandedProducts(response);
+        } else if (type === "crossSell") {
+          const response: ProductAPI.Product[] = await fetchClient
+            .endpoint(API_ROUTES.GET_PRODUCTS)
+            .get({ type });
+          setProducts(response);
+        } else if (type === "artworkProductSlider" && urlKey) {
+          const response = await getBrandFeaturedProducts({ urlKey });
+          setProducts(response.data?.products || []);
+        } else {
+          const response: ProductAPI.Product[] = await fetchClient
+            .endpoint(API_ROUTES.GET_PRODUCTS)
+            .get({ type });
+          setProducts(response);
+        }
+      } catch (error) {
+        console.error(`Failed to fetch ${type} products:`, error);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      console.error(`Failed to fetch ${type} products:`, error);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    []
+  );
 
   return { products, brandedProducts, loading, fetchProductByType };
 };

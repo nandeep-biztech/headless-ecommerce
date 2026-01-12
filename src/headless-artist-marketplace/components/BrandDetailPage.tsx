@@ -22,15 +22,20 @@ import { PRODUCT_LIST_INITIAL_CATEGORIES_SHOWN } from "@/constants";
 import { findCategoryById } from "@/utils/category";
 import { validateLocale } from "@/utils/currency";
 import Cookies from "js-cookie";
-import ProductListBreadcrumbsSkeleton from "../ProductList/Skeleton/ProductListBreadcrumbSkeleton";
+import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
-import Breadcrumb from "./Breadcrumb";
 import BrandTabs from "./BrandTabs";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import NotFound from "@/app/[locale]/(ecommerce)/not-found";
 import { useScrollTop } from "@/hooks/useScrollTop";
+import { Breadcrumb } from "headless-ui-components/Utilities";
+import Link from "next/link";
+
+const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
+  <Link {...props} />
+);
 
 interface BrandDetailPageProps {
   urlKey: string;
@@ -140,7 +145,7 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
 
   const changeUrl = useCallback(
     (url: string) => {
-      window.history.pushState(null, "", `?${decodeURI(url)}`);
+      window.history.pushState(null, "", `${decodeURI(url)}`);
       handleScrollToTop("brand-list-layout");
     },
     [handleScrollToTop]
@@ -211,7 +216,11 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
           length={2}
         />
       ) : (
-        <Breadcrumb items={breadcrumbItems} />
+        <Breadcrumb
+          items={breadcrumbItems}
+          LinkComponent={BreadcrumbLink}
+          breadcrumbWrapperClassName="border-t border-b bg-lightbg"
+        />
       )}
       <section className="branded-product mb-[40px] xl:mb-[54px] 2xl:mb-[70px]">
         <BrandBanner brandDetail={brandDetailState.brandDetail} />

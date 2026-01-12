@@ -25,7 +25,7 @@ const ProductDetailPage = dynamic(
 const CMSPage = dynamic(() => import("@/components/CMSPage/CMSPage"), {});
 
 const BrandDetailPage = dynamic(
-  () => import("@/components/Brand/BrandDetailPage")
+  () => import("@/headless-artist-marketplace/components/BrandDetailPage")
 );
 
 export async function generateMetadata(props: {
