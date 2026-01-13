@@ -172,6 +172,7 @@ export const useProductPriceCalculation = (
     dateFrom: Date | null;
     dateTo: Date | null;
     price: number | null;
+    savePercentage: number | null;
   };
 
   const normalizeTier = useCallback(
@@ -194,127 +195,12 @@ export const useProductPriceCalculation = (
         priceType: (tier?.priceType ?? "").toString(),
         dateFrom,
         dateTo,
-        price: tier?.price == null ? null : Number(tier.price),
+        price: tier?.price == null ? 0 : Number(tier.price),
+        savePercentage:
+          tier?.savePercentage == null ? 0 : Number(tier.savePercentage),
       };
     },
     [parseDateValue]
-  );
-
-  const getActualPrice = useCallback(
-    (
-      basePrice: number,
-      mageworxOptionTypePrice?: Array<{
-        storeId: string;
-        priceType: string;
-        price: number;
-      }>
-    ): number => {
-      if (mageworxOptionTypePrice && mageworxOptionTypePrice.length > 0) {
-        const fixedPrice = mageworxOptionTypePrice.find(
-          (p) => p.priceType === "fixed"
-        );
-        if (fixedPrice && typeof fixedPrice.price === "number") {
-          return fixedPrice.price;
-        }
-      }
-      return basePrice;
-    },
-    []
-  );
-
-  const getEffectiveTierPrice = useCallback(
-    (
-      tier: NormalizedTier,
-      actualPrice: number,
-      basePrice: number,
-      basePriceExclTax: number,
-      includeTaxCalculation: boolean = false,
-      optionValuePrice?: number
-    ): {
-      price: number;
-      priceExclTax: number;
-      savedPercentage: number | null;
-    } => {
-      const tierPriceType = tier.priceType;
-      const percentRaw = tier.price;
-
-      if (
-        tierPriceType === "percentage_discount" &&
-        typeof percentRaw === "number" &&
-        !Number.isNaN(percentRaw)
-      ) {
-        const percent = Math.max(0, Math.min(100, percentRaw));
-        const discountedPrice = actualPrice - (actualPrice * percent) / 100;
-
-        if (includeTaxCalculation) {
-          const taxPrice =
-            actualPrice > 0 && actualPrice < basePrice
-              ? basePrice - actualPrice
-              : 0;
-          const taxDiscountedPrice = (taxPrice * percent) / 100;
-          const finalPrice = discountedPrice + taxDiscountedPrice;
-          return {
-            price: finalPrice,
-            priceExclTax: finalPrice,
-            savedPercentage: percentRaw,
-          };
-        }
-
-        return {
-          price: discountedPrice,
-          priceExclTax: discountedPrice,
-          savedPercentage: percentRaw,
-        };
-      }
-
-      const fixedCandidate = tier.price;
-      const effectiveFixed =
-        typeof fixedCandidate === "number" &&
-        !Number.isNaN(fixedCandidate) &&
-        fixedCandidate != null
-          ? fixedCandidate
-          : basePrice;
-
-      if (includeTaxCalculation) {
-        const discountPercent = (actualPrice - effectiveFixed) / actualPrice;
-        const taxPrice =
-          actualPrice > 0 && actualPrice < basePrice
-            ? basePrice - actualPrice
-            : 0;
-        const discountedTax = taxPrice * (1 - discountPercent);
-        const finalPrice = effectiveFixed + discountedTax;
-        return {
-          price: finalPrice,
-          priceExclTax: finalPrice,
-          savedPercentage: discountPercent,
-        };
-      }
-
-      let savedPercentage: number | null = null;
-      let finalTierPrice = effectiveFixed;
-      let finalTierPriceExclTax = basePriceExclTax;
-
-      if (actualPrice > 0 && effectiveFixed < actualPrice) {
-        savedPercentage = ((actualPrice - effectiveFixed) / actualPrice) * 100;
-        if (
-          optionValuePrice != null &&
-          typeof optionValuePrice === "number" &&
-          optionValuePrice !== actualPrice
-        ) {
-          finalTierPrice = effectiveFixed;
-          finalTierPriceExclTax = basePriceExclTax;
-        }
-      } else if (basePrice > 0 && effectiveFixed < basePrice) {
-        savedPercentage = ((basePrice - effectiveFixed) / basePrice) * 100;
-      }
-
-      return {
-        price: finalTierPrice,
-        priceExclTax: finalTierPriceExclTax,
-        savedPercentage,
-      };
-    },
-    []
   );
 
   const filterApplicableTiers = useCallback(
@@ -344,7 +230,7 @@ export const useProductPriceCalculation = (
       tierPrices: ProductAPI.CustomOptionTierPrice[],
       basePrice: number,
       basePriceExclTax: number,
-      mageworxOptionTypePrice?: Array<{
+      _mageworxOptionTypePrice?: Array<{
         storeId: string;
         priceType: string;
         price: number;
@@ -378,7 +264,6 @@ export const useProductPriceCalculation = (
         };
       }
 
-      const actualPrice = getActualPrice(basePrice, mageworxOptionTypePrice);
       const normalizedTiers = tierPrices.map(normalizeTier).filter((tier) => {
         const qtyCheck =
           typeof tier.qty === "number" && !Number.isNaN(tier.qty);
@@ -401,45 +286,27 @@ export const useProductPriceCalculation = (
       }
 
       const bestEffectiveTier = applicableTiers.reduce((best, tier) => {
-        const current = getEffectiveTierPrice(
-          tier,
-          actualPrice,
-          basePrice,
-          basePriceExclTax,
-          true
-        );
-        const bestCurrent = getEffectiveTierPrice(
-          best,
-          actualPrice,
-          basePrice,
-          basePriceExclTax,
-          true
-        );
-        return current.price < bestCurrent.price ? tier : best;
+        return (tier.price ?? 0) < (best.price ?? 0) ? tier : best;
       });
 
-      return getEffectiveTierPrice(
-        bestEffectiveTier,
-        actualPrice,
-        basePrice,
-        basePriceExclTax,
-        true
-      );
+      return {
+        price: bestEffectiveTier.price ?? 0,
+        priceExclTax: bestEffectiveTier.price ?? 0,
+        savedPercentage: bestEffectiveTier.savePercentage ?? 0,
+      };
     },
     [
-      customerGroupId,
-      getActualPrice,
+      quantityEnabledAttributeId,
       normalizeTier,
       isCurrentDateWithinRange,
       filterApplicableTiers,
-      getEffectiveTierPrice,
     ]
   );
 
   const getCustomOptionTierPriceStringsForValue = useCallback(
     (
       tierPrices: ProductAPI.CustomOptionTierPrice[],
-      basePrice: number,
+      _basePrice: number, // Not used
       value: ProductAPI.OptionValue,
       localization?: {
         buy: string;
@@ -457,10 +324,6 @@ export const useProductPriceCalculation = (
       const eachAndText = localization?.eachAnd ?? "each and";
       const savePercentageText = localization?.savePercentage ?? "save";
 
-      const actualPrice = getActualPrice(
-        basePrice,
-        value.mageworxOptionTypePrice
-      );
       const normalizedTiers = tierPrices.map(normalizeTier).filter((tier) => {
         const qtyCheck = !Number.isNaN(Number(tier.qty));
         const dateCheck = isCurrentDateWithinRange(tier.dateFrom, tier.dateTo);
@@ -473,60 +336,40 @@ export const useProductPriceCalculation = (
         customerGroupId
       );
 
-      // Calculate effective prices for all tiers
-      const tiersWithPrices = applicableTiers
-        .sort((a, b) => a.qty - b.qty)
-        .map((tier) => ({
-          tier,
-          effectivePrice: getEffectiveTierPrice(
-            tier,
-            actualPrice,
-            basePrice,
-            basePrice,
-            false,
-            value.price
-          ),
-        }));
-
       // Deduplicate tiers with same quantity, price and percentage
       const uniqueTiersMap = new Map<
         string,
-        (typeof tiersWithPrices)[number]
+        (typeof applicableTiers)[number]
       >();
-      tiersWithPrices.forEach(({ tier, effectivePrice }) => {
-        const uniqueKey = `${tier.qty}_${effectivePrice.price}_${
-          effectivePrice.savedPercentage ?? "null"
+      applicableTiers.forEach((tier) => {
+        const uniqueKey = `${tier.qty}_${tier.price}_${
+          tier.savePercentage ?? "null"
         }`;
         if (!uniqueTiersMap.has(uniqueKey)) {
-          uniqueTiersMap.set(uniqueKey, { tier, effectivePrice });
+          uniqueTiersMap.set(uniqueKey, tier);
         }
       });
 
       // Generate strings from unique tiers
       return Array.from(uniqueTiersMap.values())
-        .sort((a, b) => a.tier.qty - b.tier.qty)
-        .map(({ tier, effectivePrice }) => {
-          const formattedPrice = formatPrice(effectivePrice.price);
-          const savedPercentage = effectivePrice.savedPercentage;
+        .sort((a, b) => a.qty - b.qty)
+        .map((tier) => {
+          const formattedPrice = formatPrice(tier.price ?? 0);
+          const savedPercentage = tier.savePercentage ?? 0;
 
-          if (savedPercentage !== null && savedPercentage > 0) {
-            return `${buyText} ${tier.qty} (${value.title})
-            ${forText} <span class="font-semibold">${formattedPrice}</span> ${eachAndText} ${savePercentageText.replace(
-              "{{save}}",
-              Math.round(savedPercentage).toString()
-            )}`;
-          }
-          return "";
+          return `${buyText} ${tier.qty} (${value.title})
+          ${forText} <span class="font-semibold">${formattedPrice}</span> ${eachAndText} ${savePercentageText.replace(
+            "{{save}}",
+            Math.round(savedPercentage).toString()
+          )}`;
         });
     },
     [
       customerGroupId,
       formatPrice,
-      getActualPrice,
       normalizeTier,
       isCurrentDateWithinRange,
       filterApplicableTiers,
-      getEffectiveTierPrice,
     ]
   );
 
