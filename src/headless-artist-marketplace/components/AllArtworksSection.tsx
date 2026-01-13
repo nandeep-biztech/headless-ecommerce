@@ -97,7 +97,7 @@ const AllArtworksSection = memo(
                       artwork={artwork}
                       onClickPopup={true}
                       containerClassName="break-inside-avoid group"
-                      imageContainerClassName="relative rounded-2xl overflow-hidden cursor-pointer transition-transform duration-300"
+                      imageContainerClassName="relative rounded-2xl overflow-hidden cursor-pointer transition-transform duration-300 border border-[#efefef]"
                       imageDetailsContainerClassName="p-0"
                       imageClassName="w-full h-auto object-cover transition-transform duration-500 ease-in group-hover:scale-110 cursor-pointer"
                       artworkDetailsContainerClassName="text-center mt-3 md:mt-4"
@@ -140,4 +140,3 @@ const AllArtworksSection = memo(
 AllArtworksSection.displayName = "AllArtworksSection";
 
 export default AllArtworksSection;
-

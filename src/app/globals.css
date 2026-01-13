@@ -60,14 +60,16 @@ a {
     @apply text-sm font-medium min-h-11 py-1 px-4 rounded-3xl border border-slate-900 lg:text-base lg:font-bold lg:leading-7 lg:min-h-[50px] lg:py-2;
   }
   .btn-primary {
-    @apply btn-common bg-primary text-white relative overflow-hidden z-[1] hover:border-primary min-h-[38px] lg:min-h-[44px];
-    &:hover {
-      &::after {
-        @apply w-full;
-      }
-      span,
-      i {
-        @apply text-primary;
+    @apply btn-common bg-primary border-primary text-white relative overflow-hidden z-[1] hover:border-primary min-h-[32px] md:min-h-[38px] lg:min-h-[44px];
+    @media (min-width: 1024px) {
+      &:hover {
+        &::after {
+          @apply w-full;
+        }
+        span,
+        i {
+          @apply text-primary;
+        }
       }
     }
     &::after {

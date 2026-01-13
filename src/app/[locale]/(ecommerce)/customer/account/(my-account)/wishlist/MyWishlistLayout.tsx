@@ -75,6 +75,10 @@ const MyWishlistLayout = ({
   );
   const { getDefaultConfig } = useProductCard("wishlist");
 
+  const { artistMarketPlaceSettings } = useSetting();
+  const isArtistMarketplaceEnabled =
+    artistMarketPlaceSettings.isArtistMarketplaceEnable;
+
   const [wishlistState, setWishlistState] = useState<{
     items: WishlistAPI.WishlistItem[] | undefined;
     isLoading: boolean;
@@ -407,6 +411,8 @@ const MyWishlistLayout = ({
                 ...getDefaultConfig({} as ProductAPI.Product),
                 onWishlistClick: handleWishlistClick,
                 onShopNowClick: handleShopNowClick,
+                isArtistMarketPlaceEnabled: isArtistMarketplaceEnabled,
+                showArtistName: isArtistMarketplaceEnabled,
                 cardTheme: "wishlist",
               }}
               generateProductLink={generateProductLink}
