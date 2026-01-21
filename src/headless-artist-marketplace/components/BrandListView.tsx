@@ -66,7 +66,7 @@ const BrandListView = ({
   return (
     <>
       {view === "grid" ? (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8">
           {products.map((product) => (
             <div key={getProductKey(product)}>
               <ProductCard
@@ -83,8 +83,6 @@ const BrandListView = ({
                   imageUrl: product.baseImage,
                 })}
                 isArtistMarketPlaceEnabled={true}
-                showArtistName={true}
-                showRatings={false}
               />
             </div>
           ))}
@@ -107,7 +105,6 @@ const BrandListView = ({
                 ...("wishlistItemId" in product && {
                   imageUrl: product.baseImage,
                 }),
-                showRatings: false,
               }}
               generateProductLink={generateProductLink}
               showSocialMediaShare={showSocialMediaShare}

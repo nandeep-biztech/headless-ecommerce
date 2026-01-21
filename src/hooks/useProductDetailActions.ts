@@ -541,6 +541,11 @@ export const useProductDetailActions = ({
               isPdEnable: baseProduct.isPdEnable,
               designLink: baseProduct.designLink,
             },
+            sumOfOptionsPrice:
+              data.options?.reduce(
+                (sum, option) => sum + (option.price || 0),
+                0
+              ) || 0,
             qtyEnabledAttribute: Boolean(quantityEnabledAttribute),
             // Check for form-based options and create cart_data structure
             ...(() => {

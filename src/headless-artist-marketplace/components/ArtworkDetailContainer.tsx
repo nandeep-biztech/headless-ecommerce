@@ -250,15 +250,12 @@ const ArtworkDetailContainer = ({
   // Set SEO details when artwork detail is loaded
   useEffect(() => {
     if (artworkDetail && isDataLoaded) {
-      const title = `${artworkDetail.artworkName} by ${artworkDetail.artistName} | Artist Marketplace`;
-      const description = artworkDetail.artistDescription
-        ? artworkDetail.artistDescription.substring(0, 160)
-        : `Discover ${artworkDetail.artworkName} by ${artworkDetail.artistName}. Browse ${artworkDetail.numberOfArtworks} designs and shop related products.`;
+      const title = `${artworkDetail.artworkName} ${localization.general.by} ${artworkDetail.artistName}`;
 
       setSEODetails({
         metaTitle: title,
-        metaDescription: description,
-        metaKeywords: `${artworkDetail.artworkName}, ${artworkDetail.artistName}, artwork, artist marketplace, design`,
+        metaDescription: title,
+        metaKeywords: title,
       });
     }
   }, [artworkDetail, isDataLoaded, setSEODetails]);
@@ -348,10 +345,10 @@ const ArtworkDetailContainer = ({
                 </div>
 
                 {/* Description */}
-                {artworkDetail.artistDescription && (
+                {artworkDetail.artworkDescription && (
                   <div className="mb-6 max-w-[700px]">
                     <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-                      {artworkDetail.artistDescription}
+                      {artworkDetail.artworkDescription}
                     </p>
                   </div>
                 )}
@@ -399,7 +396,7 @@ const ArtworkDetailContainer = ({
       <StickyShareButtons
         url={shareUrl}
         title={shareTitle}
-        description={artworkDetail.artistDescription}
+        description={artworkDetail.artworkDescription}
         image={artworkDetail.thumbnail}
       />
 

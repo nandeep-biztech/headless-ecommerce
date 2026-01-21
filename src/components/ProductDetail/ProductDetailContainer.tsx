@@ -53,11 +53,10 @@ import { ProductSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
 import { useQuoteDetails } from "headless-rfq/contexts";
-import ArtistDetails from "../ArtistMarketplace/ArtistDetails";
-import ArtworkProductContainer from "./ArtworkProductContainer";
-import ArtistProductSection from "./ArtistProductSection";
-import getBrandFeaturedCollectionsMockData from "./getBrandFeaturedCollections.json";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
+import { ArtistDetails } from "headless-artist-marketplace/ProductDetail";
+import ArtworkProductsContainerWrapper from "@/headless-artist-marketplace/components/ArtworkProductsContainerWrapper";
+import ArtistProductsContainerWrapper from "@/headless-artist-marketplace/components/ArtistProductsContainerWrapper";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -719,28 +718,13 @@ const ProductDetailContainer = ({
     }
   }, [baseProduct.id, trackViewItemEvent, productDetailsForAnalytics]);
 
-  // Transform mock data to match ProductAPI.Product type
-  const transformedFeaturedProducts = useMemo(() => {
-    return getBrandFeaturedCollectionsMockData.data.featuredProducts.map(
-      (product) => ({
-        ...product,
-        mediaGalleryEntries: product.mediaGalleryEntries.map((entry) => ({
-          ...entry,
-          label: entry.label ?? "",
-        })),
-      })
-    ) as ProductAPI.Product[];
-  }, []);
+  const artistUrlKey = useMemo(() => {
+    return baseProduct.artistDetails?.brandPageUrlKey?.split("/")[1] ?? "";
+  }, [baseProduct.artistDetails?.brandPageUrlKey]);
 
-  // const { getDefaultConfig } = useProductCard("product-list");
-  // const productCardConfig = useCallback(
-  //   (product: ProductAPI.Product): ProductCardProps => ({
-  //     ImageComponent: Image,
-  //     LinkComponent: Link,
-  //     ...getDefaultConfig(product),
-  //   }),
-  //   [getDefaultConfig]
-  // );
+  const artworkUrlKey = useMemo(() => {
+    return baseProduct.artworkDetails?.viewDetailUrl?.split("/").pop() ?? "";
+  }, [baseProduct.artworkDetails?.viewDetailUrl]);
 
   return (
     <>
@@ -787,7 +771,7 @@ const ProductDetailContainer = ({
         />
       )}
       <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-        <div className="container container-small">
+        <div className="container container-small mx-auto px-4 py-7 md:py-10 !pb-0 mb-0">
           {mergedAlert && (
             <Alert
               message={mergedAlert.message}
@@ -825,25 +809,12 @@ const ProductDetailContainer = ({
             >
               <HeadingElement
                 type="h1"
-                titleClass="text-2xl lg:text-3xl 2xl:text-4xl 4xl:text-5xl 4xl:leading-[58px] font-medium mb-3"
+                titleClass="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold text-left leading-[1.2] mb-4 xl:mb-8"
               >
                 {baseProduct?.name}
               </HeadingElement>
               {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
-                <ArtistDetails
-                  logoUrl={baseProduct.artistDetails.artistLogo}
-                  artistName={baseProduct.artistDetails.artistName || ""}
-                  artistPageUrl={
-                    baseProduct.artistDetails.artistUrlKey
-                      ? generateRoute(
-                          `${storeURL}${ROUTES.ARTIST_MARKETPLACE}`,
-                          {
-                            urlKey: baseProduct.artistDetails.artistUrlKey,
-                          }
-                        )
-                      : undefined
-                  }
-                />
+                <ArtistDetails artistDetails={baseProduct.artistDetails} />
               )}
               <div
                 className={`flex flex-wrap items-center justify-between gap-y-2${
@@ -888,9 +859,11 @@ const ProductDetailContainer = ({
                     </div>
                   )}
                 </div>
-                <p className="text-lightgray md:text-lg">
+                <p className="text-black md:text-lg font-medium">
                   {localization.orderDetails.sku}:{" "}
-                  <span className="font-medium">{baseProduct?.sku}</span>
+                  <span className="font-light text-lightgray">
+                    {baseProduct?.sku}
+                  </span>
                 </p>
               </div>
               <ProductPrice
@@ -924,7 +897,7 @@ const ProductDetailContainer = ({
               />
               {baseProduct?.customAttributes?.shortDescription && (
                 <div
-                  className={`text-lightgray mb-4 md:mb-7 md:text-lg${
+                  className={`text-lightgray mb-4 md:mb-7 md:text-base ${
                     isFetchingVariant ? "pointer-events-none opacity-20" : ""
                   }`}
                 >
@@ -1021,20 +994,15 @@ const ProductDetailContainer = ({
       />
       {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
         <>
-          <ArtworkProductContainer
-            artworkDetails={baseProduct.artworkDetails}
+          <ArtworkProductsContainerWrapper
+            artworkUrlKey={artworkUrlKey}
+            artistUrlKey={artistUrlKey}
           />
-          <ArtistProductSection
-            artistName={baseProduct.artistDetails.artistName}
-            artistLogo={baseProduct.artistDetails.artistLogo}
-            artistUrlKey={
-              baseProduct.artistDetails.artistUrlKey
-                ? generateRoute(`${storeURL}${ROUTES.ARTIST_MARKETPLACE}`, {
-                    urlKey: baseProduct.artistDetails.artistUrlKey,
-                  })
-                : undefined
+          <ArtistProductsContainerWrapper
+            artistDetails={
+              baseProduct.artistDetails as ProductAPI.ArtistDetails
             }
-            products={transformedFeaturedProducts}
+            brandUrlKey={artistUrlKey}
           />
         </>
       )}

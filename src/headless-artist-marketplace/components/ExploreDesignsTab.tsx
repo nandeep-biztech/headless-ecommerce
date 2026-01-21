@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { useSEODetails } from "@/hooks/useSEODetails";
 import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 
 const AllArtworksContainer = dynamic(
@@ -97,9 +96,6 @@ const ExploreDesignsTab = ({ brandUrlKey }: ExploreDesignsTabProps) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const hasFetchedRef = useRef(false);
   const { observerRef, isIntersecting } = useIntersectionObserver();
-
-  // Initialize SEO with loading state
-  useSEODetails();
 
   return (
     <div ref={observerRef} className="min-h-[400px] relative">

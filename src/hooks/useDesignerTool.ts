@@ -59,6 +59,7 @@ interface DesignerDataInput {
     };
     item: string;
   };
+  sumOfOptionsPrice?: number;
 }
 
 interface DesignerDataOutput {
@@ -348,6 +349,7 @@ const useDesignerTool = (
     configurableProduct,
     cartFormDataForFormBasedOptions,
     qtyEnabledAttribute = false,
+    sumOfOptionsPrice = 0,
   }: DesignerDataInput): DesignerDataOutput => {
     try {
       let designerLink = productDetails.designLink;
@@ -369,6 +371,11 @@ const useDesignerTool = (
               cart_data: btoa(
                 JSON.stringify([cartFormDataForFormBasedOptions.cart_data])
               ),
+            }
+          : {}),
+        ...(sumOfOptionsPrice
+          ? {
+              options_price: sumOfOptionsPrice.toString(),
             }
           : {}),
       };

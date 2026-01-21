@@ -159,7 +159,10 @@ const ProductListFilterPanel = ({
 
         return (
           <div key={`${section.label}-range`}>
-            <FilterSectionHeader label={section.label} />
+            <FilterSectionHeader
+              label={section.label}
+              labelClassName="text-base font-bold mb-1"
+            />
             <RangeSlider
               label={section.label}
               minValue={section.min ?? 0}
@@ -234,13 +237,13 @@ const ProductListFilterPanel = ({
 
   return (
     <div
-      className={`w-[300px] xl:w-[380px] 2xl:w-[415px] *:border-b *:mb-7 xl:*:mr-10 2xl:*:mr-20 *:pb-5 md:mr-8 max-[767px]:*:px-5 max-[767px]:overflow-x-auto max-[767px]:fixed max-[767px]:transform max-[767px]:top-0 max-[767px]:left-0 max-[767px]:bottom-0 max-[767px]:bg-white max-[767px]:z-[999] max-[767px]:transition-all max-[767px]:duration-300 max-[767px]:ease-in ${
+      className={`w-full lg:w-[220px] xl:w-[330px] *:border-b *:mb-7 *:pb-5 lg:mr-10 max-[991px]:mr-0 max-[991px]:*:px-5 max-[991px]:overflow-x-auto max-[991px]:fixed max-[991px]:transform max-[991px]:right-0 max-[991px]:left-0 max-[991px]:bottom-0 max-[991px]:bg-white max-[991px]:z-[999] max-[991px]:transition-all max-[991px]:duration-1000 max-[991px]:h-[calc(100vh-130px)] max-[991px]:ease-in-out ${
         isFilterSidebarOpen
-          ? "max-[767px]:translate-x-0"
-          : "max-[767px]:-translate-x-full"
+          ? "max-[991px]:bottom-[0%]"
+          : "max-[991px]:bottom-[-100%]"
       }`}
     >
-      <div className="flex justify-between items-center md:hidden !py-3">
+      <div className="flex justify-between items-center lg:hidden !py-3">
         <p className="text-lg font-semibold">{localization.products.filter}</p>
         <button onClick={() => setIsFilterSidebarOpen(false)}>
           <i className="fa-solid fa-xmark"></i>
@@ -283,7 +286,7 @@ const ProductListFilterPanel = ({
       )}
 
       {filterSection && filterSection.length > 0 && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {filterSection.map((section) => {
             // Check if the section should render
             const shouldRender =
@@ -295,7 +298,7 @@ const ProductListFilterPanel = ({
                   key={`${section.id ?? "range-slider"}-${section.label}-${
                     section.type
                   }`}
-                  className="pb-6 border-b border-gray-200 last:border-b-0"
+                  className="pb-4 border-b border-gray-200 last:border-b-0 last:pb-0"
                 >
                   {renderFilterSection(section)}
                 </div>

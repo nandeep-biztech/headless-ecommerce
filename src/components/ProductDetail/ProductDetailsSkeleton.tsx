@@ -4,8 +4,8 @@ import React from "react";
 const ProductDetailsSkeleton = () => {
   return (
     <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-      <ProductListBreadcrumbsSkeleton />
-      <div className="container container-small">
+      <ProductListBreadcrumbsSkeleton className="border-t border-b bg-lightbg" />
+      <div className="container container-small mx-auto px-4 py-7 md:py-10 !pb-0 mb-0">
         <div className="flex flex-wrap">
           <div className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px]">
             <div className="flex flex-col-reverse md:flex-row w-full">

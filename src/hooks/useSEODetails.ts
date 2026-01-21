@@ -17,23 +17,43 @@ export const useSEODetails = () => {
     metaTitle,
     metaDescription,
     metaKeywords,
+    robots,
   }: {
     metaTitle: string;
     metaDescription?: string;
     metaKeywords?: string;
+    robots?: string;
   }) => {
+    // Only manipulate DOM if we're in browser environment
+    if (typeof window === "undefined") return;
+
     document.title = metaTitle;
 
-    ["description", "keywords"].forEach((name, i) => {
-      const metaTag =
-        (document.querySelector(`meta[name="${name}"]`) as HTMLMetaElement) ||
+    // Update description meta tag
+    const descriptionTag =
+      (document.querySelector('meta[name="description"]') as HTMLMetaElement) ||
+      document.createElement("meta");
+    descriptionTag.name = "description";
+    descriptionTag.content = metaDescription ?? "";
+    if (!descriptionTag.parentNode) document.head.appendChild(descriptionTag);
+
+    // Update keywords meta tag
+    const keywordsTag =
+      (document.querySelector('meta[name="keywords"]') as HTMLMetaElement) ||
+      document.createElement("meta");
+    keywordsTag.name = "keywords";
+    keywordsTag.content = metaKeywords ?? "";
+    if (!keywordsTag.parentNode) document.head.appendChild(keywordsTag);
+
+    // Update robots meta tag
+    if (robots !== undefined) {
+      const robotsTag =
+        (document.querySelector('meta[name="robots"]') as HTMLMetaElement) ||
         document.createElement("meta");
-
-      metaTag.name = name;
-      metaTag.content = i === 0 ? metaDescription ?? "" : metaKeywords ?? "";
-
-      if (!metaTag.parentNode) document.head.appendChild(metaTag);
-    });
+      robotsTag.name = "robots";
+      robotsTag.content = robots;
+      if (!robotsTag.parentNode) document.head.appendChild(robotsTag);
+    }
   };
 
   return { setSEODetails };
