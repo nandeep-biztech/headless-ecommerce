@@ -71,7 +71,9 @@ const BrandListView = ({
             <div key={getProductKey(product)}>
               <ProductCard
                 {...productCardConfig}
+                showArtistName={false}  
                 productDetailURL={getProductDetailURL(product)}
+                brandDetailURL={product.artistDetails?.brandPageUrlKey ? `${storeURL}/${product.artistDetails?.brandPageUrlKey}` : undefined}
                 wishlistEditURL={generateWishlistEditLink(product)}
                 ratingConfig={{
                   ...productCardConfig.ratingConfig,
@@ -94,7 +96,9 @@ const BrandListView = ({
               key={getProductKey(product)}
               productCardConfig={{
                 ...productCardConfig,
+                showArtistName: false,
                 productDetailURL: getProductDetailURL(product),
+                brandDetailURL: product.artistDetails?.brandPageUrlKey ? `${storeURL}/${product.artistDetails?.brandPageUrlKey}` : undefined,
                 wishlistEditURL: generateWishlistEditLink(product),
                 product: product,
                 ratingConfig: {

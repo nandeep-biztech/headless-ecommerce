@@ -44,6 +44,28 @@ const swiperConfig: SwiperOptions = {
   virtual: true,
 };
 
+const smallContainerSwiperConfig: SwiperOptions = {
+  ...swiperConfig,
+  slidesPerView: 1.2,
+  breakpoints: {
+    768: {
+      slidesPerView: 2.3,
+    },
+    1024: {
+      slidesPerView: 3.3,
+    },
+    1280: {
+      slidesPerView: 3.3,
+    },
+    1400: {
+      slidesPerView: 5.3,
+    },
+    1800: {
+      slidesPerView: 5.3,
+    },
+  },
+};
+
 const featuredCategoriesSwiperConfig: SwiperOptions = {
   navigation: true,
   modules: [Navigation, Virtual],
@@ -146,5 +168,6 @@ export {
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
   offerBarSwiperConfig,
+  smallContainerSwiperConfig
 };
 export default swiperConfig;

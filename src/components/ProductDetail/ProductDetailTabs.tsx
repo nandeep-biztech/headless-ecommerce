@@ -111,7 +111,7 @@ const ProductDetailTabs = ({
   };
 
   return (
-    <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+    <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
       <div className="container container-small" id="productDetailTabSection">
         <Tabs.Root
           className="w-full"

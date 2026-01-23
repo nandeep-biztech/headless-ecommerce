@@ -30,35 +30,36 @@ const ArtworkDetailModal = ({
   isLoading = false,
   onClose,
 }: ArtworkDetailModalProps) => {
-  const { ImageComponent, LinkComponent, localization } = useAppConfig();
+  const { ImageComponent, LinkComponent, localization, storeURL } =
+    useAppConfig();
   const router = useRouter();
 
   // Create slides array for swiper
   const productSlides = isLoading
     ? // Loading skeleton slides
-      [...Array(3)].map((_, index) => ({
-        id: index + 1000, // Use numbers for loading slides
-        Component: () => (
-          <div className="animate-pulse">
-            <div className="bg-gray-200 rounded-lg aspect-square mb-2"></div>
-            <div className="h-8 bg-gray-200 rounded w-3/4 mb-2"></div>
-            <div className="h-7 bg-gray-200 rounded w-3/4 mb-2 mt-3"></div>
-            <div className="h-6 bg-gray-200 rounded w-1/2"></div>
-          </div>
-        ),
-        props: {},
-      }))
+    [...Array(3)].map((_, index) => ({
+      id: index + 1000, // Use numbers for loading slides
+      Component: () => (
+        <div className="animate-pulse">
+          <div className="bg-gray-200 rounded-lg aspect-square mb-2"></div>
+          <div className="h-8 bg-gray-200 rounded w-3/4 mb-2"></div>
+          <div className="h-7 bg-gray-200 rounded w-3/4 mb-2 mt-3"></div>
+          <div className="h-6 bg-gray-200 rounded w-1/2"></div>
+        </div>
+      ),
+      props: {},
+    }))
     : // Product slides
-      products.map((product) => ({
-        id: product.id,
-        Component: ProductCard,
-        props: {
-          ...productCardConfig(product),
-          product,
-          cardTheme: "artworkPopup",
-          isArtistMarketPlaceEnabled: true,
-        },
-      }));
+    products.map((product) => ({
+      id: product.id,
+      Component: ProductCard,
+      props: {
+        ...productCardConfig(product),
+        product,
+        cardTheme: "artworkPopup",
+        showArtistName: false,
+      },
+    }));
 
   const handleOverlayClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.target === e.currentTarget) {
@@ -118,9 +119,8 @@ const ArtworkDetailModal = ({
                         artwork.profileImage ||
                         "/images/profile-placeholder.jpg"
                       }
-                      className={`rounded-full shadow-lg object-cover ${
-                        artwork.profileImage ? "" : "border"
-                      }`}
+                        className={`rounded-full shadow-lg object-cover ${artwork.profileImage ? "" : "border"
+                          }`}
                       title={artwork.artistName}
                       alt={artwork.artistName}
                       width="100"
@@ -141,7 +141,7 @@ const ArtworkDetailModal = ({
                       <>
                         {localization.general.by}{" "}
                         <LinkComponent
-                          href={`/${artwork.brandPageUrlKey}`}
+                            href={`${storeURL}/${artwork.brandPageUrlKey}`}
                           className="hover:text-[#DD1D26]/80 transition-colors duration-300 underline"
                         >
                           {artwork.artistName}
@@ -197,26 +197,31 @@ const ArtworkDetailModal = ({
                     {artwork.viewDetailUrl && (
                       <div className="flex items-center gap-2 justify-between">
                         <LinkComponent
-                          href={`/${artwork.viewDetailUrl}`}
-                          className="inline-flex items-end gap-2 hover:text-[#DD1D26]/80 transition-colors justify-between text-[#DD1D26] font-bold text-base leading-8"
-                        >
-                          {localization.general.shopAvailableProducts.replace(
-                            "{total}",
-                            selectedProductPagination.total.toString()
-                          )}
-                        </LinkComponent>
-                        <i
-                          className="fa fa-chevron-right text-[#DD1D26] font-bold text-base leading-8  hover:text-[#DD1D26]/80 cursor-pointer"
-                          onClick={() =>
-                            router.push(`/${artwork.viewDetailUrl}`)
-                          }
-                        ></i>
-                      </div>
-                    )}
-                  </>
-                )}
-              </div>
-            )}
+                            href={`${storeURL}/${artwork.viewDetailUrl}`}
+                            className="inline-flex items-end gap-2 hover:text-[#DD1D26]/80 transition-colors justify-between text-[#DD1D26] font-bold text-base leading-8"
+                          >
+                            {selectedProductPagination.total > 1
+                              ? localization.general.shopAvailableProducts.replace(
+                                "{total}",
+                                selectedProductPagination.total.toString()
+                              )
+                              : localization.general.shopAvailableProduct.replace(
+                                "{total}",
+                                selectedProductPagination.total.toString(),
+                              )}
+                          </LinkComponent>
+                          <i
+                            className="fa fa-chevron-right text-[#DD1D26] font-bold text-base leading-8  hover:text-[#DD1D26]/80 cursor-pointer"
+                            onClick={() =>
+                              router.push(`${storeURL}/${artwork.viewDetailUrl}`)
+                            }
+                          ></i>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </div>
+              )}
           </div>
         </div>
       </div>

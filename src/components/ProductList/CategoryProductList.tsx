@@ -11,6 +11,7 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
+import ScrollPreserver from "@/components/ScrollPreserver";
 
 const CategoryFAQ = dynamic(
   () => import("@/components/ProductList/CategoryFAQ"),
@@ -76,7 +77,7 @@ const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
   };
 
   return (
-    <>
+    <ScrollPreserver>
       <ProductListLayout
         breadcrumbItems={getBreadcrumbItems(breadcrumbs ?? [])}
         categoryDetail={categoryDetail}
@@ -86,7 +87,7 @@ const CategoryProductList = ({ urlKey }: { urlKey: string }) => {
       <Suspense fallback={<FrequentlyAskedQuestionsSkeleton />}>
         <CategoryFAQ categoryId={categoryDetail.id} />
       </Suspense>
-    </>
+    </ScrollPreserver>
   );
 };
 

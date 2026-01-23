@@ -7,6 +7,7 @@ import { getFeaturedArtworks } from "@/headless-artist-marketplace/actions/artwo
 import { useSetting } from "@/contexts/SettingContext";
 import { useRouter } from "nextjs-toploader/app";
 import { FeaturedArtworksSectionSkeleton } from "headless-artist-marketplace/Skeleton";
+import { useLocalization } from "@/contexts/LocalizationContext";
 
 interface Props {
   isVisible: boolean;
@@ -15,6 +16,7 @@ interface Props {
 
 // Use intersection observer to load when in viewport
 const FeaturedArtworksContainer = ({ isVisible, ref }: Props) => {
+  const { storeURL } = useLocalization();
   const [isLoading, setIsLoading] = useState(false);
   const [isDataLoaded, setIsDataLoaded] = useState(false);
   const [featuredArtworks, setFeaturedArtworks] =
@@ -68,7 +70,7 @@ const FeaturedArtworksContainer = ({ isVisible, ref }: Props) => {
           }
           viewAllArtworksUrl={viewAllArtworksUrl}
           onCardClick={(artwork: ArtistMarketplaceAPI.Artwork) => {
-            router.push(`/${artwork.viewDetailUrl}`);
+            router.push(`${storeURL}/${artwork.viewDetailUrl}`);
           }}
         />
       </div>
