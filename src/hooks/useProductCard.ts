@@ -35,6 +35,9 @@ export const useProductCard = (
   const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
   const { designerSettings } = useSetting();
   const { trackSelectItemEvent } = useGTMEvents();
+  const { artistMarketPlaceSettings } = useSetting();
+  const isArtistMarketplaceEnabled =
+    artistMarketPlaceSettings.isArtistMarketplaceEnable;
 
   const handleShopNowClick = useCallback(
     async (product: ProductAPI.Product): Promise<boolean> => {
@@ -187,6 +190,9 @@ export const useProductCard = (
       onWishlistClick: handleWishlistClick,
       onDesignItClick: handleDesignItClick,
       isDesignerToolEnabled: designerSettings.isPdEnable,
+      isArtistMarketPlaceEnabled: isArtistMarketplaceEnabled,
+      showArtistName: isArtistMarketplaceEnabled,
+      brandDetailURL: product.artistDetails?.brandPageUrlKey ? `${storeURL}/${product.artistDetails?.brandPageUrlKey}` : undefined,
     }),
     [
       localization.products,

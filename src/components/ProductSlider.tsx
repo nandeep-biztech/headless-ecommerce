@@ -1,6 +1,6 @@
 "use client";
 
-import swiperConfig from "@/config/swiperConfig";
+import swiperConfig, { smallContainerSwiperConfig } from "@/config/swiperConfig";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
@@ -12,9 +12,10 @@ import { useProductCard } from "@/hooks/useProductCard";
 type ProductSliderProps = {
   products: ProductAPI.Product[];
   title?: string;
+  isSmallContainer?: boolean;
 };
 
-const ProductSlider = ({ products, title }: ProductSliderProps) => {
+const ProductSlider = ({ products, title, isSmallContainer = false }: ProductSliderProps) => {
   const {
     cartAlert,
     clearCartAlert,
@@ -58,7 +59,7 @@ const ProductSlider = ({ products, title }: ProductSliderProps) => {
       )}
       <SwiperContentSlider
         slides={slides}
-        config={swiperConfig}
+        config={isSmallContainer ? smallContainerSwiperConfig : swiperConfig}
         className="mySwiper static"
       />
     </>

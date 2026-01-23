@@ -63,6 +63,12 @@ const ArtworkProductsContainer = ({
     };
     fetchArtworkProducts();
   }, [ref, isLoading]);
+
+  // Return null if data is loaded and products are empty
+  if (isDataLoaded && (!artworkProducts || artworkProducts.length === 0)) {
+    return null;
+  }
+
   return (
     <div ref={ref} className="relative min-h-[400px]">
       <ArtworkProductSection

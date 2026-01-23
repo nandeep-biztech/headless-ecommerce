@@ -37,7 +37,7 @@ const ArtworkPlaceholderSkeleton = ({
         {!isBrandPage && (
           <div className="h-8 bg-gray-200 rounded w-48 mb-8"></div>
         )}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8">
           {[...Array(8)].map((_, i) => (
             <div key={i} className="space-y-3">
               <div className="bg-gray-200 rounded-lg aspect-square"></div>

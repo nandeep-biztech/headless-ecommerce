@@ -2,15 +2,11 @@ export const dynamic = "force-dynamic";
 import localFont from "next/font/local";
 import "@/app/fontawesome/all.min.css";
 import "@/app/globals.css";
-
 import { getCookie } from "@/utils/cookies";
 import { getCurrentStoreURL } from "@/utils/store";
-
 import { Metadata } from "next";
 import { headers } from "next/headers";
-
 import { convertLocaleToBCP47 } from "@/utils/helpers";
-import ScrollPreserver from "@/components/ScrollPreserver";
 import LayoutData from "./LayoutData";
 import { AnalyticsHeadScripts } from "@/components/Analytics/AnalyticsLazyLoader";
 import { fetchSettings } from "@/actions/settings";
@@ -102,11 +98,9 @@ export default async function RootLayout({
         />
       </head>
       <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
-        <ScrollPreserver>
-          <LayoutData localeToUse={localeToUse} settings={settings}>
-            {children}
-          </LayoutData>
-        </ScrollPreserver>
+        <LayoutData localeToUse={localeToUse} settings={settings}>
+          {children}
+        </LayoutData>
       </body>
     </html>
   );

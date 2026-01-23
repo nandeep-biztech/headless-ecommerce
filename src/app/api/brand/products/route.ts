@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
     await connectRedis();
 
     const cacheKey = generateCacheKey("brand-product-listing", {
-      ...(brandUrlKey && { brandUrlKey }),
+      ...(brandUrlKey && { urlKey: brandUrlKey }),
       storeId: storeDetails?.storeId.toString() ?? "",
       customerGroupId: customerGroupId.toString(),
       currencyName: currencyName ?? "",

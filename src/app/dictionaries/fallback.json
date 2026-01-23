@@ -61,6 +61,7 @@
     "viewAllArtworks": "View All Artworks",
     "designsPickedForYou": "Designs picked for you",
     "shopAvailableProducts": "Shop {total} available products",
+    "shopAvailableProduct": "Shop {total} available product",
     "designs": "Designs",
     "shopProducts": "Shop {total} Products",
     "shopProductsTabTitle": "Shop Products",
@@ -70,7 +71,8 @@
     "designedAndSoldBy": "Designed and Sold by",
     "alsoAvailableOn": "Also Available On",
     "moreByThisArtist": "More by this artist",
-    "featureArtist": "Feature Artist"
+    "featureArtist": "Feature Artist",
+    "shopProduct": "Shop {total} Product"
   },
   "products": {
     "cart": "Add to Cart",
