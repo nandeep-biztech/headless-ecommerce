@@ -42,5 +42,5 @@ export async function getBrandProductList(
 export async function getBrandAllArtworks(
   payload: ArtistMarketplaceAPI.GetBrandAllArtworksRequest
 ): Promise<ArtistMarketplaceAPI.GetBrandAllArtworksResponse> {
-  return await getBrandAllArtworksAction(client(), fetchWithCache, payload);
+  return await getBrandAllArtworksAction(client(), payload);
 }

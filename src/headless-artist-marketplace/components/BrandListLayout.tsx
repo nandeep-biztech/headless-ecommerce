@@ -452,6 +452,17 @@ const BrandListLayout = ({
     };
   }, [isFilterSidebarOpen]);
 
+  if (
+    (!filterState.isLoading &&
+      filterState.response.data?.filterSection.length === 0 &&
+      filterState.response.data?.trendingCategories.length === 0)
+  ) {
+    return (
+      <ProductListNotFound />
+    );
+  }
+
+
   return (
     <>
       <div className="flex flex-wrap" id="brand-list-layout">
@@ -481,8 +492,8 @@ const BrandListLayout = ({
           <div className="flex-1">
             <div className="animate-pulse space-y-4">
               <div className="h-8 bg-gray-200 rounded w-1/3"></div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-8">
-                {Array.from({ length: 6 }).map((_, i) => (
+                <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8">
+                  {Array.from({ length: 8 }).map((_, i) => (
                   <div key={i} className="h-64 bg-gray-200 rounded"></div>
                 ))}
               </div>

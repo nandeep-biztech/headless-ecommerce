@@ -52,7 +52,7 @@ const ShopProductsTab = ({
         brandUrlKey={brandDetail.artist.brandPageUrlKey}
         productCardConfig={productCardConfig}
         getBrandFeaturedProducts={getBrandFeaturedProducts}
-        title={localization.products.featuredProducts}
+        title={localization.general.brandFeaturedProducts}
         getBrandFeaturedProductsUrl={API_ROUTES.GET_BRAND_FEATURED_PRODUCTS}
       />
       <section id="brand-list-layout">

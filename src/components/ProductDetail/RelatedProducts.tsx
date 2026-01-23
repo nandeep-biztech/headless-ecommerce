@@ -54,7 +54,7 @@ const RelatedProducts = ({ sku }: RelatedProductsProps) => {
 
   return (
     <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-      <div className="container">
+      <div className="container container-small">
         <h2 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] leading-snug 2xl:leading-[58px] font-semibold mb-4 xl:mb-8 text-center ">
           {localization.products.relatedProducts}
         </h2>

@@ -40,6 +40,7 @@ const ProductCardItem = memo(
           product={product}
           cardTheme="artistMarketplace"
           isArtistMarketPlaceEnabled={true}
+          showArtistName={false}
         />
       </div>
     );
@@ -330,7 +331,7 @@ const ArtworkDetailContainer = ({
                       <p className="text-sm text-gray-600">
                         {localization.general.by}{" "}
                         <LinkComponent
-                          href={`/${artworkDetail.brandPageUrlKey}`}
+                          href={`${storeURL}/${artworkDetail.brandPageUrlKey}`}
                           className="text-primary font-semibold underline"
                         >
                           {artworkDetail.artistName}
@@ -347,8 +348,7 @@ const ArtworkDetailContainer = ({
                 {/* Description */}
                 {artworkDetail.artworkDescription && (
                   <div className="mb-6 max-w-[700px]">
-                    <p className="text-sm md:text-base text-gray-700 leading-relaxed">
-                      {artworkDetail.artworkDescription}
+                    <p className="whitespace-pre-line text-sm md:text-base text-gray-700 leading-relaxed" dangerouslySetInnerHTML={{ __html: artworkDetail.artworkDescription ?? "" }}>
                     </p>
                   </div>
                 )}
@@ -359,7 +359,10 @@ const ArtworkDetailContainer = ({
             {products.length > 0 && (
               <div className="mb-8">
                 <h2 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-5 text-left leading-[1.2] ">
-                  {localization.general.shopProducts.replace(
+                  {products.length > 1 ? localization.general.shopProducts.replace(
+                    "{total}",
+                    pagination.total.toString()
+                  ) : localization.general.shopProduct.replace(
                     "{total}",
                     pagination.total.toString()
                   )}

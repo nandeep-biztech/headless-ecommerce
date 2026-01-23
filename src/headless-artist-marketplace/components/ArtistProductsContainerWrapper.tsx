@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { useSEODetails } from "@/hooks/useSEODetails";
 import { ArtworkProductSectionSkeleton } from "headless-artist-marketplace/Skeleton";
 import { ProductAPI } from "headless-api-wrapper-types";
 
@@ -63,11 +62,8 @@ const ArtistProductsContainerWrapper = ({
   const containerRef = useRef<HTMLDivElement | null>(null);
   const { observerRef, isIntersecting } = useIntersectionObserver();
 
-  // Initialize SEO with loading state
-  useSEODetails();
-
   return (
-    <div ref={observerRef} className="min-h-[400px] relative">
+    <div ref={observerRef} className="relative">
       {isIntersecting ? (
         <ArtistProductsContainer
           ref={containerRef}
