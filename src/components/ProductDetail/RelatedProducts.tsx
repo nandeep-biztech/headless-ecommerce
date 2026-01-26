@@ -53,15 +53,15 @@ const RelatedProducts = ({ sku }: RelatedProductsProps) => {
   if (!relatedProducts?.length) return null;
 
   return (
-    <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
-      <div className="container container-small">
+    <section className="product-slider-wrapper pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
+      <div className="container">
         <h2 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] leading-snug 2xl:leading-[58px] font-semibold mb-4 xl:mb-8 text-center ">
           {localization.products.relatedProducts}
         </h2>
         <div className="product-slider relative">
           <ProductSlider
             products={relatedProducts}
-            title={"Related Products"}
+            title={localization.products.relatedProducts}
           />
         </div>
       </div>
