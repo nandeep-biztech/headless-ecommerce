@@ -49,6 +49,7 @@ import {
   createPrintingFormExtension,
   PrintingMethods,
 } from "headless-printing-method";
+import SizeChartModal from "./SizeChartModal";
 
 interface Props {
   baseProduct: ProductAPI.ProductDetailsResult & { enableFormBased?: boolean };
@@ -227,6 +228,7 @@ const ProductDetailConfiguration = ({
     Record<string, ProductFormattedPrices>
   >({});
   const [submissionMode, setSubmissionMode] = useState<SubmissionMode>("cart");
+  const [isSizeChartOpen, setIsSizeChartOpen] = useState(false);
 
   const { localization } = useLocalization();
   const productConfigurationLocalization =
@@ -315,6 +317,11 @@ const ProductDetailConfiguration = ({
     currentLocale,
     quantityEnabledAttribute
   );
+
+  const additionalInfo = baseProduct.additionalInformation;
+  const sizeChart = Array.isArray(additionalInfo)
+    ? additionalInfo.find((info: ProductAPI.AdditionalInformation) => info.key === "Size Chart")
+    : null;
 
   const calculatePricePerCustomOption = useCallback(
     (
@@ -725,6 +732,25 @@ const ProductDetailConfiguration = ({
               outOfStock: localization.products.outOfStock,
             }}
           />
+        )}
+        {sizeChart && (
+          <div className="mb-4">
+            <button
+              type="button"
+              onClick={() => setIsSizeChartOpen(true)}
+              className="text-primary underline font-bold text-base flex items-center gap-2"
+              aria-label={localization.general.viewSizeGuide}
+              title={localization.general.viewSizeGuide}
+            >
+              {localization.general.viewSizeGuide}
+            </button>
+
+            <SizeChartModal
+              isOpen={isSizeChartOpen}
+              onClose={() => setIsSizeChartOpen(false)}
+              content={sizeChart.value}
+            />
+          </div>
         )}
         <CustomOptions
           options={baseProduct.options ?? []}

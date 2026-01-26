@@ -268,6 +268,8 @@ general.shopProduct,Shop {total} Product,Voir {total} Produit,Visualizza {total}
 general.accountExistsAllowGuest,You already have an account with us. Sign in or continue as guest.,Vous avez déjà un compte chez nous. Connectez-vous ou continuez en tant qu’invité.,Hai già un account con noi. Accedi oppure continua come ospite.
 general.accountExists,You already have an account with us. Please sign in to continue.,Vous avez déjà un compte chez nous. Veuillez vous connecter pour continuer.,Hai già un account con noi. Accedi per continuare.
 general.product,Product,Produit,Prodotto
+general.sizeGuide,Size Guide,Guide de Taille,Guida alla dimensione
+general.viewSizeGuide,View Size Guide,Voir la Guide de Taille,Visualizza la Guida alla dimensione
 login.customerLogin,Customer Login,Connexion Client,Accesso Cliente
 login.ifYouHaveAnAccount,"If you have an account, sign in with your email address.","Si vous avez un compte, connectez-vous avec votre adresse e-mail.","Se hai un account, accedi con il tuo indirizzo email."
 login.registeredCustomers,Registered Customers,Clients Enregistrés,Clienti Registrati

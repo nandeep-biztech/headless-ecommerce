@@ -1,0 +1,635 @@
+{
+  "cart": {
+    "applyDiscount": "Applica Sconto",
+    "applyDiscountCode": "Applica Codice Sconto",
+    "billing": "Fatturazione",
+    "cancelCoupon": "Annulla Coupon",
+    "cart": "Carrello",
+    "cartEstimatedShippingTax": "Stima Spedizione e Tassa",
+    "cartEstimatedShippingTaxDescription": "Inserisci la tua destinazione per ottenere una stima della spedizione.",
+    "cartTotal": "Totale Carrello",
+    "checkout": "Procedi al Checkout",
+    "clearShoppingCart": "Svuota il Carrello della Spesa",
+    "countryLabel": "Paese",
+    "delete": "Elimina",
+    "discount": "Sconto",
+    "discountCodeLabel": "Inserisci Codice Sconto",
+    "edit": "Modifica",
+    "emptyCart": "Non hai articoli nel tuo carrello della spesa.",
+    "exclTaxPriceTitle": "Escl. Tassa",
+    "item": "Articolo",
+    "items": "Articoli",
+    "moveToWishlist": "Sposta nella Lista dei Desideri",
+    "movingToWishlist": "Spostamento nella lista dei desideri",
+    "orderTotal": "Totale Ordine",
+    "orderTotalExclTaxPriceTitle": "Totale Ordine Escl. Tassa",
+    "orderTotalInclTaxPriceTitle": "Totale Ordine Incl. Tassa",
+    "postalCodeLabel": "Codice Postale",
+    "price": "Prezzo",
+    "quantity": "Quantità",
+    "regionLabel": "Stato/Provincia",
+    "shipping": "Spedizione",
+    "shippingExclTaxPriceTitle": "Spedizione Escl. Tassa",
+    "shippingInclTaxPriceTitle": "Spedizione Incl. Tassa",
+    "shoppingCart": "Carrello della Spesa",
+    "subTotalExclTaxPriceTitle": "Subtotale Escl. Tassa",
+    "subTotalInclTaxPriceTitle": "Subtotale Incl. Tassa",
+    "subtotal": "Subtotale",
+    "tax": "Tassa",
+    "updateShoppingCart": "Aggiorna il Carrello della Spesa",
+    "viewCart": "Visualizza Carrello",
+    "viewPrintingLocationData": "Visualizza le posizione di stampa",
+    "yourCart": "Your Cart"
+  },
+  "checkout": {
+    "accountAfterCheckout": "Puoi creare un account dopo il checkout.",
+    "alreadySignedUp": "Already signed up?",
+    "billingAndShippingAddressSame": "Il mio indirizzo di fatturazione e di spedizione sono gli stessi",
+    "checkout": "Checkout",
+    "checkoutAsGuest": "Checkout as a guest",
+    "emailExists": "Questa email è già registrata. Accedi per continuare.",
+    "emailNotice": "Invieremo qui la conferma del tuo ordine.",
+    "itemsInCart": "{items} Articolo(i) nel Carrello",
+    "makeCheckPayable": "Fai il check intestato a:",
+    "orderCancel": "Ordine Annullato",
+    "orderCancelInfo": "Sfortunatamente, il tuo pagamento non è stato completato ed è stato annullato.",
+    "orderCancelMessage": "Pagamento Annullato",
+    "orderCommentLabel": "Commento Ordine",
+    "orderEmailTrackingInfo": "Ti invieremo un'email di conferma dell'ordine con dettagli e informazioni di tracciamento.",
+    "orderNotFoundMessage": "Ordine non trovato.",
+    "orderNumberInfo": "Il tuo numero d'ordine è",
+    "orderSuccess": "Ordine Riuscito",
+    "orderSuccessMessage": "Il tuo ordine è stato effettuato con successo",
+    "paymentMethod": "Metodo di Pagamento",
+    "paymentMethodRequired": "Seleziona un metodo di pagamento.",
+    "placeOrder": "Effettua Ordine",
+    "poNumberLabel": "Numero d'Ordine di Acquisto",
+    "sendCheckTo": "Invia il Check a:",
+    "shippingAddress": "Indirizzo di Spedizione",
+    "shippingAndBillingAddress": "Indirizzo di Spedizione e Fatturazione",
+    "shippingMethod": "Metodo di Spedizione",
+    "shippingRequired": "Seleziona un metodo di spedizione.",
+    "viewOrder": "Visualizza Ordine"
+  },
+  "cookieConsent": {
+    "acceptAll": "Accetta tutto",
+    "cookies": "Cookie",
+    "rejectAll": "Rifiuta tutto"
+  },
+  "customer": {
+    "account": {
+      "account": "Account",
+      "accountInformation": "Informazioni Account",
+      "actions": "Azioni",
+      "address": "indirizzo",
+      "addressBook": "Rubrica Indirizzi",
+      "dashboard": "Cruscotto",
+      "date": "Data",
+      "design": "design",
+      "generalSubscriptionLabel": "Iscrizione Generale",
+      "last1Year": "Ultimo Anno",
+      "last30Days": "Ultimi 30 Giorni",
+      "last3Months": "Ultimi 3 Mesi",
+      "last6Months": "Ultimi 6 Mesi",
+      "last7Days": "Ultimi 7 Giorni",
+      "lastMonth": "Ultimo Mese",
+      "login": "Accedi",
+      "myAccount": "Il Mio Account",
+      "myDesignOrders": "I Miei Ordini di Design",
+      "myDesigns": "I Miei Design",
+      "myWishlist": "La Mia Lista dei Desideri",
+      "orders": "I Miei Ordini",
+      "recentOrders": "Ordini Recenti",
+      "search": "Cerca",
+      "shipTo": "Spedisci a",
+      "signout": "Disconnetti",
+      "signup": "Registrati",
+      "status": "Stato",
+      "subscription": "Iscrizione Newsletter",
+      "subscriptionOption": "Opzione di Iscrizione",
+      "view": "Visualizza",
+      "wishlist": "La Mia Lista dei Desideri"
+    },
+    "addNewAddress": {
+      "addAddress": "AGGIUNGI INDIRIZZO",
+      "cityLabel": "Città",
+      "companyLabel": "Azienda",
+      "defaultBillingLabel": "Usa come mio indirizzo di fatturazione predefinito",
+      "defaultShippingLabel": "Usa come mio indirizzo di spedizione predefinito",
+      "phoneNumberLabel": "Numero di Telefono",
+      "streetAddress1Label": "Indirizzo",
+      "streetAddress2Label": "Indirizzo: Linea 2",
+      "title": "AGGIUNGI NUOVO INDIRIZZO"
+    },
+    "addresses": {
+      "addAddress": "AGGIUNGI INDIRIZZO",
+      "addNewAddress": "Aggiungi Nuovo Indirizzo",
+      "editAddress": "Modifica Indirizzo",
+      "noAddress": "You have not set any address.",
+      "noDefaultAddress": "You have not set a default billing or shipping address.",
+      "setAsDefault": "Imposta come Predefinito",
+      "shipping": "Spedizione",
+      "title": "Indirizzi"
+    },
+    "label": {
+      "addAllToCart": "Aggiungi Tutto al Carrello",
+      "changeEmail": "Cambia Email",
+      "changePassword": "Cambia Password",
+      "close": "Chiudi",
+      "companyName": "Azienda",
+      "confirmPassword": "Conferma Password",
+      "createAccount": "Crea un Account",
+      "currentPassword": "Password Corrente",
+      "email": "Email",
+      "emails": "Indirizzi email, separati da virgole",
+      "firstName": "Nome",
+      "lastName": "Cognome",
+      "message": "Messaggio",
+      "name": "Nome",
+      "newPassword": "Nuova Password",
+      "password": "Password",
+      "phoneNumber": "Telefono",
+      "resetMyPassword": "Reimposta la Mia Password",
+      "setANewPassword": "Imposta una Nuova Password",
+      "share": "Condividi",
+      "shareWishlist": "Condividi Lista dei Desideri",
+      "showPassword": "Mostra Password",
+      "signIn": "Accedi"
+    },
+    "reviews": {
+      "approvedStatus": "Approvato",
+      "notApprovedStatus": "Rifiutato",
+      "pendingStatus": "In Attesa",
+      "postedOn": "Pubblicato Il",
+      "review": "Recensione",
+      "reviewedBy": "Recensito Da",
+      "submitReview": "Invia Recensione",
+      "summary": "Riepilogo",
+      "title": "Recensioni",
+      "youAreReviewingText": "Stai recensendo",
+      "yourRatingText": "La Tua Valutazione"
+    }
+  },
+  "dialogs": {
+    "confirmation": "Conferma",
+    "confirmationMessage": "Sei sicuro di voler eliminare questo {type}?"
+  },
+  "errors": {
+    "billingAddress": {
+      "required": "Seleziona un indirizzo di fatturazione."
+    },
+    "billingAndShipping": {
+      "required": "Seleziona indirizzi di spedizione e fatturazione."
+    },
+    "city": {
+      "required": "La città è obbligatoria."
+    },
+    "company": {
+      "required": "L'azienda è obbligatoria."
+    },
+    "country": {
+      "required": "Seleziona il paese."
+    },
+    "couponCode": {
+      "required": "Il codice coupon è obbligatorio."
+    },
+    "detail": {
+      "required": "Il dettaglio è obbligatorio."
+    },
+    "email": {
+      "invalid": "Indirizzo email non valido.",
+      "required": "L'email è obbligatoria."
+    },
+    "firstName": {
+      "required": "Il nome è obbligatorio."
+    },
+    "general": {
+      "allowedFiles": "Tipi di file consentiti: {types}",
+      "fieldRequired": "{field} è obbligatorio.",
+      "invalidImage": "Immagine non valida.",
+      "invalidImageDimensions": "Dimensioni immagine non valide. Richiesto: {requiredWidth}x{requiredHeight}, ma ricevuto: {receivedWidth}x{receivedHeight}.",
+      "maxAllowed": "Massimo consentito: {max}",
+      "maxExceeded": "Maximum must be {max}",
+      "maxLength": "La lunghezza massima è {max} caratteri.",
+      "minExceeded": "Minimum must be {min}",
+      "minNumber": "Inserisci un numero maggiore di {min} in questo campo.",
+      "minRequired": "Minimo richiesto: {min}",
+      "required": "Questo campo è obbligatorio."
+    },
+    "lastName": {
+      "required": "Il cognome è obbligatorio."
+    },
+    "message": {
+      "required": "Il messaggio è obbligatorio."
+    },
+    "name": {
+      "required": "Il nome è obbligatorio."
+    },
+    "nickname": {
+      "required": "Il soprannome è obbligatorio."
+    },
+    "password": {
+      "minLength": "La password deve contenere almeno {min} caratteri.",
+      "mismatch": "Le password non corrispondono.",
+      "required": "La password è obbligatoria.",
+      "strength": "La password deve contenere almeno {strength} dei seguenti: lettere minuscole, lettere maiuscole, numeri e caratteri speciali."
+    },
+    "phoneNumber": {
+      "invalid": "Numero di telefono non valido.",
+      "required": "Il numero di telefono è obbligatorio"
+    },
+    "poNumber": {
+      "required": "Il numero d'ordine di acquisto è obbligatorio."
+    },
+    "postcode": {
+      "required": "Il codice postale è obbligatorio."
+    },
+    "rating": {
+      "required": "Seleziona uno di ciascuno dei punteggi sopra."
+    },
+    "region": {
+      "required": "Seleziona la regione."
+    },
+    "reviewDetail": {
+      "required": "La descrizione della recensione è obbligatoria."
+    },
+    "shippingAddress": {
+      "required": "Seleziona un indirizzo di spedizione."
+    },
+    "street": {
+      "required": "L'indirizzo è obbligatorio."
+    },
+    "summary": {
+      "required": "Il riepilogo è obbligatorio."
+    },
+    "title": {
+      "required": "Il titolo è obbligatorio."
+    }
+  },
+  "forgotPassword": {
+    "forgotYourPassword": "Hai Dimenticato la Tua Password?",
+    "instruction": "Inserisci il tuo indirizzo email qui sotto per ricevere un link per reimpostare la password."
+  },
+  "general": {
+    "add": "Aggiungi",
+    "additionalInformationTabTitle": "Informazioni aggiuntive",
+    "archive": "Archivio",
+    "backToHome": "Torna alla Home",
+    "blogs": "Blog",
+    "brandedProducts": "Prodotti di Marca",
+    "by": "Di",
+    "callAnytime": "Chiama in Qualsiasi Momento",
+    "cancel": "Annulla",
+    "categories": "Categorie",
+    "change": "Cambia",
+    "chooseFile": "Scegli File",
+    "clearAll": "Cancella Tutto",
+    "comingSoon": "In Arrivo !!",
+    "contactUs": "Contattaci",
+    "continueShopping": "Continua a Fare Shopping",
+    "customerReviews": "Recensioni dei Clienti",
+    "descriptionTabTitle": "Descrizione",
+    "enterToSearchBlogs": "Inserisci per cercare blog...",
+    "error": "Si è verificato un errore.",
+    "frequentlyAskedQuestions": "Domande Frequenti",
+    "getInTouchWithUs": "Mettiti in Contatto con Noi",
+    "greetingMsg": "Ciao",
+    "home": "Home",
+    "loading": "Caricamento...",
+    "more": "Di più",
+    "no": "No",
+    "noBlogsAvailable": "Non ci sono blog disponibili al momento. Torna presto!",
+    "noBlogsFound": "Nessun blog trovato",
+    "noResultsFound": "Nessun risultato trovato.",
+    "pageNotFound": "Pagina Non Trovata",
+    "pageNotFoundDescription": "Ci dispiace, la pagina che stai cercando non esiste o è stata spostata.",
+    "readMore": "Leggi di più",
+    "recentPosts": "Post Recenti",
+    "remove": "Rimuovi",
+    "save": "Salva",
+    "sendEmail": "Invia Email",
+    "sendMessage": "Invia Messaggio",
+    "stayTuned": "Resta Sintonizzato!",
+    "subscribe": "Iscriviti",
+    "subtract": "Sottrai",
+    "summary": "Riepilogo",
+    "tags": "Tag",
+    "viewAll": "Visualizza Tutto",
+    "viewAllBlogs": "Visualizza Tutti i Blog",
+    "viewAllShop": "View All Shop",
+    "yes": "Sì",
+    "featuredArtists": "Artisti in evidenza",
+    "viewShop": "Visualizza negozio",
+    "sellYourArtwork": "Vendi il tuo arte",
+    "allArtworks": "Tutti gli Arte",
+    "noArtworksFound": "Rimani connesso per scoprire la nostra entusiasmante gamma di prodotti.",
+    "shopAvailableProducts": "Visualizza {total} prodotti disponibili",
+    "shopAvailableProduct": "Visualizza {total} prodotto disponibile",
+    "viewAllArtworks": "Visualizza tutti gli Arte",
+    "designsPickedForYou": "Arte selezionate per te",
+    "viewMore": "Vedi di più",
+    "featuredArtworks": "Opere in evidenza",
+    "designs": "Designs",
+    "shopProducts": "Visualizza {total} prodotti",
+    "shopProductsTabTitle": "Visualizza i Prodotti",
+    "exploreDesignsTabTitle": "Esplora i Designs",
+    "brandFeaturedProducts": "Collezioni in evidenza",
+    "joined": "Unito",
+    "designedAndSoldBy": "Progettato e venduto da",
+    "alsoAvailableOn": "Disponibile anche su",
+    "moreByThisArtist": "Più da questo artista",
+    "featureArtist": "Artista in evidenza",
+    "shopProduct": "Visualizza {total} Prodotto",
+    "accountExistsAllowGuest": "Hai già un account con noi. Accedi oppure continua come ospite.",
+    "accountExists": "Hai già un account con noi. Accedi per continuare.",
+    "product": "Prodotto",
+    "sizeGuide": "Guida alla dimensione",
+    "viewSizeGuide": "Visualizza la Guida alla dimensione"
+  },
+  "login": {
+    "customerLogin": "Accesso Cliente",
+    "ifYouHaveAnAccount": "Se hai un account, accedi con il tuo indirizzo email.",
+    "registeredCustomers": "Clienti Registrati"
+  },
+  "messages": {
+    "accountInformation": {
+      "success": "Informazioni sull'account aggiornate con successo!"
+    },
+    "accountVerify": {
+      "error": "Impossibile verificare l'account. Riprova più tardi.",
+      "success": "Account verificato con successo, Esegui l'accesso per continuare!"
+    },
+    "cart": {
+      "addToCartError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo carrello.",
+      "addToCartSuccess": "L'articolo è stato aggiunto con successo al tuo carrello.",
+      "cartItemNotFound": "L'articolo del carrello non è stato trovato. Verificare l'articolo e riprovare.",
+      "clearCustomerCartError": "Impossibile svuotare il carrello del cliente.",
+      "clearCustomerCartSuccess": "Carrello del cliente svuotato con successo!",
+      "couponError": "Impossibile applicare il coupon.",
+      "couponSuccess": "Coupon applicato con successo!",
+      "invalidQuantityFormat": "Inserisci un numero valido per la quantità.",
+      "maxQuantityExceeded": "Non puoi ordinare più di {max} unità.",
+      "minQuantityRequired": "È necessario un minimo di {min} unità per procedere.",
+      "minimumQuantityToAddToCart": "Inserisci una quantità per almeno un'opzione prima di aggiungere al carrello.",
+      "moveToWishlistError": "Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri.",
+      "moveToWishlistSuccess": "L'articolo è stato spostato con successo nella tua lista dei desideri.",
+      "noQuotesAvailable": "Nessuna opzione di spedizione disponibile per questo indirizzo.",
+      "printingRequired": "È richiesto almeno un metodo e una posizione di stampa.",
+      "removeCouponError": "Impossibile rimuovere il coupon.",
+      "removeCouponSuccess": "Coupon rimosso con successo!",
+      "removeItemError": "Impossibile rimuovere l'articolo dal carrello.",
+      "removeItemSuccess": "Articolo rimosso dal carrello con successo!",
+      "selectOptionToViewPrice": "Seleziona le altre opzioni richieste per visualizzare il prezzo in base alla quantità inserita.",
+      "stockAvailable": "Solo {qty} articoli disponibili in magazzino.",
+      "updateQuantityError": "Impossibile aggiornare la quantità.",
+      "updateQuantitySuccess": "Quantità aggiornata con successo!"
+    },
+    "checkout": {
+      "formError": "Compila tutti i campi obbligatori per procedere."
+    },
+    "contactUs": {
+      "success": "Grazie per averci contattato con i tuoi commenti e domande. Ti risponderemo molto presto."
+    },
+    "forgotPassword": {
+      "success": "Il link per reimpostare la password è stato inviato alla tua email."
+    },
+    "general": {
+      "restrictedActionError": "Accedi per continuare. Se hai già effettuato l'accesso, aggiorna la pagina e riprova.",
+      "unexpectedError": "Si è verificato un errore imprevisto. Riprova più tardi."
+    },
+    "login": {
+      "success": "Accesso avvenuto con successo!"
+    },
+    "newsletter": {
+      "error": "L'iscrizione è fallita. Riprova più tardi.",
+      "success": "Ti sei iscritto con successo alla newsletter.",
+      "updateError": "Impossibile aggiornare l'iscrizione alla newsletter.",
+      "updateSuccess": "Iscrizione alla newsletter aggiornata con successo."
+    },
+    "quote": {
+      "addCommentToQuoteError": "Si è verificato un errore durante l'aggiunta del commento al tuo preventivo.",
+      "addToQuoteError": "Si è verificato un errore durante l'aggiunta dell'articolo al tuo preventivo.",
+      "addToQuoteSuccess": "L'articolo è stato aggiunto con successo al tuo preventivo.",
+      "clearCustomerQuoteError": "Impossibile cancellare il preventivo cliente.",
+      "clearCustomerQuoteSuccess": "Preventivo cliente cancellato con successo!",
+      "quoteItemNotFound": "The quote item isn't found. Verify the item and try again.",
+      "updateQuoteSuccess": "L'articolo è stato aggiornato correttamente nel tuo preventivo.",
+      "quoteApproveSuccess": "Hai approvato il preventivo. Ti contatteremo per l’ulteriore elaborazione dell’ordine e il pagamento."
+    },
+    "register": {
+      "success": "Registrazione avvenuta con successo"
+    },
+    "resetPassword": {
+      "success": "Reimpostazione della password avvenuta con successo!"
+    },
+    "search": {
+      "searchNoResults": "Rimani connesso per scoprire la nostra entusiasmante gamma di prodotti.",
+      "searchResults": "Risultati di Ricerca",
+      "searchResultsFor": "Risultati di Ricerca per"
+    },
+    "wishlist": {
+      "addToWishlistError": "Qualcosa è andato storto durante l'aggiunta del prodotto alla tua lista dei desideri.",
+      "addToWishlistSuccess": "Il prodotto è stato aggiunto con successo alla tua lista dei desideri.",
+      "emailInvalid": "Email non valide:",
+      "emailLimitExceeded": "Hai superato il numero consentito di indirizzi email.",
+      "emailRequired": "L'email è obbligatoria.",
+      "emptyWishlist": "Sembra che la tua lista dei desideri sia vuota. Inizia ad aggiungere i tuoi preferiti!",
+      "loginNow": "Accedi ora",
+      "notLoggedIn": "Devi accedere per aggiungere prodotti alla tua lista dei desideri.",
+      "removeFromWishlistError": "Qualcosa è andato storto durante la rimozione del prodotto dalla tua lista dei desideri.",
+      "shareWishlistFailure": "Qualcosa è andato storto. Impossibile inviare l'email. Riprova più tardi.",
+      "shareWishlistSuccess": "La tua lista dei desideri è stata condivisa con successo via email!",
+      "textLimitExceeded": "Il testo supera il limite di caratteri consentito.",
+      "toContinue": "per continuare.",
+      "updateToWishlistError": "Qualcosa è andato storto durante l'aggiornamento del prodotto nella tua lista dei desideri.",
+      "updateToWishlistSuccess": "Il prodotto è stato aggiornato con successo nella tua lista dei desideri."
+    }
+  },
+  "orderDetails": {
+    "aboutYourOrder": "Informazioni sul Tuo Ordine",
+    "address": "Indirizzo",
+    "allInvoices": "Tutte le Fatture",
+    "allRefunds": "Tutti i Rimborsi",
+    "allShipments": "Tutte le Spedizioni",
+    "billing": "Fatturazione",
+    "discountAmount": "Sconto",
+    "exclTax": "Escl. Tassa",
+    "grandTotal": "Totale Generale",
+    "inclTax": "Incl. Tassa",
+    "invoice": "Fattura",
+    "invoices": "Fatture",
+    "itemsOrdered": "Articoli Ordinati",
+    "methodInformation": "Informazioni Metodo",
+    "order": "Ordine",
+    "orderInformation": "Informazioni Ordine",
+    "ordered": "Ordinato",
+    "payment": "Pagamento",
+    "price": "Prezzo",
+    "printAllInvoices": "Stampa Tutte le Fatture",
+    "printAllRefunds": "Stampa Tutti i Rimborsi",
+    "printAllShipments": "Stampa Tutte le Spedizioni",
+    "printInvoice": "Stampa Fattura",
+    "printOrder": "Stampa Ordine",
+    "printRefund": "Stampa Rimborso",
+    "printShipment": "Stampa Spedizione",
+    "productName": "Nome Prodotto",
+    "qty": "Qtà",
+    "qtyInvoiced": "Qtà Fatturata",
+    "qtyShipped": "Qtà Spedita",
+    "refund": "Rimborso",
+    "refunded": "Rimborsato",
+    "refunds": "Rimborsi",
+    "reorder": "Riordina",
+    "rowTotal": "Totale Riga",
+    "shipment": "Spedizione",
+    "shipments": "Spedizioni",
+    "shipped": "Spedito",
+    "shipping": "Spedizione",
+    "shippingHandling": "Spedizione e Gestione",
+    "sku": "SKU",
+    "subtotal": "Subtotale",
+    "tax": "Tassa",
+    "trackThisShipment": "Traccia Questa Spedizione"
+  },
+  "pagination": {
+    "for": "per",
+    "nextLabel": "Successivo",
+    "of": "di",
+    "prevLabel": "Precedente",
+    "results": "risultati",
+    "resultsPerPage": "Risultati per pagina",
+    "showing": "Mostrando"
+  },
+  "placeholders": {
+    "country": "Seleziona Paese",
+    "email": "Inserisci la tua Email",
+    "emptyDropdown": "Nessun risultato trovato",
+    "generalPlaceholder": "Inserisci {fieldName}",
+    "password": "Inserisci la tua Password",
+    "postalCode": "Inserisci Codice Postale",
+    "productSearchPlaceHolder": "Cerca prodotti...",
+    "region": "Seleziona Stato/Provincia",
+    "regionTextField": "Inserisci Stato/Provincia",
+    "selectPlaceholder": "Seleziona {fieldName}",
+    "uploadProfile": "Carica Profilo",
+    "userProfile": "Profilo Utente"
+  },
+  "products": {
+    "addToWishlist": "Aggiungi alla Lista dei Desideri",
+    "addingToWishlist": "Aggiungendo alla lista dei desideri...",
+    "buy": "Acquista",
+    "cart": "Aggiungi al Carrello",
+    "categoryList": "Elenco Categorie",
+    "crossSellProducts": "Prodotti Correlati che Potresti Apprezzare",
+    "customSize": "Dimensione Personalizzata",
+    "deleteDesignIt": "Elimina design",
+    "designDeleteDescription": "Questa azione non può essere annullata. Questo eliminerà definitivamente il tuo design.",
+    "designDeleteSuccess": "Il tuo design è stato eliminato con successo.",
+    "designDeleteTitle": "Sei assolutamente sicuro?",
+    "designItButton": "Personalizza",
+    "eachAnd": "ciascuno e",
+    "editDesignIt": "Modifica design",
+    "featuredProducts": "Prodotti in Evidenza",
+    "filter": "Filtra",
+    "firstReviewMessage": "Sii il primo a lasciare una recensione",
+    "for": "per",
+    "goToWishlist": "Vai alla Lista dei Desideri",
+    "gridView": "Visualizzazione a Griglia",
+    "height": "Altezza",
+    "inStock": "Disponibile",
+    "isNew": "Nuovo",
+    "isOnSale": "In Offerta",
+    "listView": "Visualizzazione a Lista",
+    "max": "Max",
+    "min": "Min",
+    "newArrivalProducts": "Nuove Arrivi",
+    "noAdditionalInformationAvailable": "Nessuna informazione aggiuntiva disponibile.",
+    "noDesignFound": "Nessun design trovato",
+    "noImageAvailable": "Nessuna immagine disponibile",
+    "noReview": "Nessuna recensione disponibile.",
+    "nowShoppingBy": "Ora Stai Comprando Per",
+    "outOfStock": "Esaurito",
+    "personalizeItButton": "Personalizza",
+    "popularProducts": "Prodotti Popolari",
+    "popularSizes": "Dimensioni Popolari",
+    "printLocation": "Posizione di stampa",
+    "printingMethod": "Metodo di stampa",
+    "printingMethods": "Metodi di stampa",
+    "productImage": "Immagine Prodotto",
+    "productList": "Elenco Prodotti",
+    "quickView": "Visualizzazione Rapida",
+    "quote": "Richiesta di preventivo",
+    "recentlyOrderedItems": "Ordini Recenti",
+    "recentlyViewProducts": "Prodotti Visti di Recente",
+    "recentlyWishlistItems": "Lista dei Desideri Recente",
+    "relatedProducts": "Prodotti Correlati",
+    "removeFromWishlist": "Rimuovi dalla Lista dei Desideri",
+    "removeImage": "Rimuovi immagine",
+    "savePercentage": "risparmia {{save}}%",
+    "shopNow": "Acquista Ora",
+    "thumbnailImage": "Immagine Miniatura",
+    "trendingCategories": "Categorie di Tendenza",
+    "trendingProducts": "Prodotti di Tendenza",
+    "unit": "Unità",
+    "updateCart": "Aggiorna Carrello",
+    "updatePersonalizeItButton": "Modifica la Personalizzazione",
+    "updateQuote": "Aggiorna preventivo",
+    "updateWishlist": "Aggiorna la lista dei desideri",
+    "updatingToWishlist": "Aggiornamento della lista dei desideri...",
+    "upload": "Caricare",
+    "width": "Larghezza",
+    "wishlist": "Lista dei Desideri"
+  },
+  "quote": {
+    "approveQuote": "Approva",
+    "attachment": "Allega File",
+    "attachments": "Allegati",
+    "clearQuote": "Cancella Preventivo",
+    "comment": "Commento",
+    "communicationHistory": "Cronologia Comunicazioni",
+    "emptyQuote": "Non hai articoli nel tuo preventivo.",
+    "myQuotes": "I Miei Preventivi",
+    "noQuotesFound": "Nessun preventivo trovato",
+    "quoteSuccess": "Citazione di successo",
+    "quoteSuccessMessage": "Il tuo preventivo è stato inviato con successo",
+    "quoteNotFoundMessage": "Preventivo non trovato",
+    "viewQuote": "Visualizza preventivo",
+    "printQuote": "Stampa Preventivo",
+    "quote": "Preventivo",
+    "quoteCart": "Carrello Preventivi",
+    "rejectQuote": "Rifiuta",
+    "sendMessage": "Invia Messaggio",
+    "submitQuote": "Invia Preventivo",
+    "updateQuote": "Aggiorna Preventivo"
+  },
+  "registration": {
+    "benefits": "Creare un account ha molti vantaggi: procedi più velocemente, conserva più di un indirizzo, traccia gli ordini e altro.",
+    "checkoutAsNewCustomer": "Checkout come nuovo cliente",
+    "checkoutUsingYourAccount": "Checkout usando il tuo account",
+    "createAccount": "Crea Nuovo Account",
+    "ifYouHaveAnAccount": "Se hai un account, accedi con il tuo indirizzo email.",
+    "newCustomers": "Nuovi Clienti"
+  },
+  "socialMediaShare": {
+    "copyLink": {
+      "copied": "Link copiato!",
+      "title": "Copia il link"
+    },
+    "email": {
+      "title": "Condividi via Email"
+    },
+    "facebook": {
+      "title": "Condividi su Facebook"
+    },
+    "linkedin": {
+      "title": "Condividi su LinkedIn"
+    },
+    "twitter": {
+      "title": "Condividi su Twitter"
+    },
+    "whatsapp": {
+      "message": "Dai un'occhiata a questo prodotto:",
+      "title": "Condividi su WhatsApp"
+    }
+  }
+}
