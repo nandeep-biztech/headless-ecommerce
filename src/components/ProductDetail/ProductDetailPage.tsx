@@ -21,6 +21,7 @@ import ProductDetailTabsSkeleton from "./ProductDetailTabsSkeleton";
 import { fetchClient } from "@/lib/fetchClient";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
 import { ProductBlockSkeleton } from "@/components/ProductBlock";
+import { ArtistProductsSectionSkeleton, ArtworkProductSectionSkeleton } from "headless-artist-marketplace/Skeleton";
 
 interface ProductDetailPageProps {
   urlKey: string;
@@ -37,7 +38,9 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
   // hooks initialization
   const { localization, storeURL } = useLocalization();
   const searchParams = useSearchParams();
-  const { recentlyProductsSettings } = useSetting();
+  const { recentlyProductsSettings, artistMarketPlaceSettings } = useSetting();
+  const isArtistMarketplaceEnabled =
+    artistMarketPlaceSettings.isArtistMarketplaceEnable;
 
   // Ref to track if data has been fetched to prevent duplicate calls
   const hasFetchedDataRef = useRef(false);
@@ -160,6 +163,8 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
       <>
         <ProductDetailsSkeleton />
         <ProductDetailTabsSkeleton />
+        {isArtistMarketplaceEnabled && (<ArtworkProductSectionSkeleton />)}
+        {isArtistMarketplaceEnabled && (<ArtistProductsSectionSkeleton />)}
         <ProductBlockSkeleton length={6} />
         <ProductBlockSkeleton length={6} />
       </>

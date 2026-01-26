@@ -72,7 +72,9 @@
     "alsoAvailableOn": "Also Available On",
     "moreByThisArtist": "More by this artist",
     "featureArtist": "Feature Artist",
-    "shopProduct": "Shop {total} Product"
+    "shopProduct": "Shop {total} Product",
+    "sizeGuide": "Size Guide",
+    "viewSizeGuide": "View Size Guide"
   },
   "products": {
     "cart": "Add to Cart",
