@@ -448,6 +448,7 @@ export const useCart = () => {
       const response = await addProductToCart(data);
 
       if (response?.status === "success") {
+        setIsAddToCartLoading(false);
         trackAddToCartEvent(data.items);
         await refetchCartDetails();
         if (!addedFromEditWishlist) {
@@ -458,6 +459,10 @@ export const useCart = () => {
 
           if (reset) reset();
         }
+        // Refetch cart details asynchronously without blocking the return
+        refetchCartDetails().catch((error) => {
+          console.error("[useCart] Error refetching cart details:", error);
+        });
         return true;
       }
 
