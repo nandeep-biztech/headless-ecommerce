@@ -11,8 +11,8 @@ type ProductListSkeletonProps = {
 export const ListItemSkeleton = memo(() => (
   <div className="flex flex-wrap items-center border-b pb-7 mb-7 last:border-b-0 last:pb-0 last:mb-0">
     <div className="w-full lg:w-80 rounded-lg">
-      <div className="h-[215px]">
-        <div className="bg-gray-300 skeleton rounded-lg w-full h-[215px]"></div>
+      <div className="aspect-square">
+        <div className="bg-gray-300 skeleton rounded-lg w-full h-full"></div>
       </div>
     </div>
     <div className="mt-5 lg:mt-0 lg:ps-7 w-full lg:flex-1">
@@ -29,7 +29,7 @@ ListItemSkeleton.displayName = "ListItemSkeleton";
 export const GridItemSkeleton = memo(() => (
   <div>
     <div className="flex justify-center">
-      <div className="bg-gray-300 skeleton rounded-lg w-full h-64"></div>
+      <div className="bg-gray-300 skeleton rounded-lg w-full aspect-square"></div>
     </div>
     <div className="mt-2 text-center">
       <div className="bg-gray-300 skeleton h-5 rounded-md mx-6"></div>

@@ -18,6 +18,7 @@ import {
   homePageIdentifierConfig,
   guestCheckoutConfig,
   artistMarketPlaceSettingConfig,
+  sitemapSettingsConfig,
 } from "@/utils/validation";
 import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import { createContext, useContext, useMemo } from "react";
@@ -43,6 +44,7 @@ interface SettingContextType {
   homePageIdentifier: string;
   guestCheckoutSettings: SettingsAPI.GuestCheckoutSettings;
   artistMarketPlaceSettings: SettingsAPI.ArtistMarketPlaceSettings;
+  sitemapSettings: SettingsAPI.SitemapSettings;
 }
 
 const SettingContext = createContext<SettingContextType>({
@@ -66,6 +68,7 @@ const SettingContext = createContext<SettingContextType>({
   homePageIdentifier: homePageIdentifierConfig,
   guestCheckoutSettings: guestCheckoutConfig,
   artistMarketPlaceSettings: artistMarketPlaceSettingConfig,
+  sitemapSettings: sitemapSettingsConfig,
 });
 
 export const useSetting = () => useContext(SettingContext);
@@ -102,6 +105,7 @@ export const SettingProvider = ({
       homePageIdentifier: data?.homePageIdentifier ?? homePageIdentifierConfig,
       guestCheckoutSettings: data?.guestCheckout ?? guestCheckoutConfig,
       artistMarketPlaceSettings: data?.artistMarketplace ?? artistMarketPlaceSettingConfig,
+      sitemapSettings: data?.sitemap ?? sitemapSettingsConfig,
     };
   }, [settings]);
 
