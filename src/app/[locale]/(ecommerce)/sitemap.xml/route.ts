@@ -1,6 +1,19 @@
 import { fetchSettings } from "@/actions/settings";
 
 export const revalidate = 3600;
+export const dynamic = "force-dynamic";
+
+// Timeout helper function
+function fetchWithTimeout(url: string, timeoutMs: number = 10000): Promise<Response> {
+  return Promise.race([
+    fetch(url, {
+      next: { revalidate: 3600, tags: ["sitemap"] },
+    }),
+    new Promise<never>((_, reject) =>
+      setTimeout(() => reject(new Error("Request timeout")), timeoutMs)
+    ),
+  ]);
+}
 
 export async function GET() {
   const { data } = await fetchSettings();
@@ -11,9 +24,7 @@ export async function GET() {
   }
 
   try {
-    const res = await fetch(url, {
-      next: { revalidate: 3600, tags: ["sitemap"] },
-    });
+    const res = await fetchWithTimeout(url, 10000); // 10 second timeout
 
     if (!res.ok) throw new Error(`Upstream: ${res.status}`);
 
@@ -27,7 +38,13 @@ export async function GET() {
       },
     });
   } catch (e) {
-    console.error(e);
-    return new Response("Sitemap unavailable", { status: 503 });
+    console.error("Sitemap fetch error:", e);
+    return new Response("Sitemap unavailable", {
+      status: 503,
+      headers: {
+        "Content-Type": "text/plain",
+        "Cache-Control": "no-cache",
+      },
+    });
   }
 }
