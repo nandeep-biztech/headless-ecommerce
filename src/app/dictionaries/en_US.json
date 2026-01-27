@@ -108,7 +108,8 @@
       "subscription": "Newsletter Subscription",
       "subscriptionOption": "Subscription Option",
       "view": "View",
-      "wishlist": "My Wishlist"
+      "wishlist": "My Wishlist",
+      "all": "All"
     },
     "addNewAddress": {
       "addAddress": "ADD ADDRESS",

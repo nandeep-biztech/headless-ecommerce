@@ -49,6 +49,7 @@ interface BrandListSectionProps {
   validateLocale: (locale: string) => string;
   isFilterSidebarOpen: boolean;
   setIsFilterSidebarOpen: (isOpen: boolean) => void;
+  appliedFiltersCount: number;
 }
 
 const BrandListSection = ({
@@ -64,6 +65,7 @@ const BrandListSection = ({
   validateLocale,
   isFilterSidebarOpen,
   setIsFilterSidebarOpen,
+  appliedFiltersCount,
 }: BrandListSectionProps) => {
   const {
     handleProductViewSelection,
@@ -133,6 +135,7 @@ const BrandListSection = ({
             iconSrc="/images/icons/filter.svg"
             title={localization.products.filter}
             className="relative lg:hidden bg-white pr-2 border-r border-black "
+            activeFiltersCount={appliedFiltersCount}
           />
           <ProductListViewSelection
             view={currentView}

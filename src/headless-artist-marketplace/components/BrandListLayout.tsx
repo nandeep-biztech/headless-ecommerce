@@ -452,6 +452,10 @@ const BrandListLayout = ({
     };
   }, [isFilterSidebarOpen]);
 
+  const appliedFiltersCount = useMemo(() => {
+    return Object.keys(parsedSearchParams.filters ?? {}).length;
+  }, [parsedSearchParams.filters]);
+
   if (
     (!filterState.isLoading &&
       filterState.response.data?.filterSection.length === 0 &&
@@ -513,6 +517,7 @@ const BrandListLayout = ({
             validateLocale={validateLocale}
             isFilterSidebarOpen={isFilterSidebarOpen}
             setIsFilterSidebarOpen={setIsFilterSidebarOpen}
+              appliedFiltersCount={appliedFiltersCount}
           />
         )}
 

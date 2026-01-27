@@ -215,7 +215,8 @@
       "generalSubscriptionLabel": "General Subscription",
       "subscriptionOption": "Subscription Option",
       "design": "design",
-      "address": "address"
+      "address": "address",
+      "all": "All"
     },
     "reviews": {
       "title": "Reviews",

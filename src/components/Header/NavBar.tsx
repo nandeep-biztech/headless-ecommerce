@@ -7,7 +7,7 @@ import { useContext, useState } from "react";
 import MegaMenuSkeleton from "../MegaMenu/MegaMenuSkeleton";
 import { ROUTES } from "@/constants/route";
 import { LocalizationContext } from "@/contexts/LocalizationContext";
-import { isMobile, isTablet } from "@/utils/helpers";
+import { isDesktop, isMobile, isTablet } from "@/utils/helpers";
 import { Store } from "@/types/common.types";
 import { useSetting } from "@/contexts/SettingContext";
 
@@ -121,7 +121,7 @@ const NavBar = ({
           }
         />
       )}
-      {isMobile() && (
+      {!isDesktop() && (
         <div className="xl:hidden *:py-4 *:border-b">
           {languageData.available.length > 1 && (
             <LanguageSelection

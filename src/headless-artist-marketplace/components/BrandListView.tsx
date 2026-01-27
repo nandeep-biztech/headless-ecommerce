@@ -68,7 +68,7 @@ const BrandListView = ({
       {view === "grid" ? (
         <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-8">
           {products.map((product) => (
-            <div key={getProductKey(product)}>
+            <div key={getProductKey(product)} className="flex flex-col">
               <ProductCard
                 {...productCardConfig}
                 showArtistName={false}  
