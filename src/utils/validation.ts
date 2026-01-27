@@ -132,6 +132,16 @@ export const miscellaneousConfig: SettingsAPI.MiscellaneousSettings = {
     enabled: true,
     metaPixelId: "123456789012345",
   },
+  favicon: "",
+  robots: "",
+  placeholderImages: {
+    catalogPlaceholder: {
+      base: "",
+      small: "",
+      thumbnail: "",
+      swatch: "",
+    },
+  },
 };
 
 export const cookieConfig: SettingsAPI.CookieSettings = {
@@ -147,4 +157,9 @@ export const homePageIdentifierConfig = "home";
 export const guestCheckoutConfig: SettingsAPI.GuestCheckoutSettings = {
   enabled: true,
   enableGuestCheckoutLogin: false,
+};
+
+export const sitemapSettingsConfig: SettingsAPI.SitemapSettings = {
+  url: "",
+  lastGenerated: "",
 };

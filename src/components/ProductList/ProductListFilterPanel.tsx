@@ -237,13 +237,12 @@ const ProductListFilterPanel = ({
 
   return (
     <div
-      className={`w-full lg:w-[220px] xl:w-[330px] *:border-b *:mb-7 *:pb-5 lg:mr-10 max-[991px]:mr-0 max-[991px]:*:px-5 max-[991px]:overflow-x-auto max-[991px]:fixed max-[991px]:transform max-[991px]:right-0 max-[991px]:left-0 max-[991px]:bottom-0 max-[991px]:bg-white max-[991px]:z-[999] max-[991px]:transition-all max-[991px]:duration-1000 max-[991px]:h-[calc(100vh-130px)] max-[991px]:ease-in-out ${
-        isFilterSidebarOpen
-          ? "max-[991px]:bottom-[0%]"
-          : "max-[991px]:bottom-[-100%]"
-      }`}
+      className={`w-full lg:w-[220px] xl:w-[330px] *:border-b *:mb-7 *:pb-5 lg:mr-10 max-[991px]:mr-0 max-[991px]:*:px-5 max-[991px]:overflow-x-auto max-[991px]:fixed max-[991px]:transform max-[991px]:right-0 max-[991px]:left-0 max-[991px]:bottom-0 max-[991px]:bg-white max-[991px]:z-[999] max-[991px]:transition-all max-[991px]:duration-1000 max-[991px]:h-[calc(100vh-130px)] max-[991px]:ease-in-out ${isFilterSidebarOpen
+        ? "max-[991px]:bottom-[0%]"
+        : "max-[991px]:bottom-[-100%]"
+        }`}
     >
-      <div className="flex justify-between items-center lg:hidden !py-3">
+      <div className="flex justify-between items-center lg:hidden !mb-4 !py-3">
         <p className="text-lg font-semibold">{localization.products.filter}</p>
         <button onClick={() => setIsFilterSidebarOpen(false)}>
           <i className="fa-solid fa-xmark"></i>
@@ -295,9 +294,8 @@ const ProductListFilterPanel = ({
             return (
               shouldRender && (
                 <div
-                  key={`${section.id ?? "range-slider"}-${section.label}-${
-                    section.type
-                  }`}
+                  key={`${section.id ?? "range-slider"}-${section.label}-${section.type
+                    }`}
                   className="pb-4 border-b border-gray-200 last:border-b-0 last:pb-0"
                 >
                   {renderFilterSection(section)}
