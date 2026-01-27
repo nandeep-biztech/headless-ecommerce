@@ -14,7 +14,7 @@ const MyAccountDropdown = () => {
     <div className="relative group">
       <div
         className="flex items-center justify-end duration-300 ease-in hover:text-primary cursor-pointer"
-        title={localization.customer.account.myAccount}
+        title={customerInfo?.firstname}
       >
         <p className="flex items-center justify-center">
           <Image

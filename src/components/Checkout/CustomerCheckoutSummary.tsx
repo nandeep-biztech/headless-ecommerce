@@ -98,6 +98,8 @@ const CustomerCheckoutSummary = ({
                       "{min}",
                       "0"
                     ),
+                    subtotal: localization.cart.subtotal,
+                    edit: localization.cart.edit,
                   }}
                   storeURL={storeURL}
                   displayPrice={
