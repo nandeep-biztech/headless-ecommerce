@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import OrdersListing from "@/components/Order/OrdersListing";
-import { getStartEndDate } from "@/components/Order/helper";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { DEFAULT_ROWS_PER_PAGE_FOR_TABLE } from "@/constants";
 import { useSEODetails } from "@/hooks/useSEODetails";
@@ -13,13 +12,11 @@ const MyAccountOrders = () => {
     DEFAULT_ROWS_PER_PAGE_FOR_TABLE
   );
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [activeFilter, setActiveFilter] = useState<string | null>(
-    "LAST_30_DAYS"
-  );
+  const [activeFilter, setActiveFilter] = useState<string | null>("ALL");
   const [date, setDate] = useState<{
     startDate: string;
     endDate: string;
-  } | null>(activeFilter ? getStartEndDate(activeFilter) : null);
+  } | null>(null);
   const { localization } = useLocalization();
   const { setSEODetails } = useSEODetails();
   setSEODetails({

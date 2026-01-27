@@ -25,7 +25,6 @@ import {
   BlogFilterPanel,
   BlogListView,
 } from "headless-ui-components/Blog";
-import { FilterIcon } from "headless-ui-components/FilterPanel";
 import { Breadcrumb } from "headless-ui-components/Utilities";
 import Image from "next/image";
 import Link from "next/link";
@@ -80,7 +79,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   const searchParams = useSearchParams();
 
   const currentView = useMemo(
-    () => (isMobile() ? "list" : searchParams.get("view") ?? "grid"),
+    () => (searchParams.get("view") ?? "grid"),
     [searchParams]
   );
 
@@ -461,6 +460,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
           categories: localization.general.categories,
           for: localization.pagination.for,
           resultsPerPage: localization.pagination.resultsPerPage,
+          filter: localization.products.filter,
         }}
         handleViewChange={handleViewChange}
         handlePageChange={handlePageChange}
@@ -477,6 +477,8 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
         handleChangeRowsPerPage={handleChangeRowsPerPage}
         currentRowsPerPage={currentRowsPerPage}
         perPageOptions={DEFAULT_ROWS_PER_PAGE_OPTIONS_FOR_BLOG}
+        isFilterSidebarOpen={isFilterSidebarOpen}
+        setIsFilterSidebarOpen={setIsFilterSidebarOpen}
       />
     );
   };
@@ -547,31 +549,23 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
         />
       )}
       {isFilterLoading || isLoading ? (
-        <ProductListBreadcrumbsSkeleton />
+        <ProductListBreadcrumbsSkeleton className="border-t border-b bg-lightbg" />
       ) : (
-        <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} />
+          <Breadcrumb LinkComponent={BreadcrumbLink} items={breadcrumbItems} breadcrumbWrapperClassName="border-t border-b bg-lightbg" />
       )}
-      <section>
+      <section className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px] py-7 md:py-10">
         <div className="container container-small">
-          <div className="mb-6 xl:mb-10 flex gap-x-3 max-[767px]:border max-[767px]:border-slate-900 max-[767px]:rounded-full max-[767px]:p-3 justify-center">
-            <FilterIcon
-              label={localization.products.filter}
-              isOpen={isFilterSidebarOpen}
-              onClick={() => setIsFilterSidebarOpen(true)}
-              ImageComponent={Image}
-              iconSrc="/images/icons/filter.svg"
-              title={localization.products.filter}
-            />
-            {filterKey !== BLOG_URL_PREFIX.POST &&
-              filterKey !== BLOG_URL_PREFIX.SEARCH &&
-              (isLoading ? (
-                <div className="skeleton rounded-lg h-7 md:h-12 w-48 md:w-64 lg:w-80 2xl:w-[300px]"></div>
-              ) : (
-                <h1 className="text-xl md:text-2xl lg:text-3xl 2xl:text-5xl 2xl:leading-[58px] font-medium">
-                  {blogTitle}
-                </h1>
-              ))}
-          </div>
+          {filterKey !== BLOG_URL_PREFIX.POST &&
+            filterKey !== BLOG_URL_PREFIX.SEARCH &&
+            (isLoading ? (
+            <div className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-4 xl:mb-8 text-left leading-[1.2]">
+              <div className="bg-gray-300 skeleton h-10 md:h-14 rounded-md w-full md:w-96 mt-2"></div>
+            </div>
+          ) : (
+              <h1 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold mb-4 xl:mb-8 text-left leading-[1.2]">
+                {blogTitle}
+              </h1>
+            ))}
           <div className="flex flex-wrap">
             <BlogFilterPanel
               isFilterLoading={isFilterLoading}

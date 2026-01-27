@@ -10,7 +10,6 @@ import { useRouter } from "nextjs-toploader/app";
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import OrdersListing from "@/components/Order/OrdersListing";
-import { getStartEndDate } from "@/components/Order/helper";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import ProfileSkeleton from "@/components/MyAccount/ProfileSkeleton";
 import AddressLayout from "@/components/Address/AddressLayout";
@@ -24,13 +23,11 @@ const MyAccountDashboard = () => {
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [rowsPerPage, setRowsPerPage] = useState<number>(5);
   const [searchTerm, setSearchTerm] = useState<string>("");
-  const [activeFilter, setActiveFilter] = useState<string | null>(
-    "LAST_30_DAYS"
-  );
+  const [activeFilter, setActiveFilter] = useState<string | null>("ALL");
   const [date, setDate] = useState<{
     startDate: string;
     endDate: string;
-  } | null>(activeFilter ? getStartEndDate(activeFilter) : null);
+  } | null>(null);
   const { setSEODetails } = useSEODetails();
 
   setSEODetails({
