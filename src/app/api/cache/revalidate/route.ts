@@ -166,8 +166,6 @@ export async function GET(request: NextRequest): Promise<Response> {
               `product-sliders-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
               `mega-menu-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
               `brand-featured-products-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
-              `brand-filter-panel-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
-              `brand-product-list-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
               `artist-featured-products-${currentStore.storeId}-${customerGroup.id}-${currency.currencyName}`,
             ];
 

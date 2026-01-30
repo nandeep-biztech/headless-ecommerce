@@ -42,7 +42,14 @@ const ArtworkProductsContainer = ({
   useEffect(() => {
     if (isLoading) return;
 
+    if (!artistUrlKey || !artworkUrlKey) {
+      setIsDataLoaded(true);
+      return;
+    }
+
     const fetchArtworkProducts = async () => {
+      // Show skeleton while fetching new data
+      setIsDataLoaded(false);
       try {
         const response = await getArtworkDetail({
           urlKey: artistUrlKey,
@@ -53,16 +60,22 @@ const ArtworkProductsContainer = ({
         });
         setArtworkDetails(response.data?.artworkDetail?.[0] || null);
         setArtworkProducts(response.data?.products || []);
-        setIsDataLoaded(true);
       } catch (error) {
         console.error("Failed to fetch artwork products:", error);
         setArtworkDetails(null);
         setArtworkProducts([]);
+      } finally {
         setIsDataLoaded(true);
       }
     };
     fetchArtworkProducts();
-  }, [ref, isLoading]);
+  }, [isLoading, artistUrlKey, artworkUrlKey]);
+
+  // Return null if data is loaded and products are empty
+  if (isDataLoaded && (!artworkProducts || artworkProducts.length === 0)) {
+    return null;
+  }
+
   return (
     <div ref={ref} className="relative min-h-[400px]">
       <ArtworkProductSection

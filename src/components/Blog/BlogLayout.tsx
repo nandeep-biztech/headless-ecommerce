@@ -39,6 +39,7 @@ import {
   ArticleSchema,
   BreadcrumbSchema,
 } from "headless-analytics-scripts";
+import ScrollPreserver from "@/components/ScrollPreserver";
 
 interface BlogLayoutProps {
   filterKey: string;
@@ -481,7 +482,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
   };
 
   return (
-    <>
+    <ScrollPreserver>
       {filterKey !== BLOG_URL_PREFIX.SEARCH && (
         // Breadcrumb Schema
         <BreadcrumbSchema
@@ -602,7 +603,7 @@ const BlogLayout = ({ filterKey, filterValue }: BlogLayoutProps) => {
           )}
         </div>
       </section>
-    </>
+    </ScrollPreserver>
   );
 };
 

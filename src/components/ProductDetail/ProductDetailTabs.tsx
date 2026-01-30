@@ -19,8 +19,6 @@ import { PRODUCT_DETAIL_TABS } from "../../constants/product";
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { useAppConfig } from "headless-ui-components/contexts";
-import { useSetting } from "@/contexts/SettingContext";
 
 interface ProductDetailTabsProps {
   productDetails: ProductAPI.ProductDetailsResult;
@@ -57,10 +55,6 @@ const ProductDetailTabs = ({
   loadReviewTab,
 }: ProductDetailTabsProps) => {
   const { localization, storeURL } = useLocalization();
-  const { ImageComponent } = useAppConfig();
-  const { artistMarketPlaceSettings } = useSetting();
-  const isArtistMarketplaceEnabled =
-    artistMarketPlaceSettings.isArtistMarketplaceEnable;
   const reviewFormTranslation = reviewFormLocalization(localization);
 
   const tabs = [
@@ -72,7 +66,10 @@ const ProductDetailTabs = ({
           },
         ]
       : []),
-    ...(Object.keys(productDetails?.additionalInformation ?? {}).length > 0
+    ...(productDetails?.additionalInformation &&
+      (productDetails.additionalInformation as ProductAPI.AdditionalInformation[]).filter(
+        (item) => item.key !== "Size Chart"
+      ).length > 0
       ? [
           {
             id: PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION,
@@ -111,7 +108,7 @@ const ProductDetailTabs = ({
   };
 
   return (
-    <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+    <div className="pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
       <div className="container container-small" id="productDetailTabSection">
         <Tabs.Root
           className="w-full"
@@ -146,52 +143,25 @@ const ProductDetailTabs = ({
                   productDetails?.customAttributes?.description ?? ""
                 }
               />
-              {isArtistMarketplaceEnabled &&
-                productDetails?.artistDetails && (
-                  <div className="mt-8 pt-8 border-t border-gray-200">
-                    <div className="flex items-start gap-4">
-                      {productDetails.artistDetails.artistLogo && (
-                        <div className="flex-shrink-0">
-                          <ImageComponent
-                            src={productDetails.artistDetails.artistLogo}
-                            alt={
-                              productDetails.artistDetails.artistName ||
-                              "Artist logo"
-                            }
-                            width={48}
-                            height={48}
-                            className="rounded-full object-cover w-12 h-12"
-                          />
-                        </div>
-                      )}
-                      <div className="flex-1">
-                        <h3 className="text-lg font-semibold mb-2">
-                          {productDetails.artistDetails.artistName ||
-                            "The Seagull"}
-                        </h3>
-                        <p className="text-sm text-gray-700 leading-relaxed">
-                          Vestibulum eu quamnec reque pellentesque ut quis
-                          mauris. Vestibulum eu quamnec reque pellentesque ut
-                          quis mauris. Vestibulum eu quamnec reque pellentesque
-                          ut quis mauris.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                )}
             </Tabs.Content>
           )}
-          {Object.keys(productDetails?.additionalInformation ?? {}).length >
-            0 && (
-            <Tabs.Content value={PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION}>
-              <AdditionalInformation
-                information={productDetails?.additionalInformation ?? {}}
-                LinkComponent={Link}
-                ImageComponent={Image}
-                storeURL={storeURL}
-              />
-            </Tabs.Content>
-          )}
+          {productDetails?.additionalInformation &&
+            (productDetails.additionalInformation as ProductAPI.AdditionalInformation[]).some(
+              (item) => item.key !== "Size Chart"
+            ) && (
+              <Tabs.Content value={PRODUCT_DETAIL_TABS.ADDITIONAL_INFORMATION}>
+                <AdditionalInformation
+                  information={
+                    (productDetails.additionalInformation as ProductAPI.AdditionalInformation[]).filter(
+                      (item) => item.key !== "Size Chart"
+                    ) ?? {}
+                  }
+                  LinkComponent={Link}
+                  ImageComponent={Image}
+                  storeURL={storeURL}
+                />
+              </Tabs.Content>
+            )}
           <Tabs.Content value={PRODUCT_DETAIL_TABS.REVIEWS}>
             {isReviewsLoading ? (
               <ReviewSectionSkeleton />

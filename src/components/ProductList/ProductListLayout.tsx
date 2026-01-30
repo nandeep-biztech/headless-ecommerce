@@ -71,7 +71,7 @@ const ProductListLayout = ({
   isSearchPage = false,
 }: ProductListLayoutProps) => {
   const { customerInfo } = useCustomerInfo();
-  const { localization, storeDetails, storeURL } = useLocalization();
+  const { locale, localization, storeDetails, storeURL } = useLocalization();
   const { currencySettings } = useSetting();
   const { trackViewItemListEvent } = useGTMEvents();
   // URL and Search Parameters
@@ -545,9 +545,8 @@ const ProductListLayout = ({
       !isFetchingInitialData
     ) {
       // Create a unique key for this tracking session to prevent duplicates
-      const trackingKey = `${isSearchPage ? "search" : "category"}_${
-        searchText || categoryDetail?.name || "default"
-      }_${productState.products.length}`;
+      const trackingKey = `${isSearchPage ? "search" : "category"}_${searchText || categoryDetail?.name || "default"
+        }_${productState.products.length}`;
 
       // Only track if we haven't already tracked this exact combination
       if (lastTrackedSearchRef.current !== trackingKey) {
@@ -573,6 +572,25 @@ const ProductListLayout = ({
   const generateProductLink = (urlKey: string) => {
     return generateProductLinkHelper(urlKey, storeURL);
   };
+
+  const appliedFilters = useMemo(
+    () =>
+      ProductListService.getAppliedFilters(
+        currencySettings.available,
+        locale,
+        Cookies.get("CURRENT_CURRENCY") ?? currencySettings.default,
+        parsedSearchParams.filters,
+        filterState.response.data?.filterSection,
+        filterState.response.data?.trendingCategories
+      ),
+    [
+      parsedSearchParams.filters,
+      filterState.response.data?.filterSection,
+      filterState.response.data?.trendingCategories,
+      currencySettings,
+      locale,
+    ]
+  );
 
   if (
     (isCategoryPage &&
@@ -608,8 +626,7 @@ const ProductListLayout = ({
         <BreadcrumbSchema
           breadcrumbs={addUrlToLastBreadcrumb(
             breadcrumbItems,
-            `${breadcrumbItems[breadcrumbItems.length - 2]?.href}/${
-              categoryDetail?.urlKey
+            `${breadcrumbItems[breadcrumbItems.length - 2]?.href}/${categoryDetail?.urlKey
             }`
           )}
         />
@@ -674,13 +691,14 @@ const ProductListLayout = ({
               />
             )}
             {isFetchingInitialData ||
-            (productState.isLoading && filterState.isLoading) ? (
+              (productState.isLoading && filterState.isLoading) ? (
               <ProductListSectionSkeleton view={currentView as View} />
             ) : (
               <>
                 <ProductListSection
                   products={productState.products}
                   pagination={productState.pagination}
+                    appliedFiltersCount={appliedFilters.length ?? 0}
                   sortingMethods={
                     filterState.response?.data?.sortingMethods ?? []
                   }
@@ -754,9 +772,8 @@ const ProductListLayout = ({
           </div>
           {isFilterSidebarOpen && (
             <div
-              className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${
-                isFilterSidebarOpen ? "opacity-60" : "opacity-0"
-              }`}
+              className={`fixed inset-0 bg-black z-[998] transition-opacity duration-300 ease-in-out ${isFilterSidebarOpen ? "opacity-60" : "opacity-0"
+                }`}
             ></div>
           )}
         </div>

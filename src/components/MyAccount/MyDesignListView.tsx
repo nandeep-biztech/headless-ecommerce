@@ -2,10 +2,9 @@
 
 import { AccountAPI, ProductAPI } from 'headless-api-wrapper-types';
 import { DesignerCard } from "headless-ui-components/DesignerTool/DesignerCard";
-import React from "react";
+import React, { useCallback } from "react";
 import Image from 'next/image';
 import { DEFAULT_IMAGE_PATH } from '@/constants';
-import Link from "next/link";
 import { usePagination } from '@/hooks/usePagination';
 import { Pagination } from 'headless-ui-components/Utilities';
 import {
@@ -14,6 +13,7 @@ import {
 } from "./myDesignLocalization";
 import { useLocalization } from '@/contexts/LocalizationContext';
 import MyDesignListViewSkeletonLoader from './MyDesignListViewSkeletonLoader';
+import { useDesignerTool } from '@/hooks/useDesignerTool';
 
 interface Props {
   currentPage: number;
@@ -33,6 +33,7 @@ const MyDesignListView = ({
   handleDesignDelete,
 }: Props) => {
   const { localization } = useLocalization();
+  const { setUpDesignerData, redirectToDesignerTool } = useDesignerTool();
 
   const handleDeleteClick = (designId: string) => {
     return handleDesignDelete(designId);
@@ -43,6 +44,26 @@ const MyDesignListView = ({
     defaultValue: "limit" in pagination ? pagination.limit : 10,
     total: "total" in pagination ? pagination.total : 0,
   });
+
+  const handleDesignItClick = useCallback((design: AccountAPI.DesignItem) => {
+    const requiredDesignerData = {
+      productDetails: {
+        id: "",
+        designLink: design.designLink ?? "",
+        configurableProductLinks: [],
+        customOptions: [],
+      },
+      formData: {
+        qty: 1,
+        options: [],
+        attributes: [],
+        printingMethod: [],
+      },
+    };
+    const { designerLink, designerToolData } =
+      setUpDesignerData(requiredDesignerData);
+    redirectToDesignerTool(designerLink, designerToolData);
+  }, []);
 
   return (
     <div>
@@ -56,13 +77,13 @@ const MyDesignListView = ({
                 key={design.designId}
                 design={design}
                 ImageComponent={Image}
-                LinkComponent={Link}
                 showDeleteButton={design.isDelete}
                 localization={designerCardLocalization(localization)}
                 defaultImagePath={DEFAULT_IMAGE_PATH}
                 imageWidth={200}
                 imageHeight={200}
                 onDeleteClick={handleDeleteClick}
+                handleDesignItClick={handleDesignItClick}
                 confirmDialogConfig={{
                   title: localization.dialogs.confirmation,
                   message: localization.dialogs.confirmationMessage.replace(
@@ -71,8 +92,6 @@ const MyDesignListView = ({
                   ),
                   confirmButtonTitle: localization.general.yes,
                   cancelButtonTitle: localization.general.no,
-                  confirmButtonClassName: "btn btn-danger",
-                  cancelButtonClassName: "btn btn-common",
                 }}
               />
             ))}

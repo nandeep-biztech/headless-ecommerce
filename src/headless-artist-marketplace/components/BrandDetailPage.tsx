@@ -153,7 +153,7 @@ const BrandDetailPage = ({ urlKey }: BrandDetailPageProps) => {
 
   const handleTabChange = useCallback(
     (value: string) => {
-      window.history.pushState(null, "", `?${decodeURI(pathname)}`);
+      window.history.pushState(null, "", `${decodeURI(pathname)}`);
       setActiveTab(value);
     },
     [pathname]

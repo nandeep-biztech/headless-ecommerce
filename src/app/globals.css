@@ -562,6 +562,6 @@ header, footer {
   @media (min-width:992px) {
     padding-top: 6px;
     padding-bottom: 6px;
-    margin-bottom: -10px;
+    margin-bottom: 0px;
   }
 }

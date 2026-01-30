@@ -308,8 +308,7 @@ export const useProductDetailActions = ({
           if (response) {
             if (isUpdateWishlistItem) {
               router.push(
-                `${storeURL}${
-                  ROUTES.MYACCOUNT_WISHLIST
+                `${storeURL}${ROUTES.MYACCOUNT_WISHLIST
                 }?alert_type=success&alert_message=${encodeURIComponent(
                   localization.messages.cart.addToCartSuccess
                 )}`
@@ -449,8 +448,7 @@ export const useProductDetailActions = ({
           if (response) {
             if (isUpdateCartItem) {
               router.push(
-                `${storeURL}${
-                  ROUTES.CART
+                `${storeURL}${ROUTES.CART
                 }?alert_type=success&alert_message=${encodeURIComponent(
                   localization.messages.cart.moveToWishlistSuccess
                 )}`
@@ -494,11 +492,10 @@ export const useProductDetailActions = ({
         }).then((response) => {
           if (typeof response === "object") {
             router.push(
-              `${storeURL}${
-                ROUTES.MYACCOUNT_WISHLIST
+              `${storeURL}${ROUTES.MYACCOUNT_WISHLIST
               }?alert_type=success&alert_message=${encodeURIComponent(
                 response.message ??
-                  localization.messages.wishlist.updateToWishlistSuccess
+                localization.messages.wishlist.updateToWishlistSuccess
               )}`
             );
           }
@@ -523,6 +520,24 @@ export const useProductDetailActions = ({
   const designItButtonHandler = useCallback(
     (customParam: string) =>
       (data: CartWishListFormData, reset: () => void) => {
+        const cartFormPayload = prepareAddToCartPayload(
+          data,
+          {
+            sku: baseProduct.sku,
+            id: baseProduct.id.toString(),
+            associatedProductId: currentProductDetails.id.toString(),
+            associatedProductPrice:
+              currentProductDetails.discountedPrice === 0
+                ? currentProductDetails.basePrice
+                : currentProductDetails.discountedPrice,
+          },
+          matchingVariants,
+          baseProduct.options ?? [],
+          applyCustomOptionPrice,
+          getCustomOptionTierPrices,
+          applicableTierPriceRule,
+          quantityEnabledAttribute
+        )
         if (currentProductDetails) {
           const requiredDesignerData = {
             productDetails: {
@@ -542,7 +557,7 @@ export const useProductDetailActions = ({
               designLink: baseProduct.designLink,
             },
             sumOfOptionsPrice:
-              data.options?.reduce(
+              cartFormPayload.options?.reduce(
                 (sum, option) => sum + (option.price || 0),
                 0
               ) || 0,

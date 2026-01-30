@@ -249,6 +249,7 @@ general.sellYourArtwork,Sell Your Art,Vendre votre art,Vendi il tuo arte
 general.allArtworks,All Artworks,Tous les Arts,Tutti gli Arte
 general.noArtworksFound,Stay connected to discover our exciting range of artworks.,Restez connecté pour découvrir notre gamme de produits passionnants., Rimani connesso per scoprire la nostra entusiasmante gamma di prodotti.
 general.shopAvailableProducts,Shop {total} available products,Voir {total} produits disponibles,Visualizza {total} prodotti disponibili
+general.shopAvailableProduct,Shop {total} available product,Voir {total} produit disponible,Visualizza {total} prodotto disponibile
 general.viewAllArtworks,View All Artworks,Voir tous les Arts,Visualizza tutti gli Arte
 general.designsPickedForYou,Designs picked for you,Arts sélectionnés pour vous,Arte selezionate per te
 general.viewMore,View More,Voir plus,Vedi di più
@@ -263,9 +264,12 @@ general.designedAndSoldBy,Designed and Sold by,Conçu et vendu par,Progettato e 
 general.alsoAvailableOn,Also Available On,Également disponible sur,Disponibile anche su
 general.moreByThisArtist,More by this artist,Plus par cet artiste,Più da questo artista
 general.featureArtist,Feature Artist,Artiste en vedette,Artista in evidenza
+general.shopProduct,Shop {total} Product,Voir {total} Produit,Visualizza {total} Prodotto
 general.accountExistsAllowGuest,You already have an account with us. Sign in or continue as guest.,Vous avez déjà un compte chez nous. Connectez-vous ou continuez en tant qu’invité.,Hai già un account con noi. Accedi oppure continua come ospite.
 general.accountExists,You already have an account with us. Please sign in to continue.,Vous avez déjà un compte chez nous. Veuillez vous connecter pour continuer.,Hai già un account con noi. Accedi per continuare.
 general.product,Product,Produit,Prodotto
+general.sizeGuide,Size Guide,Guide de Taille,Guida alla dimensione
+general.viewSizeGuide,View Size Guide,Voir la Guide de Taille,Visualizza la Guida alla dimensione
 login.customerLogin,Customer Login,Connexion Client,Accesso Cliente
 login.ifYouHaveAnAccount,"If you have an account, sign in with your email address.","Si vous avez un compte, connectez-vous avec votre adresse e-mail.","Se hai un account, accedi con il tuo indirizzo email."
 login.registeredCustomers,Registered Customers,Clients Enregistrés,Clienti Registrati

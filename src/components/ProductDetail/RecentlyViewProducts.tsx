@@ -70,7 +70,7 @@ const RecentlyViewProducts = ({ sku }: RecentlyViewProductsProps) => {
   }
 
   return (
-    <section className="product-slider-wrapper pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+    <section className="product-slider-wrapper pt-[40px] xl:pt-[54px] 2xl:pt-[70px]">
       <div className="container">
         <h2 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] leading-snug 2xl:leading-[58px] font-semibold mb-4 xl:mb-8 text-center ">
           {localization.products.recentlyViewProducts}
@@ -78,7 +78,7 @@ const RecentlyViewProducts = ({ sku }: RecentlyViewProductsProps) => {
         <div className="product-slider relative">
           <ProductSlider
             products={recentlyViewProducts}
-            title={"Recently Viewed Products"}
+            title={localization.products.recentlyViewProducts}
           />
         </div>
       </div>

@@ -127,8 +127,6 @@ const AddressCardListing = ({
                     ),
                     confirmButtonTitle: localization.general.yes,
                     cancelButtonTitle: localization.general.no,
-                    confirmButtonClassName: "btn btn-danger",
-                    cancelButtonClassName: "btn btn-common",
                   }}
                 />
               ))}

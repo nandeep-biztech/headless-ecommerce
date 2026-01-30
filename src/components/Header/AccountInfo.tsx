@@ -9,6 +9,7 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { useSetting } from "@/contexts/SettingContext";
 import { QuoteCounter } from "headless-rfq/QuoteCounter";
 import { useLogoContext } from "@/contexts/LogoContext";
+import { useState } from "react";
 
 const AccountInfo = () => {
   const { isLoggedIn } = useCustomerInfo();
@@ -23,7 +24,13 @@ const AccountInfo = () => {
       : `${storeURL}${ROUTES.LOGIN}`;
   };
 
-  const { cartDetails } = useCartDetails();
+  const { cartDetails, isLoading } = useCartDetails();
+  const [isCartImageLoaded, setIsCartImageLoaded] = useState(false);
+
+  const handleCartImageLoad = () => {
+    setIsCartImageLoaded(true);
+  };
+
   return (
     <div className="flex items-center ps-4 gap-x-3 md:gap-x-6">
       <MyAccountDropdown />
@@ -59,10 +66,13 @@ const AccountInfo = () => {
             priority
             loading="eager"
             unoptimized
+            onLoad={handleCartImageLoad}
           />
-          <span className="absolute -top-1.5 -right-2 inline-flex justify-center items-center rounded-xl text-[11px] leading-4 text-white h-4 min-w-4 text-nowrap font-medium text-center bg-error">
-            {cartDetails.cartCount}
-          </span>
+          {isCartImageLoaded && (
+            <span className={`absolute -top-1.5 -right-2 inline-flex justify-center items-center rounded-xl text-[9px] leading-4 text-white h-4 text-nowrap font-medium text-center  ${isLoading ? "bg-gray-50 min-w-4" : "bg-error px-1"}`}>
+              {isLoading ? <i className="fa-solid fa-spinner fa-spin text-gray-400 text-base p-1 rounded-full"></i> : cartDetails.cartCount}
+            </span>
+          )}
         </button>
       </div>
       {designerSettings.rfqEnable && (

@@ -770,7 +770,7 @@ const ProductDetailContainer = ({
           }))}
         />
       )}
-      <div className="pb-[40px] xl:pb-[54px] 2xl:pb-[70px]">
+      <div className="">
         <div className="container container-small mx-auto px-4 py-7 md:py-10 !pb-0 mb-0">
           {mergedAlert && (
             <Alert

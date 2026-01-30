@@ -117,6 +117,14 @@ const MiniCart = ({
 
   const hasItems = cartDetails?.items?.length > 0;
 
+  const generateEditCartLink = (item: CartAPI.Item) => {
+    let editLink = `${storeURL}/${item.urlKey}?cart_item_id=${item.itemId}`;
+    if (item?.designUrl != "") {
+      editLink = item.designUrl || editLink;
+    }
+    return editLink;
+  };
+
   return (
     <>
       <div className="flex justify-between bg-lightbg px-5 py-4 md:py-6 border-b">
@@ -134,8 +142,8 @@ const MiniCart = ({
       {!isLoading && !hasItems && (
         <EmptyCart emptyMessage={localization.cart.emptyCart} />
       )}
-      {isLoading && !hasItems && <MinicartSkeleton />}
-      {hasItems && (
+      {isLoading && <MinicartSkeleton />}
+      {!isLoading && hasItems && (
         <>
           <div
             className={`flex-grow h-full overflow-y-auto p-5 scrollbar ${
@@ -171,6 +179,8 @@ const MiniCart = ({
                     "{min}",
                     "0"
                   ),
+                  subtotal: localization.cart.subtotal,
+                  edit: localization.cart.edit,
                 }}
                 storeURL={storeURL}
                 onClose={onClose}
@@ -179,6 +189,7 @@ const MiniCart = ({
                 }
                 hasItemUpdateError={hasItemUpdateError}
                 validateCartQuantity={validateCartQuantity}
+                generateEditCartLink={generateEditCartLink}
               />
             )}
           </div>

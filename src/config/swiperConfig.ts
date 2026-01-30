@@ -145,6 +145,6 @@ export {
   bannerSwiperConfig,
   productDetailMainGalleryConfig,
   productDetailThumbnailConfig,
-  offerBarSwiperConfig,
+  offerBarSwiperConfig
 };
 export default swiperConfig;
