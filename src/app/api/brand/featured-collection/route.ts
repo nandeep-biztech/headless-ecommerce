@@ -2,17 +2,23 @@ import { NextRequest } from "next/server";
 import client from "@/lib/apiClient";
 import { ArtistMarketplaceAPI } from "headless-artist-marketplace/types";
 import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
-import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
+import {
+  fetchCurrentCurrencyFromCookies,
+  fetchCurrentCustomerGroupIdFromCookies,
+  fetchStoreDetailsFromCookies,
+} from "@/utils/cookies";
 
 export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams;
   const brandUrlKey = searchParams.get("brandUrlKey") ?? "";
   const storeDetails = await fetchStoreDetailsFromCookies();
+  const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
+  const currencyName = await fetchCurrentCurrencyFromCookies();
 
   try {
     await connectRedis();
 
-    const cacheKey = `brand-featured-collection:brandUrlKey=${brandUrlKey}&storeId=${storeDetails?.storeId.toString()}`;
+    const cacheKey = `brand-featured-collection:brandUrlKey=${brandUrlKey}&storeId=${storeDetails?.storeId.toString()}&customerGroupId=${customerGroupId}&currencyName=${currencyName}`;
 
     // Check cache first
     const cachedResponse = await getDataFromRedis(cacheKey);

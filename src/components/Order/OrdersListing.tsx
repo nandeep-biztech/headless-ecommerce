@@ -153,7 +153,7 @@ const OrdersListing = ({
 }: OrdersListingProps) => {
   const [orders, setOrders] = useState<OrderAPI.Order[]>();
   const [pagination, setPagination] = useState<ProductAPI.Pagination>();
-  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [reorderingOrders, setReorderingOrders] = useState<
     Record<string, boolean>
   >({});
@@ -277,6 +277,14 @@ const OrdersListing = ({
   };
 
   const handleFilterSelect = (selectedFilter: string) => {
+    // Handle "All" option - clear date filter
+    if (selectedFilter === "ALL") {
+      setDate(null);
+      setActiveFilter(selectedFilter);
+      setCurrentPage(1);
+      return;
+    }
+
     const dates = getStartEndDate(selectedFilter);
     if (!dates) return;
 
@@ -286,6 +294,7 @@ const OrdersListing = ({
   };
 
   const FILTER_OPTIONS = {
+    ALL: localization.customer.account.all,
     LAST_7_DAYS: localization.customer.account.last7Days,
     LAST_30_DAYS: localization.customer.account.last30Days,
     LAST_MONTH: localization.customer.account.lastMonth,
@@ -368,6 +377,8 @@ const OrdersListing = ({
                   sideOffset={2}
                   style={{
                     minWidth: "var(--radix-popper-anchor-width)",
+                    maxHeight: "320px",
+                    overflowY: "auto",
                   }}
                 >
                   {Object.entries(FILTER_OPTIONS).map(([key, label]) => (
@@ -398,7 +409,7 @@ const OrdersListing = ({
         </div>
       </div>
       <div>
-        {isLoading ? (
+        {isLoading || orders === undefined ? (
           <OrderListSkeletonLoader isForListing={isForListing} />
         ) : (
           <Table<OrderAPI.Order>

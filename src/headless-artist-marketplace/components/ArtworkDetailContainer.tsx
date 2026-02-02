@@ -34,7 +34,7 @@ const ProductCardItem = memo(
     );
 
     return (
-      <div>
+      <div className="flex flex-col">
         <ProductCard
           {...config}
           product={product}

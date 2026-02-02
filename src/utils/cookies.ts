@@ -65,21 +65,22 @@ export function setClientCookies(
 }
 
 export async function fetchStoreDetailsFromCookies(): Promise<Store | null> {
-  try {
-    const storeDetailsCookie = await getCookie("STORE_DETAILS");
-    if (storeDetailsCookie) {
-      const parsed = JSON.parse(storeDetailsCookie);
-      if (
-        typeof parsed === "object" &&
-        parsed !== null &&
-        typeof parsed.storeId === "number"
-      ) {
-        return parsed as Store;
-      }
-    }
-  } catch (error) {
-    console.error("Error parsing STORE_DETAILS cookie:", error);
-  }
+  //TODO: Remove this once we have a proper way to store store details in cookies
+  // try {
+  //   const storeDetailsCookie = await getCookie("STORE_DETAILS");
+  //   if (storeDetailsCookie) {
+  //     const parsed = JSON.parse(storeDetailsCookie);
+  //     if (
+  //       typeof parsed === "object" &&
+  //       parsed !== null &&
+  //       typeof parsed.storeId === "number"
+  //     ) {
+  //       return parsed as Store;
+  //     }
+  //   }
+  // } catch (error) {
+  //   console.error("Error parsing STORE_DETAILS cookie:", error);
+  // }
 
   // Fallback: Determine store the same way middleware does (for first page load)
   try {
