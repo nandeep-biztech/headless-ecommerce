@@ -172,6 +172,9 @@ const nextConfig = {
   serverExternalPackages: ["sharp"], // External packages for server components
   transpilePackages: TRANSPILE_PACKAGES,
 
+  // React Compiler for automatic optimizations
+  reactCompiler: true,
+
   // ============================================================================
   // EXPERIMENTAL FEATURES
   // ============================================================================
@@ -186,9 +189,6 @@ const nextConfig = {
 
     // Package import optimization for better tree-shaking
     optimizePackageImports: OPTIMIZE_PACKAGES,
-
-    // React Compiler for automatic optimizations
-    reactCompiler: true,
 
     // Use Lightning CSS for faster CSS processing
     useLightningcss: true,
