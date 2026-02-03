@@ -124,6 +124,12 @@ a {
       }
     }
   }
+  .more-menu .dropdown-submenu {
+    width: 200px;
+    li a {
+      text-wrap: wrap;
+    }
+  }
   /* Select Dropdown */
   .select-dropdown {
     @apply border rounded-3xl px-4 min-h-11 outline-none;
