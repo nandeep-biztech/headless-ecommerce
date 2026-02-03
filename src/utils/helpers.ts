@@ -241,19 +241,46 @@ export function getQuoteNotFoundResponse<T>() {
   } as T;
 }
 
+// Helper function to normalize object property names by trimming whitespace
+const normalizePropertyNames = (obj: unknown): unknown => {
+  if (obj === null || obj === undefined) {
+    return obj;
+  }
+
+  if (Array.isArray(obj)) {
+    return obj.map(normalizePropertyNames);
+  }
+
+  if (typeof obj === "object") {
+    const normalized: Record<string, unknown> = {};
+    for (const key in obj) {
+      if (Object.prototype.hasOwnProperty.call(obj, key)) {
+        const trimmedKey = key.trim();
+        const value = (obj as Record<string, unknown>)[key];
+        normalized[trimmedKey] = normalizePropertyNames(value);
+      }
+    }
+    return normalized;
+  }
+
+  return obj;
+};
+
 // Get store configurations from environment variables
 export const getStoreConfigurations = () => {
   try {
     const storeDetails = process.env.STORE_DETAILS;
     if (!storeDetails) {
       console.warn("STORE_DETAILS environment variable is not set");
-      return null;
+      return [];
     }
 
-    return JSON.parse(storeDetails);
+    const parsed = JSON.parse(storeDetails);
+    // Normalize property names to remove trailing/leading whitespace
+    return normalizePropertyNames(parsed) as Store[];
   } catch (error) {
     console.error("Error parsing STORE_DETAILS:", error);
-    return null;
+    return [];
   }
 };
 
@@ -324,7 +351,14 @@ export const generateLanguageHref = (
   }
 
   const protocol = process.env.NODE_ENV === "production" ? "https" : "http";
-  const storeURL = `${protocol}://${selectedStoreConfig.url}`;
+  // Defensive coding: handle both normalized and non-normalized property names
+  const url = selectedStoreConfig.url || (selectedStoreConfig as Record<string, unknown>)["url "];
+  if (!url || typeof url !== "string") {
+    console.error("Store URL not found in selectedStoreConfig:", selectedStoreConfig);
+    return currentPathname || "/";
+  }
+  const storeURL = `${protocol}://${url}`;
+
 
   if (selectedStoreConfig?.withCode === true) {
     return `${storeURL}/${selectedStoreConfig.storeCode}${actualPath}`;

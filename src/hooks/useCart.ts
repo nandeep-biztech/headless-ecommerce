@@ -450,7 +450,6 @@ export const useCart = () => {
       if (response?.status === "success") {
         setIsAddToCartLoading(false);
         trackAddToCartEvent(data.items);
-        await refetchCartDetails();
         if (!addedFromEditWishlist) {
           showAlert(
             response.message || localization.messages.cart.addToCartSuccess,

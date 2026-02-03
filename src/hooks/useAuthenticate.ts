@@ -73,7 +73,10 @@ export const useAuthenticate = () => {
       newSearchParams.delete("email");
     }
 
-    navigationRouter.replace(`?${newSearchParams.toString()}`);
+    if (alertType && alertMessage) {
+      navigationRouter.replace(`?${newSearchParams.toString()}`);
+    }
+
   }, [navigationRouter, searchParams, showAlert]);
 
   const handleRegister = async (data: RegisterFormData, reset: () => void) => {
