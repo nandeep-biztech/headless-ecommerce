@@ -21,8 +21,6 @@ import {
 interface ApiError extends Error {
   response?: {
     status: number;
-    data?: unknown;
-    headers?: Record<string, string>;
   };
   status?: number;
 }
@@ -69,27 +67,6 @@ const createConfiguredClient = async (apiToken: string) => {
   if (customerToken) {
     client.setGlobalHeaders({ CustomerToken: `Bearer ${customerToken}` });
   }
-
-  return client;
-};
-
-// Helper function to create a configured customer client with all necessary configuration
-const createConfiguredCustomerClient = async (
-  apiToken: string,
-  customerToken: string
-) => {
-  const client = createApiClient(apiToken, API_URL);
-  client.setGlobalHeaders({ CustomerToken: `Bearer ${customerToken}` });
-
-  const storeDetails = await fetchStoreDetailsFromCookies();
-  if (storeDetails) {
-    client.setGlobalData({ storeId: storeDetails.storeId });
-  }
-  const currency = await fetchCurrentCurrencyFromCookies();
-  client.setGlobalData({ currencyCode: currency });
-
-  const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
-  client.setGlobalData({ customerGroupId });
 
   return client;
 };
@@ -203,113 +180,6 @@ const wrapRequestBuilder = (
   return requestBuilder;
 };
 
-// Helper function to wrap customer client request builder with 401 error logging
-const wrapCustomerRequestBuilder = (
-  requestBuilder: RequestBuilder,
-  endpoint: string
-): RequestBuilder => {
-  // Store the request configuration
-  const requestConfig: RequestConfig = {};
-
-  // Wrap body method to store the body
-  const originalBody = requestBuilder.body?.bind(requestBuilder);
-  if (originalBody) {
-    requestBuilder.body = (data: unknown) => {
-      requestConfig.body = data;
-      const result = originalBody(data);
-      // If body returns the builder for chaining, return wrapped builder
-      return result === requestBuilder ? requestBuilder : result;
-    };
-  }
-
-  // Wrap query method to store the query
-  const originalQuery = requestBuilder.query?.bind(requestBuilder);
-  if (originalQuery) {
-    requestBuilder.query = (data: unknown) => {
-      requestConfig.query = data;
-      const result = originalQuery(data);
-      // If query returns the builder for chaining, return wrapped builder
-      return result === requestBuilder ? requestBuilder : result;
-    };
-  }
-
-  // Wrap execute method to log 401 errors
-  const originalExecute = requestBuilder.execute.bind(requestBuilder);
-  requestBuilder.execute = async () => {
-    try {
-      return await originalExecute();
-    } catch (error: unknown) {
-      // Check if error is 401 Unauthorized
-      if (isUnauthorizedError(error)) {
-        const apiError = error as ApiError;
-        console.log("[createCustomerClientInstance] 401 Unauthorized error detected");
-        console.log("[createCustomerClientInstance] Endpoint:", endpoint);
-        console.log("[createCustomerClientInstance] Error status:", apiError.response?.status || apiError.status);
-        console.log("[createCustomerClientInstance] Error response data:", apiError.response?.data);
-        console.log("[createCustomerClientInstance] Error response headers:", apiError.response?.headers);
-        console.log("[createCustomerClientInstance] Full error:", error);
-
-        // Check if response data has headersSent: null
-        const responseData = apiError.response?.data;
-        if (
-          responseData &&
-          typeof responseData === "object" &&
-          "headersSent" in responseData &&
-          responseData.headersSent === null
-        ) {
-          throw error;
-        } else {
-          // headersSent is not null or not present - regenerate admin token and retry
-          // Check if we're in a cached context - if so, skip retry and let cache wrapper handle it
-          const inCachedContext = await isInCachedContext();
-          if (inCachedContext) {
-            console.log("[createCustomerClientInstance] 401 error detected in cached context, skipping retry - will retry outside cache");
-            throw error; // Throw error to let cache wrapper handle it
-          }
-
-          console.log("[createCustomerClientInstance] 401 error detected, regenerating admin token and retrying...");
-          try {
-            // Force regenerate admin token
-            const newToken = await forceRegenerateToken();
-
-            // Get customer token from cookies
-            const customerToken = (await cookies()).get(
-              COOKIE_STORAGE_KEY.AUTH_TOKEN
-            )?.value;
-
-            if (!customerToken) {
-              console.error("[createCustomerClientInstance] Customer token not found, cannot retry");
-              throw error; // Throw original error if customer token is missing
-            }
-
-            // Create a new customer client with the regenerated admin token
-            const newClient = await createConfiguredCustomerClient(newToken, customerToken);
-
-            // Recreate the request with stored configuration
-            const retryRequestBuilder = newClient.request(endpoint) as RequestBuilder;
-
-            // Apply stored configuration
-            if (requestConfig.query !== undefined && retryRequestBuilder.query) {
-              retryRequestBuilder.query(requestConfig.query);
-            }
-            if (requestConfig.body !== undefined && retryRequestBuilder.body) {
-              retryRequestBuilder.body(requestConfig.body);
-            }
-
-            return await retryRequestBuilder.execute();
-          } catch (retryError: unknown) {
-            console.error("[createCustomerClientInstance] Failed to regenerate token and retry:", retryError);
-            throw error; // Throw original error if retry fails
-          }
-        }
-      }
-      throw error;
-    }
-  };
-
-  return requestBuilder;
-};
-
 async function createApiClientInstance() {
   const API_TOKEN = await ensureValidToken();
 
@@ -350,19 +220,20 @@ export async function createCustomerClientInstance() {
     return null;
   }
 
-  const client = await createConfiguredCustomerClient(API_TOKEN, customerToken);
+  const client = createApiClient(API_TOKEN, API_URL);
+  client.setGlobalHeaders({ CustomerToken: `Bearer ${customerToken}` });
 
-  // Wrap the client's request method to automatically log 401 errors
-  const originalRequest = client.request.bind(client);
-  const wrappedClient = {
-    ...client,
-    request: (endpoint: string) => {
-      const requestBuilder = originalRequest(endpoint);
-      return wrapCustomerRequestBuilder(requestBuilder, endpoint);
-    },
-  };
+  const storeDetails = await fetchStoreDetailsFromCookies();
+  if (storeDetails) {
+    client.setGlobalData({ storeId: storeDetails.storeId });
+  }
+  const currency = await fetchCurrentCurrencyFromCookies();
+  client.setGlobalData({ currencyCode: currency });
 
-  return wrappedClient as typeof client;
+  const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
+  client.setGlobalData({ customerGroupId });
+
+  return client;
 }
 
 export default createApiClientInstance;
