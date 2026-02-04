@@ -220,8 +220,8 @@ const BrandFilterPanel = ({
     <div
       className={`w-full lg:w-[220px] xl:w-[330px] *:border-b *:mb-7 *:pb-5 lg:mr-10 max-[1023px]:mr-0 max-[1023px]:*:px-5 max-[1023px]:overflow-x-auto max-[1023px]:fixed max-[1023px]:transform max-[1023px]:right-0 max-[1023px]:left-0 max-[1023px]:bottom-0 max-[1023px]:bg-white max-[1023px]:z-[999] max-[1023px]:transition-all max-[1023px]:duration-1000 max-[1023px]:h-[calc(100vh-130px)] max-[1023px]:ease-in-out ${
         isFilterSidebarOpen
-        ? "max-[1023px]:bottom-[0%]"
-        : "max-[1023px]:bottom-[-100%]"
+          ? "max-[991px]:bottom-[0%]"
+          : "max-[991px]:bottom-[-100%]"
       }`}
     >
       <div className="flex justify-between items-center lg:hidden !py-3 mr-0 sticky top-0 left-0 bg-white z-10">
