@@ -678,7 +678,6 @@ const ProductDetailConfiguration = ({
       setVariantPrices(variantPrices);
       setPriceBreakdown(productPrices);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [
     calculateProductPrice,
     customOptionFormValues,

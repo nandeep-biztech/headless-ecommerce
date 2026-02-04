@@ -1,5 +1,5 @@
 import type { Config } from "tailwindcss";
-import { tailwindSafelist } from "./tailwind-safelist";
+import { tailwindSafelist } from "./tailwind-safelist.ts";
 
 const config: Config = {
   presets: [

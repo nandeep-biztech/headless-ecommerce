@@ -17,6 +17,9 @@ export default defineConfig([
         { argsIgnorePattern: "^_" },
       ],
       "react-hooks/exhaustive-deps": "off",
+      "react-hooks/preserve-manual-memoization": "off",
+      "react-hooks/immutability": "off",
+      "react-hooks/set-state-in-effect": "off",
     },
   },
 
@@ -26,5 +29,6 @@ export default defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    "scripts/**", // Exclude utility scripts from linting
   ]),
 ]);

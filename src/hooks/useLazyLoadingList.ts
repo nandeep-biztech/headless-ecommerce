@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface UseLazyLoadingListOptions {
   /**
@@ -78,6 +78,7 @@ export const useLazyLoadingList = ({
 }: UseLazyLoadingListOptions): UseLazyLoadingListReturn => {
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const observerRef = useRef<IntersectionObserver | null>(null);
+  const [hasSentinel, setHasSentinel] = useState(false);
 
   // Function to set up the Intersection Observer
   const setupObserver = useCallback(
@@ -124,6 +125,7 @@ export const useLazyLoadingList = ({
   const setSentinelRef = useCallback(
     (el: HTMLDivElement | null) => {
       sentinelRef.current = el;
+      setHasSentinel(!!el);
 
       // Don't set up observer if disabled or element doesn't exist
       if (isDisabled || !el) {
@@ -162,9 +164,10 @@ export const useLazyLoadingList = ({
   }, []);
 
   // Check if observer should be active
+  // Use state instead of ref.current to avoid accessing refs during render
   const isObserverActive =
     !isDisabled &&
-    !!sentinelRef.current &&
+    hasSentinel &&
     hasMore &&
     !isLoading &&
     !isLoadingMore;
