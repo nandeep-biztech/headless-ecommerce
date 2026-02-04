@@ -23,7 +23,9 @@ export async function GET(request: NextRequest) {
       .query({ categoryId })
       .execute();
 
-    await setDataInRedis(cacheKey, response);
+    if (response.status === "success") {
+      await setDataInRedis(cacheKey, response);
+    }
 
     return Response.json(response);
   } catch (error) {

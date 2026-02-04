@@ -233,8 +233,8 @@ const ProductDetailContainer = ({
   const mergedClearAlert = wishlistAlert
     ? clearWishlistAlert
     : cartAlert
-    ? clearCartAlert
-    : clearQuoteAlert;
+      ? clearCartAlert
+      : clearQuoteAlert;
 
   const fetchMatchingVariantDetails = async (
     matchingVariant: ProductAPI.ConfigurableProductLinks,
@@ -262,10 +262,10 @@ const ProductDetailContainer = ({
           entry?.id != null
             ? `id:${entry.id}`
             : entry?.file
-            ? `file:${entry.file}`
-            : entry?.url
-            ? `url:${entry.url}`
-            : JSON.stringify(entry);
+              ? `file:${entry.file}`
+              : entry?.url
+                ? `url:${entry.url}`
+                : JSON.stringify(entry);
 
         if (seenImageKeys.has(key)) return false;
         seenImageKeys.add(key);
@@ -360,14 +360,14 @@ const ProductDetailContainer = ({
                   );
                   return productAttribute && attr.optionValue && attr.optionId
                     ? ([
-                        productAttribute.attributeCode,
-                        {
-                          id: attr.optionValue.toString(),
-                          label: attr.label,
-                          optionId: attr.optionId.toString(),
-                          optionValue: attr.optionValue.toString(),
-                        },
-                      ] as [string, AttributeOptions])
+                      productAttribute.attributeCode,
+                      {
+                        id: attr.optionValue.toString(),
+                        label: attr.label,
+                        optionId: attr.optionId.toString(),
+                        optionValue: attr.optionValue.toString(),
+                      },
+                    ] as [string, AttributeOptions])
                     : null;
                 })
                 .filter(
@@ -418,20 +418,20 @@ const ProductDetailContainer = ({
             const selectedOptionId = urlParams[attribute.id];
             const selectedOption = selectedOptionId
               ? attribute.options.find(
-                  (option) => option.id === selectedOptionId
-                )
+                (option) => option.id === selectedOptionId
+              )
               : null;
 
             return selectedOption
               ? ([
-                  attribute.attributeCode,
-                  {
-                    id: selectedOptionId,
-                    label: attribute.label,
-                    optionId: attribute.id.toString(),
-                    optionValue: selectedOptionId,
-                  },
-                ] as [string, AttributeOptions])
+                attribute.attributeCode,
+                {
+                  id: selectedOptionId,
+                  label: attribute.label,
+                  optionId: attribute.id.toString(),
+                  optionValue: selectedOptionId,
+                },
+              ] as [string, AttributeOptions])
               : null;
           })
           .filter(
@@ -817,9 +817,8 @@ const ProductDetailContainer = ({
                 <ArtistDetails artistDetails={baseProduct.artistDetails} />
               )}
               <div
-                className={`flex flex-wrap items-center justify-between gap-y-2${
-                  isFetchingVariant ? "pointer-events-none opacity-20" : ""
-                }`}
+                className={`flex flex-wrap items-center justify-between gap-y-2${isFetchingVariant ? "pointer-events-none opacity-20" : ""
+                  }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
                   <StockStatus
@@ -897,9 +896,8 @@ const ProductDetailContainer = ({
               />
               {baseProduct?.customAttributes?.shortDescription && (
                 <div
-                  className={`text-lightgray mb-4 md:mb-7 md:text-base ${
-                    isFetchingVariant ? "pointer-events-none opacity-20" : ""
-                  }`}
+                  className={`text-lightgray mb-4 md:mb-7 md:text-base ${isFetchingVariant ? "pointer-events-none opacity-20" : ""
+                    }`}
                 >
                   <RenderHtml
                     htmlContent={

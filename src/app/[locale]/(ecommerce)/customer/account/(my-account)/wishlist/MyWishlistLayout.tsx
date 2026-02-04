@@ -101,10 +101,10 @@ const MyWishlistLayout = ({
     const newSearchParams = new URLSearchParams(searchParams);
     newSearchParams.delete("alert_type");
     newSearchParams.delete("alert_message");
-    router.replace(`?${newSearchParams.toString()}`);
 
     if (alertType && alertMessage) {
       showAlert(decodeURIComponent(alertMessage), alertType as AlertType);
+      router.replace(`?${newSearchParams.toString()}`);
     }
   }, [searchParams, showAlert, router]);
 
