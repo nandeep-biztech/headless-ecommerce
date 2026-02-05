@@ -74,7 +74,9 @@ export async function GET(request: NextRequest) {
       .execute();
 
     // Cache the response
-    await setDataInRedis(cacheKey, response);
+    if (response.status === "success") {
+      await setDataInRedis(cacheKey, response);
+    }
 
     return Response.json(response);
   } catch (error) {

@@ -272,9 +272,9 @@ const ProductDetailConfiguration = ({
 
   const isUpdateFormBasedItem = Boolean(
     cartItemResponse &&
-      Object.keys(cartItemResponse).length &&
-      isFormBasedEnabled &&
-      formBasedOption
+    Object.keys(cartItemResponse).length &&
+    isFormBasedEnabled &&
+    formBasedOption
   );
 
   const isPdEnable =
@@ -282,7 +282,7 @@ const ProductDetailConfiguration = ({
 
   const isCanvasResizingOptionEnabled = Boolean(
     baseProduct.canvasResizingOptions &&
-      Object.keys(baseProduct.canvasResizingOptions).length
+    Object.keys(baseProduct.canvasResizingOptions).length
   );
 
   const quantityEnabledAttribute =
@@ -689,6 +689,7 @@ const ProductDetailConfiguration = ({
     isRFQEnabled,
     calculateProductPriceForCQD,
     canvasResizingOptionFormValues,
+    customOptionsValues,
   ]);
 
   return (

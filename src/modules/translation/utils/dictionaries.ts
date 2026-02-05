@@ -39,7 +39,7 @@ export const getDictionary = async (locale: string): Promise<Dictionary> => {
   const dictionary = dictionaries[locale];
   if (!dictionary) {
     console.error(`Dictionary for locale "${locale}" not found`);
-    return TranslationModule.getDictionary("en"); // Fallback to English
+    return TranslationModule.getDictionary("fallback"); // Fallback to fallback.json
   }
 
   return dictionary();

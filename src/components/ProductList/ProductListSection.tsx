@@ -124,7 +124,7 @@ const ProductListSection = ({
   // Memoized header component
   const header = useMemo(
     () => (
-      <div className="flex flex-wrap items-center justify-between mb-7">
+      <div className="flex flex-wrap items-center justify-between mb-7 sticky top-[59px] md:top-[90px] left-0 z-10 bg-white py-[10px] border-b border-[#ddd] lg:static lg:border-b-0 lg:top-auto">
         <div className="flex items-center md:w-fit gap-2.5">
           <FilterIcon
             label={localization.products.filter}

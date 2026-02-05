@@ -2,13 +2,6 @@ import fs from "fs/promises";
 import { Dictionary, WidgetAPI } from "headless-api-wrapper-types";
 import path from "path";
 
-// Cache for dictionary data
-const dictionaryCache = new Map<
-  string,
-  { data: Dictionary; timestamp: number }
->();
-const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours
-
 // Configuration
 const DICTIONARIES_PATH = path.join(process.cwd(), "src/app/dictionaries");
 
@@ -18,16 +11,9 @@ const DICTIONARIES_PATH = path.join(process.cwd(), "src/app/dictionaries");
 export class TranslationModule {
   /**
    * Get dictionary for a specific locale
+   * Always reads fresh from filesystem - no caching
    */
   static async getDictionary(locale: string): Promise<Dictionary> {
-    const now = Date.now();
-    const cached = dictionaryCache.get(locale);
-
-    // Return cached data if still valid
-    if (cached && now - cached.timestamp < CACHE_DURATION) {
-      return cached.data;
-    }
-
     try {
       // Check if we're in a browser environment
       const isBrowser = typeof window !== "undefined";
@@ -46,13 +32,6 @@ export class TranslationModule {
         }
 
         const dictionary = await response.json();
-
-        // Cache the result
-        dictionaryCache.set(locale, {
-          data: dictionary,
-          timestamp: now,
-        });
-
         return dictionary;
       } else {
         // Server-side: read directly from file system
@@ -61,21 +40,10 @@ export class TranslationModule {
         const fileContent = await fs.readFile(filePath, "utf-8");
         const dictionary = JSON.parse(fileContent) as Dictionary;
 
-        // Cache the result
-        dictionaryCache.set(locale, {
-          data: dictionary,
-          timestamp: now,
-        });
-
         return dictionary;
       }
     } catch (error) {
       console.error(`Error fetching dictionary for locale ${locale}:`, error);
-
-      // Return cached data if available, even if expired
-      if (cached) {
-        return cached.data;
-      }
 
       // Try fallback
       try {
@@ -85,10 +53,6 @@ export class TranslationModule {
           const fallbackResponse = await fetch("/api/dictionary/fallback");
           if (fallbackResponse.ok) {
             const fallbackDictionary = await fallbackResponse.json();
-            dictionaryCache.set(locale, {
-              data: fallbackDictionary,
-              timestamp: now,
-            });
             return fallbackDictionary;
           }
         } else {
@@ -97,10 +61,6 @@ export class TranslationModule {
           const fallbackContent = await fs.readFile(fallbackPath, "utf-8");
           const fallbackDictionary = JSON.parse(fallbackContent) as Dictionary;
 
-          dictionaryCache.set(locale, {
-            data: fallbackDictionary,
-            timestamp: now,
-          });
           return fallbackDictionary;
         }
       } catch (fallbackError) {
@@ -113,21 +73,10 @@ export class TranslationModule {
   }
 
   /**
-   * Clear dictionary cache
-   */
-  static clearCache(locale?: string): void {
-    if (locale) {
-      dictionaryCache.delete(locale);
-    } else {
-      dictionaryCache.clear();
-    }
-  }
-
-  /**
    * Force refresh dictionary for a locale
+   * Since cache is removed, this just calls getDictionary
    */
   static async forceRefresh(locale: string): Promise<Dictionary> {
-    this.clearCache(locale);
     return this.getDictionary(locale);
   }
 
@@ -152,9 +101,7 @@ export class TranslationModule {
         if (typeof translations === "object" && translations !== null) {
           const filePath = path.join(DICTIONARIES_PATH, `${locale}.json`);
           await fs.writeFile(filePath, JSON.stringify(translations, null, 2));
-
-          // Clear cache for this locale to ensure fresh data is loaded
-          this.clearCache(locale);
+          // No cache to clear - dictionaries are always read fresh
         }
       }
     } catch (error) {
@@ -192,6 +139,7 @@ export class TranslationModule {
 
   /**
    * Get cache statistics
+   * @deprecated Cache has been removed - always returns empty stats
    */
   static getCacheStats(): {
     size: number;
@@ -199,16 +147,12 @@ export class TranslationModule {
     oldestEntry: number | null;
     newestEntry: number | null;
   } {
-    const locales = Array.from(dictionaryCache.keys());
-    const timestamps = Array.from(dictionaryCache.values()).map(
-      (entry) => entry.timestamp
-    );
-
+    // Return empty stats since cache has been removed
     return {
-      size: dictionaryCache.size,
-      locales,
-      oldestEntry: timestamps.length > 0 ? Math.min(...timestamps) : null,
-      newestEntry: timestamps.length > 0 ? Math.max(...timestamps) : null,
+      size: 0,
+      locales: [],
+      oldestEntry: null,
+      newestEntry: null,
     };
   }
 }
