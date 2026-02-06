@@ -21,6 +21,7 @@ const RenderHtml = ({ htmlContent, components }: Props) => {
       ImageComponent={Image}
       LinkComponent={Link}
       storeURL={storeURL}
+      readMoreCollapsedLength={20}
     />
   );
 };
