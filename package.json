@@ -28,6 +28,7 @@
     "@radix-ui/react-tabs": "^1.1.13",
     "dotenv": "^16.6.1",
     "dotenv-safe": "^9.1.0",
+    "easy-magnify": "^1.1.4",
     "headless-analytics-scripts": "https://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@github.com/biztechcs-github/headless-analytics-scripts.git",
     "headless-api-wrapper": "https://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@github.com/biztechcs-github/headless-api-wrapper.git#develop",
     "headless-artist-marketplace": "git+https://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@github.com/biztechcs-github/headless-artist-marketplace.git#develop",
