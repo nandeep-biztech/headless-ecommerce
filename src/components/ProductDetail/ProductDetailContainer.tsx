@@ -57,6 +57,7 @@ import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ArtistDetails } from "headless-artist-marketplace/ProductDetail";
 import ArtworkProductsContainerWrapper from "@/headless-artist-marketplace/components/ArtworkProductsContainerWrapper";
 import ArtistProductsContainerWrapper from "@/headless-artist-marketplace/components/ArtistProductsContainerWrapper";
+import { isMobile } from "@/utils/helpers";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -182,6 +183,8 @@ const ProductDetailContainer = ({
   const hasFetchedEditDataRef = useRef(false);
   // Track if view item event has already been tracked for this product
   const lastTrackedProductIdRef = useRef<number | null>(null);
+  const zoomSlotRef = useRef<HTMLDivElement>(null);
+  const galleryColumnRef = useRef<HTMLDivElement>(null);
 
   // hooks initialization
   const { handleScrollToTop } = useScrollTop();
@@ -718,6 +721,28 @@ const ProductDetailContainer = ({
     }
   }, [baseProduct.id, trackViewItemEvent, productDetailsForAnalytics]);
 
+  // Move easy-magnify zoom div (#zoomTargeted) into the right column so it appears at the top
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const galleryColumn = galleryColumnRef.current;
+    const zoomSlot = zoomSlotRef.current;
+    if (!galleryColumn || !zoomSlot) return;
+
+    const moveZoomToSlot = () => {
+      const zoomEl = document.getElementById("zoomTargeted");
+      if (zoomEl && zoomSlotRef.current && !zoomSlotRef.current.contains(zoomEl)) {
+        zoomSlotRef.current.appendChild(zoomEl);
+      }
+    };
+
+    const observer = new MutationObserver(() => {
+      moveZoomToSlot();
+    });
+    observer.observe(galleryColumn, { childList: true, subtree: true });
+    moveZoomToSlot();
+    return () => observer.disconnect();
+  }, []);
+
   const artistUrlKey = useMemo(() => {
     return baseProduct.artistDetails?.brandPageUrlKey?.split("/")[1] ?? "";
   }, [baseProduct.artistDetails?.brandPageUrlKey]);
@@ -795,18 +820,29 @@ const ProductDetailContainer = ({
               lg:left-0 lg:sticky lg:top-[100px]
               TODO: Add the sticky position to the image gallery
             */}
-            <div className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px] lg:left-0 lg:sticky lg:top-[100px]">
+            <div
+              ref={galleryColumnRef}
+              className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px] lg:left-0 lg:sticky lg:top-[100px]"
+            >
               <ImageGallery
                 productImages={mergedProductImages}
                 productDetailMainGalleryConfig={productDetailMainGalleryConfig}
                 productDetailThumbnailConfig={productDetailThumbnailConfig}
                 defaultImagePath={DEFAULT_IMAGE_PATH}
                 ImageComponent={Image}
+                isMobile={isMobile()}
               />
             </div>
             <div
-              className={`w-full lg:w-[50%] xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 lg:mt-0 lg:ps-4 3xl:ps-16`}
+              data-product-detail-right
+              className={`relative w-full lg:w-[50%] xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 lg:mt-0 lg:ps-4 3xl:ps-16`}
             >
+              <div
+                ref={zoomSlotRef}
+                id="product-detail-zoom-slot"
+                className="relative"
+                style={{ minHeight: 0 }}
+              />
               <HeadingElement
                 type="h1"
                 titleClass="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold text-left leading-[1.2] mb-4 xl:mb-8"

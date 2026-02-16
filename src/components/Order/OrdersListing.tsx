@@ -222,7 +222,6 @@ const OrdersListing = ({
         searchTerm
       );
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currentPage, rowsPerPage, date, activeFilter]);
 
   const handlePageChange = (page: number) => {

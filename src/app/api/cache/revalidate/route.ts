@@ -171,7 +171,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 
             tags.forEach((tag) => {
               try {
-                revalidateTag(tag);
+                revalidateTag(tag, {});
                 revalidatedTags.push(tag);
               } catch (error) {
                 console.error(`Failed to revalidate tag: ${tag}`, error);
@@ -199,7 +199,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 
         additionalTags.forEach((tag) => {
           try {
-            revalidateTag(tag);
+            revalidateTag(tag, {});
             revalidatedTags.push(tag);
           } catch (error) {
             console.error(`Failed to revalidate tag: ${tag}`, error);

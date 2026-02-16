@@ -19,6 +19,7 @@ import { SettingsAPI, WidgetAPI } from "headless-api-wrapper-types";
 import ProviderLayout from "@/contexts/ProviderLayout";
 import HeaderWrapper from "@/components/Header/HeaderWrapper";
 import fetchHeaderData from "@/actions/header";
+import { DevToolsWrapper } from "@/components/DevTools";
 
 const LayoutData = async ({
   children,
@@ -44,6 +45,7 @@ const LayoutData = async ({
 
   return (
     <>
+      <DevToolsWrapper />
       <PerformanceOptimizer />
       <AnalyticsBodyScripts
         metaPixelId={

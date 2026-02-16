@@ -1,5 +1,5 @@
 import { CACHE_EXPIRATION_TIME } from "@/constants";
-import { unstable_cache } from "next/cache";
+import { unstable_cache as cache } from "next/cache";
 import {
   fetchCurrentCurrencyFromCookies,
   fetchCurrentCustomerGroupIdFromCookies,
@@ -89,7 +89,7 @@ export async function fetchWithCache<T>(
 
   try {
     // Use cached response if caching is enabled
-    return await unstable_cache(async () => fetchFunction(), [cacheKey], {
+    return await cache(async () => fetchFunction(), [cacheKey], {
       tags,
       revalidate: cacheTime,
     })();

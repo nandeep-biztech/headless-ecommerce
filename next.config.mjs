@@ -172,6 +172,9 @@ const nextConfig = {
   serverExternalPackages: ["sharp"], // External packages for server components
   transpilePackages: TRANSPILE_PACKAGES,
 
+  // React Compiler for automatic optimizations
+  reactCompiler: true,
+
   // ============================================================================
   // EXPERIMENTAL FEATURES
   // ============================================================================
@@ -186,9 +189,6 @@ const nextConfig = {
 
     // Package import optimization for better tree-shaking
     optimizePackageImports: OPTIMIZE_PACKAGES,
-
-    // React Compiler for automatic optimizations
-    reactCompiler: true,
 
     // Use Lightning CSS for faster CSS processing
     useLightningcss: true,
@@ -209,6 +209,18 @@ const nextConfig = {
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840], // Optimized device sizes for mobile
     imageSizes: [16, 32, 48, 64, 96, 128, 256, 384], // Common image sizes
     minimumCacheTTL: 31536000, // 1 year cache for optimized images
+    // Security: Prevent enumeration attacks on local images with query strings
+    // Only allow query strings on specific local paths
+    localPatterns: [
+      {
+        pathname: "/images/**", // Allow query strings on /images/* paths
+        search: "", // Empty string means allow any query string (or specify specific params)
+      },
+      {
+        pathname: "/_next/static/**", // Allow query strings on Next.js static assets
+        search: "",
+      },
+    ],
     remotePatterns: [
       {
         protocol: "https",

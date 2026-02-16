@@ -169,7 +169,7 @@ export async function shareWishlist({
 
 export async function revalidateProductSlider() {
   try {
-    revalidateTag("product-slider");
+    revalidateTag("product-slider", {});
   } catch (error) {
     console.error("Failed to revalidate product-slider cache:", error);
   }
