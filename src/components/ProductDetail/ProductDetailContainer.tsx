@@ -2,10 +2,11 @@ import { ProductAPI, QuoteAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
 import {
   HeadingElement,
-  ImageGallery,
   Rating,
   StockStatus,
 } from "headless-ui-components/Utilities";
+import ImageGallery from "./ImageGallery";
+import { ProductZoomProvider } from "./ProductZoomContext";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
@@ -44,7 +45,6 @@ import {
   ProductFormattedPrices,
 } from "./ProductDetail.types";
 import { useSetting } from "@/contexts/SettingContext";
-import Image from "next/image";
 import { fetchClient } from "@/lib/fetchClient";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import RelatedProducts from "./RelatedProducts";
@@ -58,6 +58,7 @@ import { ArtistDetails } from "headless-artist-marketplace/ProductDetail";
 import ArtworkProductsContainerWrapper from "@/headless-artist-marketplace/components/ArtworkProductsContainerWrapper";
 import ArtistProductsContainerWrapper from "@/headless-artist-marketplace/components/ArtistProductsContainerWrapper";
 import { isMobile } from "@/utils/helpers";
+import ZoomSlot from "./ZoomSlot";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -815,200 +816,202 @@ const ProductDetailContainer = ({
               onClose={clearAlertFromQuery}
             />
           )}
-          <div className="flex flex-wrap items-start">
-            {/*  
-              lg:left-0 lg:sticky lg:top-[100px]
-              TODO: Add the sticky position to the image gallery
-            */}
-            <div
-              ref={galleryColumnRef}
-              className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px] lg:left-0 lg:sticky lg:top-[100px]"
-            >
-              <ImageGallery
-                productImages={mergedProductImages}
-                productDetailMainGalleryConfig={productDetailMainGalleryConfig}
-                productDetailThumbnailConfig={productDetailThumbnailConfig}
-                defaultImagePath={DEFAULT_IMAGE_PATH}
-                ImageComponent={Image}
-                isMobile={isMobile()}
-              />
-            </div>
-            <div
-              data-product-detail-right
-              className={`relative w-full lg:w-[50%] xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 lg:mt-0 lg:ps-4 3xl:ps-16`}
-            >
+          <ProductZoomProvider>
+            <div className="flex flex-wrap items-start">
+              {/*  
+                lg:left-0 lg:sticky lg:top-[100px]
+                TODO: Add the sticky position to the image gallery
+              */}
               <div
-                ref={zoomSlotRef}
-                id="product-detail-zoom-slot"
-                className="relative"
-                style={{ minHeight: 0 }}
-              />
-              <HeadingElement
-                type="h1"
-                titleClass="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold text-left leading-[1.2] mb-4 xl:mb-8"
+                ref={galleryColumnRef}
+                className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px] lg:left-0 lg:sticky lg:top-[100px]"
               >
-                {baseProduct?.name}
-              </HeadingElement>
-              {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
-                <ArtistDetails artistDetails={baseProduct.artistDetails} />
-              )}
-              <div
-                className={`flex flex-wrap items-center justify-between gap-y-2${isFetchingVariant ? "pointer-events-none opacity-20" : ""
-                  }`}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
-                  <StockStatus
-                    configureStatus={stockConfigureClasses(productDetails)}
-                    statusName={stockStatusClass(
-                      productDetails?.stock ?? true,
-                      "name"
-                    )}
-                  />
-                  {Boolean(
-                    baseProduct?.reviewCount && baseProduct.reviewCount > 0
-                  ) ? (
-                    <div
-                      className="flex items-center justify-center space-x-1 cursor-pointer"
-                      onClick={() =>
-                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                      }
-                    >
-                      <div className="flex">
-                        <Rating value={baseProduct.rating} />
-                      </div>
-                      {baseProduct?.reviewCount &&
-                        baseProduct?.reviewCount > 0 && (
-                          <p className="text-sm leading-4 text-lightgray">
-                            ({baseProduct.reviewCount ?? 0})
-                          </p>
-                        )}
-                    </div>
-                  ) : (
-                    <div
-                      className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
-                      onClick={() =>
-                        handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
-                      }
-                    >
-                      {localization.products.firstReviewMessage}
-                    </div>
-                  )}
-                </div>
-                <p className="text-black md:text-lg font-medium">
-                  {localization.orderDetails.sku}:{" "}
-                  <span className="font-light text-lightgray">
-                    {baseProduct?.sku}
-                  </span>
-                </p>
+                <ImageGallery
+                  productImages={mergedProductImages}
+                  productDetailMainGalleryConfig={productDetailMainGalleryConfig}
+                  productDetailThumbnailConfig={productDetailThumbnailConfig}
+                  defaultImagePath={DEFAULT_IMAGE_PATH}
+                  isMobile={isMobile()}
+                />
               </div>
-              <ProductPrice
-                basePrice={
-                  isRFQEnabled
-                    ? formatPrice(baseProduct.discountedPrice)
-                    : priceBreakdown.basePriceExclTax
-                }
-                basePriceInclTax={
-                  isRFQEnabled
-                    ? formatPrice(baseProduct.discountedPrice)
-                    : priceBreakdown.basePrice
-                }
-                finalPrice={
-                  isRFQEnabled
-                    ? formatPrice(baseProduct.discountedPrice)
-                    : priceBreakdown.discountedPriceExclTax
-                }
-                finalPriceInclTax={
-                  isRFQEnabled
-                    ? formatPrice(baseProduct.discountedPrice)
-                    : priceBreakdown.discountedPrice
-                }
-                displayPrice={taxPriceDisplaySettings.productCatalog}
-                exclTaxPriceTitle={
-                  productConfigurationLocalization.exclTaxPriceTitle
-                }
-                className={
-                  isFetchingVariant ? "pointer-events-none opacity-20" : ""
-                }
-              />
-              {baseProduct?.customAttributes?.shortDescription && (
+              <div
+                data-product-detail-right
+                className={`relative w-full lg:w-[50%] xl:w-[calc(100%-640px)] 2xl:w-[calc(100%-760px)] mt-10 lg:mt-0 lg:ps-4 3xl:ps-16`}
+              >
                 <div
-                  className={`text-lightgray mb-4 md:mb-7 md:text-base ${isFetchingVariant ? "pointer-events-none opacity-20" : ""
+                  ref={zoomSlotRef}
+                  id="product-detail-zoom-slot"
+                  className="relative"
+                >
+                  <ZoomSlot />
+                </div>
+                <HeadingElement
+                  type="h1"
+                  titleClass="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold text-left leading-[1.2] mb-4 xl:mb-8"
+                >
+                  {baseProduct?.name}
+                </HeadingElement>
+                {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
+                  <ArtistDetails artistDetails={baseProduct.artistDetails} />
+                )}
+                <div
+                  className={`flex flex-wrap items-center justify-between gap-y-2${isFetchingVariant ? "pointer-events-none opacity-20" : ""
                     }`}
                 >
-                  <RenderHtml
-                    htmlContent={
-                      baseProduct?.customAttributes?.shortDescription
-                    }
-                  />
+                  <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
+                    <StockStatus
+                      configureStatus={stockConfigureClasses(productDetails)}
+                      statusName={stockStatusClass(
+                        productDetails?.stock ?? true,
+                        "name"
+                      )}
+                    />
+                    {Boolean(
+                      baseProduct?.reviewCount && baseProduct.reviewCount > 0
+                    ) ? (
+                      <div
+                        className="flex items-center justify-center space-x-1 cursor-pointer"
+                        onClick={() =>
+                          handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                        }
+                      >
+                        <div className="flex">
+                          <Rating value={baseProduct.rating} />
+                        </div>
+                        {baseProduct?.reviewCount &&
+                          baseProduct?.reviewCount > 0 && (
+                            <p className="text-sm leading-4 text-lightgray">
+                              ({baseProduct.reviewCount ?? 0})
+                            </p>
+                          )}
+                      </div>
+                    ) : (
+                      <div
+                        className="flex items-center justify-center space-x-1 cursor-pointer text-lightgray hover:text-primary transition-all duration-300 ease-in"
+                        onClick={() =>
+                          handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS)
+                        }
+                      >
+                        {localization.products.firstReviewMessage}
+                      </div>
+                    )}
+                  </div>
+                  <p className="text-black md:text-lg font-medium">
+                    {localization.orderDetails.sku}:{" "}
+                    <span className="font-light text-lightgray">
+                      {baseProduct?.sku}
+                    </span>
+                  </p>
                 </div>
-              )}
-              {productDetails?.tierPrices &&
-                productDetails?.tierPrices.length > 0 && (
-                  <TierPrices
-                    tierPrices={formattedTierPrices}
-                    className={
-                      isFetchingVariant ? "pointer-events-none opacity-20" : ""
-                    }
-                    localization={{
-                      buy: productConfigurationLocalization.buy,
-                      for: productConfigurationLocalization.for,
-                      eachAnd: productConfigurationLocalization.eachAnd,
-                      savePercentage:
-                        productConfigurationLocalization.savePercentage,
-                    }}
-                  />
+                <ProductPrice
+                  basePrice={
+                    isRFQEnabled
+                      ? formatPrice(baseProduct.discountedPrice)
+                      : priceBreakdown.basePriceExclTax
+                  }
+                  basePriceInclTax={
+                    isRFQEnabled
+                      ? formatPrice(baseProduct.discountedPrice)
+                      : priceBreakdown.basePrice
+                  }
+                  finalPrice={
+                    isRFQEnabled
+                      ? formatPrice(baseProduct.discountedPrice)
+                      : priceBreakdown.discountedPriceExclTax
+                  }
+                  finalPriceInclTax={
+                    isRFQEnabled
+                      ? formatPrice(baseProduct.discountedPrice)
+                      : priceBreakdown.discountedPrice
+                  }
+                  displayPrice={taxPriceDisplaySettings.productCatalog}
+                  exclTaxPriceTitle={
+                    productConfigurationLocalization.exclTaxPriceTitle
+                  }
+                  className={
+                    isFetchingVariant ? "pointer-events-none opacity-20" : ""
+                  }
+                />
+                {baseProduct?.customAttributes?.shortDescription && (
+                  <div
+                    className={`text-lightgray mb-4 md:mb-7 md:text-base ${isFetchingVariant ? "pointer-events-none opacity-20" : ""
+                      }`}
+                  >
+                    <RenderHtml
+                      htmlContent={
+                        baseProduct?.customAttributes?.shortDescription
+                      }
+                    />
+                  </div>
                 )}
-              <ProductDetailConfiguration
-                className={
-                  isFetchingCartItem || isFetchingVariant
-                    ? "pointer-events-none opacity-20"
-                    : ""
-                }
-                baseProduct={baseProduct}
-                processAttributes={processAttributes}
-                currentProductDetails={productDetails}
-                getSelectedPrintingMethod={getSelectedPrintingMethod}
-                getPrintingMethods={getPrintingMethods}
-                customerGroupId={customerGroupId}
-                currentLocale={currentLocale}
-                currentCurrency={selectedCurrency}
-                quantity={quantity}
-                setQuantity={setQuantity}
-                setPriceBreakdown={setPriceBreakdown}
-                fetchMatchingVariantDetails={fetchMatchingVariantDetails}
-                handleAddToWishlist={handleAddToWishlist}
-                handleAddToCart={handleAddToCart}
-                handleUpdateCartItem={updateCartItem}
-                isAddToCartLoading={isAddToCartLoading}
-                prepareAddToCartPayload={prepareAddToCartPayload}
-                cartItemResponse={cartItemResponse}
-                quoteItemResponse={quoteItemResponse}
-                wishlistItemResponse={wishlistItemResponse}
-                updateItemToWishlist={updateItemToWishlist}
-                handleAddToQuote={handleAddToQuote}
-                isAddToQuoteLoading={isAddToQuoteLoading}
-                setValidateCartQuantity={setValidateCartQuantity}
-                validateCartQuantity={validateCartQuantity}
-                processFormValues={processFormValues}
-                setCustomOptionsValues={setCustomOptionsValues}
-                setAttributeValues={setAttributeValues}
-                attributeValues={attributeValues}
-                customOptionsValues={customOptionsValues}
-                printingMethodValues={printingMethodValues}
-                handleReplaceMainGalleryImagesChange={
-                  handleReplaceMainGalleryImagesChange
-                }
-              />
-              <ProductDetailStickyShareButtons
-                baseProduct={baseProduct}
-                productDetails={productDetails}
-                storeURL={storeURL}
-                mergedProductImages={mergedProductImages}
-                generateProductLink={generateProductLink}
-                language={extractLanguageCode(currentLocale)}
-              />
+                {productDetails?.tierPrices &&
+                  productDetails?.tierPrices.length > 0 && (
+                    <TierPrices
+                      tierPrices={formattedTierPrices}
+                      className={
+                        isFetchingVariant ? "pointer-events-none opacity-20" : ""
+                      }
+                      localization={{
+                        buy: productConfigurationLocalization.buy,
+                        for: productConfigurationLocalization.for,
+                        eachAnd: productConfigurationLocalization.eachAnd,
+                        savePercentage:
+                          productConfigurationLocalization.savePercentage,
+                      }}
+                    />
+                  )}
+                <ProductDetailConfiguration
+                  className={
+                    isFetchingCartItem || isFetchingVariant
+                      ? "pointer-events-none opacity-20"
+                      : ""
+                  }
+                  baseProduct={baseProduct}
+                  processAttributes={processAttributes}
+                  currentProductDetails={productDetails}
+                  getSelectedPrintingMethod={getSelectedPrintingMethod}
+                  getPrintingMethods={getPrintingMethods}
+                  customerGroupId={customerGroupId}
+                  currentLocale={currentLocale}
+                  currentCurrency={selectedCurrency}
+                  quantity={quantity}
+                  setQuantity={setQuantity}
+                  setPriceBreakdown={setPriceBreakdown}
+                  fetchMatchingVariantDetails={fetchMatchingVariantDetails}
+                  handleAddToWishlist={handleAddToWishlist}
+                  handleAddToCart={handleAddToCart}
+                  handleUpdateCartItem={updateCartItem}
+                  isAddToCartLoading={isAddToCartLoading}
+                  prepareAddToCartPayload={prepareAddToCartPayload}
+                  cartItemResponse={cartItemResponse}
+                  quoteItemResponse={quoteItemResponse}
+                  wishlistItemResponse={wishlistItemResponse}
+                  updateItemToWishlist={updateItemToWishlist}
+                  handleAddToQuote={handleAddToQuote}
+                  isAddToQuoteLoading={isAddToQuoteLoading}
+                  setValidateCartQuantity={setValidateCartQuantity}
+                  validateCartQuantity={validateCartQuantity}
+                  processFormValues={processFormValues}
+                  setCustomOptionsValues={setCustomOptionsValues}
+                  setAttributeValues={setAttributeValues}
+                  attributeValues={attributeValues}
+                  customOptionsValues={customOptionsValues}
+                  printingMethodValues={printingMethodValues}
+                  handleReplaceMainGalleryImagesChange={
+                    handleReplaceMainGalleryImagesChange
+                  }
+                />
+                <ProductDetailStickyShareButtons
+                  baseProduct={baseProduct}
+                  productDetails={productDetails}
+                  storeURL={storeURL}
+                  mergedProductImages={mergedProductImages}
+                  generateProductLink={generateProductLink}
+                  language={extractLanguageCode(currentLocale)}
+                />
+              </div>
             </div>
-          </div>
+          </ProductZoomProvider>
         </div>
       </div>
       <ProductDetailTabs

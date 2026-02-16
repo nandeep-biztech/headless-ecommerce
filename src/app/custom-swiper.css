@@ -88,13 +88,7 @@
   }
 }
 
-.EasyZoomImageHoverMainContainer, .EasyZoomHoverSmallImage {
-  width: 100% !important;
-  height: 100% !important;
-  object-fit: contain;
-}
-
-/* easy-magnify: zoom overlay on top of right section on image hover */
+/* magnify: zoom overlay on top of right section on image hover */
 [data-product-detail-right] #zoomTargeted,
 [data-product-detail-right] .EasyZoomImageZoomHoverContainer {
   position: absolute !important;
