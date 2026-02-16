@@ -96,7 +96,8 @@ export const useProductDetail = () => {
         designAreaId: location.designAreaId,
         thumbImage: location.thumbImage,
         locationName: location.locationName,
-        printingMethods: printingMethods ?? [],
+        printingMethods: printingMethods ?? [], 
+        printingMethodsId: printingMethods?.map((method) => method.printingMethodId) ?? [],
       }));
     }
 

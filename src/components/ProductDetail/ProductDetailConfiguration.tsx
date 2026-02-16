@@ -374,7 +374,8 @@ const ProductDetailConfiguration = ({
     printingMethodLocations,
     isValidatePrintingMethods,
     isRFQEnabled,
-    productConfigurationLocalization
+    productConfigurationLocalization,
+    selectedPrintingMethod
   );
 
   const extensions = [];
