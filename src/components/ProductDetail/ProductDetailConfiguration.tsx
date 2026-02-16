@@ -266,7 +266,8 @@ const ProductDetailConfiguration = ({
     wishlistItemResponse && Object.keys(wishlistItemResponse).length
   );
 
-  const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
+  // const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
+  const isRFQEnabled = true;
 
   const isFormBasedEnabled = baseProduct?.enableFormBased ?? false;
 
@@ -818,13 +819,15 @@ const ProductDetailConfiguration = ({
             printingMethodLocations={printingMethodLocations}
             localization={{
               printingMethods: productConfigurationLocalization.printingMethods,
-              printLocation: productConfigurationLocalization.printLocation,
+              printLocation: "Printing Locations",
               printingMethod: productConfigurationLocalization.printingMethod,
               upload: productConfigurationLocalization.upload,
               price: productConfigurationLocalization.price,
               removeImage: productConfigurationLocalization.removeImage,
               selectPlaceholder: localization.placeholders.selectPlaceholder,
               allowedFiles: productConfigurationLocalization.allowedFiles,
+              numberOfColors: "Number of Colors",
+              size: "Size",
             }}
             printingMethod={selectedPrintingMethod}
             onPrintingMethodChange={handlePrintingMethodChange}

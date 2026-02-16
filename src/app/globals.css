@@ -565,3 +565,12 @@ header, footer {
     margin-bottom: 0px;
   }
 }
+
+/* Printing Method CSS */
+.pl-table {
+  .prnt-mtd {
+    flex: 0 0 auto;
+    width: calc(50% - 100px);
+  } 
+}
+/* Printing Method CSS End */
