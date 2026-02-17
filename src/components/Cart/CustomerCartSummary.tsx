@@ -109,8 +109,8 @@ const CustomerCartSummary = ({
           ...newShippingAddressState,
         });
         setShippingMethodState({
-          shippingCarrierCode: shippingMethodCode,
-          shippingMethodCode: shippingCarrierCode,
+          shippingCarrierCode: shippingCarrierCode,
+          shippingMethodCode: shippingMethodCode,
         });
         break;
       default:
