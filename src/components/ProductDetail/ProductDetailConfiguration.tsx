@@ -38,7 +38,7 @@ import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
 import { useProductDetailActions } from "@/hooks/useProductDetailActions";
-import { useCartWishlistExtensionForm } from "headless-ui-components/Cart";
+import { useCartWishlistExtensionForm } from "headless-ui-components/Cart/CartForm";
 import { FormBasedButton } from "headless-form-based";
 import { AddToQuoteButton } from "headless-rfq/Quote";
 import {

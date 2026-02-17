@@ -1,23 +1,28 @@
 "use server";
 
+import { cache } from "react";
 import client, { createCustomerClientInstance } from "@/lib/apiClient";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
 
-export const fetchProductDetail = async (
-  payload: Omit<ProductAPI.ProductDetailsBody, "storeId" | "currencyCode">
-): Promise<ProductAPI.ProductDetailsResult | null> => {
-  try {
-    const response = await (await client())
-      .request("getProductDetails")
-      .query(payload)
-      .execute();
+// Request-level cache: deduplicates calls within the same render pass only
+// No persistent caching - each page refresh will fetch fresh data
+export const fetchProductDetail = cache(
+  async (
+    payload: Omit<ProductAPI.ProductDetailsBody, "storeId" | "currencyCode">
+  ): Promise<ProductAPI.ProductDetailsResult | null> => {
+    try {
+      const response = await (await client())
+        .request("getProductDetails")
+        .query(payload)
+        .execute();
 
-    return response.data;
-  } catch (error) {
-    console.error("Failed to fetch product details:", error);
-    return null;
+      return response.data;
+    } catch (error) {
+      console.error("Failed to fetch product details:", error);
+      return null;
+    }
   }
-};
+);
 
 export const fetchProductReviews = async (
   payload: Omit<ReviewAPI.ReviewDataBody, "storeId">

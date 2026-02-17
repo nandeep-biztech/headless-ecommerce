@@ -52,8 +52,10 @@ a {
 @layer components {
   .container {
     @apply px-5 mx-auto w-full md:max-w-[720px] lg:max-w-[960px] xl:max-w-[1200px] 1400:max-w-[1320px] 3xl:max-w-[1500px] 4xl:max-w-[1800px];
-    &.container-small {
-      @apply 4xl:max-w-[1530px];
+  }
+  .container.container-small {
+    @media (min-width: 1920px) {
+      max-width: 1530px;
     }
   }
   .btn-common {

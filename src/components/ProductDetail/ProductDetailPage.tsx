@@ -11,7 +11,6 @@ import { ProductAPI } from "headless-api-wrapper-types";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useMemo, useState, useRef } from "react";
 import ProductDetailsSkeleton from "../ProductDetail/ProductDetailsSkeleton";
-import { Breadcrumb } from "headless-ui-components/Utilities";
 import Link from "next/link";
 import ProductDetailContainer from "./ProductDetailContainer";
 import NotFound from "@/app/[locale]/(ecommerce)/not-found";
@@ -22,6 +21,7 @@ import { fetchClient } from "@/lib/fetchClient";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
 import { ProductBlockSkeleton } from "@/components/ProductBlock";
 import { ArtistProductsSectionSkeleton, ArtworkProductSectionSkeleton } from "headless-artist-marketplace/Skeleton";
+import Breadcrumb from "./Utilities/Breadcrumb";
 
 interface ProductDetailPageProps {
   urlKey: string;

@@ -1,32 +1,20 @@
-import dynamic from "next/dynamic";
-import BlogLayout from "@/components/Blog/BlogLayout";
 import { identifyModule } from "@/cache/identifyModule";
 import { ROUTES } from "@/constants/route";
-import ContactUsPage from "@/components/CMSPage/ContactUsPage";
 import { fetchProductDetail } from "@/actions/productDetails";
 import { fetchSettings } from "@/actions/settings";
 import { headers } from "next/headers";
 import { getCurrentStoreURL } from "@/utils/store";
 import { stripHtml } from "@/utils/helpers";
 import NotFound from "../not-found";
-import Blog from "@/components/Blog";
 import { artistMarketPlaceSettingConfig, blogConfig } from "@/utils/validation";
-import AllArtworksContainerWrapper from "@/headless-artist-marketplace/components/AllArtworksContainerWrapper";
-import ArtworkDetailContainerWrapper from "@/headless-artist-marketplace/components/ArtworkDetailContainerWrapper";
-
-const CategoryProductList = dynamic(
-  () => import("@/components/ProductList/CategoryProductList")
-);
-
-const ProductDetailPage = dynamic(
-  () => import("@/components/ProductDetail/ProductDetailPage")
-);
-
-const CMSPage = dynamic(() => import("@/components/CMSPage/CMSPage"), {});
-
-const BrandDetailPage = dynamic(
-  () => import("@/headless-artist-marketplace/components/BrandDetailPage")
-);
+import ProductDetailPageServer from "@/components/ProductDetail/ProductDetailPageServer";
+import CategoryPageWrapper from "@/components/RouteWrappers/CategoryPageWrapper";
+import ArtworkDetailWrapper from "@/components/RouteWrappers/ArtworkDetailWrapper";
+import BrandDetailWrapper from "@/components/RouteWrappers/BrandDetailWrapper";
+import AllArtworksWrapper from "@/components/RouteWrappers/AllArtworksWrapper";
+import BlogLayoutWrapper from "@/components/RouteWrappers/BlogLayoutWrapper";
+import CMSPageWrapper from "@/components/RouteWrappers/CMSPageWrapper";
+import ContactUsWrapper from "@/components/RouteWrappers/ContactUsWrapper";
 
 export async function generateMetadata(props: {
   params: Promise<{ url_key: string[] }>;
@@ -71,9 +59,14 @@ export async function generateMetadata(props: {
   }
 }
 
-const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
+const Page = async (props: {
+  params: Promise<{ url_key: string[] }>;
+  searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
+}) => {
   const params = await props.params;
+  const searchParams = await props.searchParams;
   const urlKey = params.url_key[params.url_key.length - 1]; // Get the last segment
+  const categoryId = typeof searchParams.category_id === 'string' ? searchParams.category_id : undefined;
   let moduleName = "";
 
   // Check if this is a blog URL by checking if the blog URL is part of the path
@@ -101,14 +94,14 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
   // Helper function to extract brand and artwork URLs from path
   const extractBrandAndArtworkUrls = (pathSegments: string[]) => {
     const artworkIndex = pathSegments.findIndex((segment) => segment === "artwork");
-    
+
     if (artworkIndex === -1 || artworkIndex === 0) {
       return { brandUrlKey: "", artworkUrlKey: "" };
     }
 
     // Brand URL key is the segment before "artwork"
     const brandUrlKey = pathSegments[artworkIndex - 1] || "";
-    
+
     // Artwork URL key is the segment after "artwork"
     const artworkUrlKey = pathSegments[artworkIndex + 1] || "";
 
@@ -119,7 +112,7 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
   if (isArtworkDetailUrl(fullPath)) {
     const { brandUrlKey, artworkUrlKey } = extractBrandAndArtworkUrls(params.url_key);
     if (brandUrlKey && artworkUrlKey) {
-      return <ArtworkDetailContainerWrapper urlKey={brandUrlKey} artworkUrlKey={artworkUrlKey} />;
+      return <ArtworkDetailWrapper brandUrlKey={brandUrlKey} artworkUrlKey={artworkUrlKey} />;
     }
   }
 
@@ -128,21 +121,21 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
   };
 
   if (isBrandUrl(fullPath)) {
-    return <BrandDetailPage urlKey={urlKey} />;
+    return <BrandDetailWrapper urlKey={urlKey} />;
   }
 
   if (isAllArtworksUrl(fullPath)) {
-    return <AllArtworksContainerWrapper />;
+    return <AllArtworksWrapper />;
   }
 
   if (blogSettings?.blogUrl && isBlogUrl(fullPath, blogSettings.blogUrl)) {
     // Handle blog URLs with multiple segments
     if (params.url_key.length > 1) {
       const [filterKey, filterValue] = params.url_key.slice(-2);
-      return <BlogLayout filterKey={filterKey} filterValue={filterValue} />;
+      return <BlogLayoutWrapper filterKey={filterKey} filterValue={filterValue} />;
     } else {
       // Single blog URL
-      return <BlogLayout filterKey={urlKey} />;
+      return <BlogLayoutWrapper filterKey={urlKey} />;
     }
   }
 
@@ -158,18 +151,13 @@ const Page = async (props: { params: Promise<{ url_key: string[] }> }) => {
 
   switch (moduleName) {
     case "category":
-      return (
-        <>
-          <CategoryProductList urlKey={urlKey} />
-          <Blog containerClass="container-small" />
-        </>
-      );
+      return <CategoryPageWrapper urlKey={urlKey} />;
     case "product":
-      return <ProductDetailPage urlKey={urlKey} />;
+      return <ProductDetailPageServer urlKey={urlKey} categoryId={categoryId} />;
     case "page":
-      return <CMSPage urlKey={urlKey} />;
+      return <CMSPageWrapper urlKey={urlKey} />;
     case ROUTES.CONTACT_US:
-      return <ContactUsPage />;
+      return <ContactUsWrapper />;
     default:
       return <NotFound />;
   }

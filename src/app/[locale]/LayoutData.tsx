@@ -1,5 +1,3 @@
-import { fetchWebSiteSettings } from "@/actions/settings";
-
 import {
   getCurrentStoreDetails,
   getCurrentStoreURL,
@@ -7,7 +5,6 @@ import {
 } from "@/utils/store";
 
 import NextTopLoader from "nextjs-toploader";
-import WarningPage from "@/components/WarningPage";
 
 import PerformanceOptimizer from "@/components/PerformanceOptimizer";
 import { getLocaleDictionary } from "@/modules/translation";
@@ -32,10 +29,9 @@ const LayoutData = async ({
 }) => {
   const lDic = await getLocaleDictionary();
 
-  const [storeURL, webSiteSettings, storeDetails, isPrintingPage, headerInfo] =
+  const [storeURL, storeDetails, isPrintingPage, headerInfo] =
     await Promise.all([
       getCurrentStoreURL(),
-      fetchWebSiteSettings(lDic.messages.general.unexpectedError),
       getCurrentStoreDetails(),
       isPrintingRoute(),
       fetchHeaderData(),
@@ -55,7 +51,6 @@ const LayoutData = async ({
         }
       />
       <NextTopLoader showSpinner={false} color="#000000" height={5} />
-      {webSiteSettings.status === "success" ? (
         <ProviderLayout
           localization={lDic}
           locale={localeToUse}
@@ -85,11 +80,6 @@ const LayoutData = async ({
             />
           )}
         </ProviderLayout>
-      ) : (
-        <WarningPage
-          message={webSiteSettings.message ?? lDic.messages.general.comingSoon}
-        />
-      )}
     </>
   );
 };
