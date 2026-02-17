@@ -6,6 +6,7 @@ import parse, {
   Text as DomText,
 } from "html-react-parser";
 import React, { useEffect, useState, useMemo } from "react";
+import ReadMoreParagraph from "./ReadMoreParagraph";
 
 interface Props {
   htmlContent: string;
@@ -13,11 +14,12 @@ interface Props {
     string,
     React.ReactElement | string | { _payload?: { value: any } }
   >;
-  LinkComponent: React.ComponentType<any>;
-  ImageComponent: React.ComponentType<any>;
+  LinkComponent?: React.ComponentType<any>;
+  ImageComponent?: React.ComponentType<any>;
   imagePriority?: boolean;
   isMobile?: boolean;
-  storeURL: string;
+  storeURL?: string;
+  readMoreCollapsedLength?: number;
 }
 
 // Constants
@@ -91,6 +93,89 @@ const DOMPURIFY_CONFIG = {
   RETURN_TRUSTED_TYPE: false,
 };
 
+const READ_MORE_PLACEHOLDER_KEY = "ReadMoreToggle";
+
+function isReadMorePlaceholder(node: DOMNode, key: string): boolean {
+  if (node.type !== "tag") return false;
+  const el = node as DomElement;
+  if (el.name !== "placeholder") return false;
+  const textNode = el.children?.[0] as DomText | undefined;
+  return textNode?.data?.trim() === key;
+}
+
+/** Escape for HTML text content. */
+function escapeHtml(s: string): string {
+  return s
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Serialize attribs to HTML attribute string. */
+function serializeAttribs(attribs: Record<string, string>): string {
+  return Object.entries(attribs || {})
+    .map(([k, v]) => `${k}="${escapeHtml(String(v))}"`)
+    .join(" ");
+}
+
+/** Serialize a single DOM node to HTML string (preserves tags). */
+function serializeNodeToHtml(
+  node:
+    | DOMNode
+    | {
+        type: string;
+        name?: string;
+        attribs?: Record<string, string>;
+        children?: unknown[];
+        data?: string;
+      }
+): string {
+  if (node.type === "text") {
+    return escapeHtml((node as DomText).data || "");
+  }
+  if (node.type === "tag") {
+    const el = node as DomElement;
+    const name = el.name || "span";
+    const attribStr = serializeAttribs(el.attribs || {});
+    const prefix = attribStr ? ` ${attribStr}` : "";
+    if (VOID_ELEMENTS.has(name)) {
+      return `<${name}${prefix}>`;
+    }
+    const children = (el.children ?? []) as (DOMNode | { type: string; data?: string; name?: string; attribs?: Record<string, string>; children?: unknown[] })[];
+    const inner = children.map((c) => serializeNodeToHtml(c)).join("");
+    return `<${name}${prefix}>${inner}</${name}>`;
+  }
+  return "";
+}
+
+/** Splits paragraph at the placeholder; returns full HTML (with tags) before and after. */
+function getParagraphHtmlSplitByPlaceholder(
+  element: DomElement,
+  placeholderKey: string
+): { before: string; after: string } {
+  const children = (element.children ?? []) as DOMNode[];
+  const placeholderIndex = children.findIndex((node) =>
+    isReadMorePlaceholder(node, placeholderKey)
+  );
+  if (placeholderIndex === -1) {
+    const full = children.map((n) => serializeNodeToHtml(n)).join("");
+    return { before: full, after: "" };
+  }
+  const beforeNodes = children.slice(0, placeholderIndex);
+  const afterNodes = children.slice(placeholderIndex + 1);
+  const before = beforeNodes.map((n) => serializeNodeToHtml(n)).join("");
+  const after = afterNodes.map((n) => serializeNodeToHtml(n)).join("");
+  return { before, after };
+}
+
+function paragraphContainsReadMorePlaceholder(element: DomElement): boolean {
+  const children = (element.children ?? []) as DOMNode[];
+  return children.some((child) =>
+    isReadMorePlaceholder(child, READ_MORE_PLACEHOLDER_KEY)
+  );
+}
+
 const DynamicHTMLRenderer = ({
   htmlContent,
   components = {},
@@ -99,6 +184,7 @@ const DynamicHTMLRenderer = ({
   isMobile = false,
   LinkComponent,
   storeURL,
+  readMoreCollapsedLength = 100,
 }: Props) => {
   const [sanitizedHtml, setSanitizedHtml] = useState("");
 
@@ -214,6 +300,22 @@ const DynamicHTMLRenderer = ({
 
         const element = node as DomElement;
         const { name: tagName, attribs = {} } = element;
+
+        // Handle element that contains ReadMoreToggle: replace with ReadMoreParagraph (toggle at marker position)
+        if (paragraphContainsReadMorePlaceholder(element)) {
+          const { before, after } = getParagraphHtmlSplitByPlaceholder(
+            element,
+            READ_MORE_PLACEHOLDER_KEY
+          );
+          return (
+            <ReadMoreParagraph
+              visibleHtml={before}
+              hiddenHtml={after}
+              className={attribs.class}
+              readMoreCollapsedLength={readMoreCollapsedLength}
+            />
+          );
+        }
 
         // Handle placeholders
         if (tagName === "placeholder") {
