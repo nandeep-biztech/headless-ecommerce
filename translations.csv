@@ -291,7 +291,7 @@ messages.cart.minimumQuantityToAddToCart,Please enter a quantity for at least on
 messages.cart.moveToWishlistError,An error occurred while moving the item to your wishlist.,Une erreur est survenue lors du déplacement de l'article vers votre liste de souhaits.,Si è verificato un errore durante lo spostamento dell'articolo nella tua lista dei desideri.
 messages.cart.moveToWishlistSuccess,The item has been successfully moved to your wishlist.,L'article a été déplacé avec succès vers votre liste de souhaits.,L'articolo è stato spostato con successo nella tua lista dei desideri.
 messages.cart.noQuotesAvailable,No shipping options available for this address.,Aucune option d'expédition disponible pour cette adresse.,Nessuna opzione di spedizione disponibile per questo indirizzo.
-messages.cart.printingRequired,At least one printing method and location is required.,Au moins une méthode et un emplacement d'impression sont requis.,È richiesto almeno un metodo e una posizione di stampa.
+messages.cart.printingRequired,At least one printing location is required.,Au moins un emplacement d'impression est requis.,È richiesto almeno un emplacement di stampa.
 messages.cart.removeCouponError,Failed to remove coupon.,Échec de la suppression du coupon.,Impossibile rimuovere il coupon.
 messages.cart.removeCouponSuccess,Coupon removed successfully!,Coupon supprimé avec succès !,Coupon rimosso con successo!
 messages.cart.removeItemError,Failed to remove item.,Échec de la suppression de l'article du panier.,Impossibile rimuovere l'articolo dal carrello.
@@ -438,7 +438,10 @@ products.outOfStock,Out of Stock,Rupture de Stock,Esaurito
 products.personalizeItButton,Personalize It,Personnaliser,Personalizza
 products.popularProducts,Popular Products,Produits Populaires,Prodotti Popolari
 products.popularSizes,Popular Sizes,Tailles Populaires,Dimensioni Popolari
-products.printLocation,Print Location,Emplacement d'Impression,Posizione di stampa
+products.printLocation,Printing Locations,Emplacement d'Impression,Posizione di stampa
+products.numberOfColors,Number of Colors,Nombre de Couleurs,Numero di Colori
+products.size,Size,Taille,Dimensione
+products.fileUploadError,One or more printing locations have invalid input.,Une ou plusieurs emplacements d'impression ont des entrées invalides.,Una o più posizioni di stampa hanno input invalidi.
 products.printingMethod,Printing Method,Méthode d'Impression,Metodo di stampa
 products.printingMethods,Printing Methods,Méthodes d'Impression,Metodi di stampa
 products.productImage,Product Image,Image du Produit,Immagine Prodotto

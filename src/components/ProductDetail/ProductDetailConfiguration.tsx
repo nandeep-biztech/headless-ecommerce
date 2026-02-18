@@ -33,7 +33,6 @@ import {
 } from "headless-ui-components/ProductDetails";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import Image from "next/image";
 import { useSetting } from "@/contexts/SettingContext";
 import { useProductPriceCalculation } from "@/hooks/useProductPriceCalculation";
 import { ProductFormattedPrices } from "./ProductDetail.types";
@@ -74,6 +73,7 @@ interface Props {
   setPriceBreakdown: React.Dispatch<
     React.SetStateAction<ProductFormattedPrices>
   >;
+  priceBreakdown: ProductFormattedPrices;
   fetchMatchingVariantDetails: (
     matchingVariant: ProductAPI.ConfigurableProductLinks,
     isUpdatePrice: boolean
@@ -181,6 +181,7 @@ const ProductDetailConfiguration = ({
   currentLocale,
   currentCurrency,
   setPriceBreakdown,
+  priceBreakdown,
   fetchMatchingVariantDetails,
   handleAddToWishlist,
   handleAddToCart,
@@ -266,8 +267,9 @@ const ProductDetailConfiguration = ({
     wishlistItemResponse && Object.keys(wishlistItemResponse).length
   );
 
-  // const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
-  const isRFQEnabled = true;
+  const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
+
+  const isPrintingMethodEnabled = Boolean(baseProduct.standardPrintingMethods || baseProduct.locationWisePrintingMethods);
 
   const isFormBasedEnabled = baseProduct?.enableFormBased ?? false;
 
@@ -754,6 +756,29 @@ const ProductDetailConfiguration = ({
             />
           </div>
         )}
+        {printingMethodLocations.length > 0 && (
+          <PrintingMethods
+            RFQEnabled={false}
+            printingMethodLocations={printingMethodLocations}
+            localization={{
+              printingMethods: productConfigurationLocalization.printingMethods,
+              printLocation: productConfigurationLocalization.printLocation,
+              printingMethod: productConfigurationLocalization.printingMethod,
+              upload: productConfigurationLocalization.upload,
+              price: productConfigurationLocalization.price,
+              removeImage: productConfigurationLocalization.removeImage,
+              selectPlaceholder: localization.placeholders.selectPlaceholder,
+              allowedFiles: productConfigurationLocalization.allowedFiles,
+              numberOfColors: productConfigurationLocalization.numberOfColors,
+              size: productConfigurationLocalization.size,
+              fileUploadError: productConfigurationLocalization.fileUploadError,
+            }}
+            printingMethod={selectedPrintingMethod}
+            onPrintingMethodChange={handlePrintingMethodChange}
+            formatPrice={formatPrice}
+            defaultValues={printingMethodValues}
+          />
+        )}
         <CustomOptions
           options={baseProduct.options ?? []}
           defaultValues={customOptionsValues}
@@ -812,29 +837,6 @@ const ProductDetailConfiguration = ({
             }}
           />
         )}
-        {printingMethodLocations.length > 0 && (
-          <PrintingMethods
-            ImageComponent={Image}
-            RFQEnabled={isRFQEnabled}
-            printingMethodLocations={printingMethodLocations}
-            localization={{
-              printingMethods: productConfigurationLocalization.printingMethods,
-              printLocation: "Printing Locations",
-              printingMethod: productConfigurationLocalization.printingMethod,
-              upload: productConfigurationLocalization.upload,
-              price: productConfigurationLocalization.price,
-              removeImage: productConfigurationLocalization.removeImage,
-              selectPlaceholder: localization.placeholders.selectPlaceholder,
-              allowedFiles: productConfigurationLocalization.allowedFiles,
-              numberOfColors: "Number of Colors",
-              size: "Size",
-            }}
-            printingMethod={selectedPrintingMethod}
-            onPrintingMethodChange={handlePrintingMethodChange}
-            formatPrice={formatPrice}
-            defaultValues={printingMethodValues}
-          />
-        )}
         <ProductDetailActions
           quantityEnabledAttribute={quantityEnabledAttribute}
           quantity={quantity}
@@ -882,6 +884,9 @@ const ProductDetailConfiguration = ({
             !isCanvasResizingOptionEnabled &&
             !isUpdateFormBasedItem
           }
+          isPrintingMethodEnabled={isPrintingMethodEnabled}
+          addToCartPrice={priceBreakdown?.discountedPrice ?? priceBreakdown?.basePrice}
+          designItPrice={priceBreakdown?.designItDiscountedPrice ?? priceBreakdown?.designItBasePrice}
         />
       </form>
     </FormProvider>

@@ -977,6 +977,7 @@ const ProductDetailContainer = ({
                   quantity={quantity}
                   setQuantity={setQuantity}
                   setPriceBreakdown={setPriceBreakdown}
+                  priceBreakdown={priceBreakdown}
                   fetchMatchingVariantDetails={fetchMatchingVariantDetails}
                   handleAddToWishlist={handleAddToWishlist}
                   handleAddToCart={handleAddToCart}
