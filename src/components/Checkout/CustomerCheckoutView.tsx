@@ -7,7 +7,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import { useRouter } from "nextjs-toploader/app";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 import {
   CheckUserAccount,
   CheckoutPaymentMethod,

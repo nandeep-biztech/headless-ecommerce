@@ -1,3 +1,4 @@
+import dynamic from "next/dynamic";
 import { ProductAPI, QuoteAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
 
@@ -8,13 +9,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import RenderHtml from "../RenderHtml";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
-// Dynamically import ProductDetailConfiguration to avoid loading Account components
-const ProductDetailConfiguration = dynamic(
-  () => import("./ProductDetailConfiguration"),
-  {
-    ssr: true, // Keep SSR for SEO and initial render
-  }
-);
+
 import { useCart } from "@/hooks/useCart";
 import { useSearchParams } from "next/navigation";
 import ProductDetailTabs from "./ProductDetailTabs";
@@ -58,8 +53,8 @@ import { useQuoteDetails } from "headless-rfq/contexts";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ArtistDetails } from "headless-artist-marketplace/ProductDetail";
 import { isMobile } from "@/utils/helpers";
-import Rating from "./Utilities/Rating";
-import dynamic from "next/dynamic";
+import { Rating } from "headless-ui-components/Utilities/Rating";
+
 
 const ArtworkProductsContainerWrapper = dynamic(
   () => import("@/headless-artist-marketplace/components/ArtworkProductsContainerWrapper"),
@@ -72,6 +67,12 @@ const ArtistProductsContainerWrapper = dynamic(
   () => import("@/headless-artist-marketplace/components/ArtistProductsContainerWrapper"),
   {
     ssr: false,
+  }
+);
+const ProductDetailConfiguration = dynamic(
+  () => import("./ProductDetailConfiguration"),
+  {
+    ssr: true, // Keep SSR for SEO and initial render
   }
 );
 interface ProductDetailContainerProps {
@@ -873,7 +874,6 @@ const ProductDetailContainer = ({
                 style={{ minHeight: 0 }}
               />
               <h1
-
                 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold text-left leading-[1.2] mb-4 xl:mb-8"
               >
                 {baseProduct?.name}
@@ -1038,7 +1038,6 @@ const ProductDetailContainer = ({
           </div>
         </div>
       </div>
-      {/* Dynamically load tabs - below the fold */}
       <ProductDetailTabs
         selectedTab={selectedTab}
         productDetails={baseProduct}

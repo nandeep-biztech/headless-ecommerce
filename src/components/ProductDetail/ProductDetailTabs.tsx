@@ -18,7 +18,7 @@ import { PRODUCT_DETAIL_TABS } from "../../constants/product";
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { RatingProps } from "./Utilities/Rating";
+import { RatingProps } from "headless-ui-components/Utilities/Rating";
 
 interface ProductDetailTabsProps {
   productDetails: ProductAPI.ProductDetailsResult;

@@ -11,4 +11,3 @@ const AllArtworksContainerWrapper = dynamic(
 export default function AllArtworksWrapper() {
   return <AllArtworksContainerWrapper />;
 }
-

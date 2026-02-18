@@ -6,7 +6,7 @@ import { ROUTES } from "@/constants/route";
 import { usePathname } from "next/navigation";
 import { useRouter } from "nextjs-toploader/app";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 import { useAuthenticate } from "@/hooks/useAuthenticate";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useSetting } from "@/contexts/SettingContext";

@@ -15,4 +15,3 @@ interface BrandDetailWrapperProps {
 export default function BrandDetailWrapper({ urlKey }: BrandDetailWrapperProps) {
   return <BrandDetailPage urlKey={urlKey} />;
 }
-

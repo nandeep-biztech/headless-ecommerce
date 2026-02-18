@@ -8,4 +8,3 @@ const ContactUsPage = dynamic(() => import("@/components/CMSPage/ContactUsPage")
 export default function ContactUsWrapper() {
   return <ContactUsPage />;
 }
-

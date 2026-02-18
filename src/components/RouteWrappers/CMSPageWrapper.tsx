@@ -12,4 +12,3 @@ interface CMSPageWrapperProps {
 export default function CMSPageWrapper({ urlKey }: CMSPageWrapperProps) {
   return <CMSPage urlKey={urlKey} />;
 }
-

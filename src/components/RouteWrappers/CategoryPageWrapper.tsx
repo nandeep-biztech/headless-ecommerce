@@ -2,10 +2,7 @@
 import dynamic from "next/dynamic";
 
 const CategoryProductList = dynamic(
-  () => import("@/components/ProductList/CategoryProductList"),
-  {
-    ssr: false,
-  }
+  () => import("@/components/ProductList/CategoryProductList")
 );
 
 const Blog = dynamic(() => import("@/components/Blog"));

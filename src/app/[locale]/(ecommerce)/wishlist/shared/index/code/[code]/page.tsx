@@ -11,7 +11,7 @@ import { useCallback, useContext, useEffect, useState, use } from "react";
 import ProductListSectionSkeleton from "@/components/ProductList/Skeleton/ProductListSectionSkeleton";
 import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import { Alert, AlertContainer } from "headless-ui-components/Utilities/Alert";
 import { useCustomerInfo } from "@/contexts/CustomerContext";

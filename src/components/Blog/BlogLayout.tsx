@@ -25,7 +25,7 @@ import {
   BlogFilterPanel,
   BlogListView,
 } from "headless-ui-components/Blog";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams, notFound, usePathname } from "next/navigation";

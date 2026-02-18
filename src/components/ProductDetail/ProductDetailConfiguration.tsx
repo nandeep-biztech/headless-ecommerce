@@ -851,12 +851,16 @@ const ProductDetailConfiguration = ({
             )
           }
           AddToQuoteButton={
-            <AddToQuoteButton
-              isEnabled={isRFQEnabled && !isUpdateFormBasedItem}
-              isLoading={isAddToQuoteLoading}
-              handleButtonClick={handleButtonClick}
-              isUpdateQuoteItem={isUpdateQuoteItem}
-            />
+            isRFQEnabled && !isUpdateFormBasedItem ? (
+              <AddToQuoteButton
+                isEnabled={isRFQEnabled && !isUpdateFormBasedItem}
+                isLoading={isAddToQuoteLoading}
+                handleButtonClick={handleButtonClick}
+                isUpdateQuoteItem={isUpdateQuoteItem}
+              />
+            ) : (
+              <></>
+            )
           }
           isUpdateCartItem={isUpdateCartItem}
           setValidateCartQuantity={setValidateCartQuantity}

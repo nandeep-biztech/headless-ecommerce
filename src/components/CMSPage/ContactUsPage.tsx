@@ -11,7 +11,7 @@ import {
   ContactUsFormData,
 } from "headless-ui-components/CMSPage";
 import { DynamicHTMLRenderer } from "headless-ui-components/DynamicHTMLRenderer";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 import { Alert, useAlert } from "headless-ui-components/Utilities/Alert";
 import Link from "next/link";
 import React, { useEffect, useState } from "react";

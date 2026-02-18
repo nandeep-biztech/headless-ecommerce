@@ -8,12 +8,11 @@ import { BreadcrumbItem } from "@/types/productList.types";
 import { ProductAPI } from "headless-api-wrapper-types";
 import Link from "next/link";
 import ProductDetailContainer from "./ProductDetailContainer";
-import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
 import { useCallback } from "react";
 import { addProductToCookie } from "@/utils/recentlyProducts";
 import { useEffect } from "react";
-import Breadcrumb from "./Utilities/Breadcrumb";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 
 interface ProductDetailPageClientProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -26,7 +25,6 @@ const ProductDetailPageClient = ({
   breadcrumbs,
   urlKey,
 }: ProductDetailPageClientProps) => {
-  const { storeURL } = useLocalization();
   const { recentlyProductsSettings } = useSetting();
 
   // Add product to cookie for recently viewed tracking (client-side only)
