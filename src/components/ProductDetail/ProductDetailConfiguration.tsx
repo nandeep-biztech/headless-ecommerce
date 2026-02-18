@@ -268,6 +268,12 @@ const ProductDetailConfiguration = ({
 
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
 
+  const hasQtyDrivenCustomOptions = Boolean(baseProduct.quantityOptions && Object.keys(baseProduct.quantityOptions).length > 0);
+
+  const quantityOptions = baseProduct.quantityOptions?.options ?? [];
+
+  const quantityLabel = baseProduct.quantityOptions?.title ?? localization.cart.quantity;
+
   const isFormBasedEnabled = baseProduct?.enableFormBased ?? false;
 
   const isUpdateFormBasedItem = Boolean(
@@ -879,6 +885,9 @@ const ProductDetailConfiguration = ({
             !isCanvasResizingOptionEnabled &&
             !isUpdateFormBasedItem
           }
+          hasQtyDrivenCustomOptions={hasQtyDrivenCustomOptions}
+          quantityOptions={quantityOptions}
+          quantityLabel={quantityLabel}
         />
       </form>
     </FormProvider>
