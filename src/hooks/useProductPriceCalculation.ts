@@ -24,10 +24,6 @@ export const useProductPriceCalculation = (
   currentLocale = "en",
   quantityEnabledAttribute?: string
 ) => {
-  const hasQtyDrivenCustomOptions = useMemo(() => {
-    return Boolean(baseProduct.quantityOptions && Object.keys(baseProduct.quantityOptions).length > 0);
-  }, [baseProduct.quantityOptions]);
-
   const quantityEnabledAttributeId = useMemo(() => {
     return Number(quantityEnabledAttribute);
   }, [quantityEnabledAttribute]);
@@ -53,30 +49,6 @@ export const useProductPriceCalculation = (
       tierPrices: ProductAPI.ConfigurableProductLinks["tierPrices"],
       basePrice: number
     ) => {
-      if (hasQtyDrivenCustomOptions) {
-        const quantityOptions = baseProduct.quantityOptions?.options ?? baseProduct.quantityOptions?.values ?? [];
-        const matchingOption = quantityOptions.find(
-          (option) => Number(option.title) === Number(enteredQty)
-        );
-
-        if (!matchingOption) {
-          return null;
-        }
-
-        const optionPrice = Number(matchingOption.price ?? basePrice);
-        const calculatedSavePercentage = basePrice > optionPrice
-          ? ((basePrice - optionPrice) / basePrice) * 100
-          : 0;
-
-        return {
-          customerGroupId: 32000,
-          fixedPrice: optionPrice,
-          qty: Number(matchingOption.title),
-          savePercentage: calculatedSavePercentage.toFixed(2),
-          fixedPriceExclTax: optionPrice,
-        };
-      }
-
       if (!tierPrices || !Array.isArray(tierPrices)) {
         return null;
       }
@@ -101,7 +73,7 @@ export const useProductPriceCalculation = (
 
       return bestTier;
     },
-    [customerGroupId, hasQtyDrivenCustomOptions, baseProduct.quantityOptions]
+    [customerGroupId]
   );
   const getTierPrices = useCallback(
     (
@@ -151,7 +123,7 @@ export const useProductPriceCalculation = (
         savedPercentage: Number(bestTier.savePercentage),
       };
     },
-    [customerGroupId, hasQtyDrivenCustomOptions]
+    [customerGroupId]
   );
 
   // Utility functions for tier price processing
