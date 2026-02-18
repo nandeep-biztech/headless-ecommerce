@@ -115,7 +115,21 @@ const ProductDetailContainer = ({
       selectedCurrency(),
       currentLocale
     );
-  const [quantity, setQuantity] = useState<number>(1);
+
+  const hasQtyDrivenCustomOptions = Boolean(baseProduct.quantityOptions && Object.keys(baseProduct.quantityOptions).length > 0);
+
+  const getDefaultQuantity = (): number => {
+    if (hasQtyDrivenCustomOptions) {
+      const quantityOptions = baseProduct.quantityOptions?.options ?? baseProduct.quantityOptions?.values ?? [];
+      const firstOption = quantityOptions[0];
+      if (firstOption?.title) {
+        return Number(firstOption.title);
+      }
+    }
+    return 1;
+  };
+
+  const [quantity, setQuantity] = useState<number>(getDefaultQuantity());
   const [priceBreakdown, setPriceBreakdown] = useState<ProductFormattedPrices>(
     getFormattedProductPrices(getProductPrices(quantity))
   );
@@ -944,8 +958,8 @@ const ProductDetailContainer = ({
                     />
                   </div>
                 )}
-                {productDetails?.tierPrices &&
-                  productDetails?.tierPrices.length > 0 && (
+                {Boolean(!hasQtyDrivenCustomOptions && productDetails?.tierPrices &&
+                  productDetails?.tierPrices.length > 0) && (
                     <TierPrices
                       tierPrices={formattedTierPrices}
                       className={

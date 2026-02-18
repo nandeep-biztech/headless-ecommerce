@@ -270,6 +270,11 @@ const ProductDetailConfiguration = ({
   const isRFQEnabled = designerSettings.rfqEnable && baseProduct.rfqEnable;
 
   const isPrintingMethodEnabled = Boolean(baseProduct.standardPrintingMethods || baseProduct.locationWisePrintingMethods);
+  const hasQtyDrivenCustomOptions = Boolean(baseProduct.quantityOptions && Object.keys(baseProduct.quantityOptions).length > 0);
+
+  const quantityOptions = baseProduct.quantityOptions?.options ?? [];
+
+  const quantityLabel = baseProduct.quantityOptions?.title ?? localization.cart.quantity;
 
   const isFormBasedEnabled = baseProduct?.enableFormBased ?? false;
 
@@ -887,6 +892,9 @@ const ProductDetailConfiguration = ({
           isPrintingMethodEnabled={isPrintingMethodEnabled}
           addToCartPrice={priceBreakdown?.discountedPrice ?? priceBreakdown?.basePrice}
           designItPrice={priceBreakdown?.designItDiscountedPrice ?? priceBreakdown?.designItBasePrice}
+          hasQtyDrivenCustomOptions={hasQtyDrivenCustomOptions}
+          quantityOptions={quantityOptions}
+          quantityLabel={quantityLabel}
         />
       </form>
     </FormProvider>
