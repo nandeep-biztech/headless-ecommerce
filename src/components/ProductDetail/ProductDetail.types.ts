@@ -23,6 +23,8 @@ export interface ProductFormattedPrices {
   basePriceExclTax: string | undefined;
   discountedPrice: string | undefined;
   discountedPriceExclTax: string | undefined;
+  designItBasePrice: string | undefined;
+  designItDiscountedPrice: string | undefined;
 }
 
 export interface ProductPrices {
@@ -30,4 +32,6 @@ export interface ProductPrices {
   basePriceExclTax: number | undefined;
   discountedPrice: number | undefined;
   discountedPriceExclTax: number | undefined;
+  designItBasePrice: number | undefined;
+  designItDiscountedPrice: number | undefined;
 }

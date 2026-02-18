@@ -567,3 +567,28 @@ header, footer {
     margin-bottom: 0px;
   }
 }
+
+/* Printing Method CSS */
+.up-fl-name {
+  line-height: 25px;
+}
+.pl-table {
+  .prnt-mtd {
+    flex: 0 0 auto;
+    width: 100%;
+  }
+  @media (min-width: 768px) {
+    .pm-col {
+      max-width: calc(100% - 97px);
+    }
+    .prnt-mtd {
+      width: calc(50% - 100px);
+    }
+  }
+  @media (min-width: 1024px) and (max-width: 1400px) {
+    .sz-clr-col, .prnt-mtd, .prc-fl-col {
+      width: 100%;
+    }
+  }
+}
+/* Printing Method CSS End */
