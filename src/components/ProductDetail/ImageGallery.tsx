@@ -41,6 +41,9 @@ const ImageGallery = ({
   const [isSwiperReady, setIsSwiperReady] = useState(false);
   const mainGalleryRef = useRef<HTMLDivElement>(null);
   const swiperContainerRef = useRef<HTMLDivElement>(null);
+  const mainSwiperRef = useRef<SwiperType | null>(null);
+
+  const THUMB_ACTIVE_CLASS = "swiper-slide-thumb-active";
 
   useLayoutEffect(() => {
     const container = mainGalleryRef.current;
@@ -197,7 +200,45 @@ const ImageGallery = ({
       ref={mainGalleryRef}
       className="product-detail-slider flex flex-col-reverse md:flex-row w-full relative"
     >
-      {/* Show first image immediately before Swiper loads - in normal flow, no overlap */}
+      {/* Thumbnails first so they mount and set thumbsSwiper before main gallery needs it */}
+      <div className="w-full md:w-[100px] md:h-[650px] lg:h-[350px] xl:h-[650px] -order-1 relative mt-4 md:mt-0">
+        <SwiperContentSlider
+          slides={thumbnailSlides}
+          swiperProps={{
+            onSwiper: setThumbsSwiper,
+            onTap: (thumbSwiper) => {
+              const main = mainSwiperRef.current;
+              if (!main || main.destroyed) return;
+              const idx = thumbSwiper.clickedIndex;
+              if (idx == null) return;
+              if (main.params.loop) {
+                main.slideToLoop(idx);
+              } else {
+                main.slideTo(idx);
+              }
+            },
+          }}
+          config={productDetailThumbnailConfig}
+          className="w-full md:w-[100px] md:h-[650px]"
+        />
+        {showStaticThumbnails && (
+          <div
+            className="absolute inset-0 flex flex-col gap-2 md:gap-4 bg-white"
+            aria-hidden
+          >
+            <div className="flex flex-row md:flex-col gap-2.5 md:pe-3 mt-4 md:mt-0">
+              <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]" />
+              <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]" />
+              <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]" />
+              <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]" />
+              <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px] hidden md:block" />
+              <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px] hidden md:block" />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Show first image until main Swiper is ready */}
       {!isSwiperReady && firstImage && (
         <div className="w-full aspect-square bg-gray-50 flex items-center justify-center">
           <ImageComponent
@@ -213,47 +254,41 @@ const ImageGallery = ({
           />
         </div>
       )}
-      {/* Swiper slider - initializes in background, replaces first image once ready */}
+      {/* Main Slider – only mount when thumbs swiper is ready so Thumbs module gets valid reference */}
       <div
         ref={swiperContainerRef}
         className={isSwiperReady ? "w-full block" : "w-full hidden"}
         style={{
-          transition: isSwiperReady ? 'opacity 0.2s ease-in' : 'none'
+          transition: isSwiperReady ? "opacity 0.2s ease-in" : "none",
         }}
       >
-        {/* Main Slider */}
-        <SwiperContentSlider
-          slides={mainSlides}
-          config={{
-            thumbs: { swiper: thumbsSwiper! },
-            ...productDetailMainGalleryConfig,
-            initialSlide: firstImageIndex >= 0 ? firstImageIndex : 0,
-          }}
-          className="w-full md:w-[calc(100%-100px)] md:ms-3"
-        />
+        {thumbsSwiper && (
+          <SwiperContentSlider
+            slides={mainSlides}
+            config={{
+              ...productDetailMainGalleryConfig,
+              initialSlide: firstImageIndex >= 0 ? firstImageIndex : 0,
+            }}
+            swiperProps={{
+              onSwiper: (s) => {
+                mainSwiperRef.current = s;
+                if (thumbsSwiper && !thumbsSwiper.destroyed) {
+                  thumbsSwiper.slides.forEach((slide, i) => {
+                    slide.classList.toggle(THUMB_ACTIVE_CLASS, i === s.realIndex);
+                  });
+                }
+              },
+              onSlideChange: (mainSwiper) => {
+                if (!thumbsSwiper || thumbsSwiper.destroyed) return;
+                thumbsSwiper.slides.forEach((slide, i) => {
+                  slide.classList.toggle(THUMB_ACTIVE_CLASS, i === mainSwiper.realIndex);
+                });
+              },
+            }}
+            className="w-full md:w-[calc(100%-100px)] md:ms-3"
+          />
+        )}
       </div>
-
-      {/* Thumbnails */}
-      {showStaticThumbnails ? (
-        <div className="mySwiper w-full md:w-[100px] md:h-[650px] lg:h-[350px] xl:h-[650px] -order-1 flex flex-col gap-2 md:gap-4 mt-4 md:mt-0">
-          <div className="flex flex-row md:flex-col gap-2.5 md:pe-3 mt-4 md:mt-0">
-            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
-            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
-            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
-            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
-            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px] hidden md:block"></div>
-            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px] hidden md:block"></div>
-          </div>
-        </div>
-      ) : (
-        <SwiperContentSlider
-          slides={thumbnailSlides}
-          swiperProps={{ onSwiper: setThumbsSwiper }}
-          config={productDetailThumbnailConfig}
-          className="w-full md:w-[100px] md:h-[650px] -order-1"
-        />
-      )}
-
     </div>
   );
 };

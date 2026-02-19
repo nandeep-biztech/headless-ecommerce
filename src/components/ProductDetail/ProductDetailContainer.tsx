@@ -21,13 +21,13 @@ import { useScrollTop } from "@/hooks/useScrollTop";
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import {
-  ProductDetailStickyShareButtons,
+  // ProductDetailStickyShareButtons,
   ProductPrice,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
 import {
-  extractLanguageCode,
-  generateProductLink,
+  // extractLanguageCode,
+  // generateProductLink,
   generateRoute,
 } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
@@ -1048,14 +1048,14 @@ const ProductDetailContainer = ({
                     handleReplaceMainGalleryImagesChange
                   }
                 />
-                <ProductDetailStickyShareButtons
+                {/* <ProductDetailStickyShareButtons
                   baseProduct={baseProduct}
                   productDetails={productDetails}
                   storeURL={storeURL}
                   mergedProductImages={mergedProductImages}
                   generateProductLink={generateProductLink}
                   language={extractLanguageCode(currentLocale)}
-                />
+                /> */}
               </div>
             </div>
           </ProductZoomProvider>
