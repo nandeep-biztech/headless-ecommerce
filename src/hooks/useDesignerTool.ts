@@ -415,7 +415,6 @@ const useDesignerTool = (
         );
       }
 
-      console.log("designerToolData", designerToolData);
       return {
         designerLink,
         designerToolData,

@@ -114,6 +114,32 @@ export const useProductPriceCalculation = (
       priceExclTax: number;
       savedPercentage: number | null;
     } => {
+      if (hasQtyDrivenCustomOptions) {
+        const quantityOptions = baseProduct.quantityOptions?.options ?? baseProduct.quantityOptions?.values ?? [];
+        const matchingOption = quantityOptions.find(
+          (option) => Number(option.title) === Number(enteredQty)
+        );
+
+        if (!matchingOption) {
+          return {
+            price: basePrice,
+            priceExclTax: basePriceExclTax,
+            savedPercentage: null,
+          };
+        }
+
+        const optionPrice = Number(matchingOption.price ?? basePrice);
+        const calculatedSavePercentage = basePrice > optionPrice
+          ? ((basePrice - optionPrice) / basePrice) * 100
+          : 0;
+
+        return {
+          price: optionPrice,
+          priceExclTax: optionPrice,
+          savedPercentage: calculatedSavePercentage,
+        };
+      }
+      
       if (!tierPrices || !Array.isArray(tierPrices)) {
         return {
           price: basePrice,
