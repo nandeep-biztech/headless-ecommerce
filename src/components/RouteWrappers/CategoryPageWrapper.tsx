@@ -5,7 +5,11 @@ const CategoryProductList = dynamic(
   () => import("@/components/ProductList/CategoryProductList")
 );
 
-const Blog = dynamic(() => import("@/components/Blog"));
+// Below-fold: no SSR, loads after listing so listing LCP/JS aren't blocked
+const Blog = dynamic(() => import("@/components/Blog"), {
+  ssr: false,
+  loading: () => <div className="container-small min-h-[120px]" aria-hidden="true" />,
+});
 
 interface CategoryPageWrapperProps {
   urlKey: string;

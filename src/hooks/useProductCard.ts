@@ -146,6 +146,7 @@ export const useProductCard = (
       defaultImagePath: DEFAULT_IMAGE_PATH,
       imageWidth: 200,
       imageHeight: 200,
+      preloadImagePath: "/images/placeholder-px.png",
       localization: {
         isNew: localization.products.isNew,
         isOnSale: localization.products.isOnSale,

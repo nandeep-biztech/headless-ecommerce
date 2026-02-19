@@ -1,6 +1,7 @@
 import { identifyModule } from "@/cache/identifyModule";
 import { ROUTES } from "@/constants/route";
 import { fetchProductDetail } from "@/actions/productDetails";
+import { fetchCategoryDetails } from "@/actions/categories";
 import { fetchSettings } from "@/actions/settings";
 import { headers } from "next/headers";
 import { getCurrentStoreURL } from "@/utils/store";
@@ -57,6 +58,31 @@ export async function generateMetadata(props: {
       },
     };
   }
+
+  // Category/listing pages: allow indexing + full meta (overrides root layout noindex)
+  if (moduleName === "category") {
+    const pathname = (await headers()).get("x-current-path") ?? "";
+    const storeUrl = await getCurrentStoreURL();
+    const canonicalUrl = `${storeUrl}${pathname}`;
+    const categoryResponse = await fetchCategoryDetails({ categoryUrl: urlKey });
+    const category = categoryResponse?.data?.categoryDetail;
+    return {
+      title: category?.metaTitle ?? category?.name ?? urlKey,
+      description:
+        category?.metaDescription ?? category?.name ?? undefined,
+      keywords: category?.metaKeywords ?? undefined,
+      robots: { index: true, follow: true },
+      alternates: { canonical: canonicalUrl },
+      openGraph: {
+        title: category?.metaTitle ?? category?.name ?? urlKey,
+        description: category?.metaDescription ?? category?.name ?? undefined,
+        url: canonicalUrl,
+        type: "website",
+      },
+    };
+  }
+
+  return undefined;
 }
 
 const Page = async (props: {
