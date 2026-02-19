@@ -21,7 +21,7 @@ import { fetchClient } from "@/lib/fetchClient";
 import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
 import { ProductBlockSkeleton } from "@/components/ProductBlock";
 import { ArtistProductsSectionSkeleton, ArtworkProductSectionSkeleton } from "headless-artist-marketplace/Skeleton";
-import Breadcrumb from "./Utilities/Breadcrumb";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 
 interface ProductDetailPageProps {
   urlKey: string;
