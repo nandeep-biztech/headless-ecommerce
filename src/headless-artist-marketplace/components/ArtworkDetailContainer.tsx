@@ -11,7 +11,6 @@ import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import { usePathname } from "next/navigation";
 import { useSEODetails } from "@/hooks/useSEODetails";
 import {
-  Breadcrumb,
   StickyShareButtons,
 } from "headless-ui-components/Utilities";
 import { BreadcrumbItem } from "@/types/productList.types";
@@ -19,6 +18,7 @@ import Link from "next/link";
 import ArtworkDetailSkeleton from "@/headless-artist-marketplace/components/ArtworkDetailSkeleton";
 import ArtworkProductGridSkeleton from "@/headless-artist-marketplace/components/ArtworkProductGridSkeleton";
 import NotFound from "@/app/[locale]/(ecommerce)/not-found";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 
 const ProductCardItem = memo(
   ({

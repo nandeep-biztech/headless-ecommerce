@@ -17,7 +17,7 @@ import { ProductAPI } from "headless-api-wrapper-types";
 import { ProductCardProps } from "headless-ui-components/Product";
 import { useProductCard } from "@/hooks/useProductCard";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 import { BreadcrumbItem } from "@/types/productList.types";
 import ProductListBreadcrumbsSkeleton from "@/components/ProductList/Skeleton/ProductListBreadcrumbSkeleton";
 import AllArtworksSection from "./AllArtworksSection";

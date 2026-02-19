@@ -30,7 +30,7 @@ import { API_ROUTES } from "@/constants/apiRoutes";
 import { fetchClient } from "@/lib/fetchClient";
 import NotFound from "@/app/[locale]/(ecommerce)/not-found";
 import { useScrollTop } from "@/hooks/useScrollTop";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 import Link from "next/link";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
