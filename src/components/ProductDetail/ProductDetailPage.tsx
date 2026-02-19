@@ -60,8 +60,6 @@ const ProductDetailPage = ({ urlKey }: ProductDetailPageProps) => {
     [searchParams]
   );
 
-  console.log("categoryId", categoryId);
-
   // Memoize breadcrumb generation to prevent infinite loops
   const getBreadcrumbItems = useCallback(
     (breadcrumbs: ProductAPI.BreadcrumbItem[] | null, productName: string) => {
