@@ -6,7 +6,7 @@ import { useSetting } from "@/contexts/SettingContext";
 import { CartWishListFormData, ProductAPI, SelectedPrintingMethod } from "headless-api-wrapper-types";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { productDetailLocalization } from "@/components/ProductDetail/DetailLocalization";
-import { RatingProps } from "headless-ui-components/Utilities";
+import { RatingProps } from "headless-ui-components/Utilities/Rating";
 
 export interface ProcessResult {
   updatedFormValues: CartWishListFormData["attributes"];

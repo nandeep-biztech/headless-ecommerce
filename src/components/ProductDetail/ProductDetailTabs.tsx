@@ -1,6 +1,5 @@
 import * as Tabs from "@radix-ui/react-tabs";
 import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
-import { HeadingElement, RatingProps } from "headless-ui-components/Utilities";
 import RenderHtml from "../RenderHtml";
 import {
   AdditionalInformation,
@@ -19,6 +18,7 @@ import { PRODUCT_DETAIL_TABS } from "../../constants/product";
 import { useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { RatingProps } from "headless-ui-components/Utilities/Rating";
 
 interface ProductDetailTabsProps {
   productDetails: ProductAPI.ProductDetailsResult;
@@ -128,11 +128,11 @@ const ProductDetailTabs = ({
                     : tab.title
                 }
               >
-                <HeadingElement type="h2">
+                <h2 className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold text-left leading-[1.2] mb-4 xl:mb-8">
                   {tab.id === PRODUCT_DETAIL_TABS.REVIEWS
                     ? reviewTabTitle()
                     : tab.title}
-                </HeadingElement>
+                </h2>
               </Tabs.Trigger>
             ))}
           </Tabs.List>

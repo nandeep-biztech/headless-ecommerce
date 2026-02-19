@@ -1,10 +1,7 @@
+import dynamic from "next/dynamic";
 import { ProductAPI, QuoteAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
-import {
-  HeadingElement,
-  Rating,
-  StockStatus,
-} from "headless-ui-components/Utilities";
+
 import ImageGallery from "./ImageGallery";
 import { ProductZoomProvider } from "./ProductZoomContext";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
@@ -13,7 +10,7 @@ import { useLocalization } from "@/contexts/LocalizationContext";
 import RenderHtml from "../RenderHtml";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
-import ProductDetailConfiguration from "./ProductDetailConfiguration";
+
 import { useCart } from "@/hooks/useCart";
 import { useSearchParams } from "next/navigation";
 import ProductDetailTabs from "./ProductDetailTabs";
@@ -55,9 +52,29 @@ import { useGTMEvents } from "@/hooks/useGTMEvents";
 import { useQuoteDetails } from "headless-rfq/contexts";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import { ArtistDetails } from "headless-artist-marketplace/ProductDetail";
-import ArtworkProductsContainerWrapper from "@/headless-artist-marketplace/components/ArtworkProductsContainerWrapper";
-import ArtistProductsContainerWrapper from "@/headless-artist-marketplace/components/ArtistProductsContainerWrapper";
 import { isMobile } from "@/utils/helpers";
+import { Rating } from "headless-ui-components/Utilities/Rating";
+
+
+const ArtworkProductsContainerWrapper = dynamic(
+  () => import("@/headless-artist-marketplace/components/ArtworkProductsContainerWrapper"),
+  {
+    ssr: false,
+  }
+);
+
+const ArtistProductsContainerWrapper = dynamic(
+  () => import("@/headless-artist-marketplace/components/ArtistProductsContainerWrapper"),
+  {
+    ssr: false,
+  }
+);
+const ProductDetailConfiguration = dynamic(
+  () => import("./ProductDetailConfiguration"),
+  {
+    ssr: true, // Keep SSR for SEO and initial render
+  }
+);
 import ZoomSlot from "./ZoomSlot";
 
 interface ProductDetailContainerProps {
@@ -639,6 +656,16 @@ const ProductDetailContainer = ({
     return [...filteredMageworxImages, ...filteredOriginalImages];
   }, [mageworxImages, productDetails?.mediaGalleryEntries]);
 
+  // Determine the initial image index - the one that should be shown first (same as server would render)
+  const initialImageIndex = useMemo(() => {
+    if (mergedProductImages.length === 0) return 0;
+    // Find the first image with type "image" (same logic as server)
+    const index = mergedProductImages.findIndex((image) =>
+      image.types?.includes("image") && !image.disabled
+    );
+    return index >= 0 ? index : 0;
+  }, [mergedProductImages]);
+
   // Helper function to merge default option values with prioritizedResponse values
   const mergeCustomOptionsWithDefaults = useCallback(
     (
@@ -840,13 +867,17 @@ const ProductDetailContainer = ({
                 ref={galleryColumnRef}
                 className="w-full lg:w-[50%] xl:w-[640px] 2xl:w-[760px] lg:left-0 lg:sticky lg:top-[100px]"
               >
-                <ImageGallery
-                  productImages={mergedProductImages}
-                  productDetailMainGalleryConfig={productDetailMainGalleryConfig}
-                  productDetailThumbnailConfig={productDetailThumbnailConfig}
-                  defaultImagePath={DEFAULT_IMAGE_PATH}
-                  isMobile={isMobile()}
-                />
+                {/* Image gallery with proper sizing - no overlap */}
+                <div className="w-full aspect-square">
+                  <ImageGallery
+                    productImages={mergedProductImages}
+                    productDetailMainGalleryConfig={productDetailMainGalleryConfig}
+                    productDetailThumbnailConfig={productDetailThumbnailConfig}
+                    defaultImagePath={DEFAULT_IMAGE_PATH}
+                    isMobile={isMobile()}
+                    initialImageIndex={initialImageIndex}
+                  />
+                </div>
               </div>
               <div
                 data-product-detail-right
@@ -859,12 +890,11 @@ const ProductDetailContainer = ({
                 >
                   <ZoomSlot />
                 </div>
-                <HeadingElement
-                  type="h1"
-                  titleClass="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold text-left leading-[1.2] mb-4 xl:mb-8"
+                <h1
+                  className="text-[24px] lg:text-[32px] xl:text-[36px] 2xl:text-[40px] font-bold text-left leading-[1.2] mb-4 xl:mb-8"
                 >
                   {baseProduct?.name}
-                </HeadingElement>
+                </h1>
                 {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
                   <ArtistDetails artistDetails={baseProduct.artistDetails} />
                 )}
@@ -873,13 +903,15 @@ const ProductDetailContainer = ({
                     }`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-x-2 max-[767px]:w-full">
-                    <StockStatus
-                      configureStatus={stockConfigureClasses(productDetails)}
-                      statusName={stockStatusClass(
-                        productDetails?.stock ?? true,
-                        "name"
-                      )}
-                    />
+                    <div className={stockConfigureClasses(productDetails)?.divClass}>
+                      <p className={stockConfigureClasses(productDetails).pClass}>
+                        {stockStatusClass(
+                          productDetails?.stock ?? true,
+                          "name"
+                        )}
+                      </p>
+                    </div>
+
                     {Boolean(
                       baseProduct?.reviewCount && baseProduct.reviewCount > 0
                     ) ? (

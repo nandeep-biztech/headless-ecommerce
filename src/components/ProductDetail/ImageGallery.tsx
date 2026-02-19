@@ -1,11 +1,12 @@
 "use client";
 
-import { useState, useMemo, useRef, useLayoutEffect } from "react";
+import { useState, useMemo, useRef, useLayoutEffect, useEffect } from "react";
 import Image from "next/image";
 import { SwiperOptions, Swiper as SwiperType } from "swiper/types";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
 import ZoomableSlide from "./ZoomableSlide";
+import ImageComponent from "next/image";
 
 const DEFAULT_ZOOM_SIZE = 540;
 
@@ -24,6 +25,7 @@ interface ImageGalleryProps {
   productDetailThumbnailConfig: SwiperOptions;
   defaultImagePath: string;
   isMobile: boolean;
+  initialImageIndex?: number; // Index of the image that was rendered initially on server
 }
 
 const ImageGallery = ({
@@ -32,10 +34,13 @@ const ImageGallery = ({
   productDetailThumbnailConfig,
   defaultImagePath,
   isMobile,
+  initialImageIndex,
 }: ImageGalleryProps) => {
   const [thumbsSwiper, setThumbsSwiper] = useState<SwiperType | null>(null);
   const [slideWidth, setSlideWidth] = useState(DEFAULT_ZOOM_SIZE);
+  const [isSwiperReady, setIsSwiperReady] = useState(false);
   const mainGalleryRef = useRef<HTMLDivElement>(null);
+  const swiperContainerRef = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
     const container = mainGalleryRef.current;
@@ -112,46 +117,143 @@ const ImageGallery = ({
     [productImages, defaultImagePath]
   );
 
-  const firstImageIndex = useMemo(
-    () =>
-      (productImages ?? []).findIndex((image) => image.types.includes("image")),
-    [productImages]
-  );
+  const firstImageIndex = useMemo(() => {
+    if (initialImageIndex !== undefined && initialImageIndex >= 0) {
+      return initialImageIndex;
+    }
+    return (productImages ?? []).findIndex((image) => image.types.includes("image"));
+  }, [productImages, initialImageIndex]);
+
+  // Get the initial image for immediate display - use the one that was rendered on server
+  const firstImage = useMemo(() => {
+    if (productImages.length === 0) return null;
+    const index = firstImageIndex >= 0 ? firstImageIndex : 0;
+    return productImages[index];
+  }, [productImages, firstImageIndex]);
+
+  // Detect when Swiper is ready
+  useEffect(() => {
+    if (!swiperContainerRef.current || productImages.length === 0) return;
+
+    const checkSwiperReady = () => {
+      // Check if Swiper is initialized by looking for the swiper-initialized class
+      const swiperInstance = swiperContainerRef.current?.querySelector('.swiper-initialized');
+      if (swiperInstance) {
+        setIsSwiperReady(true);
+        return true;
+      }
+      return false;
+    };
+
+    // Check immediately
+    if (checkSwiperReady()) return;
+
+    // Use MutationObserver to detect when Swiper initializes
+    const observer = new MutationObserver(() => {
+      if (checkSwiperReady()) {
+        observer.disconnect();
+      }
+    });
+
+    if (swiperContainerRef.current) {
+      observer.observe(swiperContainerRef.current, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['class']
+      });
+    }
+
+    // Fallback: set ready after a short delay to ensure Swiper has time to initialize
+    const timeout = setTimeout(() => {
+      if (!checkSwiperReady()) {
+        setIsSwiperReady(true);
+      }
+      observer.disconnect();
+    }, 300);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(timeout);
+    };
+  }, [productImages.length]);
 
   if (productImages.length === 0) {
     return (
       <Image
         src={defaultImagePath}
         alt="No image available"
-        width={540}
-        height={540}
+        width={800}
+        height={800}
       />
     );
   }
 
+  // Show static thumbnails initially to prevent layout shift
+  const showStaticThumbnails = !isSwiperReady && productImages.length > 0;
+
   return (
     <div
       ref={mainGalleryRef}
-      className="product-detail-slider flex flex-col-reverse md:flex-row w-full"
+      className="product-detail-slider flex flex-col-reverse md:flex-row w-full relative"
     >
-      {/* Main Slider */}
-      <SwiperContentSlider
-        slides={mainSlides}
-        config={{
-          thumbs: { swiper: thumbsSwiper! },
-          ...productDetailMainGalleryConfig,
-          initialSlide: firstImageIndex >= 0 ? firstImageIndex : 0,
+      {/* Show first image immediately before Swiper loads - in normal flow, no overlap */}
+      {!isSwiperReady && firstImage && (
+        <div className="w-full aspect-square bg-gray-50 flex items-center justify-center">
+          <ImageComponent
+            src={firstImage.url || defaultImagePath}
+            alt={firstImage.label || "Product image"}
+            title={firstImage.label || "Product image"}
+            width={800}
+            height={800}
+            className="object-contain w-full h-full"
+            fetchPriority="high"
+            priority={true}
+            sizes="(max-width: 768px) 100vw, (max-width: 1024px) calc(100vw - 100px), (max-width: 1280px) 50vw, (max-width: 1920px) 640px, 760px"
+          />
+        </div>
+      )}
+      {/* Swiper slider - initializes in background, replaces first image once ready */}
+      <div
+        ref={swiperContainerRef}
+        className={isSwiperReady ? "w-full block" : "w-full hidden"}
+        style={{
+          transition: isSwiperReady ? 'opacity 0.2s ease-in' : 'none'
         }}
-        className="w-full md:w-[calc(100%-100px)] md:ms-3"
-      />
+      >
+        {/* Main Slider */}
+        <SwiperContentSlider
+          slides={mainSlides}
+          config={{
+            thumbs: { swiper: thumbsSwiper! },
+            ...productDetailMainGalleryConfig,
+            initialSlide: firstImageIndex >= 0 ? firstImageIndex : 0,
+          }}
+          className="w-full md:w-[calc(100%-100px)] md:ms-3"
+        />
+      </div>
 
       {/* Thumbnails */}
-      <SwiperContentSlider
-        slides={thumbnailSlides}
-        swiperProps={{ onSwiper: setThumbsSwiper }}
-        config={productDetailThumbnailConfig}
-        className="w-full md:w-[100px] md:h-[650px] -order-1"
-      />
+      {showStaticThumbnails ? (
+        <div className="mySwiper w-full md:w-[100px] md:h-[650px] lg:h-[350px] xl:h-[650px] -order-1 flex flex-col gap-2 md:gap-4 mt-4 md:mt-0">
+          <div className="flex flex-row md:flex-col gap-2.5 md:pe-3 mt-4 md:mt-0">
+            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
+            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
+            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
+            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]"></div>
+            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px] hidden md:block"></div>
+            <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px] hidden md:block"></div>
+          </div>
+        </div>
+      ) : (
+        <SwiperContentSlider
+          slides={thumbnailSlides}
+          swiperProps={{ onSwiper: setThumbsSwiper }}
+          config={productDetailThumbnailConfig}
+          className="w-full md:w-[100px] md:h-[650px] -order-1"
+        />
+      )}
+
     </div>
   );
 };

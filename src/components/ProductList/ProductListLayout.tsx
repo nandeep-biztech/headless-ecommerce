@@ -1,7 +1,7 @@
 "use client";
 
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
-import { Breadcrumb } from "headless-ui-components/Utilities";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 import Link from "next/link";
 import { useEffect, useRef, useState, useCallback, useMemo } from "react";
 import ProductListFilterPanel from "./ProductListFilterPanel";

@@ -11,6 +11,7 @@ import LayoutData from "./LayoutData";
 import { AnalyticsHeadScripts } from "@/components/Analytics/AnalyticsLazyLoader";
 import { fetchSettings } from "@/actions/settings";
 import { SettingsAPI } from "headless-api-wrapper-types";
+import { SpeedInsights } from '@vercel/speed-insights/next';
 
 export const generateMetadata = async (): Promise<Metadata> => {
   const headersList = await headers();
@@ -100,6 +101,7 @@ export default async function RootLayout({
       <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
         <LayoutData localeToUse={localeToUse} settings={settings}>
           {children}
+          <SpeedInsights />
         </LayoutData>
       </body>
     </html>

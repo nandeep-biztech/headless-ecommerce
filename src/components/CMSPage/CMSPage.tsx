@@ -5,12 +5,13 @@ import { fetchClient } from '@/lib/fetchClient';
 import { CmsPageAPI } from 'headless-api-wrapper-types';
 import React, { useEffect, useState } from 'react'
 import RenderHtml from '../RenderHtml';
-import { Breadcrumb, HeadingElement } from 'headless-ui-components/Utilities';
+import { HeadingElement } from 'headless-ui-components/Utilities';
 import { useLocalization } from '@/contexts/LocalizationContext';
 import { BreadcrumbItem } from '@/types/productList.types';
 import Link from 'next/link';
 import { useSEODetails } from '@/hooks/useSEODetails';
 import CMSPageSkeleton from './CMSPageSkeleton';
+import { Breadcrumb } from 'headless-ui-components/Utilities/Breadcrumb';
 
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (

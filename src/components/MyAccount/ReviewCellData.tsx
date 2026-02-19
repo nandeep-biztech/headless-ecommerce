@@ -1,5 +1,5 @@
 import { Dictionary, ReviewAPI } from "headless-api-wrapper-types";
-import { Rating } from "headless-ui-components/Utilities";
+import { Rating } from "headless-ui-components/Utilities/Rating";
 import Image from "next/image";
 import React from "react";
 

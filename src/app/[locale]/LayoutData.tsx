@@ -1,5 +1,3 @@
-import { fetchWebSiteSettings } from "@/actions/settings";
-
 import {
   getCurrentStoreDetails,
   getCurrentStoreURL,
@@ -20,6 +18,7 @@ import ProviderLayout from "@/contexts/ProviderLayout";
 import HeaderWrapper from "@/components/Header/HeaderWrapper";
 import fetchHeaderData from "@/actions/header";
 import { DevToolsWrapper } from "@/components/DevTools";
+import { fetchWebSiteSettings } from "@/actions/settings";
 
 const LayoutData = async ({
   children,
@@ -32,7 +31,7 @@ const LayoutData = async ({
 }) => {
   const lDic = await getLocaleDictionary();
 
-  const [storeURL, webSiteSettings, storeDetails, isPrintingPage, headerInfo] =
+  const [storeURL,webSiteSettings, storeDetails, isPrintingPage, headerInfo] =
     await Promise.all([
       getCurrentStoreURL(),
       fetchWebSiteSettings(lDic.messages.general.unexpectedError),
@@ -85,11 +84,11 @@ const LayoutData = async ({
             />
           )}
         </ProviderLayout>
-      ) : (
-        <WarningPage
-          message={webSiteSettings.message ?? lDic.messages.general.comingSoon}
-        />
-      )}
+        ) : (
+          <WarningPage
+            message={webSiteSettings.message ?? lDic.messages.general.comingSoon}
+          />
+        )}
     </>
   );
 };

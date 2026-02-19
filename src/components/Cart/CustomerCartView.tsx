@@ -7,7 +7,7 @@ import { useCartDetails } from "@/contexts/CartContext";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useCart } from "@/hooks/useCart";
 import { CustomerCart } from "headless-ui-components/Cart";
-import { Breadcrumb, TaxOptions } from "headless-ui-components/Utilities";
+import { TaxOptions } from "headless-ui-components/Utilities";
 import {
   Alert,
   AlertContainer,
@@ -29,6 +29,7 @@ import { useGTMEvents } from "@/hooks/useGTMEvents";
 import DisableGuestCheckoutPopup from "./DisableGuestCheckoutPopup";
 import { useCustomerInfo } from "@/contexts/CustomerContext";
 import NameNumberVDPDialog from "./NameNumberVDPDialog";
+import { Breadcrumb } from "headless-ui-components/Utilities/Breadcrumb";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
