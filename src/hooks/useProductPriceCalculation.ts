@@ -358,6 +358,7 @@ export const useProductPriceCalculation = (
       normalizeTier,
       isCurrentDateWithinRange,
       filterApplicableTiers,
+      customerGroupId,
     ]
   );
 
@@ -400,9 +401,8 @@ export const useProductPriceCalculation = (
         (typeof applicableTiers)[number]
       >();
       applicableTiers.forEach((tier) => {
-        const uniqueKey = `${tier.qty}_${tier.price}_${
-          tier.savePercentage ?? "null"
-        }`;
+        const uniqueKey = `${tier.qty}_${tier.price}_${tier.savePercentage ?? "null"
+          }`;
         if (!uniqueTiersMap.has(uniqueKey)) {
           uniqueTiersMap.set(uniqueKey, tier);
         }
@@ -522,6 +522,12 @@ export const useProductPriceCalculation = (
               matchingLink.discountedPrice
             ),
             savedTierRulePercentage: savedPercentage,
+            designItBasePrice: matchingLink.basePrice,
+            designItDiscountedPrice: Math.min(
+              matchingLink.basePrice,
+              tierPrice,
+              matchingLink.discountedPrice
+            ),
           };
         }
 
@@ -531,6 +537,8 @@ export const useProductPriceCalculation = (
           discountedPrice: getMinPrice("discountedPrice", quantity),
           discountedPriceExclTax: getMinPrice("discountedPrice", quantity),
           savedTierRulePercentage: null,
+          designItBasePrice: getMinPrice("basePrice", quantity),
+          designItDiscountedPrice: getMinPrice("discountedPrice", quantity),
         };
       }
 
@@ -555,6 +563,12 @@ export const useProductPriceCalculation = (
           baseProduct.discountedPrice
         ),
         savedTierRulePercentage: savedPercentage,
+        designItBasePrice: baseProduct.basePrice,
+        designItDiscountedPrice: Math.min(
+          baseProduct.basePrice,
+          tierPrice,
+          baseProduct.discountedPrice
+        ),
       };
     },
     [baseProduct, currentVariantProductDetails, getMinPrice, getTierPrices]
@@ -575,6 +589,12 @@ export const useProductPriceCalculation = (
         discountedPriceExclTax: productPrices.discountedPriceExclTax
           ? formatPrice(Number(productPrices.discountedPriceExclTax))
           : undefined,
+        designItBasePrice: productPrices.designItBasePrice
+          ? formatPrice(Number(productPrices.designItBasePrice))
+          : undefined,
+        designItDiscountedPrice: productPrices.designItDiscountedPrice
+          ? formatPrice(Number(productPrices.designItDiscountedPrice))
+          : undefined,
       };
     },
     [formatPrice]
@@ -593,7 +613,7 @@ export const useProductPriceCalculation = (
         : null;
     const safeSavedTierRulePercentage =
       typeof savedTierRulePercentage === "number" &&
-      !Number.isNaN(savedTierRulePercentage)
+        !Number.isNaN(savedTierRulePercentage)
         ? savedTierRulePercentage
         : null;
     const minimumPrice =
@@ -767,23 +787,161 @@ export const useProductPriceCalculation = (
     []
   );
 
+  /**
+   * Finds the applicable tier price for a given quantity
+   */
+  const findApplicablePrintingMethodTier = useCallback(
+    (
+      tierPrices: ProductAPI.PrintingMethodTierPrice[],
+      qty: number
+    ): ProductAPI.PrintingMethodTierPrice | undefined => {
+      return tierPrices.find(
+        (tier) => qty >= tier.qtyFrom && qty <= tier.qtyTo
+      );
+    },
+    []
+  );
+
+  /**
+   * Finds a printing method by ID from product data
+   */
+  const findPrintingMethodFromProduct = useCallback(
+    (
+      methodId: string,
+      designAreaId: string
+    ): ProductAPI.PrintingMethod | null => {
+      // Check location-wise printing methods first
+      if (baseProduct.locationWisePrintingMethods) {
+        const location = baseProduct.locationWisePrintingMethods.find(
+          (loc) => loc.designAreaId === designAreaId
+        );
+        if (location) {
+          return (
+            location.printingMethods.find(
+              (method) => method.printingMethodId === methodId
+            ) ?? null
+          );
+        }
+      }
+
+      // Check standard printing methods
+      if (baseProduct.standardPrintingMethods) {
+        return (
+          baseProduct.standardPrintingMethods.printingMethods.find(
+            (method) => method.printingMethodId === methodId
+          ) ?? null
+        );
+      }
+
+      return null;
+    },
+    [baseProduct]
+  );
+
+  /**
+   * Finds a matching option from printing method using color and size values
+   */
+  const findMatchingPrintingMethodOption = useCallback(
+    (
+      method: ProductAPI.PrintingMethod | null,
+      colorValue?: string,
+      sizeValue?: string
+    ): ProductAPI.PrintingMethodOption | null => {
+      if (!method?.options) return null;
+
+      const options = method.options as ProductAPI.PrintingMethodOption[];
+
+      // If it's a flat option (type === 1), return the first option
+      if (options.length > 0 && options[0]?.type === 1) {
+        return options[0];
+      }
+
+      // If both color and size are provided, find matching option
+      if (colorValue && sizeValue) {
+        return (
+          options.find(
+            (opt) =>
+              opt.colorValue === colorValue && opt.sizeValue === sizeValue
+          ) ?? null
+        );
+      }
+
+      // If no match found, return null
+      return null;
+    },
+    []
+  );
+
+  /**
+   * Calculates printing method price with tier pricing logic
+   * Matches the logic from usePrintingMethodPricing hook
+   */
   const calculatePrintingMethodPrice = useCallback(
-    (printingMethodFormValues: PrintingMethodFormData[]) => {
+    (
+      printingMethodFormValues: PrintingMethodFormData[],
+      quantity: number
+    ) => {
       let sumOfPrintingMethodPrice = 0;
 
       printingMethodFormValues.forEach((printingMethodFormValue) => {
         if (
-          printingMethodFormValue.enabled &&
-          printingMethodFormValue.id &&
-          printingMethodFormValue.price
+          !printingMethodFormValue.enabled ||
+          !printingMethodFormValue.id
         ) {
-          sumOfPrintingMethodPrice += Number(printingMethodFormValue.price);
+          return;
+        }
+
+        // Find the printing method from product data
+        const printingMethod = findPrintingMethodFromProduct(
+          printingMethodFormValue.id,
+          printingMethodFormValue.designAreaId
+        );
+
+        if (!printingMethod) {
+          // Fallback to stored price if method not found
+          if (printingMethodFormValue.price) {
+            sumOfPrintingMethodPrice += Number(printingMethodFormValue.price);
+          }
+          return;
+        }
+
+        // Find the matching option
+        const selectedOption = findMatchingPrintingMethodOption(
+          printingMethod,
+          printingMethodFormValue.colorValue,
+          printingMethodFormValue.sizeValue
+        );
+
+        // If selectedOption is null, use printingMethod price
+        if (!selectedOption) {
+          sumOfPrintingMethodPrice += printingMethod.price ?? 0;
+          return;
+        }
+
+        // Check for applicable tier price
+        const applicableTier = findApplicablePrintingMethodTier(
+          selectedOption.tierPrices,
+          quantity
+        );
+
+        if (applicableTier) {
+          // Tier pricing: printingPrice + setupPrice (no multiplication with quantity)
+          sumOfPrintingMethodPrice +=
+            applicableTier.printingPrice + applicableTier.setupPrice;
+        } else {
+          // Base pricing: basePrice + setupPrice (no multiplication with quantity)
+          sumOfPrintingMethodPrice +=
+            selectedOption.basePrice + selectedOption.setupPrice;
         }
       });
 
       return sumOfPrintingMethodPrice;
     },
-    []
+    [
+      findPrintingMethodFromProduct,
+      findMatchingPrintingMethodOption,
+      findApplicablePrintingMethodTier,
+    ]
   );
 
   const calculateProductPrice = useCallback(
@@ -803,30 +961,38 @@ export const useProductPriceCalculation = (
           quantity,
           productPrices.savedTierRulePercentage
         );
-      const sumOfPrintingMethodPrice = calculatePrintingMethodPrice(
-        printingMethodFormValues
+
+      const printingMethodPrice = calculatePrintingMethodPrice(
+        printingMethodFormValues,
+        quantity
       );
 
       return getFormattedProductPrices({
         basePrice:
           (productPrices.basePrice ?? 0) +
           sumOfCustomOptionBasePrice +
-          sumOfPrintingMethodPrice +
           (canvasResizingOptionFormValues.basePrice ?? 0),
         basePriceExclTax:
           (productPrices.basePriceExclTax ?? 0) +
           sumOfCustomOptionBasePrice +
-          sumOfPrintingMethodPrice +
           (canvasResizingOptionFormValues.basePrice ?? 0),
         discountedPrice:
           (productPrices.discountedPrice ?? 0) +
           sumOfCustomOptionDiscountedPrice +
-          sumOfPrintingMethodPrice +
           (canvasResizingOptionFormValues.price ?? 0),
         discountedPriceExclTax:
           (productPrices.discountedPriceExclTax ?? 0) +
           sumOfCustomOptionDiscountedPrice +
-          sumOfPrintingMethodPrice +
+          (canvasResizingOptionFormValues.price ?? 0),
+        designItBasePrice:
+          (productPrices.basePrice ?? 0) +
+          sumOfCustomOptionBasePrice +
+          printingMethodPrice +
+          (canvasResizingOptionFormValues.basePrice ?? 0),
+        designItDiscountedPrice:
+          (productPrices.discountedPrice ?? 0) +
+          sumOfCustomOptionDiscountedPrice +
+          printingMethodPrice +
           (canvasResizingOptionFormValues.price ?? 0),
       });
     },
@@ -854,6 +1020,8 @@ export const useProductPriceCalculation = (
         basePriceExclTax: 0,
         discountedPrice: 0,
         discountedPriceExclTax: 0,
+        designItBasePrice: 0,
+        designItDiscountedPrice: 0,
       };
 
       if (!matchingVariant) {
@@ -886,17 +1054,30 @@ export const useProductPriceCalculation = (
           quantity,
           savedPercentage
         );
+
       const sumOfPrintingMethodPrice = calculatePrintingMethodPrice(
-        printingMethodFormValues
+        printingMethodFormValues,
+        quantity
       );
 
       const finalBasePriceWithQTY =
         (basePrice +
           sumOfCustomOptionBasePrice +
-          sumOfPrintingMethodPrice +
           (canvasResizingOptionFormValues.basePrice ?? 0)) *
         quantity;
       const finalDiscountedPriceWithQTY =
+        (finalDiscountedPrice +
+          sumOfCustomOptionDiscountedPrice +
+          (canvasResizingOptionFormValues.price ?? 0)) *
+        quantity;
+
+      const finalDesignItBasePriceWithQTY =
+        (basePrice +
+          sumOfCustomOptionBasePrice +
+          sumOfPrintingMethodPrice +
+          (canvasResizingOptionFormValues.basePrice ?? 0)) *
+        quantity;
+      const finalDesignItDiscountedPriceWithQTY =
         (finalDiscountedPrice +
           sumOfCustomOptionDiscountedPrice +
           sumOfPrintingMethodPrice +
@@ -908,6 +1089,8 @@ export const useProductPriceCalculation = (
         basePriceExclTax: finalBasePriceWithQTY,
         discountedPrice: finalDiscountedPriceWithQTY,
         discountedPriceExclTax: finalDiscountedPriceWithQTY,
+        designItBasePrice: finalDesignItBasePriceWithQTY,
+        designItDiscountedPrice: finalDesignItDiscountedPriceWithQTY,
       };
 
       return shouldReturnFormattedPrice
@@ -917,7 +1100,6 @@ export const useProductPriceCalculation = (
     [
       baseProduct,
       calculateCustomOptionPrice,
-      calculatePrintingMethodPrice,
       getFormattedProductPrices,
       getTierPrices,
     ]
@@ -944,6 +1126,8 @@ export const useProductPriceCalculation = (
         sumBasePriceExclTax = 0;
       let sumDiscountedPrice = 0,
         sumDiscountedPriceExclTax = 0;
+      let sumDesignItBasePrice = 0,
+        sumDesignItDiscountedPrice = 0;
 
       if (Array.isArray(optionValues) && optionQuantities && optionProductIds) {
         optionValues.forEach((optionValue) => {
@@ -957,6 +1141,8 @@ export const useProductPriceCalculation = (
               basePriceExclTax,
               discountedPrice,
               discountedPriceExclTax,
+              designItBasePrice,
+              designItDiscountedPrice,
             } = getPriceByQtyAndAttributes(
               qty,
               customOptionFormValues,
@@ -972,12 +1158,16 @@ export const useProductPriceCalculation = (
               basePriceExclTax: Number(basePriceExclTax ?? 0),
               discountedPrice: Number(discountedPrice ?? 0),
               discountedPriceExclTax: Number(discountedPriceExclTax ?? 0),
+              designItBasePrice: Number(designItBasePrice ?? 0),
+              designItDiscountedPrice: Number(designItDiscountedPrice ?? 0),
             });
 
             sumBasePrice += Number(basePrice ?? 0);
             sumBasePriceExclTax += Number(basePriceExclTax ?? 0);
             sumDiscountedPrice += Number(discountedPrice ?? 0);
             sumDiscountedPriceExclTax += Number(discountedPriceExclTax ?? 0);
+            sumDesignItBasePrice += Number(designItBasePrice ?? 0);
+            sumDesignItDiscountedPrice += Number(designItDiscountedPrice ?? 0);
           }
         });
       }
@@ -989,6 +1179,8 @@ export const useProductPriceCalculation = (
           basePriceExclTax: sumBasePriceExclTax,
           discountedPrice: sumDiscountedPrice,
           discountedPriceExclTax: sumDiscountedPriceExclTax,
+          designItBasePrice: sumDesignItBasePrice,
+          designItDiscountedPrice: sumDesignItDiscountedPrice,
         }),
       };
     },
@@ -1008,5 +1200,6 @@ export const useProductPriceCalculation = (
     getCustomOptionTierPrices,
     getCustomOptionTierPriceStrings,
     getCustomOptionTierPriceStringsForValue,
+    calculatePrintingMethodPrice
   };
 };
