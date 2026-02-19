@@ -538,6 +538,36 @@ export const useProductDetailActions = ({
           applicableTierPriceRule,
           quantityEnabledAttribute
         )
+        
+        // Add selected quantity from quantityOptions as an option
+        const updatedFormData = { ...data };
+        if (baseProduct.quantityOptions && Object.keys(baseProduct.quantityOptions).length != 0 && data.qty) {
+          const quantityOptions = baseProduct.quantityOptions.options ?? baseProduct.quantityOptions.values ?? [];
+          const matchingQuantityOption = quantityOptions.find(
+            (option) => Number(option.title) === data.qty
+          );
+
+          if (matchingQuantityOption && baseProduct.quantityOptions.optionId) {
+            const quantityOptionPayload = {
+              optionId: baseProduct.quantityOptions.optionId.toString(),
+              optionValue: matchingQuantityOption.optionTypeId.toString(),
+              price: matchingQuantityOption.price || 0,
+            };
+            
+            // Add to formData.options for setUpDesignerData
+            updatedFormData.options = [
+              ...(updatedFormData.options || []),
+              quantityOptionPayload,
+            ];
+            
+            // Also add to cartFormPayload.options for sumOfOptionsPrice calculation
+            cartFormPayload.options = [
+              ...(cartFormPayload.options || []),
+              quantityOptionPayload,
+            ];
+          }
+        }
+        
         if (currentProductDetails) {
           const requiredDesignerData = {
             productDetails: {
@@ -549,7 +579,7 @@ export const useProductDetailActions = ({
                 ? { templateId: baseProduct.templateId }
                 : {}),
             },
-            formData: data,
+            formData: updatedFormData,
             configurableProduct: {
               id: baseProduct.id.toString(),
               sku: baseProduct.sku,
@@ -594,6 +624,7 @@ export const useProductDetailActions = ({
               return {};
             })(),
           };
+          console.log("requiredDesignerData", requiredDesignerData);
           const { designerLink, designerToolData } =
             setUpDesignerData(requiredDesignerData);
           if (customParam === "formBased") {
