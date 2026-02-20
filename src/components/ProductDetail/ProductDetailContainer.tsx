@@ -7,7 +7,7 @@ import { ProductZoomProvider } from "./ProductZoomContext";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import RenderHtml from "../RenderHtml";
+import ProductDescription from "./ProductDescription";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
 
@@ -21,13 +21,13 @@ import { useScrollTop } from "@/hooks/useScrollTop";
 import { useProductReviews } from "@/hooks/useProductReviews";
 import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import {
-  ProductDetailStickyShareButtons,
+  // ProductDetailStickyShareButtons,
   ProductPrice,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
 import {
-  extractLanguageCode,
-  generateProductLink,
+  // extractLanguageCode,
+  // generateProductLink,
   generateRoute,
 } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
@@ -979,16 +979,11 @@ const ProductDetailContainer = ({
                   }
                 />
                 {baseProduct?.customAttributes?.shortDescription && (
-                  <div
+                  <ProductDescription
+                    htmlContent={baseProduct.customAttributes.shortDescription}
                     className={`text-lightgray mb-4 md:mb-7 md:text-base ${isFetchingVariant ? "pointer-events-none opacity-20" : ""
                       }`}
-                  >
-                    <RenderHtml
-                      htmlContent={
-                        baseProduct?.customAttributes?.shortDescription
-                      }
-                    />
-                  </div>
+                  />
                 )}
                 {Boolean(!hasQtyDrivenCustomOptions && productDetails?.tierPrices &&
                   productDetails?.tierPrices.length > 0) && (
@@ -1048,14 +1043,14 @@ const ProductDetailContainer = ({
                     handleReplaceMainGalleryImagesChange
                   }
                 />
-                <ProductDetailStickyShareButtons
+                {/* <ProductDetailStickyShareButtons
                   baseProduct={baseProduct}
                   productDetails={productDetails}
                   storeURL={storeURL}
                   mergedProductImages={mergedProductImages}
                   generateProductLink={generateProductLink}
                   language={extractLanguageCode(currentLocale)}
-                />
+                /> */}
               </div>
             </div>
           </ProductZoomProvider>
