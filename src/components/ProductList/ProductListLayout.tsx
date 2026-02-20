@@ -57,6 +57,9 @@ interface ProductListLayoutProps {
   isCategoryPage?: boolean;
   isCategoryDetailLoading?: boolean;
   isSearchPage?: boolean;
+  initialProducts?: ProductAPI.Product[];
+  initialPagination?: ProductAPI.Pagination;
+  initialFilterPanel?: CategoryAPI.ListingFilterSectionResponse;
 }
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
@@ -69,6 +72,9 @@ const ProductListLayout = ({
   isCategoryPage = false,
   isCategoryDetailLoading = false,
   isSearchPage = false,
+  initialProducts,
+  initialPagination,
+  initialFilterPanel,
 }: ProductListLayoutProps) => {
   const { customerInfo } = useCustomerInfo();
   const { locale, localization, storeDetails, storeURL } = useLocalization();
@@ -78,10 +84,43 @@ const ProductListLayout = ({
   const searchParams = useSearchParams();
   const searchText = searchParams.get("searchText") ?? "";
   const previousSearchParamsRef = useRef<URLSearchParams | null>(null);
-  const hasFetchedInitialData = useRef<boolean>(false);
+  const hasInitialServerData = !!initialProducts && !!initialPagination && !!initialFilterPanel;
+  const hasFetchedInitialData = useRef<boolean>(hasInitialServerData);
   const lastTrackedSearchRef = useRef<string>("");
   const [isFetchingInitialData, setIsFetchingInitialData] =
     useState<boolean>(false);
+
+  // Initialize product state with server data if available
+  const getInitialProductState = () => {
+    if (initialProducts && initialPagination) {
+      const pageSize = initialPagination.limit || DEFAULT_ROWS_PER_PAGE_FOR_PRODUCT_GRID;
+      const totalProducts = initialPagination.total || 0;
+      const loadedProductsCount = initialProducts.length;
+      const allProductsLoaded = totalProducts > 0 && loadedProductsCount >= totalProducts;
+      const hasMoreProducts = !allProductsLoaded && totalProducts > 0 &&
+        (initialPagination.nextPage !== undefined
+          ? initialPagination.nextPage > initialPagination.currentPage
+          : (initialPagination.currentPage || 1) * pageSize < totalProducts);
+
+      return {
+        products: initialProducts,
+        pagination: initialPagination,
+        isLoading: false,
+        isLoadingMore: false,
+        currentPage: initialPagination.currentPage || 1,
+        hasMore: hasMoreProducts,
+      };
+    }
+    return {
+      products: [] as ProductAPI.Product[],
+      pagination: {} as ProductAPI.Pagination,
+      isLoading: true,
+      isLoadingMore: false,
+      currentPage: 1,
+      hasMore: true,
+    };
+  };
+
   const productStateRef = useRef<{
     products: ProductAPI.Product[];
     pagination: ProductAPI.Pagination;
@@ -89,14 +128,7 @@ const ProductListLayout = ({
     isLoadingMore: boolean;
     currentPage: number;
     hasMore: boolean;
-  }>({
-    products: [],
-    pagination: {} as ProductAPI.Pagination,
-    isLoading: true,
-    isLoadingMore: false,
-    currentPage: 1,
-    hasMore: true,
-  });
+  }>(getInitialProductState());
 
   const {
     recentlyOrderedItems,
@@ -122,21 +154,29 @@ const ProductListLayout = ({
   // UI State
   const [isFilterSidebarOpen, setIsFilterSidebarOpen] = useState(false);
 
-  // Data States
-  const [filterState, setFilterState] = useState({
-    keys: [] as string[],
-    isLoading: true,
-    response: {} as CategoryAPI.ListingFilterSectionResponse,
-  });
+  // Initialize filter state with server data if available
+  const getInitialFilterState = () => {
+    if (initialFilterPanel) {
+      const keys = initialFilterPanel.data?.filterSection
+        ?.filter((item) => item.code)
+        .map((item) => item.code) ?? [];
+      return {
+        keys,
+        isLoading: false,
+        response: initialFilterPanel,
+      };
+    }
+    return {
+      keys: [] as string[],
+      isLoading: true,
+      response: {} as CategoryAPI.ListingFilterSectionResponse,
+    };
+  };
 
-  const [productState, setProductState] = useState({
-    products: [] as ProductAPI.Product[],
-    pagination: {} as ProductAPI.Pagination,
-    isLoading: true,
-    isLoadingMore: false,
-    currentPage: 1,
-    hasMore: true,
-  });
+  // Data States
+  const [filterState, setFilterState] = useState(getInitialFilterState());
+
+  const [productState, setProductState] = useState(getInitialProductState());
 
   // Keep ref in sync with state
   useEffect(() => {
@@ -440,7 +480,8 @@ const ProductListLayout = ({
         changedKeys.length === 0
       );
 
-    if (!hasFetchedInitialData.current && !isFetchingInitialData) {
+    // Skip initial fetch if we already have server data
+    if (!hasFetchedInitialData.current && !isFetchingInitialData && !hasInitialServerData) {
       setIsFetchingInitialData(true);
       Promise.all([fetchFilterPanelData(), fetchProductData(1, false)])
         .then(() => {
@@ -698,7 +739,7 @@ const ProductListLayout = ({
                 <ProductListSection
                   products={productState.products}
                   pagination={productState.pagination}
-                    appliedFiltersCount={appliedFilters.length ?? 0}
+                  appliedFiltersCount={appliedFilters.length ?? 0}
                   sortingMethods={
                     filterState.response?.data?.sortingMethods ?? []
                   }
