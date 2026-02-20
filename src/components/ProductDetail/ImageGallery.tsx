@@ -201,31 +201,9 @@ const ImageGallery = ({
       className="product-detail-slider flex flex-col-reverse md:flex-row w-full relative"
     >
       {/* Thumbnails first so they mount and set thumbsSwiper before main gallery needs it */}
-      <div className="w-full md:w-[100px] md:h-[650px] lg:h-[350px] xl:h-[650px] -order-1 relative mt-4 md:mt-0">
-        <SwiperContentSlider
-          slides={thumbnailSlides}
-          swiperProps={{
-            onSwiper: setThumbsSwiper,
-            onTap: (thumbSwiper) => {
-              const main = mainSwiperRef.current;
-              if (!main || main.destroyed) return;
-              const idx = thumbSwiper.clickedIndex;
-              if (idx == null) return;
-              if (main.params.loop) {
-                main.slideToLoop(idx);
-              } else {
-                main.slideTo(idx);
-              }
-            },
-          }}
-          config={productDetailThumbnailConfig}
-          className="w-full md:w-[100px] md:h-[650px]"
-        />
-        {showStaticThumbnails && (
-          <div
-            className="absolute inset-0 flex flex-col gap-2 md:gap-4 bg-white"
-            aria-hidden
-          >
+      <div className="mySwiper w-full md:w-[100px] md:h-[650px] lg:h-[350px] xl:h-[650px] -order-1 relative">
+        {showStaticThumbnails ? (
+          <div className="flex flex-col gap-2 md:gap-4 bg-white h-full">
             <div className="flex flex-row md:flex-col gap-2.5 md:pe-3 mt-4 md:mt-0">
               <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]" />
               <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px]" />
@@ -235,59 +213,82 @@ const ImageGallery = ({
               <div className="skeleton rounded-lg w-20 md:w-[100px] h-20 md:h-[100px] hidden md:block" />
             </div>
           </div>
+        ) : (
+          <SwiperContentSlider
+            slides={thumbnailSlides}
+            swiperProps={{
+              onSwiper: setThumbsSwiper,
+              onTap: (thumbSwiper) => {
+                const main = mainSwiperRef.current;
+                if (!main || main.destroyed) return;
+                const idx = thumbSwiper.clickedIndex;
+                if (idx == null) return;
+                if (main.params.loop) {
+                  main.slideToLoop(idx);
+                } else {
+                  main.slideTo(idx);
+                }
+              },
+            }}
+            config={productDetailThumbnailConfig}
+            className="w-full md:w-[100px] md:h-[650px]"
+          />
         )}
       </div>
 
-      {/* Show first image until main Swiper is ready */}
-      {!isSwiperReady && firstImage && (
-        <div className="w-full aspect-square bg-gray-50 flex items-center justify-center">
-          <ImageComponent
-            src={firstImage.url || defaultImagePath}
-            alt={firstImage.label || "Product image"}
-            title={firstImage.label || "Product image"}
-            width={800}
-            height={800}
-            className="object-contain w-full h-full"
-            fetchPriority="high"
-            priority={true}
-            sizes="(max-width: 768px) 100vw, (max-width: 1024px) calc(100vw - 100px), (max-width: 1280px) 50vw, (max-width: 1920px) 640px, 760px"
-          />
-        </div>
-      )}
-      {/* Main Slider – only mount when thumbs swiper is ready so Thumbs module gets valid reference */}
-      <div
-        ref={swiperContainerRef}
-        className={isSwiperReady ? "w-full block" : "w-full hidden"}
-        style={{
-          transition: isSwiperReady ? "opacity 0.2s ease-in" : "none",
-        }}
-      >
-        {thumbsSwiper && (
-          <SwiperContentSlider
-            slides={mainSlides}
-            config={{
-              ...productDetailMainGalleryConfig,
-              initialSlide: firstImageIndex >= 0 ? firstImageIndex : 0,
-            }}
-            swiperProps={{
-              onSwiper: (s) => {
-                mainSwiperRef.current = s;
-                if (thumbsSwiper && !thumbsSwiper.destroyed) {
-                  thumbsSwiper.slides.forEach((slide, i) => {
-                    slide.classList.toggle(THUMB_ACTIVE_CLASS, i === s.realIndex);
-                  });
-                }
-              },
-              onSlideChange: (mainSwiper) => {
-                if (!thumbsSwiper || thumbsSwiper.destroyed) return;
-                thumbsSwiper.slides.forEach((slide, i) => {
-                  slide.classList.toggle(THUMB_ACTIVE_CLASS, i === mainSwiper.realIndex);
-                });
-              },
-            }}
-            className="w-full md:w-[calc(100%-100px)] md:ms-3"
-          />
+      {/* Main Image Container - shows static first image or Swiper, but never both */}
+      <div className="w-full md:w-[calc(100%-100px)] md:ms-3 relative">
+        {/* Show first image until main Swiper is ready */}
+        {!isSwiperReady && firstImage && (
+          <div className="w-full aspect-square bg-gray-50 flex items-center justify-center">
+            <ImageComponent
+              src={firstImage.url || defaultImagePath}
+              alt={firstImage.label || "Product image"}
+              title={firstImage.label || "Product image"}
+              width={800}
+              height={800}
+              className="object-contain w-full h-full"
+              fetchPriority="high"
+              priority={true}
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) calc(100vw - 100px), (max-width: 1280px) 50vw, (max-width: 1920px) 640px, 760px"
+            />
+          </div>
         )}
+        {/* Main Slider – only mount when thumbs swiper is ready so Thumbs module gets valid reference */}
+        <div
+          ref={swiperContainerRef}
+          className={isSwiperReady ? "w-full block" : "w-full hidden"}
+          style={{
+            transition: isSwiperReady ? "opacity 0.2s ease-in" : "none",
+          }}
+        >
+          {thumbsSwiper && (
+            <SwiperContentSlider
+              slides={mainSlides}
+              config={{
+                ...productDetailMainGalleryConfig,
+                initialSlide: firstImageIndex >= 0 ? firstImageIndex : 0,
+              }}
+              swiperProps={{
+                onSwiper: (s) => {
+                  mainSwiperRef.current = s;
+                  if (thumbsSwiper && !thumbsSwiper.destroyed) {
+                    thumbsSwiper.slides.forEach((slide, i) => {
+                      slide.classList.toggle(THUMB_ACTIVE_CLASS, i === s.realIndex);
+                    });
+                  }
+                },
+                onSlideChange: (mainSwiper) => {
+                  if (!thumbsSwiper || thumbsSwiper.destroyed) return;
+                  thumbsSwiper.slides.forEach((slide, i) => {
+                    slide.classList.toggle(THUMB_ACTIVE_CLASS, i === mainSwiper.realIndex);
+                  });
+                },
+              }}
+              className="w-full"
+            />
+          )}
+        </div>
       </div>
     </div>
   );

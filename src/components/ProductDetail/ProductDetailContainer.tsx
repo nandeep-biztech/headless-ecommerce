@@ -7,7 +7,7 @@ import { ProductZoomProvider } from "./ProductZoomContext";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
 import { useLocalization } from "@/contexts/LocalizationContext";
-import RenderHtml from "../RenderHtml";
+import ProductDescription from "./ProductDescription";
 import { useProductDetail } from "@/hooks/useProductDetail";
 import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
 
@@ -979,16 +979,11 @@ const ProductDetailContainer = ({
                   }
                 />
                 {baseProduct?.customAttributes?.shortDescription && (
-                  <div
+                  <ProductDescription
+                    htmlContent={baseProduct.customAttributes.shortDescription}
                     className={`text-lightgray mb-4 md:mb-7 md:text-base ${isFetchingVariant ? "pointer-events-none opacity-20" : ""
                       }`}
-                  >
-                    <RenderHtml
-                      htmlContent={
-                        baseProduct?.customAttributes?.shortDescription
-                      }
-                    />
-                  </div>
+                  />
                 )}
                 {Boolean(!hasQtyDrivenCustomOptions && productDetails?.tierPrices &&
                   productDetails?.tierPrices.length > 0) && (
