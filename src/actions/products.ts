@@ -95,6 +95,7 @@ export const searchProducts = async (
 export const fetchCategoryProducts = async ({
   categoryId,
   pageNumber = 1,
+  pageSize,
   searchText,
   sortableAttribute,
   sortOrder,
@@ -107,6 +108,7 @@ export const fetchCategoryProducts = async ({
     const payload: Omit<ProductAPI.ProductListBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       pageNumber,
+      pageSize,
       ...(searchText && { searchText }),
       ...(sortableAttribute && { sortableAttribute }),
       ...(sortOrder && { sortOrder }),
