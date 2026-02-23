@@ -177,7 +177,7 @@ const Page = async (props: {
 
   switch (moduleName) {
     case "category":
-      return <CategoryPageWrapper urlKey={urlKey} />;
+      return <CategoryPageWrapper urlKey={urlKey} searchParams={searchParams} />;
     case "product":
       return <ProductDetailPageServer urlKey={urlKey} categoryId={categoryId} />;
     case "page":
