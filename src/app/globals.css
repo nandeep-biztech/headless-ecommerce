@@ -1,5 +1,4 @@
-/* Import Swiper styles first - @import must be before all other rules */
-@import "./swiper-styles.css";
+/* @import must be before all other rules - Swiper CSS loaded async via SwiperStylesheet to avoid render-blocking */
 
 @tailwind base;
 @tailwind components;

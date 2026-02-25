@@ -9,6 +9,7 @@ import { convertLocaleToBCP47 } from "@/utils/helpers";
 import LayoutData from "./LayoutData";
 import Head from "./head";
 import FontAwesomeStylesheet from "@/components/FontAwesomeStylesheet";
+import SwiperStylesheet from "@/components/SwiperStylesheet";
 import { AnalyticsHeadScripts } from "@/components/Analytics/AnalyticsLazyLoader";
 import { fetchSettings } from "@/actions/settings";
 import { SettingsAPI } from "headless-api-wrapper-types";
@@ -102,6 +103,7 @@ export default async function RootLayout({
       </head>
       <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
         <FontAwesomeStylesheet />
+        <SwiperStylesheet />
         <LayoutData localeToUse={localeToUse} settings={settings}>
           {children}
           <SpeedInsights />
