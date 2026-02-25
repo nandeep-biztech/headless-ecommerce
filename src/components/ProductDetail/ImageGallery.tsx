@@ -267,7 +267,7 @@ const ImageGallery = ({
               slides={mainSlides}
               config={{
                 ...productDetailMainGalleryConfig,
-                initialSlide: firstImageIndex >= 0 ? firstImageIndex : 0,
+                initialSlide: Math.max(firstImageIndex, 0),
               }}
               swiperProps={{
                 onSwiper: (s) => {

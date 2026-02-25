@@ -1,6 +1,5 @@
 export const dynamic = "force-dynamic";
 import localFont from "next/font/local";
-import "@/app/fontawesome/all.min.css";
 import "@/app/globals.css";
 import { getCookie } from "@/utils/cookies";
 import { getCurrentStoreURL } from "@/utils/store";
@@ -8,6 +7,8 @@ import { Metadata } from "next";
 import { headers } from "next/headers";
 import { convertLocaleToBCP47 } from "@/utils/helpers";
 import LayoutData from "./LayoutData";
+import Head from "./head";
+import FontAwesomeStylesheet from "@/components/FontAwesomeStylesheet";
 import { AnalyticsHeadScripts } from "@/components/Analytics/AnalyticsLazyLoader";
 import { fetchSettings } from "@/actions/settings";
 import { SettingsAPI } from "headless-api-wrapper-types";
@@ -74,6 +75,7 @@ export default async function RootLayout({
   return (
     <html lang={convertLocaleToBCP47(localeToUse)}>
       <head>
+        <Head />
         <AnalyticsHeadScripts
           headerHtml={settings.data?.miscellaneous?.header ?? ""}
           gaId={
@@ -99,6 +101,7 @@ export default async function RootLayout({
         />
       </head>
       <body className={`${dmSans.variable} ${dmSans.className} antialiased`}>
+        <FontAwesomeStylesheet />
         <LayoutData localeToUse={localeToUse} settings={settings}>
           {children}
           <SpeedInsights />
