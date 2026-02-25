@@ -1,3 +1,6 @@
+/* Import Swiper styles first - @import must be before all other rules */
+@import "./swiper-styles.css";
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;

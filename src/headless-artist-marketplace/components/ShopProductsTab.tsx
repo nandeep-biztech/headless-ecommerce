@@ -8,7 +8,6 @@ import {
   CategoryType,
   FeaturedProducts,
 } from "headless-artist-marketplace/Brand";
-import "@/app/custom-swiper.css";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { API_ROUTES } from "@/constants/apiRoutes";
 
