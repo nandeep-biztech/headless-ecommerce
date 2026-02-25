@@ -89,6 +89,7 @@ export default async function CategoryProductListServer({
       sortableAttribute,
       sortOrder,
       filterCriteria: Object.keys(filterCriteria).length > 0 ? filterCriteria : undefined,
+      urlKey,
     }),
     fetchProductFilterPanel({
       categoryId: categoryDetail.id,

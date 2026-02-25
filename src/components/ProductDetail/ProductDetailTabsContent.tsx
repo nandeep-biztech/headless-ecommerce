@@ -1,61 +1,78 @@
+"use client";
+
 import * as Tabs from "@radix-ui/react-tabs";
-import { ProductAPI, ReviewAPI } from "headless-api-wrapper-types";
+import { ProductAPI } from "headless-api-wrapper-types";
 import RenderHtml from "../RenderHtml";
 import {
   AdditionalInformation,
   ReviewForm,
   ReviewSection,
 } from "headless-ui-components/ProductDetails";
-import { Alert, AlertProps } from "headless-ui-components/Utilities/Alert";
+import { Alert } from "headless-ui-components/Utilities/Alert";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import ReviewSectionSkeleton from "../ProductDetail/ReviewSectionSkeleton";
 import {
   reviewFormErrorLocalization,
   reviewFormLocalization,
 } from "../ProductDetail/DetailLocalization";
-import { ReviewFormData } from "headless-ui-components/ProductDetails/Review";
 import { PRODUCT_DETAIL_TABS } from "../../constants/product";
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { RatingProps } from "headless-ui-components/Utilities/Rating";
+import { useProductReviews } from "@/hooks/useProductReviews";
+import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
+import { useScrollTop } from "@/hooks/useScrollTop";
+import { useProductDetail } from "@/hooks/useProductDetail";
 
-interface ProductDetailTabsProps {
+interface ProductDetailTabsContentProps {
   productDetails: ProductAPI.ProductDetailsResult;
   selectedTab: string;
   handleTabChange: (tab: string) => void;
-  productReviews: ReviewAPI.ReviewData | null;
-  isReviewsLoading: boolean;
-  isReviewsLoadingMore: boolean;
-  hasMoreReviews: boolean;
-  setReviewsSentinelRef: (el: HTMLDivElement | null) => void;
-  alert: AlertProps | null;
-  clearAlert: () => void;
-  ratingConfig: RatingProps;
-  handleReviewFormSubmit: (
-    data: ReviewFormData,
-    reset: () => void
-  ) => Promise<void>;
-  loadReviewTab: () => Promise<void>;
 }
 
-const ProductDetailTabs = ({
+const ProductDetailTabsContent = ({
   productDetails,
   selectedTab,
   handleTabChange,
-  productReviews,
-  isReviewsLoading,
-  isReviewsLoadingMore,
-  hasMoreReviews,
-  setReviewsSentinelRef,
-  alert,
-  clearAlert,
-  ratingConfig,
-  handleReviewFormSubmit,
-  loadReviewTab,
-}: ProductDetailTabsProps) => {
+}: ProductDetailTabsContentProps) => {
   const { localization, storeURL } = useLocalization();
   const reviewFormTranslation = reviewFormLocalization(localization);
+  const { handleScrollToTop } = useScrollTop();
+  const { getRatingConfig } = useProductDetail();
+
+  // Reviews fetching logic - only fetched when tabs component is visible
+  const {
+    productReviews,
+    isReviewsLoading,
+    isLoadingMore: isReviewsLoadingMore,
+    fetchReviews,
+    alert,
+    clearAlert,
+    handleReviewFormSubmit,
+    hasMore: hasMoreReviews,
+    currentPage: reviewsCurrentPage,
+  } = useProductReviews(productDetails.sku);
+
+  // Lazy loading for reviews
+  const handleLoadMoreReviews = useCallback(() => {
+    const nextPage = reviewsCurrentPage + 1;
+    fetchReviews(nextPage, true);
+  }, [reviewsCurrentPage, fetchReviews]);
+
+  const { setSentinelRef: setReviewsSentinelRef } = useLazyLoadingList({
+    onLoadMore: handleLoadMoreReviews,
+    hasMore: hasMoreReviews,
+    isLoading: isReviewsLoading,
+    isLoadingMore: isReviewsLoadingMore,
+    isDisabled: false,
+    rootMargin: "300px",
+    threshold: 0.1,
+  });
+
+  // Fetch reviews when component mounts (only when visible due to lazy loading)
+  useEffect(() => {
+    fetchReviews(1, false);
+  }, [productDetails.sku, fetchReviews]);
 
   const tabs = [
     ...(productDetails?.customAttributes?.description
@@ -95,9 +112,9 @@ const ProductDetailTabs = ({
       tabs[0].id === PRODUCT_DETAIL_TABS.REVIEWS &&
       selectedTab !== PRODUCT_DETAIL_TABS.REVIEWS
     ) {
-      loadReviewTab();
+      handleTabChange(PRODUCT_DETAIL_TABS.REVIEWS);
     }
-  }, [tabs.length, selectedTab, loadReviewTab]);
+  }, [tabs.length, selectedTab, handleTabChange]);
 
   const reviewTabTitle = () => {
     return productDetails &&
@@ -114,7 +131,12 @@ const ProductDetailTabs = ({
           className="w-full"
           defaultValue="tab1"
           value={currentTab}
-          onValueChange={handleTabChange}
+          onValueChange={(tab) => {
+            handleTabChange(tab);
+            if (tab === PRODUCT_DETAIL_TABS.REVIEWS) {
+              handleScrollToTop("productDetailTabSection");
+            }
+          }}
         >
           <Tabs.List className="flex border-b mb-5 overflow-x-auto">
             {tabs.map((tab) => (
@@ -193,7 +215,7 @@ const ProductDetailTabs = ({
                 <ReviewForm
                   sku={productDetails.sku}
                   title={productDetails.name}
-                  ratingConfig={ratingConfig}
+                  ratingConfig={getRatingConfig()}
                   localization={reviewFormLocalization(localization)}
                   ratingDetail={productReviews.reviewAttributes}
                   errorsLocalization={reviewFormErrorLocalization(localization)}
@@ -208,4 +230,5 @@ const ProductDetailTabs = ({
   );
 };
 
-export default ProductDetailTabs;
+export default ProductDetailTabsContent;
+

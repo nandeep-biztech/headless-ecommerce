@@ -2,6 +2,13 @@
 
 import { CategoryAPI, ProductAPI } from "headless-api-wrapper-types";
 import client from "@/lib/apiClient";
+import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
+import { generateCacheKey } from "@/cache/product";
+import {
+  fetchCurrentCurrencyFromCookies,
+  fetchCurrentCustomerGroupIdFromCookies,
+  fetchStoreDetailsFromCookies,
+} from "@/utils/cookies";
 
 type ProductRequestConfig = {
   endpoint: string;
@@ -100,11 +107,43 @@ export const fetchCategoryProducts = async ({
   sortableAttribute,
   sortOrder,
   filterCriteria,
+  urlKey,
 }: Omit<
   ProductAPI.ProductListBody,
   "storeId"
->): Promise<ProductAPI.ProductListResponse> => {
+> & {
+  urlKey?: string;
+}): Promise<ProductAPI.ProductListResponse> => {
   try {
+    await connectRedis();
+
+    const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
+    const currencyName = await fetchCurrentCurrencyFromCookies();
+    const storeDetails = await fetchStoreDetailsFromCookies();
+
+    const cacheKey = generateCacheKey("product-listing", {
+      ...(urlKey && { urlKey }),
+      storeId: storeDetails?.storeId.toString() ?? "",
+      customerGroupId: customerGroupId.toString(),
+      currencyName: currencyName ?? "",
+      pageNumber,
+      ...(searchText && { searchText }),
+      ...(sortableAttribute && { sortableAttribute }),
+      ...(sortOrder && { sortOrder }),
+      pageSize,
+      filters: filterCriteria
+        ? Object.fromEntries(
+            Object.entries(filterCriteria).map(([key, value]) => [key, [value]])
+          )
+        : {},
+    });
+
+    // Check cache first
+    const cachedResponse = await getDataFromRedis(cacheKey);
+    if (cachedResponse) {
+      return cachedResponse as ProductAPI.ProductListResponse;
+    }
+
     const payload: Omit<ProductAPI.ProductListBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       pageNumber,
@@ -121,6 +160,11 @@ export const fetchCategoryProducts = async ({
       .query(payload)
       .execute();
 
+    // Cache the response
+    if (response.status === "success") {
+      await setDataInRedis(cacheKey, response);
+    }
+
     return response;
   } catch (error) {
     console.error("Failed to fetch products:", error);
@@ -135,6 +179,25 @@ export async function fetchProductFilterPanel({
   Omit<CategoryAPI.ListingFilterSectionBody, "storeId">
 > = {}): Promise<CategoryAPI.ListingFilterSectionResponse> {
   try {
+    await connectRedis();
+
+    const storeDetails = await fetchStoreDetailsFromCookies();
+    const customerGroupId = await fetchCurrentCustomerGroupIdFromCookies();
+    const currencyName = await fetchCurrentCurrencyFromCookies();
+
+    const cacheKey = (() => {
+      const key = `category-filter-panel:storeId=${storeDetails?.storeId.toString()}&customerGroupId=${customerGroupId}&currencyName=${currencyName}`;
+      if (categoryId) return key + `&categoryId=${categoryId}`;
+      if (searchText) return key + `&searchText=${searchText}`;
+      return key;
+    })();
+
+    // Check cache first
+    const cachedResponse = await getDataFromRedis(cacheKey);
+    if (cachedResponse) {
+      return cachedResponse as CategoryAPI.ListingFilterSectionResponse;
+    }
+
     const payload: Omit<CategoryAPI.ListingFilterSectionBody, "storeId"> = {
       ...(categoryId && { categoryId }),
       ...(searchText && { searchText }),
@@ -145,6 +208,11 @@ export async function fetchProductFilterPanel({
       .request("listingFilterSection")
       .query(payload)
       .execute();
+
+    // Cache the response
+    if (response.status === "success") {
+      await setDataInRedis(cacheKey, response);
+    }
 
     return response;
   } catch (error) {

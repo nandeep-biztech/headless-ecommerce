@@ -13,21 +13,15 @@ import { NOT_LOGGED_IN_CUSTOMER_GROUP_ID } from "@/constants/customer";
 
 import { useCart } from "@/hooks/useCart";
 import { useSearchParams } from "next/navigation";
-import ProductDetailTabs from "./ProductDetailTabs";
+import ProductDetailTabsContainer from "./ProductDetailTabsContainer";
 import { useWishlist } from "@/hooks/useWishlist";
 import { Alert } from "headless-ui-components/Utilities/Alert";
 import Link from "next/link";
-import { useScrollTop } from "@/hooks/useScrollTop";
-import { useProductReviews } from "@/hooks/useProductReviews";
-import { useLazyLoadingList } from "@/hooks/useLazyLoadingList";
 import {
-  // ProductDetailStickyShareButtons,
   ProductPrice,
   TierPrices,
 } from "headless-ui-components/ProductDetails";
 import {
-  // extractLanguageCode,
-  // generateProductLink,
   generateRoute,
 } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
@@ -44,8 +38,7 @@ import {
 import { useSetting } from "@/contexts/SettingContext";
 import { fetchClient } from "@/lib/fetchClient";
 import { API_ROUTES } from "@/constants/apiRoutes";
-import RelatedProducts from "./RelatedProducts";
-import RecentlyViewProducts from "./RecentlyViewProducts";
+import RelatedProductsContainer from "./RelatedProductsContainer";
 import { ProductSchema } from "headless-analytics-scripts";
 import { BreadcrumbItem } from "@/types/productList.types";
 import { useGTMEvents } from "@/hooks/useGTMEvents";
@@ -76,6 +69,7 @@ const ProductDetailConfiguration = dynamic(
   }
 );
 import ZoomSlot from "./ZoomSlot";
+import RecentlyViewProductsContainer from "./RecentlyViewProductsContainer";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
@@ -115,7 +109,6 @@ const ProductDetailContainer = ({
     processAttributes,
     alert: alertFromQuery,
     clearAlert: clearAlertFromQuery,
-    getRatingConfig,
     stockConfigureClasses,
     stockStatusClass,
     processFormValues,
@@ -219,7 +212,6 @@ const ProductDetailContainer = ({
   const galleryColumnRef = useRef<HTMLDivElement>(null);
 
   // hooks initialization
-  const { handleScrollToTop } = useScrollTop();
   const {
     addItemToWishlist,
     alert: wishlistAlert,
@@ -245,17 +237,6 @@ const ProductDetailContainer = ({
   } = useCart();
   const productConfigurationLocalization =
     productDetailLocalization(localization);
-  const {
-    productReviews,
-    isReviewsLoading,
-    isLoadingMore: isReviewsLoadingMore,
-    fetchReviews,
-    alert,
-    clearAlert,
-    handleReviewFormSubmit,
-    hasMore: hasMoreReviews,
-    currentPage: reviewsCurrentPage,
-  } = useProductReviews(baseProduct.sku);
   const {
     addToQuote,
     isAddToQuoteLoading,
@@ -483,32 +464,10 @@ const ProductDetailContainer = ({
     fetchData();
   }, [cartItemId, wishlistItemId, quoteItemId, urlParams]);
 
-  const loadReviewTab = useCallback(async () => {
-    setSelectedTab(PRODUCT_DETAIL_TABS.REVIEWS);
-  }, []);
 
-  const handleTabChange = async (tab: string) => {
+  const handleTabChange = (tab: string) => {
     setSelectedTab(tab);
-    if (tab === PRODUCT_DETAIL_TABS.REVIEWS) {
-      handleScrollToTop("productDetailTabSection");
-    }
   };
-
-  // Lazy loading for reviews
-  const handleLoadMoreReviews = useCallback(() => {
-    const nextPage = reviewsCurrentPage + 1;
-    fetchReviews(nextPage, true);
-  }, [reviewsCurrentPage, fetchReviews]);
-
-  const { setSentinelRef: setReviewsSentinelRef } = useLazyLoadingList({
-    onLoadMore: handleLoadMoreReviews,
-    hasMore: hasMoreReviews,
-    isLoading: isReviewsLoading,
-    isLoadingMore: isReviewsLoadingMore,
-    isDisabled: false,
-    rootMargin: "300px",
-    threshold: 0.1,
-  });
 
   const handleAddToCart = async (
     data: Omit<CartAPI.AddToCartRequest, "storeId" | "cartId">,
@@ -751,9 +710,6 @@ const ProductDetailContainer = ({
     };
   }, [baseProduct, productDetails, getProductPrices, quantity]);
 
-  useEffect(() => {
-    fetchReviews(1, false);
-  }, [baseProduct, productDetails, fetchReviews]);
 
   useEffect(() => {
     // Only track if we haven't already tracked this product
@@ -796,47 +752,41 @@ const ProductDetailContainer = ({
   return (
     <>
       {/* Product Schema */}
-      {!isReviewsLoading && (
-        <ProductSchema
-          productDetails={{
-            name: baseProduct.name || "",
-            mediaGalleryEntries:
-              baseProduct.mediaGalleryEntries?.map((entry) => ({
-                url: entry.url || "",
-              })) || [],
-            shortDescription: baseProduct.customAttributes?.shortDescription,
-            sku: baseProduct.sku || "",
-            ...(() => {
-              const productPrices = getProductPrices(quantity);
-              const basePrice = Number(productPrices.basePrice) || 0;
-              const discountedPrice =
-                Number(productPrices.discountedPrice) || 0;
+      <ProductSchema
+        productDetails={{
+          name: baseProduct.name || "",
+          mediaGalleryEntries:
+            baseProduct.mediaGalleryEntries?.map((entry) => ({
+              url: entry.url || "",
+            })) || [],
+          shortDescription: baseProduct.customAttributes?.shortDescription,
+          sku: baseProduct.sku || "",
+          ...(() => {
+            const productPrices = getProductPrices(quantity);
+            const basePrice = Number(productPrices.basePrice) || 0;
+            const discountedPrice =
+              Number(productPrices.discountedPrice) || 0;
 
-              return {
-                price: basePrice,
-                discountPrice:
-                  discountedPrice < basePrice ? discountedPrice : null,
-              };
-            })(),
-            stock: baseProduct.stock || false,
-            rating: baseProduct.rating || 0,
-            reviewCount: baseProduct.reviewCount || 0,
-            currency: selectedCurrency().currencyName,
-            url: generateRoute(
-              `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
-              {
-                urlKey: baseProduct.customAttributes?.urlKey ?? "",
-              }
-            ),
-          }}
-          breadcrumbs={breadcrumbs?.slice(1, -1) || []}
-          reviews={productReviews?.reviews?.map((review) => ({
-            rating: review.rating,
-            name: review.nickname,
-            review: review.detail,
-          }))}
-        />
-      )}
+            return {
+              price: basePrice,
+              discountPrice:
+                discountedPrice < basePrice ? discountedPrice : null,
+            };
+          })(),
+          stock: baseProduct.stock || false,
+          rating: baseProduct.rating || 0,
+          reviewCount: baseProduct.reviewCount || 0,
+          currency: selectedCurrency().currencyName,
+          url: generateRoute(
+            `${storeURL}${ROUTES.CATEGORY_PRODUCT_CMS_PAGE}`,
+            {
+              urlKey: baseProduct.customAttributes?.urlKey ?? "",
+            }
+          ),
+        }}
+        breadcrumbs={breadcrumbs?.slice(1, -1) || []}
+        reviews={[]}
+      />
       <div className="">
         <div className="container container-small mx-auto px-4 py-7 md:py-10 !pb-0 mb-0">
           {mergedAlert && (
@@ -1043,33 +993,15 @@ const ProductDetailContainer = ({
                     handleReplaceMainGalleryImagesChange
                   }
                 />
-                {/* <ProductDetailStickyShareButtons
-                  baseProduct={baseProduct}
-                  productDetails={productDetails}
-                  storeURL={storeURL}
-                  mergedProductImages={mergedProductImages}
-                  generateProductLink={generateProductLink}
-                  language={extractLanguageCode(currentLocale)}
-                /> */}
               </div>
             </div>
           </ProductZoomProvider>
         </div>
       </div>
-      <ProductDetailTabs
+      <ProductDetailTabsContainer
         selectedTab={selectedTab}
         productDetails={baseProduct}
         handleTabChange={handleTabChange}
-        productReviews={productReviews}
-        isReviewsLoading={isReviewsLoading}
-        isReviewsLoadingMore={isReviewsLoadingMore}
-        hasMoreReviews={hasMoreReviews}
-        setReviewsSentinelRef={setReviewsSentinelRef}
-        alert={alert}
-        clearAlert={clearAlert}
-        ratingConfig={getRatingConfig()}
-        handleReviewFormSubmit={handleReviewFormSubmit}
-        loadReviewTab={loadReviewTab}
       />
       {isArtistMarketplaceEnabled && baseProduct?.artistDetails && (
         <>
@@ -1087,8 +1019,8 @@ const ProductDetailContainer = ({
       )}
       {baseProduct?.sku && (
         <>
-          <RelatedProducts sku={baseProduct.sku} />
-          <RecentlyViewProducts sku={baseProduct.sku} />
+          <RelatedProductsContainer sku={baseProduct.sku} />
+          <RecentlyViewProductsContainer sku={baseProduct.sku} />
         </>
       )}
     </>
