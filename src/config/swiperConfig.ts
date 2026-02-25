@@ -8,11 +8,6 @@ import {
   Autoplay,
 } from "swiper/modules";
 import { SwiperOptions } from "swiper/types";
-import "swiper/css";
-import "swiper/css/pagination";
-import "swiper/css/navigation";
-import "swiper/css/effect-fade";
-import "@/app/custom-swiper.css";
 
 export type BannerSwiperKeys = "banner" | "brandedBanner";
 
