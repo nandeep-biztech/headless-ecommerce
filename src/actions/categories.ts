@@ -4,6 +4,8 @@ import { DEFAULT_IMAGE_PATH } from "@/constants";
 import client from "@/lib/apiClient";
 import { fetchWithCache } from "@/cache/cacheUsingUnstableCache";
 import { CategoryAPI, FaqAPI } from "headless-api-wrapper-types";
+import { connectRedis, getDataFromRedis, setDataInRedis } from "@/cache";
+import { fetchStoreDetailsFromCookies } from "@/utils/cookies";
 
 export async function getFeaturedCategories(): Promise<
   CategoryAPI.ExploreCategories[]
@@ -46,6 +48,18 @@ export async function fetchCategoryDetails({
   Omit<CategoryAPI.BreadcrumbCategoryBody, "storeId">
 >): Promise<CategoryAPI.BreadcrumbCategoryResponse> {
   try {
+    await connectRedis();
+
+    const storeDetails = await fetchStoreDetailsFromCookies();
+
+    const cacheKey = `category:urlKey=${categoryUrl}&storeId=${storeDetails?.storeId.toString()}`;
+
+    // Check cache first
+    const cachedResponse = await getDataFromRedis(cacheKey);
+    if (cachedResponse) {
+      return cachedResponse as CategoryAPI.BreadcrumbCategoryResponse;
+    }
+
     const payload: Omit<CategoryAPI.BreadcrumbCategoryBody, "storeId"> = {
       categoryUrl,
     };
@@ -56,6 +70,11 @@ export async function fetchCategoryDetails({
       .request("getBreadcrumbCategories")
       .query(payload)
       .execute();
+
+    // Cache the response
+    if (response.status === "success") {
+      await setDataInRedis(cacheKey, response);
+    }
 
     return response;
   } catch (error) {
