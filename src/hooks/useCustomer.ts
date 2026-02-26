@@ -1,5 +1,6 @@
 "use client";
 import { updateAccountInformation, updateProfilePic } from "@/actions/customer";
+import omit from "lodash/omit";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { useAlert } from "headless-ui-components/Utilities/Alert";
 import { AccountInformationFormData, AddProfileFormData } from "headless-ui-components/Account";
@@ -41,9 +42,8 @@ export const useCustomer = () => {
   const handleCustomerInfoUpdate = async (data: AccountInformationFormData) => {
     clearAlert();
     try {
-      const _ = (await import("lodash")).default;
       const dataToSubmit = trimSpaces(
-        _.omit(data, [
+        omit(data, [
           "confirmPassword",
           "showPassword",
           "changePassword",

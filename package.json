@@ -10,7 +10,7 @@
     "lint:fix": "eslint . --fix",
     "type-check": "tsc --noEmit",
     "prepare": "husky",
-    "analyze": "ANALYZE=true npm run build",
+    "analyze": "NEXT_PUBLIC_ANALYZE=true npm run build",
     "clean": "rm -rf .next out dist"
   },
   "dependencies": {

@@ -38,6 +38,7 @@ import {
 import { LoginForm, LoginFormData } from "headless-ui-components/Auth";
 import { useSetting } from "@/contexts/SettingContext";
 import { isValidBase64 } from "headless-ui-components/helper";
+import debounce from "lodash/debounce";
 
 const BreadcrumbLink = (props: React.ComponentProps<typeof Link>) => (
   <Link {...props} />
@@ -276,18 +277,16 @@ const CustomerCheckoutView = () => {
     if (value) setSelectedCountry(String(value));
   };
 
-  const debouncedCheckEmail = async (email: string) => {
-    // Initialize debounced function if not already created
-    if (!debouncedCheckEmailRef.current) {
-      const _ = (await import("lodash")).default;
-      debouncedCheckEmailRef.current = _.debounce(async (email: string) => {
-        setGuestEmail(email);
+  const debouncedCheckEmail = (email: string) => {
+    debouncedCheckEmailRef.current ??= debounce((emailArg: string) => {
+      void (async () => {
+        setGuestEmail(emailArg);
         if (!isLoggedIn && !guestCheckoutSettings.enableGuestCheckoutLogin)
           return;
-        const exists = await checkCustomerExists(email);
-        if (exists) setEmail(email);
-      }, 500);
-    }
+        const exists = await checkCustomerExists(emailArg);
+        if (exists) setEmail(emailArg);
+      })();
+    }, 500);
 
     debouncedCheckEmailRef.current(email);
   };

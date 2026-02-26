@@ -18,6 +18,7 @@ import {
 import { ROUTES } from "@/constants/route";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { useSetting } from "@/contexts/SettingContext";
+import omit from "lodash/omit";
 import { trimSpaces } from "@/utils/trimSpaces";
 import { AuthAPI } from "headless-api-wrapper-types";
 import {
@@ -82,8 +83,7 @@ export const useAuthenticate = () => {
   const handleRegister = async (data: RegisterFormData, reset: () => void) => {
     clearAlert();
     try {
-      const _ = (await import("lodash")).default;
-      const dataToSubmit = trimSpaces(_.omit(data, ["confirmPassword"]));
+      const dataToSubmit = trimSpaces(omit(data, ["confirmPassword"]));
       const { origin } = new URL(storeURL);
 
       const response = await registerUser({
@@ -208,8 +208,7 @@ export const useAuthenticate = () => {
   ) => {
     clearAlert();
     try {
-      const _ = (await import("lodash")).default;
-      const dataToSubmit = _.omit(data, ["confirmPassword"]);
+      const dataToSubmit = omit(data, ["confirmPassword"]);
       const response = await resetPasswordUser({
         ...dataToSubmit,
         id,

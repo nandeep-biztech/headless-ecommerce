@@ -16,6 +16,7 @@ import Link from "next/link";
 import { generateRoute } from "@/utils/helpers";
 import { ROUTES } from "@/constants/route";
 import { getStartEndDate } from "./helper";
+import debounce from "lodash/debounce";
 import { sanitizeInput } from "@/utils/trimSpaces";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { useScrollTop } from "@/hooks/useScrollTop";
@@ -238,29 +239,25 @@ const OrdersListing = ({
     }
   };
 
-  const debouncedFetchOrders = async (searchTerm: string) => {
-    // Initialize debounced function if not already created
-    if (!debouncedFetchOrdersRef.current) {
-      const _ = (await import("lodash")).default;
-      debouncedFetchOrdersRef.current = _.debounce((searchTerm: string) => {
-        const sanitizedQuery = sanitizeInput(searchTerm);
+  const debouncedFetchOrders = (searchTerm: string) => {
+    debouncedFetchOrdersRef.current ??= debounce((term: string) => {
+      const sanitizedQuery = sanitizeInput(term);
 
-        if (
-          sanitizedQuery.length < MIN_SEARCH_LENGTH &&
-          sanitizedQuery.length > 0
-        ) {
-          return;
-        }
+      if (
+        sanitizedQuery.length < MIN_SEARCH_LENGTH &&
+        sanitizedQuery.length > 0
+      ) {
+        return;
+      }
 
-        fetchOrders({
-          pageNumber: 1,
-          limit: rowsPerPage,
-          ...(sanitizedQuery && { search: sanitizedQuery }),
-          ...(date && { filters: date }),
-        }).then(() => handleScrollToTop("accountTop"));
-        setCurrentPage(1);
-      }, 400);
-    }
+      fetchOrders({
+        pageNumber: 1,
+        limit: rowsPerPage,
+        ...(sanitizedQuery && { search: sanitizedQuery }),
+        ...(date && { filters: date }),
+      }).then(() => handleScrollToTop("accountTop"));
+      setCurrentPage(1);
+    }, 400);
 
     debouncedFetchOrdersRef.current(searchTerm);
   };
@@ -272,7 +269,7 @@ const OrdersListing = ({
     }
 
     setSearchTerm(newSearchTerm);
-    await debouncedFetchOrders(newSearchTerm);
+    debouncedFetchOrders(newSearchTerm);
   };
 
   const handleFilterSelect = (selectedFilter: string) => {

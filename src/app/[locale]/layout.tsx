@@ -1,3 +1,6 @@
+// PERFORMANCE: force-dynamic disables static optimization for all pages.
+// If required for locale/cookies only, consider moving to route groups that need it.
+// See PAGE_SPEED_PERFORMANCE_REPORT.md
 export const dynamic = "force-dynamic";
 import localFont from "next/font/local";
 import "@/app/globals.css";

@@ -12,6 +12,7 @@ import { useEffect, useRef } from "react";
 import { AccountAPI } from "headless-api-wrapper-types";
 import { emptyAddress } from "@/hooks/useCart";
 import { useAddress } from "@/hooks/useAddress";
+import debounce from "lodash/debounce";
 import { ShippingAddressSkeleton } from "./CheckoutPageSkeleton";
 
 interface Props {
@@ -72,30 +73,20 @@ const GuestAddressForm = ({
     else setBillingAddressState(address);
   };
 
-  const debouncedPostcodeUpdate = async (value: string) => {
-    // Initialize debounced function if not already created
-    if (!debouncedPostcodeUpdateRef.current) {
-      const _ = (await import("lodash")).default;
-      debouncedPostcodeUpdateRef.current = _.debounce((value) => {
-        setAddressState({ postcode: value });
-      }, 500);
-    }
-
+  const debouncedPostcodeUpdate = (value: string) => {
+    debouncedPostcodeUpdateRef.current ??= debounce((v) => {
+      setAddressState({ postcode: v });
+    }, 500);
     debouncedPostcodeUpdateRef.current(value);
   };
 
-  const debouncedRegionUpdate = async (value: string | number) => {
-    // Initialize debounced function if not already created
-    if (!debouncedRegionUpdateRef.current) {
-      const _ = (await import("lodash")).default;
-      debouncedRegionUpdateRef.current = _.debounce(
-        (value: string | number) => {
-          setAddressState({ regionId: String(value) });
-        },
-        500
-      );
-    }
-
+  const debouncedRegionUpdate = (value: string | number) => {
+    debouncedRegionUpdateRef.current ??= debounce(
+      (v: string | number) => {
+        setAddressState({ regionId: String(v) });
+      },
+      500
+    );
     debouncedRegionUpdateRef.current(value);
   };
 
@@ -104,7 +95,7 @@ const GuestAddressForm = ({
     formData: AddAddressFormData
   ) => {
     if (field === "postcode") {
-      await debouncedPostcodeUpdate(formData.postcode);
+      debouncedPostcodeUpdate(formData.postcode);
     }
     if (field !== "countryId" && field !== "regionId" && field !== "postcode") {
       const updatedFormData = {

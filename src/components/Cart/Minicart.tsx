@@ -12,6 +12,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "nextjs-toploader/app";
 import { useEffect, useRef } from "react";
+import debounce from "lodash/debounce";
 import EmptyCart from "./EmptyCart";
 import MinicartSkeleton from "./MiniCartSkeleton";
 import { TaxOptions } from "headless-ui-components/Utilities";
@@ -87,13 +88,10 @@ const MiniCart = ({
     quantity: number
   ) => {
     // Initialize debounced function if not already created
-    if (!debouncedHandleQuantityChangeRef.current) {
-      const _ = (await import("lodash")).default;
-      debouncedHandleQuantityChangeRef.current = _.debounce(
-        handleQuantityChange,
-        800
-      );
-    }
+    debouncedHandleQuantityChangeRef.current ??= debounce(
+      handleQuantityChange,
+      800
+    );
 
     debouncedHandleQuantityChangeRef.current(item, quantity);
   };

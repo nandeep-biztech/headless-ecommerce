@@ -6,9 +6,11 @@ import { SwiperOptions, Swiper as SwiperType } from "swiper/types";
 import { ProductAPI } from "headless-api-wrapper-types";
 import { SwiperContentSlider } from "headless-ui-components/SwiperSlider";
 import ZoomableSlide from "./ZoomableSlide";
-import ImageComponent from "next/image";
 
 const DEFAULT_ZOOM_SIZE = 540;
+
+const PDP_IMAGE_SIZES =
+  "(max-width: 768px) 100vw, (max-width: 1024px) calc(100vw - 100px), (max-width: 1280px) 50vw, (max-width: 1920px) 640px, 760px";
 
 type ImageConfig = {
   src: string;
@@ -64,6 +66,13 @@ const ImageGallery = ({
     return () => resizeObserver.disconnect();
   }, [productImages.length]);
 
+  const firstImageIndex = useMemo(() => {
+    if (initialImageIndex !== undefined && initialImageIndex >= 0) {
+      return initialImageIndex;
+    }
+    return (productImages ?? []).findIndex((image) => image.types.includes("image"));
+  }, [productImages, initialImageIndex]);
+
   /* ==============
      MAIN SLIDES 
   ============== */
@@ -75,6 +84,8 @@ const ImageGallery = ({
         Component: ZoomableSlide,
         props: {
           type: "main",
+          isInitialSlide: index === firstImageIndex,
+          sizes: PDP_IMAGE_SIZES,
           configuration: {
             divClass: "cursor-crosshair p-2 rounded-lg aspect-square",
             imageConfig: {
@@ -93,7 +104,7 @@ const ImageGallery = ({
           isMobile: isMobile,
         },
       })),
-    [productImages, slideWidth, isMobile]
+    [productImages, slideWidth, isMobile, firstImageIndex]
   );
 
   /* =============
@@ -111,6 +122,8 @@ const ImageGallery = ({
               alt={image.label ?? ""}
               width={100}
               height={100}
+              sizes="100px"
+              loading="lazy"
               className="object-contain w-full h-full"
             />
           </div>
@@ -119,13 +132,6 @@ const ImageGallery = ({
       })),
     [productImages, defaultImagePath]
   );
-
-  const firstImageIndex = useMemo(() => {
-    if (initialImageIndex !== undefined && initialImageIndex >= 0) {
-      return initialImageIndex;
-    }
-    return (productImages ?? []).findIndex((image) => image.types.includes("image"));
-  }, [productImages, initialImageIndex]);
 
   // Get the initial image for immediate display - use the one that was rendered on server
   const firstImage = useMemo(() => {
@@ -188,6 +194,7 @@ const ImageGallery = ({
         alt="No image available"
         width={800}
         height={800}
+        sizes={PDP_IMAGE_SIZES}
       />
     );
   }
@@ -241,7 +248,7 @@ const ImageGallery = ({
         {/* Show first image until main Swiper is ready */}
         {!isSwiperReady && firstImage && (
           <div className="w-full aspect-square bg-gray-50 flex items-center justify-center">
-            <ImageComponent
+            <Image
               src={firstImage.url || defaultImagePath}
               alt={firstImage.label || "Product image"}
               title={firstImage.label || "Product image"}
@@ -250,7 +257,7 @@ const ImageGallery = ({
               className="object-contain w-full h-full"
               fetchPriority="high"
               priority={true}
-              sizes="(max-width: 768px) 100vw, (max-width: 1024px) calc(100vw - 100px), (max-width: 1280px) 50vw, (max-width: 1920px) 640px, 760px"
+              sizes={PDP_IMAGE_SIZES}
             />
           </div>
         )}

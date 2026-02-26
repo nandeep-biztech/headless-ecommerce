@@ -17,6 +17,7 @@ import { useRouter } from "nextjs-toploader/app";
 import { useLocalization } from "@/contexts/LocalizationContext";
 import { MIN_SEARCH_LENGTH } from "@/constants/customer";
 import { sanitizeInput } from "@/utils/trimSpaces";
+import debounce from "lodash/debounce";
 import { fetchClient } from "@/lib/fetchClient";
 import { API_ROUTES } from "@/constants/apiRoutes";
 
@@ -80,8 +81,7 @@ const SearchBar = ({
 
     // Initialize debounced function if not already created
     if (!debouncedFetchRef.current) {
-      const _ = (await import("lodash")).default;
-      debouncedFetchRef.current = _.debounce((query: string) => {
+      debouncedFetchRef.current = debounce((query: string) => {
         fetchSuggestions(query);
       }, 400);
     }

@@ -16,6 +16,7 @@ import {
 import CartSummarySkeleton, {
   FullSummarySkeleton,
 } from "./CartSummarySkeleton";
+import debounce from "lodash/debounce";
 import CartTotals from "@/components/CartTotals";
 
 interface CustomerCartSummaryProps {
@@ -83,12 +84,9 @@ const CustomerCartSummary = ({
       setSelectedCountry(updatedFormData.countryId);
 
     // Initialize debounced function if not already created
-    if (!debouncedUpdateRef.current) {
-      const _ = (await import("lodash")).default;
-      debouncedUpdateRef.current = _.debounce((updatedFormData) => {
-        setShippingAddressState({ ...updatedFormData });
-      }, 500);
-    }
+    debouncedUpdateRef.current ??= debounce((updatedFormData) => {
+      setShippingAddressState({ ...updatedFormData });
+    }, 500);
 
     switch (field) {
       case "countryId":
