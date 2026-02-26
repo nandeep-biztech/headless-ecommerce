@@ -75,4 +75,3 @@ Follow these steps to set up the project on your local machine:
   docker build -t headless-ecommerce . && docker run -p 3000:3000 --env-file .env headless-ecommerce
   ```
   
-  
