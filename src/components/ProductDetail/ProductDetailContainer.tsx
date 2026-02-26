@@ -2,7 +2,12 @@ import dynamic from "next/dynamic";
 import { ProductAPI, QuoteAPI, WishlistAPI } from "headless-api-wrapper-types";
 import { CartAPI } from "headless-api-wrapper-types";
 
-import ImageGallery from "./ImageGallery";
+const ImageGallery = dynamic(() => import("./ImageGallery"), {
+  ssr: true,
+  loading: () => (
+    <div className="w-full aspect-square bg-gray-50 animate-pulse" />
+  ),
+});
 import { ProductZoomProvider } from "./ProductZoomContext";
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import { productDetailLocalization } from "../ProductDetail/DetailLocalization";
@@ -73,12 +78,12 @@ import RecentlyViewProductsContainer from "./RecentlyViewProductsContainer";
 
 interface ProductDetailContainerProps {
   baseProduct: ProductAPI.ProductDetailsResult;
-  breadcrumbs: BreadcrumbItem[];
+  breadcrumbs?: BreadcrumbItem[];
 }
 
 const ProductDetailContainer = ({
   baseProduct,
-  breadcrumbs,
+  breadcrumbs = [],
 }: ProductDetailContainerProps) => {
   const { customerInfo } = useCustomerInfo();
   const searchParams = useSearchParams();
