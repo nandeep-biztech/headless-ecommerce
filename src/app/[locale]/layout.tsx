@@ -10,6 +10,7 @@ import { Metadata } from "next";
 import { headers } from "next/headers";
 import { convertLocaleToBCP47 } from "@/utils/helpers";
 import LayoutData from "./LayoutData";
+import Head from "./head";
 import FontAwesomeStylesheet from "@/components/FontAwesomeStylesheet";
 import SwiperStylesheet from "@/components/SwiperStylesheet";
 import { AnalyticsHeadScripts } from "@/components/Analytics/AnalyticsLazyLoader";
@@ -78,6 +79,7 @@ export default async function RootLayout({
   return (
     <html lang={convertLocaleToBCP47(localeToUse)}>
       <head>
+        <Head />
         <AnalyticsHeadScripts
           headerHtml={settings.data?.miscellaneous?.header ?? ""}
           gaId={

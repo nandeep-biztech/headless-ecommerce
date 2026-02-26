@@ -7,6 +7,7 @@ import {
 import NextTopLoader from "nextjs-toploader";
 import WarningPage from "@/components/WarningPage";
 
+import PerformanceOptimizer from "@/components/PerformanceOptimizer";
 import { getLocaleDictionary } from "@/modules/translation";
 import FooterWrapper from "@/components/Footer/FooterWrapper";
 import { getStoreConfigurations, isDevelopment } from "@/utils/helpers";
@@ -44,6 +45,7 @@ const LayoutData = async ({
   return (
     <>
       <DevToolsWrapper />
+      <PerformanceOptimizer />
       <AnalyticsBodyScripts
         metaPixelId={
           settings.data?.miscellaneous?.metaPixel?.enabled

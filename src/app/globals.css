@@ -17,9 +17,32 @@ input[type=number] {
   -moz-appearance: textfield;
 }
 
+/* Font loading optimization - Add font-display: swap for better performance */
+/* Override FontAwesome font loading behavior using CSS custom properties */
+.fa,
+.fas,
+.far,
+.fab {
+  font-display: swap !important;
+}
+
+/* Ensure FontAwesome icons load with optimized display */
+[class^="fa-"],
+[class*=" fa-"] {
+  font-display: swap !important;
+}
+
+/* Additional optimization for FontAwesome font families */
+.fa-solid,
+.fa-regular,
+.fa-brands {
+  font-display: swap !important;
+}
+
 * {
   scroll-behavior: smooth;
   @apply text-slate-900;
+  font-display: swap; /* Global font-display optimization for all fonts */
 }
 
 a {

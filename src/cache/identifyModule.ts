@@ -1,4 +1,3 @@
-import { cache } from "react";
 import { SettingsAPI } from "headless-api-wrapper-types";
 import { CACHE_EXPIRATION_TIME } from "@/constants";
 import client from "@/lib/apiClient";
@@ -12,8 +11,8 @@ import {
 } from "@/cache";
 import { URL_KEYS_MAPPING } from "@/cache/cache.keys";
 
-// Request-level cache: deduplicates calls within the same render pass
-export const identifyModule = cache(async (url_key: string): Promise<string> => {
+// Utility function to identify module
+export const identifyModule = async (url_key: string): Promise<string> => {
   try {
     // Check if caching is enabled
     if (process.env.NEXT_ENABLE_CACHE !== "true") {
@@ -64,4 +63,4 @@ export const identifyModule = cache(async (url_key: string): Promise<string> => 
     console.error("Failed to identify module:", (error as Error).message);
     return "notFound";
   }
-});
+};

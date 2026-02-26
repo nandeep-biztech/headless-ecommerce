@@ -1,10 +1,10 @@
-import { Suspense } from "react";
-import { fetchProductDetail } from "@/actions/productDetails";
+import { fetchProductDetail, fetchProductBreadcrumbDetail } from "@/actions/productDetails";
 import { getLocaleDictionary } from "@/modules/translation/utils/dictionaries";
 import { getCurrentStoreURL } from "@/utils/store";
+import { buildHierarchicalBreadcrumbUrls } from "@/utils/breadcrumbUtils";
+import { BreadcrumbItem } from "@/types/productList.types";
 import NotFound from "@/app/[locale]/(ecommerce)/not-found";
 import ProductDetailPageClient from "./ProductDetailPageClient";
-import AsyncProductBreadcrumbs from "./AsyncProductBreadcrumbs";
 
 interface ProductDetailPageServerProps {
   urlKey: string;
@@ -15,6 +15,7 @@ const ProductDetailPageServer = async ({
   urlKey,
   categoryId,
 }: ProductDetailPageServerProps) => {
+  // Fetch all data in parallel on the server
   const [productDetails, localization, storeURL] = await Promise.all([
     fetchProductDetail({ urlKey }),
     getLocaleDictionary(),
@@ -25,26 +26,29 @@ const ProductDetailPageServer = async ({
     return <NotFound />;
   }
 
+  // Fetch breadcrumbs after we have the product SKU
+  const breadcrumbsData = await fetchProductBreadcrumbDetail({
+    ...(categoryId && { categoryId: Number(categoryId) }),
+    sku: productDetails.sku,
+  });
+
+  // Build breadcrumb items on the server
   const { general } = localization;
+  const productBreadcrumbItems: BreadcrumbItem[] = breadcrumbsData?.data?.length
+    ? breadcrumbsData.data.map(({ name }) => ({
+      label: name,
+    }))
+    : [{ label: productDetails.name ?? urlKey }];
+
+  const allBreadcrumbs = [{ label: general.home }, ...productBreadcrumbItems];
+  const breadcrumbs = buildHierarchicalBreadcrumbUrls(allBreadcrumbs, storeURL);
 
   return (
-    <>
-      <Suspense
-        fallback={
-          <div className="border-t border-b bg-lightbg h-10 animate-pulse" />
-        }
-      >
-        <AsyncProductBreadcrumbs
-          sku={productDetails.sku}
-          categoryId={categoryId}
-          productName={productDetails.name ?? urlKey}
-          urlKey={urlKey}
-          storeURL={storeURL}
-          homeLabel={general.home}
-        />
-      </Suspense>
-      <ProductDetailPageClient baseProduct={productDetails} />
-    </>
+    <ProductDetailPageClient
+      baseProduct={productDetails}
+      breadcrumbs={breadcrumbs}
+      urlKey={urlKey}
+    />
   );
 };
 
